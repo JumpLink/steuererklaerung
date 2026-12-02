@@ -62,7 +62,7 @@ export class BhBelegLinkDialog {
             spacing: 12,
         });
         loading.append(new Adw.Spinner({ widthRequest: 32, heightRequest: 32 }));
-        loading.append(new Gtk.Label({ label: _('Looking for matching receipts …'), cssClasses: ['dim-label'] }));
+        loading.append(new Gtk.Label({ label: _('Looking for suggested receipts …'), cssClasses: ['dim-label'] }));
         this.stack.add_named(loading, 'loading');
         this.stack.add_named(this.errorPage, 'error');
 
@@ -148,7 +148,7 @@ export class BhBelegLinkDialog {
     /** The ranked candidate receipts (or a hint when none match). */
     private candidatesGroup(cands: LinkCandidate[]): Adw.PreferencesGroup {
         const group = new Adw.PreferencesGroup({
-            title: _('Matching receipts'),
+            title: _('Suggested receipts'),
             description: _('Tap to link the receipt to this transaction.'),
         });
         if (cands.length === 0) {
