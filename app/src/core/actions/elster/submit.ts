@@ -49,6 +49,7 @@ import {
     gewstDatenartVersion,
     feststellungDatenartVersion,
     estDatenartVersion,
+    isBerichtigteUstva,
 } from '../../elster/index.ts';
 
 export type SubmitMode = 'test' | 'live';
@@ -234,6 +235,11 @@ export interface SubmitReadinessInputs {
      * ladder and `allowLive` all still apply, and the sign-off must be for the NEW snapshot.
      */
     isCorrection?: boolean;
+    /**
+     * USt-VA only: whether the frozen XML declares a berichtigte Anmeldung (Kz 10 = 1); undefined for
+     * the other forms. A correction without it reaches the Finanzamt as a second, unmarked return.
+     */
+    declaresBerichtigung?: boolean;
     /** Live only: the explicit opt-in. */
     allowLive?: boolean;
 }
@@ -319,6 +325,20 @@ export function computeSubmitReadiness(inp: SubmitReadinessInputs): { ready: boo
                 ),
             );
         }
+        if (inp.isCorrection && inp.declaresBerichtigung === false) {
+            blockers.push(
+                _(
+                    'Sent as a Berichtigung, but the snapshot does not declare one (Kz 10 missing). Capture it again with `elster snapshot --korrektur`.',
+                ),
+            );
+        }
+        if (!inp.isCorrection && inp.declaresBerichtigung === true) {
+            blockers.push(
+                _(
+                    'The snapshot declares a berichtigte Anmeldung (Kz 10 = 1), but the send is not marked as a correction — add --korrektur.',
+                ),
+            );
+        }
         if (inp.allowLive !== true) {
             blockers.push(_('A live submission requires the explicit confirmation (allowLive).'));
         }
@@ -392,6 +412,7 @@ export function evaluateSubmitReadiness(opts: {
         gate,
         alreadyFiled,
         isCorrection: opts.isCorrection,
+        declaresBerichtigung: form === 'ustva' ? isBerichtigteUstva(snapshot.xml) : undefined,
         allowLive: opts.allowLive,
     });
 

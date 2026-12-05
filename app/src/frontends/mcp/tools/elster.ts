@@ -968,6 +968,12 @@ export function registerElsterTools(server: McpServer, ctx: AppContext): void {
                     .optional()
                     .describe('USt-VA only: quarter 1–4. Defaults to the period in the entity ELSTER config.'),
                 month: z.number().optional().describe('USt-VA only: month 1–12, instead of a quarter.'),
+                berichtigt: z
+                    .boolean()
+                    .optional()
+                    .describe(
+                        'USt-VA only: a berichtigte Anmeldung (Kz 10 = 1) for a period already filed. Submit it as a correction (CLI: elster submit --korrektur).',
+                    ),
             },
             annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
         },
@@ -976,6 +982,7 @@ export function registerElsterTools(server: McpServer, ctx: AppContext): void {
                 const snapshot = await createFilingSnapshot(params.entity, params.year, params.form, {
                     quarter: params.quarter,
                     month: params.month,
+                    berichtigt: params.berichtigt,
                 });
                 return mcpSuccess(snapshot);
             } catch (err) {

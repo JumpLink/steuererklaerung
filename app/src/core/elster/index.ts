@@ -5,7 +5,13 @@ export {
     type UstvaAggregateWithDetails,
     type UstvaDocumentDetail,
 } from './ustva-aggregate.ts';
-export { buildUstvaXml, buildUstvaEds, getUstvaOutputFilename, writeUstvaXml } from './ustva-xml.ts';
+export {
+    buildUstvaXml,
+    buildUstvaEds,
+    getUstvaOutputFilename,
+    isBerichtigteUstva,
+    writeUstvaXml,
+} from './ustva-xml.ts';
 export { validateUstvaXml, type UstvaValidationResult } from './ustva-validate.ts';
 export { toElsterSteuernummer, bufaFromElsterSteuernummer } from './steuernummer.ts';
 export {

@@ -89,6 +89,11 @@ export const snapshotSubcommand: YargsCommandModule = {
                 describe: 'USt-VA: Quartal (1–4). Ohne Angabe gilt die Periode aus der ELSTER-Config.',
             })
             .option('month', { type: 'number', describe: 'USt-VA: Monat (1–12), statt eines Quartals' })
+            .option('korrektur', {
+                type: 'boolean',
+                default: false,
+                describe: 'USt-VA: berichtigte Anmeldung (Kz 10 = 1) für eine schon abgegebene Periode erfassen',
+            })
             .option('period', {
                 type: 'string',
                 describe: 'USt-VA: Periode eines vorhandenen Snapshots, z. B. 2025-Q1 (für --validate)',
@@ -165,6 +170,7 @@ export const snapshotSubcommand: YargsCommandModule = {
             const snap = await createFilingSnapshot(entity, year, form, {
                 quarter: pickArgv<number>(raw, 'quarter'),
                 month: pickArgv<number>(raw, 'month'),
+                berichtigt: raw.korrektur === true,
             });
             if (raw.json) {
                 console.log(JSON.stringify({ ...snap, stale: safeStale(snap) }, null, 2));

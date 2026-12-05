@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eu.jumplink.Steuererklaerung\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/steuererklaerung/issues\n"
-"POT-Creation-Date: 2026-11-21 18:42+0100\n"
+"POT-Creation-Date: 2026-12-05 15:59+0100\n"
 "PO-Revision-Date: 2026-10-09 19:00+0200\n"
 "Last-Translator: Steuererklärung contributors\n"
 "Language-Team: German\n"
@@ -449,11 +449,13 @@ msgid_plural ""
 "No unclassified booking between {from} and {to}. {m} unclassified bookings "
 "outside this period stay open for the annual returns."
 msgstr[0] ""
-"Keine unklassifizierte Buchung zwischen {from} und {to}. {m} unklassifizierte "
-"Buchung außerhalb dieses Zeitraums bleibt für die Jahreserklärungen offen."
+"Keine unklassifizierte Buchung zwischen {from} und {to}. {m} "
+"unklassifizierte Buchung außerhalb dieses Zeitraums bleibt für die "
+"Jahreserklärungen offen."
 msgstr[1] ""
-"Keine unklassifizierte Buchung zwischen {from} und {to}. {m} unklassifizierte "
-"Buchungen außerhalb dieses Zeitraums bleiben für die Jahreserklärungen offen."
+"Keine unklassifizierte Buchung zwischen {from} und {to}. {m} "
+"unklassifizierte Buchungen außerhalb dieses Zeitraums bleiben für die "
+"Jahreserklärungen offen."
 
 #: src/core/actions/elster/cross-checks.ts:303
 msgid ""
@@ -1224,7 +1226,7 @@ msgstr ""
 "vor der Abgabe klären."
 
 #: src/core/actions/elster/signoffs.ts:176
-#: src/core/actions/elster/submit.ts:247 src/core/actions/elster/submit.ts:404
+#: src/core/actions/elster/submit.ts:257 src/core/actions/elster/submit.ts:432
 msgid "No filing snapshot present — capture a snapshot first."
 msgstr "Kein Filing-Snapshot vorhanden — zuerst einen Snapshot erfassen."
 
@@ -1272,7 +1274,7 @@ msgstr "Snapshot „{id}“ passt nicht zu {wanted} (ist {actual})."
 msgid "Release “{id}” belongs to entity “{owner}”, not “{entity}”."
 msgstr "Freigabe „{id}“ gehört zu Entität „{owner}“, nicht „{entity}“."
 
-#: src/core/actions/elster/submit.ts:255
+#: src/core/actions/elster/submit.ts:265
 msgid ""
 "The previous submission did not finish (status “submitting”) — settle the "
 "transfer by hand first, no blind retry."
@@ -1280,7 +1282,7 @@ msgstr ""
 "Vorheriger Versand nicht abgeschlossen (Status „submitting“) — Übertragung "
 "erst manuell abklären, kein blinder Retry."
 
-#: src/core/actions/elster/submit.ts:260 src/core/actions/elster/submit.ts:409
+#: src/core/actions/elster/submit.ts:270 src/core/actions/elster/submit.ts:437
 msgid ""
 "The snapshot is “superseded” (a newer one replaced it) — use the current "
 "snapshot."
@@ -1288,7 +1290,7 @@ msgstr ""
 "Snapshot ist „superseded“ (durch einen neueren ersetzt) — den aktuellen "
 "Snapshot verwenden."
 
-#: src/core/actions/elster/submit.ts:263 src/core/actions/elster/submit.ts:410
+#: src/core/actions/elster/submit.ts:273 src/core/actions/elster/submit.ts:438
 msgid ""
 "Snapshot outdated — the data has changed since it was captured; capture "
 "again."
@@ -1296,7 +1298,7 @@ msgstr ""
 "Snapshot veraltet — die Daten haben sich seit der Erfassung geändert; neu "
 "erfassen."
 
-#: src/core/actions/elster/submit.ts:268
+#: src/core/actions/elster/submit.ts:278
 msgid ""
 "No valid ELSTER Hersteller-ID (placeholder 00000) — request a 5-digit "
 "Hersteller-ID in the developer area of elster.de, store it in the settings "
@@ -1306,7 +1308,7 @@ msgstr ""
 "Hersteller-ID im Entwicklerbereich von elster.de beantragen, in den "
 "Einstellungen hinterlegen und den Snapshot neu erfassen."
 
-#: src/core/actions/elster/submit.ts:275
+#: src/core/actions/elster/submit.ts:285
 msgid ""
 "The privacy notice of the tax administration has not been confirmed yet — "
 "read and confirm it first (desktop: it appears before sending; CLI: `elster "
@@ -1316,7 +1318,7 @@ msgstr ""
 "erst lesen und bestätigen (Desktop: erscheint vor dem Versand; CLI: `elster "
 "datenschutz`)."
 
-#: src/core/actions/elster/submit.ts:282
+#: src/core/actions/elster/submit.ts:292
 msgid ""
 "Test submission, but the snapshot carries no Testmerker (a live artefact). "
 "Capture it again with test_mode=true."
@@ -1324,7 +1326,7 @@ msgstr ""
 "Test-Versand, aber der Snapshot trägt keinen Testmerker (Echt-Artefakt). Mit "
 "test_mode=true neu erfassen."
 
-#: src/core/actions/elster/submit.ts:289
+#: src/core/actions/elster/submit.ts:299
 msgid ""
 "Live submission, but the snapshot carries a Testmerker (it would be "
 "discarded). Capture it again with test_mode=false."
@@ -1332,7 +1334,7 @@ msgstr ""
 "Echt-Versand, aber der Snapshot trägt einen Testmerker (würde verworfen). "
 "Mit test_mode=false neu erfassen."
 
-#: src/core/actions/elster/submit.ts:299
+#: src/core/actions/elster/submit.ts:309
 msgid ""
 "Snapshot not validated yet — validate/test it locally before the live "
 "submission (test first)."
@@ -1340,7 +1342,7 @@ msgstr ""
 "Snapshot noch nicht validiert — vor dem Echt-Versand lokal validieren / "
 "testen (test-first)."
 
-#: src/core/actions/elster/submit.ts:305
+#: src/core/actions/elster/submit.ts:315
 msgid ""
 "A snapshot for this period is already “submitted” — a second live submission "
 "is blocked. If this is meant to be a BERICHTIGUNG: --korrektur."
@@ -1348,7 +1350,7 @@ msgstr ""
 "Für diesen Zeitraum ist bereits ein Snapshot „submitted“ — doppelter Echt-"
 "Versand blockiert. Wenn das eine BERICHTIGUNG sein soll: --korrektur."
 
-#: src/core/actions/elster/submit.ts:314
+#: src/core/actions/elster/submit.ts:324
 msgid ""
 "Marked as a Berichtigung, but no return for this period is recorded as "
 "“submitted” — without a first filing there is nothing to correct. Record the "
@@ -1358,15 +1360,31 @@ msgstr ""
 "„submitted“ erfasst — ohne Erstabgabe gibt es nichts zu berichtigen. Ggf. "
 "die Erstabgabe erst im Register nachtragen."
 
-#: src/core/actions/elster/submit.ts:319
+#: src/core/actions/elster/submit.ts:331
+msgid ""
+"Sent as a Berichtigung, but the snapshot does not declare one (Kz 10 "
+"missing). Capture it again with `elster snapshot --korrektur`."
+msgstr ""
+"Als Berichtigung gesendet, aber der Snapshot weist keine aus (Kz 10 fehlt). "
+"Mit `elster snapshot --korrektur` neu erfassen."
+
+#: src/core/actions/elster/submit.ts:338
+msgid ""
+"The snapshot declares a berichtigte Anmeldung (Kz 10 = 1), but the send is "
+"not marked as a correction — add --korrektur."
+msgstr ""
+"Der Snapshot ist als berichtigte Anmeldung markiert (Kz 10 = 1), der Versand "
+"aber nicht als Berichtigung — --korrektur ergänzen."
+
+#: src/core/actions/elster/submit.ts:343
 msgid "A live submission requires the explicit confirmation (allowLive)."
 msgstr "Echt-Versand erfordert die ausdrückliche Bestätigung (allowLive)."
 
-#: src/core/actions/elster/submit.ts:405
+#: src/core/actions/elster/submit.ts:433
 msgid "The snapshot is already “submitted” — nothing to validate."
 msgstr "Snapshot ist bereits „submitted“ — nichts zu validieren."
 
-#: src/core/actions/elster/submit.ts:407
+#: src/core/actions/elster/submit.ts:435
 msgid ""
 "Snapshot “submitting” (submission open) — settle it by hand first, do not re-"
 "validate."
@@ -1374,7 +1392,7 @@ msgstr ""
 "Snapshot „submitting“ (Versand offen) — erst manuell abklären, nicht neu "
 "validieren."
 
-#: src/core/actions/elster/submit.ts:476 src/core/actions/elster/submit.ts:561
+#: src/core/actions/elster/submit.ts:504 src/core/actions/elster/submit.ts:592
 msgid ""
 "ERiC library not available — install/import the system library (see the "
 "accounts view)."
@@ -1382,19 +1400,19 @@ msgstr ""
 "ERiC-Bibliothek nicht verfügbar — Systembibliothek installieren/importieren "
 "(siehe Konten-Ansicht)."
 
-#: src/core/actions/elster/submit.ts:477
+#: src/core/actions/elster/submit.ts:505
 msgid "ERiC library not available."
 msgstr "ERiC-Bibliothek nicht verfügbar."
 
-#: src/core/actions/elster/submit.ts:494
+#: src/core/actions/elster/submit.ts:522
 msgid "ERiC validation failed: {error}"
 msgstr "ERiC-Validierung fehlgeschlagen: {error}"
 
-#: src/core/actions/elster/submit.ts:495
+#: src/core/actions/elster/submit.ts:523
 msgid "(no error text)"
 msgstr "(kein Fehlertext)"
 
-#: src/core/actions/elster/submit.ts:507
+#: src/core/actions/elster/submit.ts:535
 msgid ""
 "ERiC validation passed — the snapshot is “validated” now (test-first gate "
 "satisfied)."
@@ -1402,11 +1420,11 @@ msgstr ""
 "ERiC-Validierung bestanden — Snapshot ist jetzt „validated“ (test-first-Gate "
 "erfüllt)."
 
-#: src/core/actions/elster/submit.ts:562
+#: src/core/actions/elster/submit.ts:593
 msgid "ERiC not available."
 msgstr "ERiC nicht verfügbar."
 
-#: src/core/actions/elster/submit.ts:576
+#: src/core/actions/elster/submit.ts:607
 msgid ""
 "No certificate path (.pfx) configured — store it in the settings or pass it "
 "in."
@@ -1414,11 +1432,11 @@ msgstr ""
 "Kein Zertifikatspfad (.pfx) konfiguriert — in den Einstellungen hinterlegen "
 "oder mitgeben."
 
-#: src/core/actions/elster/submit.ts:577
+#: src/core/actions/elster/submit.ts:608
 msgid "No ELSTER certificate configured."
 msgstr "Kein ELSTER-Zertifikat konfiguriert."
 
-#: src/core/actions/elster/submit.ts:659
+#: src/core/actions/elster/submit.ts:690
 msgid ""
 "Careful: the filing went through, but it could not be written to the "
 "register ({error}). Please add it with `filing record`."
@@ -1426,26 +1444,26 @@ msgstr ""
 "Achtung: die Abgabe ist durch, konnte aber nicht ins Register geschrieben "
 "werden ({error}). Bitte mit `filing record` nachtragen."
 
-#: src/core/actions/elster/submit.ts:676
+#: src/core/actions/elster/submit.ts:707
 msgid "Live submission successful. Transferticket: {ticket}"
 msgstr "Echt-Versand erfolgreich. Transferticket: {ticket}"
 
-#: src/core/actions/elster/submit.ts:677 src/core/actions/projects.ts:194
+#: src/core/actions/elster/submit.ts:708 src/core/actions/projects.ts:194
 msgid "(none)"
 msgstr "(keine)"
 
-#: src/core/actions/elster/submit.ts:678
+#: src/core/actions/elster/submit.ts:709
 msgid "recorded in the register."
 msgstr "im Register erfasst."
 
-#: src/core/actions/elster/submit.ts:679
+#: src/core/actions/elster/submit.ts:710
 msgid ""
 "Test submission successful (discarded at the clearing house). Snapshot "
 "validated."
 msgstr ""
 "Test-Versand erfolgreich (verworfen am Clearing-House). Snapshot validiert."
 
-#: src/core/actions/elster/submit.ts:705
+#: src/core/actions/elster/submit.ts:736
 msgid ""
 "Transfer error (the status may be unclear, code {code}) — the status stays "
 "“submitting”, please check by hand."
@@ -1453,7 +1471,7 @@ msgstr ""
 "Übertragungsfehler (Status evtl. unklar, Code {code}) — Status „submitting“ "
 "bleibt, bitte manuell prüfen."
 
-#: src/core/actions/elster/submit.ts:709
+#: src/core/actions/elster/submit.ts:740
 msgid "ERiC refused the submission (code {code}): {error}"
 msgstr "Versand von ERiC abgelehnt (Code {code}): {error}"
 

@@ -1,5 +1,12 @@
 import { describe, it, expect } from '@gjsify/unit';
-import { buildUstvaEds, buildUstvaPortalUpload, buildUstvaPortalUploadForPeriod, parseUstvaPeriodLabel } from '../../../src/core/elster/ustva-xml.ts';
+import {
+    buildUstvaEds,
+    buildUstvaPortalUpload,
+    buildUstvaPortalUploadForPeriod,
+    buildUstvaXml,
+    isBerichtigteUstva,
+    parseUstvaPeriodLabel,
+} from '../../../src/core/elster/ustva-xml.ts';
 import type { UstvaAggregate } from '../../../src/core/elster/ustva-aggregate.ts';
 import type { ElsterConfig } from '../../../src/core/config/index.ts';
 
@@ -90,6 +97,16 @@ export default async () => {
     await describe('buildUstvaEds', async () => {
         await it('produces a stable EDS envelope', async () => {
             expect(buildUstvaEds(aggregate, config)).toBe(EXPECTED_EDS);
+        });
+
+        await it('marks a berichtigte Anmeldung with Kz 10 = 1 right after Kz 09, and only then', async () => {
+            // Without Kz 10 a corrected quarter reaches the Finanzamt as a second, unmarked return.
+            const eds = buildUstvaEds(aggregate, config, { berichtigt: true });
+            expect(eds).toMatch(/<Kz09>[^<]*<\/Kz09>\s*<Kz10>1<\/Kz10>/);
+            expect(isBerichtigteUstva(eds)).toBe(true);
+            expect(isBerichtigteUstva(buildUstvaEds(aggregate, config))).toBe(false);
+            expect(buildUstvaXml(aggregate, config, { berichtigt: true })).toContain('<Kz10>1</Kz10>');
+            expect(buildUstvaXml(aggregate, config)).not.toContain('Kz10');
         });
 
         await it('emits §13b Kennziffern (46/47/67/84/85) in numeric order, Kz 83 unchanged', async () => {
