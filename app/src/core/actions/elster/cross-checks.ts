@@ -69,6 +69,12 @@ export interface CrossCheckInputs {
      * (an EÜR entity) when omitted, preserving the strict completeness check for gbr/jumplink.
      */
     filesEuer?: boolean;
+    /**
+     * The booking window of a PERIODIC return (USt-VA), ISO dates inclusive. When set, the
+     * completeness check counts only unclassified bookings inside it: an open booking from
+     * November cannot falsify a Q3 return, and must not block filing Q3 in December.
+     */
+    bookingRange?: { from: string; to: string };
     euer?: EuerTxAggregate;
     ustvaQuarters?: UstvaYearQuarter[];
     uste?: UsteAggregate;
@@ -272,7 +278,25 @@ export function checkVollstaendigkeit(i: CrossCheckInputs): CrossCheckResult {
     const id = 'vollstaendigkeit';
     if (i.euer == null) return info(id, vollstaendigkeitLabel(), _('EÜR not available.'));
     const c = i.euer.coverage;
-    const n = c.unclassified.length;
+    const range = i.bookingRange;
+    const open = range
+        ? c.unclassified.filter((u) => u.bookingDate >= range.from && u.bookingDate <= range.to)
+        : c.unclassified;
+    const n = open.length;
+    const outside = c.unclassified.length - n;
+    if (n === 0 && outside > 0 && range) {
+        // Not an error for THIS return, but the bookings stay open for the annual forms — say so
+        // instead of the „all classified" line, which would be untrue for the year.
+        const detail = tfmt(
+            _n(
+                'No unclassified booking between {from} and {to}. {m} unclassified booking outside this period stays open for the annual returns.',
+                'No unclassified booking between {from} and {to}. {m} unclassified bookings outside this period stay open for the annual returns.',
+                outside,
+            ),
+            { from: range.from, to: range.to, m: outside },
+        );
+        return { id, label: vollstaendigkeitLabel(), status: 'warn', detail, expected: 0, actual: 0, delta: 0 };
+    }
     if (n === 0) {
         const detail = tfmt(
             _n(
@@ -446,9 +470,16 @@ function errMsg(err: unknown): string {
  */
 export async function computeCrossChecks(
     config: SyncConfig,
-    opts: { entity?: string; year: number; accountKeys?: string[]; elster?: ElsterConfig; agg?: EuerTxAggregate },
+    opts: {
+        entity?: string;
+        year: number;
+        accountKeys?: string[];
+        elster?: ElsterConfig;
+        agg?: EuerTxAggregate;
+        bookingRange?: { from: string; to: string };
+    },
 ): Promise<CrossCheckResult[]> {
-    const { year, accountKeys, elster, entity, agg } = opts;
+    const { year, accountKeys, elster, entity, agg, bookingRange } = opts;
     // "Privat" is a question of the entity KIND, not of the id — there can be several private
     // ESt profiles (one per assessed person). Fall back to the id when no manifest is in reach.
     let entityKind: string | undefined;
@@ -552,6 +583,7 @@ export async function computeCrossChecks(
         hasUst,
         hasFeststellung,
         filesEuer: !isPrivat,
+        bookingRange,
         euer,
         ustvaQuarters,
         uste,

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eu.jumplink.Steuererklaerung\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/steuererklaerung/issues\n"
-"POT-Creation-Date: 2026-11-20 08:34+0100\n"
+"POT-Creation-Date: 2026-11-21 18:42+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -100,21 +100,32 @@ msgstr ""
 msgid "Enter the address and API token of your Paperless-ngx."
 msgstr ""
 
-#: ../app-android/app/ui/beleg-eingang-view.ts:57
+#: ../app-android/app/ui/beleg-eingang-view.ts:42
+#: src/frontends/desktop/views/tx-detail-dialog.ts:371
+#: src/frontends/desktop/views/vertrag-vorschlag-dialog.ts:151
+msgid "Document"
+msgstr ""
+
+#: ../app-android/app/ui/beleg-eingang-view.ts:61
 #: src/core/actions/elster/wizard.ts:261 src/core/actions/elster/wizard.ts:347
 #: src/core/actions/elster/wizard.ts:526
 msgid "Open settings"
 msgstr ""
 
-#: ../app-android/app/ui/beleg-eingang-view.ts:58
+#: ../app-android/app/ui/beleg-eingang-view.ts:62
 msgid "Check settings"
 msgstr ""
 
-#: ../app-android/app/ui/beleg-eingang-view.ts:101
+#: ../app-android/app/ui/beleg-eingang-view.ts:70
+#: ../app-android/app/window.ts:79
+msgid "Document inbox"
+msgstr ""
+
+#: ../app-android/app/ui/beleg-eingang-view.ts:108
 msgid "Loading…"
 msgstr ""
 
-#: ../app-android/app/ui/beleg-eingang-view.ts:101
+#: ../app-android/app/ui/beleg-eingang-view.ts:108
 msgid "Load more"
 msgstr ""
 
@@ -168,10 +179,6 @@ msgstr ""
 
 #: ../app-android/app/window.ts:76
 msgid "Connection saved"
-msgstr ""
-
-#: ../app-android/app/window.ts:79
-msgid "Document inbox"
 msgstr ""
 
 #: ../app-android/app/window.ts:80
@@ -285,57 +292,57 @@ msgid ""
 "original."
 msgstr ""
 
-#: src/core/actions/elster/cross-checks.ts:115
+#: src/core/actions/elster/cross-checks.ts:121
 msgid "USt-VA (Σ quarters) vs. USt-Jahreserklärung"
 msgstr ""
 
-#: src/core/actions/elster/cross-checks.ts:116
+#: src/core/actions/elster/cross-checks.ts:122
 msgid "Steuerkonto payments vs. declared USt"
 msgstr ""
 
-#: src/core/actions/elster/cross-checks.ts:117
+#: src/core/actions/elster/cross-checks.ts:123
 msgid "EÜR profit vs. Feststellung (current profit)"
 msgstr ""
 
-#: src/core/actions/elster/cross-checks.ts:118
+#: src/core/actions/elster/cross-checks.ts:124
 msgid "Completeness of the bookings"
 msgstr ""
 
-#: src/core/actions/elster/cross-checks.ts:119
+#: src/core/actions/elster/cross-checks.ts:125
 msgid "USt plausibility check (revenue × rate vs. declared USt)"
 msgstr ""
 
-#: src/core/actions/elster/cross-checks.ts:120
+#: src/core/actions/elster/cross-checks.ts:126
 msgid "Prior-year comparison"
 msgstr ""
 
-#: src/core/actions/elster/cross-checks.ts:121
+#: src/core/actions/elster/cross-checks.ts:127
 msgid "EÜR profit vs. ESt (Einkünfte aus Gewerbebetrieb)"
 msgstr ""
 
-#: src/core/actions/elster/cross-checks.ts:123
+#: src/core/actions/elster/cross-checks.ts:129
 msgid "Entity without VAT (private, say) — no USt reconciliation."
 msgstr ""
 
-#: src/core/actions/elster/cross-checks.ts:142
-#: src/core/actions/elster/cross-checks.ts:320
+#: src/core/actions/elster/cross-checks.ts:148
+#: src/core/actions/elster/cross-checks.ts:344
 msgid "USt-Jahreserklärung not available."
 msgstr ""
 
-#: src/core/actions/elster/cross-checks.ts:143
-#: src/core/actions/elster/cross-checks.ts:209
+#: src/core/actions/elster/cross-checks.ts:149
+#: src/core/actions/elster/cross-checks.ts:215
 msgid "Quarterly USt-VA not available."
 msgstr ""
 
-#: src/core/actions/elster/cross-checks.ts:171
+#: src/core/actions/elster/cross-checks.ts:177
 msgid "config"
 msgstr ""
 
-#: src/core/actions/elster/cross-checks.ts:171
+#: src/core/actions/elster/cross-checks.ts:177
 msgid "register"
 msgstr ""
 
-#: src/core/actions/elster/cross-checks.ts:175
+#: src/core/actions/elster/cross-checks.ts:181
 msgid ""
 "Σ declared USt-VA Vorauszahlungssoll ({source}) {soll} € vs. Σ computed "
 "quarterly Zahllast {sum} € (Δ {delta} €). A Δ ≠ 0 means a wrong Soll (a "
@@ -343,7 +350,7 @@ msgid ""
 "or a missing/duplicate period in the register."
 msgstr ""
 
-#: src/core/actions/elster/cross-checks.ts:185
+#: src/core/actions/elster/cross-checks.ts:191
 msgid ""
 "CAUTION — the quarterly side is receipt-based (Paperless) and covers only "
 "{covered} € of the {total} € Vorsteuer for the year ({missing} € are "
@@ -353,53 +360,63 @@ msgid ""
 "Steuerkonto against it, not this figure."
 msgstr ""
 
-#: src/core/actions/elster/cross-checks.ts:208
+#: src/core/actions/elster/cross-checks.ts:214
 msgid "Steuerkonto overview not available."
 msgstr ""
 
-#: src/core/actions/elster/cross-checks.ts:221
+#: src/core/actions/elster/cross-checks.ts:227
 msgid "No USt declared — nothing to reconcile."
 msgstr ""
 
-#: src/core/actions/elster/cross-checks.ts:224
+#: src/core/actions/elster/cross-checks.ts:230
 msgid "USt declared, but no payment found on the Steuerkonto — please check."
 msgstr ""
 
-#: src/core/actions/elster/cross-checks.ts:227
+#: src/core/actions/elster/cross-checks.ts:233
 msgid "Declared USt and Steuerkonto payments agree."
 msgstr ""
 
-#: src/core/actions/elster/cross-checks.ts:231
+#: src/core/actions/elster/cross-checks.ts:237
 msgid ""
 "A difference is usually a timing effect (Q4/final payment settle in the "
 "following year) — check it by hand against Mein ELSTER."
 msgstr ""
 
-#: src/core/actions/elster/cross-checks.ts:236
+#: src/core/actions/elster/cross-checks.ts:242
 msgid ""
 "Declared USt (Σ Q1–Q4) {declared} € · paid to the Finanzamt over the "
 "accounts (net) {paid} € (Δ {delta} €)."
 msgstr ""
 
-#: src/core/actions/elster/cross-checks.ts:250
+#: src/core/actions/elster/cross-checks.ts:256
 msgid "No GbR/Personengesellschaft — no Feststellung."
 msgstr ""
 
-#: src/core/actions/elster/cross-checks.ts:253
+#: src/core/actions/elster/cross-checks.ts:259
 msgid "EÜR or Feststellung not available."
 msgstr ""
 
-#: src/core/actions/elster/cross-checks.ts:260
+#: src/core/actions/elster/cross-checks.ts:266
 msgid ""
 "EÜR profit {expected} € · current profit allocated in the Feststellung "
 "{actual} € (Δ {delta} €)."
 msgstr ""
 
-#: src/core/actions/elster/cross-checks.ts:273
+#: src/core/actions/elster/cross-checks.ts:279
 msgid "EÜR not available."
 msgstr ""
 
-#: src/core/actions/elster/cross-checks.ts:279
+#: src/core/actions/elster/cross-checks.ts:292
+msgid ""
+"No unclassified booking between {from} and {to}. {m} unclassified booking "
+"outside this period stays open for the annual returns."
+msgid_plural ""
+"No unclassified booking between {from} and {to}. {m} unclassified bookings "
+"outside this period stay open for the annual returns."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/core/actions/elster/cross-checks.ts:303
 msgid ""
 "All {n} booking in the active period is classified (via receipt {byDoc} / "
 "via rule {byRule})."
@@ -409,7 +426,7 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/core/actions/elster/cross-checks.ts:293
+#: src/core/actions/elster/cross-checks.ts:317
 msgid ""
 "{n} unclassified private booking — the ESt rests on configuration values "
 "(wages/insurance/…), not on these bookings. Look through them for deductible "
@@ -423,7 +440,7 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/core/actions/elster/cross-checks.ts:303
+#: src/core/actions/elster/cross-checks.ts:327
 msgid ""
 "{n} unclassified booking — it falsifies the profit, the USt and every "
 "derived figure. Settle it before filing (elster euer report --by "
@@ -435,21 +452,21 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/core/actions/elster/cross-checks.ts:327
+#: src/core/actions/elster/cross-checks.ts:351
 msgid ""
 "USt expected from the revenue: 19 % of {net19} € + 7 % of {net7} € = "
 "{implied} € · USt collected per the return {declared} € (Δ {delta} €)."
 msgstr ""
 
-#: src/core/actions/elster/cross-checks.ts:357
+#: src/core/actions/elster/cross-checks.ts:381
 msgid "Entity without an EÜR — no reconciliation with the ESt."
 msgstr ""
 
-#: src/core/actions/elster/cross-checks.ts:358
+#: src/core/actions/elster/cross-checks.ts:382
 msgid "EÜR report not available — reconciliation skipped."
 msgstr ""
 
-#: src/core/actions/elster/cross-checks.ts:365
+#: src/core/actions/elster/cross-checks.ts:389
 msgid ""
 "No ESt declares this profit as its Einkünfte aus Gewerbebetrieb. If one "
 "does, set `einkuenfte_gewerbe_quelle: \"{entity}\"` in that year’s est "
@@ -457,20 +474,20 @@ msgid ""
 "silence."
 msgstr ""
 
-#: src/core/actions/elster/cross-checks.ts:387
+#: src/core/actions/elster/cross-checks.ts:411
 msgid ""
 "ESt profile “{profile}” declares {actual} € as Einkünfte aus Gewerbebetrieb "
 "— matches the EÜR profit {expected} €."
 msgstr ""
 
-#: src/core/actions/elster/cross-checks.ts:393
+#: src/core/actions/elster/cross-checks.ts:417
 msgid ""
 "ESt profile “{profile}” declares {actual} € as Einkünfte aus Gewerbebetrieb, "
 "the Anlage EÜR arrives at {expected} € (Δ {delta} €). Both figures go to the "
 "same Finanzamt and have to agree."
 msgstr ""
 
-#: src/core/actions/elster/cross-checks.ts:400
+#: src/core/actions/elster/cross-checks.ts:424
 msgid ""
 "This ESt has already been transmitted — filing the Anlage EÜR with the "
 "correct profit is still right (it IS the profit determination, the Finanzamt "
@@ -478,11 +495,11 @@ msgid ""
 "ESt; § 153 AO applies if the return was too low because of it."
 msgstr ""
 
-#: src/core/actions/elster/cross-checks.ts:402
+#: src/core/actions/elster/cross-checks.ts:426
 msgid "Bring the ESt configuration in line before filing."
 msgstr ""
 
-#: src/core/actions/elster/cross-checks.ts:412
+#: src/core/actions/elster/cross-checks.ts:436
 msgid ""
 "An automatic prior-year comparison ({prev} ↔ {year}) is not implemented yet "
 "— until then, check the prior-year figures by hand (follow-up)."
@@ -993,73 +1010,73 @@ msgid ""
 "vendor in a support case, and only with your explicit permission."
 msgstr ""
 
-#: src/core/actions/elster/signoffs.ts:114
+#: src/core/actions/elster/signoffs.ts:115
 msgid ""
 "The release points at an outdated snapshot state — please release again."
 msgstr ""
 
-#: src/core/actions/elster/signoffs.ts:127
+#: src/core/actions/elster/signoffs.ts:128
 msgid "No filing snapshot present."
 msgstr ""
 
-#: src/core/actions/elster/signoffs.ts:130
-#: src/core/actions/elster/signoffs.ts:182
+#: src/core/actions/elster/signoffs.ts:131
+#: src/core/actions/elster/signoffs.ts:183
 msgid "No release (sign-off) present."
 msgstr ""
 
-#: src/core/actions/elster/signoffs.ts:133
+#: src/core/actions/elster/signoffs.ts:134
 msgid "The release has been revoked."
 msgstr ""
 
-#: src/core/actions/elster/signoffs.ts:142
+#: src/core/actions/elster/signoffs.ts:143
 msgid ""
 "The data has changed since the release (drift) — capture and release again."
 msgstr ""
 
-#: src/core/actions/elster/signoffs.ts:150
+#: src/core/actions/elster/signoffs.ts:151
 msgid ""
 "Release valid, but the cross-checks were not clean at the time (errors) — "
 "settle before filing."
 msgstr ""
 
-#: src/core/actions/elster/signoffs.ts:175
+#: src/core/actions/elster/signoffs.ts:176
 #: src/core/actions/elster/submit.ts:247 src/core/actions/elster/submit.ts:404
 msgid "No filing snapshot present — capture a snapshot first."
 msgstr ""
 
-#: src/core/actions/elster/signoffs.ts:177
+#: src/core/actions/elster/signoffs.ts:178
 msgid ""
 "Snapshot outdated — the underlying data has changed since it was captured; "
 "capture again."
 msgstr ""
 
-#: src/core/actions/elster/signoffs.ts:184
+#: src/core/actions/elster/signoffs.ts:185
 msgid "The release has been revoked — please release again."
 msgstr ""
 
-#: src/core/actions/elster/signoffs.ts:194
+#: src/core/actions/elster/signoffs.ts:195
 msgid ""
 "The cross-checks were not clean at the release (errors) — settle before "
 "filing."
 msgstr ""
 
-#: src/core/actions/elster/signoffs.ts:206
+#: src/core/actions/elster/signoffs.ts:207
 msgid ""
 "No filing snapshot present — capture a snapshot (elster snapshot) first, "
 "then release."
 msgstr ""
 
-#: src/core/actions/elster/signoffs.ts:211
+#: src/core/actions/elster/signoffs.ts:212
 msgid ""
 "The snapshot is outdated (the data has changed since it was captured) — "
 "capture it again before releasing (elster snapshot)."
 msgstr ""
 
-#: src/core/actions/elster/signoffs.ts:272
+#: src/core/actions/elster/signoffs.ts:273
 msgid "Snapshot “{id}” does not match {wanted} (it is {actual})."
 msgstr ""
 
-#: src/core/actions/elster/signoffs.ts:426
+#: src/core/actions/elster/signoffs.ts:430
 msgid "Release “{id}” belongs to entity “{owner}”, not “{entity}”."
 msgstr ""
 
@@ -12587,11 +12604,6 @@ msgstr ""
 
 #: src/frontends/desktop/views/tx-detail-dialog.ts:361
 msgid "Document #{id}"
-msgstr ""
-
-#: src/frontends/desktop/views/tx-detail-dialog.ts:371
-#: src/frontends/desktop/views/vertrag-vorschlag-dialog.ts:151
-msgid "Document"
 msgstr ""
 
 #: src/frontends/desktop/views/tx-detail-dialog.ts:377

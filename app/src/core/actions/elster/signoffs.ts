@@ -37,6 +37,7 @@ import {
     type CrossCheckSummary,
 } from './cross-checks.ts';
 import { computeInputFingerprint } from './fingerprint.ts';
+import { ustvaPeriode } from '../../elster/frei-verfuegbar.ts';
 import { _, fmt } from '../../lib/i18n.ts';
 import { assertFormType, getFilingSnapshot, latestFilingSnapshot, resolveEntityScope } from './snapshots.ts';
 
@@ -287,12 +288,15 @@ export async function signOffFiling(opts: {
     // NOT clean (conservative: an un-verifiable return must not read as released-clean).
     let crossChecks: SignOffResult['crossChecks'] = null;
     let crossChecksClean = false;
+    // A periodic return (USt-VA) is judged on its own months, not on bookings of later ones.
+    const periode = bound.period ? ustvaPeriode(bound.period) : null;
     try {
         const results = await computeCrossChecks(config, {
             entity: opts.entity,
             year: opts.year,
             accountKeys: scope.accountKeys,
             elster: scope.elster,
+            bookingRange: periode ? { from: periode.start, to: periode.end } : undefined,
         });
         const summary = summarizeCrossChecks(results);
         crossChecks = { summary, results };

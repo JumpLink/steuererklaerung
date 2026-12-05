@@ -164,8 +164,12 @@ export function snapshotCoversPeriod(
     period: string | null | undefined,
 ): boolean {
     if (!period) return true;
-    const fromFigures = (snapshot.figures as { period?: string } | undefined)?.period;
-    return (snapshot.period ?? fromFigures) === period;
+    return snapshotPeriod(snapshot) === period;
+}
+
+/** The sub-year period a snapshot names (`2026-Q3`), from its column or, for older rows, its figures. */
+export function snapshotPeriod(snapshot: { period?: string | null; figures?: unknown }): string | undefined {
+    return snapshot.period ?? (snapshot.figures as { period?: string } | undefined)?.period ?? undefined;
 }
 
 /**
@@ -365,14 +369,17 @@ export function evaluateSubmitReadiness(opts: {
     const datenartVersion = datenartVersionFor(form, opts.year, snapshot.xml);
     const stale = isSnapshotStale(snapshot);
     const herstellerIdMissing = hasPlaceholderHerstellerId(snapshot.xml);
+    // A snapshot picked by id names its own period. Without it, a Q3 send would count every
+    // earlier quarter's submission as „already filed".
+    const period = opts.period ?? snapshotPeriod(snapshot);
     const gate =
         opts.mode === 'live'
-            ? evaluateSubmissionGate({ entity: opts.entity, year: opts.year, formType: form, period: opts.period })
+            ? evaluateSubmissionGate({ entity: opts.entity, year: opts.year, formType: form, period })
             : undefined;
     const alreadyFiled =
         opts.mode === 'live' &&
         listFilingSnapshots(opts.entity, opts.year, form).some(
-            (s) => s.status === 'submitted' && snapshotCoversPeriod(s, opts.period),
+            (s) => s.status === 'submitted' && snapshotCoversPeriod(s, period),
         );
 
     const { ready, blockers } = computeSubmitReadiness({
@@ -535,6 +542,9 @@ export async function submitFiling(opts: SubmitFilingOptions): Promise<SubmitFil
 
     const snapshot = readiness.snapshot;
     const datenartVersion = readiness.datenartVersion!;
+    // The period the snapshot itself names wins over a missing --period: a correction must replace
+    // the filing of ITS quarter, and the register entry must land on that quarter, not the year.
+    const period = opts.period ?? snapshotPeriod(snapshot);
 
     // Which filing does a correction replace? Read BEFORE the send: afterwards this snapshot is
     // itself `submitted` and would be indistinguishable from the one being superseded. Only the
@@ -542,7 +552,7 @@ export async function submitFiling(opts: SubmitFilingOptions): Promise<SubmitFil
     // transmission by.
     const supersededTicket = opts.isCorrection
         ? (listFilingSnapshots(opts.entity, opts.year, assertFormType(opts.formType))
-              .filter((s) => s.status === 'submitted' && s.id !== snapshot.id)
+              .filter((s) => s.status === 'submitted' && s.id !== snapshot.id && snapshotCoversPeriod(s, period))
               .find((s) => s.transferTicket)?.transferTicket ?? null)
         : null;
 
@@ -637,7 +647,7 @@ export async function submitFiling(opts: SubmitFilingOptions): Promise<SubmitFil
                 recordFiling({
                     entityId: opts.entity,
                     kind: filingKindForForm(opts.formType as FilingForm),
-                    period: filingPeriodForScope(opts.formType as FilingForm, opts.year, opts.period),
+                    period: filingPeriodForScope(opts.formType as FilingForm, opts.year, period),
                     filedAt: submittedAt,
                     declaredAmount: declaredAmountFromSnapshot(assertFormType(opts.formType), snapshot.figures),
                     // PERSISTED into the filing register — stays German so the stored records read

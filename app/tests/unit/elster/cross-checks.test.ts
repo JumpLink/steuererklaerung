@@ -259,6 +259,27 @@ export default async () => {
             expect(v.actual).toBe(3);
         });
 
+        await it('a periodic return counts only the unclassified bookings inside its window', async () => {
+            // The fixture's open bookings are dated 2025-06-01: they block Q2, not Q3.
+            const q2 = evaluateCrossChecks({
+                ...reconciling,
+                euer: euerFixture(2000, 3),
+                bookingRange: { from: '2025-04-01', to: '2025-06-30' },
+            });
+            expect(byId(q2, 'vollstaendigkeit').status).toBe('error');
+            expect(byId(q2, 'vollstaendigkeit').actual).toBe(3);
+
+            const q3 = evaluateCrossChecks({
+                ...reconciling,
+                euer: euerFixture(2000, 3),
+                bookingRange: { from: '2025-07-01', to: '2025-09-30' },
+            });
+            const v = byId(q3, 'vollstaendigkeit');
+            expect(v.status).toBe('warn');
+            expect(v.actual).toBe(0);
+            expect(v.detail).toContain('3');
+        });
+
         await it('only warns (not errors) on unclassified bookings for a config-driven privat ESt', async () => {
             // A pure Arbeitnehmer-ESt is config-driven → private-account bookings do not distort it.
             const r = evaluateCrossChecks({ ...reconciling, filesEuer: false, euer: euerFixture(2000, 42) });
