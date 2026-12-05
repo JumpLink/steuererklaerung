@@ -3,6 +3,7 @@ import {
     computeSubmitReadiness,
     datenartVersionFor,
     snapshotCoversPeriod,
+    snapshotPeriod,
     declaredAmountFromSnapshot,
     mayHaveTransmitted,
     hasPlaceholderHerstellerId,
@@ -288,6 +289,16 @@ export default async function () {
         it('matches everything for an annual form, which has one slot per year', () => {
             expect(snapshotCoversPeriod({ period: null }, undefined)).toBe(true);
             expect(snapshotCoversPeriod({ period: '2026-Q1' }, undefined)).toBe(true);
+        });
+
+        it('takes the period from a snapshot picked by id, so Q3 is not blocked by a filed Q2', () => {
+            // The regression: `submit --snapshot-id` without --period left the period empty, which
+            // matches every submitted snapshot of the year as "already filed".
+            const q3 = { period: '2026-Q3' };
+            const filedQ2 = { period: '2026-Q2' };
+            expect(snapshotCoversPeriod(filedQ2, snapshotPeriod(q3))).toBe(false);
+            expect(snapshotPeriod({ period: null, figures: { period: '2026-Q1' } })).toBe('2026-Q1');
+            expect(snapshotPeriod({ period: null })).toBeUndefined();
         });
     });
 
