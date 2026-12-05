@@ -204,6 +204,20 @@ export default async function () {
                 expect(r.ready).toBe(false);
                 expect(r.blockers.join(' ')).toContain('nothing to correct');
             });
+            it('requires a USt-VA correction to declare itself (Kz 10), and a plain send not to', () => {
+                const unmarked = computeSubmitReadiness(
+                    live({ alreadyFiled: true, isCorrection: true, declaresBerichtigung: false }),
+                );
+                expect(unmarked.ready).toBe(false);
+                expect(unmarked.blockers.join(' ')).toContain('Kz 10');
+                const marked = computeSubmitReadiness(
+                    live({ alreadyFiled: true, isCorrection: true, declaresBerichtigung: true }),
+                );
+                expect(marked.ready).toBe(true);
+                const stray = computeSubmitReadiness(live({ declaresBerichtigung: true }));
+                expect(stray.ready).toBe(false);
+                expect(stray.blockers.join(' ')).toContain('--korrektur');
+            });
         });
     });
 

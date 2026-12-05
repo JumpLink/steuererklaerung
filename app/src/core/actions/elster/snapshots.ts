@@ -154,9 +154,17 @@ export async function createFilingSnapshot(
     entity: string,
     year: number,
     formType: string,
-    opts: { quarter?: number; month?: number } = {},
+    opts: {
+        quarter?: number;
+        month?: number;
+        /** USt-VA only: capture a berichtigte Anmeldung (Kz 10 = 1) for a period already filed. */
+        berichtigt?: boolean;
+    } = {},
 ): Promise<FilingSnapshot> {
     const form = assertFormType(formType);
+    if (opts.berichtigt && form !== 'ustva') {
+        throw new Error(`Kz 10 (berichtigte Anmeldung) gibt es nur bei der USt-VA, nicht bei ${form}.`);
+    }
     const config = loadPaperlessConfig();
     const scope = resolveEntityScope(entity);
     const elster = scope.elster;
@@ -195,7 +203,7 @@ export async function createFilingSnapshot(
         const cfg: ElsterConfig = { ...elster, period, schema_version: year };
         const result = await aggregateUstvaDerPeriode(cfg);
         const agg = result.aggregate;
-        xml = buildUstvaEds(agg, cfg);
+        xml = buildUstvaEds(agg, cfg, { berichtigt: opts.berichtigt });
         const zahllast = round2((agg.net_19 * 19) / 100 + (agg.net_7 * 7) / 100 - agg.vat_in);
         figures.period = periodLabel(cfg.period, year);
         figures.headline = { net_19: agg.net_19, net_7: agg.net_7, vat_in: agg.vat_in, zahllast };

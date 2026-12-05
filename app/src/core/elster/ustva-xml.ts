@@ -15,6 +15,20 @@ import { toElsterSteuernummer, bufaFromElsterSteuernummer } from './steuernummer
 
 const USTVA_NS_PREFIX = 'http://finkonsens.de/elster/elsteranmeldung/ustva/v';
 
+/** Options that change what the return SAYS about itself, not its figures. */
+export interface UstvaXmlOptions {
+    /**
+     * A berichtigte Anmeldung: replaces a USt-VA already filed for the same period. Sets Kz 10 = 1,
+     * the field the Finanzamt reads to treat the second filing as a correction rather than a duplicate.
+     */
+    berichtigt?: boolean;
+}
+
+/** Whether a frozen USt-VA XML declares itself a berichtigte Anmeldung (Kz 10 = 1). */
+export function isBerichtigteUstva(xml: string): boolean {
+    return /<Kz10>1<\/Kz10>/.test(xml);
+}
+
 /** One USt-VA Kennzahl: the element name (`Kz81`) and its already-formatted value string. */
 interface UstvaKz {
     kz: string;
@@ -57,7 +71,7 @@ function computeUstvaKennzahlen(aggregate: UstvaAggregate): UstvaKz[] {
 /**
  * Build USt-VA XML string (content suitable for ISO-8859-15; use only ASCII to avoid encoding issues).
  */
-export function buildUstvaXml(aggregate: UstvaAggregate, config: ElsterConfig): string {
+export function buildUstvaXml(aggregate: UstvaAggregate, config: ElsterConfig, opts: UstvaXmlOptions = {}): string {
     const version = String(config.schema_version);
     const ns = USTVA_NS_PREFIX + version;
     const zeitraum = getZeitraum(config.period);
@@ -76,6 +90,7 @@ export function buildUstvaXml(aggregate: UstvaAggregate, config: ElsterConfig): 
         `      <Zeitraum>${escapeXml(zeitraum)}</Zeitraum>\n` +
         `      <Steuernummer>${escapeXml(toElsterSteuernummer(config.tax_number))}</Steuernummer>\n` +
         `      <Kz09>${PLACEHOLDER_HERSTELLER_ID}</Kz09>\n` +
+        (opts.berichtigt ? '      <Kz10>1</Kz10>\n' : '') +
         (kzLines.length > 0 ? kzLines.join('\n') + '\n' : '') +
         '    </Umsatzsteuervoranmeldung>\n' +
         '  </Steuerfall>\n' +
@@ -97,7 +112,7 @@ function getZeitraum(period: ElsterConfig['period']): string {
  * Build a complete EDS (ELSTER DatenSatz) XML suitable for ERiC's EricBearbeiteVorgang.
  * Wraps the inner Anmeldungssteuern content in the required TransferHeader + NutzdatenHeader envelope.
  */
-export function buildUstvaEds(aggregate: UstvaAggregate, config: ElsterConfig): string {
+export function buildUstvaEds(aggregate: UstvaAggregate, config: ElsterConfig, opts: UstvaXmlOptions = {}): string {
     const version = String(config.schema_version);
     const ns = USTVA_NS_PREFIX + version;
     const zeitraum = getZeitraum(config.period);
@@ -146,6 +161,7 @@ export function buildUstvaEds(aggregate: UstvaAggregate, config: ElsterConfig): 
         `                            <Zeitraum>${escapeXml(zeitraum)}</Zeitraum>\n` +
         `                            <Steuernummer>${escapeXml(toElsterSteuernummer(config.tax_number))}</Steuernummer>\n` +
         `                            <Kz09>${escapeXml(herstellerId)}</Kz09>\n` +
+        (opts.berichtigt ? `${ind}<Kz10>1</Kz10>\n` : '') +
         `${kzBlock.join('\n')}\n` +
         '                        </Umsatzsteuervoranmeldung>\n' +
         '                    </Steuerfall>\n' +
