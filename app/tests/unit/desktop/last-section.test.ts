@@ -7,6 +7,7 @@
 import Gio from '@girs/gio-2.0';
 import { describe, expect, it } from '@gjsify/unit';
 
+import { appIdFor, buildProfile } from '../../../src/core/build-profile.ts';
 import type { NavViewId } from '../../../src/frontends/desktop/nav.ts';
 import {
     buildLastSections,
@@ -14,6 +15,7 @@ import {
     gioSettingsStore,
     parseLastSections,
     resolveLastSection,
+    SCHEMA_ID,
     schemaIsAvailable,
     type LastSectionStore,
 } from '../../../src/frontends/desktop/last-section.ts';
@@ -93,9 +95,14 @@ export default async () => {
             expect(store.getLastSection('gbr')).toBe('konten');
         });
 
+        it('the schema id follows the build profile', () => {
+            expect(SCHEMA_ID).toBe(appIdFor(buildProfile));
+            expect(appIdFor('development')).toBe('eu.jumplink.Steuererklaerung.Devel');
+        });
+
         it('schemaIsAvailable reports whether the default source has the schema', () => {
             const source = Gio.SettingsSchemaSource.get_default();
-            const has = source !== null && source.lookup('eu.jumplink.Steuererklaerung', true) !== null;
+            const has = source !== null && source.lookup(SCHEMA_ID, true) !== null;
             expect(schemaIsAvailable()).toBe(has);
         });
 
