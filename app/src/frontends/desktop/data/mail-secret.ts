@@ -6,10 +6,11 @@
  * keyring reads as "no stored password" and the dialog asks for it.
  */
 
+import { APP_ID_NOW } from '../../../core/build-profile.ts';
 import { secretStore, type SecretRef } from '../../../core/secrets/store.ts';
 import { entitySchema, secret } from './libsecret.ts';
 
-const SCHEMA_NAME = 'eu.jumplink.Steuererklaerung.MailPassword';
+const SCHEMA_NAME = `${APP_ID_NOW}.MailPassword`;
 const LABEL = 'Steuererklärung — Passwort des Mail-Versandkontos';
 
 /** The OS store from `core/secrets/store.ts` stands in where libsecret is missing (macOS, Windows). */

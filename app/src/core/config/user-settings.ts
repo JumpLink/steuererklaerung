@@ -23,11 +23,12 @@ import { chmodSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSy
 import { dirname } from 'node:path';
 import { z } from 'zod';
 
+import { APP_ID_NOW } from '../build-profile.ts';
 import { joinFor, xdgConfigHome, xdgDataHome, type PathContext } from '../paths.ts';
 import { getManifestPath } from './manifest.ts';
 
-/** The canonical application id — the settings directory name. */
-export const SETTINGS_APP_ID = 'eu.jumplink.Steuererklaerung';
+/** The application id of this build (`<id>.Devel` under the development profile) — the settings directory name. */
+export const SETTINGS_APP_ID = APP_ID_NOW;
 
 export const USER_SETTINGS_VERSION = 1;
 

@@ -7,10 +7,12 @@
  * know the id of the previous one.
  */
 
+import { APP_ID_NOW } from '../build-profile.ts';
+
 export type NotificationUrgency = 'low' | 'normal' | 'critical';
 
 /** The flatpak `appId` of the app (`gjsify.flatpak` in `app/package.json`). Groups only where its desktop entry is installed. */
-export const DESKTOP_ENTRY = 'eu.jumplink.Steuererklaerung';
+export const DESKTOP_ENTRY = APP_ID_NOW;
 
 /** The sender's display name when a caller names none. */
 export const DEFAULT_APP_NAME = 'Steuererklärung';
