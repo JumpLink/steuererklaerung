@@ -6133,7 +6133,7 @@ msgid "Link receipt"
 msgstr ""
 
 #: src/frontends/desktop/views/beleg-link-dialog.ts:65
-msgid "Looking for matching receipts …"
+msgid "Looking for suggested receipts …"
 msgstr ""
 
 #: src/frontends/desktop/views/beleg-link-dialog.ts:91
@@ -6163,7 +6163,7 @@ msgid "net {amount}"
 msgstr ""
 
 #: src/frontends/desktop/views/beleg-link-dialog.ts:151
-msgid "Matching receipts"
+msgid "Suggested receipts"
 msgstr ""
 
 #: src/frontends/desktop/views/beleg-link-dialog.ts:152

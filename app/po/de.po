@@ -6800,8 +6800,8 @@ msgid "Link receipt"
 msgstr "Beleg verknüpfen"
 
 #: src/frontends/desktop/views/beleg-link-dialog.ts:65
-msgid "Looking for matching receipts …"
-msgstr "Suche passende Belege …"
+msgid "Looking for suggested receipts …"
+msgstr "Suche Belegvorschläge …"
 
 #: src/frontends/desktop/views/beleg-link-dialog.ts:91
 msgid "Could not determine receipt candidates"
@@ -6833,8 +6833,8 @@ msgid "net {amount}"
 msgstr "netto {amount}"
 
 #: src/frontends/desktop/views/beleg-link-dialog.ts:151
-msgid "Matching receipts"
-msgstr "Passende Belege"
+msgid "Suggested receipts"
+msgstr "Vorgeschlagene Belege"
 
 #: src/frontends/desktop/views/beleg-link-dialog.ts:152
 msgid "Tap to link the receipt to this transaction."
