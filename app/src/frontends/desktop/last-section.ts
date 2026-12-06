@@ -12,6 +12,7 @@
 
 import Gio from '@girs/gio-2.0';
 
+import { APP_ID_NOW } from '../../core/build-profile.ts';
 import { loadUserSettings, updateUserSettings } from '../../core/config/user-settings.ts';
 import type { NavViewId } from './nav.ts';
 
@@ -22,7 +23,8 @@ export interface LastSectionStore {
     setLastSection(entityId: string, view: NavViewId): void;
 }
 
-const SCHEMA_ID = 'eu.jumplink.Steuererklaerung';
+/** The schema follows the build profile: `ship` rewrites it to `<id>.Devel` for the development build. */
+export const SCHEMA_ID = APP_ID_NOW;
 const KEY = 'last-sections';
 /** Unit separator: entity id and view id must never contain this character. */
 const SEP = '\x1f';
