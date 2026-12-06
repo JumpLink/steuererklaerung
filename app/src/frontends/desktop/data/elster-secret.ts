@@ -12,10 +12,11 @@
  */
 
 import { _, fmt } from '../i18n.ts';
+import { APP_ID_NOW } from '../../../core/build-profile.ts';
 import { secretStore, type SecretRef } from '../../../core/secrets/store.ts';
 import { entitySchema, secret, type SecretApi, type SecretSchema } from './libsecret.ts';
 
-const SCHEMA_NAME = 'eu.jumplink.Steuererklaerung.ElsterPin';
+const SCHEMA_NAME = `${APP_ID_NOW}.ElsterPin`;
 const LABEL = 'Steuererklärung — ELSTER-Zertifikats-PIN';
 
 /**

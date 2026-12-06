@@ -10,4 +10,4 @@ bash dev/compile-schemas.sh
 
 export XDG_DATA_DIRS="${PWD}/data${XDG_DATA_DIRS:+:${XDG_DATA_DIRS}}"
 
-exec gjsify run dist/app/steuer-app.gjs.mjs "$@"
+exec gjsify run "${STEUER_BUNDLE:-dist/app/steuer-app.gjs.mjs}" "$@"

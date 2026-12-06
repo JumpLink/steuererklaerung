@@ -1,3 +1,5 @@
+import { APP_ID_NOW, buildProfile, builtVersion } from '../../core/build-profile.ts';
+
 /**
  * Identity constants for the native GNOME (GTK4 + libadwaita) front-end.
  *
@@ -17,9 +19,9 @@
  * single-instance app instead of remote-activating it — the fix for the "can't screenshot while the
  * app is already open" blocker. Prod uses the canonical id.
  */
-export const APP_ID = process.env.STEUER_APP_ID || 'eu.jumplink.Steuererklaerung';
-export const APP_NAME = 'Steuererklärung';
-export const APP_VERSION = '0.1.9';
+export const APP_ID = process.env.STEUER_APP_ID || APP_ID_NOW;
+export const APP_NAME = buildProfile === 'development' ? 'Steuererklärung (Dev)' : 'Steuererklärung';
+export const APP_VERSION = builtVersion ?? '0.1.9';
 /** Where people report errors and missing cases — the metainfo's bugtracker URL. */
 export const ISSUES_URL = 'https://github.com/JumpLink/steuererklaerung/issues';
 

@@ -28,6 +28,7 @@ parent (`chore: bump steuererklaerung (…)`); never stage across that boundary 
 |run: `gjsify run start <args>` — args are forwarded, **no `--` separator**
 (`gjsify run start paperless documents --query="…"`); the `start` script sets
 `GI_TYPELIB_PATH`/`LD_LIBRARY_PATH`, a bare `gjs -m dist/…` won't find the native bridges
+|dev profile: `gjsify run build:app:dev` / `start:app:dev` / `ship:dev` — id `eu.jumplink.Steuererklaerung.Devel`, own settings dir + keyring schemas, "(Dev)" name
 |rebuild: `gjsify run build` (→ `dist/steuer.gjs.mjs`); Paperless/read commands run off the
 existing bundle, **elster/tax-logic changes need a rebuild**
 |gates: `gjsify run check` (tsc + `check:glossary` + `check:fields` + `check:ai`, incl. the web

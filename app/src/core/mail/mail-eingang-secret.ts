@@ -11,9 +11,10 @@
  * then the keyring. A missing or locked keyring reads as "no password", never as an error.
  */
 
+import { APP_ID_NOW } from '../build-profile.ts';
 import { secretStore, type SecretRef } from '../secrets/store.ts';
 
-const KEYRING_SERVICE = 'eu.jumplink.Steuererklaerung.MailEingang';
+const KEYRING_SERVICE = `${APP_ID_NOW}.MailEingang`;
 
 /** Where a resolved password came from — reported so a failure names the source that was used. */
 export type MailPasswordSource = 'env' | 'keyring';
