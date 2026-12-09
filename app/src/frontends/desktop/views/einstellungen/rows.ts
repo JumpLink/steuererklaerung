@@ -61,12 +61,15 @@ export function spinRow(
     opts: { digits: number; lower: number; upper: number },
     onChange: (value: number) => void,
 ): Adw.SpinRow {
+    // `value` LAST: GObject applies the properties in the order given, and GtkAdjustment clamps the
+    // value to the range set so far. With `value` first, upper was still 0, so every stored amount
+    // showed as 0,00 — and one click on "+" then saved 0,01 over the real figure.
     const adjustment = new Gtk.Adjustment({
-        value,
         lower: opts.lower,
         upper: opts.upper,
         stepIncrement: opts.digits > 0 ? 0.01 : 1,
         pageIncrement: opts.digits > 0 ? 100 : 10,
+        value,
     });
     const row = new Adw.SpinRow({ title, adjustment, digits: opts.digits }); // value already set → no init notify
     // DEBOUNCED, because `notify::value` fires per step: holding the + button for a second produced
