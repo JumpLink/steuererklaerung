@@ -40,6 +40,7 @@ import type { DmsProvider } from '@steuererklaerung/dms';
 import { assignAccount, removeEntity, updateEntity } from '../../actions/entities.ts';
 import { removeConnection } from '../../actions/accounts.ts';
 import { addProject, removeProject, updateProject } from '../../actions/projects.ts';
+import { entscheideProjekt, entferneProjektRegel, merkeProjektRegel } from '../../actions/projekt-zuordnung.ts';
 import { createInvoiceFromTime } from '../../actions/time-invoice.ts';
 import {
     addTimeEntry,
@@ -53,6 +54,7 @@ import { belegeAusMailAbrufenFuer } from '../../actions/mail-eingang.ts';
 import { gioMailConnector } from '../../clients/imap/index.ts';
 import { upsertKind, removeKind } from '../../actions/est-kinder.ts';
 import { rememberRule } from '../../actions/classification-rules.ts';
+import { saveAufwandRegeln, saveNeedleList } from '../../actions/classification-rules.ts';
 import {
     rememberDokumentRegelFromDocument,
     saveDokumentRegeln,
@@ -68,9 +70,39 @@ import { storeReceipt, updateReceiptMetadata } from '../../actions/documents.ts'
 import { saveOutgoingInvoiceDraft } from '../../actions/outgoing-invoices.ts';
 import { reconcileRecurringInvoices } from '../../actions/recurring-invoices.ts';
 import { classifyDocuments } from '../../actions/paperless/classify-documents.ts';
+import { reviewMetadata } from '../../actions/paperless/review-metadata.ts';
+import {
+    archiveContractRecord,
+    decideContractTransaction,
+    linkContractDocument,
+    saveContractRecord,
+} from '../../actions/contracts.ts';
 import { createFilingSnapshot } from '../../actions/elster/snapshots.ts';
 import { signOffFiling } from '../../actions/elster/signoffs.ts';
 import { submitFiling } from '../../actions/elster/submit.ts';
+import { importContacts, removeContact, saveContact } from '../../actions/contacts.ts';
+import {
+    cancelOutgoingInvoice,
+    deleteOutgoingInvoiceDraft,
+    finalizeOutgoingInvoice,
+    markOutgoingInvoicePaid,
+} from '../../actions/outgoing-invoices.ts';
+import { clearRechnungProjekt, setRechnungProjekt } from '../../actions/rechnung-projekt.ts';
+import { saveSchedule } from '../../actions/recurring-schedules.ts';
+import { createRecurringInvoiceDraft } from '../../actions/recurring-invoices.ts';
+import { acknowledgePrivacy } from '../../actions/elster/privacy-ack.ts';
+import { decideApprovalRequest } from '../../actions/assistant/approvals.ts';
+import { applyEntitySetup } from '../../actions/entity-setup.ts';
+import { connectFints, connectQonto, runImport } from '../../actions/accounts.ts';
+import { importBmfRates } from '../../config/bmf-import.ts';
+import { patchUserSettings } from '../../config/user-settings.ts';
+import { loadRecurringInvoices, saveRecurringInvoices } from '../../config/accessors.ts';
+import { applySentLog, type SentLog } from '../../actions/send-invoice-email.ts';
+import { recordInvoiceMail } from '@steuererklaerung/store';
+import { withLedger } from '../../actions/ledger-scope.ts';
+import { claimSupportPrompt } from '../../config/support-prompt.ts';
+import { getManifestPath, loadPaperlessConfig } from '../../config/index.ts';
+import { saveElsterSubmitter, saveEricHome, saveKeystorePath } from '../../config/accessors.ts';
 
 import { defineAction, getAction, registerAction, type ActionDefinition, type ActionEffects } from '../registry.ts';
 import { resolveEntityDms } from '../../actions/link-candidates.ts';
@@ -89,6 +121,16 @@ import {
 } from '../../config/accessors.ts';
 import { resolveEntityElster, resolveEntityEst } from '../../config/index.ts';
 import * as s from './schemas.ts';
+import { confirmClassification } from '../../actions/classifications.ts';
+import { removeErstattungLink } from '../../actions/erstattungen.ts';
+import { markHinweisOk } from '../../actions/elster/hinweise.ts';
+import { entwerfeMahnung, markiereMahnungVersandt } from '../../actions/forderungen.ts';
+import { nimmProjektEntscheidungZurueck } from '../../actions/projekt-zuordnung.ts';
+import { loadHinweise } from '../../presenters/hinweise.ts';
+import { loadZuPruefen } from '../../presenters/zu-pruefen.ts';
+import { hebeAufteilungAuf, speichereAufteilung } from '../../presenters/aufteilung.ts';
+import { weiseProjektZu } from '../../presenters/projekt.ts';
+import { entityOfId, sessionOf } from './session.ts';
 
 /**
  * The DMS provider for an entity, resolved the way the core resolves it.
@@ -139,7 +181,10 @@ define(
         description:
             "Remove an entity from the manifest entirely, including its accounts and its per-entity config. Irreversible: the entity's own files are not deleted.",
         schemaVersion: 1,
-        input: z.object({ id: z.string().min(1), path: s.manifestPathSchema }),
+        input: z.object({
+            id: z.string().min(1).describe('The entity (workspace) to remove, by its id in the manifest.'),
+            path: s.manifestPathSchema,
+        }),
         effects: 'local',
         run: (input) => removeEntity(input.id, input.path ?? undefined),
     }),
@@ -230,6 +275,57 @@ define(
         input: s.removeProjectInput,
         effects: 'local',
         run: (input) => removeProject(input.entityId, input.id, { path: input.path ?? undefined }),
+    }),
+);
+
+define(
+    'set_project_assignment',
+    defineAction({
+        name: 'set_project_assignment',
+        description:
+            'Set the project of one or more bookings, without the checks a person would want: a booking that is no expense is written all the same. A null project id means "no project", which wins over a matching rule. All the bookings of one call change together, or none does. Returns the bookings that changed.',
+        schemaVersion: 1,
+        input: s.assignProjectInput,
+        effects: 'local',
+        run: (input) =>
+            entscheideProjekt(input.transactionIds, input.projectId, {
+                teilNr: input.partNumber,
+                decidedBy: input.decidedBy,
+            }),
+    }),
+);
+
+define(
+    'remember_project_rule',
+    defineAction({
+        name: 'remember_project_rule',
+        description:
+            'Remember a project rule: a pattern on the booking text and the project its bookings belong to. Later bookings that match the pattern are assigned automatically. Returns the stored rule and whether it was new.',
+        schemaVersion: 1,
+        input: s.projectRuleInput,
+        effects: 'local',
+        run: (input) =>
+            merkeProjektRegel(input.entityId, input.pattern, input.projectId, { ausnahmen: input.exceptions }),
+    }),
+);
+
+define(
+    'remove_project_rule',
+    defineAction({
+        name: 'remove_project_rule',
+        description:
+            'Remove a project rule by its pattern (and the project, when the pattern is used for several). The decisions the person made on a booking stay untouched. Returns whether a rule was removed.',
+        schemaVersion: 1,
+        input: z.object({
+            entityId: z.string().min(1).describe('The entity (workspace) the rule belongs to.'),
+            pattern: z.string().min(1).describe('The pattern of the rule to remove.'),
+            projectId: z
+                .string()
+                .optional()
+                .describe('The project the rule points at, when the pattern is used for several.'),
+        }),
+        effects: 'local',
+        run: (input) => entferneProjektRegel(input.entityId, input.pattern, input.projectId),
     }),
 );
 
@@ -350,7 +446,10 @@ define(
         name: 'remove_kind',
         description: "Remove one child (Kind) from an entity's private income-tax (ESt) config, matched by its key.",
         schemaVersion: 1,
-        input: z.object({ entityId: s.entityIdSchema, key: z.string().min(1) }),
+        input: z.object({
+            entityId: s.entityIdSchema,
+            key: z.string().min(1).describe("The child's key in the entity's ESt config."),
+        }),
         effects: 'local',
         run: (input) => removeKind(input.entityId, input.key),
     }),
@@ -369,6 +468,32 @@ define(
         input: s.rememberRuleInput,
         effects: 'local',
         run: (input) => rememberRule(input.entityId, input.pattern, input.category, { ausnahmen: input.exceptions }),
+    }),
+);
+
+define(
+    'save_needle_list',
+    defineAction({
+        name: 'save_needle_list',
+        description:
+            "Replace one of an entity's needle lists — the terms that mark a booking as one of the entity's own sides (own accounts, private or shareholder counterparties, KSK identifiers, revenue counterparties). The whole list is written as given. Returns the cleaned terms.",
+        schemaVersion: 1,
+        input: s.needleListInput,
+        effects: 'local',
+        run: (input) => saveNeedleList(input.entityId, input.list, input.entries),
+    }),
+);
+
+define(
+    'save_aufwand_regeln',
+    defineAction({
+        name: 'save_aufwand_regeln',
+        description:
+            "Replace an entity's supplier → category rules wholesale — the patterns that book an expense into an EÜR category before the built-in keyword list applies. Rules you leave out are gone; the exceptions of a rule ride along untouched. Returns the cleaned rules.",
+        schemaVersion: 1,
+        input: s.aufwandRegelnInput,
+        effects: 'local',
+        run: (input) => saveAufwandRegeln(input.entityId, input.rules),
     }),
 );
 
@@ -411,7 +536,7 @@ define(
         schemaVersion: 1,
         input: z.object({
             entityId: s.entityIdSchema,
-            documentId: s.documentIdSchema,
+            documentId: s.documentIdSchema.describe('The document whose rule is undone, by its id in the DMS.'),
         }),
         effects: 'external',
         run: (input) => nimmDokumentRegelZurueck(providerFor(input.entityId), input.entityId, input.documentId),
@@ -457,7 +582,12 @@ define(
         description:
             'Remove the manual classification decision of one transaction, so it is classified by the rules again.',
         schemaVersion: 1,
-        input: z.object({ transactionId: z.string().min(1) }),
+        input: z.object({
+            transactionId: z
+                .string()
+                .min(1)
+                .describe('The transaction whose manual classification is removed, by its id.'),
+        }),
         effects: 'local',
         run: (input) => removeClassificationDecision(input.transactionId),
     }),
@@ -649,6 +779,91 @@ define(
                 onlyWrong: input.onlyWrong,
                 dryRun: input.dryRun,
                 limit: input.limit,
+                signal: input.signal as never,
+            }),
+    }),
+);
+
+// ── The contracts ──────────────────────────────────────────────────────────────────────────────
+// The ledger — a local SQLite write. `local`.
+
+define(
+    'save_contract',
+    defineAction({
+        name: 'save_contract',
+        description:
+            'Save a contract: its term, its payment data and its notes. With an id, only the fields you pass change; without one, a new contract is created. Returns the saved contract.',
+        schemaVersion: 1,
+        input: s.contractInput,
+        effects: 'local',
+        run: (input) => saveContractRecord(input as never),
+    }),
+);
+
+define(
+    'archive_contract',
+    defineAction({
+        name: 'archive_contract',
+        description:
+            'Archive a contract — it is hidden from the lists but keeps its data. Returns whether the contract was found.',
+        schemaVersion: 1,
+        input: z.object({
+            id: z.string().min(1).describe('The id of the contract to archive.'),
+        }),
+        effects: 'local',
+        run: (input) => archiveContractRecord(input.id),
+    }),
+);
+
+define(
+    'decide_contract_transaction',
+    defineAction({
+        name: 'decide_contract_transaction',
+        description:
+            "Decide whether a booking belongs to a contract: 'linked' (it does) or 'rejected' (it does not, and is not offered again). A null status takes the decision back.",
+        schemaVersion: 1,
+        input: s.contractTransactionInput,
+        effects: 'local',
+        run: (input) => {
+            decideContractTransaction(input.contractId, input.transactionId, input.status, input.decidedBy);
+        },
+    }),
+);
+
+define(
+    'link_contract_document',
+    defineAction({
+        name: 'link_contract_document',
+        description:
+            'Attach a document to a contract with a role (contract, invoice, notice, confirmation or other), or detach it again with a null role.',
+        schemaVersion: 1,
+        input: s.contractDocumentInput,
+        effects: 'local',
+        run: (input) => {
+            linkContractDocument(input.contractId, input.documentRef, input.role as never);
+        },
+    }),
+);
+
+define(
+    'review_document_metadata',
+    defineAction({
+        name: 'review_document_metadata',
+        description:
+            'Let the AI read the documents and correct their title, correspondent, date and tags in Paperless. With dryRun, nothing is written. Needs the LLM and a Paperless connection.',
+        schemaVersion: 1,
+        input: s.reviewMetadataInput,
+        effects: 'external',
+        run: (input) =>
+            reviewMetadata(loadPaperlessConfig(), {
+                force: input.force,
+                dryRun: input.dryRun,
+                auto: input.auto,
+                from: input.from,
+                to: input.to,
+                documentTypeIds: input.documentTypeIds,
+                limit: input.limit,
+                query: input.query,
                 signal: input.signal as never,
             }),
     }),
@@ -877,6 +1092,608 @@ define(
         input: s.estJahrInput,
         effects: 'local',
         run: (input) => upsertEstJahr(input.entityId, input.jahr, input.patch as never, input.path),
+    }),
+);
+
+// ── The contacts ────────────────────────────────────────────────────────────────────────────────
+// The contact master is a local store — no network. `local`. The IMPORT reaches the connected
+// back-ends (Qonto, Paperless): `external`.
+
+define(
+    'save_contact',
+    defineAction({
+        name: 'save_contact',
+        description:
+            'Create or update a contact (a customer, a supplier or a correspondent) in the contact master. Merges — fields you leave out are preserved. Returns the saved contact.',
+        schemaVersion: 1,
+        input: s.saveContactInput,
+        effects: 'local',
+        run: (input) => saveContact(input.input as never),
+    }),
+);
+
+define(
+    'remove_contact',
+    defineAction({
+        name: 'remove_contact',
+        description:
+            'Remove a contact from the contact master, together with its links to invoices and receipts. Irreversible.',
+        schemaVersion: 1,
+        input: s.removeContactInput,
+        effects: 'local',
+        run: (input) => removeContact(input.entityId, input.id),
+    }),
+);
+
+define(
+    'import_contacts',
+    defineAction({
+        name: 'import_contacts',
+        description:
+            "Pull the contacts from the entity's connected back-ends (Qonto clients, Paperless correspondents) into the contact master and link the ones that already exist. Returns how many were created, updated and skipped.",
+        schemaVersion: 1,
+        input: s.importContactsInput,
+        effects: 'external',
+        run: (input) => importContacts({ entityId: input.entityId }),
+    }),
+);
+
+// ── The outgoing invoices ───────────────────────────────────────────────────────────────────────
+// The invoice provider is a remote service (Qonto) or the own numbering: `external`.
+
+define(
+    'finalize_outgoing_invoice',
+    defineAction({
+        name: 'finalize_outgoing_invoice',
+        description:
+            'Festschreiben: assign the final invoice number, freeze the invoice, render and archive it. Irreversible — the time entries the draft reserved become billed here. Returns the finalized invoice.',
+        schemaVersion: 1,
+        input: s.invoiceRefInput,
+        effects: 'external',
+        run: (input) => finalizeOutgoingInvoice(input.entityId, input.id, input.path),
+    }),
+);
+
+define(
+    'delete_outgoing_invoice_draft',
+    defineAction({
+        name: 'delete_outgoing_invoice_draft',
+        description:
+            'Delete a DRAFT outgoing invoice. Its reserved time entries become open again. A finalized invoice cannot be deleted this way.',
+        schemaVersion: 1,
+        input: s.invoiceRefInput,
+        effects: 'external',
+        run: (input) => deleteOutgoingInvoiceDraft(input.entityId, input.id, input.path),
+    }),
+);
+
+define(
+    'mark_outgoing_invoice_paid',
+    defineAction({
+        name: 'mark_outgoing_invoice_paid',
+        description:
+            'Mark an open outgoing invoice as paid, optionally linking the settling transaction. Returns the invoice with its new status.',
+        schemaVersion: 1,
+        input: s.markInvoicePaidInput,
+        effects: 'external',
+        run: (input) =>
+            markOutgoingInvoicePaid(input.entityId, input.id, {
+                txId: input.txId,
+                paidAt: input.paidAt,
+                path: input.path,
+            }),
+    }),
+);
+
+define(
+    'cancel_outgoing_invoice',
+    defineAction({
+        name: 'cancel_outgoing_invoice',
+        description:
+            'Cancel an outgoing invoice by booking a storno counter-invoice. Returns the storno and the original invoice.',
+        schemaVersion: 1,
+        input: s.cancelInvoiceInput,
+        effects: 'external',
+        run: (input) => cancelOutgoingInvoice(input.entityId, input.id, { reason: input.reason, path: input.path }),
+    }),
+);
+
+// ── The invoice's project ───────────────────────────────────────────────────────────────────────
+// The ledger — local. `local`.
+
+define(
+    'set_invoice_project',
+    defineAction({
+        name: 'set_invoice_project',
+        description:
+            "Assign an outgoing invoice to one of the entity's projects. Throws when the project does not exist. Returns what changed.",
+        schemaVersion: 1,
+        input: s.invoiceProjectInput,
+        effects: 'local',
+        run: (input) =>
+            setRechnungProjekt(input.entityId, input.invoiceId, input.projectId, input.decidedBy ?? undefined),
+    }),
+);
+
+define(
+    'clear_invoice_project',
+    defineAction({
+        name: 'clear_invoice_project',
+        description:
+            'Take back the project assignment of an outgoing invoice. Returns true when there was one to take back.',
+        schemaVersion: 1,
+        input: s.clearInvoiceProjectInput,
+        effects: 'local',
+        run: (input) => clearRechnungProjekt(input.entityId, input.invoiceId, input.decidedBy ?? undefined),
+    }),
+);
+
+// ── The recurring schedules ─────────────────────────────────────────────────────────────────────
+// The schedule list lives in the manifest — a local file. `local`.
+
+define(
+    'save_schedule',
+    defineAction({
+        name: 'save_schedule',
+        description:
+            'Create or update a recurring schedule — the template of an invoice and the interval it repeats in. Returns the saved schedule with its id.',
+        schemaVersion: 1,
+        input: s.scheduleInput,
+        effects: 'local',
+        run: (input) => saveSchedule(input.schedule as never),
+    }),
+);
+
+define(
+    'create_recurring_invoice_draft',
+    defineAction({
+        name: 'create_recurring_invoice_draft',
+        description:
+            "Create a DRAFT invoice from a recurring schedule's template and advance the schedule (roll the period forward). Returns the created draft and the advanced schedule. With `dryRun` nothing is created — the prepared invoice input is returned instead.",
+        schemaVersion: 1,
+        input: s.createRecurringDraftInput,
+        effects: 'external',
+        run: (input) =>
+            createRecurringInvoiceDraft(input.id, {
+                today: input.today,
+                dryRun: input.dryRun,
+                advance: input.advance,
+                path: input.path,
+            }),
+    }),
+);
+
+// ── The privacy acknowledgement ─────────────────────────────────────────────────────────────────
+// A local file in the user data dir. `local`.
+
+define(
+    'acknowledge_privacy',
+    defineAction({
+        name: 'acknowledge_privacy',
+        description:
+            "Record that the person read the tax administration's privacy notice, as the licence duty demands before the first ELSTER send. Returns the version and the time of the confirmation.",
+        schemaVersion: 1,
+        input: s.acknowledgePrivacyInput,
+        effects: 'local',
+        run: (input) => acknowledgePrivacy(undefined, new Date(input.now ?? Date.now())),
+    }),
+);
+
+// ── The assistant's approval requests ───────────────────────────────────────────────────────────
+// The approval store is a local ledger — no network. `local`.
+
+define(
+    'decide_approval_request',
+    defineAction({
+        name: 'decide_approval_request',
+        description:
+            "Decide one of the assistant's pending approval requests — approve or reject it. A submission request cannot be approved this way: it is approved by sending it, with the keystore PIN the app asks for.",
+        schemaVersion: 1,
+        input: s.decideApprovalInput,
+        effects: 'local',
+        run: (input) => decideApprovalRequest(input.id, input.decision),
+    }),
+);
+
+// ── The setup of a new entity ───────────────────────────────────────────────────────────────────
+// The manifest — a local file. `local`.
+
+define(
+    'apply_entity_setup',
+    defineAction({
+        name: 'apply_entity_setup',
+        description:
+            'Write a new entity into the manifest: its name, its kind (private or business), the accounts it takes over and its per-entity sections. One validated write — on failure nothing lands on disk. Returns the id of the new entity.',
+        schemaVersion: 1,
+        input: s.entitySetupInput,
+        effects: 'local',
+        run: (input) => applyEntitySetup(input.draft as never, input.path ?? getManifestPath()),
+    }),
+);
+
+// ── The account connections ────────────────────────────────────────────────────────────────────
+// The import writes the store — local. The Qonto and FinTS connections write the .env file — a
+// local file, but the credentials are secrets: `external` so the journal row says so too.
+
+define(
+    'import_account_file',
+    defineAction({
+        name: 'import_account_file',
+        description:
+            'Import an uploaded bank export file (CAMT.052/053, PayPal, Amazon, N26, Revolut, Outlook) into the store and fold it into the ledger. Everything the import adds carries one batch id, so a wrong import can be taken back as a whole.',
+        schemaVersion: 1,
+        input: s.accountImportInput,
+        effects: 'local',
+        run: (input) =>
+            runImport(input.format as never, input.filename, Buffer.from(input.bytesBase64, 'base64'), {
+                full: input.full,
+            }),
+    }),
+);
+
+define(
+    'import_bmf_rates',
+    defineAction({
+        name: 'import_bmf_rates',
+        description:
+            'Fetch the official exchange rates of the tax administration (BMF) for one year and write them into the local rates file. Returns how many rates were added and updated.',
+        schemaVersion: 1,
+        input: s.bmfRatesInput,
+        effects: 'external',
+        run: (input) => importBmfRates(input.year),
+    }),
+);
+
+// ── The user's own settings ────────────────────────────────────────────────────────────────────
+// The settings file in the user data dir — a local file. `local`.
+
+define(
+    'patch_user_settings',
+    defineAction({
+        name: 'patch_user_settings',
+        description:
+            "Change the user's own settings — the ones of this machine, not of an entity: the assistant switch, the backup folder, the welcome state. Merges — fields you leave out are preserved. Returns the saved settings.",
+        schemaVersion: 1,
+        input: s.userSettingsInput,
+        effects: 'local',
+        run: (input) => patchUserSettings(input.patch),
+    }),
+);
+
+define(
+    'connect_qonto',
+    defineAction({
+        name: 'connect_qonto',
+        description:
+            'Store the Qonto API credentials (login, secret key, environment) in the local .env file, so the sync can fetch the transactions and invoices. The credentials never leave this computer.',
+        schemaVersion: 1,
+        input: s.connectQontoInput,
+        effects: 'external',
+        run: (input) =>
+            connectQonto({
+                login: input.login,
+                secretKey: input.secretKey,
+                env: input.env,
+                bankAccountId: input.bankAccountId,
+            }),
+    }),
+);
+
+define(
+    'connect_fints',
+    defineAction({
+        name: 'connect_fints',
+        description:
+            'Add or update a FinTS account in the manifest and store its PIN in the local .env file. The PIN is asked for again at every sync (the bank demands it) — this is only the stored copy.',
+        schemaVersion: 1,
+        input: s.connectFintsInput,
+        effects: 'external',
+        run: (input) =>
+            connectFints({
+                name: input.name,
+                url: input.url,
+                blz: input.blz,
+                user_id: input.userId,
+                product_id: input.productId,
+                product_version: input.productVersion,
+                pin: input.pin,
+            }),
+    }),
+);
+
+// ── The findings, the reviews and the reminders ─────────────────────────────────────────────────
+// These act on ONE booking or ONE finding of one entity-year. The write itself is a ledger or a
+// local file — `local`.
+
+define(
+    'mark_hint_done',
+    defineAction({
+        name: 'mark_hint_done',
+        description:
+            'Mark one finding of the „Vor der Abgabe klären" list as checked. The finding is recomputed first, so the stored fingerprint is the one that was on screen. An unknown key is refused. Returns the key, the year and the fingerprint.',
+        schemaVersion: 1,
+        input: s.hintInput,
+        effects: 'local',
+        run: async (input, context) => {
+            const session = sessionOf(context);
+            const entity = entityOfId(session, input.entityId);
+            const hints = await loadHinweise(session, entity, input.year, { today: input.today, alle: true });
+            const hint = hints.find((h) => h.key === input.key);
+            if (!hint)
+                throw new Error(
+                    `No insight “${input.key}” for ${entity.name} ${input.year}. Available: ${hints.map((h) => h.key).join(', ') || '—'}`,
+                );
+            markHinweisOk(entity.id, hint, input.year, { today: input.today });
+            session.invalidate(entity.id);
+            return { ok: true, hinweis: hint.key, jahr: input.year, fingerprint: hint.fingerprint! };
+        },
+    }),
+);
+
+define(
+    'confirm_classification',
+    defineAction({
+        name: 'confirm_classification',
+        description:
+            'Confirm the category of one booking, so it counts as decided. A booking that was rebooked by hand is refused — the hand-made decision wins. Returns the booking id and the confirmed category.',
+        schemaVersion: 1,
+        input: s.confirmClassificationInput,
+        effects: 'local',
+        run: async (input, context) => {
+            const session = sessionOf(context);
+            const entity = entityOfId(session, input.entityId);
+            const { rows } = await loadZuPruefen(session, entity, input.year);
+            const row = rows.find((r) => r.id === input.transactionId);
+            if (!row)
+                throw new Error(`Booking ${input.transactionId} is not up for review in ${entity.name} ${input.year}.`);
+            if (row.grund === 'unklassifiziert')
+                throw new Error('An unclassified booking has nothing to confirm — change its category instead.');
+            if (row.grund === 'erstattung')
+                throw new Error('The payment is probably a refund — answer "Does this belong to that payment?" first.');
+            const record = confirmClassification({
+                transactionId: input.transactionId,
+                category: row.category,
+                decidedBy: input.decidedBy,
+            });
+            session.invalidate(entity.id);
+            return { ok: true, id: record.transactionId, category: record.category };
+        },
+    }),
+);
+
+define(
+    'resolve_refund',
+    defineAction({
+        name: 'resolve_refund',
+        description:
+            'Take back the link between a refund booking and its original booking, so the refund is booked on its own again. Returns whether a link was there.',
+        schemaVersion: 1,
+        input: s.resolveRefundInput,
+        effects: 'local',
+        run: (input, context) => {
+            const session = sessionOf(context);
+            const entity = entityOfId(session, input.entityId);
+            const ok = removeErstattungLink(input.transactionId);
+            session.invalidate(entity.id);
+            return { ok };
+        },
+    }),
+);
+
+define(
+    'unassign_project',
+    defineAction({
+        name: 'unassign_project',
+        description:
+            'Take the project away from one or more bookings. A matching rule may still assign one afterwards. Returns the bookings that changed.',
+        schemaVersion: 1,
+        input: s.unassignProjectInput,
+        effects: 'local',
+        run: (input, context) => {
+            const session = sessionOf(context);
+            const entity = entityOfId(session, input.entityId);
+            const removed = nimmProjektEntscheidungZurueck(input.transactionIds, {
+                teilNr: input.partNumber,
+                decidedBy: input.decidedBy,
+            });
+            session.invalidate(entity.id);
+            return { ok: removed.length > 0, zurueckgenommen: removed };
+        },
+    }),
+);
+
+define(
+    'draft_reminder',
+    defineAction({
+        name: 'draft_reminder',
+        description:
+            'Draft the text of one reminder stage for an open, overdue invoice. Writes at most the note that a draft was made — never that the reminder went out. Returns the draft text with the recipient, the amount and the due date.',
+        schemaVersion: 1,
+        input: s.draftReminderInput,
+        effects: 'local',
+        run: (input) => entwerfeMahnung(input.entityId, input.invoiceId, input.stage, { today: input.today }),
+    }),
+);
+
+define(
+    'mark_reminder_sent',
+    defineAction({
+        name: 'mark_reminder_sent',
+        description:
+            'Record that one reminder stage of an open claim went out. It sends nothing itself — the reminder is written by hand. Returns the invoice, the stage and the day.',
+        schemaVersion: 1,
+        input: s.reminderStageInput,
+        effects: 'local',
+        run: (input) => markiereMahnungVersandt(input.entityId, input.invoiceId, input.stage, { datum: input.today }),
+    }),
+);
+
+define(
+    'save_split',
+    defineAction({
+        name: 'save_split',
+        description:
+            'Write the split of one booking: its parts, each with an amount, a category and a VAT rate. In a filed period nothing is written unless `despiteFiling` is set — then the answer asks for the confirmation. Returns the saved parts and the hint about double counting.',
+        schemaVersion: 1,
+        input: s.splitInput,
+        effects: 'local',
+        run: async (input, context) => {
+            const session = sessionOf(context);
+            const entity = entityOfId(session, input.entityId);
+            return speichereAufteilung(session, entity, input.year, input.transactionId, input.parts ?? [], {
+                trotzAbgabe: input.despiteFiling,
+                decidedBy: input.decidedBy,
+            });
+        },
+    }),
+);
+
+define(
+    'unassign_split',
+    defineAction({
+        name: 'unassign_split',
+        description:
+            'Take the split of one booking back: the booking counts as a whole again. In a filed period nothing is written unless `despiteFiling` is set — then the answer asks for the confirmation. Returns what applies afterwards.',
+        schemaVersion: 1,
+        input: s.splitInput,
+        effects: 'local',
+        run: async (input, context) => {
+            const session = sessionOf(context);
+            const entity = entityOfId(session, input.entityId);
+            return hebeAufteilungAuf(session, entity, input.year, input.transactionId, {
+                trotzAbgabe: input.despiteFiling,
+                decidedBy: input.decidedBy,
+            });
+        },
+    }),
+);
+
+define(
+    'assign_project',
+    defineAction({
+        name: 'assign_project',
+        description:
+            'Assign bookings to a project, or take the assignment back. A null project id means "no project", which wins over a matching rule. A rule can be remembered along with it, so later bookings follow it. Bookings that are not expenses of the year are skipped, not written. Returns the bookings that changed, stayed, followed the rule and were skipped.',
+        schemaVersion: 1,
+        input: s.assignProjectFullInput,
+        effects: 'local',
+        run: async (input, context) => {
+            const session = sessionOf(context);
+            const entity = entityOfId(session, input.entityId);
+            return weiseProjektZu(session, entity, input.year, input.transactionIds, input.projectId, {
+                teilNr: input.partNumber,
+                decidedBy: input.decidedBy,
+                regel: input.rule ? { muster: input.rule.pattern, ausnahmen: input.rule.exceptions } : undefined,
+            });
+        },
+    }),
+);
+
+define(
+    'save_eric_home',
+    defineAction({
+        name: 'save_eric_home',
+        description:
+            'Save the folder the ERiC runtime uses for an entity. A blank value clears it. Returns the updated ELSTER config.',
+        schemaVersion: 1,
+        input: s.ericHomeInput,
+        effects: 'local',
+        run: (input) => saveEricHome(input.entityId, input.ericHome, input.path),
+    }),
+);
+
+define(
+    'save_keystore_path',
+    defineAction({
+        name: 'save_keystore_path',
+        description:
+            'Save the path of the ELSTER certificate of an entity. A blank value clears it. The matching PIN lives in the OS keyring, never here. Returns the updated ELSTER config.',
+        schemaVersion: 1,
+        input: s.keystorePathInput,
+        effects: 'local',
+        run: (input) => saveKeystorePath(input.entityId, input.keystorePath, input.path),
+    }),
+);
+
+define(
+    'save_elster_submitter',
+    defineAction({
+        name: 'save_elster_submitter',
+        description:
+            'Save the submitter identity of an entity: the id of the submitting software and the id of the data provider. A blank value clears the field. Returns the updated ELSTER config.',
+        schemaVersion: 1,
+        input: s.elsterSubmitterInput,
+        effects: 'local',
+        run: (input) =>
+            saveElsterSubmitter(
+                input.entityId,
+                { herstellerId: input.herstellerId, datenlieferant: input.datenlieferant },
+                input.path,
+            ),
+    }),
+);
+
+define(
+    'claim_support_prompt',
+    defineAction({
+        name: 'claim_support_prompt',
+        description:
+            'Claim the support prompt for one tax year: it is recorded as shown, so the same year is never asked about twice. Returns whether the prompt should be shown now — false when the year was asked about already or the channel does not allow it.',
+        schemaVersion: 1,
+        input: s.supportPromptInput,
+        effects: 'local',
+        run: (input) => claimSupportPrompt(input.year, input.allowed),
+    }),
+);
+
+define(
+    'record_invoice_mail_attempt',
+    defineAction({
+        name: 'record_invoice_mail_attempt',
+        description:
+            'Append one send attempt of an invoice mail to the history: when it was tried, to whom, from which address, and whether the server accepted it. Metadata only — never the text and never a credential. Returns the id of the new history row.',
+        schemaVersion: 1,
+        input: s.invoiceMailAttemptInput,
+        effects: 'local',
+        run: (input) =>
+            withLedger((db) =>
+                recordInvoiceMail(db, {
+                    entityId: input.entityId,
+                    invoiceId: input.invoiceId,
+                    invoiceNumber: input.invoiceNumber,
+                    at: input.at,
+                    from: input.from,
+                    to: input.to,
+                    subject: input.subject,
+                    messageId: input.messageId,
+                    result: input.result,
+                    error: input.error,
+                }),
+            ),
+    }),
+);
+
+define(
+    'record_invoice_sent',
+    defineAction({
+        name: 'record_invoice_sent',
+        description:
+            'Write the note of a successful send onto the invoice: when it went out, to whom and with which message id. The invoice then counts as sent and is not mailed again. Returns whether the note was written.',
+        schemaVersion: 1,
+        input: s.invoiceSentLogInput,
+        effects: 'local',
+        run: (input) => {
+            const log: SentLog = { sentAt: input.sentAt, sentTo: input.sentTo, messageId: input.messageId };
+            const next = applySentLog(
+                loadRecurringInvoices(),
+                input.entityId,
+                { invoiceId: input.invoiceId, invoiceNumber: input.invoiceNumber },
+                log,
+            );
+            if (!next) return false;
+            saveRecurringInvoices(next);
+            return true;
+        },
     }),
 );
 

@@ -20,7 +20,7 @@
 import { CURRENT_EPOCH, executeCommand } from '../execute.ts';
 import { uuidv7, type CommandEnvelope, type CommandOrigin } from '../envelope.ts';
 import { deviceId } from '../device.ts';
-import { getAction, type ActionDefinition } from '../registry.ts';
+import { getAction, type ActionDefinition, type CommandContext } from '../registry.ts';
 import { CATALOG } from './index.ts';
 
 /** How a caller runs an action. */
@@ -38,6 +38,16 @@ export interface RunActionOptions {
     now?: () => Date;
     /** The action to run, when the caller holds its own instance. */
     action?: ActionDefinition;
+    /**
+     * What the transport knows and the action cannot see in its input — the same seam the MCP
+     * server uses for its request context. It travels beside the input, never inside it, so the
+     * journal's `input` stays the action's own data.
+     *
+     * The desktop passes its {@link PresenterSession} here: the presenters that write need the
+     * app's session (its caches, its read worker), and a session is a live object — it cannot
+     * travel as JSON.
+     */
+    context?: CommandContext;
 }
 
 /**
@@ -70,6 +80,7 @@ export async function runAction(name: string, input: unknown, opts: RunActionOpt
         device,
         origin: opts.origin,
         now: opts.now,
+        context: opts.context,
         action,
     });
     return result.answer;

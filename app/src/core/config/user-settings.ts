@@ -159,6 +159,44 @@ export function updateUserSettings(
 }
 
 /**
+ * Read-modify-write with DATA instead of a callback.
+ *
+ * The twin of {@link updateUserSettings} for the callers that live behind the command layer: a
+ * command travels as JSON, so its input cannot be a function. The patch is a JSON merge patch —
+ * an object is merged, `null` deletes the key, anything else replaces it. Returns the saved
+ * settings.
+ */
+export function patchUserSettings(patch: Record<string, unknown>, path: string = userSettingsPath()): UserSettings {
+    const settings = loadUserSettings(path);
+    const merged = mergePatch(settings as unknown as Record<string, unknown>, patch);
+    saveUserSettings(merged as unknown as UserSettings, path);
+    return loadUserSettings(path);
+}
+
+/** The JSON merge patch: objects merge, `null` deletes, everything else replaces. */
+function mergePatch(base: Record<string, unknown>, patch: Record<string, unknown>): Record<string, unknown> {
+    const out: Record<string, unknown> = { ...base };
+    for (const [key, value] of Object.entries(patch)) {
+        if (value === null) {
+            delete out[key];
+            continue;
+        }
+        const current = out[key];
+        if (isPlainObject(current) && isPlainObject(value)) {
+            out[key] = mergePatch(current, value);
+            continue;
+        }
+        out[key] = value;
+    }
+    return out;
+}
+
+/** True for a plain JSON object — not an array, not null. */
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+    return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+/**
  * Whether the app should open the welcome flow on launch.
  *
  * Only for a genuinely NEW person: the welcome was never completed or put off AND no manifest resolves. The

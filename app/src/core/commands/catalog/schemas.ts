@@ -21,7 +21,10 @@ import { EstKindSchema } from '../../config/schema/est.ts';
 export const answersSchema = z.record(z.string(), z.unknown());
 
 /** The identity of an entity in the manifest. */
-export const entityIdSchema = z.string().min(1);
+export const entityIdSchema = z
+    .string()
+    .min(1)
+    .describe('The entity (workspace) this write belongs to, by its id in the manifest.');
 
 /**
  * The manifest path.
@@ -29,13 +32,17 @@ export const entityIdSchema = z.string().min(1);
  * Omitted means "the app's own manifest" — the default of every core action. It is in the schema
  * because the tests need a manifest of their own and a command may name another one.
  */
-export const manifestPathSchema = z.string().min(1).optional();
+export const manifestPathSchema = z
+    .string()
+    .min(1)
+    .optional()
+    .describe("The manifest file to work on. Omit for the app's own manifest.");
 
 /** The store's transaction id. */
 export const txIdSchema = z.string().min(1);
 
 /** The DMS document id (numeric for Paperless, a uuid for the built-in DMS). */
-export const documentIdSchema = z.string().min(1);
+export const documentIdSchema = z.string().min(1).describe('The document, by its id in the DMS.');
 
 /** A classification rule's pattern and category. */
 export const rememberRuleInput = z.object({
@@ -218,6 +225,92 @@ export const classifyDocumentsInput = z.object({
     signal: z.unknown().optional().describe('An abort signal.'),
 });
 
+/** One contract: the fields the owner fills in. */
+export const contractInput = z.object({
+    id: z.string().optional().describe('The id of an existing contract. Omit to create a new one.'),
+    entityId: z.string().optional().describe('The entity (workspace) the contract belongs to.'),
+    name: z.string().optional().describe('The name of the contract.'),
+    counterparty: z.string().nullable().optional().describe('The counterparty, as it stands on the statements.'),
+    counterpartyRef: z
+        .string()
+        .nullable()
+        .optional()
+        .describe('The DMS correspondent of the contract, for example "paperless:42".'),
+    contractNumber: z.string().nullable().optional().describe('The contract number.'),
+    accountKey: z.string().nullable().optional().describe('The account the contract is paid from.'),
+    category: z.string().nullable().optional().describe("The owner's own word for the contract, not a tax category."),
+    amount: z.number().nullable().optional().describe('The agreed amount in EUR, positive.'),
+    cycle: z
+        .enum(['monatlich', 'vierteljaehrlich', 'halbjaehrlich', 'jaehrlich'])
+        .nullable()
+        .optional()
+        .describe('The payment interval.'),
+    amountTolerance: z
+        .number()
+        .nullable()
+        .optional()
+        .describe('How much a payment may differ from the agreed amount and still be the expected one.'),
+    startDate: z.string().nullable().optional().describe('The start date (YYYY-MM-DD).'),
+    initialTermMonths: z.number().nullable().optional().describe('The initial term in months.'),
+    renewalMonths: z.number().nullable().optional().describe('How many months each renewal adds.'),
+    noticeValue: z.number().nullable().optional().describe('The notice period.'),
+    noticeUnit: z.enum(['days', 'weeks', 'months']).nullable().optional().describe('The unit of the notice period.'),
+    autoRenewal: z.boolean().optional().describe('The contract renews automatically.'),
+    endDate: z.string().nullable().optional().describe('The end date (YYYY-MM-DD), once it is known.'),
+    paymentMethod: z
+        .enum(['lastschrift', 'ueberweisung', 'karte', 'paypal', 'sonstiges'])
+        .nullable()
+        .optional()
+        .describe('How the contract is paid.'),
+    creditorId: z.string().nullable().optional().describe('The SEPA creditor identifier of the direct-debit mandate.'),
+    mandateReference: z.string().nullable().optional().describe('The reference of the direct-debit mandate.'),
+    counterpartyIban: z.string().nullable().optional().describe("The counterparty's IBAN."),
+    matchText: z
+        .string()
+        .nullable()
+        .optional()
+        .describe('Extra text a booking must contain to belong to the contract.'),
+    status: z.enum(['active', 'cancelled', 'ended', 'archived']).optional().describe('The status of the contract.'),
+    notes: z.string().nullable().optional().describe('Free text notes.'),
+});
+
+/** The decision about one booking of a contract. */
+export const contractTransactionInput = z.object({
+    contractId: z.string().min(1).describe('The contract the booking belongs to.'),
+    transactionId: z.string().min(1).describe('The booking the decision is about.'),
+    status: z
+        .enum(['linked', 'rejected'])
+        .nullable()
+        .describe('"linked" = the booking belongs to the contract, "rejected" = not offered again.'),
+    decidedBy: z.string().optional().describe('Who decided — a person id, "cli", "mcp" or a model id.'),
+});
+
+/** The document that belongs to a contract. */
+export const contractDocumentInput = z.object({
+    contractId: z.string().min(1).describe('The contract the document belongs to.'),
+    documentRef: z.string().min(1).describe('The document, as a DMS reference, for example "paperless:42".'),
+    role: z
+        .enum(['contract', 'invoice', 'notice', 'confirmation', 'other'])
+        .nullable()
+        .describe('The role of the document. Null detaches it.'),
+});
+
+/** The AI metadata review of the documents. */
+export const reviewMetadataInput = z.object({
+    force: z.boolean().optional().describe('Review the documents again, even if they were reviewed before.'),
+    dryRun: z.boolean().optional().describe('Only report what would change; write nothing.'),
+    auto: z.boolean().optional().describe('Run without asking, as the background job does.'),
+    from: z.string().optional().describe('Only the documents added on or after this date (YYYY-MM-DD).'),
+    to: z.string().optional().describe('Only the documents added up to this date (YYYY-MM-DD).'),
+    documentTypeIds: z
+        .array(z.number())
+        .optional()
+        .describe('Only the documents of these Paperless document types (their numeric ids).'),
+    limit: z.number().optional().describe('The maximum number of documents to look at.'),
+    query: z.string().optional().describe('Only the documents matching this Paperless query.'),
+    signal: z.unknown().optional().describe('An abort signal.'),
+});
+
 /** The mail fetch for one entity. */
 export const mailFetchInput = z.object({
     entityId: entityIdSchema.describe('The entity (workspace) this write belongs to, by its id in the manifest.'),
@@ -299,6 +392,35 @@ export const assignAccountInput = z.object({
     key: z.string().min(1).describe('The account key, as the manifest names it.'),
     entityId: entityIdSchema.describe('The entity (workspace) this write belongs to, by its id in the manifest.'),
     path: manifestPathSchema.describe("The manifest file to write to. Omit for the app's own manifest."),
+});
+
+/** One of the needle lists (the terms that mark a booking as one of the entity's own sides). */
+export const needleListInput = z.object({
+    entityId: entityIdSchema.describe('The entity (workspace) this write belongs to, by its id in the manifest.'),
+    list: z
+        .enum([
+            'eigene_konten',
+            'privat_gegenseiten',
+            'gesellschafter_gegenseiten',
+            'ksk_kennungen',
+            'erloes_gegenseiten',
+        ])
+        .describe('Which needle list to replace.'),
+    entries: z.array(z.string()).describe('The terms of the list. The whole list is replaced by what you pass.'),
+});
+
+/** The supplier → category rules. */
+export const aufwandRegelnInput = z.object({
+    entityId: entityIdSchema.describe('The entity (workspace) this write belongs to, by its id in the manifest.'),
+    rules: z
+        .array(
+            z.object({
+                muster: z.string().describe('The text that identifies the supplier or the purpose.'),
+                kategorie: z.string().describe('The EÜR category the booking is booked into.'),
+                ausnahmen: z.array(z.string()).optional().describe('The transaction ids the rule must leave alone.'),
+            }),
+        )
+        .describe('The whole rule list. Rules you leave out are gone.'),
 });
 
 /** The document rule list. */
@@ -395,6 +517,28 @@ export const projectInput = z.object({
         })
         .describe('The data of the thing to write.'),
     path: manifestPathSchema.describe("The manifest file to write to. Omit for the app's own manifest."),
+});
+
+/** The project of a booking. */
+export const assignProjectInput = z.object({
+    transactionIds: z.array(z.string()).describe('The bookings to assign. All of them change together, or none does.'),
+    projectId: z
+        .string()
+        .nullable()
+        .describe('The project the bookings belong to. Null means "no project" and wins over a rule.'),
+    partNumber: z
+        .number()
+        .optional()
+        .describe('Which part of a split booking to change. The whole booking by default.'),
+    decidedBy: z.string().optional().describe('Who decided — a person id, "cli", "mcp" or a model id.'),
+});
+
+/** The project's rule. */
+export const projectRuleInput = z.object({
+    entityId: entityIdSchema.describe('The entity (workspace) this write belongs to, by its id in the manifest.'),
+    pattern: z.string().min(1).describe('The text that identifies the bookings of the project.'),
+    projectId: z.string().min(1).describe('The project the matching bookings belong to.'),
+    exceptions: z.array(z.string()).optional().describe('The transaction ids the rule must leave alone.'),
 });
 
 /** One project's patch. */
@@ -498,7 +642,9 @@ export const stopTrackingInput = z.object({
 export const addTimeEntryInput = timeEntryFields;
 
 /** One time entry's patch (the id is what makes it an update). */
-export const updateTimeEntryInput = timeEntryFields.extend({ id: z.string().min(1) });
+export const updateTimeEntryInput = timeEntryFields.extend({
+    id: z.string().min(1).describe('The id of the time entry to update.'),
+});
 
 /** The removal of one time entry. */
 export const removeTimeEntryInput = z.object({
@@ -659,4 +805,322 @@ export const estJahrInput = z.object({
     jahr: z.number().int().describe('The tax year, as a four-digit number.'),
     patch: z.record(z.string(), z.unknown()).describe('The fields to change. Fields you leave out are preserved.'),
     path: manifestPathSchema.describe("The manifest file to write to. Omit for the app's own manifest."),
+});
+
+/** One contact (customer, supplier or correspondent) of the entity. */
+export const saveContactInput = z.object({
+    input: z
+        .record(z.string(), z.unknown())
+        .describe('The contact itself: its name, its kind, the domains it is reachable at.'),
+});
+
+/** The removal of one contact. */
+export const removeContactInput = z.object({
+    entityId: entityIdSchema.describe('The entity (workspace) this write belongs to, by its id in the manifest.'),
+    id: z.string().min(1).describe('The id of the contact to remove.'),
+});
+
+/** The import of contacts from the entity's connected back-ends. */
+export const importContactsInput = z.object({
+    entityId: entityIdSchema.describe('The entity (workspace) this write belongs to, by its id in the manifest.'),
+});
+
+/** One outgoing invoice (the invoice the entity bills with). */
+export const invoiceRefInput = z.object({
+    entityId: entityIdSchema.describe('The entity (workspace) this write belongs to, by its id in the manifest.'),
+    id: z.string().min(1).describe('The id of the invoice to change.'),
+    path: manifestPathSchema.describe("The manifest file to write to. Omit for the app's own manifest."),
+});
+
+/** The marking of an outgoing invoice as paid. */
+export const markInvoicePaidInput = z.object({
+    entityId: entityIdSchema.describe('The entity (workspace) this write belongs to, by its id in the manifest.'),
+    id: z.string().min(1).describe('The id of the invoice to mark as paid.'),
+    txId: z.string().min(1).optional().describe('The transaction the settling payment belongs to.'),
+    paidAt: z.string().min(1).optional().describe('When the invoice was paid (ISO date).'),
+    path: manifestPathSchema.describe("The manifest file to write to. Omit for the app's own manifest."),
+});
+
+/** The cancellation of an outgoing invoice (a storno counter-invoice). */
+export const cancelInvoiceInput = z.object({
+    entityId: entityIdSchema.describe('The entity (workspace) this write belongs to, by its id in the manifest.'),
+    id: z.string().min(1).describe('The id of the invoice to cancel.'),
+    reason: z.string().optional().describe('Why the invoice is cancelled.'),
+    path: manifestPathSchema.describe("The manifest file to write to. Omit for the app's own manifest."),
+});
+
+/** The assignment of an invoice to a project (or the taking of it back). */
+export const invoiceProjectInput = z.object({
+    entityId: entityIdSchema.describe('The entity (workspace) this write belongs to, by its id in the manifest.'),
+    invoiceId: z.string().min(1).describe('The id of the invoice to assign.'),
+    projectId: z.string().min(1).describe('The id of the project to assign it to.'),
+    decidedBy: z.string().nullable().optional().describe('Who took the decision.'),
+});
+
+/** The taking back of an invoice\'s project assignment. */
+export const clearInvoiceProjectInput = z.object({
+    entityId: entityIdSchema.describe('The entity (workspace) this write belongs to, by its id in the manifest.'),
+    invoiceId: z.string().min(1).describe('The id of the invoice to unassign.'),
+    decidedBy: z.string().nullable().optional().describe('Who took the decision.'),
+});
+
+/** The recurring schedule (a template that creates invoices). */
+export const scheduleInput = z.object({
+    schedule: z
+        .record(z.string(), z.unknown())
+        .describe('The schedule itself: the template of the invoice and the interval it repeats in.'),
+});
+
+/** The draft creation from a recurring schedule. */
+export const createRecurringDraftInput = z.object({
+    id: z.string().min(1).describe('The id of the recurring schedule to draft an invoice from.'),
+    today: z.string().min(1).optional().describe('The day the invoice is dated, as an ISO date.'),
+    dryRun: z.boolean().optional().describe('Only prepare the invoice without creating it.'),
+    advance: z
+        .boolean()
+        .optional()
+        .describe('Advance the schedule after the draft (roll the period forward). Default true.'),
+    path: manifestPathSchema.describe("The manifest file to write to. Omit for the app's own manifest."),
+});
+
+/** A patch to the user's own settings (the machine, not the entity). */
+export const userSettingsInput = z.object({
+    patch: z
+        .record(z.string(), z.unknown())
+        .describe('The fields to change. A null deletes the field, an object merges into it.'),
+});
+
+/** The import of the official BMF exchange rates. */
+export const bmfRatesInput = z.object({
+    year: z.number().int().describe('The year to fetch the exchange rates for, as a four-digit number.'),
+});
+
+/** The import of an uploaded bank export file. */
+export const accountImportInput = z.object({
+    format: z.string().min(1).describe("The file's format: 'camt', 'paypal', 'amazon', 'n26', 'revolut' or 'outlook'."),
+    filename: z.string().min(1).describe("The file's name, with its extension."),
+    bytesBase64: z.string().min(1).describe("The file's content, base64-encoded."),
+    full: z.boolean().optional().describe('Take over the whole history instead of only the new transactions.'),
+});
+
+/** The connection of a Qonto account. */
+export const connectQontoInput = z.object({
+    login: z.string().min(1).describe('The Qonto login (the email of the API user).'),
+    secretKey: z.string().min(1).describe('The Qonto secret key of the API user.'),
+    env: z.enum(['production', 'staging']).optional().describe('The Qonto environment. Default production.'),
+    bankAccountId: z.string().optional().describe('The Qonto bank account the transactions are taken from.'),
+});
+
+/** The connection of a FinTS account. */
+export const connectFintsInput = z.object({
+    name: z.string().min(1).describe('The name of the FinTS account, as the manifest names it.'),
+    url: z.string().min(1).describe('The FinTS server URL.'),
+    blz: z.string().min(1).describe('The bank code (BLZ) of the account.'),
+    userId: z.string().min(1).describe('The FinTS user id (the login of the banking software).'),
+    productId: z.string().min(1).describe('The FinTS product id (the banking software).'),
+    productVersion: z.string().optional().describe('The FinTS product version. Default 1.0.'),
+    pin: z.string().min(1).describe('The FinTS PIN. Stored in the local .env file, never in the manifest.'),
+});
+
+/** The setup of a new entity (the assistant's setup flow). */
+export const entitySetupInput = z.object({
+    draft: z
+        .record(z.string(), z.unknown())
+        .describe('The setup draft: the name, the kind, the accounts and the sections of the new entity.'),
+    path: manifestPathSchema.describe("The manifest file to write to. Omit for the app's own manifest."),
+});
+
+/** The decision about one approval request of the assistant. */
+export const decideApprovalInput = z.object({
+    id: z.string().min(1).describe('The id of the approval request to decide.'),
+    decision: z.enum(['approved', 'rejected']).describe('The decision: approved or rejected.'),
+});
+
+/** The privacy acknowledgement. */
+export const acknowledgePrivacyInput = z.object({
+    version: z.string().min(1).describe('The version of the notice the person acknowledged.'),
+    now: z
+        .string()
+        .min(1)
+        .optional()
+        .describe('When the person confirmed, as an ISO timestamp. Omit for the current time.'),
+});
+
+/** The year an entity's data belongs to. */
+export const yearSchema = z.number().int().describe('The year, as a four-digit number.');
+
+/** One finding of the „Vor der Abgabe klären" list. */
+export const hintInput = z.object({
+    entityId: entityIdSchema.describe('The entity (workspace) the finding belongs to.'),
+    year: yearSchema,
+    key: z.string().min(1).describe('The key of the finding, as the hint list names it.'),
+    today: z.string().min(1).optional().describe('The day the finding was checked, as YYYY-MM-DD. Omit for today.'),
+});
+
+/** One booking whose classification is confirmed. */
+export const confirmClassificationInput = z.object({
+    entityId: entityIdSchema.describe('The entity (workspace) the booking belongs to.'),
+    year: yearSchema,
+    transactionId: txIdSchema.describe('The id of the booking to confirm.'),
+    decidedBy: z.string().optional().describe('Who confirmed it — a person id, "cli", "mcp" or a model id.'),
+});
+
+/** One booking whose refund link is taken back. */
+export const resolveRefundInput = z.object({
+    entityId: entityIdSchema.describe('The entity (workspace) the booking belongs to.'),
+    transactionId: txIdSchema.describe('The id of the refund booking to unlink from its original.'),
+});
+
+/** One booking whose split is taken back. */
+export const splitBookingInput = z.object({
+    entityId: entityIdSchema.describe('The entity (workspace) the booking belongs to.'),
+    year: yearSchema,
+    transactionId: txIdSchema.describe('The id of the split booking to undo.'),
+    despiteFiling: z
+        .boolean()
+        .optional()
+        .describe('Undo the split even when the filing period is closed. Off by default.'),
+    decidedBy: z.string().optional().describe('Who undid it — a person id, "cli", "mcp" or a model id.'),
+});
+
+/** One reminder stage of an open claim. */
+export const reminderStageInput = z.object({
+    entityId: entityIdSchema.describe('The entity (workspace) the claim belongs to.'),
+    invoiceId: z.string().min(1).describe('The id of the invoice the reminder is about.'),
+    stage: z.number().int().min(1).max(3).describe('The reminder stage: 1, 2 or 3.'),
+    today: z.string().min(1).optional().describe('The day the reminder was sent, as YYYY-MM-DD.'),
+});
+
+/** The draft of one reminder stage. */
+export const draftReminderInput = z.object({
+    entityId: entityIdSchema.describe('The entity (workspace) the claim belongs to.'),
+    invoiceId: z.string().min(1).describe('The id of the invoice the reminder is about.'),
+    stage: z
+        .number()
+        .int()
+        .min(1)
+        .max(3)
+        .optional()
+        .describe('The reminder stage: 1, 2 or 3. The next one by default.'),
+    today: z.string().min(1).optional().describe('The day the draft is made for, as YYYY-MM-DD.'),
+});
+
+/** The bookings of one project assignment. */
+export const unassignProjectInput = z.object({
+    entityId: entityIdSchema.describe('The entity (workspace) the bookings belong to.'),
+    year: yearSchema,
+    transactionIds: z.array(z.string()).describe('The bookings to take the project away from.'),
+    partNumber: z
+        .number()
+        .optional()
+        .describe('Which part of a split booking to change. The whole booking by default.'),
+    decidedBy: z
+        .string()
+        .optional()
+        .describe('Who took the assignment away — a person id, "cli", "mcp" or a model id.'),
+});
+
+/** One booking whose split is written or taken back. */
+export const splitInput = z.object({
+    entityId: entityIdSchema.describe('The entity (workspace) the booking belongs to.'),
+    year: yearSchema,
+    transactionId: txIdSchema.describe('The id of the split booking.'),
+    parts: z
+        .array(
+            z.object({
+                category: z.string().min(1).describe('The category the part books into.'),
+                betrag: z
+                    .number()
+                    .optional()
+                    .describe('The part’s own amount, in cents. The rest part takes what is left.'),
+                vatRate: z.number().optional().describe('The VAT rate of the part, as a fraction (0.19).'),
+                rest: z.boolean().optional().describe('Mark the part that takes what is left. At most one.'),
+                note: z.string().optional().describe('The part’s own note.'),
+            }),
+        )
+        .optional()
+        .describe('The parts of the split. Omit to take the split back.'),
+    despiteFiling: z
+        .boolean()
+        .optional()
+        .describe('Write the split even when the filing period is closed. Off by default.'),
+    decidedBy: z.string().optional().describe('Who decided — a person id, "cli", "mcp" or a model id.'),
+});
+
+/** The bookings of one project assignment, with the rule that may come with it. */
+export const assignProjectFullInput = z.object({
+    entityId: entityIdSchema.describe('The entity (workspace) the bookings belong to.'),
+    year: yearSchema,
+    transactionIds: z.array(z.string()).describe('The bookings to assign.'),
+    projectId: z
+        .string()
+        .nullable()
+        .describe('The project the bookings belong to. Null means "no project" and wins over a rule.'),
+    partNumber: z
+        .number()
+        .optional()
+        .describe('Which part of a split booking to change. The whole booking by default.'),
+    decidedBy: z.string().optional().describe('Who decided — a person id, "cli", "mcp" or a model id.'),
+    rule: z
+        .object({
+            pattern: z.string().min(1).describe('The pattern that identifies the bookings of the project.'),
+            exceptions: z.array(z.string()).optional().describe('The transaction ids the rule must leave alone.'),
+        })
+        .optional()
+        .describe('A rule to remember along with the assignment, so later bookings follow it.'),
+});
+
+/** The ERiC home folder of an entity. */
+export const ericHomeInput = z.object({
+    entityId: entityIdSchema.describe('The entity (workspace) the setting belongs to.'),
+    ericHome: z.string().describe('The folder the ERiC runtime uses. A blank value clears it.'),
+    path: manifestPathSchema.describe("The manifest file to write to. Omit for the app's own manifest."),
+});
+
+/** The ELSTER certificate file of an entity. */
+export const keystorePathInput = z.object({
+    entityId: entityIdSchema.describe('The entity (workspace) the setting belongs to.'),
+    keystorePath: z.string().describe('The path of the ELSTER certificate. A blank value clears it. Never a PIN.'),
+    path: manifestPathSchema.describe("The manifest file to write to. Omit for the app's own manifest."),
+});
+
+/** The submitter identity of an entity. */
+export const elsterSubmitterInput = z.object({
+    entityId: entityIdSchema.describe('The entity (workspace) the setting belongs to.'),
+    herstellerId: z.string().optional().describe('The id of the submitting software. A blank value clears it.'),
+    datenlieferant: z.string().optional().describe('The id of the data provider. A blank value clears it.'),
+    path: manifestPathSchema.describe("The manifest file to write to. Omit for the app's own manifest."),
+});
+
+/** The claim of the support prompt for one tax year. */
+export const supportPromptInput = z.object({
+    year: z.number().int().describe('The tax year the prompt is about.'),
+    allowed: z
+        .boolean()
+        .optional()
+        .describe('Whether the channel allows the prompt at all. Default: the configured channel does.'),
+});
+
+/** One send attempt of an invoice mail, as the history stores it. */
+export const invoiceMailAttemptInput = z.object({
+    entityId: entityIdSchema.describe('The entity (workspace) the invoice belongs to.'),
+    invoiceId: z.string().describe('The invoice the attempt belongs to.'),
+    invoiceNumber: z.string().nullable().describe('The invoice number, when it has one.'),
+    at: z.string().describe('When the attempt happened (ISO timestamp).'),
+    from: z.string().describe('The sender address.'),
+    to: z.array(z.string()).describe('The recipients.'),
+    subject: z.string().describe('The subject line.'),
+    messageId: z.string().nullable().describe('The id the mail server gave the message.'),
+    result: z.enum(['sent', 'failed']).describe('Whether the mail went out.'),
+    error: z.string().nullable().describe('The failure message, when the attempt failed.'),
+});
+
+/** The note a successful send writes onto the invoice. */
+export const invoiceSentLogInput = z.object({
+    entityId: entityIdSchema.describe('The entity (workspace) the invoice belongs to.'),
+    invoiceId: z.string().describe('The invoice the note belongs to.'),
+    invoiceNumber: z.string().nullable().describe('The invoice number, when it has one.'),
+    sentAt: z.string().describe('When the mail went out (ISO timestamp).'),
+    sentTo: z.array(z.string()).describe('The recipients the mail went to.'),
+    messageId: z.string().describe('The id the mail server gave the message.'),
 });
