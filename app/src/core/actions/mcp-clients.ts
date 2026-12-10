@@ -13,6 +13,7 @@
 import { posix, win32 } from 'node:path';
 
 import { MCP_READONLY_ENV } from '../config/mcp-readonly.ts';
+import { ASSISTANT_ENV } from './assistant/change-log.ts';
 
 /** Name the server is registered under in every client. */
 export const MCP_SERVER_NAME = 'steuererklaerung';
@@ -62,6 +63,11 @@ export interface McpInstallation {
      * and their write decision is theirs. Default false, so those stay byte-identical.
      */
     readOnly?: boolean;
+    /**
+     * Mark the server as the one the app's own assistant pane starts (`STEUER_ASSISTANT=1`), which
+     * turns on the write guard, the backup and the change log. External clients leave it unset.
+     */
+    assistant?: boolean;
 }
 
 /**
@@ -85,6 +91,7 @@ export function resolveMcpLaunch(inst: McpInstallation): McpLaunch {
     const env: Record<string, string> = { STEUER_WORKSPACE: inst.manifestPath };
     if (inst.demo) env.STEUER_DEMO = '1';
     if (inst.readOnly) env[MCP_READONLY_ENV] = '1';
+    if (inst.assistant) env[ASSISTANT_ENV] = '1';
     if (inst.flatpakId) {
         // `--env=` instead of the client's env block: flatpak run filters the caller's environment,
         // the flag is the documented way into the sandbox.

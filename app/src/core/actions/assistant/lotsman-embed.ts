@@ -16,9 +16,13 @@
  *      file holds the text of conversations about this person's tax data; it belongs with the rest
  *      of that data, in a 0700 directory, declared as `state` in `.werkstatt-state.json` — not
  *      mixed into another app's history. `lotsmanPathsUnder` is lotsman's seam for precisely this.
- *   4. **The tools it gets are read-only.** The agent reaches this app through this app's own MCP
- *      server, started with {@link MCP_READONLY_ENV} — see `core/config/mcp-readonly.ts` for why
- *      the manifest's `allowWrite` is the wrong switch for an agent the app spawned itself.
+ *   4. **The tools it gets are the write catalogue, in two tiers** (ADR 0005). The agent reaches this
+ *      app through this app's own MCP server, started with `STEUER_ASSISTANT=1`: the manifest's
+ *      `mcp.groups` and `mcp.allowWrite` decide what is exposed, and the server then takes a
+ *      backup before the first write and logs every one. Tier A tools (`submit_filing`, locking,
+ *      sign-off, deletions) are `hostConfirmed`: the app's own dialog, one call, never an always
+ *      ({@link lotsmanHostTools}). Tier B goes through lotsman's dialog, always-allow scoped to the
+ *      session. `STEUER_MCP_READONLY` stays for external clients and unattended jobs.
  *   5. **A free hosted model may answer — with a warning, not a block** (issue #95, ADR 0002). The
  *      pane passes no `modelPolicy`, so `LotsmanChat` shows its warning card above the message field
  *      while a free model is selected: the provider may store and train on what is sent. Everything
@@ -55,6 +59,7 @@ import {
     type DefaultResolution,
     type ResolveContext,
     type LotsmanPaths,
+    type HostToolPolicy,
     type McpServer,
     type ModelPolicy,
 } from '@lotsman/core';
@@ -64,7 +69,8 @@ import { MCP_READONLY_ENV } from '../../config/mcp-readonly.ts';
 import { loadUserSettings, type UserSettings } from '../../config/user-settings.ts';
 import { userDataDir } from '../../paths.ts';
 import { MCP_SERVER_NAME, resolveMcpLaunch, type McpInstallation, type McpLaunch } from '../mcp-clients.ts';
-import { writeTierOf } from './write-tiers.ts';
+import { ASSISTANT_ENV } from './change-log.ts';
+import { TIER_A_HOST_CONFIRMED, writeTierOf } from './write-tiers.ts';
 
 /** Subdirectory of the app's data directory that is lotsman's alone. */
 export const LOTSMAN_DATA_DIR_NAME = 'assistant-agent';
@@ -96,13 +102,23 @@ export function lotsmanDataRoot(appDataDir: string = userDataDir()): string {
 }
 
 /**
- * The launch for the server the PANE gets: the installation's own, plus read-only.
+ * The launch for the server the PANE gets: the installation's own, plus `STEUER_ASSISTANT=1`, which
+ * switches on the write guard, the backup and the change log in the server child. It is NOT
+ * read-only any more (ADR 0005); what is exposed is the manifest's `mcp.groups` / `mcp.allowWrite`.
  *
- * The one place `readOnly` is set to true. `mcpClientSnippets` keeps the installation untouched, so
- * what an externally-configured client is handed does not change by a byte.
+ * The one place `assistant` is set. `mcpClientSnippets` keeps the installation untouched, so what an
+ * externally-configured client is handed does not change by a byte.
  */
 export function lotsmanMcpLaunch(inst: McpInstallation): McpLaunch {
-    return resolveMcpLaunch({ ...inst, readOnly: true });
+    return resolveMcpLaunch({ ...inst, assistant: true });
+}
+
+/**
+ * What the pane tells lotsman about tool calls: tier A tools are the app's to confirm and never
+ * covered by an always-allow; an always-allow for the rest lives only as long as the session.
+ */
+export function lotsmanHostTools(): HostToolPolicy {
+    return { hostConfirmed: TIER_A_HOST_CONFIRMED, alwaysAllow: 'session' };
 }
 
 /** The launch as lotsman wants it: one stdio `McpServer`, its env as name/value pairs. */
@@ -185,8 +201,10 @@ export interface LotsmanEmbedPlan {
     /** lotsman's data root, under the app's own. Created by {@link ensureLotsmanDataRoot}. */
     dataRoot: string;
     paths: LotsmanPaths;
-    /** This app's MCP server, read-only, as the only server the agent gets. */
+    /** This app's MCP server, marked as the assistant's, as the only server the agent gets. */
     mcpServers: McpServer[];
+    /** Tier A confirmation by the app, always-allow per session — see {@link lotsmanHostTools}. */
+    hostTools: HostToolPolicy;
     /** The directory a new conversation runs in — the data root, never a source checkout. */
     cwd: string;
 }
@@ -217,6 +235,7 @@ export function lotsmanEmbedPlan(options: LotsmanEmbedOptions): LotsmanEmbedPlan
         dataRoot,
         paths: lotsmanPathsUnder(dataRoot),
         mcpServers: lotsmanMcpServers(lotsmanMcpLaunch(options.installation)),
+        hostTools: lotsmanHostTools(),
         cwd: dataRoot,
     };
 }
@@ -319,6 +338,12 @@ export function resolveLotsmanAgent(
     source: AgentSource = resolveAgentSource(),
 ): DefaultResolution {
     return resolveLotsmanAgentIn(gatherResolveContext(paths, false), source);
+}
+
+/** Whether a launch carries the assistant marker (direct env, or the Flatpak `--env=` form). */
+export function launchIsAssistant(launch: McpLaunch): boolean {
+    if (launch.env[ASSISTANT_ENV] === '1') return true;
+    return launch.args.includes(`--env=${ASSISTANT_ENV}=1`);
 }
 
 /** Whether a launch really carries the read-only marker — what the test asserts on. */

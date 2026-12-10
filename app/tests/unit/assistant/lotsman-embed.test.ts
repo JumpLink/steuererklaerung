@@ -28,7 +28,9 @@ import {
     assistantGateAnswer,
     ensureLotsmanDataRoot,
     installOfferedAgent,
+    launchIsAssistant,
     launchIsReadOnly,
+    lotsmanHostTools,
     lotsmanDataRoot,
     lotsmanEmbedPlan,
     lotsmanMcpLaunch,
@@ -40,6 +42,13 @@ import {
     DEFAULT_AGENT_SOURCE,
     type LotsmanEmbedOptions,
 } from '../../../src/core/actions/assistant/lotsman-embed.ts';
+import {
+    ACP_SESSION_ENV,
+    ASSISTANT_ENV,
+    assistantSessionId,
+    isAssistantServer,
+    submitFilingRefusal,
+} from '../../../src/core/actions/assistant/change-log.ts';
 import {
     TIER_A_HOST_CONFIRMED,
     TIER_A_TOOLS,
@@ -153,7 +162,7 @@ export default async () => {
         });
     });
 
-    await describe('lotsmanEmbedPlan — one server, read-only', async () => {
+    await describe('lotsmanEmbedPlan — one server, marked as the assistant’s', async () => {
         await it('hands the agent this app’s MCP server and no other', async () => {
             const built = plan();
             if (!built) return;
@@ -163,13 +172,15 @@ export default async () => {
             expect(JSON.stringify(built.mcpServers[0]?.args)).toBe('["mcp"]');
         });
 
-        await it('carries the read-only marker in the server env', async () => {
+        await it('carries the assistant marker and NOT the read-only one', async () => {
             const built = plan();
             if (!built) return;
-            expect(envPairs(built.mcpServers[0]).some((e) => e.name === MCP_READONLY_ENV && e.value === '1')).toBe(
-                true,
-            );
-            expect(launchIsReadOnly(lotsmanMcpLaunch(installation))).toBe(true);
+            const env = envPairs(built.mcpServers[0]);
+            expect(env.some((e) => e.name === ASSISTANT_ENV && e.value === '1')).toBe(true);
+            expect(env.some((e) => e.name === MCP_READONLY_ENV)).toBe(false);
+            const launch = lotsmanMcpLaunch(installation);
+            expect(launchIsAssistant(launch)).toBe(true);
+            expect(launchIsReadOnly(launch)).toBe(false);
         });
 
         await it('carries it as an --env flag in a Flatpak, where the env block is filtered', async () => {
@@ -178,14 +189,72 @@ export default async () => {
                 flatpakId: 'eu.jumplink.Steuererklaerung',
             });
             expect(launch.command).toBe('flatpak');
-            expect(launch.args.includes(`--env=${MCP_READONLY_ENV}=1`)).toBe(true);
-            expect(launchIsReadOnly(launch)).toBe(true);
+            expect(launch.args.includes(`--env=${ASSISTANT_ENV}=1`)).toBe(true);
+            expect(launchIsAssistant(launch)).toBe(true);
+            expect(launchIsReadOnly(launch)).toBe(false);
         });
 
         await it('leaves what an externally configured client is handed untouched', async () => {
             const external = resolveMcpLaunch(installation);
             expect(MCP_READONLY_ENV in external.env).toBe(false);
+            expect(ASSISTANT_ENV in external.env).toBe(false);
             expect(launchIsReadOnly(external)).toBe(false);
+            expect(launchIsAssistant(external)).toBe(false);
+        });
+    });
+
+    await describe('lotsmanEmbedPlan — host tools: tier A is the app’s to confirm', async () => {
+        await it('lists every tier A tool under its MCP name, and no tier B tool', async () => {
+            const built = plan();
+            if (!built) return;
+            const names = (built.hostTools.hostConfirmed ?? []).map((match) => match.name);
+            for (const tool of TIER_A_TOOLS) expect(names.includes(`${MCP_SERVER_NAME}.${tool}`)).toBe(true);
+            for (const tool of TIER_B_TOOLS) expect(names.includes(`${MCP_SERVER_NAME}.${tool}`)).toBe(false);
+            expect(names.length).toBe(TIER_A_TOOLS.length);
+        });
+
+        await it('keeps an always-allow in the session', async () => {
+            expect(plan()?.hostTools.alwaysAllow).toBe('session');
+            expect(lotsmanHostTools().alwaysAllow).toBe('session');
+        });
+
+        await it('the pane hands the plan’s policy and a confirmation to LotsmanChat', async () => {
+            const panel = readFileSync(join(process.cwd(), 'src/frontends/desktop/lotsman-panel.ts'), 'utf-8');
+            expect(panel.includes('hostTools: plan.hostTools')).toBe(true);
+            expect(panel.includes('confirmTool:')).toBe(true);
+        });
+    });
+
+    await describe('the server side of the assistant — session and the PIN', async () => {
+        await it('an explicit ACP session wins over the marker', async () => {
+            expect(assistantSessionId({ [ACP_SESSION_ENV]: ' ses_1 ', [ASSISTANT_ENV]: '1' })).toBe('ses_1');
+            expect(assistantSessionId({ [ACP_SESSION_ENV]: 'ses_1' })).toBe('ses_1');
+        });
+
+        await it('the marker yields one generated id, stable within the process', async () => {
+            const first = assistantSessionId({ [ASSISTANT_ENV]: '1' });
+            expect(typeof first).toBe('string');
+            expect((first ?? '').length > 0).toBe(true);
+            expect(assistantSessionId({ [ASSISTANT_ENV]: '1' })).toBe(first);
+        });
+
+        await it('neither set means no session and no guard', async () => {
+            expect(assistantSessionId({})).toBe(null);
+            expect(assistantSessionId({ [ASSISTANT_ENV]: '0' })).toBe(null);
+            expect(assistantSessionId({ [ACP_SESSION_ENV]: '  ' })).toBe(null);
+            expect(isAssistantServer({})).toBe(false);
+        });
+
+        await it('submit_filing refuses under the marker, before the PIN is used', async () => {
+            const refusal = submitFilingRefusal({ [ASSISTANT_ENV]: '1' });
+            expect(typeof refusal).toBe('string');
+            expect((refusal ?? '').includes('PIN')).toBe(true);
+            expect(submitFilingRefusal({})).toBe(null);
+            const source = readFileSync(join(process.cwd(), 'src/frontends/mcp/tools/elster.ts'), 'utf-8');
+            const check = source.indexOf('submitFilingRefusal()');
+            expect(check > 0).toBe(true);
+            expect(check < source.indexOf('await submitFiling({')).toBe(true);
+            expect(writeTierOf('submit_filing')).toBe('A');
         });
     });
 

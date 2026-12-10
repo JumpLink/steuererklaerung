@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eu.jumplink.Steuererklaerung\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/steuererklaerung/issues\n"
-"POT-Creation-Date: 2026-12-05 15:59+0100\n"
+"POT-Creation-Date: 2026-12-05 20:23+0100\n"
 "PO-Revision-Date: 2026-10-09 19:00+0200\n"
 "Last-Translator: Steuererklärung contributors\n"
 "Language-Team: German\n"
@@ -5250,11 +5250,11 @@ msgstr ""
 "Alles klar. Dann steht dir der Entlastungsbetrag für Alleinerziehende (§24b) "
 "anteilig für November und Dezember zu. Hier mein Vorschlag zum Übernehmen:"
 
-#: src/frontends/desktop/data/elster-secret.ts:47
+#: src/frontends/desktop/data/elster-secret.ts:48
 msgid "Encrypted in the GNOME keyring, never in clear text."
 msgstr "Verschlüsselt im GNOME-Schlüsselbund, nie im Klartext."
 
-#: src/frontends/desktop/data/elster-secret.ts:49
+#: src/frontends/desktop/data/elster-secret.ts:50
 msgid "Stored {where}."
 msgstr "Gespeichert {where}."
 
@@ -5429,7 +5429,8 @@ msgid "No window is open in which the bank could ask."
 msgstr "Kein Fenster offen, in dem die Bank gefragt werden könnte."
 
 #: src/frontends/desktop/fints-interaction.ts:58
-#: src/frontends/desktop/lotsman-panel.ts:128
+#: src/frontends/desktop/lotsman-panel.ts:130
+#: src/frontends/desktop/lotsman-panel.ts:224
 #: src/frontends/desktop/views/absenden-dialog.ts:78
 #: src/frontends/desktop/views/absenden-dialog.ts:275
 #: src/frontends/desktop/views/datenschutz-dialog.ts:77
@@ -5484,11 +5485,11 @@ msgstr "de"
 msgid "Documentation"
 msgstr "Dokumentation"
 
-#: src/frontends/desktop/lotsman-panel.ts:120
+#: src/frontends/desktop/lotsman-panel.ts:122
 msgid "Download {agent}?"
 msgstr "{agent} herunterladen?"
 
-#: src/frontends/desktop/lotsman-panel.ts:123
+#: src/frontends/desktop/lotsman-panel.ts:125
 msgid ""
 "{agent} {version} ({size} MB) is downloaded from registry.npmjs.org, checked "
 "against a fixed checksum and stored in this app’s own data folder. Nothing "
@@ -5498,17 +5499,25 @@ msgstr ""
 "gegen eine feste Prüfsumme geprüft und im eigenen Datenordner dieser App "
 "abgelegt. Außerhalb davon wird nichts verändert."
 
-#: src/frontends/desktop/lotsman-panel.ts:129
+#: src/frontends/desktop/lotsman-panel.ts:131
 msgid "Download"
 msgstr "Herunterladen"
 
-#: src/frontends/desktop/lotsman-panel.ts:140
+#: src/frontends/desktop/lotsman-panel.ts:142
 msgid "Downloading {agent}…"
 msgstr "{agent} wird heruntergeladen …"
 
-#: src/frontends/desktop/lotsman-panel.ts:182
+#: src/frontends/desktop/lotsman-panel.ts:184
 msgid "Install {agent} ({size} MB)"
 msgstr "{agent} installieren ({size} MB)"
+
+#: src/frontends/desktop/lotsman-panel.ts:221
+msgid "The assistant wants to run this action. It cannot be undone from here."
+msgstr "Der Assistent möchte diese Aktion ausführen. Sie lässt sich von hier aus nicht rückgängig machen."
+
+#: src/frontends/desktop/lotsman-panel.ts:225
+msgid "Allow once"
+msgstr "Einmal erlauben"
 
 #: src/frontends/desktop/main.ts:131
 #: src/frontends/desktop/views/support-dialog.ts:37

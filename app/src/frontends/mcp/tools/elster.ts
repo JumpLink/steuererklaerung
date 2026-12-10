@@ -60,6 +60,7 @@ import {
     getDecisionLog,
     getClassificationDecision,
 } from '../../../core/actions/classifications.ts';
+import { submitFilingRefusal } from '../../../core/actions/assistant/change-log.ts';
 import { mcpErrorFrom, mcpSuccess } from '../types.ts';
 
 /**
@@ -1213,6 +1214,8 @@ export function registerElsterTools(server: McpServer, ctx: AppContext): void {
         },
         async (params) => {
             try {
+                const refusal = submitFilingRefusal();
+                if (refusal) return mcpErrorFrom(new Error(refusal));
                 const result = await submitFiling({
                     entity: params.entity,
                     year: params.year,
