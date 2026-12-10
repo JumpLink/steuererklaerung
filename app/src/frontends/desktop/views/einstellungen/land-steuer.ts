@@ -11,7 +11,8 @@
 import Adw from '@girs/adw-1';
 import Gtk from '@girs/gtk-4.0';
 
-import { saveEntityCountry, type TaxModuleId } from '../../../../core/config/index.ts';
+import { type TaxModuleId } from '../../../../core/config/index.ts';
+import { runAction } from '../../../../core/commands/catalog/run.ts';
 import { countryOf, OTHER_COUNTRY } from '../../../../core/countries/index.ts';
 import type { AppEntity } from '../../entities.ts';
 import { _ } from '../../i18n.ts';
@@ -77,7 +78,19 @@ export function buildLandSteuerGroup(host: SettingsHost, entity: AppEntity): Adw
             revert();
             return;
         }
-        host.saveWith(() => saveEntityCountry(entity.id, choice), { clearCache: true });
+        host.saveWith(
+            () =>
+                runAction(
+                    'save_entity_country',
+                    {
+                        entityId: entity.id,
+                        country: choice.country,
+                        taxModule: choice.taxModule,
+                    },
+                    { origin: 'desktop' },
+                ),
+            { clearCache: true },
+        );
         // The sidebar, the KPIs and the deadlines are all built from the entity's capabilities.
         group.activate_action('win.workspace-changed', null);
     };

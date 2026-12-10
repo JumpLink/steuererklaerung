@@ -37,7 +37,6 @@ import Gtk from '@girs/gtk-4.0';
 import { getStoreDir } from '@steuererklaerung/store';
 import {
     accountOwner,
-    applyEntitySetup,
     type EntitySetupDraft,
     type EntitySetupKind,
     type EntitySetupMode,
@@ -45,6 +44,7 @@ import {
     newEntitySetupDraft,
     nextEntitySetupPage,
 } from '../../../core/actions/entity-setup.ts';
+import { runAction } from '../../../core/commands/catalog/run.ts';
 import { isFirstRun } from '../../../core/actions/entities.ts';
 import { transactionsSummary } from '../../../core/actions/transactions.ts';
 import { getManifestPath, loadManifest, type Manifest } from '../../../core/config/index.ts';
@@ -653,22 +653,24 @@ export class BhSetupAssistant extends Adw.Dialog {
         return this.page('finish', _('Done'), box, {
             label: this.mode === 'first-run' ? _('Finish setup') : _('Add entity'),
             run: () => {
-                try {
-                    applyEntitySetup(this.draft);
-                    this.completed = true;
-                    this.close();
-                    this.onDone();
-                } catch (err) {
-                    // One validated write: on failure nothing is on disk, so stay open and say why.
-                    error.set_title(
-                        markup(
-                            fmt(_('Setup failed: {error}'), {
-                                error: errorText(err),
-                            }),
-                        ),
-                    );
-                    error.set_revealed(true);
-                }
+                // One validated write: on failure nothing is on disk, so stay open and say why.
+                void runAction('apply_entity_setup', { draft: this.draft }, { origin: 'desktop' }).then(
+                    () => {
+                        this.completed = true;
+                        this.close();
+                        this.onDone();
+                    },
+                    (err: unknown) => {
+                        error.set_title(
+                            markup(
+                                fmt(_('Setup failed: {error}'), {
+                                    error: errorText(err),
+                                }),
+                            ),
+                        );
+                        error.set_revealed(true);
+                    },
+                );
             },
         });
     }

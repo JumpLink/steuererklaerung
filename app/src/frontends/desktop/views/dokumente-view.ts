@@ -29,8 +29,8 @@ import { pinnableCluster, rowActions } from '../widgets/responsive.ts';
 import { _, _n, _p, fmt } from '../i18n.ts';
 import { BhAiJobDialog, type AiJobResult } from '../widgets/ai-job-dialog.ts';
 import { aiJobSummaryLines } from '../widgets/ai-job-summary.ts';
-import { reviewMetadata } from '../../../core/actions/paperless/review-metadata.ts';
 import type { ClassifyDocumentsResult } from '../../../core/actions/paperless/classify-documents.ts';
+import type { ReviewMetadataResult } from '../../../core/actions/paperless/review-metadata.ts';
 import { runAction } from '../../../core/commands/catalog/run.ts';
 import { loadPaperlessConfig } from '../../../core/config/index.ts';
 import type { ViewAction } from '../view.ts';
@@ -168,10 +168,15 @@ export class BhDokumenteView extends Adw.Bin {
             title: _('Classify documents'),
             loadingDescription: _('Reading each document and choosing the best document type …'),
             safeHint: _('Document types are only changed when the AI is confident enough.'),
-            run: (signal) =>
-                runAction('classify_documents', { signal }, { origin: 'desktop' }).then((result) => ({
-                    summary: aiJobSummaryLines(result as ClassifyDocumentsResult),
-                })),
+            run: async (signal) => ({
+                summary: aiJobSummaryLines(
+                    (await runAction(
+                        'classify_documents',
+                        { signal },
+                        { origin: 'desktop' },
+                    )) as ClassifyDocumentsResult,
+                ),
+            }),
         });
     }
 
@@ -184,15 +189,19 @@ export class BhDokumenteView extends Adw.Bin {
             confirmLabel: _p('button', 'Start'),
         });
         if (!confirmed) return;
-        const config = loadPaperlessConfig();
         this.aiJobDialog.open(this, {
             title: _('Review metadata'),
             loadingDescription: _('Reviewing titles, correspondents and dates for each document …'),
             safeHint: _('Documents already processed keep their changes when you cancel.'),
-            run: (signal) =>
-                reviewMetadata(config, { signal }).then((result) => ({
-                    summary: aiJobSummaryLines(result),
-                })),
+            run: async (signal) => ({
+                summary: aiJobSummaryLines(
+                    (await runAction(
+                        'review_document_metadata',
+                        { signal },
+                        { origin: 'desktop' },
+                    )) as ReviewMetadataResult,
+                ),
+            }),
         });
     }
 

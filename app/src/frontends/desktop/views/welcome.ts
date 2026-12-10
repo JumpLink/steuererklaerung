@@ -29,7 +29,8 @@ import Gtk from '@girs/gtk-4.0';
 
 import { demoAvailable, isDemoMode } from '../../../core/config/demo.ts';
 import { assistantOffered, getManifestPath } from '../../../core/config/index.ts';
-import { loadUserSettings, updateUserSettings } from '../../../core/config/user-settings.ts';
+import { loadUserSettings } from '../../../core/config/user-settings.ts';
+import { runAction } from '../../../core/commands/catalog/run.ts';
 import { defaultManifestPath } from '../../../core/paths.ts';
 import { ISSUES_URL } from '../constants.ts';
 import { _, fmt } from '../i18n.ts';
@@ -352,21 +353,25 @@ export class BhWelcome extends Adw.Dialog {
     // ── Finishing ─────────────────────────────────────────────────────────────────────────────
 
     private finish(): void {
-        updateUserSettings((settings) => {
-            settings.welcomeCompleted = true;
-            // Never written when the build does not offer the assistant: an existing `true` stays
-            // as the person left it and takes effect again the day it is offered.
-            if (assistantOffered() && this.choice !== 'existing') settings.aiAssistant = this.ai;
-        });
+        void runAction(
+            'patch_user_settings',
+            {
+                patch: {
+                    welcomeCompleted: true,
+                    // Never written when the build does not offer the assistant: an existing `true` stays
+                    // as the person left it and takes effect again the day it is offered.
+                    ...(assistantOffered() && this.choice !== 'existing' ? { aiAssistant: this.ai } : {}),
+                },
+            },
+            { origin: 'desktop' },
+        );
         this.close();
         this.onFinish(this.choice);
     }
 
     private later(): void {
         if (!loadUserSettings().welcomeCompleted) {
-            updateUserSettings((settings) => {
-                settings.welcomeDeferred = true;
-            });
+            void runAction('patch_user_settings', { patch: { welcomeDeferred: true } }, { origin: 'desktop' });
         }
         this.close();
         this.onLater?.();

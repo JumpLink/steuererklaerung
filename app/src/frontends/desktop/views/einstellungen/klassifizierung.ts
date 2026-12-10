@@ -21,8 +21,6 @@ import Gtk from '@girs/gtk-4.0';
 import {
     needleListMeta,
     loadClassificationRules,
-    saveAufwandRegeln,
-    saveNeedleList,
     type ClassificationRules,
     type ElsterKlassifizierungRegel,
     type NeedleList,
@@ -83,7 +81,15 @@ export function buildKlassifizierungGroup(
         const button = new Gtk.Button({ label: _('Edit'), valign: Gtk.Align.CENTER });
         button.connect('clicked', () => {
             presentNeedleEditor(parent, meta.title, meta.description, entries, (next) => {
-                host.saveWith(() => saveNeedleList(entity.id, key, next), { clearCache: true });
+                host.saveWith(
+                    () =>
+                        runAction(
+                            'save_needle_list',
+                            { entityId: entity.id, list: key, entries: next },
+                            { origin: 'desktop' },
+                        ),
+                    { clearCache: true },
+                );
                 rebuild();
             });
         });
@@ -106,7 +112,10 @@ export function buildKlassifizierungGroup(
     const rulesButton = new Gtk.Button({ label: _('Edit'), valign: Gtk.Align.CENTER });
     rulesButton.connect('clicked', () => {
         presentRuleEditor(parent, rules.aufwandRegeln, (next) => {
-            host.saveWith(() => saveAufwandRegeln(entity.id, next), { clearCache: true });
+            host.saveWith(
+                () => runAction('save_aufwand_regeln', { entityId: entity.id, rules: next }, { origin: 'desktop' }),
+                { clearCache: true },
+            );
             rebuild();
         });
     });

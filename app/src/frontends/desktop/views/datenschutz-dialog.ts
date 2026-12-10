@@ -16,12 +16,13 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { getEricStatus } from '../../../core/actions/elster/eric-status.ts';
 import {
-    acknowledgePrivacy,
+    PRIVACY_NOTICE_VERSION,
     backupNoticeText,
     isPrivacyAcknowledged,
     logFileNoticeText,
     privacyNoticeText,
 } from '../../../core/actions/elster/privacy-ack.ts';
+import { runAction } from '../../../core/commands/catalog/run.ts';
 import { fmt } from '../../../core/lib/i18n.ts';
 import { displayPath } from '../../../core/paths.ts';
 import { _ } from '../i18n.ts';
@@ -85,7 +86,13 @@ export async function ensurePrivacyAck(parent: Gtk.Widget): Promise<boolean> {
     return new Promise((resolve) => {
         dlg.choose(parent, null, (_src, res) => {
             const confirmed = dlg.choose_finish(res) === 'confirm';
-            if (confirmed) acknowledgePrivacy();
+            if (confirmed) {
+                void runAction(
+                    'acknowledge_privacy',
+                    { version: String(PRIVACY_NOTICE_VERSION) },
+                    { origin: 'desktop' },
+                );
+            }
             resolve(confirmed);
         });
     });

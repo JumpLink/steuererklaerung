@@ -15,11 +15,10 @@ import GObject from '@girs/gobject-2.0';
 import {
     aufteilungAnsicht,
     bewirtungsTeile,
-    hebeAufteilungAuf,
     restBetrag,
-    speichereAufteilung,
     type AufteilungAnsicht,
 } from '../../../core/presenters/aufteilung.ts';
+import { runAction } from '../../../core/commands/catalog/run.ts';
 import {
     berechneTeile,
     doppelzaehlungHinweis,
@@ -84,10 +83,19 @@ export async function aufteilungAufheben(
     });
     if (!ok) return;
     try {
-        let r = await hebeAufteilungAuf(appSession(), entity, year, txId);
-        if (!r.ok && 'bestaetigungNoetig' in r) {
-            if (!(await trotzAbgabeFragen(parent, r.warnung, _('Remove anyway')))) return;
-            r = await hebeAufteilungAuf(appSession(), entity, year, txId, { trotzAbgabe: true });
+        const opts = { origin: 'desktop' as const, context: { extra: { session: appSession() } } };
+        let r = (await runAction('unassign_split', { entityId: entity.id, year, transactionId: txId }, opts)) as {
+            ok: boolean;
+            bestaetigungNoetig?: boolean;
+            warnung?: string;
+        };
+        if (!r.ok && r.bestaetigungNoetig) {
+            if (!(await trotzAbgabeFragen(parent, r.warnung ?? '', _('Remove anyway')))) return;
+            r = (await runAction(
+                'unassign_split',
+                { entityId: entity.id, year, transactionId: txId, despiteFiling: true },
+                opts,
+            )) as { ok: boolean };
         }
         appSession().invalidate(entity.id, year);
         showToast(_('Split removed'));
@@ -320,16 +328,25 @@ export class BhAufteilenDialog extends Adw.Dialog {
     private async speichern(): Promise<void> {
         const eingaben = this.eingaben();
         try {
-            let r = await speichereAufteilung(appSession(), this.entity, this.year, this.txId, eingaben);
+            const opts = { origin: 'desktop' as const, context: { extra: { session: appSession() } } };
+            const input = { entityId: this.entity.id, year: this.year, transactionId: this.txId, parts: eingaben };
+            let r = (await runAction('save_split', input, opts)) as {
+                ok: boolean;
+                teile?: unknown[];
+                bestaetigungNoetig?: boolean;
+                warnung?: string;
+            };
             if (!r.ok) {
-                if (!(await trotzAbgabeFragen(this, r.warnung, _('Split anyway')))) return;
-                r = await speichereAufteilung(appSession(), this.entity, this.year, this.txId, eingaben, {
-                    trotzAbgabe: true,
-                });
+                if (!(await trotzAbgabeFragen(this, r.warnung ?? '', _('Split anyway')))) return;
+                r = (await runAction('save_split', { ...input, despiteFiling: true }, opts)) as {
+                    ok: boolean;
+                    teile?: unknown[];
+                };
             }
             if (!r.ok) return;
             appSession().invalidate(this.entity.id, this.year);
-            showToast(fmt(_n('Split into {n} part', 'Split into {n} parts', r.teile.length), { n: r.teile.length }));
+            const teile = r.teile ?? [];
+            showToast(fmt(_n('Split into {n} part', 'Split into {n} parts', teile.length), { n: teile.length }));
             this.close();
             this.done();
         } catch (err) {

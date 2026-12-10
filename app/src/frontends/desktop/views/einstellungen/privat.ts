@@ -84,10 +84,9 @@ export function buildPersonGroup(host: SettingsHost, entity: AppEntity, est: Est
         [_('Individual assessment'), _('Joint assessment (splitting)')],
         est.veranlagung === 'splitting' ? 1 : 0,
         (i) =>
-            host.saveWith(
-                () => mutateEst(entity, { veranlagung: i === 1 ? 'splitting' : 'einzel' }),
-                { clearCache: true },
-            ),
+            host.saveWith(() => mutateEst(entity, { veranlagung: i === 1 ? 'splitting' : 'einzel' }), {
+                clearCache: true,
+            }),
     );
     const abgabeExtern = toggleRow(
         host,
@@ -96,11 +95,7 @@ export function buildPersonGroup(host: SettingsHost, entity: AppEntity, est: Est
             'This person files their income tax return themselves — then no income tax deadline is reminded here. The calculation stays usable.',
         ),
         est.abgabe_extern === true,
-        (on) =>
-            host.saveWith(
-                () => mutateEst(entity, { abgabe_extern: on }),
-                { clearCache: true },
-            ),
+        (on) => host.saveWith(() => mutateEst(entity, { abgabe_extern: on }), { clearCache: true }),
     );
     const kinder = spinRow(host, _('Children'), p.kinder ?? 0, { digits: 0, lower: 0, upper: 20 }, (v) =>
         host.saveWith(() => saveEstPerson(entity, { kinder: Math.round(v) }), { clearCache: true }),

@@ -102,8 +102,5 @@ function save(host: SettingsHost, entity: AppEntity, rows: RowWidgets[]): void {
             ...(dokumentId ? { dokument_id: dokumentId } : {}),
         };
     });
-    host.saveWith(
-        () => mutateElster(entity, { adjustments: { vorsteuer_ohne_zahlung: list } }),
-        { clearCache: true },
-    );
+    host.saveWith(() => mutateElster(entity, { adjustments: { vorsteuer_ohne_zahlung: list } }), { clearCache: true });
 }

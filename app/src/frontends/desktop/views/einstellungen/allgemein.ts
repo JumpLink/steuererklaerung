@@ -23,7 +23,8 @@ import { configuredBackupRoot } from '../../../../core/actions/backup.ts';
 import { assistantOffered } from '../../../../core/config/assistant-offered.ts';
 import { isAssistantEnabled } from '../../../../core/config/assistant-preference.ts';
 import { demoAvailable, isDemoMode } from '../../../../core/config/demo.ts';
-import { loadUserSettings, updateUserSettings } from '../../../../core/config/user-settings.ts';
+import { loadUserSettings } from '../../../../core/config/user-settings.ts';
+import { runAction } from '../../../../core/commands/catalog/run.ts';
 import { _, fmt } from '../../i18n.ts';
 import { errorText } from '../../error-text.ts';
 import { isBackupRunning, runBackupInBackground } from '../../background-backup.ts';
@@ -70,9 +71,7 @@ export function buildGeneralGroup(group: Adw.PreferencesGroup): void {
     const source = buildAgentSourceRow();
     source.set_sensitive(ai.get_active());
     ai.connect('notify::active', () => {
-        updateUserSettings((s) => {
-            s.aiAssistant = ai.get_active();
-        });
+        void runAction('patch_user_settings', { patch: { aiAssistant: ai.get_active() } }, { origin: 'desktop' });
         source.set_sensitive(ai.get_active());
         ai.activate_action('win.assistant-preference', null);
     });
@@ -102,9 +101,7 @@ function buildAgentSourceRow(): Adw.ComboRow {
     row.connect('notify::selected', () => {
         const chosen = sources[row.get_selected()];
         if (!chosen) return;
-        updateUserSettings((s) => {
-            s.aiAgentSource = chosen;
-        });
+        void runAction('patch_user_settings', { patch: { aiAgentSource: chosen } }, { origin: 'desktop' });
     });
     return row;
 }
@@ -191,9 +188,7 @@ export function buildBackupGroup(group: Adw.PreferencesGroup): void {
             }
             const path = file?.get_path();
             if (!path) return;
-            updateUserSettings((s) => {
-                s.backup.dir = path;
-            });
+            void runAction('patch_user_settings', { patch: { backup: { dir: path } } }, { origin: 'desktop' });
             refresh();
         });
     });
@@ -211,9 +206,11 @@ export function buildBackupGroup(group: Adw.PreferencesGroup): void {
         }),
     });
     keep.connect('notify::value', () => {
-        updateUserSettings((s) => {
-            s.backup.keep = Math.round(keep.get_value());
-        });
+        void runAction(
+            'patch_user_settings',
+            { patch: { backup: { keep: Math.round(keep.get_value()) } } },
+            { origin: 'desktop' },
+        );
     });
 
     group.add(now);

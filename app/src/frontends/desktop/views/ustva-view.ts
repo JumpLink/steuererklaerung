@@ -25,7 +25,8 @@ import { deDate, eur } from '../../../core/lib/format.ts';
 import { LoadToken, amountLabel, loadIntoStack, markup, saveFileViaDialog } from './util.ts';
 import { _, fmt } from '../i18n.ts';
 import { errorText } from '../error-text.ts';
-import { importBmfRates } from '../../../core/config/bmf-import.ts';
+import { runAction } from '../../../core/commands/catalog/run.ts';
+import type { BmfImportResult } from '../../../core/config/bmf-import.ts';
 import { errorDialog } from './dialogs.ts';
 import { BhGlossaryHelp, lernmodusOn } from '../widgets/glossary-help.ts';
 import { appSession } from '../data/session.ts';
@@ -233,7 +234,7 @@ export class BhUstvaView extends Adw.Bin {
         btn.set_sensitive(false);
         btn.set_label(_('Loading …'));
         try {
-            const result = await importBmfRates(year);
+            const result = (await runAction('import_bmf_rates', { year }, { origin: 'desktop' })) as BmfImportResult;
             showToast(
                 fmt(_('BMF rates {year} loaded: {added} new, {updated} updated ({currencies} currencies)'), {
                     year: result.year,

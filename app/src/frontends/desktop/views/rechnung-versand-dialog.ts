@@ -11,7 +11,6 @@ import Adw from '@girs/adw-1';
 import Gtk from '@girs/gtk-4.0';
 
 import {
-    defaultInvoiceMailDeps,
     draftInvoiceMail,
     invoiceMailContext,
     type InvoiceMailFacts,
@@ -19,7 +18,11 @@ import {
     sendInvoiceEmail,
     type InvoiceMailRequest,
     type InvoiceMailSetup,
+    type MailAttempt,
+    type SentLog,
 } from '../../../core/actions/send-invoice-email.ts';
+import { runAction } from '../../../core/commands/catalog/run.ts';
+import { getOutgoingInvoicePdfBytes } from '../../../core/actions/outgoing-invoices.ts';
 import type { OutgoingInvoiceDetail, OutgoingInvoiceSummary } from '../../../core/presenters/rechnungen.ts';
 import { smtpAccountFor, type OutgoingMessage } from '../../../core/mail/mail-sender.ts';
 import { appendSentCopy } from '../../../core/mail/sent-copy.ts';
@@ -356,8 +359,38 @@ export class BhRechnungVersandDialog {
             const req = this.request();
             const mail = this.setup.account!;
             const password = this.storedPassword!;
+            // The SMTP sender stays in the frontend — the core never loads the mail stack. The two
+            // WRITES the send produces (the note on the invoice, the history row) go through the
+            // command layer, so they are journalled like every other write.
             const deps = {
-                ...defaultInvoiceMailDeps(req, desktopMailSender),
+                sender: desktopMailSender,
+                loadPdf: () => getOutgoingInvoicePdfBytes(req.entityId, req.invoiceId),
+                recordSent: async (log: SentLog): Promise<void> => {
+                    await runAction(
+                        'record_invoice_sent',
+                        {
+                            entityId: req.entityId,
+                            invoiceId: req.invoiceId,
+                            invoiceNumber: req.invoiceNumber,
+                            sentAt: log.sentAt,
+                            sentTo: log.sentTo,
+                            messageId: log.messageId,
+                        },
+                        { origin: 'desktop' },
+                    );
+                },
+                recordAttempt: async (attempt: MailAttempt): Promise<void> => {
+                    await runAction(
+                        'record_invoice_mail_attempt',
+                        {
+                            entityId: req.entityId,
+                            invoiceId: req.invoiceId,
+                            invoiceNumber: req.invoiceNumber,
+                            ...attempt,
+                        },
+                        { origin: 'desktop' },
+                    );
+                },
                 appendSentCopy: (message: OutgoingMessage & { messageId: string }) =>
                     appendSentCopy({
                         connector: gioMailConnector,

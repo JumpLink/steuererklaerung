@@ -12,13 +12,8 @@ import Gdk from '@girs/gdk-4.0';
 import Gtk from '@girs/gtk-4.0';
 import { contactDisplayName } from '@steuererklaerung/store';
 
-import {
-    entwerfeMahnung,
-    mahnstufe,
-    markiereMahnungVersandt,
-    type MahnungEntwurfErgebnis,
-    type OffenerPosten,
-} from '../../../core/presenters/forderungen.ts';
+import { mahnstufe, type MahnungEntwurfErgebnis, type OffenerPosten } from '../../../core/presenters/forderungen.ts';
+import { runAction } from '../../../core/commands/catalog/run.ts';
 import { loadCustomers } from '../../../core/presenters/rechnungen.ts';
 import { deDate } from '../../../core/lib/format.ts';
 import type { AppEntity } from '../entities.ts';
@@ -137,7 +132,11 @@ export class BhMahnungDialog {
         for (const b of this.buttons) b.set_sensitive(false);
         this.status.set_label(_('Drafting …'));
         try {
-            const e = await entwerfeMahnung(entity.id, posten.rechnungId, stufe);
+            const e = (await runAction(
+                'draft_reminder',
+                { entityId: entity.id, invoiceId: posten.rechnungId, stage: stufe },
+                { origin: 'desktop' },
+            )) as MahnungEntwurfErgebnis;
             if (token !== this.token.current) return;
             this.entwurf = e;
             this.betreff.set_label(fmt(_('Subject: {value}'), { value: e.betreff }));
@@ -207,7 +206,11 @@ export class BhMahnungDialog {
         });
         if (!sure) return;
         try {
-            await markiereMahnungVersandt(entity.id, posten.rechnungId, e.stufe);
+            await runAction(
+                'mark_reminder_sent',
+                { entityId: entity.id, invoiceId: posten.rechnungId, stage: e.stufe },
+                { origin: 'desktop' },
+            );
             showToast(
                 fmt(_('Level {level} for {number} recorded as sent'), {
                     level: e.stufe,

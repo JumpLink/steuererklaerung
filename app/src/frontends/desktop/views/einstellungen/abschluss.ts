@@ -151,9 +151,7 @@ export async function saveAnlageverzeichnis(entity: AppEntity, list: ElsterAnlag
  * same path as {@link saveAnlageverzeichnis}.
  */
 export async function appendAnlagegut(entity: AppEntity, item: ElsterAnlagegut): Promise<ElsterConfig> {
-    const adj = readEntitySection(entity.id, 'elster').adjustments as
-        | { anlageverzeichnis?: unknown }
-        | undefined;
+    const adj = readEntitySection(entity.id, 'elster').adjustments as { anlageverzeichnis?: unknown } | undefined;
     const current = Array.isArray(adj?.anlageverzeichnis) ? (adj.anlageverzeichnis as ElsterAnlagegut[]) : [];
     return mutateElster(entity, { adjustments: { anlageverzeichnis: [...current, item] } });
 }
@@ -328,14 +326,6 @@ function ustSatzIndex(rate: number): number {
 /** Round a money value to 2 decimals — SpinRow stepping can accumulate float noise. */
 function money2(value: number): number {
     return Math.round(value * 100) / 100;
-}
-
-/** Replace one `adjustments.<key>` array in the raw config, creating `adjustments` if absent and
- *  preserving every sibling adjustment block untouched. */
-function setAdjArray(raw: Record<string, unknown>, key: string, value: unknown[]): void {
-    const adj = (raw.adjustments as Record<string, unknown> | undefined) ?? {};
-    raw.adjustments = adj;
-    adj[key] = value;
 }
 
 /** Fresh, schema-valid default items for the "Hinzufügen" buttons. */

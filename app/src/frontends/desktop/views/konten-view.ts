@@ -39,9 +39,6 @@ import {
     loadSubmitter,
     lookupElsterPin,
     probeEricStatusForEntity,
-    saveEricHome,
-    saveKeystore,
-    saveSubmitter,
     storeElsterPin,
     type EricStatusView,
 } from '../data/eric.ts';
@@ -285,7 +282,7 @@ export class BhKontenView extends Adw.Bin {
         entry.set_text(status.configuredHome ?? '');
         this.ericFilling = false;
         entry.connect('apply', () => {
-            if (!this.ericFilling) this.applyEricPath(entry.get_text() ?? '');
+            if (!this.ericFilling) void this.applyEricPath(entry.get_text() ?? '');
         });
         // A folder picker, as the certificate row has had all along. Typing an absolute path from
         // memory is the kind of task that produces a typo and then a "not found" nobody can
@@ -306,7 +303,7 @@ export class BhKontenView extends Adw.Bin {
                     this.ericFilling = true;
                     entry.set_text(path);
                     this.ericFilling = false;
-                    this.applyEricPath(path); // set_text does not fire 'apply' — persist explicitly
+                    void this.applyEricPath(path); // set_text does not fire 'apply' — persist explicitly
                 } catch {
                     // Cancelled. Nothing to report: the user closed a chooser they opened.
                 }
@@ -320,7 +317,7 @@ export class BhKontenView extends Adw.Bin {
             tooltipText: _('Reset to the bundled or detected ERiC'),
             sensitive: !!status.configuredHome,
         });
-        reset.connect('clicked', () => this.applyEricPath(''));
+        reset.connect('clicked', () => void this.applyEricPath(''));
         entry.add_suffix(reset);
         this.eric.add(entry);
 
@@ -369,7 +366,7 @@ export class BhKontenView extends Adw.Bin {
                         this.certFilling = true;
                         cert.set_text(path);
                         this.certFilling = false;
-                        this.applyCertPath(path); // set_text doesn't fire 'apply' — persist explicitly
+                        void this.applyCertPath(path); // set_text doesn't fire 'apply' — persist explicitly
                     }
                 } catch {
                     /* user cancelled the file chooser */
@@ -381,7 +378,7 @@ export class BhKontenView extends Adw.Bin {
         cert.set_text(loadKeystorePath(this.entity) ?? '');
         this.certFilling = false;
         cert.connect('apply', () => {
-            if (!this.certFilling) this.applyCertPath(cert.get_text() ?? '');
+            if (!this.certFilling) void this.applyCertPath(cert.get_text() ?? '');
         });
         this.eric.add(cert);
 
@@ -404,7 +401,7 @@ export class BhKontenView extends Adw.Bin {
         this.submitterFilling = false;
         hersteller.connect('apply', () => {
             if (!this.submitterFilling)
-                this.applySubmitter({ herstellerId: hersteller.get_text() ?? '' }, 'Hersteller-ID', true);
+                void this.applySubmitter({ herstellerId: hersteller.get_text() ?? '' }, 'Hersteller-ID', true);
         });
         this.eric.add(hersteller);
 
@@ -415,7 +412,7 @@ export class BhKontenView extends Adw.Bin {
         this.submitterFilling = false;
         lieferant.connect('apply', () => {
             if (!this.submitterFilling)
-                this.applySubmitter({ datenlieferant: lieferant.get_text() ?? '' }, 'DatenLieferant');
+                void this.applySubmitter({ datenlieferant: lieferant.get_text() ?? '' }, 'DatenLieferant');
         });
         this.eric.add(lieferant);
 
@@ -429,9 +426,13 @@ export class BhKontenView extends Adw.Bin {
     }
 
     /** Persist the entered certificate path for the active entity, then toast (errors → banner). */
-    private applyCertPath(path: string): void {
+    private async applyCertPath(path: string): Promise<void> {
         try {
-            saveKeystore(this.entity, path);
+            await runAction(
+                'save_keystore_path',
+                { entityId: this.requireEntityId(), keystorePath: path },
+                { origin: 'desktop' },
+            );
         } catch (err) {
             this.ericBanner(fmt(_('Certificate path could not be saved: {error}'), { error: msg(err) }));
             return;
@@ -440,13 +441,17 @@ export class BhKontenView extends Adw.Bin {
     }
 
     /** Persist one submitter-identity field (Hersteller-ID / DatenLieferant) for the active entity. */
-    private applySubmitter(
+    private async applySubmitter(
         ids: { herstellerId?: string; datenlieferant?: string },
         label: string,
         rebuild = false,
-    ): void {
+    ): Promise<void> {
         try {
-            saveSubmitter(this.entity, ids);
+            await runAction(
+                'save_elster_submitter',
+                { entityId: this.requireEntityId(), ...ids },
+                { origin: 'desktop' },
+            );
         } catch (err) {
             this.ericBanner(fmt(_('{label} could not be saved: {error}'), { label, error: msg(err) }));
             return;
@@ -532,15 +537,26 @@ export class BhKontenView extends Adw.Bin {
     }
 
     /** Persist the entered ERiC path for the active entity, then re-probe + toast (errors → banner). */
-    private applyEricPath(path: string): void {
+    private async applyEricPath(path: string): Promise<void> {
         try {
-            saveEricHome(this.entity, path);
+            await runAction(
+                'save_eric_home',
+                { entityId: this.requireEntityId(), ericHome: path },
+                { origin: 'desktop' },
+            );
         } catch (err) {
             this.ericBanner(fmt(_('ERiC path could not be saved: {error}'), { error: msg(err) }));
             return;
         }
         showToast(_('ERiC path saved'));
         this.refreshEricStatus();
+    }
+
+    /** The id of the entity the card belongs to; the writes need one. */
+    private requireEntityId(): string {
+        const id = this.entity?.id;
+        if (!id) throw new Error(_('No entity is selected.'));
+        return id;
     }
 
     private ericBanner(message: string): void {

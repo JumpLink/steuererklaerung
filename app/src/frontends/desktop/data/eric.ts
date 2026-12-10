@@ -15,12 +15,6 @@ import {
     probeEricStatus,
     type EricStatus,
 } from '../../../core/actions/elster/eric-status.ts';
-import {
-    saveEricHome as coreSaveEricHome,
-    saveKeystorePath as coreSaveKeystorePath,
-    saveElsterSubmitter as coreSaveElsterSubmitter,
-} from '../../../core/config/index.ts';
-import type { ElsterConfig } from '../../../core/config/index.ts';
 import { herstellerIdSource } from '../../../core/elster/eds-envelope.ts';
 import type { AppEntity } from '../entities.ts';
 import { _ } from '../i18n.ts';
@@ -35,12 +29,6 @@ export { keyringAvailable, keyringNote, lookupElsterPin, storeElsterPin, clearEl
 export interface EricStatusView extends EricStatus {
     /** The `eric_home` currently stored in the entity's ELSTER config, if any (empty = env/default). */
     configuredHome?: string;
-}
-
-/** Require an active entity for a config WRITE — the writers address the entity by its id. */
-function requireEntityId(entity: AppEntity | null): string {
-    if (!entity) throw new Error(_('No active entity selected.'));
-    return entity.id;
 }
 
 /**
@@ -72,11 +60,6 @@ export function clearEricStatusCache(): void {
     invalidateEricStatus();
 }
 
-/** Persist the ERiC home path into the active entity's ELSTER config (blank clears it). */
-export function saveEricHome(entity: AppEntity | null, ericHome: string): ElsterConfig {
-    return coreSaveEricHome(requireEntityId(entity), ericHome);
-}
-
 /**
  * Read the ELSTER certificate path (`keystore_path`) configured for the active entity, if any. An
  * entity without an ELSTER config is tolerated (returns undefined). The path is NOT secret (a file
@@ -84,11 +67,6 @@ export function saveEricHome(entity: AppEntity | null, ericHome: string): Elster
  */
 export function loadKeystorePath(entity: AppEntity | null): string | undefined {
     return entity?.elster?.keystore_path;
-}
-
-/** Persist the ELSTER certificate path into the active entity's ELSTER config (blank clears it). */
-export function saveKeystore(entity: AppEntity | null, keystorePath: string): ElsterConfig {
-    return coreSaveKeystorePath(requireEntityId(entity), keystorePath);
 }
 
 /** The ELSTER submitter identity (Hersteller-ID + DatenLieferant) configured for the active entity. */
@@ -107,9 +85,4 @@ export function loadSubmitter(entity: AppEntity | null): SubmitterIds {
         datenlieferant: cfg?.datenlieferant,
         herstellerIdBundled: herstellerIdSource(undefined) === 'bundled',
     };
-}
-
-/** Persist the submitter identity into the active entity's ELSTER config (blank clears a field). */
-export function saveSubmitter(entity: AppEntity | null, ids: SubmitterIds): ElsterConfig {
-    return coreSaveElsterSubmitter(requireEntityId(entity), ids);
 }

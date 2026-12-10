@@ -31,13 +31,11 @@ import Template from './konto-hinzufuegen-dialog.blp';
 import PageTemplate from './konto-hinzufuegen-page.blp';
 
 import {
-    connectFints,
     connectionAccountPattern,
-    connectQonto,
     detectFormat,
     type ImportFormat,
+    type ImportResult,
     importedAccountKeys,
-    runImport,
 } from '../../../core/actions/accounts.ts';
 import { accountOwner } from '../../../core/actions/entity-setup.ts';
 import { assertAccountsMovable } from '../../../core/actions/entities.ts';
@@ -356,12 +354,21 @@ export class BhAddAccountDialog extends Adw.Dialog {
     }
 
     /** The import as a pending write: the file is read and handed to the shared action on commit. */
-    private fileImport(path: string, format: ImportFormat, full: boolean): PendingAccount {
+    private fileImport(path: string, importFormat: ImportFormat, full: boolean): PendingAccount {
         const filename = basename(path);
         return {
             label: filename,
             commit: async () => {
-                const result = await runImport(format, filename, readFileSync(path), { full });
+                const result = (await runAction(
+                    'import_account_file',
+                    {
+                        format: importFormat,
+                        filename,
+                        bytesBase64: readFileSync(path).toString('base64'),
+                        full,
+                    },
+                    { origin: 'desktop' },
+                )) as ImportResult;
                 const added = (result.reports ?? []).reduce((n, r) => n + (r.added ?? 0), 0);
                 const message = result.reports
                     ? fmt(_('{file}: {count} new transactions imported.'), { file: filename, count: added })
@@ -414,16 +421,20 @@ export class BhAddAccountDialog extends Adw.Dialog {
                     this.pageAssign({
                         label: _('Qonto (every account of the connection)'),
                         pattern: connectionAccountPattern('qonto'),
-                        commit: () => {
-                            const { env: chosen } = connectQonto({
-                                login: l,
-                                secretKey: s,
-                                env: staging ? 'staging' : 'production',
-                            });
+                        commit: async () => {
+                            const { env: chosen } = (await runAction(
+                                'connect_qonto',
+                                {
+                                    login: l,
+                                    secretKey: s,
+                                    env: staging ? 'staging' : 'production',
+                                },
+                                { origin: 'desktop' },
+                            )) as { env: string };
                             const message = fmt(_('Qonto connected ({env}). Sync now to fetch transactions.'), {
                                 env: chosen,
                             });
-                            return Promise.resolve({ message, keys: [connectionAccountPattern('qonto')] });
+                            return { message, keys: [connectionAccountPattern('qonto')] };
                         },
                     }),
                 );
@@ -485,12 +496,23 @@ export class BhAddAccountDialog extends Adw.Dialog {
                     this.pageAssign({
                         label: `FinTS · ${values.name}`,
                         pattern,
-                        commit: () => {
-                            connectFints(values);
+                        commit: async () => {
+                            await runAction(
+                                'connect_fints',
+                                {
+                                    name: values.name,
+                                    url: values.url,
+                                    blz: values.blz,
+                                    userId: values.user_id,
+                                    productId: values.product_id,
+                                    pin: values.pin,
+                                },
+                                { origin: 'desktop' },
+                            );
                             const message = fmt(_('Bank “{name}” connected. Sync now to fetch transactions.'), {
                                 name: values.name,
                             });
-                            return Promise.resolve({ message, keys: [pattern] });
+                            return { message, keys: [pattern] };
                         },
                     }),
                 );

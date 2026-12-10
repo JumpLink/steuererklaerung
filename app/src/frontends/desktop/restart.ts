@@ -18,7 +18,7 @@ import { dirname, join } from 'node:path';
 
 import Gio from '@girs/gio-2.0';
 
-import { updateUserSettings } from '../../core/config/user-settings.ts';
+import { runAction } from '../../core/commands/catalog/run.ts';
 
 let launchEnv: Record<string, string> | undefined;
 let launchArgv: string[] | undefined;
@@ -96,9 +96,7 @@ export function requestRestart(app: Gio.Application, env: Record<string, string 
  * then lands in the mode that was picked.
  */
 export function rememberMode(mode: 'demo' | 'own'): void {
-    updateUserSettings((settings) => {
-        settings.preferredMode = mode;
-    });
+    void runAction('patch_user_settings', { patch: { preferredMode: mode } }, { origin: 'desktop' });
 }
 
 /** Remember `mode` as the person's choice and restart into it. */

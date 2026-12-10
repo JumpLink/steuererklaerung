@@ -41,7 +41,7 @@ import { BhSetupAssistant } from './views/setup-assistant.ts';
 import { AssistantApprovals } from './views/assistant-approvals.ts';
 import { BhWelcome, type WelcomeChoice } from './views/welcome.ts';
 import { isDemoMode } from '../../core/config/demo.ts';
-import { loadUserSettings, shouldShowWelcome, updateUserSettings } from '../../core/config/user-settings.ts';
+import { loadUserSettings, shouldShowWelcome } from '../../core/config/user-settings.ts';
 import {
     setupGapFingerprint,
     setupGaps,
@@ -855,9 +855,7 @@ export class MainWindow extends Adw.ApplicationWindow {
     /** Close: remember today's gaps, so only a new one brings the banner back. */
     private dismissSetupBanner(): void {
         const fingerprint = setupGapFingerprint(this.setupGapsShown);
-        updateUserSettings((s) => {
-            s.setupBannerDismissed = fingerprint;
-        });
+        void runAction('patch_user_settings', { patch: { setupBannerDismissed: fingerprint } }, { origin: 'desktop' });
         this._setup_bar.set_revealed(false);
     }
 

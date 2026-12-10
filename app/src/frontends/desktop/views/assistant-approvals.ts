@@ -17,11 +17,8 @@ import type Gtk from '@girs/gtk-4.0';
 
 import type { ApprovalRecord } from '@steuererklaerung/store';
 
-import {
-    approvalSignalPath,
-    decideApprovalRequest,
-    pendingApprovals,
-} from '../../../core/actions/assistant/approvals.ts';
+import { approvalSignalPath, pendingApprovals } from '../../../core/actions/assistant/approvals.ts';
+import { runAction } from '../../../core/commands/catalog/run.ts';
 import {
     completeSubmissionApproval,
     type SubmissionDetails,
@@ -126,7 +123,11 @@ export class AssistantApprovals {
             destructive: false,
         });
         if (answer === 'later') return false;
-        decideApprovalRequest(record.id, answer === 'approve' ? 'approved' : 'rejected');
+        await runAction(
+            'decide_approval_request',
+            { id: record.id, decision: answer === 'approve' ? 'approved' : 'rejected' },
+            { origin: 'desktop' },
+        );
         return true;
     }
 
@@ -138,7 +139,7 @@ export class AssistantApprovals {
         });
         if (answer === 'later') return false;
         if (answer === 'reject') {
-            decideApprovalRequest(record.id, 'rejected');
+            await runAction('decide_approval_request', { id: record.id, decision: 'rejected' }, { origin: 'desktop' });
             return true;
         }
         const defaults = { keystorePath: resolveEntityElster(d.entity)?.keystore_path, canSavePin: false };

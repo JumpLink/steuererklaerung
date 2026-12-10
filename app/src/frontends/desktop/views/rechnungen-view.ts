@@ -28,8 +28,8 @@ import { loadRecurringInvoices } from '../../../core/config/index.ts';
 import { loadEntityMailStatus, withLegacySent } from '../../../core/actions/send-invoice-email.ts';
 import type { InvoiceMailRecord } from '@steuererklaerung/store';
 import { type DisplayInvoiceStatus, displayInvoiceStatus, invoiceStatusLabel } from '../../../core/invoices/status.ts';
-import { createRecurringInvoiceDraft } from '../../../core/actions/recurring-invoices.ts';
 import { runAction } from '../../../core/commands/catalog/run.ts';
+import type { CreateRecurringResult } from '../../../core/actions/recurring-invoices.ts';
 import { listSchedules } from '../../../core/actions/recurring-schedules.ts';
 import type { RecurringInvoice } from '../../../core/config/schema/recurring.ts';
 import { BhWiederkehrendDialog } from './wiederkehrend-dialog.ts';
@@ -371,7 +371,11 @@ export class BhRechnungenView extends Adw.Bin {
         btn.set_sensitive(false);
         btn.set_label(_('Creating draft …'));
         try {
-            const result = await createRecurringInvoiceDraft(e.id);
+            const result = (await runAction(
+                'create_recurring_invoice_draft',
+                { id: e.id },
+                { origin: 'desktop' },
+            )) as CreateRecurringResult;
             showToast(
                 result.draft?.number
                     ? fmt(_('Draft {number} created'), { number: result.draft.number })
@@ -433,14 +437,22 @@ export class BhRechnungenView extends Adw.Bin {
      * itself is already on screen.
      */
     private reconcileSchedules(entity: AppEntity, list: OutgoingInvoiceSummary[]): void {
-        runAction('reconcile_recurring_invoices', { entityId: entity.id, invoices: list }, { origin: 'desktop' })
-            .then((res) => {
-                if (!(res as { rewritten?: boolean }).rewritten || this.entity?.id !== entity.id) return;
+        // The reconciliation is best-effort: a failure leaves the schedules as they are, since the
+        // list itself is already on screen. The write is awaited before the follow-up read, so the
+        // refill sees the reconciled schedules.
+        void (async () => {
+            try {
+                const res = (await runAction(
+                    'reconcile_recurring_invoices',
+                    { entityId: entity.id, invoices: list },
+                    { origin: 'desktop' },
+                )) as { rewritten?: boolean };
+                if (!res.rewritten || this.entity?.id !== entity.id) return;
                 this.fillRecurring(loadRecurring(entity.id));
-            })
-            .catch((err: unknown) => {
+            } catch (err) {
                 if (process.env.STEUER_APP_DEBUG) console.error(`[app] Vertrags-Abgleich fehlgeschlagen: ${err}`);
-            });
+            }
+        })();
     }
 
     /** Ledger history plus the pre-history `lastInvoice` marks; a read failure is logged, not shown. */

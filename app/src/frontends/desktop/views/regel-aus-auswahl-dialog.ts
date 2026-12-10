@@ -10,7 +10,8 @@ import Adw from '@girs/adw-1';
 import GObject from '@girs/gobject-2.0';
 import Gtk from '@girs/gtk-4.0';
 
-import { regelAusAuswahl, saveRegelAusAuswahl, type RegelAusAuswahl } from '../../../core/presenters/zu-pruefen.ts';
+import { regelAusAuswahl, type RegelAusAuswahl } from '../../../core/presenters/zu-pruefen.ts';
+import { runAction } from '../../../core/commands/catalog/run.ts';
 import { appSession } from '../data/session.ts';
 import { loadEuerCategories } from '../data/decisions.ts';
 import type { AppEntity } from '../entities.ts';
@@ -228,11 +229,20 @@ export class BhRegelAusAuswahlDialog extends Adw.Dialog {
         this.saveButton?.set_sensitive(!!v?.muster && !!v?.kategorie && kept > 0);
     }
 
-    private onSave(): void {
+    private async onSave(): Promise<void> {
         const v = this.vorschau;
         if (!v || !v.muster || !v.kategorie) return;
         try {
-            const result = saveRegelAusAuswahl(appSession(), this.entity, v.muster, v.kategorie, [...this.abgewaehlt]);
+            const result = (await runAction(
+                'remember_rule',
+                {
+                    entityId: this.entity.id,
+                    pattern: v.muster,
+                    category: v.kategorie,
+                    exceptions: [...this.abgewaehlt],
+                },
+                { origin: 'desktop', context: { extra: { session: appSession() } } },
+            )) as { added: boolean };
             const ausnahmen =
                 this.abgewaehlt.size > 0
                     ? fmt(_n(' · {n} exception', ' · {n} exceptions', this.abgewaehlt.size), {

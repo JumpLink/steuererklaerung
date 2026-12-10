@@ -23,7 +23,6 @@ import Adw from '@girs/adw-1';
 import GObject from '@girs/gobject-2.0';
 import Gtk from '@girs/gtk-4.0';
 
-import { nimmDokumentRegelZurueck } from '../../../core/actions/dokumentregeln.ts';
 import {
     deriveAmounts,
     type ReceiptMetadataInput,
