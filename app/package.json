@@ -65,9 +65,9 @@
     },
     "dependencies": {
         "@gjsify/web-worker": "0.64.65",
-        "@lotsman/core": "^0.6.0",
-        "@lotsman/session": "^0.6.0",
-        "@lotsman/widget": "^0.6.0",
+        "@lotsman/core": "^0.7.0",
+        "@lotsman/session": "^0.7.0",
+        "@lotsman/widget": "^0.7.0",
         "@steuererklaerung/charts": "*",
         "@steuererklaerung/dms": "*",
         "@steuererklaerung/eric": "*",
