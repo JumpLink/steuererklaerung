@@ -29,7 +29,7 @@ import {
 
 import type { CommandEnvelope, CommandOrigin } from './envelope.ts';
 import { deviceId } from './device.ts';
-import { getAction, type CommandContext } from './registry.ts';
+import { getAction, type ActionDefinition, type CommandContext } from './registry.ts';
 
 export interface CommandDeps {
     /** Where the ledger lives. Defaults to the app's ledger. */
@@ -47,6 +47,12 @@ export interface CommandDeps {
     };
     /** What the transport knows and the action cannot see in its input. */
     context?: CommandContext;
+    /**
+     * The action to run, when the caller holds its own instance. The MCP server does: in HTTP mode
+     * every session builds its own server, and the registry keeps only the first session's handler.
+     * Defaults to the registry entry for `envelope.action`.
+     */
+    action?: ActionDefinition;
 }
 /** What running a command produced. */
 export interface CommandResult {
@@ -106,7 +112,7 @@ export async function executeCommand(envelope: CommandEnvelope, deps: CommandDep
         };
     }
 
-    const action = getAction(envelope.action);
+    const action = deps.action ?? getAction(envelope.action);
     if (!action) {
         const reason = `There is no action named ${envelope.action}.`;
         const entry = journalEntry(envelope, device, origin, 'rejected', reason, now());
@@ -129,17 +135,11 @@ export async function executeCommand(envelope: CommandEnvelope, deps: CommandDep
     }
 
     // 3. The action runs.
+    let answer: unknown;
     try {
-        const answer = await action.run(parsed.data, deps.context);
-        const entry = journalEntry(envelope, device, origin, 'accepted', answer, now());
-        const stored = withLedger(dbPath, (db) => journal.append(db, entry, now().toISOString()));
-        return {
-            answer,
-            entry: { seq: stored.seq, id: stored.id, status: stored.status },
-            replayed: false,
-        };
+        answer = await action.run(parsed.data, deps.context);
     } catch (err) {
-        // 4. A throwing action is journalled as rejected, with the reason. The error itself goes
+        // A throwing action is journalled as rejected, with the reason. The error itself goes
         //    to the caller unchanged — the caller knows the call failed.
         const reason = messageOf(err);
         try {
@@ -149,6 +149,19 @@ export async function executeCommand(envelope: CommandEnvelope, deps: CommandDep
             console.error(`[commands] the journal row for ${envelope.id} was not written: ${messageOf(journalErr)}`);
         }
         throw err;
+    }
+
+    // 4. The journal. A failure the action reported in its result is rejected like a thrown one.
+    //    A journal that cannot be written AFTER the change happened must not turn the call into a
+    //    failure: the caller would retry and book the change twice. The gap is the one step 1b closes.
+    const status = action.rejection?.(answer) ? 'rejected' : 'accepted';
+    try {
+        const entry = journalEntry(envelope, device, origin, status, answer, now());
+        const stored = withLedger(dbPath, (db) => journal.append(db, entry, now().toISOString()));
+        return { answer, entry: { seq: stored.seq, id: stored.id, status: stored.status }, replayed: false };
+    } catch (journalErr) {
+        console.error(`[commands] the journal row for ${envelope.id} was not written: ${messageOf(journalErr)}`);
+        return { answer, entry: { seq: 0, id: envelope.id, status }, replayed: false };
     }
 }
 

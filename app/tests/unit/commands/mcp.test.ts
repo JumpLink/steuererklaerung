@@ -131,6 +131,47 @@ export default async () => {
             expect(rows[0].status).toBe('rejected');
         });
 
+        await it('journals a tool that answers isError as rejected and hands the answer back', async () => {
+            const { server, handlers } = stubServer();
+            routeWritesThroughCommands(server, { dbPath, device: 'device-test', origin: 'mcp' });
+            server.registerTool(
+                'beispiel_schreiben',
+                { annotations: { readOnlyHint: false }, inputSchema: { wert: z.number() } } as never,
+                (async () => ({
+                    isError: true,
+                    content: [{ type: 'text', text: 'Zeitraum festgeschrieben' }],
+                })) as never,
+            );
+
+            const result = (await handlers.beispiel_schreiben({ wert: 1 })) as { isError: boolean };
+            expect(result.isError).toBe(true);
+            const rows = journal();
+            expect(rows.length).toBe(1);
+            expect(rows[0].status).toBe('rejected');
+        });
+
+        await it('runs each server’s own handler when several servers register one tool', async () => {
+            const calls: string[] = [];
+            const make = (label: string) => {
+                const { server, handlers } = stubServer();
+                routeWritesThroughCommands(server, { dbPath, device: 'device-test', origin: 'mcp' });
+                server.registerTool(
+                    'beispiel_schreiben',
+                    { annotations: { readOnlyHint: false }, inputSchema: { wert: z.number() } } as never,
+                    (async () => {
+                        calls.push(label);
+                        return { content: [{ type: 'text', text: label }] };
+                    }) as never,
+                );
+                return handlers;
+            };
+            const first = make('erste');
+            const second = make('zweite');
+            await second.beispiel_schreiben({ wert: 1 });
+            await first.beispiel_schreiben({ wert: 1 });
+            expect(calls).toStrictEqual(['zweite', 'erste']);
+        });
+
         await it('journals nothing while a call waits for an approval, and one row once it runs', async () => {
             const { server, handlers } = stubServer();
             // The approval router is installed BEFORE the command layer, exactly as in server.ts:

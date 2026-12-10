@@ -48,6 +48,14 @@ export function commandOrigin(env: Record<string, string | undefined> = process.
     return isAssistantServer(env) ? 'assistant' : 'mcp';
 }
 
+/** The reason when a tool result is an MCP error (`isError: true`), else `null`. */
+export function toolRejection(answer: unknown): string | null {
+    const r = answer as { isError?: boolean; content?: { text?: unknown }[] } | null | undefined;
+    if (!r?.isError) return null;
+    const text = r.content?.[0]?.text;
+    return typeof text === 'string' && text !== '' ? text : 'The tool reported an error.';
+}
+
 /**
  * Install the command layer over `server.registerTool`.
  *
@@ -77,6 +85,7 @@ export function routeWritesThroughCommands(server: McpServer, opts: CommandLayer
             // The tool's own handler is the action's work: the command runs exactly what the
             // tool would have run, and the tool's result is the command's answer.
             run: async (input: unknown, context?: CommandContext) => cb(input, context?.extra ?? {}),
+            rejection: toolRejection,
         });
         // A tool registered twice under one name would mean two commands with one name.
         if (!getAction(name)) registerAction(action);
@@ -96,7 +105,7 @@ export function routeWritesThroughCommands(server: McpServer, opts: CommandLayer
                     origin,
                     createdAt: (opts.now?.() ?? new Date()).toISOString(),
                 },
-                { dbPath: opts.dbPath, origin, now: opts.now, context: { extra } },
+                { dbPath: opts.dbPath, origin, now: opts.now, context: { extra }, action },
             );
             // The command's answer IS the handler's result — the caller sees what it saw before.
             return (result.answer ?? null) as unknown;

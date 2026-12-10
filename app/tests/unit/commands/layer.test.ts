@@ -218,6 +218,45 @@ export default async () => {
             expect(rows[0].answer).toBe('the action said no');
         });
 
+        await it('returns the answer when the journal fails after the change, so nobody retries', async () => {
+            let ran = 0;
+            registerAction(
+                defineAction({
+                    name: 'test_write',
+                    schemaVersion: 1,
+                    input: z.object({ value: z.number() }),
+                    run: () => {
+                        ran++;
+                        return 'gebucht';
+                    },
+                }),
+            );
+            const result = await executeCommand(
+                {
+                    id: uuidv7(new Date(AT)),
+                    device: 'device-test',
+                    epoch: CURRENT_EPOCH,
+                    action: 'test_write',
+                    schema: 1,
+                    input: { value: 1 },
+                    origin: 'mcp',
+                    createdAt: AT,
+                },
+                {
+                    ...deps(),
+                    journal: {
+                        getById: () => null,
+                        append: () => {
+                            throw new Error('disk full');
+                        },
+                    },
+                },
+            );
+            expect(ran).toBe(1);
+            expect(result.answer).toBe('gebucht');
+            expect(result.entry.status).toBe('accepted');
+        });
+
         await it('rejects a command for an action nobody registered', async () => {
             const result = await executeCommand(
                 {

@@ -43,6 +43,12 @@ export interface ActionDefinition {
      */
     primaryOnly?: boolean;
     /**
+     * For an action that reports failure in its result instead of throwing (an MCP tool answers
+     * `isError: true`): the reason when `answer` is such a failure, otherwise `null`. The command is
+     * then journalled as rejected, with the answer as it is.
+     */
+    rejection?: (answer: unknown) => string | null;
+    /**
      * The work itself. Its result is the command's answer.
      *
      * The input is `any` here on purpose: the registry looks an action up by NAME and does not
@@ -76,6 +82,7 @@ export function defineAction<Shape extends z.ZodRawShape>(definition: {
     schemaVersion: number;
     input: z.ZodObject<Shape>;
     primaryOnly?: boolean;
+    rejection?: (answer: unknown) => string | null;
     run(input: z.infer<z.ZodObject<Shape>>, context?: CommandContext): Promise<unknown> | unknown;
 }): TypedActionDefinition<z.infer<z.ZodObject<Shape>>> {
     return {
@@ -83,6 +90,7 @@ export function defineAction<Shape extends z.ZodRawShape>(definition: {
         schemaVersion: definition.schemaVersion,
         input: definition.input,
         primaryOnly: definition.primaryOnly,
+        rejection: definition.rejection,
         run: definition.run as (input: unknown, context?: CommandContext) => Promise<unknown> | unknown,
     };
 }
