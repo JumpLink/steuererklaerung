@@ -69,12 +69,15 @@ import restartCommand from './unit/assistant/restart-command.test.ts';
 import commandJournal from './unit/commands/journal.test.ts';
 import commandLayer from './unit/commands/layer.test.ts';
 import mcpCommandLayer from './unit/commands/mcp.test.ts';
+import commandTransaction from './unit/commands/transaction.test.ts';
+import toolEffectsSuite from './unit/commands/effects.test.ts';
 import setupGaps from './unit/actions/setup-gaps.test.ts';
 import mcpClients from './unit/actions/mcp-clients.test.ts';
 import configLifecycle from './unit/config/lifecycle.test.ts';
 import migrateForward from './unit/config/migrate-forward.test.ts';
 import manifestRevisionSuite from './unit/config/manifest-revision.test.ts';
 import ledgerOpen from './unit/lib/ledger-open.test.ts';
+import ledgerTransaction from './unit/lib/ledger-transaction.test.ts';
 import paths from './unit/config/paths.test.ts';
 import demo from './unit/config/demo.test.ts';
 import assistantOfferedSuite from './unit/config/assistant-offered.test.ts';
@@ -306,12 +309,15 @@ run({
     commandJournal,
     commandLayer,
     mcpCommandLayer,
+    commandTransaction,
+    toolEffectsSuite,
     setupGaps,
     mcpClients,
     configLifecycle,
     migrateForward,
     manifestRevisionSuite,
     ledgerOpen,
+    ledgerTransaction,
     paths,
     demo,
     assistantOfferedSuite,

@@ -14,27 +14,13 @@ import {
     type FilingDocumentInput,
     type FilingInput,
     getFiling,
-    type LedgerDatabase,
-    ledgerDbPath,
     listFilingDocuments as listFilingDocumentsRepo,
     listFilings as listFilingsRepo,
-    migrate,
-    openLedger,
     removeFiling as removeFilingRepo,
     removeFilingDocument as removeFilingDocumentRepo,
     upsertFiling,
 } from '@steuererklaerung/store';
-
-/** Open + migrate + close the ledger around a synchronous `fn` (mirrors actions/contacts.ts). */
-function withLedger<T>(fn: (db: LedgerDatabase) => T): T {
-    const db = openLedger(ledgerDbPath());
-    try {
-        migrate(db);
-        return fn(db);
-    } finally {
-        db.close();
-    }
-}
+import { withLedger } from './ledger-scope.ts';
 
 function nowIso(): string {
     return new Date().toISOString();

@@ -16,6 +16,25 @@
  *   - An APPROVED call is executed later through the router's own handle, which reaches the
  *     guard's handler and from there the command layer — exactly one journal row.
  *   - A read tool never enters this wrapper at all.
+ *
+ * ## What an action touches beyond the ledger (ADR 0006 point 5)
+ *
+ * A `local` action's writes and its journal row commit in ONE transaction. That is only safe when
+ * the action writes NOTHING else — no network, no subprocess. An `external` action may reach out
+ * to Paperless, Qonto, FinTS, ERiC/ELSTER, a mail server or an LLM, and holding a write
+ * transaction open across such a wait would block every other writer on the ledger for the length
+ * of the call.
+ *
+ * So every write tool is classified, EXPLICITLY, in {@link TOOL_EFFECTS}. The rule:
+ *
+ *   - `external` when the handler can reach the network (HTTP, SMTP/IMAP, FinTS, ERiC/ELSTER,
+ *     Paperless or another remote DMS, WebDAV/CalDAV, an LLM) or spawn a process.
+ *   - `local` when it writes only the SQLite ledger (or a local file).
+ *   - When in doubt: `external`. An `external` action only loses the atomicity of the journal row;
+ *     a mislabelled `local` action would hold the ledger's write lock across a network call.
+ *
+ * A write tool that is NOT in the table runs as `external` and says so once on stderr — the table
+ * is the place to fix it, not a silent default.
  */
 
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
@@ -25,9 +44,102 @@ import { isAssistantServer } from '../../core/actions/assistant/change-log.ts';
 import { CURRENT_EPOCH, executeCommand } from '../../core/commands/execute.ts';
 import { uuidv7 } from '../../core/commands/envelope.ts';
 import { deviceId } from '../../core/commands/device.ts';
-import { defineAction, registerAction, getAction, type CommandContext } from '../../core/commands/registry.ts';
+import {
+    defineAction,
+    registerAction,
+    getAction,
+    type ActionEffects,
+    type CommandContext,
+} from '../../core/commands/registry.ts';
 
 type Handler = (...a: unknown[]) => unknown;
+
+/**
+ * Every write tool and what it touches beyond the ledger.
+ *
+ * The table is EXPLICIT and COMPLETE: a test asserts that every tool with `readOnlyHint: false`
+ * is in here and that every entry names a tool that exists. A new write tool that is not listed
+ * here runs as `external` and logs once — the safe side — but the test fails, so the table gets
+ * filled in.
+ */
+export const TOOL_EFFECTS: Record<string, ActionEffects> = {
+    // ── Contacts: the ledger only ───────────────────────────────────────────────────────────
+    save_contact: 'local',
+    remove_contact: 'local',
+
+    // ── Contracts: the ledger only ─────────────────────────────────────────────────────────
+    contracts_save: 'local',
+    contracts_archive: 'local',
+    contracts_link_transaction: 'local',
+    contracts_link_document: 'local',
+
+    // ── Document rules: a local rules file, no ledger, no network ───────────────────────────
+    dokumentregel_merken: 'local',
+    dokumentregel_entfernen: 'local',
+
+    // ── ELSTER decisions: the ledger only ─────────────────────────────────────────────────
+    // These read the enriched booking list, which the presenter session builds from the EÜR
+    // aggregate AND the document list. With Paperless as the DMS, BOTH are HTTP calls — so the
+    // decision tools are `external` even though their write goes to the ledger.
+    hinweise_ok: 'external',
+    buchung_bestaetigen: 'external',
+    erstattung_entscheiden: 'external',
+    buchung_aufteilen: 'external',
+    projekt_zuordnen: 'external',
+    // The laufende costs read the store directly (`searchAccountKeys`), never the session — local.
+    laufende_kosten_entscheiden: 'local',
+    // A manual classification decision is a pure ledger write — no read of the session at all.
+    record_classification: 'local',
+    elster_lock_period: 'local',
+
+    // ── The filing register ────────────────────────────────────────────────────────────────
+    record_filing: 'local',
+    remove_filing: 'local',
+    attach_filing_document: 'local',
+    detach_filing_document: 'local',
+
+    // ── Paperless: a remote DMS ─────────────────────────────────────────────────────────────
+    paperless_update_document: 'external',
+    paperless_upload_document: 'external',
+    paperless_create_correspondent: 'external',
+    link_documents: 'external',
+
+    // ── Qonto: a remote accounting back-end ─────────────────────────────────────────────────
+    create_outgoing_invoice_draft: 'external',
+    qonto_finalize_invoice: 'external',
+
+    // ── The DMS workflow: the back-end may BE Paperless, and the match reads a document ─────
+    dms_apply_metadata: 'external',
+    dms_set_payment_status: 'external',
+    dms_apply_reconcile_open_items: 'external',
+    dms_apply_fints_statements: 'external',
+
+    // ── Across the systems ──────────────────────────────────────────────────────────────────
+    match_transaction_to_document: 'external',
+    push_document_to_qonto: 'external',
+    match_document_to_store_transaction: 'external',
+
+    // ── Mail: IMAP/SMTP ─────────────────────────────────────────────────────────────────────
+    belege_mail_abrufen: 'external',
+
+    // ── Filings: a snapshot may read Paperless, a submission talks to ERiC ──────────────────
+    create_filing_snapshot: 'external',
+    record_web_filing: 'external',
+    sign_off_filing: 'external',
+    revoke_signoff: 'local',
+    submit_filing: 'external',
+    request_submission: 'external',
+
+    // ── Invoices: the provider may BE Qonto ─────────────────────────────────────────────────
+    invoices_create_draft: 'external',
+    invoices_project_set: 'external',
+    invoices_delete_draft: 'external',
+    invoices_finalize: 'external',
+    invoices_mark_paid: 'external',
+    invoices_cancel: 'external',
+    invoices_doppelzahlung_decide: 'external',
+    forderungen_mahnung_versandt: 'external',
+};
 
 export interface CommandLayerOptions {
     /** Where the journal lives. Defaults to the app's ledger. */
@@ -56,6 +168,28 @@ export function toolRejection(answer: unknown): string | null {
     return typeof text === 'string' && text !== '' ? text : 'The tool reported an error.';
 }
 
+/** The write tools that ran as `external` because nobody classified them — reported once each. */
+const unclassifiedReported = new Set<string>();
+
+/**
+ * What a write tool does beyond the ledger.
+ *
+ * A tool that is not in {@link TOOL_EFFECTS} runs as `external` — the safe side — and says so
+ * once on stderr, so a missing entry is noticed instead of silently weakening the journal's
+ * atomicity.
+ */
+export function toolEffects(name: string): ActionEffects {
+    const known = TOOL_EFFECTS[name];
+    if (known) return known;
+    if (!unclassifiedReported.has(name)) {
+        unclassifiedReported.add(name);
+        console.error(
+            `[commands] the write tool ${name} is not in TOOL_EFFECTS — it runs as 'external' until it is classified.`,
+        );
+    }
+    return 'external';
+}
+
 /**
  * Install the command layer over `server.registerTool`.
  *
@@ -82,6 +216,9 @@ export function routeWritesThroughCommands(server: McpServer, opts: CommandLayer
             name,
             schemaVersion: 1,
             input: z.object(shape),
+            // What the tool does beyond the ledger — the table says it; an unlisted tool is
+            // 'external' and says so once.
+            effects: toolEffects(name),
             // The tool's own handler is the action's work: the command runs exactly what the
             // tool would have run, and the tool's result is the command's answer.
             run: async (input: unknown, context?: CommandContext) => cb(input, context?.extra ?? {}),

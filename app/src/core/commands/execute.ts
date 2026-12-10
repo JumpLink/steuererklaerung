@@ -12,10 +12,38 @@
  *   4. **The journal.** Every command leaves a row — accepted with the answer, or rejected with
  *      the reason (points 5, 8).
  *
- * KNOWN GAP (ADR 0006 point 5 wants the journal row in the SAME transaction as the change): the
- * actions open the ledger per call and commit on their own, so the journal row is written after
- * the action returned. A crash in between leaves a change without a journal row. Step 1b fixes
- * that by handing the actions a db handle, so change and journal commit together.
+ * ## Serialisation
+ *
+ * Commands run ONE AT A TIME. A promise chain (not a mutex primitive) keeps them apart: the next
+ * command starts only after the previous one has settled. Two reasons:
+ *
+ *   - The ledger's ambient scope (see {@link withLedgerScope}) is a module-level variable, not an
+ *     AsyncLocalStorage: gjsify's does not propagate across an `await` (gjsify/gjsify#2818), so an
+ *     async action would lose the db halfway through. With commands serialised, no second command
+ *     can observe the scope while it is set.
+ *   - The ledger is one SQLite file. Two commands writing it at the same time would fight over the
+ *     write lock, and the loser's result would depend on who won.
+ *
+ * A command that FAILS does not jam the chain: the chain continues with the next command. The
+ * failure travels to the caller as the rejected promise, not as a stuck queue.
+ *
+ * ## Where the journal row is written (ADR 0006 point 5)
+ *
+ * A `local` action and its journal row commit in ONE transaction: one db, one BEGIN, the action's
+ * writes and the journal row inside it, one COMMIT. A crash in between can no longer leave a
+ * change without a trail.
+ *
+ *   - The action THROWS: the transaction is rolled back — the change is discarded — and the
+ *     `rejected` row is journalled in its own transaction. The trail says "this was tried and
+ *     failed", and the change did not happen.
+ *   - The action REPORTS a failure in its answer (an MCP tool's `isError`): the change stays, so
+ *     the transaction commits, and the row is journalled as `rejected` inside that same
+ *     transaction. Today's semantics: the work was done, the answer says it failed.
+ *
+ * An `external` action keeps the old order: the action runs first (it may hold a network call),
+ * the journal row follows. A write transaction must not be held open across a network wait — it
+ * would block every other writer on the ledger for the length of the call. ADR 0006 § 14 fixes
+ * this properly, with two phases (prepare, then commit).
  */
 
 import {
@@ -24,6 +52,7 @@ import {
     openLedger,
     migrate,
     ledgerDbPath,
+    withLedgerScope,
     type LedgerDatabase,
 } from '@steuererklaerung/store';
 
@@ -73,7 +102,13 @@ const defaultJournal = {
     getById: getCommandById,
 };
 
-/** Open the ledger, migrate it, hand it to `fn`, close it. */
+/**
+ * Open the ledger, migrate it, hand it to `fn`, close it.
+ *
+ * Used for the parts of a command that run OUTSIDE the action's transaction: the idempotency
+ * check, and the journal row of a rejected command. The action's own writes never go through here
+ * — they share the transaction with the journal row.
+ */
 function withLedger<T>(dbPath: string, fn: (db: LedgerDatabase) => T): T {
     const db = openLedger(dbPath);
     try {
@@ -89,6 +124,32 @@ function messageOf(err: unknown): string {
 }
 
 /**
+ * The command chain: one command at a time.
+ *
+ * A promise chain rather than a lock: `chain` is the promise the LAST command settled with, and
+ * the next command's work only starts after it. A command that FAILS settles the chain with the
+ * failure — but the chain catches it first, so the next command still runs. A stuck chain would
+ * block every later command for good; a failed one only fails its own command.
+ */
+let chain: Promise<unknown> = Promise.resolve();
+
+/**
+ * Run `fn` after every command queued before it has finished.
+ *
+ * The result — value or failure — belongs to `fn` alone; the chain itself never rejects, so a
+ * failed command cannot jam the ones behind it.
+ */
+function serialise<T>(fn: () => Promise<T>): Promise<T> {
+    const result = chain.then(fn, fn);
+    // The chain continues with a settled promise whatever `fn` did.
+    chain = result.then(
+        () => undefined,
+        () => undefined,
+    );
+    return result;
+}
+
+/**
  * Run one command.
  *
  * The caller gets the answer; the journal gets the row. A command that was rejected is reported
@@ -96,6 +157,11 @@ function messageOf(err: unknown): string {
  * between "the action said no" and "the action never ran".
  */
 export async function executeCommand(envelope: CommandEnvelope, deps: CommandDeps = {}): Promise<CommandResult> {
+    return serialise(() => runCommand(envelope, deps));
+}
+
+/** The command's own work — runs inside the chain, one command at a time. */
+async function runCommand(envelope: CommandEnvelope, deps: CommandDeps): Promise<CommandResult> {
     const now = deps.now ?? (() => new Date());
     const journal = deps.journal ?? defaultJournal;
     const dbPath = deps.dbPath ?? ledgerDbPath();
@@ -134,10 +200,100 @@ export async function executeCommand(envelope: CommandEnvelope, deps: CommandDep
         };
     }
 
-    // 3. The action runs.
+    // 3 + 4. The action runs, and the journal row lands with it.
+    if (action.effects === 'local')
+        return runLocal(envelope, action, parsed.data, deps, journal, dbPath, device, origin, now);
+    return runExternal(envelope, action, parsed.data, deps, journal, dbPath, device, origin, now);
+}
+
+/**
+ * A `local` action: the writes and the journal row commit in ONE transaction.
+ *
+ * The action runs inside the transaction and inside the ledger's ambient scope, so every helper it
+ * calls writes to THIS db — no second db, no second transaction. The journal row is appended to the
+ * same db before the COMMIT.
+ */
+async function runLocal(
+    envelope: CommandEnvelope,
+    action: ActionDefinition,
+    input: unknown,
+    deps: CommandDeps,
+    journal: { append: typeof appendCommand; getById: typeof getCommandById },
+    dbPath: string,
+    device: string,
+    origin: CommandOrigin,
+    now: () => Date,
+): Promise<CommandResult> {
+    const db = openLedger(dbPath);
+    try {
+        migrate(db);
+        db.exec('BEGIN');
+        let answer: unknown;
+        try {
+            answer = await withLedgerScope(db, () => action.run(input, deps.context));
+        } catch (err) {
+            // The action threw: its writes are discarded. The failure travels to the caller
+            // unchanged — the caller knows the call failed. The trail says "tried and failed",
+            // so the `rejected` row goes into its own transaction.
+            rollback(db);
+            const reason = messageOf(err);
+            try {
+                const entry = journalEntry(envelope, device, origin, 'rejected', reason, now());
+                withLedger(dbPath, (rowDb) => journal.append(rowDb, entry, now().toISOString()));
+            } catch (journalErr) {
+                console.error(
+                    `[commands] the journal row for ${envelope.id} was not written: ${messageOf(journalErr)}`,
+                );
+            }
+            throw err;
+        }
+
+        // The action ran. A failure it REPORTED (not threw) keeps its writes: the work was done,
+        // the answer says it failed. The row is journalled as rejected — in the same transaction.
+        const status = action.rejection?.(answer) ? 'rejected' : 'accepted';
+        const entry = journalEntry(envelope, device, origin, status, answer, now());
+        const stored = journal.append(db, entry, now().toISOString());
+        db.exec('COMMIT');
+        return { answer, entry: { seq: stored.seq, id: stored.id, status: stored.status }, replayed: false };
+    } finally {
+        db.close();
+    }
+}
+
+/** Roll back an open transaction, tolerating a db that has none left. */
+function rollback(db: LedgerDatabase): void {
+    try {
+        db.exec('ROLLBACK');
+    } catch {
+        // Nothing to roll back — the transaction was already gone.
+    }
+}
+
+/**
+ * An `external` action: the action runs first, the journal row follows.
+ *
+ * The action may hold a network call or spawn a process. A write transaction must not stay open
+ * across such a wait — it would block every other writer on the ledger for the length of the call.
+ * So the order is the old one: the change, then the row.
+ *
+ * A journal that cannot be written AFTER the change happened must not turn the call into a
+ * failure: the caller would retry and book the change twice. ADR 0006 § 14 replaces this order
+ * with two phases (prepare, then commit).
+ */
+async function runExternal(
+    envelope: CommandEnvelope,
+    action: ActionDefinition,
+    input: unknown,
+    deps: CommandDeps,
+    journal: { append: typeof appendCommand; getById: typeof getCommandById },
+    dbPath: string,
+    device: string,
+    origin: CommandOrigin,
+    now: () => Date,
+): Promise<CommandResult> {
     let answer: unknown;
     try {
-        answer = await action.run(parsed.data, deps.context);
+        answer = await action.run(input, deps.context);
     } catch (err) {
         // A throwing action is journalled as rejected, with the reason. The error itself goes
         //    to the caller unchanged — the caller knows the call failed.
@@ -151,9 +307,6 @@ export async function executeCommand(envelope: CommandEnvelope, deps: CommandDep
         throw err;
     }
 
-    // 4. The journal. A failure the action reported in its result is rejected like a thrown one.
-    //    A journal that cannot be written AFTER the change happened must not turn the call into a
-    //    failure: the caller would retry and book the change twice. The gap is the one step 1b closes.
     const status = action.rejection?.(answer) ? 'rejected' : 'accepted';
     try {
         const entry = journalEntry(envelope, device, origin, status, answer, now());

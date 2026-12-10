@@ -27,6 +27,19 @@ export interface CommandContext {
 }
 
 /**
+ * What an action does BEYOND the ledger — the thing that decides how the command layer runs it.
+ *
+ *   - `local`: the action writes only to the SQLite ledger (or to a local file). Its writes and
+ *     the journal row commit in ONE transaction, so a crash cannot leave a change without a trail.
+ *   - `external`: the action can reach the network or spawn a process (Paperless, Qonto, FinTS,
+ *     ERiC/ELSTER, mail, an LLM). A write transaction must NOT be held open across such a wait —
+ *     it would block every other writer on the ledger for the length of the network call. The
+ *     action runs first and the journal row follows, which is the order ADR 0006 point 5 wanted
+ *     improved and § 14 fixes properly (two-phase: prepare, then commit).
+ */
+export type ActionEffects = 'local' | 'external';
+
+/**
  * An action as the REGISTRY holds it: the input is `unknown`, because the registry looks an
  * action up by name and does not know its input type.
  */
@@ -37,6 +50,14 @@ export interface ActionDefinition {
     schemaVersion: number;
     /** The input schema. A command whose input does not fit is REJECTED, not run. */
     input: ActionInputSchema;
+    /**
+     * What the action does beyond the ledger. REQUIRED: the command layer has to know it, because
+     * it decides whether the action's writes and the journal row can share one transaction. An
+     * action whose effect is unknown is treated as `external` — the safe side, since an `external`
+     * action only loses the atomicity, while a mislabelled `local` action would hold a write
+     * transaction open across a network call.
+     */
+    effects: ActionEffects;
     /**
      * True for an action only the primary may run (ADR 0006 point 1). Not checked yet — there
      * is no promotion, so every instance is the primary.
@@ -81,6 +102,8 @@ export function defineAction<Shape extends z.ZodRawShape>(definition: {
     name: string;
     schemaVersion: number;
     input: z.ZodObject<Shape>;
+    /** What the action does beyond the ledger. REQUIRED — see {@link ActionEffects}. */
+    effects: ActionEffects;
     primaryOnly?: boolean;
     rejection?: (answer: unknown) => string | null;
     run(input: z.infer<z.ZodObject<Shape>>, context?: CommandContext): Promise<unknown> | unknown;
@@ -89,6 +112,7 @@ export function defineAction<Shape extends z.ZodRawShape>(definition: {
         name: definition.name,
         schemaVersion: definition.schemaVersion,
         input: definition.input,
+        effects: definition.effects,
         primaryOnly: definition.primaryOnly,
         rejection: definition.rejection,
         run: definition.run as (input: unknown, context?: CommandContext) => Promise<unknown> | unknown,

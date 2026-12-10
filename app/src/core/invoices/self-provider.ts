@@ -17,13 +17,10 @@ import {
     getInvoice as repoGetInvoice,
     listInvoices as repoListInvoices,
     markInvoicePaid,
-    migrate,
-    openLedger,
     setArchivedDocuments,
     updateInvoiceDraft,
     validateInvoiceForFinalize,
     contactDisplayName,
-    ledgerDbPath,
     type InvoiceDraftInput,
     type InvoiceIssuerSnapshot,
     type InvoiceRecipient,
@@ -36,6 +33,7 @@ import { createAppContext } from '../context.ts';
 import { dmsProviderForEntity } from '../dms-provider.ts';
 import { parseGermanDecimal, parseVatRate } from './form.ts';
 import { getContactById } from '../actions/contacts.ts';
+import { withLedger } from '../actions/ledger-scope.ts';
 import {
     loadEntityInvoicing,
     loadManifest,
@@ -450,13 +448,7 @@ export function buildSelfProvider(
         iban: view.iban,
         logoPath: view.selfIssuer?.logoPath ?? null,
         withDb<T>(fn: (db: LedgerDatabase) => T): T {
-            const db = openLedger(ledgerDbPath());
-            try {
-                migrate(db);
-                return fn(db);
-            } finally {
-                db.close();
-            }
+            return withLedger(fn);
         },
         resolveIssuer: () =>
             resolveInvoiceIssuer(view.selfIssuer, elsterIssuerFallback(resolveEntityElster(entityId, ctx.path))),

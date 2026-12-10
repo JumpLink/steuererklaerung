@@ -9,11 +9,7 @@
 
 import {
     getBookingSplits,
-    type LedgerDatabase,
     ledgerDbExists,
-    ledgerDbPath,
-    migrate,
-    openLedger,
     removeBookingSplit,
     saveBookingSplit,
     searchAccountKeys,
@@ -33,16 +29,7 @@ import {
 } from '../elster/splitbuchung.ts';
 import type { VorsteuerKorrektur } from '../elster/ustva-aggregate.ts';
 import { vergissProjektTeile } from './projekt-zuordnung.ts';
-
-function withLedger<T>(fn: (db: LedgerDatabase) => T): T {
-    const db = openLedger(ledgerDbPath());
-    try {
-        migrate(db);
-        return fn(db);
-    } finally {
-        db.close();
-    }
-}
+import { withLedger } from './ledger-scope.ts';
 
 const nowIso = () => new Date().toISOString();
 

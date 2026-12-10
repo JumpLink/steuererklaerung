@@ -20,11 +20,7 @@ import {
     listInvoices,
     listTimeEntries,
     ledgerDbExists,
-    ledgerDbPath,
-    migrate,
-    openLedger,
     setProjectLink,
-    type LedgerDatabase,
     type ProjectLinkChange,
 } from '@steuererklaerung/store';
 import { ensureElsterSection, mutateElsterConfig, resolveEntityElster } from '../config/accessors.ts';
@@ -37,16 +33,7 @@ import {
     type ProjektRegel,
     type ProjektZeit,
 } from '../elster/projekt-ergebnis.ts';
-
-function withLedger<T>(fn: (db: LedgerDatabase) => T): T {
-    const db = openLedger(ledgerDbPath());
-    try {
-        migrate(db);
-        return fn(db);
-    } finally {
-        db.close();
-    }
-}
+import { withLedger } from './ledger-scope.ts';
 
 const nowIso = () => new Date().toISOString();
 

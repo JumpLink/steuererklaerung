@@ -24,15 +24,11 @@ import type { LastInvoice, RecurringInvoice } from '../config/schema/recurring.t
 import type { OutgoingInvoiceFile } from '../invoices/provider.ts';
 import {
     ledgerDbExists,
-    ledgerDbPath,
     listEntityInvoiceMails,
     listInvoiceMails,
-    migrate,
-    openLedger,
     recordInvoiceMail,
     type InvoiceMailInput,
     type InvoiceMailRecord,
-    type LedgerDatabase,
 } from '@steuererklaerung/store';
 import type { MailTemplate } from '../config/schema/mail.ts';
 import type { MailSender, OutgoingMessage, SendResult, SmtpAccount } from '../mail/mail-sender.ts';
@@ -46,6 +42,7 @@ import {
     type InvoiceMailDraft,
 } from '../mail/invoice-mail.ts';
 import { getOutgoingInvoicePdfBytes } from './outgoing-invoices.ts';
+import { withLedger } from './ledger-scope.ts';
 
 export interface InvoiceMailRequest {
     entityId: string;
@@ -295,17 +292,6 @@ export interface ScheduleMailFacts {
     description: string;
     projectName: string;
     itemTitles: string[];
-}
-
-/** Open the ledger for a read or write of the history, closing it again. */
-function withLedger<T>(fn: (db: LedgerDatabase) => T): T {
-    const db = openLedger(ledgerDbPath());
-    try {
-        migrate(db);
-        return fn(db);
-    } finally {
-        db.close();
-    }
 }
 
 /**

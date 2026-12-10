@@ -67,6 +67,7 @@ export default async () => {
                 defineAction({
                     name: 'test_write',
                     schemaVersion: 1,
+                    effects: 'external',
                     input: z.object({ value: z.number() }),
                     run: (input: { value: number }) => {
                         ran++;
@@ -111,6 +112,7 @@ export default async () => {
                 defineAction({
                     name: 'test_write',
                     schemaVersion: 1,
+                    effects: 'external',
                     input: z.object({ value: z.number() }),
                     run: (input: { value: number }) => {
                         ran++;
@@ -145,6 +147,7 @@ export default async () => {
                 defineAction({
                     name: 'test_write',
                     schemaVersion: 1,
+                    effects: 'external',
                     input: z.object({ value: z.number() }),
                     run: () => {
                         ran++;
@@ -184,6 +187,7 @@ export default async () => {
                 defineAction({
                     name: 'test_write',
                     schemaVersion: 1,
+                    effects: 'external',
                     input: z.object({ value: z.number() }),
                     run: () => {
                         throw new Error('the action said no');
@@ -224,6 +228,7 @@ export default async () => {
                 defineAction({
                     name: 'test_write',
                     schemaVersion: 1,
+                    effects: 'external',
                     input: z.object({ value: z.number() }),
                     run: () => {
                         ran++;
@@ -280,6 +285,7 @@ export default async () => {
             const action = defineAction({
                 name: 'test_write',
                 schemaVersion: 1,
+                effects: 'external',
                 input: z.object({}),
                 run: () => ({ ok: true }),
             });
@@ -299,6 +305,7 @@ export default async () => {
                 defineAction({
                     name: 'test_write',
                     schemaVersion: 1,
+                    effects: 'external',
                     input: z.object({ value: z.number() }),
                     run: () => ({ ok: true }),
                 }),

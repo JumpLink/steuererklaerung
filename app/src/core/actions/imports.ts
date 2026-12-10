@@ -22,15 +22,15 @@ import {
     entityForAccountKey,
     getPeriodStatus,
     ledgerDbExists,
-    ledgerDbPath,
     listImportBatches,
     loadAll,
-    migrate,
-    openLedger,
     undoImport as storeUndoImport,
     undoImportStatements,
+    withTransaction,
     type ImportBatchSummary,
 } from '@steuererklaerung/store';
+
+import { withLedger } from './ledger-scope.ts';
 
 export type { ImportBatchSummary };
 
@@ -67,46 +67,33 @@ function lockedYearsIn(batchId: string): Array<{ entityId: string; year: number 
     if (affected.size === 0) return [];
 
     const locked: Array<{ entityId: string; year: number }> = [];
-    const db = openLedger(ledgerDbPath());
-    try {
-        migrate(db);
+    withLedger((db) => {
         for (const [entityId, years] of affected) {
             for (const year of years) {
                 if (getPeriodStatus(db, entityId, year) === 'locked') locked.push({ entityId, year });
             }
         }
-    } finally {
-        db.close();
-    }
+    });
     return locked;
 }
 
 /** Delete the given unified transaction ids (and their classifications) from the ledger. */
 function removeFromLedger(ids: string[]): number {
     if (ids.length === 0 || !ledgerDbExists()) return 0;
-    const db = openLedger(ledgerDbPath());
-    try {
-        migrate(db);
+    return withLedger((db) => {
         let removed = 0;
         // One statement per id rather than a giant IN-list: the list is user-sized (a bank export),
         // and a parameter list has a hard limit in SQLite that a big CAMT file would run into.
         const delClass = db.prepare('DELETE FROM classifications WHERE transaction_id = ?');
         const delTx = db.prepare('DELETE FROM transactions WHERE id = ?');
-        db.exec('BEGIN');
-        try {
+        withTransaction(db, () => {
             for (const id of ids) {
                 delClass.run(id);
                 removed += Number(delTx.run(id).changes ?? 0);
             }
-            db.exec('COMMIT');
-        } catch (err) {
-            db.exec('ROLLBACK');
-            throw err;
-        }
+        });
         return removed;
-    } finally {
-        db.close();
-    }
+    });
 }
 
 export interface UndoImportReport {

@@ -12,13 +12,7 @@
  * while a real installation cannot un-list an entity it has already filed for.
  */
 
-import {
-    ledgerDbExists,
-    ledgerDbPath,
-    ledgerEntityForWorkspaceEntity,
-    migrate,
-    openLedger,
-} from '@steuererklaerung/store';
+import { ledgerDbExists, ledgerEntityForWorkspaceEntity } from '@steuererklaerung/store';
 import {
     assignManifestAccount,
     createManifestEntity,
@@ -34,6 +28,7 @@ import {
     removeManifestEntity,
     renameManifestEntity,
 } from '../config/index.ts';
+import { withLedger } from './ledger-scope.ts';
 
 /**
  * Every year an entity has locked (GoBD festgeschrieben), newest first. Empty when there is no
@@ -46,16 +41,12 @@ export function lockedYearsFor(entityId: string): number[] {
     if (!ledgerDbExists()) return [];
     const ledgerEntity = ledgerEntityForWorkspaceEntity(entityId);
     if (!ledgerEntity) return [];
-    const db = openLedger(ledgerDbPath());
-    try {
-        migrate(db);
+    return withLedger((db) => {
         const rows = db
             .prepare(`SELECT year FROM periods WHERE entity_id = ? AND status = 'locked' ORDER BY year DESC`)
             .all(ledgerEntity) as Array<{ year: number }>;
         return rows.map((r) => Number(r.year)).filter(Number.isFinite);
-    } finally {
-        db.close();
-    }
+    });
 }
 
 /**

@@ -9,13 +9,10 @@
 
 import {
     loadAll,
-    openLedger,
-    migrate,
     entityForAccountKey,
     getPeriodStatus,
     lockPeriod,
     ledgerDbPath,
-    type LedgerDatabase,
     type PeriodStatus,
     type LedgerStatus,
 } from '@steuererklaerung/store';
@@ -26,20 +23,10 @@ import {
     seedEntities,
     upsertAccounts,
 } from '../lib/ledger/seed.ts';
+import { withLedger } from './ledger-scope.ts';
 
 // ledgerDbPath now lives in @steuererklaerung/store; re-exported so callers importing it from here keep working.
 export { ledgerDbPath };
-
-/** Open + migrate + close around `fn`, returning its result. */
-function withLedger<T>(fn: (db: LedgerDatabase) => T): T {
-    const db = openLedger(ledgerDbPath());
-    try {
-        migrate(db);
-        return fn(db);
-    } finally {
-        db.close();
-    }
-}
 
 export interface LedgerInitResult {
     dbPath: string;
