@@ -38,14 +38,17 @@ export async function approveFromCli(id: string, deps: ApproveDeps = realDeps())
     const record = getApprovalRequest(id);
     if (!record) throw new Error(`Keine Anfrage ${id}.`);
     if (record.status !== 'pending') throw new Error(`Die Anfrage ist schon ${record.status}.`);
+    // Without this, an agent with a shell could approve its own request; a person sits at a terminal.
+    if (!deps.isTTY) {
+        throw new Error(
+            record.kind === 'submission'
+                ? 'Eine Übermittlung an ELSTER braucht die Zertifikats-PIN und lässt sich nur in einem Terminal freigeben — oder in der App.'
+                : 'Eine Freigabe geht nur in einem Terminal — oder in der App.',
+        );
+    }
     if (record.kind !== 'submission') {
         if (!decideApprovalRequest(id, 'approved')) throw new Error('Die Anfrage wurde inzwischen entschieden.');
         return `Freigegeben: ${id}. Der Assistent führt den Aufruf aus, sobald er darauf wartet.`;
-    }
-    if (!deps.isTTY) {
-        throw new Error(
-            'Eine Übermittlung an ELSTER braucht die Zertifikats-PIN und lässt sich nur in einem Terminal freigeben — oder in der App.',
-        );
     }
     const d = record.details as SubmissionDetails;
     const keystore = resolveEntityElster(d.entity)?.keystore_path;

@@ -87,7 +87,8 @@ gibt es gar keine, erscheint die Hinweisseite.
   oder im Terminal: `steuer approvals list | show | approve | reject`. Sie verfällt nach 24
   Stunden. Eine **Übermittlung an ELSTER** löst der Agent nur aus (`request_submission`); die
   App zeigt die Zusammenfassung, fragt die Zertifikats-PIN selbst und sendet. Die PIN sieht der
-  Agent nie. Im Terminal geht das nur an einem echten Terminal.
+  Agent nie. `approve` funktioniert nur an einem echten Terminal, auch bei anderen Anfragen,
+  damit der Agent seine eigene Anfrage nicht über eine Shell freigeben kann.
 - **Eigenes Datenverzeichnis.** lotsman schreibt seine Sitzungen **nicht** nach
   `$XDG_DATA_HOME/lotsman`, sondern in ein Unterverzeichnis des Datenverzeichnisses *dieser* App
   (`assistant-agent`, Modus `0700`). Ein Sitzungsprotokoll enthält den Text von Gesprächen über

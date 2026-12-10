@@ -56,7 +56,8 @@ queue refuses a bare approve of a submission. The send is checked against the sn
 read; if the data changed, nothing is sent.
 
 **Surfaces.** Desktop: toast "The assistant asks for approval" and a dialog. CLI:
-`steuer approvals list | show | approve | reject`.
+`steuer approvals list | show | approve | reject`. `approve` refuses without a TTY for every
+request, not only submissions, so an agent's own shell tool cannot approve what it asked for.
 
 ## Consequences
 
@@ -66,3 +67,6 @@ read; if the data changed, nothing is sent.
 - Two processes touch the queue; transitions are conditional updates so a request cannot be
   decided or executed twice.
 - Pane-side `hostTools`/`confirmTool` stay as a second line for the withheld tools.
+- The queue binds the MCP tools only. An agent that also has an unrestricted shell in the same
+  user account could still reach the ledger another way; whether the bundled agent gets a shell
+  is the agent configuration's question, not this ADR's.

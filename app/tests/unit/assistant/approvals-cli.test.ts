@@ -54,12 +54,27 @@ export default async () => {
             expect(getApprovalRequest(r.id, store)?.status).toBe('pending');
         });
 
-        await it('approves a generic request without a PIN', async () => {
+        await it('refuses a generic request without a terminal', async () => {
             const r = requestApproval(
                 { session: 's', kind: 'generic', tool: 'invoices_cancel', args: {}, summary: 'Run.' },
                 store,
             );
-            await approveFromCli(r.id, { isTTY: false, readPin: fail as never, complete: fail as never });
+            let message = '';
+            try {
+                await approveFromCli(r.id, { isTTY: false, readPin: fail as never, complete: fail as never });
+            } catch (err) {
+                message = (err as Error).message;
+            }
+            expect(message.includes('Terminal')).toBe(true);
+            expect(getApprovalRequest(r.id, store)?.status).toBe('pending');
+        });
+
+        await it('approves a generic request on a terminal without a PIN', async () => {
+            const r = requestApproval(
+                { session: 's', kind: 'generic', tool: 'invoices_cancel', args: {}, summary: 'Run.' },
+                store,
+            );
+            await approveFromCli(r.id, { isTTY: true, readPin: fail as never, complete: fail as never });
             expect(getApprovalRequest(r.id, store)?.status).toBe('approved');
         });
     });
