@@ -32,7 +32,7 @@ import {
     saveMailEingangState,
     type MailEingangState,
 } from '@steuererklaerung/store';
-import type { DmsOrigin, DmsProvider } from '@steuererklaerung/dms';
+import { DocumentOfOtherEntityError, type DmsOrigin, type DmsProvider } from '@steuererklaerung/dms';
 import { createAppContext } from '../context.ts';
 import { loadManifest, loadMailEingang, resolveWorkspaceEntities } from '../config/index.ts';
 import type { MailEingangConfig } from '../config/schema/mail-eingang.ts';
@@ -234,8 +234,10 @@ export async function belegeAusMailAbrufen(deps: MailEingangDeps, options: Abruf
                             ...(deps.rules ? { rules: deps.rules } : {}),
                         });
                     } catch (err) {
-                        // Stop here: the cursor stays before this message, so the next run tries it again.
                         fehler.push(`„${att.filename}“: ${errorText(err)}`);
+                        // Another entity holds this file: a retry cannot store it either, so move on.
+                        if (err instanceof DocumentOfOtherEntityError) continue;
+                        // Stop here: the cursor stays before this message, so the next run tries it again.
                         failed = true;
                         break;
                     }

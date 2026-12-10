@@ -290,6 +290,32 @@ export default async () => {
             expect(again.ok && again.neu).toBe(2);
         });
 
+        await it('reports a file that another entity holds and moves on, without touching that document', async () => {
+            const verein = new BuiltinDmsProvider('verein');
+            await verein.store({
+                bytes: fixturePdf('geteilt'),
+                filename: 'geteilt.pdf',
+                mimeType: 'application/pdf',
+                created: '2026-05-01',
+            });
+            const box = new FakeMailbox().add(1, withPdf('geteilt')).add(2, withPdf('zwei'));
+            const r = await belegeAusMailAbrufen(makeDeps(box));
+            expect(r.ok && r.neu).toBe(1);
+            expect(r.ok && r.fehler.length).toBe(1);
+            expect(r.ok && r.fehler[0]).toContain('verein');
+            expect(withLedger((db) => getMailEingangState(db, 'gbr', 'Belege'))!.lastUid).toBe(2);
+            const rows = withLedger(
+                (db) =>
+                    db.prepare('SELECT entity_id, file_path FROM documents ORDER BY added').all() as {
+                        entity_id: string;
+                        file_path: string;
+                    }[],
+            );
+            expect(rows.length).toBe(2);
+            expect(rows.filter((row) => row.entity_id === 'verein').length).toBe(1);
+            expect(rows.find((row) => row.entity_id === 'verein')!.file_path).toContain('/verein/');
+        });
+
         await it('takes at most one batch per run and says how many are waiting', async () => {
             const box = new FakeMailbox();
             for (let uid = 1; uid <= MAX_MESSAGES_PER_RUN + 5; uid++)

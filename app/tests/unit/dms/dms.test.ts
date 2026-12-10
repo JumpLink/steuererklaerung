@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach } from '@gjsify/unit';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
@@ -15,6 +15,7 @@ import {
 import { seedEntities } from '../../../src/core/lib/ledger/seed.ts';
 import {
     BuiltinDmsProvider,
+    DocumentOfOtherEntityError,
     parseExtraction,
     extractionToMeta,
     proposeTransactionLinks,
@@ -210,6 +211,31 @@ export default async () => {
                 const b = await p.store({ bytes, filename: 'b.pdf', mimeType: 'application/pdf' });
                 expect(a.id).toBe(b.id);
                 expect((await p.list({ from: '2000-01-01', to: '2999-12-31' })).length).toBe(1);
+            });
+
+            await it('refuses a file that is already a document of another entity, without touching it', async () => {
+                const a = new BuiltinDmsProvider('alpha');
+                const b = new BuiltinDmsProvider('beta');
+                const bytes = Buffer.from('shared-bytes');
+                const doc = await a.store({ bytes, filename: 'a.pdf', mimeType: 'application/pdf' });
+                let err: unknown;
+                try {
+                    await b.store({ bytes, filename: 'b.pdf', mimeType: 'application/pdf' });
+                } catch (e) {
+                    err = e;
+                }
+                expect(err instanceof DocumentOfOtherEntityError).toBe(true);
+                expect((err as DocumentOfOtherEntityError).ownerEntityId).toBe('alpha');
+                const db = openLedger(ledgerDbPath());
+                const row = db.prepare('SELECT entity_id, file_path FROM documents WHERE id = ?').get(doc.id) as {
+                    entity_id: string;
+                    file_path: string;
+                };
+                db.close();
+                expect(row.entity_id).toBe('alpha');
+                expect(row.file_path.includes('/alpha/')).toBe(true);
+                expect(existsSync(join(dir, 'documents', 'beta'))).toBe(false);
+                expect((await b.list({ from: '2000-01-01', to: '2999-12-31' })).length).toBe(0);
             });
 
             await it('refuses to link a transaction in a festgeschriebene (locked) period (GoBD)', async () => {
