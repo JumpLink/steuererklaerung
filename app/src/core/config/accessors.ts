@@ -389,6 +389,85 @@ function mutateEntityElster(
     return elster;
 }
 
+/**
+ * Read one entity's raw manifest section, as data.
+ *
+ * The twin of {@link patchEntitySection}: a caller that must MERGE (append to a list, add one key)
+ * needs the current value first. The section is returned raw — the normalised config is what the
+ * views render, but a merge works on what is on disk.
+ */
+export function readEntitySection(entityId: string, section: 'elster' | 'est', path?: string): Record<string, unknown> {
+    const p = path ?? getManifestPath();
+    const manifest = loadManifest(p);
+    const target = requireEntity(manifest, entityId);
+    const raw = manifest.entities.find((e) => e.id === target.id);
+    const sec = raw?.[section] as Record<string, unknown> | undefined;
+    if (!sec)
+        throw new ConfigError(
+            `Entität „${target.id}" hat keinen ${section === 'elster' ? 'ELSTER' : 'ESt'}-Abschnitt (${section}).`,
+            p,
+            { code: 'entity-section-missing', params: { id: target.id, section } },
+        );
+    return sec;
+}
+
+/**
+ * Apply a JSON patch to one entity's raw section, as DATA.
+ *
+ * The callback seam ({@link mutateElsterConfig} / {@link mutateEstConfig}) is the natural shape for
+ * code that computes the new value. It cannot cross a command envelope though: a command's input is
+ * JSON, and a function is not JSON. This is the data-shaped twin — a deep merge patch, so a caller
+ * that knows the field path can express the same write without shipping a closure.
+ *
+ * `null` deletes the key, an object merges recursively, everything else replaces. The patch is
+ * applied to a COPY of the section, so a rejected patch leaves the file untouched.
+ */
+export function patchEntitySection(
+    entityId: string,
+    section: 'elster' | 'est',
+    patch: Record<string, unknown>,
+    path?: string,
+): void {
+    const p = path ?? getManifestPath();
+    const target = requireEntity(loadManifest(p), entityId);
+    writeManifestEntity(p, target.id, (rawEntity) => {
+        const sec = rawEntity[section] as Record<string, unknown> | undefined;
+        if (!sec)
+            throw new ConfigError(
+                `Entität „${target.id}" hat keinen ${section === 'elster' ? 'ELSTER' : 'ESt'}-Abschnitt (${section}).`,
+                p,
+                { code: 'entity-section-missing', params: { id: target.id, section } },
+            );
+        applyJsonPatch(sec, patch);
+    });
+}
+
+/**
+ * Deep-merge `patch` into `target` in place: `null` deletes the key, an object merges recursively,
+ * every other value replaces. Arrays are values, not structures — a list is replaced as a whole.
+ */
+export function applyJsonPatch(target: Record<string, unknown>, patch: Record<string, unknown>): void {
+    for (const [key, value] of Object.entries(patch)) {
+        if (value === null) {
+            delete target[key];
+            continue;
+        }
+        if (isPlainObject(value)) {
+            const current = target[key];
+            const inner = isPlainObject(current) ? { ...current } : {};
+            applyJsonPatch(inner, value);
+            target[key] = inner;
+            continue;
+        }
+        target[key] = value;
+    }
+}
+
+/** True for a plain JSON object — not an array, not null. */
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+    return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
 /** Mutate one entity's raw `est` section (must exist), then return the validated {@link EstConfig}. */
 function mutateEntityEst(
     entityId: string,
