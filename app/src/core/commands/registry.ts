@@ -16,7 +16,21 @@ import { z } from 'zod';
 /** The zod shape an action's input must have. */
 export type ActionInputSchema = z.ZodObject<z.ZodRawShape>;
 
-export interface ActionDefinition<Input = unknown> {
+/**
+ * What the transport knows about a call and the action cannot see in its input — today the MCP
+ * request context. It travels beside the input, never inside it, so the journal's `input` stays
+ * the action's own data.
+ */
+export interface CommandContext {
+    /** The transport's request context (the MCP `extra`). */
+    extra?: unknown;
+}
+
+/**
+ * An action as the REGISTRY holds it: the input is `unknown`, because the registry looks an
+ * action up by name and does not know its input type.
+ */
+export interface ActionDefinition {
     /** The action's name — the command's `action`. */
     name: string;
     /** The version of the input schema. Bumped when the input changes meaning. */
@@ -28,8 +42,22 @@ export interface ActionDefinition<Input = unknown> {
      * is no promotion, so every instance is the primary.
      */
     primaryOnly?: boolean;
-    /** The work itself. Its result is the command's answer. */
-    run: (input: Input) => Promise<unknown> | unknown;
+    /**
+     * The work itself. Its result is the command's answer.
+     *
+     * The input is `any` here on purpose: the registry looks an action up by NAME and does not
+     * know its input type, so the stored shape has to accept every action's `run`. The action
+     * itself is typed ({@link TypedActionDefinition}) — `run` sees the action's own input type.
+     */
+    run: (input: any, context?: CommandContext) => Promise<unknown> | unknown;
+}
+
+/**
+ * An action as it was WRITTEN: the input type comes from the schema, so `run` sees the action's
+ * own input and not `unknown`. Registering it takes the wider shape.
+ */
+export interface TypedActionDefinition<Input> extends Omit<ActionDefinition, 'run'> {
+    run: (input: Input, context?: CommandContext) => Promise<unknown> | unknown;
 }
 
 const registry = new Map<string, ActionDefinition>();
@@ -37,20 +65,23 @@ const registry = new Map<string, ActionDefinition>();
 /**
  * Define an action — a plain function, so an action can be written where it is implemented and
  * registered where the command layer is put together.
+ *
+ * The input type comes from the schema, so `run` sees the action's own input type and not
+ * `unknown`.
  */
-export function defineAction<Input extends z.ZodTypeAny>(definition: {
+export function defineAction<Shape extends z.ZodRawShape>(definition: {
     name: string;
     schemaVersion: number;
-    input: z.ZodObject<z.ZodRawShape>;
+    input: z.ZodObject<Shape>;
     primaryOnly?: boolean;
-    run: (input: z.infer<Input>) => Promise<unknown> | unknown;
-}): ActionDefinition<z.infer<Input>> {
+    run: (input: z.infer<z.ZodObject<Shape>>, context?: CommandContext) => Promise<unknown> | unknown;
+}): TypedActionDefinition<z.infer<z.ZodObject<Shape>>> {
     return {
         name: definition.name,
         schemaVersion: definition.schemaVersion,
         input: definition.input,
         primaryOnly: definition.primaryOnly,
-        run: definition.run as (input: unknown) => Promise<unknown> | unknown,
+        run: definition.run as (input: unknown, context?: CommandContext) => Promise<unknown> | unknown,
     };
 }
 

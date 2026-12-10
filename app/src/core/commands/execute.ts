@@ -29,7 +29,7 @@ import {
 
 import type { CommandEnvelope, CommandOrigin } from './envelope.ts';
 import { deviceId } from './device.ts';
-import { getAction, type ActionDefinition } from './registry.ts';
+import { getAction, type ActionDefinition, type CommandContext } from './registry.ts';
 
 export interface CommandDeps {
     /** Where the ledger lives. Defaults to the app's ledger. */
@@ -45,8 +45,9 @@ export interface CommandDeps {
         append: typeof appendCommand;
         getById: typeof getCommandById;
     };
+    /** What the transport knows and the action cannot see in its input. */
+    context?: CommandContext;
 }
-
 /** What running a command produced. */
 export interface CommandResult {
     /** The answer — the action's result, or the reason it was rejected. */
@@ -92,7 +93,7 @@ export async function executeCommand(envelope: CommandEnvelope, deps: CommandDep
     const now = deps.now ?? (() => new Date());
     const journal = deps.journal ?? defaultJournal;
     const dbPath = deps.dbPath ?? ledgerDbPath();
-    const device = deps.device ?? deviceId();
+    const device = deps.device ?? envelope.device ?? deviceId();
     const origin = deps.origin ?? envelope.origin;
 
     // 1. Idempotency: a command id already in the journal is answered from the journal.
@@ -129,7 +130,7 @@ export async function executeCommand(envelope: CommandEnvelope, deps: CommandDep
 
     // 3. The action runs.
     try {
-        const answer = await action.run(parsed.data);
+        const answer = await action.run(parsed.data, deps.context);
         const entry = journalEntry(envelope, device, origin, 'accepted', answer, now());
         const stored = withLedger(dbPath, (db) => journal.append(db, entry, now().toISOString()));
         return {
