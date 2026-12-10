@@ -49,8 +49,76 @@ the journal. A queued call is not a command yet. The approved call runs later th
 router's own handle, reaches the guard, and from there the command layer — exactly one row. A read
 tool never enters it at all.
 
-The **CLI, the desktop and the web** do not write through it yet (step 1d) — `steuer commands`
+The **desktop** does (step 1d-desktop) — see the next section. The **CLI** (step 1d-cli) and the
+**MCP tool names** (step 1d-mcp-names) follow; the **web** has not started. `steuer commands`
 already *reads* the journal.
+
+## The catalog and `runAction` (step 1d-desktop)
+
+The catalog (`src/core/commands/catalog/`) is the **frontend-independent** half of the layer: one
+named, versioned entry per core write, so every frontend writes through the **same** names.
+
+- **A catalog entry** is a `defineAction({ name, description, schemaVersion, input, effects, run })`
+  in `catalog/index.ts`. The name is **canonical snake_case**, derived from the core function it
+  wraps (`updateEntity` → `update_entity`). `schemaVersion` is `1`. `input` is a **zod object** whose
+  fields are **named** (never positional) and **camelCase**. `effects` is `local` or `external`, by
+  the same rule as `TOOL_EFFECTS`: `external` when the action can reach the network, a remote DMS, an
+  LLM or spawn a process — and **when in doubt, `external`**.
+- **Every entry carries a `description`** — one or two English sentences for an **AI agent**: what
+  it changes, what it returns, what it does to the world. The catalog is the **one source for every
+  frontend**, and the MCP server will expose every entry as a tool, so the description is the tool's
+  description. Every input field carries a zod `.describe()` for the same reason. The
+  `description` is a **required** field of `defineAction` — a write without one cannot be registered.
+- **The catalog is the ONE source for every frontend.** The MCP server will expose every entry as a
+  tool; the CLI will use the same names. A later sub-step (step 1d-mcp-names) maps the MCP tools
+  onto the canonical names — the journal replays by **command id**, not by action name, so the rows
+  written under a tool name stay replayable.
+- **`runAction(name, input, opts)`** (`catalog/run.ts`) is the **only** way a frontend runs a core
+  write. It builds the envelope (UUIDv7 id, device, epoch, origin), hands it to `executeCommand` and
+  returns the action's answer. It looks the action up in the **catalog first**, then in the registry,
+  so a frontend needs **no** registration step. **It does not swallow an error**: a throwing action
+  throws through `runAction` **unchanged**, so the call site keeps the error handling it has today.
+- **The session seam** (`catalog/session.ts`): a few core writes need the app's `PresenterSession`
+  (its caches, its read worker). A session is a **live object** and cannot travel as JSON through an
+  envelope, so it is handed over **beside** the input, in the command's **context** — the same seam
+  the MCP server uses. `runAction` takes a `context` option; the desktop passes its own session. A
+  frontend with no session gets a fresh one from the core: the write still works, it only misses the
+  frontend's cache invalidation.
+- **Data-shaped twins for the callback-shaped config seams.** The desktop used to hand a **callback**
+  to the core (`mutateElsterConfig`, `mutateEstConfig`). A command's input is JSON and a function is
+  not JSON — so those writes became **data**: `patch_entity_section` (a JSON merge patch on the
+  entity's raw `elster`/`est` section; `null` deletes, an object merges deeply, everything else
+  replaces) and `patch_user_settings` for the user's own settings.
+
+### What is NOT routed through the layer
+
+Three desktop writes stay out, each for a reason:
+
+1. **The FinTS sync** (`syncTransactions`) — the action **prompts the person mid-run** for the TAN
+   (`src/frontends/desktop/fints-interaction.ts`, reached through `syncFints` → `synchronize`). A
+   command must not block on a dialog inside its transaction. The person confirms the TAN in the
+   dialog, and only then does the write happen.
+2. **The backups** — the child process `--internal-backup` and the sync's startup backup in
+   `main.ts`. A backup is not a state edit; it is a copy of the state. It must not journal itself.
+3. **`setupPaperlessFields`** (`views/einstellungen/dms-invoicing.ts`) — the one-time setup of the
+   Paperless fields. It is not an edit of the app's own state, and it is out of scope for the
+   command layer.
+
+And one write that is deliberately **not** a catalog action: **`sendInvoiceEmail`**
+(`views/rechnung-versand-dialog.ts`). The SMTP sender is a **frontend-injected** function, and the
+core deliberately never loads `@curlew/smtp` (only type-only imports plus `buildMessage`). Making it
+a JSON-envelope action would invert that core boundary. Its **two writes** are routed all the
+same: `record_invoice_sent` (the manifest note on the invoice) and `record_invoice_mail_attempt`
+(the ledger's history row).
+
+### The no-nesting rule
+
+**A core action never calls the catalog or `executeCommand`.** A command runs inside the command
+layer; a command inside a command would nest a transaction inside itself — the ledger's
+transaction inside its own — and deadlock. The rule is **checked, not remembered**: a test scans
+`src/core/actions/**` and `packages/*/src/**` for an import of the catalog or a call of
+`executeCommand`/`runAction`, and fails if it finds one. The catalog itself is the one place that
+may know the layer — it **wraps** core actions, it is not called by them.
 
 ## One transaction for the change and the row (step 1b)
 

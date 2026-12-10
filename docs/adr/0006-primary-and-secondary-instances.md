@@ -230,8 +230,20 @@ NDJSON rewritten whole without a lock, and gjsify has no `flock`.
        anyway and record BOTH versions. That belongs to the sync merge of § 14 — it needs the
        sync's three-way merge, not a hash compare. Until then a conflict is a conflict: the
        caller re-reads the row and sends the command again.
-   - **1d — next.** The CLI and the desktop write through the layer too (point 18). `steuer
-     commands` already reads the journal; the CLI's own writes are the next to go through it.
+   - **1d — split into three.** The CLI and the desktop write through the layer too (point 18).
+     `steuer commands` already reads the journal; the CLI's own writes are the next to go through
+     it. The one desktop slice is **done**; the CLI and the MCP tool names follow.
+     - **1d-desktop — done.** The catalog of core write actions
+       (`app/src/core/commands/catalog/`) and the `runAction` helper. Every desktop write call
+       site goes through `runAction` — with three named exceptions (see
+       `docs/agents/command-layer.md`). The catalog is the ONE source for every frontend: it
+       carries an English `description` per action and a `.describe()` per input field, so the
+       MCP server can expose every entry as a tool later.
+     - **1d-cli — next.** The CLI's own writes go through the same catalog, with origin `cli`.
+     - **1d-mcp-names — later.** The MCP server keeps its own tool-named actions for now; a later
+       sub-step maps every MCP tool onto the canonical catalog name. The journal replays by command
+       id (`envelope.id`), so the rows written under a tool name stay replayable under the
+       canonical name — the journal does NOT key on the action name.
    - **1e — later.** The DMS provider, the manifest and the settings write behind the layer, and
      the transaction store gets its lock (or moves into the ledger).
 2. **Device keys, pairing, registry, revocation.**
