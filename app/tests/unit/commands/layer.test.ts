@@ -66,6 +66,7 @@ export default async () => {
             registerAction(
                 defineAction({
                     name: 'test_write',
+                    description: 'A test action.',
                     schemaVersion: 1,
                     effects: 'external',
                     input: z.object({ value: z.number() }),
@@ -111,6 +112,7 @@ export default async () => {
             registerAction(
                 defineAction({
                     name: 'test_write',
+                    description: 'A test action.',
                     schemaVersion: 1,
                     effects: 'external',
                     input: z.object({ value: z.number() }),
@@ -146,6 +148,7 @@ export default async () => {
             registerAction(
                 defineAction({
                     name: 'test_write',
+                    description: 'A test action.',
                     schemaVersion: 1,
                     effects: 'external',
                     input: z.object({ value: z.number() }),
@@ -186,6 +189,7 @@ export default async () => {
             registerAction(
                 defineAction({
                     name: 'test_write',
+                    description: 'A test action.',
                     schemaVersion: 1,
                     effects: 'external',
                     input: z.object({ value: z.number() }),
@@ -227,6 +231,7 @@ export default async () => {
             registerAction(
                 defineAction({
                     name: 'test_write',
+                    description: 'A test action.',
                     schemaVersion: 1,
                     effects: 'external',
                     input: z.object({ value: z.number() }),
@@ -285,6 +290,7 @@ export default async () => {
             const action = defineAction({
                 name: 'test_write',
                 schemaVersion: 1,
+                description: 'A test action.',
                 effects: 'external',
                 input: z.object({}),
                 run: () => ({ ok: true }),
@@ -304,6 +310,7 @@ export default async () => {
             registerAction(
                 defineAction({
                     name: 'test_write',
+                    description: 'A test action.',
                     schemaVersion: 1,
                     effects: 'external',
                     input: z.object({ value: z.number() }),

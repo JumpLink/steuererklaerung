@@ -249,6 +249,7 @@ export default async () => {
             registerAction(
                 defineAction({
                     name: 'test_write_then_throw',
+                    description: 'A test action.',
                     schemaVersion: 1,
                     effects: 'local',
                     input: z.object({ value: z.number() }),
@@ -304,6 +305,7 @@ export default async () => {
             registerAction(
                 defineAction({
                     name: 'test_write_and_keep',
+                    description: 'A test action.',
                     schemaVersion: 1,
                     effects: 'local',
                     input: z.object({ value: z.number() }),
