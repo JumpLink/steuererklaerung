@@ -94,7 +94,8 @@ age's passphrase mode uses scrypt, so the Argon2 gap in WebCrypto does not matte
 JS implementation [typage](https://github.com/FiloSottile/typage) (`age-encryption` 0.3.1 on npm)
 depends only on `@noble/ciphers`, `@noble/curves`, `@noble/hashes`, `@noble/post-quantum` and
 `@scure/base` (`npm view`, 2026-12-10): pure JavaScript, so the missing ChaCha20-Poly1305 in
-gjsify does not block it. Whether it runs under GJS and how fast is measured in a spike (#290).
+gjsify does not block it. The spike (#290) confirmed it under GJS, interoperable with the stock
+`age` tool in both directions, post-quantum recipients included; numbers in ADR 0007.
 
 ### What at-rest encryption does not do
 
@@ -281,7 +282,7 @@ What this means per step (proposals; each item is core work in gjsify with tests
 
 | Step | gjsify work | Can the app proceed without it? |
 |---|---|---|
-| ADR 0007 backups | none known; a streaming tar writer if none runs under GJS (spike) | yes |
+| ADR 0007 backups | none (spike #290); a streaming tar writer if none runs under GJS | yes |
 | ADR 0006 command layer | `flock` in `node:fs` | yes, with a lock file like the backup's |
 | Local-network channel | SPKI pinning (optional); mDNS via Avahi's D-Bus API over Gio, which needs no typelib | yes: UDP beacon and the QR address |
 | Storage mailbox | a generic WebDAV client (extend `@gjsify/dav`); an S3 client with SigV4 on `fetch` | folder backend first, needs neither |
@@ -421,13 +422,13 @@ Still open, here:
 2. **Claude in the Flatpak:** ask Anthropic (way A), or ship way C now?
 3. **Lotsman target:** `^0.7.0` now, or wait for the release with the agent picker?
 
-Still open, in the ADRs: post-quantum recipients by default (ADR 0007, after the spike); raw bank
+Still open, in the ADRs: raw bank
 transactions into the ledger, documents on the phone, secrets at pairing, public STUN servers and
 invoice number ranges (ADR 0006, "Open decisions").
 
 ## Open points
 
-- typage under GJS, speed and memory, post-quantum recipients, a streaming tar writer (spike #290).
+- A tar writer that streams under GJS (the rest of spike #290 is answered).
 - SPAKE2 and libp2p under GJS (only needed for a typed pairing code or a libp2p channel, neither
   planned).
 - GStreamer `webrtcbin` and libnice plugins in the Flatpak runtime; Secret portal for our app id.

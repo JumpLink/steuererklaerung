@@ -45,8 +45,8 @@ The privacy text says so.
    Losing both the sheet and the passphrase loses the backups; the setup text says so.
 5. **Rotation keeps old backups readable.** A new archive key encrypts new backups; the identity
    file holds the old identities as well (an age identity file may list several).
-6. **Post-quantum is the default if the spike confirms it.** age defines a hybrid ML-KEM-768 +
-   X25519 recipient (`age1pq…`), and typage depends on `@noble/post-quantum`. Backups that sit in
+6. **Post-quantum is the default** (confirmed by the spike, see below). age defines a hybrid
+   ML-KEM-768 + X25519 recipient (`age1pq…`), and typage supports it. Backups that sit in
    other people's storage for ten years are the case "store now, decrypt later" is about. The spec
    says not to mix post-quantum and classic recipients in one file, so the vault uses one kind.
 7. **Device keys are not the archive key.** Keys for the sync channel and for encrypting snapshots
@@ -59,9 +59,20 @@ The privacy text says so.
 
 ## Order of work
 
-1. **Spike** (#290): typage under Node and GJS, both directions against `/usr/bin/age`;
-   passphrase, X25519 and `age1pq`; passphrase-encrypted identity files; time and memory for 1, 50
-   and 500 MB; a tar writer that streams under GJS.
+1. **Spike** (#290), done 2026-12-10 with typage 0.3.1, `gjs` 1.90.2, Node 24 and `/usr/bin/age`
+   1.3.2:
+   - Passphrase, X25519 and `age1pq` files open in both directions between typage (Node and GJS)
+     and the stock tool. Passphrase-encrypted identity files are written and read by both.
+   - 500 MB encrypt plus decrypt through the stream API: about 3.7 s under Node, about 11 s under
+     GJS. The in-memory API costs the file's size in RAM, so backups use the stream API.
+   - scrypt at age's default work factor (logN 18) takes about 0.9 s under GJS. logN 22 fails in
+     both runtimes on `@noble/hashes`' 1 GiB `maxmem` limit, so the app stays at the default.
+   - No gjsify core fix was needed. Two integration rules: the GJS entry must `await` its async
+     work (an unawaited promise ends the process with exit 0 and no output), and the
+     `@gjsify/*` globals packages typage relies on must be real dependencies, because
+     `--globals auto` skips uninstalled ones silently.
+   - The stock tool asks for a passphrase only on a terminal, which is fine for a manual restore.
+   - **Still open:** a tar writer that streams under GJS.
 2. **Archive key**: generation at setup, recovery sheet, passphrase identity file, recipient in the
    manifest, optional keyring copy.
 3. **Encrypted backup** (`steuer backup create --encrypt`, the desktop button, the background
