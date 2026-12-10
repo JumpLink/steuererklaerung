@@ -23,9 +23,9 @@ import {
     accountSyncScope,
     loadConnections,
 } from '../../../core/presenters/konten.ts';
-import { removeConnection } from '../../../core/actions/accounts.ts';
 import { checkApiConnections } from '../../../core/actions/check-apis.ts';
 import { syncTransactions } from '../../../core/actions/transactions.ts';
+import { runAction } from '../../../core/commands/catalog/run.ts';
 import { appSession } from '../data/session.ts';
 import { clearYearCache } from '../data/assistent.ts';
 import { errorDialog } from './dialogs.ts';
@@ -844,7 +844,11 @@ export class BhKontenView extends Adw.Bin {
         const mode = await this.askDisconnect(a);
         if (!mode) return;
         try {
-            const { transactions } = await removeConnection(a.accountKey, mode);
+            const { transactions } = (await runAction(
+                'remove_connection',
+                { accountKey: a.accountKey, mode },
+                { origin: 'desktop' },
+            )) as { transactions: number };
             if (mode === 'delete-all') {
                 appSession().invalidate();
                 clearYearCache();

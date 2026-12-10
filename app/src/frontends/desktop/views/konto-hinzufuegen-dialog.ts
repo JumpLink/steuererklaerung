@@ -40,7 +40,8 @@ import {
     runImport,
 } from '../../../core/actions/accounts.ts';
 import { accountOwner } from '../../../core/actions/entity-setup.ts';
-import { assertAccountsMovable, assignAccount } from '../../../core/actions/entities.ts';
+import { assertAccountsMovable } from '../../../core/actions/entities.ts';
+import { runAction } from '../../../core/commands/catalog/run.ts';
 import { loadManifest, type Manifest } from '../../../core/config/index.ts';
 import { _, fmt } from '../i18n.ts';
 import { errorText } from '../error-text.ts';
@@ -538,7 +539,8 @@ export class BhAddAccountDialog extends Adw.Dialog {
                     }
                 }
                 void pending.commit().then(
-                    ({ message, keys }) => this.finish(target ? this.assign(message, keys, target.id) : message),
+                    async ({ message, keys }) =>
+                        this.finish(target ? await this.assign(message, keys, target.id) : message),
                     (err) => this.fail(banner, fmt(_('Adding failed: {error}'), { error: msg(err) })),
                 );
             },
@@ -546,10 +548,15 @@ export class BhAddAccountDialog extends Adw.Dialog {
     }
 
     /** Route `keys` to the entity; the write already happened, so a failure here only adds a note. */
-    private assign(message: string, keys: string[], entityId: string): string {
+    private async assign(message: string, keys: string[], entityId: string): Promise<string> {
         try {
             const shared = new Set<string>();
-            for (const key of keys) for (const e of assignAccount(key, entityId).sharedWith) shared.add(e.name);
+            for (const key of keys) {
+                const result = (await runAction('assign_account', { key, entityId }, { origin: 'desktop' })) as {
+                    sharedWith: { name: string }[];
+                };
+                for (const e of result.sharedWith) shared.add(e.name);
+            }
             if (shared.size === 0) return message;
             return `${message} ${fmt(_('It also still counts for {entities} through a pattern.'), {
                 entities: [...shared].join(', '),

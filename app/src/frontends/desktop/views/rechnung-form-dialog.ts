@@ -15,7 +15,7 @@ import {
     loadCustomers,
     type OutgoingInvoiceDetail,
 } from '../../../core/presenters/rechnungen.ts';
-import { saveOutgoingInvoiceDraft } from '../../../core/actions/outgoing-invoices.ts';
+import { runAction } from '../../../core/commands/catalog/run.ts';
 import { listProjects } from '../../../core/actions/projects.ts';
 import { getRechnungProjekt, vorschlagProjekt } from '../../../core/actions/rechnung-projekt.ts';
 import {
@@ -425,10 +425,19 @@ export class BhRechnungFormDialog {
         this.saveButton.set_sensitive(false);
         this.saveButton.set_title(_('Saving …'));
         try {
-            await saveOutgoingInvoiceDraft(this.entity.id, input, this.editId ?? undefined, undefined, {
-                projectId: this.selectedProject()?.id ?? null,
-                ...(this.timeEntryIds ? { timeEntryIds: this.timeEntryIds } : {}),
-            });
+            await runAction(
+                'save_outgoing_invoice_draft',
+                {
+                    entityId: this.entity.id,
+                    input,
+                    id: this.editId ?? undefined,
+                    links: {
+                        projectId: this.selectedProject()?.id ?? null,
+                        ...(this.timeEntryIds ? { timeEntryIds: this.timeEntryIds } : {}),
+                    },
+                },
+                { origin: 'desktop' },
+            );
             this.dialog.close();
             showToast(_('Draft saved'));
             this.onSaved?.();

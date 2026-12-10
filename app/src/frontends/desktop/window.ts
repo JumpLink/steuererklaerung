@@ -28,8 +28,8 @@ import { BhHomeView } from './views/home-view.ts';
 import { reads } from './read/index.ts';
 import type { HomeCounts } from '../../core/elster/home.ts';
 import { isFirstRun } from '../../core/actions/entities.ts';
-import { belegeAusMailAbrufenFuer } from '../../core/actions/mail-eingang.ts';
-import { gioMailConnector } from '../../core/clients/imap/index.ts';
+import type { AbrufErgebnis } from '../../core/actions/mail-eingang.ts';
+import { runAction } from '../../core/commands/catalog/run.ts';
 import { isAssistantEnabled, loadMailEingang, loadManifest } from '../../core/config/index.ts';
 import { capabilities } from '../../core/countries/index.ts';
 import { loadAppWorkspace, type AppEntity, type AppWorkspace } from './entities.ts';
@@ -760,7 +760,11 @@ export class MainWindow extends Adw.ApplicationWindow {
         void (async () => {
             for (const e of wanted) {
                 try {
-                    const r = await belegeAusMailAbrufenFuer(e.id, gioMailConnector);
+                    const r = (await runAction(
+                        'mail_fetch',
+                        { entityId: e.id },
+                        { origin: 'desktop' },
+                    )) as AbrufErgebnis;
                     if (r.ok && r.neu > 0) {
                         appSession().invalidate(e.id);
                         showToast(r.zusammenfassung);

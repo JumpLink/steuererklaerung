@@ -28,7 +28,8 @@ import { loadRecurringInvoices } from '../../../core/config/index.ts';
 import { loadEntityMailStatus, withLegacySent } from '../../../core/actions/send-invoice-email.ts';
 import type { InvoiceMailRecord } from '@steuererklaerung/store';
 import { type DisplayInvoiceStatus, displayInvoiceStatus, invoiceStatusLabel } from '../../../core/invoices/status.ts';
-import { createRecurringInvoiceDraft, reconcileRecurringInvoices } from '../../../core/actions/recurring-invoices.ts';
+import { createRecurringInvoiceDraft } from '../../../core/actions/recurring-invoices.ts';
+import { runAction } from '../../../core/commands/catalog/run.ts';
 import { listSchedules } from '../../../core/actions/recurring-schedules.ts';
 import type { RecurringInvoice } from '../../../core/config/schema/recurring.ts';
 import { BhWiederkehrendDialog } from './wiederkehrend-dialog.ts';
@@ -432,9 +433,9 @@ export class BhRechnungenView extends Adw.Bin {
      * itself is already on screen.
      */
     private reconcileSchedules(entity: AppEntity, list: OutgoingInvoiceSummary[]): void {
-        reconcileRecurringInvoices({ entityId: entity.id, invoices: list })
+        runAction('reconcile_recurring_invoices', { entityId: entity.id, invoices: list }, { origin: 'desktop' })
             .then((res) => {
-                if (!res.rewritten || this.entity?.id !== entity.id) return;
+                if (!(res as { rewritten?: boolean }).rewritten || this.entity?.id !== entity.id) return;
                 this.fillRecurring(loadRecurring(entity.id));
             })
             .catch((err: unknown) => {

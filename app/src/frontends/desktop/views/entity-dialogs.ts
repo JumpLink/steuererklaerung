@@ -15,7 +15,8 @@
 import Adw from '@girs/adw-1';
 import type Gtk from '@girs/gtk-4.0';
 
-import { lockedYearsFor, removeEntity, updateEntity } from '../../../core/actions/entities.ts';
+import { lockedYearsFor } from '../../../core/actions/entities.ts';
+import { runAction } from '../../../core/commands/catalog/run.ts';
 import { markup } from './util.ts';
 import { _, fmt } from '../i18n.ts';
 import { errorText } from '../error-text.ts';
@@ -50,15 +51,19 @@ export function presentRenameEntity(
         if (response !== 'save') return;
         const name = (row.get_text() ?? '').trim();
         if (!name || name === entity.name) return;
-        try {
-            // Only the display name. The id is carried by ledger rows, filing records and
-            // `elster.entity_id`, so changing it here would silently orphan them; the assistant
-            // derives it once at creation and it stays.
-            updateEntity(entity.id, { name });
-            done(fmt(_('Entity renamed: {name}'), { name }), true);
-        } catch (err) {
-            done(fmt(_('Rename failed: {error}'), { error: errorText(err) }), false);
-        }
+        // The dialog's own callback is synchronous, but the command layer is async: the write
+        // goes through it, and the outcome is reported through `done` either way.
+        void (async () => {
+            try {
+                // Only the display name. The id is carried by ledger rows, filing records and
+                // `elster.entity_id`, so changing it here would silently orphan them; the assistant
+                // derives it once at creation and it stays.
+                await runAction('update_entity', { id: entity.id, patch: { name } }, { origin: 'desktop' });
+                done(fmt(_('Entity renamed: {name}'), { name }), true);
+            } catch (err) {
+                done(fmt(_('Rename failed: {error}'), { error: errorText(err) }), false);
+            }
+        })();
     });
     dialog.present(parent);
 }
@@ -106,14 +111,16 @@ export function presentRemoveEntity(
 
     dialog.connect('response', (_d, response) => {
         if (response !== 'remove') return;
-        try {
-            removeEntity(entity.id);
-            done(fmt(_('Entity removed: {name}'), { name: entity.name }), true);
-        } catch (err) {
-            // The last-entity and GoBD refusals both land here; both messages are already written
-            // for a human, so pass them through rather than paraphrasing.
-            done(errorText(err), false);
-        }
+        void (async () => {
+            try {
+                await runAction('remove_entity', { id: entity.id }, { origin: 'desktop' });
+                done(fmt(_('Entity removed: {name}'), { name: entity.name }), true);
+            } catch (err) {
+                // The last-entity and GoBD refusals both land here; both messages are already written
+                // for a human, so pass them through rather than paraphrasing.
+                done(errorText(err), false);
+            }
+        })();
     });
     dialog.present(parent);
 }

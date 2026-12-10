@@ -25,7 +25,8 @@ import { askAssistant } from './data/assistent.ts';
 import type { ChatTurn } from '../../core/actions/assistant/chat.ts';
 import { appSession } from './data/session.ts';
 import { showToast } from './toast.ts';
-import { applyProposal, buildProposal, type EstIntakeProposal } from '../../core/actions/elster/est-intake-topics.ts';
+import { buildProposal, type EstIntakeProposal } from '../../core/actions/elster/est-intake-topics.ts';
+import { runAction } from '../../core/commands/catalog/run.ts';
 import { assistantExampleIds, type AssistantExampleId } from '../../core/actions/assistant/examples.ts';
 import { wrappingLabel } from './widgets/responsive.ts';
 
@@ -192,17 +193,34 @@ export class BhAssistentPanel extends Gtk.Box {
         }
         const apply = new Gtk.Button({ label: _('Apply'), cssClasses: ['suggested-action'] });
         apply.connect('clicked', () => {
-            if (!this.entity) return;
-            try {
-                const v = applyProposal(p, { entityId: this.entity.id, year: this.year });
-                appSession().invalidate(this.entity.id);
-                apply.set_sensitive(false);
-                apply.set_label(_('Applied ✓'));
-                showToast(`✓ ${p.titel}: ${v.ergebnis}`);
-                this.onApplied?.(); // shell re-reads the est snapshot + reloads the visible view
-            } catch (err) {
-                showToast(errorText(err));
-            }
+            const entity = this.entity;
+            if (!entity) return;
+            void (async () => {
+                try {
+                    const v = (await runAction(
+                        'apply_proposal',
+                        {
+                            proposal: {
+                                topicId: p.topicId,
+                                titel: p.titel,
+                                answers: p.answers,
+                                kindIdnr: p.kindIdnr,
+                                vorschau: p.vorschau,
+                            },
+                            entityId: entity.id,
+                            year: this.year,
+                        },
+                        { origin: 'desktop' },
+                    )) as { ergebnis: string };
+                    appSession().invalidate(entity.id);
+                    apply.set_sensitive(false);
+                    apply.set_label(_('Applied ✓'));
+                    showToast(`✓ ${p.titel}: ${v.ergebnis}`);
+                    this.onApplied?.(); // shell re-reads the est snapshot + reloads the visible view
+                } catch (err) {
+                    showToast(errorText(err));
+                }
+            })();
         });
         const btnRow = new Gtk.Box({ orientation: Gtk.Orientation.HORIZONTAL, halign: Gtk.Align.END });
         btnRow.set_margin_top(4);
