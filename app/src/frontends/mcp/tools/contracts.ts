@@ -47,7 +47,7 @@ export function registerContractsTools(server: McpServer, _ctx: AppContext): voi
         {
             title: 'Verträge',
             description:
-                "Contracts (subscriptions, insurance, rent, telecom, …) stored in the app's ledger, oldest first. Each has the contract data (counterparty, contractNumber, accountKey, category, amount + cycle + amountTolerance, startDate, initialTermMonths, renewalMonths, noticeValue + noticeUnit, autoRenewal, endDate, paymentMethod, creditorId, mandateReference, counterpartyIban, matchText, status), 'monthlyAmount' and the derived 'deadline': kind 'fixed' (termEnd, latestNotice = the day notice must arrive, daysLeft), 'anytime' (indefinite: notice given today ends it on termEnd) or 'none' with a reason. Archived contracts only with include_archived.",
+                "Contracts (subscriptions, insurance, rent, telecom, …) stored in the app's ledger, oldest first. Each has the contract data (counterparty, contractNumber, accountKey, category, amount + cycle + amountTolerance, startDate, initialTermMonths, renewalMonths, noticeValue + noticeUnit, autoRenewal, endDate, paymentMethod, creditorId, mandateReference, counterpartyIban, matchText, status), 'monthlyAmount' and the derived 'deadline': kind 'fixed' (termEnd, latestNotice = the day notice must arrive, daysLeft), 'anytime' (indefinite: notice given today ends it on termEnd) or 'none' with a reason. Archived contracts only with include_archived. Every contract carries its 'rowHash' — pass it as expected_row_hash to contracts_save/contracts_archive so the write is refused when the row changed since you read it.",
             inputSchema: {
                 entity: z.string().optional().describe('Only this workspace entity'),
                 include_archived: z.boolean().optional(),
@@ -75,7 +75,7 @@ export function registerContractsTools(server: McpServer, _ctx: AppContext): voi
         {
             title: 'Vertrag',
             description:
-                'One contract as in contracts_list, plus its booking decisions (txId, status linked|rejected) and its documents (documentRef, role contract|invoice|notice|confirmation|other).',
+                "One contract as in contracts_list, plus its booking decisions (txId, status linked|rejected) and its documents (documentRef, role contract|invoice|notice|confirmation|other). The contract carries its 'rowHash' — pass it as expected_row_hash to contracts_save/contracts_archive so the write is refused when the row changed since you read it.",
             inputSchema: { id: z.string().describe('Contract id (ct_…)') },
             annotations: { readOnlyHint: true, openWorldHint: false },
         },
