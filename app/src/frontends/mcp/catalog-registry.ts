@@ -117,8 +117,9 @@ export function registerCatalogTools(server: McpServer): void {
         const name = action.name;
         const coverage = CATALOG_COVERAGE[name];
         if (!coverage || coverage.state !== 'generated') continue;
-        // A secret in the input or a twin of an approval-gated tool: the coverage table says
-        // `exempt`, and the check below refuses it even if the table were wrong.
+        // A secret in the input, a twin of an approval-gated tool, or a person-only action: the
+        // coverage table says `exempt`, and the check below refuses it even if the table were
+        // wrong.
         if (!mayBeGenerated(name)) continue;
         names.push(name);
     }

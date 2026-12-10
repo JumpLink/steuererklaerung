@@ -7,8 +7,9 @@
  *
  *   - every catalog action is in EXACTLY ONE state — covered, generated or exempt;
  *   - every `covered` name is a tool the server really registers;
- *   - the two MANDATORY exemptions hold: no action that carries a secret is generated, and no
- *     twin of an approval-gated or withheld tool is generated;
+ *   - the three MANDATORY exemptions hold: no action that carries a secret is generated, no
+ *     twin of an approval-gated or withheld tool is generated, and no PERSON-ONLY action is
+ *     generated — the person-only rule is derived from the action's own flag;
  *   - a generated tool appears in the REAL server's tool list with the catalog's description and
  *     schema;
  *   - a generated tool's call writes the change and leaves EXACTLY ONE journal row, under the
@@ -40,12 +41,14 @@ import {
     clearCatalogToolTiers,
     writeTierOf,
 } from '../../../src/core/actions/assistant/write-tiers.ts';
+import { isPersonOnly, personOnlyFieldPaths, personOnlyReasonOf } from '../../../src/core/commands/catalog/risks.ts';
 import {
     CATALOG_COVERAGE,
     coveredActions,
     exemptActions,
     generatedActions,
     mayBeGenerated,
+    personOnlyExemptions,
     secretBearingActions,
     twinsOf,
 } from '../../../src/frontends/mcp/catalog-tools.ts';
@@ -209,6 +212,113 @@ export default async () => {
                 const reason = (coverage as { reason: string }).reason;
                 expect(typeof reason).toBe('string');
                 expect(reason.trim().length).toBeGreaterThan(20);
+            }
+        });
+
+        // ── The person-only writes ─────────────────────────────────────────────────────────────
+
+        await it('generates no person-only action', async () => {
+            // ADR 0008: an agent that may change the gate governs itself, and an agent that may
+            // move the backup recipient holds the key to the data. The exemption is DERIVED from
+            // the action's own flag, so the table cannot hand it out.
+            const personOnly = personOnlyExemptions();
+            // The rule is not vacuous: the three self-governance holes and the consent are in it.
+            expect(personOnly.length).toBeGreaterThan(0);
+            for (const { name } of personOnly) {
+                expect(CATALOG_COVERAGE[name].state).not.toBe('generated');
+                expect(mayBeGenerated(name)).toBe(false);
+                expect(generatedActions().includes(name)).toBe(false);
+                expect(exemptActions().includes(name)).toBe(true);
+            }
+            // The three the review named, plus the privacy acknowledgement.
+            const names = personOnly.map((entry) => entry.name);
+            expect(names).toContain('decide_approval_request');
+            expect(names).toContain('save_app_settings');
+            expect(names).toContain('patch_user_settings');
+            expect(names).toContain('acknowledge_privacy');
+        });
+
+        await it('keeps the person-only tools out of the real server', async () => {
+            // The real server's own list — not the coverage table. A person-only action must not
+            // reach the agent, however it is reached.
+            const server = createMcpServerWithTools({
+                config: DEFAULT_SYNC_CONFIG,
+            } as unknown as AppContext);
+            const client = new Client({ name: 'test', version: '1' });
+            const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
+            await Promise.all([client.connect(clientTransport), server.connect(serverTransport)]);
+
+            const listed = await client.listTools();
+            const names = listed.tools.map((tool) => tool.name);
+            for (const forbidden of [
+                'decide_approval_request',
+                'save_app_settings',
+                'patch_user_settings',
+                'acknowledge_privacy',
+            ]) {
+                expect(names.includes(forbidden)).toBe(false);
+            }
+            // And no OTHER person-only action slips in either — except the two that a
+            // hand-written tool of the same name already does (`sign_off_filing`,
+            // `submit_filing`): those are WITHHELD from the assistant and are the person's own
+            // confirmation, so the plain server may name them.
+            for (const { name } of personOnlyExemptions()) {
+                if (WITHHELD_TOOLS.includes(name as (typeof WITHHELD_TOOLS)[number])) continue;
+                expect(names.includes(name)).toBe(false);
+            }
+
+            await client.close();
+        });
+
+        await it('keeps the person-only tools out of the assistant server', async () => {
+            // The assistant's own server: the withheld tools are not even listed there. So no
+            // person-only action reaches the agent — neither the generated ones nor the two
+            // hand-written ones.
+            process.env.STEUER_ASSISTANT = '1';
+            const server = createMcpServerWithTools({
+                config: DEFAULT_SYNC_CONFIG,
+            } as unknown as AppContext);
+            const client = new Client({ name: 'test', version: '1' });
+            const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
+            await Promise.all([client.connect(clientTransport), server.connect(serverTransport)]);
+
+            const listed = await client.listTools();
+            const names = listed.tools.map((tool) => tool.name);
+            for (const { name } of personOnlyExemptions()) {
+                expect(names.includes(name)).toBe(false);
+            }
+            for (const forbidden of [
+                'decide_approval_request',
+                'save_app_settings',
+                'patch_user_settings',
+                'acknowledge_privacy',
+            ]) {
+                expect(names.includes(forbidden)).toBe(false);
+            }
+
+            await client.close();
+        });
+
+        await it('makes every action with a self-governing field person-only', async () => {
+            // DERIVED from the schema: an action whose input carries `autonomy`, `approval`,
+            // `recipient` or `mcp` decides what the assistant may do — or where the data goes —
+            // so it must be person-only. The check walks the paths, so a nested field counts too.
+            const paths = personOnlyFieldPaths('save_app_settings');
+            expect(paths).toContain('settings.assistant.autonomy');
+            expect(paths).toContain('settings.mcp');
+            for (const name of catalogNames()) {
+                if (personOnlyFieldPaths(name).length === 0) continue;
+                expect(isPersonOnly(name)).toBe(true);
+                expect(personOnlyReasonOf(name)).not.toBe(null);
+            }
+        });
+
+        await it('gives every person-only action its reason', async () => {
+            // The flag says "no", the reason says why — and the reason is what a reader checks
+            // when the rule is questioned.
+            for (const { name, reason } of personOnlyExemptions()) {
+                expect(reason.trim().length).toBeGreaterThan(20);
+                expect(isPersonOnly(name)).toBe(true);
             }
         });
 

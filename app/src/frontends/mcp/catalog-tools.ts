@@ -14,7 +14,7 @@
  *   - `generated` — no tool does this write yet, so the server exposes the catalog action AS a
  *     tool, named exactly like the action. The tool's schema is the action's zod shape, its
  *     description is the action's description, and its handler runs the action.
- *   - `exempt: '<reason>'` — the action is deliberately NOT exposed. Two reasons are mandatory:
+ *   - `exempt: '<reason>'` — the action is deliberately NOT exposed. Three reasons are mandatory:
  *
  *     1. **A secret in the input.** The action's schema has a field whose name ends in `pin`,
  *        `password`, `passwort`, `secret`, `token`, `apiKey`/`api_key` or `secretKey`/`secret_key`
@@ -25,14 +25,25 @@
  *     2. **A way around ADR 0008.** The approval-gated tools and the withheld tools exist because
  *        an agent must not decide them alone. A catalog twin of one of them would be a second,
  *        ungated door to the same write — so it is either `covered` by that very tool or `exempt`.
+ *     3. **A person-only write.** The action changes what the assistant or any agent may do,
+ *        records the person's own consent, changes where the data or the backups go, or signs and
+ *        submits. Only the person may run it — an agent that may change the gate governs itself,
+ *        and an agent that may move the backup recipient holds the key to the data. The flag is
+ *        the action's own (`personOnly`), and the check is DERIVED from it, like the two above.
  *
  * The table is DATA, not logic: one entry per catalog action, nothing derived at runtime. Tests
  * assert that every catalog action appears exactly once, that every `covered` name is a registered
- * tool, and that neither mandatory exemption is violated.
+ * tool, and that none of the three mandatory exemptions is violated.
  */
 
 import { CATALOG, listCatalogActions } from '../../core/commands/catalog/index.ts';
-import { isTwinOf, secretFieldsOf, SECRET_FIELD } from '../../core/commands/catalog/risks.ts';
+import {
+    isPersonOnly,
+    isTwinOf,
+    personOnlyReasonOf,
+    secretFieldsOf,
+    SECRET_FIELD,
+} from '../../core/commands/catalog/risks.ts';
 import { APPROVAL_TOOLS, WITHHELD_TOOLS } from '../../core/actions/assistant/write-tiers.ts';
 
 /**
@@ -165,30 +176,48 @@ export const CATALOG_COVERAGE: Record<string, CatalogCoverage> = {
     create_filing_snapshot: { state: 'covered', tool: 'create_filing_snapshot' },
     // A twin of the WITHHELD tool `sign_off_filing`: it would be a second, ungated door to the
     // person's own confirmation of a return. Exempt — the withheld tool is the only way.
+    // Person-only (d) besides: the sign-off is the person's declaration.
     sign_off_filing: {
         state: 'exempt',
-        reason: 'Twin of the withheld tool `sign_off_filing` (ADR 0008): the assistant must ask for the sign-off through `request_submission`, whose dialog signs off and sends in one step.',
+        reason: 'Twin of the withheld tool `sign_off_filing` (ADR 0008): the assistant must ask for the sign-off through `request_submission`, whose dialog signs off and sends in one step. Person-only (d) besides: the sign-off is the person’s declaration.',
     },
     // A twin of the WITHHELD tool `submit_filing` — and its input carries the keystore PIN.
+    // Person-only (d) besides: the submission is the person's.
     submit_filing: {
         state: 'exempt',
-        reason: 'Twin of the withheld tool `submit_filing` (ADR 0008) and its input carries the keystore PIN: an agent that sees the field asks the person for the PIN in the chat, and the PIN goes to the model provider.',
+        reason: 'Twin of the withheld tool `submit_filing` (ADR 0008) and its input carries the keystore PIN: an agent that sees the field asks the person for the PIN in the chat, and the PIN goes to the model provider. Person-only (d) besides: the submission is the person’s.',
     },
 
     // ── The manifest (the config file) ──────────────────────────────────────────────────────
-    save_app_settings: { state: 'generated' },
+    // Person-only (a): it writes the autonomy level and the MCP groups — the settings that decide
+    // what the assistant may do. An agent that may change them governs itself.
+    save_app_settings: {
+        state: 'exempt',
+        reason: 'Person-only (a): it writes the assistant autonomy level and the MCP groups — an agent that may change them governs itself.',
+    },
     save_elster_tax_number: { state: 'generated' },
     save_elster_betrieb: { state: 'generated' },
     save_elster_uste: { state: 'generated' },
     save_elster_flags: { state: 'generated' },
-    patch_entity_section: { state: 'generated' },
+    // Person-only (c): the raw elster/est section can hold the endpoints and the keys of the
+    // filing — where the data goes and what seals it.
+    patch_entity_section: {
+        state: 'exempt',
+        reason: 'Person-only (c): the raw elster/est section can hold the endpoints and the keys of the filing.',
+    },
     save_entity_country: { state: 'generated' },
-    // The DMS config carries the Paperless token (`paperlessToken`) — a secret by name.
+    // The DMS config carries the Paperless token (`paperlessToken`) — a secret by name — and it
+    // sets the endpoint the documents go to (person-only, c).
     save_entity_dms: {
         state: 'exempt',
-        reason: 'The input carries the Paperless API token (`paperlessToken`) — a secret by name, so it must not travel through an agent.',
+        reason: 'The input carries the Paperless API token (`paperlessToken`) — a secret by name, so it must not travel through an agent. Person-only (c) besides: it sets the DMS endpoint the documents go to.',
     },
-    save_entity_invoicing: { state: 'generated' },
+    // Person-only (c): the mail account the outgoing invoices go out through — where the
+    // documents and the payment data are sent.
+    save_entity_invoicing: {
+        state: 'exempt',
+        reason: 'Person-only (c): it sets the mail account the outgoing invoices go out through — where the documents and the payment data are sent.',
+    },
     save_est_person: { state: 'generated' },
     save_est_jahr: { state: 'generated' },
 
@@ -221,29 +250,52 @@ export const CATALOG_COVERAGE: Record<string, CatalogCoverage> = {
     create_recurring_invoice_draft: { state: 'generated' },
 
     // ── The privacy acknowledgement ─────────────────────────────────────────────────────────
-    acknowledge_privacy: { state: 'generated' },
+    // Person-only (b): it records that the PERSON read the tax administration's privacy notice —
+    // a licence duty. An agent's acknowledgement is not the person's.
+    acknowledge_privacy: {
+        state: 'exempt',
+        reason: 'Person-only (b): it records that the person read the privacy notice — a licence duty. An agent’s acknowledgement is not the person’s.',
+    },
 
     // ── The assistant's approval requests ───────────────────────────────────────────────────
-    decide_approval_request: { state: 'generated' },
+    // Person-only (a): it decides the assistant's own approval requests, so an agent could approve
+    // the writes it queued itself.
+    decide_approval_request: {
+        state: 'exempt',
+        reason: 'Person-only (a): it decides the assistant’s own approval requests — an agent could approve the writes it queued itself.',
+    },
 
     // ── The setup of a new entity ───────────────────────────────────────────────────────────
-    apply_entity_setup: { state: 'generated' },
+    // Person-only (c): a new workspace with its accounts and sections — a new place where the
+    // data goes.
+    apply_entity_setup: {
+        state: 'exempt',
+        reason: 'Person-only (c): it writes a new entity with its accounts and its sections — a new workspace where the data goes.',
+    },
 
     // ── The account connections ─────────────────────────────────────────────────────────────
     import_account_file: { state: 'generated' },
     import_bmf_rates: { state: 'generated' },
 
     // ── The user's own settings ─────────────────────────────────────────────────────────────
-    patch_user_settings: { state: 'generated' },
+    // Person-only (a,c): the assistant switch and the agent choice (what the assistant may do),
+    // and the backup folder and the backup recipient — the key every encrypted backup is sealed
+    // to. The whole action is exempt; the harmless parts could become separate tools later.
+    patch_user_settings: {
+        state: 'exempt',
+        reason: 'Person-only (a,c): the assistant switch and the agent choice, and the backup folder and the backup recipient — the key every encrypted backup is sealed to.',
+    },
 
     // ── The credentials — secret by name ────────────────────────────────────────────────────
     connect_qonto: {
         state: 'exempt',
         reason: 'The input carries the Qonto secret key (`secretKey`) — a secret by name, so it must not travel through an agent.',
     },
+    // The input carries the FinTS PIN (`pin`) — a secret by name — and the bank URL is the
+    // remote endpoint the account's data comes from (person-only, c).
     connect_fints: {
         state: 'exempt',
-        reason: 'The input carries the FinTS PIN (`pin`) — a secret by name, so it must not travel through an agent.',
+        reason: 'The input carries the FinTS PIN (`pin`) — a secret by name, so it must not travel through an agent. Person-only (c) besides: it sets the FinTS server URL — the remote endpoint the account’s data is fetched from.',
     },
 
     // ── The findings, the reviews and the reminders ─────────────────────────────────────────
@@ -266,8 +318,18 @@ export const CATALOG_COVERAGE: Record<string, CatalogCoverage> = {
     assign_project: { state: 'covered', tool: 'projekt_zuordnen' },
 
     // ── The ERiC runtime and the submitter ──────────────────────────────────────────────────
-    save_eric_home: { state: 'generated' },
-    save_keystore_path: { state: 'generated' },
+    // Person-only (c): the folder the ERiC runtime is loaded from — which code and which
+    // plugins handle the submission.
+    save_eric_home: {
+        state: 'exempt',
+        reason: 'Person-only (c): it sets the folder the ERiC runtime is loaded from — which code and which plugins handle the submission.',
+    },
+    // Person-only (c): the path of the ELSTER certificate — the key pair the return is signed
+    // with.
+    save_keystore_path: {
+        state: 'exempt',
+        reason: 'Person-only (c): it sets the path of the ELSTER certificate — the key pair the return is signed with.',
+    },
     save_elster_submitter: { state: 'generated' },
 
     // ── The support prompt ──────────────────────────────────────────────────────────────────
@@ -311,6 +373,21 @@ export function exemptActions(): string[] {
 }
 
 /**
+ * The catalog actions only the PERSON may run — with the reason the catalog wrote down.
+ *
+ * The list is DERIVED from the actions' own `personOnly` flag, not written by hand: an action
+ * that is flagged person-only is exempt whatever the coverage table says, and one that is not
+ * flagged is never exempt for that reason.
+ */
+export function personOnlyExemptions(): { name: string; reason: string }[] {
+    return listCatalogActions()
+        .map((action) => action.name)
+        .filter((name) => isPersonOnly(name))
+        .map((name) => ({ name, reason: personOnlyReasonOf(name) ?? '' }))
+        .sort((a, b) => a.name.localeCompare(b.name));
+}
+
+/**
  * The approval-gated and withheld tools a catalog action is a TWIN of — a second door to the
  * same write, which would let an agent decide alone what ADR 0008 reserves for the person.
  *
@@ -331,13 +408,20 @@ export function twinsOf(actionName: string): string[] {
 /**
  * Whether an action may be exposed as a generated tool.
  *
- * Two things forbid it: a secret in the input, and a twin of an approval-gated or withheld tool.
- * The check is derived, so a new catalog action cannot slip past it.
+ * Three things forbid it, and all three are DERIVED, so a new catalog action cannot slip past
+ * them:
+ *
+ *   - a **secret** in the input (the field names the core's redaction rule names);
+ *   - a **twin** of an approval-gated or withheld tool — a second, ungated door to a write ADR
+ *     0008 reserves for the person;
+ *   - the action being **person-only** — it changes what the assistant may do, records the
+ *     person's own consent, changes where the data or the backups go, or signs and submits.
  */
 export function mayBeGenerated(actionName: string): boolean {
     const coverage = CATALOG_COVERAGE[actionName];
     if (!coverage || coverage.state !== 'generated') return false;
     if (secretFieldsOf(actionName).length > 0) return false;
+    if (isPersonOnly(actionName)) return false;
     return twinsOf(actionName).length === 0;
 }
 

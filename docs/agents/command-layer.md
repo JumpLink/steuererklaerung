@@ -138,14 +138,17 @@ it or an entry points at nothing. The current split:
 
 - **24 `covered`** — `mail_fetch` → `belege_mail_abrufen`, `save_contact` → `save_contact`,
   `cancel_outgoing_invoice` → `invoices_cancel`, … (the tool names live in the table).
-- **64 `generated`** — the rest of the writes.
-- **5 `exempt`** — `sign_off_filing`, `submit_filing`, `save_entity_dms`, `connect_qonto`,
-  `connect_fints` (the reasons are in the table).
+- **55 `generated`** — the rest of the writes.
+- **14 `exempt`** — `sign_off_filing`, `submit_filing`, `save_entity_dms`, `connect_qonto`,
+  `connect_fints`, `save_app_settings`, `patch_user_settings`, `decide_approval_request`,
+  `acknowledge_privacy`, `save_entity_invoicing`, `save_eric_home`, `save_keystore_path`,
+  `apply_entity_setup`, `patch_entity_section` (the reasons are in the table).
 
-### The two mandatory exemptions
+### The three mandatory exemptions
 
-An action is **exempt** when it carries a **secret** or when it is a **twin** of a tool that ADR
-0008 reserves for the person. Both facts are **derived from the code**, not written down by hand:
+An action is **exempt** when it carries a **secret**, when it is a **twin** of a tool that ADR
+0008 reserves for the person, or when it is **person-only**. All three facts are **derived from
+the code**, not written down by hand:
 
 - **A secret-bearing action.** The core knows the secret regex
   (`/(pin|password|passwort|secret|token|api_?key|secret_?key)$/i`, the one the command layer uses to
@@ -164,6 +167,53 @@ An action is **exempt** when it carries a **secret** or when it is a **twin** of
   `exempt`.
   - `cancel_outgoing_invoice` → `invoices_cancel` (covered), `submit_filing` (exempt),
     `sign_off_filing` (exempt).
+- **A person-only action.** The action's own flag — see the rule below.
+
+### The person-only rule
+
+An action is **person-only** when only the **person** may run it. The flag lives on the action
+itself (`personOnly: true` plus a one-line `personOnlyReason` in `defineAction` — the flag says
+"no", the reason says why, and the reason is what a reader checks when the rule is questioned).
+An action is person-only when it
+
+- **(a)** changes what the assistant or any agent may do: the autonomy level, the MCP groups, the
+  approvals, the write tiers;
+- **(b)** records the person's own consent or acknowledgement (a privacy notice, a licence duty);
+- **(c)** changes where data or backups go, or how they are encrypted: the backup recipient and
+  key, the sync targets, a DMS or remote endpoint;
+- **(d)** signs or submits.
+
+The exemption is **derived from the flag**, like the secret check: `mayBeGenerated(action)` refuses
+a person-only action whatever the coverage table says, so a person-only action can never reach an
+agent. The current person-only actions:
+
+| Action | Criterion | Why |
+|---|---|---|
+| `save_app_settings` | (a) | writes the autonomy level and the MCP groups — an agent that may change them governs itself. |
+| `decide_approval_request` | (a) | decides the assistant's own approval requests — an agent could approve the writes it queued itself. |
+| `patch_user_settings` | (a), (c) | the assistant switch and the agent choice, and the backup folder and the backup recipient — the key every encrypted backup is sealed to. |
+| `acknowledge_privacy` | (b) | records that the **person** read the tax administration's privacy notice — a licence duty. |
+| `save_entity_dms` | (c) | sets the DMS provider and the Paperless endpoint — where the documents go. |
+| `save_entity_invoicing` | (c) | sets the mail account the outgoing invoices go out through. |
+| `connect_fints` | (c) | sets the FinTS server URL — the remote endpoint the account's data comes from. |
+| `save_eric_home` | (c) | sets the folder the ERiC runtime is loaded from. |
+| `save_keystore_path` | (c) | sets the path of the ELSTER certificate — the key pair the return is signed with. |
+| `apply_entity_setup` | (c) | writes a new entity with its accounts and sections — a new workspace where the data goes. |
+| `patch_entity_section` | (c) | patches the raw `elster`/`est` section — it can hold the endpoints and the keys of the filing. |
+| `sign_off_filing` | (d) | the sign-off is the person's declaration. |
+| `submit_filing` | (d) | the submission is the person's. |
+
+`claim_support_prompt` is **not** person-only: it records that a *dismissible donation note was
+shown*, not that the person agreed to anything — the app decides it, the person only sees it. It is
+bookkeeping, not consent.
+
+Two of the exemptions are **whole actions** that also carry harmless fields, and they are **not
+split** yet. Later — as separate tools — these harmless parts could stand on their own:
+
+- `patch_user_settings` — everything except `aiAssistant`, `aiEngine`, `aiAgentSource`,
+  `backup.dir` and `backup.recipient`.
+- `save_app_settings` — everything except `settings.assistant.autonomy` and `settings.mcp`.
+
 
 ### How a generated tool works
 
@@ -197,12 +247,15 @@ An action is **exempt** when it carries a **secret** or when it is a **twin** of
 2. Add it to `CATALOG_COVERAGE` in `catalog-tools.ts` with its state. The test fails if you forget.
 3. If it carries a secret or is a twin of a gated tool, write the reason into the `exempt` entry —
    the test checks the state, not the prose, but the prose is the decision.
+4. If it falls under the person-only rule, set `personOnly: true` **and** `personOnlyReason` on the
+   action itself. `defineAction` refuses the flag without the reason, and `mayBeGenerated` refuses
+   the action whatever the table says.
 
 ### The tool counts
 
 - **Before**: 114 hand-written MCP tools.
-- **After**: 114 hand-written + **64 generated** = **178** tools. The catalog's 24 covered actions
-  are counted once (as their hand-written tool), and the 5 exempt ones are not exposed at all.
+- **After**: 114 hand-written + **55 generated** = **169** tools. The catalog's 24 covered actions
+  are counted once (as their hand-written tool), and the 14 exempt ones are not exposed at all.
 
 The generated tools appear in the settings UI under the group **„Katalog"** — without a switch,
 because the catalog is the one list every frontend writes through and it is not configurable. The
