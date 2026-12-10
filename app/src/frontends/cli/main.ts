@@ -52,6 +52,7 @@ import {
     timeCommand,
     projectsCommand,
     zveCommand,
+    commandsCommand,
 } from './index.ts';
 import { installMigrationBackup } from '../../core/actions/backup.ts';
 import { applyDemoEnv } from '../../core/config/demo.ts';
@@ -103,6 +104,7 @@ const parseArgs = () =>
         .command(configCommand)
         .command(approvalsCommand)
         .command(backupCommand)
+        .command(commandsCommand)
         .option('demo', {
             type: 'boolean',
             default: false,
