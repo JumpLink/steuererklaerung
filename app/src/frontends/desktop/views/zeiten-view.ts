@@ -20,7 +20,6 @@ import Gtk from '@girs/gtk-4.0';
 import Template from './zeiten-view.blp';
 import {
     assignTimeProject,
-    createInvoiceFromTime,
     buildTimeDays,
     formatDuration,
     loadTimeView,
@@ -37,6 +36,7 @@ import {
     toHours,
 } from '../data/time.ts';
 import type { TimeRowStatus } from '../../../core/presenters/zeiten.ts';
+import { runAction } from '../../../core/commands/catalog/run.ts';
 import type { AppEntity } from '../entities.ts';
 import { _, _n, fmt } from '../i18n.ts';
 import { errorText } from '../error-text.ts';
@@ -120,16 +120,16 @@ export class BhZeitenView extends Adw.Bin {
         this._breakpoint_bin.connect('notify::current-breakpoint', () => {
             for (const hook of this.rowWidthHooks) hook(this.narrow);
         });
-        this._start_button.connect('clicked', () => this.onStart());
-        this._stop_button.connect('clicked', () => this.onStop());
+        this._start_button.connect('clicked', () => void this.onStart());
+        this._stop_button.connect('clicked', () => void this.onStop());
         // Enter in either field starts the timer — the whole point is that it costs one gesture.
-        this._project_entry.connect('activate', () => this.onStart());
+        this._project_entry.connect('activate', () => void this.onStart());
         // A listed project replaces the free label; "kein Projekt" brings the label field back.
         this._project_dropdown.connect('notify::selected', () => {
             this.syncProjectEntry();
             if (this.selectedProjectId()) this._description_entry.grab_focus();
         });
-        this._description_entry.connect('activate', () => this.onStart());
+        this._description_entry.connect('activate', () => void this.onStart());
         // Phone: the play button becomes a 48 px target at the end of the description row — the
         // form's WrapBox already drops it onto or beside that row (see the blueprints' comment).
         onNarrow(this, (narrow) => {
@@ -243,7 +243,7 @@ export class BhZeitenView extends Adw.Bin {
         this._elapsed_label.set_label(formatDuration(secs));
     }
 
-    private onStart(): void {
+    private async onStart(): Promise<void> {
         if (!this.entity) return;
         const projectId = this.selectedProjectId();
         const label = projectId ?? this._project_entry.get_text().trim();
@@ -262,7 +262,7 @@ export class BhZeitenView extends Adw.Bin {
                 target.contactId ??
                 this.model?.recent.find((e) => e.project === target.project && e.contactId)?.contactId ??
                 null;
-            startTracking({
+            await startTracking({
                 entityId: this.entity.id,
                 ...target,
                 contactId,
@@ -276,10 +276,10 @@ export class BhZeitenView extends Adw.Bin {
         }
     }
 
-    private onStop(): void {
+    private async onStop(): Promise<void> {
         if (!this.entity) return;
         try {
-            const stopped = stopTracking(this.entity.id);
+            const stopped = await stopTracking(this.entity.id);
             showToast(
                 fmt(_('Stopped: {project} · {duration}'), {
                     project: stopped.project,
@@ -341,16 +341,20 @@ export class BhZeitenView extends Adw.Bin {
             project,
             hours: toHours(seconds),
             customer: this.model?.names.get(contactId) ?? contactId,
-            onConfirm: (opts) => {
+            onConfirm: async (opts) => {
                 try {
-                    const result = createInvoiceFromTime({
-                        entityId,
-                        contactId,
-                        project,
-                        hourlyRate: opts.hourlyRate,
-                        vatRate: opts.vatRate,
-                        roundToMinutes: opts.roundToMinutes,
-                    });
+                    const result = (await runAction(
+                        'create_invoice_from_time',
+                        {
+                            entityId,
+                            contactId,
+                            project,
+                            hourlyRate: opts.hourlyRate,
+                            vatRate: opts.vatRate,
+                            roundToMinutes: opts.roundToMinutes,
+                        },
+                        { origin: 'desktop' },
+                    )) as { invoice: { totals: { gross: number } } };
                     showToast(fmt(_('Draft created: {amount} € gross'), { amount: result.invoice.totals.gross }));
                     this.refresh();
                 } catch (err) {
@@ -478,9 +482,9 @@ export class BhZeitenView extends Adw.Bin {
             title: entry.description ? `${label} · ${entry.description}` : label,
             projects: choices,
             current: entry.projectId,
-            onConfirm: (projectId) => {
+            onConfirm: async (projectId) => {
                 try {
-                    assignTimeProject(entry.id, projectId);
+                    await assignTimeProject(entry.id, projectId);
                     showToast(projectId ? _('Project assigned') : _('Project removed'));
                     this.refresh();
                 } catch (err) {
@@ -499,7 +503,7 @@ export class BhZeitenView extends Adw.Bin {
             destructive: true,
         });
         if (!ok) return;
-        removeTimeEntry(entry.id);
+        await removeTimeEntry(entry.id);
         showToast(_('Entry deleted'));
         this.refresh();
     }
