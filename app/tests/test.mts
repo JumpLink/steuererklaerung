@@ -71,6 +71,9 @@ import commandLayer from './unit/commands/layer.test.ts';
 import mcpCommandLayer from './unit/commands/mcp.test.ts';
 import commandTransaction from './unit/commands/transaction.test.ts';
 import toolEffectsSuite from './unit/commands/effects.test.ts';
+import rowHashSuite from './unit/commands/row-hash.test.ts';
+import commandPreconditions from './unit/commands/preconditions.test.ts';
+import mcpPreconditions from './unit/commands/mcp-preconditions.test.ts';
 import setupGaps from './unit/actions/setup-gaps.test.ts';
 import mcpClients from './unit/actions/mcp-clients.test.ts';
 import configLifecycle from './unit/config/lifecycle.test.ts';
@@ -311,6 +314,9 @@ run({
     mcpCommandLayer,
     commandTransaction,
     toolEffectsSuite,
+    rowHashSuite,
+    commandPreconditions,
+    mcpPreconditions,
     setupGaps,
     mcpClients,
     configLifecycle,
