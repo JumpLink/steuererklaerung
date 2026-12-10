@@ -123,13 +123,13 @@ export class BhFristErledigenDialog extends Adw.Dialog {
         const save = new Gtk.Button({ label: _('Record') });
         save.add_css_class('suggested-action');
         save.add_css_class('pill');
-        save.connect('clicked', () => this.onSave());
+        save.connect('clicked', () => void this.onSave());
         bottom.append(save);
         toolbar.add_bottom_bar(bottom);
         return toolbar;
     }
 
-    private onSave(): void {
+    private async onSave(): Promise<void> {
         const date = (this.date.get_text() ?? '').trim();
         if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
             this.warn(_('The date must be in the format YYYY-MM-DD.'));
@@ -156,7 +156,7 @@ export class BhFristErledigenDialog extends Adw.Dialog {
             .join(' · ');
 
         try {
-            saveFiling({
+            await saveFiling({
                 entityId: this.target.entityId,
                 kind: this.target.kind,
                 period: this.target.period,

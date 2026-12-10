@@ -9,14 +9,15 @@
  * A thin adapter over `core/actions/filings.ts`, in the same shape as the other data modules.
  */
 
-import { listFilings, recordFiling } from '../../../core/actions/filings.ts';
+import { listFilings } from '../../../core/actions/filings.ts';
+import { runAction } from '../../../core/commands/catalog/run.ts';
 import type { Filing, FilingInput } from '@steuererklaerung/store';
 
 export type { Filing, FilingInput };
 
-/** Record (or merge into) one register entry. */
-export function saveFiling(input: FilingInput): Filing {
-    return recordFiling(input);
+/** Record (or merge into) one register entry. The write goes through the command layer. */
+export async function saveFiling(input: FilingInput): Promise<Filing> {
+    return (await runAction('record_filing', input, { origin: 'desktop' })) as Filing;
 }
 
 /** Every register entry, newest period first. */
