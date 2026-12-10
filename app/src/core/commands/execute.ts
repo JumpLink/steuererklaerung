@@ -8,9 +8,12 @@
  *      book the same edit twice (point 6).
  *   2. **Validation.** The action's zod schema decides whether the input fits. An input that does
  *      not fit is REJECTED — journalled as such, and the action never runs (point 8).
- *   3. **The action runs.** Its result is the answer.
- *   4. **The journal.** Every command leaves a row — accepted with the answer, or rejected with
- *      the reason (points 5, 8).
+ *   3. **Preconditions.** The rows the command expects to find unchanged are compared with the
+ *      rows as they are now. A row that changed is a CONFLICT — journalled as such, and the
+ *      action never runs (point 7).
+ *   4. **The action runs.** Its result is the answer.
+ *   5. **The journal.** Every command leaves a row — accepted with the answer, rejected with the
+ *      reason, or conflict with the rows that changed (points 5, 8).
  *
  * ## Serialisation
  *
@@ -39,6 +42,9 @@
  *   - The action REPORTS a failure in its answer (an MCP tool's `isError`): the change stays, so
  *     the transaction commits, and the row is journalled as `rejected` inside that same
  *     transaction. Today's semantics: the work was done, the answer says it failed.
+ *   - A PRECONDITION conflicts: the transaction is rolled back — the action never ran — and the
+ *     `conflict` row is journalled in its own transaction, like the throw path. The trail says
+ *     "this was tried and did not apply, because the row had changed".
  *
  * An `external` action keeps the old order: the action runs first (it may hold a network call),
  * the journal row follows. A write transaction must not be held open across a network wait — it
@@ -53,11 +59,13 @@ import {
     migrate,
     ledgerDbPath,
     withLedgerScope,
+    type CommandStatus,
     type LedgerDatabase,
 } from '@steuererklaerung/store';
 
 import type { CommandEnvelope, CommandOrigin } from './envelope.ts';
 import { deviceId } from './device.ts';
+import { checkPreconditions, type PreconditionConflict, type PreconditionConflictAnswer } from './preconditions.ts';
 import { getAction, type ActionDefinition, type CommandContext } from './registry.ts';
 
 export interface CommandDeps {
@@ -91,7 +99,7 @@ export interface CommandResult {
     entry: {
         seq: number;
         id: string;
-        status: 'accepted' | 'rejected';
+        status: CommandStatus;
     };
     /** True when the command was already in the journal and nothing ran. */
     replayed: boolean;
@@ -228,6 +236,45 @@ async function runLocal(
     try {
         migrate(db);
         db.exec('BEGIN');
+        // The preconditions are checked INSIDE the transaction, right after BEGIN, on the same db:
+        // the check and the write then see the same snapshot, and no other writer can slip in
+        // between them. A conflict rolls the transaction back — the action never runs.
+        let conflicts: PreconditionConflict[];
+        try {
+            conflicts = checkPreconditions(db, envelope.preconditions);
+        } catch (err) {
+            // A precondition on a table without a row hash cannot be judged. The command is
+            // rejected, the action never runs, and the trail says why.
+            rollback(db);
+            const reason = messageOf(err);
+            try {
+                const entry = journalEntry(envelope, device, origin, 'rejected', reason, now());
+                withLedger(dbPath, (rowDb) => journal.append(rowDb, entry, now().toISOString()));
+            } catch (journalErr) {
+                console.error(
+                    `[commands] the journal row for ${envelope.id} was not written: ${messageOf(journalErr)}`,
+                );
+            }
+            return {
+                answer: reason,
+                entry: { seq: 0, id: envelope.id, status: 'rejected' },
+                replayed: false,
+            };
+        }
+        if (conflicts.length) {
+            rollback(db);
+            const answer: PreconditionConflictAnswer = { conflict: conflicts };
+            const entry = journalEntry(envelope, device, origin, 'conflict', answer, now());
+            let stored = { seq: 0, id: envelope.id, status: 'conflict' as CommandStatus };
+            try {
+                stored = withLedger(dbPath, (rowDb) => journal.append(rowDb, entry, now().toISOString()));
+            } catch (journalErr) {
+                console.error(
+                    `[commands] the journal row for ${envelope.id} was not written: ${messageOf(journalErr)}`,
+                );
+            }
+            return { answer, entry: stored, replayed: false };
+        }
         let answer: unknown;
         try {
             answer = await withLedgerScope(db, () => action.run(input, deps.context));
@@ -291,6 +338,41 @@ async function runExternal(
     origin: CommandOrigin,
     now: () => Date,
 ): Promise<CommandResult> {
+    // The preconditions are checked in a SHORT READ, before the action runs. The action may hold
+    // a network call, and the ledger's write lock must not be held across such a wait — so the
+    // check and the write are two moments, and a row can change between them. ADR 0006 § 14
+    // closes that window with two phases (prepare, then commit).
+    let conflicts: PreconditionConflict[];
+    try {
+        conflicts = withLedger(dbPath, (db) => checkPreconditions(db, envelope.preconditions));
+    } catch (err) {
+        // A precondition on a table without a row hash cannot be judged. The command is rejected,
+        // the action never runs, and the trail says why.
+        const reason = messageOf(err);
+        try {
+            const entry = journalEntry(envelope, device, origin, 'rejected', reason, now());
+            withLedger(dbPath, (db) => journal.append(db, entry, now().toISOString()));
+        } catch (journalErr) {
+            console.error(`[commands] the journal row for ${envelope.id} was not written: ${messageOf(journalErr)}`);
+        }
+        return {
+            answer: reason,
+            entry: { seq: 0, id: envelope.id, status: 'rejected' },
+            replayed: false,
+        };
+    }
+    if (conflicts.length) {
+        const answer: PreconditionConflictAnswer = { conflict: conflicts };
+        const entry = journalEntry(envelope, device, origin, 'conflict', answer, now());
+        try {
+            const stored = withLedger(dbPath, (db) => journal.append(db, entry, now().toISOString()));
+            return { answer, entry: { seq: stored.seq, id: stored.id, status: stored.status }, replayed: false };
+        } catch (journalErr) {
+            console.error(`[commands] the journal row for ${envelope.id} was not written: ${messageOf(journalErr)}`);
+            return { answer, entry: { seq: 0, id: envelope.id, status: 'conflict' }, replayed: false };
+        }
+    }
+
     let answer: unknown;
     try {
         answer = await action.run(input, deps.context);
@@ -322,7 +404,7 @@ function journalEntry(
     envelope: CommandEnvelope,
     device: string,
     origin: CommandOrigin,
-    status: 'accepted' | 'rejected',
+    status: CommandStatus,
     answer: unknown,
     now: Date,
 ) {

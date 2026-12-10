@@ -44,13 +44,14 @@ export type CommandOrigin = 'mcp' | 'assistant' | 'cli' | 'desktop' | 'web';
 /**
  * A row a command wants to change, with the hash the issuing device saw (ADR 0006 point 7).
  *
- * The preconditions are NOT checked yet — the next slice computes the row hashes. The field is
- * there from the start so the envelope shape does not change when they are.
+ * `hash` is `null` when the issuing device saw NO row: the precondition then means "the row must
+ * not exist yet". `key` is the row's key — one column for a table with a single-column primary
+ * key, several for a composite one (the filing register: entity_id + kind + period).
  */
 export interface CommandPrecondition {
     table: string;
-    key: string;
-    hash: string;
+    key: string | Record<string, string | number>;
+    hash: string | null;
 }
 
 export interface CommandEnvelope {
@@ -68,7 +69,7 @@ export interface CommandEnvelope {
     schema: number;
     /** The command's input. */
     input: unknown;
-    /** The rows the command expects to find unchanged. Not checked yet — see 1c. */
+    /** The rows the command expects to find unchanged (ADR 0006 point 7). */
     preconditions?: CommandPrecondition[];
     /** Where the command came from. */
     origin: CommandOrigin;
