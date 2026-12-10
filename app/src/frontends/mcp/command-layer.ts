@@ -44,6 +44,7 @@ import { isAssistantServer } from '../../core/actions/assistant/change-log.ts';
 import { CURRENT_EPOCH, executeCommand } from '../../core/commands/execute.ts';
 import { uuidv7 } from '../../core/commands/envelope.ts';
 import { deviceId } from '../../core/commands/device.ts';
+import type { PreconditionConflict } from '../../core/commands/preconditions.ts';
 import {
     defineAction,
     registerAction,
@@ -51,6 +52,14 @@ import {
     type ActionEffects,
     type CommandContext,
 } from '../../core/commands/registry.ts';
+import { mcpError } from './types.ts';
+import {
+    EXPECTED_ROW_HASH_DESCRIPTION,
+    EXPECTED_ROW_HASH_FIELD,
+    preconditionOf,
+    preconditionsOf,
+    stripPreconditionField,
+} from './preconditions.ts';
 
 type Handler = (...a: unknown[]) => unknown;
 
@@ -172,6 +181,40 @@ export function toolRejection(answer: unknown): string | null {
 const unclassifiedReported = new Set<string>();
 
 /**
+ * The conflicts a command's answer carries, or `null` when the answer is not a conflict.
+ *
+ * A conflict answer is the shape the command layer builds: `{ conflict: [...] }`. The check is
+ * on the SHAPE, not on the status — the answer travels through the journal, and a replayed
+ * command gets the stored answer back.
+ */
+export function conflictOf(answer: unknown): PreconditionConflict[] | null {
+    const r = answer as { conflict?: unknown } | null | undefined;
+    if (!r || !Array.isArray(r.conflict)) return null;
+    return r.conflict as PreconditionConflict[];
+}
+
+/**
+ * The text of a conflict, for the MCP error result.
+ *
+ * It says that the row changed since it was read, and carries the current hash and the row — so
+ * the agent can compare, re-read and try again instead of guessing what the other device did.
+ */
+export function conflictText(conflicts: PreconditionConflict[]): string {
+    const rows = conflicts.map((c) => ({
+        table: c.table,
+        key: c.key,
+        expected: c.expected,
+        actual: c.actual,
+        row: c.row,
+    }));
+    return (
+        'The row changed since you read it, so nothing was written. Re-read the row and send the ' +
+        'command again with the current rowHash. Current state: ' +
+        JSON.stringify(rows, null, 2)
+    );
+}
+
+/**
  * What a write tool does beyond the ledger.
  *
  * A tool that is not in {@link TOOL_EFFECTS} runs as `external` — the safe side — and says so
@@ -211,7 +254,20 @@ export function routeWritesThroughCommands(server: McpServer, opts: CommandLayer
 
         // The action: the tool's own name, its own input schema, version 1. The schema is the
         // tool's `inputSchema` — a raw zod shape — wrapped in the object the registry wants.
-        const shape = (config.inputSchema ?? {}) as z.ZodRawShape;
+        // A tool with a precondition ALSO takes the `expected_row_hash` field: it is part of the
+        // tool's contract with the caller, but not of the action's own data — it is stripped
+        // before the handler sees it and becomes the envelope's precondition.
+        //
+        // The field goes into the REGISTERED schema, not only into the action's: the SDK parses
+        // the arguments against the registered schema and hands the PARSED result to the handler.
+        // A zod object drops the keys its schema does not name, so a field only the action knows
+        // would be stripped before it ever arrived.
+        const guarded = preconditionOf(name) !== null;
+        const shape = { ...((config.inputSchema ?? {}) as z.ZodRawShape) };
+        if (guarded) {
+            shape[EXPECTED_ROW_HASH_FIELD] = z.string().nullable().optional().describe(EXPECTED_ROW_HASH_DESCRIPTION);
+        }
+        const registered: typeof config = guarded ? { ...config, inputSchema: shape } : config;
         const action = defineAction({
             name,
             schemaVersion: 1,
@@ -221,14 +277,15 @@ export function routeWritesThroughCommands(server: McpServer, opts: CommandLayer
             effects: toolEffects(name),
             // The tool's own handler is the action's work: the command runs exactly what the
             // tool would have run, and the tool's result is the command's answer.
-            run: async (input: unknown, context?: CommandContext) => cb(input, context?.extra ?? {}),
+            run: async (input: unknown, context?: CommandContext) =>
+                cb(guarded ? stripPreconditionField(input) : input, context?.extra ?? {}),
             rejection: toolRejection,
         });
         // A tool registered twice under one name would mean two commands with one name.
         if (!getAction(name)) registerAction(action);
 
-        return orig(name, config, async (...a: unknown[]) => {
-            const args = a[0];
+        return orig(name, registered, async (...a: unknown[]) => {
+            const args = (a[0] ?? {}) as Record<string, unknown>;
             const extra = a[1];
             const device = opts.device ?? deviceId();
             const result = await executeCommand(
@@ -238,12 +295,18 @@ export function routeWritesThroughCommands(server: McpServer, opts: CommandLayer
                     epoch: CURRENT_EPOCH,
                     action: name,
                     schema: 1,
-                    input: args ?? {},
+                    input: args,
                     origin,
+                    preconditions: guarded ? preconditionsOf(name, args) : undefined,
                     createdAt: (opts.now?.() ?? new Date()).toISOString(),
                 },
                 { dbPath: opts.dbPath, origin, now: opts.now, context: { extra }, action },
             );
+            // A conflict is an ERROR for the caller: the row it wanted to change has changed.
+            // The text says so and carries the current hash and the row, so the agent can re-read
+            // and try again — instead of a success-looking answer that changed nothing.
+            const conflict = conflictOf(result.answer);
+            if (conflict) return mcpError(conflictText(conflict));
             // The command's answer IS the handler's result — the caller sees what it saw before.
             return (result.answer ?? null) as unknown;
         });

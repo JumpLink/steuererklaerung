@@ -6,6 +6,7 @@
 
 import type { LedgerDatabase } from "../ledger/db.ts";
 import { withTransaction } from "../ledger/db.ts";
+import { hashRow } from "../commands/row-hash.ts";
 import type {
   ContractCycle,
   ContractDocumentRecord,
@@ -49,7 +50,7 @@ interface ContractRow {
   updated_at: string;
 }
 
-function rowToRecord(row: ContractRow): ContractRecord {
+function rowToRecord(row: ContractRow, hash?: string): ContractRecord {
   return {
     id: row.id,
     entityId: row.entity_id,
@@ -78,6 +79,45 @@ function rowToRecord(row: ContractRow): ContractRecord {
     notes: row.notes,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
+    rowHash: hash,
+  };
+}
+
+/**
+ * The raw stored values of a contract row, in the table's column order.
+ *
+ * The hash is computed over THESE values, not over the camelCased view: the view renames every
+ * column, and the hash has to be over what is stored.
+ */
+function rawContractRow(row: ContractRow): Record<string, unknown> {
+  return {
+    id: row.id,
+    entity_id: row.entity_id,
+    name: row.name,
+    counterparty: row.counterparty,
+    counterparty_ref: row.counterparty_ref,
+    contract_number: row.contract_number,
+    account_key: row.account_key,
+    category: row.category,
+    amount: row.amount,
+    cycle: row.cycle,
+    amount_tolerance: row.amount_tolerance,
+    start_date: row.start_date,
+    initial_term_months: row.initial_term_months,
+    renewal_months: row.renewal_months,
+    notice_value: row.notice_value,
+    notice_unit: row.notice_unit,
+    auto_renewal: row.auto_renewal,
+    end_date: row.end_date,
+    payment_method: row.payment_method,
+    creditor_id: row.creditor_id,
+    mandate_reference: row.mandate_reference,
+    counterparty_iban: row.counterparty_iban,
+    match_text: row.match_text,
+    status: row.status,
+    notes: row.notes,
+    created_at: row.created_at,
+    updated_at: row.updated_at,
   };
 }
 
@@ -124,7 +164,7 @@ function log(db: LedgerDatabase, action: string, contractId: string, detail: Rec
 
 export function getContract(db: LedgerDatabase, id: string): ContractRecord | undefined {
   const row = db.prepare(`SELECT * FROM contracts WHERE id = ?`).get(id) as unknown as ContractRow | undefined;
-  return row ? rowToRecord(row) : undefined;
+  return row ? rowToRecord(row, hashRow(rawContractRow(row))) : undefined;
 }
 
 /** Contracts, oldest first; archived ones only with `includeArchived`. */
@@ -140,7 +180,9 @@ export function listContracts(
   }
   if (!opts.includeArchived) where.push("status <> 'archived'");
   const sql = `SELECT * FROM contracts${where.length ? ` WHERE ${where.join(" AND ")}` : ""} ORDER BY created_at, id`;
-  return (db.prepare(sql).all(...args) as unknown as ContractRow[]).map(rowToRecord);
+  return (db.prepare(sql).all(...args) as unknown as ContractRow[]).map((row) =>
+    rowToRecord(row, hashRow(rawContractRow(row))),
+  );
 }
 
 /**

@@ -43,6 +43,12 @@ export interface Contact {
     createdAt: string;
     updatedAt: string;
     links: ContactLink[];
+    /**
+     * The hash of the row as it is stored (ADR 0006 point 7) — what a write's precondition
+     * compares against. Filled in by the store's read functions; absent where the row was not
+     * read from the ledger.
+     */
+    rowHash?: string;
 }
 
 /** Writable fields for creating/updating a contact (id optional → generated on insert). */

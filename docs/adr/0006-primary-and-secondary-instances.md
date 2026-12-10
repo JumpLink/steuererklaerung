@@ -207,8 +207,29 @@ NDJSON rewritten whole without a lock, and gjsify has no `flock`.
        (gjsify/gjsify#2818), so an async action would lose the scope halfway through. The scope
        is a module-level variable instead, which is safe only because the command layer
        serialises commands: no second command can observe the scope while it is set.
-   - **1c — next.** The row-hash preconditions (point 7). The envelope carries the field from
+   - **1c — done.** The row-hash preconditions (point 7). The envelope carries the field from
      the start; the hashes are computed and checked.
+     - **The hash** is the sha256 of the row's canonical JSON: its columns in `PRAGMA
+       table_info` order, with the values as they are stored. A row that does not exist hashes
+       to `null` — which means "the row must not exist yet", not "no expectation". Only the
+       tables whose read tool exposes a hash are hashable (`contacts`, `contracts`, `filings`);
+       a precondition on any other table is refused, not silently let through.
+     - **A `local` action** checks its preconditions INSIDE its transaction, right after `BEGIN`,
+       on the same db: the check and the write see one snapshot, and no other writer can slip in
+       between them. A mismatch rolls the transaction back — the action never runs — and the
+       `conflict` row is journalled in its own transaction, like the throw path.
+     - **An `external` action** checks its preconditions in a short read BEFORE it runs: the
+       action may hold a network call, and the write lock must not be held across such a wait.
+       The check and the write are therefore two moments, and a row can change between them —
+       § 14's two-phase (prepare, then commit) closes that window properly.
+     - **A conflict answers** with the row that changed: which row, what the issuing device
+       expected, what the row's hash is NOW, and the row itself — so the caller merges against
+       what is there instead of guessing from a hash.
+     - **"Accepted with change" is not here.** When the row changed but the change can be
+       merged (two devices changed different fields), the right answer is to apply the change
+       anyway and record BOTH versions. That belongs to the sync merge of § 14 — it needs the
+       sync's three-way merge, not a hash compare. Until then a conflict is a conflict: the
+       caller re-reads the row and sends the command again.
    - **1d — next.** The CLI and the desktop write through the layer too (point 18). `steuer
      commands` already reads the journal; the CLI's own writes are the next to go through it.
    - **1e — later.** The DMS provider, the manifest and the settings write behind the layer, and

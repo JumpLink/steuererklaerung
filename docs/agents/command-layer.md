@@ -13,13 +13,15 @@ that is put together today, and what is still open.
   the command id (a **UUIDv7** — the repo has no helper for it, so `uuidv7()` in that file is the
   one place that knows the layout), the issuing device, the epoch, the action, the schema version,
   the input, the origin and the creation time. `preconditions` (row hashes) are in the shape from
-  the start but are **not checked yet** — that is step 1c.
+  the start and are **checked** since step 1c — see below.
 - **Running a command** (`src/core/commands/execute.ts`, `executeCommand(envelope, deps)`) does
-  four things, in this order: **idempotency** (a command id already in the journal is answered
+  five things, in this order: **idempotency** (a command id already in the journal is answered
   from the journal and nothing runs — a resent outbox must not book the same edit twice),
   **validation** (an input that does not fit the schema is *rejected* and the action never runs),
-  **the action runs**, and **the journal row** (`accepted` with the answer, `rejected` with the
-  reason). A throwing action is journalled as `rejected` and the error goes to the caller
+  **the preconditions** (the rows the issuing device read must still look the same — otherwise the
+  command is a *conflict* and the action never runs either), **the action runs**, and **the
+  journal row** (`accepted` with the answer, `rejected` with the reason, `conflict` with the rows
+  that changed). A throwing action is journalled as `rejected` and the error goes to the caller
   unchanged.
 - **The journal is a table in the ledger** — `command_journal`, ledger schema **v29**
   (`packages/store/src/commands/`): `seq`, `id`, `device`, `epoch`, `base_seq`, `action`, `schema`,
@@ -100,6 +102,59 @@ action returned: a crash in between left a change without a journal row. That is
   open (`db.isTransaction`, which exists on `node:sqlite` and on gjsify's `@gjsify/sqlite` alike)
   and uses `SAVEPOINT`/`RELEASE`/`ROLLBACK TO` when it is. An inner failure therefore discards
   only the inner writes.
+
+## The row-hash preconditions (step 1c)
+
+A device reads a row, decides what to change and sends the change with the hash it saw. Between
+the read and the write somebody else may have changed the same row. The precondition catches
+that.
+
+- **The hash** (`packages/store/src/commands/row-hash.ts`) is the sha256 of the row's canonical
+  JSON: its columns in `PRAGMA table_info` order, with the values **as they are stored**. A row
+  that does not exist hashes to `null` — which means "the row must not exist yet", not "no
+  expectation".
+  - `rowHash(db, table, key)` is the hash; `rowState(db, table, key)` is the hash **and** the row.
+  - The key is one value for a single-column key (`contacts.id`, `contracts.id`) and an object
+    for a composite key (`filings` is `(entity_id, kind, period)`).
+  - **Only some tables are hashable** — `HASHABLE_TABLES` names them: `contacts`, `contracts`,
+    `filings`. A precondition on any other table is **refused**, not silently let through: a
+    command that asks for something the primary cannot judge must not run. Each table joins the
+    list when its read tool starts exposing the hash.
+- **Where the check happens** (`src/core/commands/preconditions.ts`, `checkPreconditions`):
+  - a **`local`** action checks its preconditions **inside its transaction**, right after
+    `BEGIN`, on the same db. The check and the write see one snapshot; no other writer can slip
+    in between them.
+  - an **`external`** action checks its preconditions in a **short read before it runs**: the
+    action may hold a network call, and the write lock must not be held across such a wait. The
+    check and the write are two moments, and a row can change between them — ADR 0006 § 14's
+    two-phase (prepare, then commit) closes that window properly.
+- **What a conflict does**: the transaction is rolled back — **the action never runs** — and the
+  `conflict` row is journalled in its **own** transaction, like the throw path. The answer is
+  `{ conflict: [{ table, key, expected, actual, row }] }`: which row changed, what the issuing
+  device expected, what the row's hash is **now**, and the row itself — so the caller merges
+  against what is there instead of guessing from a hash.
+- **Idempotency comes first**: a replayed command id returns the **stored** answer, a conflict
+  included. The conflict is journalled once, and the replay writes nothing.
+- **A precondition on a table without a row hash** makes the command **`rejected`** with the
+  reason, and the action never runs.
+- **"Accepted with change" is deliberately not here.** When the row changed but the change can be
+  merged (two devices changed different fields), the right answer is to apply the change anyway
+  and record BOTH versions. That belongs to the **sync merge** of ADR 0006 § 14 — it needs the
+  sync's three-way merge, not a hash compare. Until then a conflict is a conflict: the caller
+  re-reads the row and sends the command again.
+- **The read tools expose the hash**, computed in the store (`rowHash` on every row the store
+  reads) and not in the presenter: `list_contacts`, `contracts_list`, `contracts_get` and
+  `list_filings` each row carries a `rowHash`.
+- **The write tools take the hash** (`src/frontends/mcp/preconditions.ts`): the six tools
+  `save_contact`, `remove_contact`, `contracts_save`, `contracts_archive`, `record_filing` and
+  `remove_filing` take an optional `expected_row_hash` — the hash the caller read, `null` for
+  "the row must not exist yet", and omitted for "write unconditionally". The field belongs to the
+  tool's contract with the caller, not to the action's own data: it is **stripped before the
+  handler sees it** and becomes the envelope's precondition.
+  - A conflict comes back as an **MCP error** (`isError: true`), whose text says the row changed
+    since it was read and carries the current `rowHash` and the current row as JSON — so the
+    agent can re-read and try again instead of getting a success-looking answer that changed
+    nothing.
 
 ## Reading the journal
 

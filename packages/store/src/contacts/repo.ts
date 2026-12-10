@@ -8,6 +8,7 @@
  */
 
 import type { LedgerDatabase } from '../ledger/db.ts';
+import { hashRow } from '../commands/row-hash.ts';
 import type { Contact, ContactInput, ContactLink, ContactSystem } from './types.ts';
 
 interface ContactRow {
@@ -41,7 +42,7 @@ interface LinkRow {
     synced_at: string | null;
 }
 
-function rowToContact(row: ContactRow, links: ContactLink[]): Contact {
+function rowToContact(row: ContactRow, links: ContactLink[], hash?: string): Contact {
     return {
         id: row.id,
         entityId: row.entity_id,
@@ -65,6 +66,7 @@ function rowToContact(row: ContactRow, links: ContactLink[]): Contact {
         createdAt: row.created_at,
         updatedAt: row.updated_at,
         links,
+        rowHash: hash,
     };
 }
 
@@ -78,6 +80,38 @@ export function getContactLinks(db: LedgerDatabase, contactId: string): ContactL
         .prepare(`SELECT contact_id, system, external_id, synced_at FROM contact_links WHERE contact_id = ?`)
         .all(contactId) as unknown as LinkRow[];
     return rows.map(linkRowToLink);
+}
+
+/**
+ * The raw stored values of a contact row, in the table's column order.
+ *
+ * The hash is computed over THESE values, not over the camelCased view: the view drops nothing
+ * here but renames everything, and the hash has to be over what is stored.
+ */
+function rawContactRow(row: ContactRow): Record<string, unknown> {
+    return {
+        id: row.id,
+        entity_id: row.entity_id,
+        kind: row.kind,
+        name: row.name,
+        first_name: row.first_name,
+        last_name: row.last_name,
+        email: row.email,
+        vat_number: row.vat_number,
+        tax_id: row.tax_id,
+        iban: row.iban,
+        currency: row.currency,
+        locale: row.locale,
+        address: row.address,
+        zip: row.zip,
+        city: row.city,
+        country_code: row.country_code,
+        is_customer: row.is_customer,
+        is_supplier: row.is_supplier,
+        notes: row.notes,
+        created_at: row.created_at,
+        updated_at: row.updated_at,
+    };
 }
 
 /** All contacts for an entity (with their links), newest-updated first. */
@@ -99,13 +133,15 @@ export function listContacts(db: LedgerDatabase, entityId: string): Contact[] {
         list.push(linkRowToLink(lr));
         byContact.set(lr.contact_id, list);
     }
-    return rows.map((r) => rowToContact(r, byContact.get(r.id) ?? []));
+    return rows.map((r) =>
+        rowToContact(r, byContact.get(r.id) ?? [], hashRow(rawContactRow(r))),
+    );
 }
 
 /** One contact by id (with links), or null. */
 export function getContact(db: LedgerDatabase, id: string): Contact | null {
     const row = db.prepare(`SELECT * FROM contacts WHERE id = ?`).get(id) as unknown as ContactRow | undefined;
-    return row ? rowToContact(row, getContactLinks(db, id)) : null;
+    return row ? rowToContact(row, getContactLinks(db, id), hashRow(rawContactRow(row))) : null;
 }
 
 /**

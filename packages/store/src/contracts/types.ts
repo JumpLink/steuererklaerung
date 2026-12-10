@@ -63,6 +63,11 @@ export interface ContractRecord {
   notes: string | null;
   createdAt: string;
   updatedAt: string;
+  /**
+   * The hash of the row as it is stored (ADR 0006 point 7) — what a write's precondition
+   * compares against. Filled in by the store's read functions.
+   */
+  rowHash?: string;
 }
 
 /** Create (no `id`, or an unknown one) or update: only the given fields change; `null` clears one. */

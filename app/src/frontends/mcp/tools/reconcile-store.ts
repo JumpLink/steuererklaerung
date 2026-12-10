@@ -284,7 +284,7 @@ export function registerReconcileStoreTools(server: McpServer, ctx: AppContext):
         {
             title: 'List Filings (Einreichungs-Register)',
             description:
-                'List the filing register — which statutory declarations/payments are recorded as filed/paid — optionally scoped to one entity and/or year. Counterpart to record_filing; the year filter matches the period prefix (2025 → 2025, 2025-Q2, 2025-03).',
+                "List the filing register — which statutory declarations/payments are recorded as filed/paid — optionally scoped to one entity and/or year. Counterpart to record_filing; the year filter matches the period prefix (2025 → 2025, 2025-Q2, 2025-03). Every filing carries its 'rowHash' — pass it as expected_row_hash to record_filing/remove_filing so the write is refused when the row changed since you read it.",
             inputSchema: {
                 entity: z.string().optional().describe('Workspace entity id (gbr|jumplink|privat)'),
                 year: z.number().optional().describe('Filter to periods of this year'),

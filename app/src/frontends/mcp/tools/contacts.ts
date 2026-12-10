@@ -86,7 +86,8 @@ export function registerContactsTools(server: McpServer, _ctx: AppContext): void
         'list_contacts',
         {
             title: 'List Contacts (Kontakte-/Parteienstamm)',
-            description: 'List every contact (customer/supplier party) recorded for one workspace entity.',
+            description:
+                "List every contact (customer/supplier party) recorded for one workspace entity. Every contact carries its 'rowHash' — pass it as expected_row_hash to save_contact/remove_contact so the write is refused when the row changed since you read it.",
             inputSchema: {
                 entity: z.string().describe('Workspace entity id (gbr|jumplink|privat)'),
             },

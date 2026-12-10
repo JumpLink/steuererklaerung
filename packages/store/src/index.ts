@@ -39,6 +39,7 @@ export * from "./approvals/repo.ts";
 // The command journal (ADR 0006)
 export * from "./commands/types.ts";
 export * from "./commands/repo.ts";
+export * from "./commands/row-hash.ts";
 
 // Splitbuchungen: one booking split into parts (overlay over the unchanged transaction)
 export * from "./splits/types.ts";

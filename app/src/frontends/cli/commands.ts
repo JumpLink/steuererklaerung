@@ -7,6 +7,10 @@
  * report a person skims, and a report that dumps personal data into a terminal is a report that
  * ends up in a screenshot. `--show <id>` prints ONE command with its input — that is the
  * deliberate way to see it.
+ *
+ * The status is one of `accepted` (the action ran), `rejected` (it did not run — bad input, or
+ * it threw) or `conflict` (it did not run — the row it wanted to change had changed since the
+ * caller read it; ADR 0006 point 7).
  */
 
 import type { CommandModule } from 'yargs';
