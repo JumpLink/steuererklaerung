@@ -267,6 +267,57 @@ export default async () => {
             expect(result.entry.status).toBe('accepted');
         });
 
+        await it('hands a secret to the action but never to the journal', async () => {
+            let seen: unknown = null;
+            registerAction(
+                defineAction({
+                    name: 'test_write',
+                    description: 'A test action.',
+                    effects: 'local',
+                    schemaVersion: 1,
+                    input: z.object({
+                        name: z.string(),
+                        pin: z.string(),
+                        update: z.object({ paperlessToken: z.string(), paperless_url: z.string() }),
+                        secret_key: z.string().optional(),
+                    }),
+                    run: (input) => {
+                        seen = input;
+                        return 'ok';
+                    },
+                }),
+            );
+            const input = {
+                name: 'Konto',
+                pin: '12345',
+                update: { paperlessToken: 'tok-abc', paperless_url: 'https://dms.example' },
+                secret_key: '',
+            };
+            await executeCommand(
+                {
+                    id: uuidv7(new Date(AT)),
+                    device: 'device-test',
+                    epoch: CURRENT_EPOCH,
+                    action: 'test_write',
+                    schema: 1,
+                    input,
+                    origin: 'desktop',
+                    createdAt: AT,
+                },
+                deps(),
+            );
+            expect(seen).toStrictEqual(input);
+            const rows = readJournal(dbPath);
+            expect(rows[0].input).toStrictEqual({
+                name: 'Konto',
+                pin: '[redacted]',
+                update: { paperlessToken: '[redacted]', paperless_url: 'https://dms.example' },
+                secret_key: '',
+            });
+            expect(JSON.stringify(rows[0])).not.toContain('12345');
+            expect(JSON.stringify(rows[0])).not.toContain('tok-abc');
+        });
+
         await it('rejects a command for an action nobody registered', async () => {
             const result = await executeCommand(
                 {
