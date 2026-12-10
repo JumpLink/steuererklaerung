@@ -98,6 +98,72 @@ const TIER_OF: ReadonlyMap<string, WriteTier> = new Map<string, WriteTier>([
     ...WITHHELD_TOOLS.map((name): [string, WriteTier] => [name, 'withheld']),
 ]);
 
+/**
+ * The catalog actions the MCP server exposes as tools of their own (ADR 0006 step 1d-mcp).
+ *
+ * The list above is maintained by hand, because a tier is a judgement about consequences. A
+ * GENERATED catalog tool is not a judgement: it is a core write nobody wrote a tool for, and its
+ * tier follows from the catalog itself — a twin of a gated write keeps the person's decision, an
+ * action that carries a secret is never offered, and everything else is autonomous.
+ *
+ * The MCP layer REGISTERS the names here when it starts (see `registerCatalogTools`), because the
+ * core may not depend on a frontend AND a core action may not reach into the command catalog (the
+ * no-nesting rule): the frontend pushes the facts in, the core decides the tier.
+ */
+const CATALOG_TOOL_TIERS = new Map<string, WriteTier>();
+
+/**
+ * The facts about the exposed catalog actions that the tier rule needs, handed over by the
+ * caller that knows the catalog.
+ *
+ * A core action may not import the command catalog (the no-nesting rule), so the catalog's own
+ * schemas and names cannot be read here. The MCP layer reads them (it already has the catalog)
+ * and passes the results in.
+ */
+const CATALOG_FACTS = new Map<string, { secretFields: readonly string[]; twinOfGated: boolean }>();
+
+/**
+ * The tier of a generated catalog tool — derived, never written by hand.
+ *
+ *   - a TWIN of a gated write (`cancel_outgoing_invoice` beside `invoices_cancel`) keeps the
+ *     person's decision: `approval`.
+ *   - an action whose input carries a SECRET is never offered: `withheld`.
+ *   - everything else: `autonomous` — the server takes a backup before the session's first write
+ *     and logs every call, which is what makes the deletions tolerable.
+ */
+export function catalogToolTier(actionName: string): WriteTier {
+    const facts = CATALOG_FACTS.get(actionName);
+    if (facts?.twinOfGated) return 'approval';
+    if ((facts?.secretFields.length ?? 0) > 0) return 'withheld';
+    return 'autonomous';
+}
+
+/**
+ * Register the catalog actions the MCP server exposes as tools, with the tier each one has.
+ *
+ * Called by the MCP server when it starts. The names are the catalog's own, and their tiers are
+ * derived — so a new catalog action gets a tier the moment it is exposed, and cannot slip past
+ * ADR 0008 unclassified.
+ *
+ * @param names the catalog actions exposed as tools
+ * @param facts per action: the secret-bearing fields of its input and whether it is a twin of a
+ *     gated write — the caller that knows the catalog's schemas and names supplies them
+ */
+export function registerCatalogToolTiers(
+    names: readonly string[],
+    facts: ReadonlyMap<string, { secretFields: readonly string[]; twinOfGated: boolean }> = new Map(),
+): void {
+    CATALOG_FACTS.clear();
+    for (const [name, fact] of facts) CATALOG_FACTS.set(name, fact);
+    for (const name of names) CATALOG_TOOL_TIERS.set(name, catalogToolTier(name));
+}
+
+/** Forget the registered catalog tools — for tests that build their own world. */
+export function clearCatalogToolTiers(): void {
+    CATALOG_TOOL_TIERS.clear();
+    CATALOG_FACTS.clear();
+}
+
 /** Prefixes an agent may put in front of a tool name: `steuererklaerung.x` (ACP) or `steuererklaerung_x` (opencode). */
 const SERVER_PREFIXES = [`${MCP_SERVER_NAME}.`, `${MCP_SERVER_NAME}_`];
 
@@ -114,7 +180,7 @@ export function writeTierOf(name: string): WriteTier | null {
             break;
         }
     }
-    return TIER_OF.get(key) ?? null;
+    return TIER_OF.get(key) ?? CATALOG_TOOL_TIERS.get(key) ?? null;
 }
 
 /**

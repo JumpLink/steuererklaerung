@@ -30,6 +30,7 @@ import { guardTaxOnlyTools } from './tax-guard.ts';
 import { guardAssistantWrites, withholdFromAssistant } from './write-guard.ts';
 import { registerAwaitApprovalTool, routeWritesThroughApprovals } from './approvals.ts';
 import { routeWritesThroughCommands } from './command-layer.ts';
+import { registerCatalogTools } from './catalog-registry.ts';
 import { assistantAutonomy, writesExposed } from '../../core/actions/assistant/autonomy.ts';
 import { assistantSessionId, isAssistantServer } from '../../core/actions/assistant/change-log.ts';
 import { SessionBackupGate } from '../../core/actions/assistant/session-backup.ts';
@@ -69,7 +70,13 @@ export interface McpToolInfo {
     readOnly: boolean;
 }
 export interface McpGroupTools {
-    group: McpGroup;
+    /**
+     * The group the tools belong to. `catalog` is the one group that is NOT configurable: the
+     * catalog's tools are the core writes that no hand-written tool does, and they are exposed
+     * with the catalog's own names — there is no switch for them, because the catalog is the one
+     * list every frontend writes through.
+     */
+    group: McpGroup | 'catalog';
     tools: McpToolInfo[];
 }
 
@@ -87,7 +94,7 @@ interface ToolConfig {
  * Ignores the enabled/allowWrite settings on purpose: the UI shows the full catalogue.
  */
 export function describeMcpTools(ctx: AppContext): McpGroupTools[] {
-    return MCP_GROUPS.map((group) => {
+    const groups: McpGroupTools[] = MCP_GROUPS.map((group) => {
         const tools: McpToolInfo[] = [];
         const recorder = {
             registerTool: (name: string, config: ToolConfig) => {
@@ -107,6 +114,34 @@ export function describeMcpTools(ctx: AppContext): McpGroupTools[] {
         }
         return { group, tools };
     });
+    // The catalog's own tools — the ones no group registers, because they ARE the catalog.
+    const catalog = describeCatalogTools();
+    if (catalog.tools.length > 0) groups.push(catalog);
+    return groups;
+}
+
+/**
+ * The catalog's generated tools as the UI sees them.
+ *
+ * They are no group of their own in the manifest — they come from the catalog, not from a
+ * hand-written tool file — but the assistant pane lists every tool with its description, and a
+ * tool it cannot see is a tool it cannot use.
+ */
+export function describeCatalogTools(): McpGroupTools {
+    const tools: McpToolInfo[] = [];
+    const recorder = {
+        registerTool: (name: string, config: ToolConfig) => {
+            tools.push({
+                name,
+                title: config?.title ?? name,
+                description: config?.description ?? '',
+                readOnly: config?.annotations?.readOnlyHint !== false,
+            });
+            return undefined;
+        },
+    } as unknown as McpServer;
+    registerCatalogTools(recorder);
+    return { group: 'catalog', tools };
 }
 
 /**
@@ -117,7 +152,7 @@ export function describeMcpTools(ctx: AppContext): McpGroupTools[] {
  * `restrictMcpToReadOnly` can only take `allowWrite` away: an agent the app spawned itself passes
  * `STEUER_MCP_READONLY` and gets the read-only catalogue regardless of the manifest.
  */
-function createMcpServerWithTools(ctx: AppContext): McpServer {
+export function createMcpServerWithTools(ctx: AppContext): McpServer {
     const server = new McpServer({
         name: SERVER_NAME,
         version: SERVER_VERSION,
@@ -162,6 +197,11 @@ function createMcpServerWithTools(ctx: AppContext): McpServer {
     routeWritesThroughCommands(server);
 
     for (const group of MCP_GROUPS) if (mcp.groups[group]) GROUP_REGISTRARS[group](server, ctx);
+    // The catalog's own tools come LAST: they are the core writes that no hand-written tool
+    // does, exposed under the catalog's names. They go after the groups so a generated tool never
+    // shadows a hand-written one — and they go after the approval router, the write guard and the
+    // command layer, so they queue, are blocked and are journalled exactly like every other write.
+    registerCatalogTools(server);
     if (router) registerAwaitApprovalTool(server, router);
 
     return server;

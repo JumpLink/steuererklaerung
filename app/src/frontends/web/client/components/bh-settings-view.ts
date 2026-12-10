@@ -133,7 +133,23 @@ export class BhSettingsView extends HTMLElement {
         const sub = tools.length
             ? `${tools.length} Tools${writeN ? ` · ${writeN} schreibend` : ' · read-only'}`
             : 'keine Tools';
-        const toolRows = tools
+        const toolRows = this.toolRows(tools);
+        return `<adw-expander-row data-k="mcp.groups.${esc(key)}" title="${esc(label)}" subtitle="${esc(sub)}" show-enable-switch enable-expansion="${checked ? 'true' : 'false'}">${toolRows}</adw-expander-row>`;
+    }
+
+    /** The catalog's own tools: they are not a switchable group, so the row has no switch —
+     * they come from the catalog, which is the one list every frontend writes through. */
+    private catalogRow(): string {
+        const tools = this.toolsFor('catalog');
+        if (tools.length === 0) return '';
+        const writeN = tools.filter((t) => !t.readOnly).length;
+        const sub = `${tools.length} Tools · ${writeN} schreibend · aus dem Katalog (Quelle: app/src/frontends/mcp/catalog-tools.ts)`;
+        return `<adw-expander-row title="Katalog" subtitle="${esc(sub)}">${this.toolRows(tools)}</adw-expander-row>`;
+    }
+
+    /** The tools of a group as action-rows. */
+    private toolRows(tools: McpToolInfo[]): string {
+        return tools
             .map(
                 (t) =>
                     `<adw-action-row title="${esc(t.name)}" subtitle="${esc(t.description)}">${
@@ -141,7 +157,6 @@ export class BhSettingsView extends HTMLElement {
                     }</adw-action-row>`,
             )
             .join('');
-        return `<adw-expander-row data-k="mcp.groups.${esc(key)}" title="${esc(label)}" subtitle="${esc(sub)}" show-enable-switch enable-expansion="${checked ? 'true' : 'false'}">${toolRows}</adw-expander-row>`;
     }
 
     private render() {
@@ -151,7 +166,6 @@ export class BhSettingsView extends HTMLElement {
             .map(([k, label]) => this.groupRow(k, label, (s.mcp.groups as Record<string, boolean>)[k] ?? false))
             .join('');
         const total = this.catalog.reduce((n, c) => n + c.tools.length, 0);
-
         const assistantSection = this.assistantOffered
             ? `
       <div class="bh-subhead">Integrierter Assistent</div>
@@ -175,7 +189,7 @@ export class BhSettingsView extends HTMLElement {
       </adw-preferences-group>
 
       <div class="bh-subhead">Tool-Gruppen${total ? ` · ${total} Tools` : ''}</div>
-      <adw-preferences-group>${groups}</adw-preferences-group>
+      <adw-preferences-group>${groups}${this.catalogRow()}</adw-preferences-group>
 
       <div class="bh-set-actions">
         <button class="adw-button suggested-action" data-act="save">Speichern</button>
