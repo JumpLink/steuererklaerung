@@ -22,22 +22,32 @@ export class SessionBackupError extends Error {
 export class SessionBackupGate {
     /** `true` = snapshot taken; an error = the one that blocks the session. */
     private readonly sessions = new Map<string, true | SessionBackupError>();
+    private readonly running = new Map<string, Promise<void>>();
 
-    /** `backup` runs synchronously: the write waits for it. */
-    constructor(private readonly backup: () => void) {}
+    /** The write waits for it; an encrypted backup is asynchronous. */
+    constructor(private readonly backup: () => void | Promise<void>) {}
 
-    /** Returns when the session may write; throws {@link SessionBackupError} when it may not. */
-    ensure(session: string): void {
+    /** Resolves when the session may write; rejects with {@link SessionBackupError} when it may not. */
+    async ensure(session: string): Promise<void> {
         const known = this.sessions.get(session);
         if (known === true) return;
         if (known) throw known;
-        try {
-            this.backup();
-        } catch (err) {
-            const blocked = new SessionBackupError(err);
-            this.sessions.set(session, blocked);
-            throw blocked;
+        let run = this.running.get(session);
+        if (!run) {
+            run = (async () => {
+                try {
+                    await this.backup();
+                    this.sessions.set(session, true);
+                } catch (err) {
+                    this.sessions.set(session, new SessionBackupError(err));
+                } finally {
+                    this.running.delete(session);
+                }
+            })();
+            this.running.set(session, run);
         }
-        this.sessions.set(session, true);
+        await run;
+        const result = this.sessions.get(session);
+        if (result && result !== true) throw result;
     }
 }

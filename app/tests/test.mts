@@ -58,6 +58,7 @@ import userSettings from './unit/config/user-settings.test.ts';
 import supportPrompt from './unit/config/support-prompt.test.ts';
 import appIcons from './unit/config/app-icons.test.ts';
 import backup from './unit/actions/backup.test.ts';
+import backupEncrypted from './unit/actions/backup-encrypted.test.ts';
 import entitySetup from './unit/actions/entity-setup.test.ts';
 import assistantExamples from './unit/actions/assistant-examples.test.ts';
 import lotsmanEmbed from './unit/assistant/lotsman-embed.test.ts';
@@ -289,6 +290,7 @@ run({
     supportPrompt,
     appIcons,
     backup,
+    backupEncrypted,
     entitySetup,
     assistantExamples,
     lotsmanEmbed,

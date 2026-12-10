@@ -30,7 +30,7 @@ import { guardTaxOnlyTools } from './tax-guard.ts';
 import { guardAssistantWrites, withholdFromAssistant } from './write-guard.ts';
 import { assistantSessionId, isAssistantServer } from '../../core/actions/assistant/change-log.ts';
 import { SessionBackupGate } from '../../core/actions/assistant/session-backup.ts';
-import { runConfiguredBackup } from '../../core/actions/backup.ts';
+import { runConfiguredBackup } from '../../core/actions/backup-encrypted.ts';
 import { createHttpMcpServer, DEFAULT_MCP_HOST } from './http-server.ts';
 import { loadAppSettings, MCP_GROUPS, restrictMcpToReadOnly, type McpGroup } from '../../core/config/index.ts';
 import { refusingFinTSInteraction, setFinTSInteraction } from '../../core/clients/fints/interaction.ts';
@@ -39,8 +39,8 @@ const SERVER_NAME = 'steuererklaerung';
 const SERVER_VERSION = '0.1.1';
 
 /** One per process: the child serves one assistant session, and a second HTTP connection must not snapshot again. */
-const sessionBackups = new SessionBackupGate(() => {
-    runConfiguredBackup({ reason: 'assistant-session' });
+const sessionBackups = new SessionBackupGate(async () => {
+    await runConfiguredBackup({ reason: 'assistant-session' });
 });
 
 /** Group → its tool-registration function. The single source for what each group exposes. */

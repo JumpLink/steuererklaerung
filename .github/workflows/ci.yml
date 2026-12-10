@@ -57,7 +57,7 @@ jobs:
           libsoup3 json-glib gnutls libnghttp2
           sqlite-libs
           pango cairo
-          gettext appstream
+          gettext appstream age
 
       - uses: actions/checkout@v4
 

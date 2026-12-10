@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eu.jumplink.Steuererklaerung\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/steuererklaerung/issues\n"
-"POT-Creation-Date: 2026-12-05 20:23+0100\n"
+"POT-Creation-Date: 2026-12-10 16:43+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1922,6 +1922,26 @@ msgstr ""
 
 #: src/core/actions/time.ts:407
 msgid "There is no project “{project}” for {entity}."
+msgstr ""
+
+#: src/core/archive/passphrase.ts:70
+msgid "The passphrase is too short: it needs at least 12 characters."
+msgstr ""
+
+#: src/core/archive/passphrase.ts:74
+msgid "The passphrase uses too few different characters: it needs at least 6."
+msgstr ""
+
+#: src/core/archive/passphrase.ts:77
+msgid "The passphrase must not be only digits."
+msgstr ""
+
+#: src/core/archive/passphrase.ts:81
+msgid "The passphrase is a run of the alphabet or of keyboard keys."
+msgstr ""
+
+#: src/core/archive/passphrase.ts:88
+msgid "The passphrase is a common password."
 msgstr ""
 
 #: src/core/clients/fints/client.ts:290
@@ -4897,26 +4917,26 @@ msgstr ""
 msgid "Allow once"
 msgstr ""
 
-#: src/frontends/desktop/main.ts:131
+#: src/frontends/desktop/main.ts:133
 #: src/frontends/desktop/views/support-dialog.ts:37
 msgid "Support"
 msgstr ""
 
-#: src/frontends/desktop/main.ts:132
+#: src/frontends/desktop/main.ts:134
 msgid "Privacy"
 msgstr ""
 
-#: src/frontends/desktop/main.ts:133
+#: src/frontends/desktop/main.ts:135
 msgid "Legal Notice"
 msgstr ""
 
-#: src/frontends/desktop/main.ts:137
+#: src/frontends/desktop/main.ts:139
 msgid ""
 "Native Adwaita interface for the tax return — alongside the web interface, "
 "on the same backend (store, EÜR/tax reports, receipts, contacts)."
 msgstr ""
 
-#: src/frontends/desktop/main.ts:142
+#: src/frontends/desktop/main.ts:144
 msgid ""
 "An early version (0.x), built for its author's own tax returns and largely "
 "written with AI. It can contain mistakes: check every return before you send "

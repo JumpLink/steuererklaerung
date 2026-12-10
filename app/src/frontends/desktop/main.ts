@@ -26,7 +26,9 @@ import Gtk from '@girs/gtk-4.0';
 import { AdwaitaApp, runApplication } from '@gjsify/adwaita-app';
 import { supportPath } from '@gjsify/distribution';
 import { readClient } from './read/index.ts';
-import { installMigrationBackup, runConfiguredBackup } from '../../core/actions/backup.ts';
+import { installMigrationBackup } from '../../core/actions/backup.ts';
+import { runConfiguredBackup } from '../../core/actions/backup-encrypted.ts';
+import { blockingEncryptedBackup } from './blocking-backup.ts';
 import { applyDemoEnv } from '../../core/config/demo.ts';
 import { loadUserSettings } from '../../core/config/user-settings.ts';
 import { setFinTSInteraction } from '../../core/clients/fints/interaction.ts';
@@ -67,7 +69,7 @@ if (
 }
 // Demo mode (STEUER_DEMO=1): run against the isolated app/demo workspace before any config/store read.
 applyDemoEnv();
-installMigrationBackup();
+installMigrationBackup(blockingEncryptedBackup);
 // Then give a FRESH installation a home: without this, an app launched from the GNOME overview has
 // cwd `/` or `$HOME` and finds no manifest at all. Strictly additive — an existing installation
 // (a manifest in cwd, an override, a store beside the module) is left exactly as it was.
@@ -99,7 +101,7 @@ if (mode === 'cli') {
     // One result line on stdout; the lock in createBackup keeps it from overlapping any other run.
     let line: string;
     try {
-        const r = runConfiguredBackup({ reason: process.argv[3] || 'manual' });
+        const r = await runConfiguredBackup({ reason: process.argv[3] || 'manual' });
         line = JSON.stringify({ ok: true, path: r.path });
     } catch (err) {
         const detail = (err as { detail?: unknown }).detail; // language-neutral twin of the message, see error-text.ts

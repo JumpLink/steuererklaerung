@@ -41,6 +41,12 @@ const BackupSettingsSchema = z
         dir: z.string().optional(),
         /** Keep the newest N backups, delete older ones after a successful backup. */
         keep: z.number().int().min(1).max(1000).default(DEFAULT_BACKUP_KEEP),
+        /**
+         * The archive key's public half (an `age1pq…` recipient, ADR 0007). Set: every backup is
+         * written as an encrypted `.tar.age` file. It lives here and not in the manifest because a
+         * backup runs before a migration — reading the manifest then would start the migration.
+         */
+        recipient: z.string().optional(),
         /** ISO timestamp of the last successful backup. */
         lastAt: z.string().optional(),
         /** Folder the last successful backup was written to. */

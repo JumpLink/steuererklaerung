@@ -18,7 +18,7 @@ import {
     createBackup,
     listBackups,
     pruneBackups,
-    runConfiguredBackup,
+    runConfiguredFolderBackup,
 } from '../../../src/core/actions/backup.ts';
 import { migrateConfig } from '../../../src/core/config/migrate.ts';
 import { setBeforeMigrationWrite } from '../../../src/core/config/migrate-forward.ts';
@@ -142,7 +142,7 @@ export default async () => {
             expect(existsSync(join(dir, 'nothing'))).toBe(false);
         });
 
-        await it('runConfiguredBackup uses the settings and records the result', async () => {
+        await it('runConfiguredFolderBackup uses the settings and records the result', async () => {
             const root = join(dir, 'chosen');
             updateUserSettings((s) => {
                 s.backup.dir = root;
@@ -157,8 +157,8 @@ export default async () => {
             vi.stubEnv('TRANSACTIONS_DATA_DIR', sources.storeDir);
             vi.stubEnv('LEDGER_DB_PATH', sources.ledgerPath);
             try {
-                runConfiguredBackup({ now: new Date('2026-10-01T00:00:00Z') });
-                const r = runConfiguredBackup({ now: new Date('2026-10-02T00:00:00Z') });
+                runConfiguredFolderBackup({ now: new Date('2026-10-01T00:00:00Z') });
+                const r = runConfiguredFolderBackup({ now: new Date('2026-10-02T00:00:00Z') });
                 const s = loadUserSettings();
                 expect(s.backup.lastPath).toBe(r.path);
                 expect(s.backup.lastAt).toBe('2026-10-02T00:00:00.000Z');
@@ -209,7 +209,7 @@ export default async () => {
             try {
                 expect(() => createBackup({ root, sources })).toThrow();
                 expect(existsSync(root)).toBe(false);
-                expect(() => runConfiguredBackup({ root, reason: 'before-migration' })).toThrow();
+                expect(() => runConfiguredFolderBackup({ root, reason: 'before-migration' })).toThrow();
                 expect(loadUserSettings().backup.lastAt).toBeUndefined();
             } finally {
                 release();
