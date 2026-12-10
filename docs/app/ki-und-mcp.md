@@ -73,10 +73,21 @@ gibt es gar keine, erscheint die Hinweisseite.
 
 - **Kein Agent installiert, kein Panel.** Findet die App keinen opencode, zeigt sie eine
   Hinweisseite mit dem fehlenden Schritt, statt einen Chat vorzutäuschen.
-- **Nur lesende Werkzeuge.** Der Agent erreicht die App über **ihren eigenen MCP-Server**, und den
-  startet sie für diesen Zweck **lesend** — unabhängig davon, was im Manifest unter `app.mcp`
-  steht. Ein extern eingerichteter Client (Claude, Cursor …) bekommt davon nichts ab; dessen
-  Konfiguration bleibt unverändert.
+- **Autonomie statt Nur-Lesen.** Der Agent erreicht die App über **ihren eigenen MCP-Server**. Wie
+  viel er schreiben darf, bestimmt die Einstellung **Autonomie des Assistenten**
+  (`assistant.autonomy`): *selbstständig* (Voreinstellung), *Schreiben bestätigen* oder *nur
+  lesen*. `mcp.allowWrite` gilt dafür **nicht** — es betrifft nur extern eingerichtete Clients
+  (Claude, Cursor …), deren Konfiguration unverändert bleibt. `mcp.groups` begrenzt weiterhin
+  nach Bereich. Drei Stufen ([ADR 0008](../adr/0008-assistant-autonomy-and-approvals.md)):
+  das meiste läuft selbstständig (mit Sicherung und Änderungsprotokoll); `elster_lock_period`,
+  `invoices_cancel` und `request_submission` warten auf **Freigabe**; `submit_filing` und
+  `sign_off_filing` sieht der Agent nie. Bei *Schreiben bestätigen* wartet jedes Schreiben auf
+  Freigabe.
+- **Freigaben.** Eine Anfrage erscheint in der App (Hinweis „Der Assistent bittet um Freigabe“)
+  oder im Terminal: `steuer approvals list | show | approve | reject`. Sie verfällt nach 24
+  Stunden. Eine **Übermittlung an ELSTER** löst der Agent nur aus (`request_submission`); die
+  App zeigt die Zusammenfassung, fragt die Zertifikats-PIN selbst und sendet. Die PIN sieht der
+  Agent nie. Im Terminal geht das nur an einem echten Terminal.
 - **Eigenes Datenverzeichnis.** lotsman schreibt seine Sitzungen **nicht** nach
   `$XDG_DATA_HOME/lotsman`, sondern in ein Unterverzeichnis des Datenverzeichnisses *dieser* App
   (`assistant-agent`, Modus `0700`). Ein Sitzungsprotokoll enthält den Text von Gesprächen über
