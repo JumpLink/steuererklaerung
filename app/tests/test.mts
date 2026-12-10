@@ -66,6 +66,9 @@ import writeGuard from './unit/assistant/write-guard.test.ts';
 import assistantApprovals from './unit/assistant/approvals.test.ts';
 import approvalsCli from './unit/assistant/approvals-cli.test.ts';
 import restartCommand from './unit/assistant/restart-command.test.ts';
+import commandJournal from './unit/commands/journal.test.ts';
+import commandLayer from './unit/commands/layer.test.ts';
+import mcpCommandLayer from './unit/commands/mcp.test.ts';
 import setupGaps from './unit/actions/setup-gaps.test.ts';
 import mcpClients from './unit/actions/mcp-clients.test.ts';
 import configLifecycle from './unit/config/lifecycle.test.ts';
@@ -300,6 +303,9 @@ run({
     writeGuard,
     assistantApprovals,
     approvalsCli,
+    commandJournal,
+    commandLayer,
+    mcpCommandLayer,
     setupGaps,
     mcpClients,
     configLifecycle,
