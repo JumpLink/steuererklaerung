@@ -48,6 +48,63 @@ ERiC und die erzeugten ELSTER-XML-Dateien.
 Eine unterbrochene Sicherung bleibt als `<Zeitstempel>.partial` liegen und zählt nicht. Beim Aufräumen
 löscht die App nur Ordner mit ihrer eigenen `backup.json`, nie andere Dateien im Sicherungsordner.
 
+## Verschlüsselte Sicherungen
+
+Mit einem **Archivschlüssel** schreibt jeder Sicherungsweg (CLI, „Jetzt sichern", Hintergrund-
+sicherung, vor einer Migration, vor einer Assistenten-Sitzung) statt des Ordners eine einzige Datei
+`<Zeitstempel>.steuer-backup.tar.age`: das Archiv der Sicherung, verschlüsselt mit
+[age](https://age-encryption.org) für den öffentlichen Schlüssel (Empfänger `age1pq1…`,
+post-quantum-hybrid). Ohne Archivschlüssel bleibt alles beim Ordner.
+
+### Einrichten
+
+```
+steuer backup key init [--dir <ordner>] [--keyring]
+```
+
+- erzeugt den Schlüssel und trägt nur den **Empfänger** in die Benutzereinstellungen ein
+  (`settings.json`, Abschnitt `backup.recipient`; kein Geheimnis). Eine Instanz ohne UI braucht nur
+  diesen Wert, um Sicherungen zu schreiben, die sie selbst nicht lesen kann.
+- schlägt eine **Passphrase** aus sechs zufälligen Wörtern vor (EFF-Wortliste); Enter übernimmt sie,
+  oder eine eigene tippen. Abgelehnt werden: weniger als 12 Zeichen, weniger als 6 verschiedene
+  Zeichen, nur Ziffern, Buchstaben- oder Tastaturreihen, gängige Passwörter.
+- druckt das **Wiederherstellungsblatt** (Schlüssel im Klartext, Kennung, QR-Code): ausdrucken und
+  sicher aufbewahren.
+- legt neben die Sicherungen `steuer-archive-key.age`, die mit der Passphrase geschützte
+  Schlüsseldatei. `--keyring` legt zusätzlich eine Kopie im Schlüsselbund ab.
+
+`steuer backup key rotate` erzeugt einen neuen Schlüssel für neue Sicherungen; die Schlüsseldatei
+behält die alten, ältere Sicherungen bleiben lesbar. Die Kennung (Kurz-Hash des Empfängers) steht auf dem Blatt. Die Oberfläche zum Einrichten und die
+Anzeige der Kennung in den Einstellungen folgen später.
+
+### Was die Verschlüsselung schützt — und was nicht
+
+- Schützt: ein verlorenes oder gestohlenes Gerät mit Sicherungsordner, eine kopierte oder
+  hochgeladene Sicherung.
+- Schützt nicht: einen laufenden, entsperrten Rechner (die Live-Daten, auch `ledger.db`, liegen
+  weiterhin unverschlüsselt; Verschlüsselung im Betrieb ist aufgeschoben) und den Moment des
+  Sicherns: der Ordner entsteht kurz als `.partial` im 0700-Sicherungsordner und wird nach der
+  Verschlüsselung entfernt.
+- **Gehen Blatt und Passphrase beide verloren, sind die Sicherungen verloren.** Es gibt kein
+  Zurücksetzen.
+
+### Wiederherstellen
+
+```
+steuer backup restore <datei.steuer-backup.tar.age> --identity-file <schlüsseldatei> [--keyring] [--data-dir <leer>]
+```
+
+Die Passphrase wird abgefragt (nie als Argument). Das Ziel muss **leer** sein; sonst bricht der
+Befehl ab, die aktuellen Daten werden nicht angefasst oder verschoben.
+
+**Ohne die App**, mit dem Standardwerkzeug `age` und `tar` (Schlüssel aus dem Blatt in eine Datei):
+
+```
+age -d -i schluessel.txt 2026-12-10T10-00-00-000Z.steuer-backup.tar.age | tar x
+```
+
+Ist die Schlüsseldatei mit Passphrase geschützt: erst `age -d steuer-archive-key.age > schluessel.txt`.
+
 ## Wiederherstellen — von Hand, mit Absicht
 
 Die App stellt nicht selbst wieder her: Eine Sicherung über die aktuellen Daten zu kopieren ist die

@@ -47,7 +47,7 @@ export function guardAssistantWrites(server: McpServer, opts: WriteGuardOptions)
                 }
             };
             try {
-                opts.gate.ensure(opts.session);
+                await opts.gate.ensure(opts.session);
             } catch (err) {
                 record('declined');
                 return mcpErrorFrom(err);

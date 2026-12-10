@@ -73,6 +73,12 @@ const LEGACY_CONFIG_PATTERNS: readonly RegExp[] = [
     /^est-config.*\.json$/,
 ];
 
+/** Whether a file beside the manifest belongs in a backup: the manifest, its migration copies, the pre-v1 configs. */
+export function isBackupConfigName(n: string): boolean {
+    const isManifestName = n === MANIFEST_FILENAME || n === LEGACY_MANIFEST_FILENAME;
+    return isManifestName || /\.json\.bak-/.test(n) || LEGACY_CONFIG_PATTERNS.some((re) => re.test(n));
+}
+
 /** SQLite's sidecar files — never copied; the database itself goes through VACUUM INTO. */
 const SQLITE_SIDECAR = /\.db-(wal|shm|journal)$/;
 
@@ -90,6 +96,9 @@ export function currentBackupSources(): BackupSources {
     return { manifestPath: getManifestPath(), storeDir: getStoreDir(), ledgerPath: ledgerDbPath() };
 }
 
+/** An encrypted backup is one file with this ending (ADR 0007). */
+export const ENCRYPTED_BACKUP_SUFFIX = '.steuer-backup.tar.age';
+
 export interface CreateBackupOptions {
     /** Folder that receives `<timestamp>/`. */
     root: string;
@@ -102,6 +111,11 @@ export interface CreateBackupOptions {
     sources?: BackupSources;
     /** The lock file; defaults to {@link backupLockPath}. */
     lockPath?: string;
+    /**
+     * `stage`: write the finished folder under its `.partial` name and stop — no rename, no
+     * retention. The encrypted backup tars that folder and removes it (backup-encrypted.ts).
+     */
+    stage?: boolean;
 }
 
 export interface BackupMeta {
@@ -118,7 +132,9 @@ export interface BackupMeta {
 }
 
 export interface BackupResult {
+    /** The folder, or the `.tar.age` file of an encrypted backup. */
     path: string;
+    encrypted?: boolean;
     meta: BackupMeta;
     /** Older backups deleted by retention. */
     removed: string[];
@@ -131,6 +147,7 @@ export interface BackupInfo {
     reason: string;
     files: number;
     bytes: number;
+    encrypted?: boolean;
 }
 
 /** Filename-safe, lexicographically sortable timestamp: 2026-10-09T12-30-00-000Z. */
@@ -300,7 +317,8 @@ export function createBackup(opts: CreateBackupOptions): BackupResult {
     }
 }
 
-function writeBackup(opts: CreateBackupOptions): BackupResult {
+/** Writes one backup folder; the caller holds the lock (the encrypted backup keeps it until the file is done). */
+export function writeBackup(opts: CreateBackupOptions): BackupResult {
     const now = opts.now ?? new Date();
     const sources = opts.sources ?? currentBackupSources();
     const root = resolve(opts.root);
@@ -323,7 +341,11 @@ function writeBackup(opts: CreateBackupOptions): BackupResult {
 
     ensurePrivateDir(root);
     let name = backupStamp(now);
-    for (let n = 2; existsSync(join(root, name)) || existsSync(join(root, name + PARTIAL_SUFFIX)); n++) {
+    const taken = (n: string) =>
+        existsSync(join(root, n)) ||
+        existsSync(join(root, n + PARTIAL_SUFFIX)) ||
+        existsSync(join(root, n + ENCRYPTED_BACKUP_SUFFIX));
+    for (let n = 2; taken(name); n++) {
         name = `${backupStamp(now)}-${n}`;
     }
     const finalDir = join(root, name);
@@ -339,12 +361,7 @@ function writeBackup(opts: CreateBackupOptions): BackupResult {
         if (existsSync(manifestDir)) {
             for (const entry of readdirSync(manifestDir, { withFileTypes: true })) {
                 if (!entry.isFile()) continue;
-                const n = entry.name;
-                const isManifestName = n === MANIFEST_FILENAME || n === LEGACY_MANIFEST_FILENAME;
-                const isMigrationCopy = /\.json\.bak-/.test(n);
-                if (isManifestName || isMigrationCopy || LEGACY_CONFIG_PATTERNS.some((re) => re.test(n))) {
-                    configNames.add(n);
-                }
+                if (isBackupConfigName(entry.name)) configNames.add(entry.name);
             }
         }
         if (configNames.size > 0) {
@@ -389,6 +406,7 @@ function writeBackup(opts: CreateBackupOptions): BackupResult {
         };
         writeFileSync(join(work, BACKUP_META_FILE), `${JSON.stringify(meta, null, 2)}\n`, { mode: 0o600 });
         chmodSync(join(work, BACKUP_META_FILE), 0o600);
+        if (opts.stage) return { path: work, meta, removed: [] };
         renameSync(work, finalDir);
 
         const removed = opts.keep ? pruneBackups(root, opts.keep) : [];
@@ -409,11 +427,31 @@ function readMeta(dir: string): BackupMeta | null {
     }
 }
 
-/** Our backups in `root`, newest first. Anything without our `backup.json` is ignored. */
+/** The time an encrypted backup was made: from its name (the content is unreadable without the key). */
+function encryptedBackupTime(name: string, path: string): string {
+    const m = /^(\d{4}-\d\d-\d\d)T(\d\d)-(\d\d)-(\d\d)-(\d{3})Z/.exec(name);
+    if (m) return `${m[1]}T${m[2]}:${m[3]}:${m[4]}.${m[5]}Z`;
+    return statSync(path).mtime.toISOString();
+}
+
+/** Our backups in `root` (folders and `.tar.age` files alike), newest first. Anything else is ignored. */
 export function listBackups(root: string): BackupInfo[] {
     if (!existsSync(root)) return [];
     const result: BackupInfo[] = [];
     for (const entry of readdirSync(root, { withFileTypes: true })) {
+        if (entry.isFile() && entry.name.endsWith(ENCRYPTED_BACKUP_SUFFIX)) {
+            const path = join(root, entry.name);
+            result.push({
+                path,
+                name: entry.name,
+                createdAt: encryptedBackupTime(entry.name, path),
+                reason: 'encrypted',
+                files: 0,
+                bytes: statSync(path).size,
+                encrypted: true,
+            });
+            continue;
+        }
         if (!entry.isDirectory() || entry.name.endsWith(PARTIAL_SUFFIX)) continue;
         const path = join(root, entry.name);
         const meta = readMeta(path);
@@ -449,10 +487,11 @@ export function configuredBackupRoot(settings: UserSettings = loadUserSettings()
 }
 
 /**
- * "Back up now", as the app and `steuer backup create` mean it: the configured folder and
- * retention, and the result recorded in the settings for the Settings page to show.
+ * The plain-folder form of "Back up now": the configured folder and retention, and the result
+ * recorded in the settings. Used when no archive key is set up; with one, `runConfiguredBackup`
+ * (backup-encrypted.ts) writes the encrypted file instead.
  */
-export function runConfiguredBackup(
+export function runConfiguredFolderBackup(
     opts: { reason?: string; now?: Date; root?: string; keep?: number } = {},
 ): BackupResult {
     const settings = loadUserSettings();
@@ -469,14 +508,33 @@ export function runConfiguredBackup(
     return result;
 }
 
+/** Runs an encrypted backup to completion in a child process and returns its path. */
+export type BlockingEncryptedBackup = (reason: string) => string;
+let blockingRunner: BlockingEncryptedBackup | null = null;
+
 /**
  * Take a full backup before any migration rewrites the manifest. Installed once at process entry
  * by the CLI and the desktop app; a failed backup aborts the migration, because migrating without
  * the safety net the person was promised is worse than not migrating.
+ *
+ * The hook is synchronous, and age's stream is not. With an archive key the encrypted backup
+ * therefore runs in a child process this hook waits for (`encrypted`); a process that cannot
+ * start one refuses the migration instead of writing a plain folder beside an encrypted vault.
  */
-export function installMigrationBackup(): void {
+export function installMigrationBackup(encrypted?: BlockingEncryptedBackup): void {
+    if (encrypted) blockingRunner = encrypted;
     setBeforeMigrationWrite((path) => {
-        const r = runConfiguredBackup({ reason: 'before-migration' });
-        console.error(`[backup] Vor der Migration von ${basename(path)} gesichert: ${r.path}`);
+        let where: string;
+        if (loadUserSettings().backup.recipient) {
+            if (!blockingRunner) {
+                throw new BackupError('Eine verschlüsselte Sicherung vor der Migration ist hier nicht möglich.', {
+                    code: 'backup-no-runner',
+                });
+            }
+            where = blockingRunner('before-migration');
+        } else {
+            where = runConfiguredFolderBackup({ reason: 'before-migration' }).path;
+        }
+        console.error(`[backup] Vor der Migration von ${basename(path)} gesichert: ${where}`);
     });
 }

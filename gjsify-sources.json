@@ -1961,6 +1961,20 @@
   },
   {
     "type": "file",
+    "url": "https://registry.npmjs.org/@noble/ciphers/-/ciphers-2.5.0.tgz",
+    "dest": "flatpak-gjsify-cache/gjsify/tarballs/v1/sha512/f0",
+    "dest-filename": "f0607a559c05ac07b1efbfccbb75011e1a132b1a1df25734c97c681b2861ca9f6e5c32c1544e0ba0840227239c4089e653bb3b19c4f48ea6b7566eda4eeed7c3.tgz",
+    "sha512": "f0607a559c05ac07b1efbfccbb75011e1a132b1a1df25734c97c681b2861ca9f6e5c32c1544e0ba0840227239c4089e653bb3b19c4f48ea6b7566eda4eeed7c3"
+  },
+  {
+    "type": "file",
+    "url": "https://registry.npmjs.org/@noble/curves/-/curves-2.0.1.tgz",
+    "dest": "flatpak-gjsify-cache/gjsify/tarballs/v1/sha512/be",
+    "dest-filename": "becd40cf638e4c188fe2ad29c235b9685d31a7d9f833156b9a4141c5ce8429973a75d631e60699880b19a2ad2e4515d66e2dc04ffb01aa7d397913ed9f52423f.tgz",
+    "sha512": "becd40cf638e4c188fe2ad29c235b9685d31a7d9f833156b9a4141c5ce8429973a75d631e60699880b19a2ad2e4515d66e2dc04ffb01aa7d397913ed9f52423f"
+  },
+  {
+    "type": "file",
     "url": "https://registry.npmjs.org/@noble/curves/-/curves-2.4.0.tgz",
     "dest": "flatpak-gjsify-cache/gjsify/tarballs/v1/sha512/3f",
     "dest-filename": "3f8ffadb3ae07c7df70a7784dc39f85a1255036d98514d1e479d702886a7e0d551bf0b00d189cf4f0586a4d6e9b9a712ba399214bbf2ce9cae477d3e7dbab613.tgz",
@@ -1968,10 +1982,24 @@
   },
   {
     "type": "file",
+    "url": "https://registry.npmjs.org/@noble/hashes/-/hashes-2.0.1.tgz",
+    "dest": "flatpak-gjsify-cache/gjsify/tarballs/v1/sha512/5e",
+    "dest-filename": "5e53a511b41c13d7e6b97c6b5535c24e51b69e54576bd463debaf951effeb57fa79a481b5fbdb4607874551de1045f710efc276fc0f6b215463b0371fae940af.tgz",
+    "sha512": "5e53a511b41c13d7e6b97c6b5535c24e51b69e54576bd463debaf951effeb57fa79a481b5fbdb4607874551de1045f710efc276fc0f6b215463b0371fae940af"
+  },
+  {
+    "type": "file",
     "url": "https://registry.npmjs.org/@noble/hashes/-/hashes-2.4.0.tgz",
     "dest": "flatpak-gjsify-cache/gjsify/tarballs/v1/sha512/5f",
     "dest-filename": "5f95da5566480424fb1c76469b923b6505c3c0b1be6c65ee4ab310016fbb66f97cee1d6499cd5907555244972951fa14ac6429e05928c66e6467e32cf9a5be78.tgz",
     "sha512": "5f95da5566480424fb1c76469b923b6505c3c0b1be6c65ee4ab310016fbb66f97cee1d6499cd5907555244972951fa14ac6429e05928c66e6467e32cf9a5be78"
+  },
+  {
+    "type": "file",
+    "url": "https://registry.npmjs.org/@noble/post-quantum/-/post-quantum-0.5.4.tgz",
+    "dest": "flatpak-gjsify-cache/gjsify/tarballs/v1/sha512/95",
+    "dest-filename": "95ec30d33cc88abaefc1a60c3c8f5f8fa69122503f73a634fe589f410d5838ec8712bd0c347df26298d77a2546fad59d3e9b385f119c945597d8834f3b7628e7.tgz",
+    "sha512": "95ec30d33cc88abaefc1a60c3c8f5f8fa69122503f73a634fe589f410d5838ec8712bd0c347df26298d77a2546fad59d3e9b385f119c945597d8834f3b7628e7"
   },
   {
     "type": "file",
@@ -2535,6 +2563,13 @@
   },
   {
     "type": "file",
+    "url": "https://registry.npmjs.org/@scure/base/-/base-2.5.1.tgz",
+    "dest": "flatpak-gjsify-cache/gjsify/tarballs/v1/sha512/a6",
+    "dest-filename": "a62dfc0a39387cf5337dfa2cd752f781fef0e5640c718d4f506f7a4fb14d6fb38e754c69bc968a83f482494fcef31683aa825d71f0e3d70ddbcfbe70616e9fa9.tgz",
+    "sha512": "a62dfc0a39387cf5337dfa2cd752f781fef0e5640c718d4f506f7a4fb14d6fb38e754c69bc968a83f482494fcef31683aa825d71f0e3d70ddbcfbe70616e9fa9"
+  },
+  {
+    "type": "file",
     "url": "https://registry.npmjs.org/@sec-ant/readable-stream/-/readable-stream-0.4.1.tgz",
     "dest": "flatpak-gjsify-cache/gjsify/tarballs/v1/sha512/f3",
     "dest-filename": "f37d6aa24f6bdadf009712e4a38d32d9e6e048385e9de9c26ad2d5796fee06d9c73f28473af1b40bb4ef7e079c57ec07cc89b9294202833995a564be20c1007a.tgz",
@@ -2882,6 +2917,13 @@
     "dest": "flatpak-gjsify-cache/gjsify/tarballs/v1/sha512/c5",
     "dest-filename": "c5141b0dbf419f00da7d8367e95c25f37f436158ea5d86f55d51ad58067591c0dcea2c002f8860dc1d5d665462b8434578ed87e778051b78a7eb6d4074445502.tgz",
     "sha512": "c5141b0dbf419f00da7d8367e95c25f37f436158ea5d86f55d51ad58067591c0dcea2c002f8860dc1d5d665462b8434578ed87e778051b78a7eb6d4074445502"
+  },
+  {
+    "type": "file",
+    "url": "https://registry.npmjs.org/age-encryption/-/age-encryption-0.3.1.tgz",
+    "dest": "flatpak-gjsify-cache/gjsify/tarballs/v1/sha512/6d",
+    "dest-filename": "6d881dee5c4ceed1003666fd6d77fbc53141dd0a6af8918a8a7552745879315fadd9f2496524dd2a15a4bd74c52501b2b1977e2bd0eddc5fa7fb80ca6b35e59d.tgz",
+    "sha512": "6d881dee5c4ceed1003666fd6d77fbc53141dd0a6af8918a8a7552745879315fadd9f2496524dd2a15a4bd74c52501b2b1977e2bd0eddc5fa7fb80ca6b35e59d"
   },
   {
     "type": "file",
