@@ -18,7 +18,7 @@ format we choose must still open in ten years, ideally without this app.
 The threat this addresses is a **lost device or a copied backup** (a USB stick, a cloud folder, a
 storage mailbox from [ADR 0006](0006-primary-and-secondary-instances.md)). It does not protect a
 running session, malware running as the person, or the assistant, which reads the data on purpose.
-The privacy text says so.
+The privacy text says so. The owner confirmed this scope on 2026-12-10.
 
 ## Decision
 

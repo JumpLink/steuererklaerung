@@ -39,7 +39,8 @@ not re-check is marked *(unverified)*. Proposals are mine and marked as such.
    later".
 5. **The assistant is two steps behind.** ADR 0005 is only half built, the app pins lotsman
    `^0.6.0`, and **inside the Flatpak the app cannot start Claude Code or Pi at all** (no host
-   spawn). That is a decision for you, see [section 4](#4-the-assistant-and-lotsman).
+   spawn). The owner chose to offer Claude outside the Flatpak first and to make it work with the
+   Flatpak without bundling it, see [section 4](#4-the-assistant-and-lotsman).
 
 ## 1. What the app stores today
 
@@ -352,8 +353,18 @@ The Flatpak is the main channel, and it deliberately has no `org.freedesktop.Fla
 | **B. Host spawn permission** | reuses the person's own `claude` and login | Flathub review dislikes `org.freedesktop.Flatpak`; widens the sandbox next to tax data. Not recommended |
 | **C. Claude only outside the Flatpak** (deb, AppImage, source), opencode and API key inside | no legal question, no permission | Flatpak users with only a Claude subscription are left out |
 
-Recommendation: ask Anthropic through the contact path their page names (A needs a written
-answer), and until then ship **C**. It keeps the app clean and loses nothing that exists today.
+**Decided by the owner on 2026-12-10: C for now, but Claude must still work with the Flatpak.** The
+app neither bundles nor downloads Claude Code. A person who installed and signed in to the
+unmodified Claude Code on the host should be able to use it from the Flatpak build. Ways to get
+there without bundling, to be measured before one is chosen (proposals):
+
+| Candidate | Sandbox cost | Open question |
+|---|---|---|
+| A host-side bridge: the person starts `claude-agent-acp` (or a small lotsman host command) on the host, the Flatpak app talks ACP to it over a Unix socket in a directory both can reach | a socket path, no spawn permission | does lotsman have an ACP transport other than a child's stdio? |
+| Running the person's own install inside the sandbox through read-only access to its directories (`~/.local/share/claude`, `~/.claude`) | filesystem permissions next to tax data; Flathub review | does the binary and `claude-agent-acp` (Node) run in the GNOME runtime? Is this still "not bundled"? |
+| Host spawn (way B) | `org.freedesktop.Flatpak` | Flathub review; rejected above |
+
+Asking Anthropic (way A) stays possible later.
 
 ### Making choice and setup easy (proposal)
 
@@ -374,11 +385,14 @@ answer), and until then ship **C**. It keeps the app clean and loses nothing tha
 
 ### Order of work (proposal)
 
-1. Finish ADR 0005 step 3, otherwise every statement about write tiers is false.
+1. Finish ADR 0005 step 3, otherwise every statement about write tiers is false. It does not need
+   the agent picker.
 2. Fix the stale docs in one commit: `lotsman-embed.ts:19-21`, `lotsman-entwicklung.md:6,10`,
    lotsman `README.md:14,150` (still says one adapter).
-3. Choose the lotsman target: `^0.7.0` brings push-to-talk and a GStreamer requirement; the agent
-   picker and usage indicator need a release after 0.7.0 or a commit pin. The GStreamer
+3. Lotsman target, decided 2026-12-10 (owner left it to me): move to the published `^0.7.0` now.
+   It brings push-to-talk and a GStreamer requirement. The agent picker and usage indicator come
+   with the next npm release, which is published by hand and not urgent, because lotsman has no
+   users yet. The GStreamer
    requirement is not extra weight for this app in the long run: the WebRTC channel of ADR 0006
    needs GStreamer in the Flatpak too.
 4. Then the setup page, after lotsman has released the picker.
@@ -393,7 +407,7 @@ and B.
 | **A. Encryption** | age spike (done); archive key, recovery sheet, passphrase identity file; encrypted backup and restore; privacy text | #290, #291 | nothing |
 | **B. Command layer** | measure the write paths exactly; registry and envelope; journal; row-hash preconditions; move the bypassing writers behind it; transaction store lock | #292 | nothing |
 | **C. Sync** | device keys and pairing; local-network channel; headless `serve`; epoch and promotion; mailbox; WebRTC | #293 | A (key handling), B |
-| **D. Assistant** | ADR 0005 step 3; stale docs; lotsman target; setup page | none yet | lotsman release for the picker |
+| **D. Assistant** | ADR 0005 step 3; stale docs; lotsman `^0.7.0`; Claude with the Flatpak without bundling; setup page | none yet | the setup page waits for the next lotsman npm release |
 | later | sync UI and touch widgets with Priel | #294 | C |
 | later, no priority | web UI of a headless primary on a server or NAS: login, TLS, network binding | none | C (headless `serve`) |
 | later, no priority | Android (NativeScript) on the same core | none | gjsify NativeScript gaps |
@@ -416,12 +430,13 @@ assigns invoice numbers; a key file on a headless instance is acceptable; the ap
 offline with optional Internet transport and storage; Android and Priel are no blocker; sync core
 and encryption before the UI.
 
-Still open, here:
+Also answered on 2026-12-10:
 
-1. **Threat model:** lost devices and copied backups only, or also a compromised user session (then
-   the answer is different and much heavier)? Both ADRs assume the first.
-2. **Claude in the Flatpak:** ask Anthropic (way A), or ship way C now?
-3. **Lotsman target:** `^0.7.0` now, or wait for the release with the agent picker?
+1. **Threat model:** lost devices and copied backups are enough for now. A compromised user session
+   is out of scope; both ADRs build on this.
+2. **Claude in the Flatpak:** way C for now, and it must still work with the Flatpak (see [The
+   sandbox problem](#the-sandbox-problem)).
+3. **Lotsman target:** `^0.7.0` now; the picker arrives with the next npm release.
 
 Still open, in the ADRs: raw bank transactions into the ledger, documents on the phone, secrets at
 pairing, public STUN servers and invoice number ranges (ADR 0006, "Open decisions").
