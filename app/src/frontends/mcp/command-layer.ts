@@ -245,7 +245,12 @@ export function routeWritesThroughCommands(server: McpServer, opts: CommandLayer
 
     server.registerTool = ((
         name: string,
-        config: { annotations?: { readOnlyHint?: boolean }; inputSchema?: unknown },
+        config: {
+            annotations?: { readOnlyHint?: boolean };
+            inputSchema?: unknown;
+            description?: string;
+            title?: string;
+        },
         cb: Handler,
     ) => {
         if (config?.annotations?.readOnlyHint !== false || typeof cb !== 'function') {
@@ -272,6 +277,10 @@ export function routeWritesThroughCommands(server: McpServer, opts: CommandLayer
             name,
             schemaVersion: 1,
             input: z.object(shape),
+            // The tool's OWN description is the action's description: the same words for the same
+            // write, so a later catalog rename cannot drift away from what the MCP server tells
+            // an agent today.
+            description: config.description ?? config.title ?? name,
             // What the tool does beyond the ledger — the table says it; an unlisted tool is
             // 'external' and says so once.
             effects: toolEffects(name),
