@@ -65,7 +65,9 @@ import {
 } from '@lotsman/core';
 
 import { isAssistantEnabled } from '../../config/assistant-preference.ts';
+import { loadAppSettings } from '../../config/accessors.ts';
 import { MCP_READONLY_ENV } from '../../config/mcp-readonly.ts';
+import { DEFAULT_ASSISTANT_AUTONOMY, type AssistantAutonomy } from '../../config/schema/app-settings.ts';
 import { loadUserSettings, type UserSettings } from '../../config/user-settings.ts';
 import { userDataDir } from '../../paths.ts';
 import { MCP_SERVER_NAME, resolveMcpLaunch, type McpInstallation, type McpLaunch } from '../mcp-clients.ts';
@@ -109,8 +111,23 @@ export function lotsmanDataRoot(appDataDir: string = userDataDir()): string {
  * The one place `assistant` is set. `mcpClientSnippets` keeps the installation untouched, so what an
  * externally-configured client is handed does not change by a byte.
  */
-export function lotsmanMcpLaunch(inst: McpInstallation): McpLaunch {
-    return resolveMcpLaunch({ ...inst, assistant: true });
+export function lotsmanMcpLaunch(
+    inst: McpInstallation,
+    autonomy: AssistantAutonomy = DEFAULT_ASSISTANT_AUTONOMY,
+): McpLaunch {
+    return resolveMcpLaunch({ ...inst, assistant: true, autonomy });
+}
+
+/**
+ * The person's `assistant.autonomy`. A manifest that cannot be read yields the default rather than
+ * an error: the pane must still open, and the server enforces the level it is handed.
+ */
+export function loadAssistantAutonomy(): AssistantAutonomy {
+    try {
+        return loadAppSettings().assistant.autonomy;
+    } catch {
+        return DEFAULT_ASSISTANT_AUTONOMY;
+    }
 }
 
 /**
@@ -216,6 +233,8 @@ export interface LotsmanEmbedOptions {
     appDataDir?: string;
     /** Overridable for the test; the real one reads `settings.json` and the manifest. */
     assistantEnabled?: boolean;
+    /** Overridable for the test; the real one reads `assistant.autonomy` from the manifest. */
+    autonomy?: AssistantAutonomy;
 }
 
 /**
@@ -234,7 +253,9 @@ export function lotsmanEmbedPlan(options: LotsmanEmbedOptions): LotsmanEmbedPlan
     return {
         dataRoot,
         paths: lotsmanPathsUnder(dataRoot),
-        mcpServers: lotsmanMcpServers(lotsmanMcpLaunch(options.installation)),
+        mcpServers: lotsmanMcpServers(
+            lotsmanMcpLaunch(options.installation, options.autonomy ?? loadAssistantAutonomy()),
+        ),
         hostTools: lotsmanHostTools(),
         cwd: dataRoot,
     };

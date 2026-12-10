@@ -132,7 +132,10 @@ export function registerApiRoutes(
     // write access). The assistant switch is per user (settings.json, see isAssistantEnabled) and
     // takes effect immediately; the MCP part persists to steuererklaerung.json AND updates the
     // in-memory copy (it applies on the MCP server's next start — it is a separate process).
-    const withAssistant = (): AppSettings => ({ ...settings, assistant: { enabled: isAssistantEnabled() } });
+    const withAssistant = (): AppSettings => ({
+        ...settings,
+        assistant: { ...settings.assistant, enabled: isAssistantEnabled() },
+    });
     app.get('/api/settings', (c) => c.json(withAssistant()));
     app.post('/api/settings', async (c) => {
         let body: unknown;

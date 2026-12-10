@@ -30,6 +30,12 @@ export const ACP_SESSION_ENV = 'STEUER_ACP_SESSION';
  */
 export const ASSISTANT_ENV = 'STEUER_ASSISTANT';
 
+/**
+ * The autonomy level the app hands the assistant's MCP child (`assistant.autonomy`, ADR 0008):
+ * `autonomous` | `confirm-writes` | `read-only`. Only read under {@link ASSISTANT_ENV}.
+ */
+export const ASSISTANT_AUTONOMY_ENV = 'STEUER_ASSISTANT_AUTONOMY';
+
 type Env = Record<string, string | undefined>;
 
 export function isAssistantServer(env: Env = process.env): boolean {

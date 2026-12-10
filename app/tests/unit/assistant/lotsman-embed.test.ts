@@ -44,6 +44,7 @@ import {
 } from '../../../src/core/actions/assistant/lotsman-embed.ts';
 import {
     ACP_SESSION_ENV,
+    ASSISTANT_AUTONOMY_ENV,
     ASSISTANT_ENV,
     assistantSessionId,
     isAssistantServer,
@@ -184,6 +185,17 @@ export default async () => {
             const launch = lotsmanMcpLaunch(installation);
             expect(launchIsAssistant(launch)).toBe(true);
             expect(launchIsReadOnly(launch)).toBe(false);
+        });
+
+        await it('hands the autonomy level to the child, defaulting to autonomous', async () => {
+            expect(lotsmanMcpLaunch(installation).env[ASSISTANT_AUTONOMY_ENV]).toBe('autonomous');
+            expect(lotsmanMcpLaunch(installation, 'confirm-writes').env[ASSISTANT_AUTONOMY_ENV]).toBe('confirm-writes');
+            const flat = lotsmanMcpLaunch({ ...installation, flatpakId: 'eu.jumplink.Steuererklaerung' }, 'read-only');
+            expect(flat.args.includes(`--env=${ASSISTANT_AUTONOMY_ENV}=read-only`)).toBe(true);
+            const built = plan({ autonomy: 'read-only' });
+            if (!built) return;
+            const env = envPairs(built.mcpServers[0]);
+            expect(env.some((e) => e.name === ASSISTANT_AUTONOMY_ENV && e.value === 'read-only')).toBe(true);
         });
 
         await it('carries it as an --env flag in a Flatpak, where the env block is filtered', async () => {

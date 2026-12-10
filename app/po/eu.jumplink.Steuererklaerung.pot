@@ -4988,7 +4988,7 @@ msgid "timer & unbilled hours"
 msgstr ""
 
 #: src/frontends/desktop/nav.ts:59
-#: src/frontends/desktop/views/einstellungen-view.ts:83
+#: src/frontends/desktop/views/einstellungen-view.ts:84
 #: src/frontends/desktop/views/kontakte-view.ts:179
 msgid "Contacts"
 msgstr ""
@@ -5032,7 +5032,7 @@ msgid "customer · costs · result"
 msgstr ""
 
 #: src/frontends/desktop/nav.ts:79
-#: src/frontends/desktop/views/einstellungen-view.ts:84
+#: src/frontends/desktop/views/einstellungen-view.ts:85
 #: src/frontends/desktop/views/vertraege-view.blp:90
 msgid "Contracts"
 msgstr ""
@@ -7516,8 +7516,8 @@ msgid "The Kindergeld claim is not a number."
 msgstr ""
 
 #: src/frontends/desktop/views/einstellungen/kinder.ts:215
-#: src/frontends/desktop/views/einstellungen-view.ts:332
-#: src/frontends/desktop/views/einstellungen-view.ts:449
+#: src/frontends/desktop/views/einstellungen-view.ts:356
+#: src/frontends/desktop/views/einstellungen-view.ts:473
 #: src/frontends/desktop/views/projekt-zuordnen-dialog.ts:237
 #: src/frontends/desktop/views/regel-aus-auswahl-dialog.ts:255
 #: src/frontends/desktop/views/umbuchen-dialog.ts:263
@@ -8225,151 +8225,175 @@ msgstr ""
 msgid "Which groups are visible to the outside."
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:74
+#: src/frontends/desktop/views/einstellungen-view.ts:75
 msgid "Documents (DMS)"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:77
+#: src/frontends/desktop/views/einstellungen-view.ts:78
 msgctxt "MCP tool group"
 msgid "Transactions"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:78
+#: src/frontends/desktop/views/einstellungen-view.ts:79
 msgctxt "auto-matching"
 msgid "Matching"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:79
+#: src/frontends/desktop/views/einstellungen-view.ts:80
 msgid "Document workflow"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:82
+#: src/frontends/desktop/views/einstellungen-view.ts:83
 msgid "Invoices (self)"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:177
+#: src/frontends/desktop/views/einstellungen-view.ts:178
 msgid "set via LLM_PROVIDER"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:177
+#: src/frontends/desktop/views/einstellungen-view.ts:178
 msgid "default"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:178
+#: src/frontends/desktop/views/einstellungen-view.ts:179
 msgid "Not configured — check LLM_PROVIDER."
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:179
+#: src/frontends/desktop/views/einstellungen-view.ts:180
 msgid "AI engine"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:190
+#: src/frontends/desktop/views/einstellungen-view.ts:191
 msgid "A provider is connected."
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:191
+#: src/frontends/desktop/views/einstellungen-view.ts:192
 msgid "No provider is connected — log in from the assistant."
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:196
-#: src/frontends/desktop/views/einstellungen-view.ts:210
+#: src/frontends/desktop/views/einstellungen-view.ts:197
+#: src/frontends/desktop/views/einstellungen-view.ts:211
 msgid "Test connection"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:197
+#: src/frontends/desktop/views/einstellungen-view.ts:198
 msgid "Asks the model a tiny question — costs a few tokens."
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:201
+#: src/frontends/desktop/views/einstellungen-view.ts:202
 msgid "Testing …"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:206
+#: src/frontends/desktop/views/einstellungen-view.ts:207
 msgid "AI engine does not respond: {message}"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:225
+#: src/frontends/desktop/views/einstellungen-view.ts:226
 msgid "Settings not available: {error}"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:232
+#: src/frontends/desktop/views/einstellungen-view.ts:233
 msgid "Learning mode"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:233
+#: src/frontends/desktop/views/einstellungen-view.ts:234
 msgid ""
 "Shows a “?” next to technical terms — Overview, Reports, USt-VA (VAT return) "
 "and the master data"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:242
+#: src/frontends/desktop/views/einstellungen-view.ts:243
 msgid "Sync automatically"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:243
+#: src/frontends/desktop/views/einstellungen-view.ts:244
 msgid "At start-up and then at fixed intervals, without blocking the view"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:251
+#: src/frontends/desktop/views/einstellungen-view.ts:252
 msgid "Invoices (Qonto)"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:251
-#: src/frontends/desktop/views/einstellungen-view.ts:253
+#: src/frontends/desktop/views/einstellungen-view.ts:252
+#: src/frontends/desktop/views/einstellungen-view.ts:254
 msgid "Minutes, at least 5; 0 = off"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:252
+#: src/frontends/desktop/views/einstellungen-view.ts:253
 msgid "Transactions (Qonto)"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:252
+#: src/frontends/desktop/views/einstellungen-view.ts:253
 msgid "Minutes, at least 15 (rate limit); 0 = off"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:253
+#: src/frontends/desktop/views/einstellungen-view.ts:254
 msgid "Receipts (Paperless)"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:265
+#: src/frontends/desktop/views/einstellungen-view.ts:268
 msgid "MCP server for external agents"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:266
+#: src/frontends/desktop/views/einstellungen-view.ts:269
 msgid "Claude, Cursor, VS Code … — your own client, connected to this app"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:275
+#: src/frontends/desktop/views/einstellungen-view.ts:278
 msgid "Allow writing tools"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:276
+#: src/frontends/desktop/views/einstellungen-view.ts:279
 msgid "Expose mutating MCP tools (default: read-only)"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:283
+#: src/frontends/desktop/views/einstellungen-view.ts:286
 msgid "Connect an external agent …"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:360
+#: src/frontends/desktop/views/einstellungen-view.ts:303
+msgid ""
+"Autonomous — asks only before locking a period, cancelling an invoice or "
+"submitting"
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen-view.ts:304
+msgid "Ask before every change"
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen-view.ts:305
+msgid "Read only — no changes at all"
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen-view.ts:308
+msgid "Assistant autonomy"
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen-view.ts:309
+msgid ""
+"What the assistant may change without asking. Takes effect when the "
+"assistant restarts."
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen-view.ts:384
 msgid "Could not read connections: {error}"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:383
+#: src/frontends/desktop/views/einstellungen-view.ts:407
 msgid "Could not read the ELSTER configuration: {error}"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:407
+#: src/frontends/desktop/views/einstellungen-view.ts:431
 msgid "Could not read the ESt (income tax) configuration: {error}"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:434
+#: src/frontends/desktop/views/einstellungen-view.ts:458
 msgid ""
 "The configuration was changed from outside in the meantime (CLI, MCP or a "
 "second window). The view is reloaded — please repeat the input."
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:447
+#: src/frontends/desktop/views/einstellungen-view.ts:471
 msgid "Saved"
 msgstr ""
 
