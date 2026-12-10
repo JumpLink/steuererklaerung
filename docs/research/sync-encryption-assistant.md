@@ -21,13 +21,17 @@ not re-check is marked *(unverified)*. Proposals are mine and marked as such.
 
 1. **Today nothing is encrypted and nothing syncs.** A backup exists (`VACUUM INTO` copy, lock,
    retention, `docs/app/backup.md`). It is the natural place to start.
-2. **Start with encrypted backups in the [age](https://github.com/C2SP/C2SP/blob/main/age.md)
-   format.** It is the smallest step, it touches no live data, and the person can decrypt with the
-   stock `age` tool without our app, which matters for records kept ten years. Live encryption
-   (SQLCipher) is core work in gjsify and should wait until the sync key design is fixed.
+2. **Start with encrypted backups in the [age](https://c2sp.org/age) format.** It is the smallest
+   step, it touches no live data, and the person can decrypt with the stock `age` tool without our
+   app, which matters for records kept ten years. Because age encrypts to a public recipient, an
+   instance writes encrypted backups **without holding any secret**, a headless server included.
+   Live encryption (SQLCipher) is core work in gjsify and waits. Decision draft:
+   [ADR 0007](../adr/0007-encryption-at-rest-backups-first.md).
 3. **Transport is not the hard part of sync, merging is.** The ledger is a relational application
    database with about 35 tables, not a cache. It has `AUTOINCREMENT` ids, a gap-free invoice
-   counter and locked periods. Begin with *one writer at a time plus conflict detection*, not a CRDT.
+   counter and locked periods. The owner chose **one primary that writes and arbitrates**; the
+   hard parts left are idempotent commands, lost-update detection, version skew and actions with
+   effects outside the app. Decision draft: [ADR 0006](../adr/0006-primary-and-secondary-instances.md).
 4. **No P2P transport reaches every network.** libp2p measured about 70 % hole-punch success.
    The robust answer to the rest is not a better transport, it is an **encrypted store-and-forward
    mailbox** (WebDAV, S3, a Syncthing folder) that two devices never need to reach at the same time.
@@ -87,8 +91,10 @@ at-rest encryption, CRDT metadata, an archive export. Mobile is planned as a Nat
 | Own container with WebCrypto (AES-GCM + PBKDF2) | same as age | we own a format forever, PBKDF2 instead of Argon2 | **not recommended**; age is a published spec |
 
 age's passphrase mode uses scrypt, so the Argon2 gap in WebCrypto does not matter for backups. The
-JS implementation [typage](https://github.com/FiloSottile/typage) is the candidate library *(whether
-it runs under GJS is unverified; measure it in a spike before committing)*.
+JS implementation [typage](https://github.com/FiloSottile/typage) (`age-encryption` 0.3.1 on npm)
+depends only on `@noble/ciphers`, `@noble/curves`, `@noble/hashes`, `@noble/post-quantum` and
+`@scure/base` (`npm view`, 2026-12-10): pure JavaScript, so the missing ChaCha20-Poly1305 in
+gjsify does not block it. Whether it runs under GJS and how fast is measured in a spike (#290).
 
 ### What at-rest encryption does not do
 
@@ -98,14 +104,17 @@ protection. The threat it addresses is lost devices and copied backups.
 
 ### Keys
 
-- **Linux:** libsecret or the Flatpak `org.freedesktop.portal.Secret` portal. Whether the portal
-  works for our app id is *unverified*.
-- **Android:** Android Keystore, binding from the NativeScript side *unverified*.
-- **Recovery:** a passphrase wraps a random 32-byte vault key; a printable recovery key is the
-  second wrapper. Without one of the two the data is gone, which the first-run text must say.
-- **One vault key, wrapped per device and per passphrase** (proposal). Then a device joins by
-  receiving the wrapped key, and revocation means a new key epoch. A revoked device keeps what it
-  already had.
+The first draft had one vault key shared by all devices. The revised drafts split it in two,
+because the jobs differ:
+
+| Key | Job | Where it lives | Revocation |
+|---|---|---|---|
+| **Archive key** (one age identity per vault, [ADR 0007](../adr/0007-encryption-at-rest-backups-first.md)) | backups and archives; only *restoring* needs the secret half | recovery sheet, passphrase-encrypted identity file next to the backups, optionally the keyring of UI devices | rotate; old identities stay in the identity file |
+| **Device keys** (age identity, Ed25519, TLS certificate per instance, [ADR 0006](../adr/0006-primary-and-secondary-instances.md)) | sync channel, snapshots, mailbox messages | keyring, or `STEUER_DEVICE_KEY_FILE` on a headless instance | drop from the primary's registry; no re-keying of the vault |
+
+Keyring access today goes through `secret-tool`, Keychain and DPAPI
+(`app/src/core/secrets/store.ts:5-14`). Whether the Flatpak Secret portal works for our app id,
+and the Android Keystore from the NativeScript side, are *unverified*.
 
 ## 3. Serverless sync
 
@@ -185,50 +194,26 @@ merge stay ours.
 
 ### Decided direction: primary and secondary instances
 
-The owner decided on 2026-12-10 (this section records the decision and my design draft; the draft
-is a proposal until it becomes an ADR).
+The owner decided on 2026-12-10: one instance, chosen by the person (by default the first one set
+up), is the **primary**. It alone writes the authoritative data and resolves conflicts. Any other
+instance is a **secondary** that edits offline and sends its edits as commands. The app works fully
+offline and syncs in the local network; Internet transport and online storage are optional, with
+several backends. The primary may run headless on a server or NAS, or be a desktop or phone.
+Android must not hold back the transport choice.
 
-**Decisions**
+The design lives in [ADR 0006](../adr/0006-primary-and-secondary-instances.md), not here, so there
+is one version of it. What the revision on 2026-12-10 added to the first draft, and why:
 
-- One instance is the **primary** of a vault. It is the only writer of the authoritative data and
-  the arbiter of conflicts. Any other instance is a **secondary**.
-- The person picks the primary. The default is the first instance they set up, in practice the
-  desktop. The role can move to another instance (promotion).
-- The app works **fully offline**. Sync works in the local network without Internet. Internet
-  transport and online storage are **optional**; several storage backends are supported.
-- The primary may run **headless** on a server or NAS with the same software. An instance with a UI
-  (desktop, phone) can hold the role as well. Headless is optional, never required.
-- Android must not hold back the transport choice: if WebRTC is the better transport, use it and
-  extend gjsify where it falls short.
-
-**Draft: roles and flow**
-
-1. **Secondaries keep a local copy and may edit offline.** Each edit is recorded as a command (the
-   action the person or assistant ran, with a client-generated id) in an *outbox*, and shown on top
-   of the local copy as *pending*.
-2. **On contact the secondary sends its outbox.** The primary runs each command through the same
-   rules as a local edit and answers per command: *accepted*, *accepted with change* (for example
-   it assigned the invoice number) or *rejected with a reason* (for example the period is locked).
-   Rejected commands land in a list for the person; nothing is lost silently.
-3. **The primary then ships its state.** The ledger is small, so the starting point is an encrypted
-   snapshot (`VACUUM INTO`, as the backup already does) plus documents by content hash. The
-   secondary replaces its copy and replays its still-pending commands on top. Deltas come later if
-   the size ever demands them.
-4. **Because only the primary writes**, the three `AUTOINCREMENT` tables, the gap-free invoice
-   counter and the period locks need no change. They are written where the authority is.
-   Invoices drafted on a secondary get their number when the primary accepts them. Issuing an
-   invoice number offline on a secondary is therefore not possible; reserved number ranges per
-   device remain a later option if that hurts.
-5. **Promotion carries an epoch number.** Every command and snapshot names the epoch. Promoting a
-   secondary increases it; instances reject traffic from an older epoch. This prevents two
-   primaries (split brain). If the old primary is gone, the promoted secondary loses whatever the
-   old primary had not yet shipped, and the app must say so before the person confirms.
-6. **Topology is a star.** Secondaries talk to the primary, not to each other. Two phones cannot
-   sync directly; they sync through the primary or after a promotion.
-7. **Role is not network direction.** Whoever can listen listens (a headless primary always can; a
-   phone primary usually cannot). Either side may dial. After connecting, the channel is the same.
-8. **The assistant** writes on a secondary like any other edit: a command. The backup-before-write
-   rule (ADR 0005) and the locked-period check apply on the primary.
+| Added | Why the first draft was not enough |
+|---|---|
+| Idempotent commands (processed ids stored with their answer) | an acknowledgement lost on a flaky link would book an edit twice |
+| Row-hash preconditions and a *conflict* answer | "the primary decides" alone silently overwrites the primary's newer edit with the secondary's older one (lost update) |
+| A journal of accepted commands on the primary, including its own writes | trail per device; recovery after a forced promotion; later deltas |
+| Schema versions on snapshots and commands, "update the primary first" | a phone with an older app would open a newer snapshot or send inputs the primary no longer understands |
+| Two-phase actions with outside effects, run on the device with the credentials | a headless primary cannot ask for a FinTS TAN or an ELSTER PIN |
+| Secrets stay per device | they live in each device's keyring today and should not travel by default |
+| Separate archive and device keys | revoking a device no longer means re-keying every backup; backups need no secret on the server |
+| Signed mailbox objects | age does not authenticate the sender; anyone who can write to the folder could inject commands |
 
 **Prerequisite, checked 2026-12-10: the command model needs new groundwork.** There is no action
 registry and no generic command envelope. `app/src/core/actions/index.ts` only re-exports named
@@ -239,48 +224,10 @@ A background pass estimated that 60 to 70 percent of the business writes go thro
 functions *(an estimate, not a count)*. Writers outside them include the store package
 (`packages/store/src/transactions/store.ts`, `ledger/periods.ts`), the built-in DMS provider
 (`packages/dms/src/builtin-provider.ts`), the manifest and settings writers, and CLI exporters.
-The existing assistant change log records tool, field names and outcome, not values
-(`app/src/core/actions/assistant/change-log.ts:4-47`), so it cannot be replayed.
-
-So stage 1 starts with a *command layer*: a registry of write actions, each with a serializable
-input schema (reuse the zod schemas the MCP tools already carry), a client-generated command id,
-and the epoch. The MCP tools, CLI and UI then call the registry instead of the loose functions.
-Some actions cannot run on a secondary at all and must be marked so: bank sync, mail sending,
-DMS upload and ELSTER submission need credentials or the network and belong to the primary.
-
-**Transport layers** (all carry the same encrypted protocol; the app tries them by what is
-available, fastest first):
-
-| Layer | Needs | Works offline from the Internet |
-|---|---|---|
-| LAN, direct: beacon or manual address from the QR code | nothing | yes |
-| Direct address of the primary: port forward, reverse proxy or VPN, set once | the person's setup | no |
-| WebRTC DataChannel (STUN, signaling through the primary or a channel the person chooses) | STUN server | no |
-| Storage mailbox: a folder (covers Syncthing, Nextcloud client, USB stick), WebDAV, S3-compatible | the person's storage | no, but needs no simultaneous presence |
-
-Google Drive or OneDrive need OAuth and an app registration; later, if wanted.
-
-**Key on a headless primary.** A NAS must start without a person typing a passphrase. A key file
-is acceptable. Better than an environment variable: environment values show up in `/proc`, in
-logs and in child processes (the MCP server and the assistant are children of the app). So
-`STEUER_KEY_FILE=/path` (mode 0600, systemd credentials or a container secret where available),
-with the file outside the data directory and excluded from backups. Then a stolen disk or a copied
-backup is useless, while the server itself can read the data, which is the same trade-off every
-unattended service makes. Say that plainly in the privacy text.
-
-**Stages (proposal)**
-
-| Stage | Content | Needs |
-|---|---|---|
-| 0 | encrypted backup (age), vault key, recovery key, key file for headless, privacy text | spike: typage under GJS; key storage on Flatpak |
-| 1 | roles, QR pairing, LAN connection, command outbox, snapshot shipping, epoch and promotion | command layer (registry, schemas, ids); server side of the channel in gjsify; Flatpak network permission |
-| 2 | direct address of the primary; headless mode (`serve`) | key file; documentation for port forwarding or VPN |
-| 3 | storage mailbox: folder first, then WebDAV, then S3 | one transport interface; only ciphertext leaves the device |
-| 4 | WebRTC as a further layer | gjsify WebRTC readiness (see [gjsify gaps](#gjsify-gaps)) |
-
-The mailbox comes before WebRTC on purpose: it works through CGNAT and firewalls and needs no
-simultaneous presence. WebRTC matters most when a phone primary must be reached without a stable
-address.
+The assistant change log records tool, field names and outcome, not values
+(`app/src/core/actions/assistant/change-log.ts:4-47`), so it cannot be replayed. The ledger schema
+is versioned (`SCHEMA_VERSION = 27`, `packages/store/src/ledger/schema.ts:22`), which the version
+rule in ADR 0006 builds on.
 
 ### Mobile first and Priel
 
@@ -295,7 +242,7 @@ What follows for this research (proposals):
 
 - **The phone is mostly a secondary that is open for short moments.** Mobile systems limit work in
   the background, so the secondary should dial the primary when the app opens or on request, not
-  run a resident sync service. This is why role and network direction are separate above.
+  run a resident sync service. This is why ADR 0006 separates role and network direction.
 - **Sync UI maps onto Priel widgets.** Pull-to-refresh is the natural "sync now". The list of
   pending and rejected commands is a list of rows where a swipe retries or discards. Pairing needs
   a camera view for the QR code (`@gjsify/media-capture`, QR decoding unchecked).
@@ -308,8 +255,39 @@ What follows for this research (proposals):
 
 ### gjsify gaps
 
-To be filled from the measurement of 2026-12-10 (server side of TLS and WebSocket, crypto
-backends, LAN discovery, WebRTC readiness, SQLite options, platforms).
+Measured on 2026-12-10 in a fresh worktree of `gjsify/gjsify` at `origin/main`. Paths are relative
+to its `packages/`. I re-checked the rows marked ✓ myself; the others come from a background pass
+with `file:line` evidence that I did not open.
+
+| Need (ADR 0006 / 0007 step) | State | Evidence |
+|---|---|---|
+| TLS server with client certificates (mutual TLS) | present ✓ | `node/tls/src/tls-server.ts:2` |
+| Pinning the peer | certificate fingerprint through our own `checkServerIdentity`; no SPKI pinning | background pass |
+| TLS `minVersion`, `ciphers` | **inert**, GnuTLS decides ✓ | `node/tls/src/index.ts:6-7` |
+| WebSocket server over TLS | present, lifecycle tested ✓ | `node/ws/src/wss-lifecycle.spec.ts` |
+| scrypt, HKDF, X25519, Ed25519, AES-GCM | present ✓ | `node/crypto/src/scrypt.ts`; `web/webcrypto/src/subtle.ts` |
+| ChaCha20-Poly1305, Argon2 | **missing** ✓ (a test asserts `CHACHA20` is rejected) | `web/webcrypto/src/index.spec.ts:1595-1600`; not needed by typage |
+| UDP multicast and broadcast (beacon) | API present ✓, behaviour per background pass | `node/dgram/src/index.spec.ts:70-74` |
+| mDNS / DNS-SD | **missing** ✓ (no Avahi or mDNS code) | grep over `node`, `web`, `gjs` |
+| File locks (`flock`) | **missing** ✓ | grep over `node/fs/src` |
+| SQLite hot backup (`backup()`), loading extensions, SQLCipher | **missing** ✓ (only stubs in the browser build); `VACUUM INTO` works through `exec` | `node/sqlite/src/browser.ts:80-84`; nothing in `database-sync.ts` |
+| Generic WebDAV client | **missing**: `gjs/dav` is CalDAV and CardDAV over `fetch` ✓ | `gjs/dav/README.md:3` |
+| S3 client | **missing** ✓ | no package |
+| WebRTC DataChannel | present (binary, two peers in one process, `restartIce`); needs system GStreamer and libnice | background pass; `web/webrtc/README.md` |
+| Windows | native bridges (TLS, SQLite, HTTP/2, WebRTC) have no Windows prebuild | package list ✓; background pass |
+| Android (NativeScript) | client and bridge paths only: no server stack, no WebRTC, crypto limited to hash, HMAC and random | background pass |
+
+What this means per step (proposals; each item is core work in gjsify with tests):
+
+| Step | gjsify work | Can the app proceed without it? |
+|---|---|---|
+| ADR 0007 backups | none known; a streaming tar writer if none runs under GJS (spike) | yes |
+| ADR 0006 command layer | `flock` in `node:fs` | yes, with a lock file like the backup's |
+| Local-network channel | SPKI pinning (optional); mDNS via Avahi's D-Bus API over Gio, which needs no typelib | yes: UDP beacon and the QR address |
+| Storage mailbox | a generic WebDAV client (extend `@gjsify/dav`); an S3 client with SigV4 on `fetch` | folder backend first, needs neither |
+| WebRTC | Windows prebuild; GStreamer `webrtcbin` and libnice in the Flatpak runtime *(unverified)* | yes, it is the last channel |
+| Android | server stack, WebRTC and WebCrypto on NativeScript | a phone secondary only dials and needs no server stack; a phone *primary* is reached through the mailbox or WebRTC until it has one |
+| Live encryption (later) | a SQLCipher build of `sqlite-native` | yes, deferred |
 
 ## 4. The assistant and lotsman
 
@@ -398,31 +376,53 @@ answer), and until then ship **C**. It keeps the app clean and loses nothing tha
 2. Fix the stale docs in one commit: `lotsman-embed.ts:19-21`, `lotsman-entwicklung.md:6,10`,
    lotsman `README.md:14,150` (still says one adapter).
 3. Choose the lotsman target: `^0.7.0` brings push-to-talk and a GStreamer requirement; the agent
-   picker and usage indicator need a release after 0.7.0 or a commit pin.
+   picker and usage indicator need a release after 0.7.0 or a commit pin. The GStreamer
+   requirement is not extra weight for this app in the long run: the WebRTC channel of ADR 0006
+   needs GStreamer in the Flatpak too.
 4. Then the setup page, after lotsman has released the picker.
+
+## 5. Overall order (proposal)
+
+Four tracks. Tracks A, B and D do not depend on each other and can run side by side; C waits for A
+and B.
+
+| Track | Steps | Issues | Waits for |
+|---|---|---|---|
+| **A. Encryption** | age spike; archive key, recovery sheet, passphrase identity file; encrypted backup and restore; privacy text | #290, #291 | nothing |
+| **B. Command layer** | measure the write paths exactly; registry and envelope; journal; row-hash preconditions; move the bypassing writers behind it; transaction store lock | #292 | nothing |
+| **C. Sync** | device keys and pairing; local-network channel; headless `serve`; epoch and promotion; mailbox; WebRTC | #293 | A (key handling), B |
+| **D. Assistant** | ADR 0005 step 3; stale docs; lotsman target; setup page | none yet | lotsman release for the picker |
+| later | sync UI and touch widgets with Priel | #294 | C |
+
+ADR 0005 step 3 lets the assistant write through today's action functions. When track B lands, the
+assistant's writes move onto the command layer like every other caller; step 3 does not have to
+wait for it.
 
 ## Decisions for you
 
-Answered on 2026-12-10: concurrent editing (one primary, chosen by the person, arbitrates; see
-[Decided direction](#decided-direction-primary-and-secondary-instances)), invoice numbers (the
-primary assigns them), headless key (a key file is acceptable), and the offline and optional
-Internet scope.
+Answered on 2026-12-10: one primary, chosen by the person, writes and arbitrates; the primary
+assigns invoice numbers; a key file on a headless instance is acceptable; the app works fully
+offline with optional Internet transport and storage; Android and Priel are no blocker; sync core
+and encryption before the UI.
 
-Still open:
+Still open, here:
 
-1. **Threat model for stage 0:** lost devices and copied backups only, or also a compromised user
-   session (then the answer is different and much heavier)? The headless key file assumes the
-   first.
-2. **Third-party infrastructure:** are public STUN servers acceptable for the WebRTC layer, or
-   only the LAN, a direct address and the mailbox?
-3. **Claude in the Flatpak:** ask Anthropic (way A), or ship way C now?
-4. **Lotsman target:** `^0.7.0` now, or wait for the release with the agent picker?
+1. **Threat model:** lost devices and copied backups only, or also a compromised user session (then
+   the answer is different and much heavier)? Both ADRs assume the first.
+2. **Claude in the Flatpak:** ask Anthropic (way A), or ship way C now?
+3. **Lotsman target:** `^0.7.0` now, or wait for the release with the agent picker?
+
+Still open, in the ADRs: post-quantum recipients by default (ADR 0007, after the spike); raw bank
+transactions into the ledger, documents on the phone, secrets at pairing, public STUN servers and
+invoice number ranges (ADR 0006, "Open decisions").
 
 ## Open points
 
-- typage, SPAKE2 and libp2p under GJS; Avahi typelib and `node:dgram` multicast under GJS.
+- typage under GJS, speed and memory, post-quantum recipients, a streaming tar writer (spike #290).
+- SPAKE2 and libp2p under GJS (only needed for a typed pairing code or a libp2p channel, neither
+  planned).
 - GStreamer `webrtcbin` and libnice plugins in the Flatpak runtime; Secret portal for our app id.
 - Android Keystore from the NativeScript side.
 - Iroh and Hyperswarm success rates: none found in primary sources.
-- Legal retention rules for tax records (GoBD-style immutability) were not assessed; ask a
-  professional before claiming compliance.
+- Legal retention rules for tax records (GoBD immutability and traceability) were not assessed. The
+  journal in ADR 0006 helps traceability, but ask a professional before claiming compliance.

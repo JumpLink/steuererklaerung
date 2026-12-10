@@ -11,49 +11,70 @@
 ## Context
 
 Nothing the app stores is encrypted, and there is no archive format. The backup (`VACUUM INTO`
-copy, lock, retention) copies the ledger, the transaction store and downloaded invoices in the
-clear. The same key hierarchy must later protect snapshots in transit and in a storage mailbox
-([ADR 0006](0006-primary-and-secondary-instances.md)).
+copy, lock, retention 10) writes a folder with the ledger, the transaction store and downloaded
+invoices in the clear (`docs/app/backup.md`). Tax records are kept for about ten years, so whatever
+format we choose must still open in ten years, ideally without this app.
 
-The threat this addresses is a **lost device or a copied backup**. It does not protect a running
-session, malware running as the person, or the assistant, which reads the data on purpose. The
-privacy text says so.
+The threat this addresses is a **lost device or a copied backup** (a USB stick, a cloud folder, a
+storage mailbox from [ADR 0006](0006-primary-and-secondary-instances.md)). It does not protect a
+running session, malware running as the person, or the assistant, which reads the data on purpose.
+The privacy text says so.
 
 ## Decision
 
-1. **Backups are encrypted in the [age](https://github.com/C2SP/C2SP/blob/main/age.md) format**,
-   as a published specification, so a person can decrypt with the stock `age` tool without this
-   app. We do not invent a container. Passphrase mode uses scrypt, so WebCrypto's missing Argon2
-   does not matter here.
-2. **One random vault key** (32 bytes) protects the vault. It is wrapped by a passphrase and by a
-   printable **recovery key**. Without one of the two the data is gone; the first-run text says so.
-   A device receives the wrapped key at pairing; revoking a device means a new key epoch, and a
-   revoked device keeps what it already had.
-3. **Key storage** per platform: the OS keyring where one exists (libsecret, the Flatpak Secret
-   portal, Keychain, DPAPI, Android Keystore). **Headless** instances read the key from a file
-   named by `STEUER_KEY_FILE` (mode 0600, systemd credentials or a container secret where
-   available), outside the data directory and excluded from backups. The key is never an
-   environment value, because those show up in `/proc`, in logs and in child processes such as the
-   MCP server and the assistant. The privacy text states that such a server can read its own data.
-4. **Live encryption is deferred.** SQLCipher for `ledger.db` is a gjsify core change (a SQLCipher
-   build of the SQLite binding) and every process (app, CLI, MCP) would need the key. It follows
-   once the sync key design is settled. Full-disk encryption is documented as the baseline.
-5. **Library:** [typage](https://github.com/FiloSottile/typage) is the candidate for age under
-   GJS. Whether it runs there is checked in a spike before anything else is built on it; if it
-   does not, the fix is in gjsify or a native age binding.
+1. **The format is [age](https://c2sp.org/age)** (a published specification with a stock command
+   line tool; Debian, Fedora and Homebrew package it). We do not invent a container. The library
+   is [typage](https://github.com/FiloSottile/typage) (`age-encryption` on npm, 0.3.1), which is
+   pure JavaScript on `@noble/*`. It needs no ChaCha20-Poly1305 or scrypt from gjsify, so the
+   missing WebCrypto algorithms do not block it.
+2. **An encrypted backup is one file**, `<timestamp>.steuer-backup.tar.age`: the existing backup
+   folder as a tar stream, encrypted while it is written. Restore with stock tools is
+   `age -d -i identity | tar x`. One file is also the *archive* the owner asked for: it can be
+   moved, stored offline or handed to a tax advisor. Unencrypted backups keep today's folder form.
+3. **The vault has one age identity, the *archive key*.** Its public half (the *recipient*, an
+   `age1…` string) is not secret and is stored in the manifest. **Writing a backup needs only the
+   recipient**, so every instance, including a headless one, encrypts backups without holding any
+   secret. Only restoring needs the identity.
+4. **The person holds the identity in two forms:**
+   - a **recovery sheet**: the identity string plus a QR code, printed or saved once at setup;
+   - an **identity file encrypted with a passphrase** (age's scrypt recipient), stored next to the
+     backups, so the passphrase alone restores on a new machine.
+
+   UI instances may also keep the identity in the OS keyring (`secret-tool`, Keychain, DPAPI, as
+   `app/src/core/secrets/store.ts` already does for other secrets) so a restore needs no typing.
+   Losing both the sheet and the passphrase loses the backups; the setup text says so.
+5. **Rotation keeps old backups readable.** A new archive key encrypts new backups; the identity
+   file holds the old identities as well (an age identity file may list several).
+6. **Post-quantum is the default if the spike confirms it.** age defines a hybrid ML-KEM-768 +
+   X25519 recipient (`age1pq…`), and typage depends on `@noble/post-quantum`. Backups that sit in
+   other people's storage for ten years are the case "store now, decrypt later" is about. The spec
+   says not to mix post-quantum and classic recipients in one file, so the vault uses one kind.
+7. **Device keys are not the archive key.** Keys for the sync channel and for encrypting snapshots
+   to one device belong to ADR 0006; a revoked device never had the archive key unless the person
+   stored it there.
+8. **Live encryption is deferred.** SQLCipher for `ledger.db` is a gjsify core change (the binding
+   links plain libsqlite3, `@gjsify/sqlite-native`) and every process (app, CLI, MCP, sync) would
+   need the key at start. It is reconsidered after sync. Full-disk encryption is documented as the
+   baseline.
 
 ## Order of work
 
-1. **Spike:** age encrypt and decrypt (passphrase and recipient) under GJS and Node, with demo data
-   and a measurement of time and memory for a realistic ledger size.
-2. **Vault key, passphrase and recovery key**, key storage per platform, `STEUER_KEY_FILE`.
-3. **Encrypted backup** (`steuer backup create` and the desktop button) with a restore command and a
-   test that decrypts with the stock `age` tool.
-4. **Privacy and manual text.**
-5. Later: encrypted snapshots for sync, then live encryption.
+1. **Spike** (#290): typage under Node and GJS, both directions against `/usr/bin/age`;
+   passphrase, X25519 and `age1pq`; passphrase-encrypted identity files; time and memory for 1, 50
+   and 500 MB; a tar writer that streams under GJS.
+2. **Archive key**: generation at setup, recovery sheet, passphrase identity file, recipient in the
+   manifest, optional keyring copy.
+3. **Encrypted backup** (`steuer backup create --encrypt`, the desktop button, the background
+   backup) and `steuer backup restore`, with a test that decrypts the file with the stock `age`
+   tool and one that restores into an empty data directory.
+4. **Privacy and manual text**: what it protects and what not; how to restore without the app.
+5. Later: live encryption, after ADR 0006.
 
 ## Consequences
 
-- Existing unencrypted backups stay readable; the person can re-encrypt them.
-- Losing both passphrase and recovery key loses the data; there is no reset.
-- The headless key file is a deliberate trade-off against unattended start.
+- Backups can be written by an unattended server without a secret on that server.
+- Existing unencrypted backups stay readable; the person can re-create them encrypted.
+- No reset exists: no sheet and no passphrase means no backups.
+- A dependency on typage and `@noble/*` (both by authors with a track record in cryptography,
+  audited parts per their READMEs *(unverified)*); the stock `age` tool is the escape hatch if the
+  library ever disappears.
