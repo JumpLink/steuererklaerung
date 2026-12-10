@@ -1,0 +1,203 @@
+# 6. Sync between instances: one primary, any number of secondaries
+
+- Status: **Proposed** (the direction was decided by the owner on 2026-12-10; the protocol details
+  below await review). All steps are **planned, not implemented**.
+- Date: 2026-12-10
+- Deciders: Pascal Garber
+- Related: [research note](../research/sync-encryption-assistant.md),
+  [ADR 0005](0005-assistant-writes-in-two-tiers.md), [ADR 0007](0007-encryption-at-rest-backups-first.md)
+
+## Context
+
+The app should run on a desktop, a phone and, headless, on a server or NAS, with the same
+software. The devices reconcile when they see each other, find the best path on their own (local
+network first), and work **without Internet and without any server of ours**. Online storage and
+Internet transport are optional.
+
+The ledger is a relational application database (about 35 tables), not a cache. It has gap-free
+invoice numbers, locked periods and three `AUTOINCREMENT` tables. Merging two writers correctly
+for these rules needs one authority. No transport reaches every network, so the design must not
+depend on a direct peer connection.
+
+Today there is no command layer: `app/src/core/actions` holds named functions, frontends call them
+directly, and some writers bypass them (research note, "Prerequisite"). The transaction store is
+NDJSON rewritten whole without a lock, and gjsify has no `flock`.
+
+## Decision
+
+### Roles (decided by the owner)
+
+1. **One instance is the primary of a vault**: the only writer of authoritative data and the
+   arbiter of conflicts. All others are **secondaries**.
+2. **The person chooses the primary.** Default: the first instance set up. The role can move. A
+   headless instance and an instance with a UI can both hold it; headless is optional.
+3. **The app works fully offline** and syncs in the local network without Internet. Internet
+   transport and online storage are optional; several storage backends are supported.
+
+### Commands and the journal (proposal)
+
+4. **Every write is a command**, on every instance, including the primary's own writes. A command
+   is an envelope: `id` (UUIDv7, made by the issuing device), `device`, `epoch`, `base_seq` (the
+   primary's journal position the device had seen), `schema` (the action's input schema version),
+   `action`, `input`, `preconditions`, `created_at`. Commands from other devices are signed with
+   the device's Ed25519 key. Order comes from the primary's `seq`, never from `created_at`, which
+   is the device clock and only informative.
+5. **The primary keeps a journal** of processed commands with a gapless sequence number `seq`,
+   written in the same SQLite transaction as the change. The journal is the trail of who changed
+   what from which device (useful for GoBD traceability; not a compliance claim), the basis for
+   later delta sync, and the recovery path after a forced promotion (point 13). One transaction
+   covers only `ledger.db`. A command that also writes files stores them first under their content
+   hash (repeating that is harmless) and commits the journal last; the transaction store and the
+   manifest, which are rewritten in place, are the reason for open decision 1.
+6. **Commands are idempotent.** The journal also records rejected and conflicting commands with
+   their answer. A secondary that resends its outbox after a lost acknowledgement gets the stored
+   answer, never a second booking.
+7. **Updates carry preconditions; creates do not conflict.** An update or delete names the rows it
+   touches and a hash of each row as the device saw it. If a row changed since, the primary does
+   not apply the command and answers *conflict* with both versions. The person resolves it on any
+   device, and the resolution is a new command. The hash is computed by the command layer over the
+   row's canonical form, so no `updated_at` or version column has to be added to the schema. The
+   preconditions cover the rows a command writes, plus any row an action declares it decides on
+   (for example the invoice a payment is matched to); other reads are not checked.
+8. **Answers:** *accepted*, *accepted with change* (the primary assigned an invoice number or
+   normalised a field), *conflict*, *rejected* with a reason (locked period, validation, an
+   unsupported schema version, a revoked device). Commands that depend on a rejected or
+   conflicting one (they reference an id it created) are held as *blocked*, not run. Nothing is
+   dropped silently.
+9. **Ids:** new rows get `TEXT` ids made on the issuing device, which the primary keeps, so later
+   commands in the same outbox can reference them. The three `AUTOINCREMENT` tables and the invoice
+   counter are written only on the primary and need no change.
+
+### State transfer
+
+10. **The primary ships a snapshot**: the ledger (`VACUUM INTO`, which gjsify supports through
+    `exec`), the transaction store and the manifest, named by `(epoch, seq, schema version)`,
+    encrypted to the active devices and signed by the primary. Documents travel
+    separately, content-addressed, and only the missing ones; a phone may fetch them on demand.
+    The secondary replaces its copy and replays its still-pending commands locally so its view
+    shows them as *pending*. Deltas from the journal are a later optimisation.
+11. **Version skew is explicit.** A secondary refuses a snapshot with a newer schema than it knows
+    and asks the person to update; it keeps working on its old copy, its outbox survives. The
+    primary accepts commands whose action schema it still supports (each action declares a schema
+    version and, when it changes, an upgrade of old inputs) and rejects newer ones. The rule for
+    the person: update the primary first.
+12. **Secrets do not sync.** Keyring entries stay on the device that created them; the manifest
+    names them, each device fills its own. An opt-in transfer at pairing can come later.
+
+### Promotion
+
+13. **The epoch guards against two primaries.** Every command and snapshot names it; instances
+    reject traffic from an older epoch.
+    - **Planned handover:** the old primary ships a final snapshot and its journal, then demotes
+      itself. Nothing is lost.
+    - **Forced promotion** (the old primary is gone): the person promotes a device, and the epoch
+      increases. The device registry travels in every snapshot, so each secondary knows the
+      other devices' keys. A secondary accepts a promotion only from a registered device and only
+      after the person confirms it on that secondary, because otherwise any paired device could
+      make itself primary. If the old primary returns, it learns under the same rule that it was
+      demoted, and its journal entries after the last snapshot the new primary had become its
+      outbox: they are submitted as commands and go through the normal conflict rules. Entries
+      with effects outside the app (an invoice sent with a number, an ELSTER submission) cannot
+      be redone; they come back as conflicts for the person. The app says this before the person
+      confirms a forced promotion.
+
+### Actions with effects outside the app
+
+14. **Bank sync, mail sending, DMS upload and ELSTER submission run on the device that has the
+    credentials, while it is connected to the primary.** They are two-phase: the device reserves
+    on the primary (for example the invoice gets its number and the state *sending*), runs the
+    action, and reports the result as a command. An offline secondary can prepare but not send.
+    This is needed because a headless primary cannot ask for a FinTS TAN or an ELSTER certificate
+    PIN, and because the credentials stay where they were set up (point 12). A second import of
+    the same bank day is deduplicated by the transaction store's existing key.
+
+### Devices and channels
+
+15. **Each instance has device keys** that never leave it: an age identity of the same kind as the
+    archive key in ADR 0007 (snapshots and mailbox messages are encrypted to it), an Ed25519
+    signing key and a self-signed TLS certificate. A
+    headless instance reads them from a file named by `STEUER_DEVICE_KEY_FILE` (mode 0600, outside
+    the data directory, not in backups; systemd credentials or a container secret where
+    available), never from an environment value. The archive key from ADR 0007 is a different key
+    and is not needed for sync.
+16. **Pairing** shows a QR code on the primary with its addresses, a one-time 128-bit secret and its
+    key fingerprints. The new device connects and proves the secret with a MAC over both TLS
+    certificate fingerprints, so a machine in the middle cannot relay the proof; then it sends its
+    public keys, and the primary adds it to its device registry. Both sides pin each other's keys;
+    there is no certificate authority. **Revoking** a device removes it from the registry: it gets
+    no further snapshots, its connections are refused, and its mailbox objects are ignored. It
+    keeps what it already had, and the storage credentials it knew should be changed.
+17. **Topology is a star; role is not network direction.** Secondaries talk only to the primary.
+    Whoever can listen listens, either side may dial, and the message protocol is the same on
+    every channel:
+
+    | Channel | Encryption and identity | Needs |
+    |---|---|---|
+    | Local network: a UDP beacon, or the address from the QR code | WebSocket over mutual TLS, pinned certificates | nothing |
+    | A direct address of the primary (port forward, reverse proxy, VPN) | same | the person's setup |
+    | Storage mailbox: a folder (also Syncthing, a Nextcloud client, a USB stick), WebDAV, S3-compatible | every object age-encrypted to the reader and signed by the writer, because age alone does not authenticate the sender | the person's storage |
+    | WebRTC DataChannel | DTLS with the certificate fingerprint pinned; signaling through the mailbox or the primary | a STUN server |
+
+    The mailbox needs no simultaneous presence and works behind CGNAT, which is why it comes
+    before WebRTC. Object names in the mailbox are keyed hashes, so the storage operator learns
+    sizes and timing, not content or which documents repeat.
+
+### Frontends and platforms (recorded 2026-12-10, not a priority now)
+
+18. **All frontends share one core.** The owner plans an **Android** version and a **web** version
+    besides desktop, CLI, MCP and headless. None of them gets its own data logic: every write goes
+    through the command layer, so this ADR holds for all of them. The command layer and the sync
+    core therefore contain no UI code.
+19. **The web version is a frontend of the instance it runs on, not a sync device.** On a server or
+    NAS it is an optional UI of the headless primary, served by the same process family as `serve`.
+    The browser keeps no copy and holds no device keys; its writes are local commands of that
+    primary. A browser that works offline and syncs itself would be a secondary of its own kind
+    (browser storage, WebCrypto) and is not planned.
+20. **Exposing the web UI needs authentication and TLS first.** `steuer web` exists today, binds to
+    `127.0.0.1` on purpose and has no login (`app/src/frontends/web/server.ts:10-11,56`), because
+    it shows figures and tax ids. Before it may listen on a network address it needs a login (per
+    person, not a shared token in a URL), TLS (its own certificate or behind the person's reverse
+    proxy) and a rule that keeps the sync port and the web port apart in what they accept.
+21. **Android** runs the same core through NativeScript (`docs/android/target-gap.md`). A phone is
+    usually a secondary that dials; as a primary it is reached through the mailbox or WebRTC until
+    gjsify's NativeScript target has a server stack. The gjsify gaps for NativeScript are listed in
+    the research note.
+
+## Order of work
+
+1. **Command layer** (#292, useful without sync): first count the write paths exactly (the
+   research note has only an estimate), then the action registry, input schemas with versions
+   (from the zod schemas the MCP tools carry), the envelope, row-hash preconditions, the journal
+   table, and every writer behind it, including the store package, the built-in DMS provider, the
+   manifest and the settings. The transaction store gets a lock (a lock file, as the backup uses,
+   or `flock` in gjsify) or moves into the ledger.
+2. **Device keys, pairing, registry, revocation.**
+3. **Local-network channel**: beacon, WebSocket over mutual TLS, outbox, answers, snapshot and
+   documents.
+4. **Headless `serve`** and the direct address.
+5. **Epoch, planned handover, forced promotion with journal recovery.**
+6. **Storage mailbox**: folder, then WebDAV, then S3-compatible.
+7. **WebRTC.**
+
+The gjsify work each step needs is listed in the research note ("gjsify gaps") and is done at the
+core, with tests.
+
+## Consequences
+
+- Invoice numbers, period locks and the `AUTOINCREMENT` tables stay where the authority is; a
+  secondary cannot issue a numbered invoice offline.
+- A secondary's edits are provisional until answered. The UI must show *pending*, *conflict*,
+  *blocked* and *rejected* clearly; that UI is later work (#294).
+- Two secondaries never sync with each other directly.
+- The primary must be updated before the secondaries.
+- The assistant writes through commands like any other caller; ADR 0005's backup and
+  locked-period rules apply on the primary.
+
+## Open decisions
+
+1. **Raw bank transactions into the ledger?** One SQLite file makes snapshots consistent and
+   removes the unlocked NDJSON rewrite; the cost is a migration of the transaction store.
+2. **Documents on the phone:** all, or on demand with a cache limit?
+3. **Secrets at pairing:** never, or an opt-in transfer?
+4. **Public STUN servers** for the WebRTC channel: acceptable, or only the person's own?
+5. **Invoice number ranges per device**, so an offline secondary can issue numbers: ever wanted?
