@@ -151,10 +151,9 @@ key from section 2.
 | **Document CRDT** (Automerge, Yjs, Loro) | automatic | same objection | only for unimportant metadata |
 | **File sync** (Syncthing on the data folder) | by file, conflict copies | SQLite files and live WAL must never be synced as plain files | only for documents and backups |
 
-The business rules decide the design, not the library: invoice numbers (issue only on one
-designated device, or reserve number ranges per device), locked periods (a lock operation wins,
-later operations into the period go to a quarantine list for the person), and `AUTOINCREMENT` ids.
-These are proposals from the schema reading, to be confirmed with you.
+The business rules decide the design, not the library: invoice numbers, locked periods and
+`AUTOINCREMENT` ids all need one authority. The owner chose it: see
+[Decided direction](#decided-direction-primary-and-secondary-instances).
 
 ### Web standards, honestly
 
@@ -184,18 +183,133 @@ merge stay ours.
   detail)*.
 - **Ink & Switch local-first essay** states the ideal; for money data we add hard invariants.
 
-### Stages (proposal)
+### Decided direction: primary and secondary instances
+
+The owner decided on 2026-12-10 (this section records the decision and my design draft; the draft
+is a proposal until it becomes an ADR).
+
+**Decisions**
+
+- One instance is the **primary** of a vault. It is the only writer of the authoritative data and
+  the arbiter of conflicts. Any other instance is a **secondary**.
+- The person picks the primary. The default is the first instance they set up, in practice the
+  desktop. The role can move to another instance (promotion).
+- The app works **fully offline**. Sync works in the local network without Internet. Internet
+  transport and online storage are **optional**; several storage backends are supported.
+- The primary may run **headless** on a server or NAS with the same software. An instance with a UI
+  (desktop, phone) can hold the role as well. Headless is optional, never required.
+- Android must not hold back the transport choice: if WebRTC is the better transport, use it and
+  extend gjsify where it falls short.
+
+**Draft: roles and flow**
+
+1. **Secondaries keep a local copy and may edit offline.** Each edit is recorded as a command (the
+   action the person or assistant ran, with a client-generated id) in an *outbox*, and shown on top
+   of the local copy as *pending*.
+2. **On contact the secondary sends its outbox.** The primary runs each command through the same
+   rules as a local edit and answers per command: *accepted*, *accepted with change* (for example
+   it assigned the invoice number) or *rejected with a reason* (for example the period is locked).
+   Rejected commands land in a list for the person; nothing is lost silently.
+3. **The primary then ships its state.** The ledger is small, so the starting point is an encrypted
+   snapshot (`VACUUM INTO`, as the backup already does) plus documents by content hash. The
+   secondary replaces its copy and replays its still-pending commands on top. Deltas come later if
+   the size ever demands them.
+4. **Because only the primary writes**, the three `AUTOINCREMENT` tables, the gap-free invoice
+   counter and the period locks need no change. They are written where the authority is.
+   Invoices drafted on a secondary get their number when the primary accepts them. Issuing an
+   invoice number offline on a secondary is therefore not possible; reserved number ranges per
+   device remain a later option if that hurts.
+5. **Promotion carries an epoch number.** Every command and snapshot names the epoch. Promoting a
+   secondary increases it; instances reject traffic from an older epoch. This prevents two
+   primaries (split brain). If the old primary is gone, the promoted secondary loses whatever the
+   old primary had not yet shipped, and the app must say so before the person confirms.
+6. **Topology is a star.** Secondaries talk to the primary, not to each other. Two phones cannot
+   sync directly; they sync through the primary or after a promotion.
+7. **Role is not network direction.** Whoever can listen listens (a headless primary always can; a
+   phone primary usually cannot). Either side may dial. After connecting, the channel is the same.
+8. **The assistant** writes on a secondary like any other edit: a command. The backup-before-write
+   rule (ADR 0005) and the locked-period check apply on the primary.
+
+**Prerequisite, checked 2026-12-10: the command model needs new groundwork.** There is no action
+registry and no generic command envelope. `app/src/core/actions/index.ts` only re-exports named
+functions (59 files). Frontends call them directly, and the MCP server registers each tool by hand
+with a per-tool zod `inputSchema` (`app/src/frontends/mcp/server.ts:58-127`,
+`app/src/frontends/mcp/tools/transactions.ts:17-30`; zod is a dependency, `app/package.json:94`).
+A background pass estimated that 60 to 70 percent of the business writes go through those
+functions *(an estimate, not a count)*. Writers outside them include the store package
+(`packages/store/src/transactions/store.ts`, `ledger/periods.ts`), the built-in DMS provider
+(`packages/dms/src/builtin-provider.ts`), the manifest and settings writers, and CLI exporters.
+The existing assistant change log records tool, field names and outcome, not values
+(`app/src/core/actions/assistant/change-log.ts:4-47`), so it cannot be replayed.
+
+So stage 1 starts with a *command layer*: a registry of write actions, each with a serializable
+input schema (reuse the zod schemas the MCP tools already carry), a client-generated command id,
+and the epoch. The MCP tools, CLI and UI then call the registry instead of the loose functions.
+Some actions cannot run on a secondary at all and must be marked so: bank sync, mail sending,
+DMS upload and ELSTER submission need credentials or the network and belong to the primary.
+
+**Transport layers** (all carry the same encrypted protocol; the app tries them by what is
+available, fastest first):
+
+| Layer | Needs | Works offline from the Internet |
+|---|---|---|
+| LAN, direct: beacon or manual address from the QR code | nothing | yes |
+| Direct address of the primary: port forward, reverse proxy or VPN, set once | the person's setup | no |
+| WebRTC DataChannel (STUN, signaling through the primary or a channel the person chooses) | STUN server | no |
+| Storage mailbox: a folder (covers Syncthing, Nextcloud client, USB stick), WebDAV, S3-compatible | the person's storage | no, but needs no simultaneous presence |
+
+Google Drive or OneDrive need OAuth and an app registration; later, if wanted.
+
+**Key on a headless primary.** A NAS must start without a person typing a passphrase. A key file
+is acceptable. Better than an environment variable: environment values show up in `/proc`, in
+logs and in child processes (the MCP server and the assistant are children of the app). So
+`STEUER_KEY_FILE=/path` (mode 0600, systemd credentials or a container secret where available),
+with the file outside the data directory and excluded from backups. Then a stolen disk or a copied
+backup is useless, while the server itself can read the data, which is the same trade-off every
+unattended service makes. Say that plainly in the privacy text.
+
+**Stages (proposal)**
 
 | Stage | Content | Needs |
 |---|---|---|
-| 0 | encrypted backup (age), vault key, recovery key, privacy text | spike: typage under GJS; key storage on Flatpak |
-| 1 | QR pairing, LAN beacon, one-writer handover with conflict detection | WebRTC or plain TCP on the LAN; Flatpak network permission |
-| 2 | encrypted store-and-forward mailbox: WebDAV or S3 or a Syncthing folder | one transport interface; clients only upload ciphertext |
-| 3 | operation log with merge rules, device-scoped ids | schema migration; invoice number rule |
-| 4 | Internet P2P as an optional accelerator (WebRTC with STUN, or an Iroh sidecar) | decision on public relays |
+| 0 | encrypted backup (age), vault key, recovery key, key file for headless, privacy text | spike: typage under GJS; key storage on Flatpak |
+| 1 | roles, QR pairing, LAN connection, command outbox, snapshot shipping, epoch and promotion | command layer (registry, schemas, ids); server side of the channel in gjsify; Flatpak network permission |
+| 2 | direct address of the primary; headless mode (`serve`) | key file; documentation for port forwarding or VPN |
+| 3 | storage mailbox: folder first, then WebDAV, then S3 | one transport interface; only ciphertext leaves the device |
+| 4 | WebRTC as a further layer | gjsify WebRTC readiness (see [gjsify gaps](#gjsify-gaps)) |
 
-Stage 2 comes before Internet P2P on purpose: it works through CGNAT and firewalls, needs no
-simultaneous presence and covers the case where hole punching fails.
+The mailbox comes before WebRTC on purpose: it works through CGNAT and firewalls and needs no
+simultaneous presence. WebRTC matters most when a phone primary must be reached without a stable
+address.
+
+### Mobile first and Priel
+
+The owner builds the app mobile first, for touch, and will use [Priel](https://github.com/JumpLink/priel) (the
+owner's own Adwaita widget library, C on GTK 4, LGPL, read through GIR from GJS) for touch and
+mobile quality. Priel is developed by the owner and can be extended for this app. Read from its
+`src/` and `docs/plan/README.md` on 2026-12-10: it has swipe rows, pull-to-refresh, adaptive pane,
+view pager, keyboard inset, composer bar and filter chip; API 0 is not frozen and there is no
+release yet. The app does not use it today (searched `docs/` and `app/package.json`: no hit).
+
+What follows for this research (proposals):
+
+- **The phone is mostly a secondary that is open for short moments.** Mobile systems limit work in
+  the background, so the secondary should dial the primary when the app opens or on request, not
+  run a resident sync service. This is why role and network direction are separate above.
+- **Sync UI maps onto Priel widgets.** Pull-to-refresh is the natural "sync now". The list of
+  pending and rejected commands is a list of rows where a swipe retries or discards. Pairing needs
+  a camera view for the QR code (`@gjsify/media-capture`, QR decoding unchecked).
+- **Android is a Priel goal, not a blocker.** Priel is GTK today and does not run on Android. The
+  owner wants to support Android in Priel in the long run, so the frontend question does not
+  constrain this design. The sync core and the action layer stay free of UI code either way.
+- **Packaging cost:** `libpriel` has to be a module in the Flatpak manifest and in every other
+  channel, pinned to a commit while API 0 moves. Priel's own plan holds the Lotsman composer
+  (P43) until its decisions D1 and P100, which also gates the assistant pane on the phone.
+
+### gjsify gaps
+
+To be filled from the measurement of 2026-12-10 (server side of TLS and WebSocket, crypto
+backends, LAN discovery, WebRTC readiness, SQLite options, platforms).
 
 ## 4. The assistant and lotsman
 
@@ -289,16 +403,20 @@ answer), and until then ship **C**. It keeps the app clean and loses nothing tha
 
 ## Decisions for you
 
+Answered on 2026-12-10: concurrent editing (one primary, chosen by the person, arbitrates; see
+[Decided direction](#decided-direction-primary-and-secondary-instances)), invoice numbers (the
+primary assigns them), headless key (a key file is acceptable), and the offline and optional
+Internet scope.
+
+Still open:
+
 1. **Threat model for stage 0:** lost devices and copied backups only, or also a compromised user
-   session (then the answer is different and much heavier)?
-2. **Concurrent editing:** is "one device writes at a time, the other takes over" acceptable for
-   desktop and phone, or must both edit offline and merge?
-3. **Invoice numbers across devices:** issue only on one designated device, or reserve ranges per
-   device?
-4. **Third-party infrastructure:** are public STUN servers and, later, public relays acceptable, or
-   only the mailbox and the LAN?
-5. **Claude in the Flatpak:** ask Anthropic (way A), or ship way C now?
-6. **Lotsman target:** `^0.7.0` now, or wait for the release with the agent picker?
+   session (then the answer is different and much heavier)? The headless key file assumes the
+   first.
+2. **Third-party infrastructure:** are public STUN servers acceptable for the WebRTC layer, or
+   only the LAN, a direct address and the mailbox?
+3. **Claude in the Flatpak:** ask Anthropic (way A), or ship way C now?
+4. **Lotsman target:** `^0.7.0` now, or wait for the release with the agent picker?
 
 ## Open points
 
