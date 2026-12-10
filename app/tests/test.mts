@@ -63,6 +63,8 @@ import entitySetup from './unit/actions/entity-setup.test.ts';
 import assistantExamples from './unit/actions/assistant-examples.test.ts';
 import lotsmanEmbed from './unit/assistant/lotsman-embed.test.ts';
 import writeGuard from './unit/assistant/write-guard.test.ts';
+import assistantApprovals from './unit/assistant/approvals.test.ts';
+import approvalsCli from './unit/assistant/approvals-cli.test.ts';
 import restartCommand from './unit/assistant/restart-command.test.ts';
 import setupGaps from './unit/actions/setup-gaps.test.ts';
 import mcpClients from './unit/actions/mcp-clients.test.ts';
@@ -296,6 +298,8 @@ run({
     lotsmanEmbed,
     restartCommand,
     writeGuard,
+    assistantApprovals,
+    approvalsCli,
     setupGaps,
     mcpClients,
     configLifecycle,

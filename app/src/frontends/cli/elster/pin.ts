@@ -23,7 +23,7 @@ function keystoreFor(entity: string): string {
 }
 
 /** Read one line from stdin without echoing it, when the terminal allows turning echo off. */
-async function readSecret(prompt: string): Promise<string> {
+export async function readSecret(prompt: string): Promise<string> {
     const { createInterface } = await import('node:readline');
     process.stdout.write(prompt);
     const stdin = process.stdin as NodeJS.ReadStream & { isTTY?: boolean; setRawMode?: (m: boolean) => void };

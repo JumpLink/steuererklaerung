@@ -40,6 +40,7 @@ import {
     type McpGroup,
 } from '../data/settings.ts';
 import { assistantOffered } from '../../../core/config/index.ts';
+import { ASSISTANT_AUTONOMY_LEVELS, type AssistantAutonomy } from '../../../core/config/schema/app-settings.ts';
 import { isManifestMissing } from '../../../core/lib/errors.ts';
 import { appSession } from '../data/session.ts';
 import type { AppEntity } from '../entities.ts';
@@ -258,8 +259,10 @@ export class BhEinstellungenView extends Adw.Bin {
         // The on/off switch of the built-in assistant is per user (General); only the engine is here.
         // A build that does not offer the assistant shows neither — naming an engine would promise
         // one. The MCP group below stays: that is other people's clients, not a built-in assistant.
-        if (assistantOffered()) this._assistant_group.add(this.engineRow());
-        else this._assistant_group.set_visible(false);
+        if (assistantOffered()) {
+            this._assistant_group.add(this.engineRow());
+            this._assistant_group.add(this.autonomyRow(s));
+        } else this._assistant_group.set_visible(false);
         this._mcp_group.add(
             this.switchRow(
                 _('MCP server for external agents'),
@@ -291,6 +294,27 @@ export class BhEinstellungenView extends Adw.Bin {
             );
         }
         this.globalBuilt = true;
+    }
+
+    /** How far the assistant may act on its own (ADR 0008); applies the next time the pane starts. */
+    private autonomyRow(s: AppSettings): Adw.ComboRow {
+        const levels = ASSISTANT_AUTONOMY_LEVELS;
+        const labels: Record<AssistantAutonomy, string> = {
+            autonomous: _('Autonomous — asks only before locking a period, cancelling an invoice or submitting'),
+            'confirm-writes': _('Ask before every change'),
+            'read-only': _('Read only — no changes at all'),
+        };
+        const row = new Adw.ComboRow({
+            title: _('Assistant autonomy'),
+            subtitle: _('What the assistant may change without asking. Takes effect when the assistant restarts.'),
+            model: Gtk.StringList.new(levels.map((l) => labels[l])),
+        });
+        row.set_selected(Math.max(0, levels.indexOf(s.assistant.autonomy)));
+        row.connect('notify::selected', () => {
+            s.assistant.autonomy = levels[row.get_selected()] ?? 'autonomous';
+            this.persistSettings();
+        });
+        return row;
     }
 
     /** A switch row whose toggle applies `set(on)` to the app settings, then persists to steuererklaerung.json. */

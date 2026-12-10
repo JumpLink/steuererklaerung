@@ -314,7 +314,7 @@ export function loadAppSettings(path = getManifestPath()): AppSettings {
 export function saveAppSettings(settings: AppSettings, path = getManifestPath()): void {
     mutateManifest(path, (raw) => {
         raw.app = {
-            assistant: settings.assistant,
+            assistant: { enabled: settings.assistant.enabled, autonomy: settings.assistant.autonomy },
             mcp: settings.mcp,
             lernmodus: settings.lernmodus,
             sync: settings.sync,

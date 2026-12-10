@@ -1,0 +1,157 @@
+/**
+ * The assistant's approval requests in the app (ADR 0008). The MCP child touches a signal file for
+ * every new request; a `Gio.FileMonitor` on it wakes this controller, which toasts and opens the
+ * dialog on request.
+ *
+ *   - a generic request shows the tool and its arguments, with Reject as the default answer;
+ *   - a submission shows the summary the assistant's request stored, then asks the keystore PIN
+ *     ITSELF and sends. The PIN goes from the entry row into one call and nowhere else.
+ *
+ * GJS-GUI → headless not verifiable; build-verified. The queue, the completion and the refusals
+ * are covered by `tests/unit/assistant/approvals*.test.ts`.
+ */
+
+import Adw from '@girs/adw-1';
+import Gio from '@girs/gio-2.0';
+import type Gtk from '@girs/gtk-4.0';
+
+import type { ApprovalRecord } from '@steuererklaerung/store';
+
+import {
+    approvalSignalPath,
+    decideApprovalRequest,
+    pendingApprovals,
+} from '../../../core/actions/assistant/approvals.ts';
+import {
+    completeSubmissionApproval,
+    type SubmissionDetails,
+} from '../../../core/actions/assistant/submission-request.ts';
+import { resolveEntityElster } from '../../../core/config/accessors.ts';
+import { _, fmt } from '../i18n.ts';
+import { showActionToast, showToast } from '../toast.ts';
+import { promptLiveSend, promptTestSend } from './absenden-dialog.ts';
+
+const MAX_ARGS_CHARS = 1000;
+
+function prettyArgs(args: unknown): string {
+    const text = JSON.stringify(args ?? {}, null, 2);
+    return text.length > MAX_ARGS_CHARS ? `${text.slice(0, MAX_ARGS_CHARS)}…` : text;
+}
+
+/** The figures and flags the person reads before sending. */
+export function submissionSummary(d: SubmissionDetails): string {
+    const lines = [fmt(_('{form} {year} for {entity}'), { form: d.title, year: String(d.year), entity: d.entity })];
+    lines.push(d.mode === 'live' ? _('Binding transmission.') : _('Test transmission, discarded by ELSTER.'));
+    for (const [key, value] of Object.entries(d.headline)) lines.push(`${key}: ${value}`);
+    for (const w of d.ericWarnings) lines.push(w);
+    return lines.join('\n');
+}
+
+export class AssistantApprovals {
+    private monitor: Gio.FileMonitor | null = null;
+    private readonly announced = new Set<string>();
+    private open = false;
+
+    constructor(private readonly parent: Gtk.Widget) {}
+
+    start(): void {
+        try {
+            this.monitor = Gio.File.new_for_path(approvalSignalPath()).monitor_file(Gio.FileMonitorFlags.NONE, null);
+            this.monitor.connect('changed', () => this.announce());
+        } catch (err) {
+            console.error(`[approvals] not watching: ${err instanceof Error ? err.message : err}`);
+        }
+        this.announce();
+    }
+
+    stop(): void {
+        this.monitor?.cancel();
+        this.monitor = null;
+    }
+
+    private announce(): void {
+        let fresh: ApprovalRecord[];
+        try {
+            fresh = pendingApprovals().filter((r) => !this.announced.has(r.id));
+        } catch (err) {
+            console.error(`[approvals] queue not read: ${err instanceof Error ? err.message : err}`);
+            return;
+        }
+        if (fresh.length === 0) return;
+        for (const r of fresh) this.announced.add(r.id);
+        showActionToast(_('The assistant asks for approval'), _('Review'), () => void this.review());
+    }
+
+    /** Walk through the pending requests one at a time. */
+    async review(): Promise<void> {
+        if (this.open) return;
+        this.open = true;
+        try {
+            for (const record of pendingApprovals()) {
+                const done =
+                    record.kind === 'submission' ? await this.askSubmission(record) : await this.askGeneric(record);
+                if (!done) break;
+            }
+        } finally {
+            this.open = false;
+        }
+    }
+
+    private choose(heading: string, body: string, approve: { label: string; destructive: boolean }): Promise<string> {
+        const dlg = new Adw.AlertDialog({ heading, body });
+        dlg.add_response('later', _('Later'));
+        dlg.add_response('reject', _('Reject'));
+        dlg.add_response('approve', approve.label);
+        dlg.set_response_appearance(
+            'approve',
+            approve.destructive ? Adw.ResponseAppearance.DESTRUCTIVE : Adw.ResponseAppearance.SUGGESTED,
+        );
+        dlg.set_close_response('later');
+        dlg.set_default_response('reject');
+        return new Promise((resolve) => {
+            dlg.choose(this.parent, null, (_s, res) => {
+                try {
+                    resolve(dlg.choose_finish(res));
+                } catch {
+                    resolve('later');
+                }
+            });
+        });
+    }
+
+    private async askGeneric(record: ApprovalRecord): Promise<boolean> {
+        const body = `${record.summary}\n\n${prettyArgs(record.args)}`;
+        const answer = await this.choose(_('The assistant asks for approval'), body, {
+            label: _('Approve'),
+            destructive: false,
+        });
+        if (answer === 'later') return false;
+        decideApprovalRequest(record.id, answer === 'approve' ? 'approved' : 'rejected');
+        return true;
+    }
+
+    private async askSubmission(record: ApprovalRecord): Promise<boolean> {
+        const d = record.details as SubmissionDetails;
+        const answer = await this.choose(_('The assistant asks to submit to ELSTER'), submissionSummary(d), {
+            label: _('Continue…'),
+            destructive: true,
+        });
+        if (answer === 'later') return false;
+        if (answer === 'reject') {
+            decideApprovalRequest(record.id, 'rejected');
+            return true;
+        }
+        const defaults = { keystorePath: resolveEntityElster(d.entity)?.keystore_path, canSavePin: false };
+        const creds =
+            d.mode === 'live'
+                ? await promptLiveSend(this.parent, d.title, defaults, submissionSummary(d))
+                : await promptTestSend(this.parent, d.title, defaults);
+        if (!creds) return false;
+        const result = await completeSubmissionApproval(record.id, {
+            keystorePath: creds.keystorePath,
+            pin: creds.pin,
+        });
+        showToast(result.ok ? _('Sent to ELSTER.') : fmt(_('Not sent: {reason}'), { reason: result.message }), 6);
+        return true;
+    }
+}

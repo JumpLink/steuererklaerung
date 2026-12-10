@@ -19,6 +19,7 @@ import yargs from 'yargs';
 import { hideBin } from 'yargs/helpers';
 
 import {
+    approvalsCommand,
     backupCommand,
     checkApisCommand,
     qontoCommand,
@@ -100,6 +101,7 @@ const parseArgs = () =>
         .command(webCommand)
         .command(demoCommand)
         .command(configCommand)
+        .command(approvalsCommand)
         .command(backupCommand)
         .option('demo', {
             type: 'boolean',

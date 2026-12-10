@@ -32,8 +32,22 @@ const ALL_GROUPS_ON: Record<McpGroup, boolean> = Object.fromEntries(MCP_GROUPS.m
     boolean
 >;
 
+/**
+ * How far the app's own assistant may act on its own (ADR 0008): `autonomous` writes freely except
+ * for the few steps that wait for the person's approval; `confirm-writes` asks for every write;
+ * `read-only` exposes no write tool at all.
+ */
+export const ASSISTANT_AUTONOMY_LEVELS = ['autonomous', 'confirm-writes', 'read-only'] as const;
+export type AssistantAutonomy = (typeof ASSISTANT_AUTONOMY_LEVELS)[number];
+export const DEFAULT_ASSISTANT_AUTONOMY: AssistantAutonomy = 'autonomous';
+
 /** Built-in web assistant (the Adwaita desktop app has none; both can expose MCP). */
-const AssistantSchema = z.object({ enabled: z.boolean().default(true) }).default({ enabled: true });
+const AssistantSchema = z
+    .object({
+        enabled: z.boolean().default(true),
+        autonomy: z.enum(ASSISTANT_AUTONOMY_LEVELS).default(DEFAULT_ASSISTANT_AUTONOMY),
+    })
+    .default({ enabled: true, autonomy: DEFAULT_ASSISTANT_AUTONOMY });
 
 /** Which MCP tool groups are exposed (to external clients + the future internal agent). */
 const McpGroupsSchema = z

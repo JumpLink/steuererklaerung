@@ -274,6 +274,8 @@ export class BhSettingsView extends HTMLElement {
             // No section, no answer: send back what the server told us rather than a missing row's `false`.
             assistant: {
                 enabled: this.assistantOffered ? cb('assistant.enabled') : (this.s?.assistant.enabled ?? false),
+                // No web control yet (desktop setting); preserve the loaded value on save.
+                autonomy: this.s?.assistant.autonomy ?? 'autonomous',
             },
             mcp: {
                 enabled: cb('mcp.enabled'),

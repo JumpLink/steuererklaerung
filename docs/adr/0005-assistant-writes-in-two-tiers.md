@@ -1,6 +1,10 @@
 # 5. The assistant writes, in two tiers of approval
 
-- Status: **Accepted**
+> **Superseded in part by [ADR 0008](0008-assistant-autonomy-and-approvals.md):** the tier split
+> (A/B) is replaced by autonomous / approval / withheld and an autonomy setting. The write guard,
+> session backup and change log described here still apply.
+
+- Status: **Accepted** — superseded in part by [ADR 0008](0008-assistant-autonomy-and-approvals.md)
 - Date: 2026-11-11
 - Deciders: Pascal Garber
 - Related: [ADR 0002](0002-all-ai-through-lotsman-and-opencode.md),

@@ -31,6 +31,10 @@ export * from "./refunds/repo.ts";
 export * from "./contracts/types.ts";
 export * from "./contracts/repo.ts";
 
+// The assistant's approval queue (ADR 0008)
+export * from "./approvals/types.ts";
+export * from "./approvals/repo.ts";
+
 // Splitbuchungen: one booking split into parts (overlay over the unchanged transaction)
 export * from "./splits/types.ts";
 export * from "./splits/repo.ts";

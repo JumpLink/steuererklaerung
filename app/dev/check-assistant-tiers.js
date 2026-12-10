@@ -1,15 +1,14 @@
 #!/usr/bin/env node
-// Every write tool of the MCP server has an approval tier (ADR 0005).
+// Every write tool of the MCP server has an approval tier (ADR 0008).
 //
-// The lotsman assistant may one day call this app's write tools, and what it has to ask the person
-// first depends on the tool: tier A (the app's own dialog, one call) or tier B (lotsman's dialog,
-// per call). The tiers are written out in `src/core/actions/assistant/write-tiers.ts`; this gate
+// The assistant calls this app's write tools, and what happens depends on the tool: autonomous (it
+// just runs), approval (queued until the person decides) or withheld (never offered). The tiers are written out in `src/core/actions/assistant/write-tiers.ts`; this gate
 // makes sure that list cannot fall behind the tools. It reads `registerTool(` calls by source text,
 // like the other `check:*` gates, and a write tool is one annotated `readOnlyHint: false`.
 //
 // Red when:
 //   - a write tool is in no tier (the new tool nobody classified),
-//   - a name is in both tiers, or twice in one,
+//   - a name is in two tiers, or twice in one,
 //   - a tiered name is no write tool any more (renamed, removed, or made read-only) — so the list
 //     cannot rot,
 //   - a write tool is registered under a name this scan cannot read (a variable), because a tool
@@ -49,9 +48,10 @@ for (const file of readdirSync(TOOLS_DIR).filter((f) => f.endsWith('.ts'))) {
 }
 
 const source = readFileSync(TIERS_FILE, 'utf-8');
-const a = tierList(source, 'TIER_A_TOOLS');
-const b = tierList(source, 'TIER_B_TOOLS');
-const tiered = [...a, ...b];
+const approval = tierList(source, 'APPROVAL_TOOLS');
+const withheld = tierList(source, 'WITHHELD_TOOLS');
+const autonomous = tierList(source, 'AUTONOMOUS_TOOLS');
+const tiered = [...approval, ...withheld, ...autonomous];
 
 const problems = [];
 for (const name of [...writes].sort()) {
@@ -67,8 +67,10 @@ if (problems.length > 0) {
     console.error('check:assistant-tiers FAILED — write-tiers.ts and the MCP write tools disagree:');
     for (const p of problems) console.error(`  - ${p}`);
     console.error(
-        'Put each write tool in TIER_A_TOOLS or TIER_B_TOOLS (docs/adr/0005-assistant-writes-in-two-tiers.md).',
+        'Put each write tool in APPROVAL_TOOLS, WITHHELD_TOOLS or AUTONOMOUS_TOOLS (docs/adr/0008-assistant-autonomy-and-approvals.md).',
     );
     process.exit(1);
 }
-console.log(`check:assistant-tiers: ${writes.size} write tools, ${a.length} in tier A, ${b.length} in tier B.`);
+console.log(
+    `check:assistant-tiers: ${writes.size} write tools, ${autonomous.length} autonomous, ${approval.length} approval, ${withheld.length} withheld.`,
+);

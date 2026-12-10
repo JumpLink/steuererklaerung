@@ -38,6 +38,7 @@ import { ensurePrivacyAck } from './views/datenschutz-dialog.ts';
 import { showSupportPrompt } from './views/support-dialog.ts';
 import { presentRemoveEntity, presentRenameEntity } from './views/entity-dialogs.ts';
 import { BhSetupAssistant } from './views/setup-assistant.ts';
+import { AssistantApprovals } from './views/assistant-approvals.ts';
 import { BhWelcome, type WelcomeChoice } from './views/welcome.ts';
 import { isDemoMode } from '../../core/config/demo.ts';
 import { loadUserSettings, shouldShowWelcome, updateUserSettings } from '../../core/config/user-settings.ts';
@@ -150,6 +151,7 @@ export class MainWindow extends Adw.ApplicationWindow {
     private currentYear = 0;
     /** The lotsman pane, once {@link buildLotsmanPane} built one. `null` = no agent pane, no subprocess. */
     private lotsman: BhLotsmanPanel | null = null;
+    private approvals: AssistantApprovals | null = null;
 
     // Every widget below comes from window.blp — the whole tree is declared there, including all
     // three breakpoints (which needed four lines of boxed GObject.Value each in TypeScript) and the
@@ -611,8 +613,14 @@ export class MainWindow extends Adw.ApplicationWindow {
         // Views and dialogs reach the overlay through this registration rather than through the
         // window, so a toast works from code that never sees the window.
         registerToastOverlay(this._toast_overlay);
+        // The assistant's requests for approval (ADR 0008): the MCP child signals, this reacts.
+        if (isAssistantEnabled()) {
+            this.approvals = new AssistantApprovals(this);
+            this.approvals.start();
+        }
         this.connect('close-request', () => {
             this.sync?.dispose();
+            this.approvals?.stop();
             if (!this.lotsman) return false;
             // lotsman's agent is a SUBPROCESS, so the close waits for it: a window that just vanishes
             // leaves a child behind that still holds an MCP server onto this person's bookkeeping.

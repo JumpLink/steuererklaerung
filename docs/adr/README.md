@@ -38,6 +38,7 @@ status line and marks each planned step as **planned, not implemented**.
 | [0002](0002-all-ai-through-lotsman-and-opencode.md) | All AI features go through lotsman and the bundled opencode | Accepted (all steps planned) |
 | [0003](0003-backend-agnostic-dms-inbox-tools.md) | Backend-agnostic `dms_*` tools for the inbox workflow | Accepted (CLI step planned) |
 | [0004](0004-contracts.md) | Contracts (Verträge) | Accepted (steps 1–3; GUI, proposals, letters planned) |
-| [0005](0005-assistant-writes-in-two-tiers.md) | The assistant writes, in two tiers of approval | Accepted |
+| [0005](0005-assistant-writes-in-two-tiers.md) | The assistant writes, in two tiers of approval | Accepted (tiers superseded by 0008) |
 | [0006](0006-primary-and-secondary-instances.md) | Sync between instances: one primary, any number of secondaries | Proposed (all steps planned) |
 | [0007](0007-encryption-at-rest-backups-first.md) | Encryption at rest: encrypted backups first | Proposed (all steps planned) |
+| [0008](0008-assistant-autonomy-and-approvals.md) | The assistant works autonomously and asks for approval where it matters | Accepted |
