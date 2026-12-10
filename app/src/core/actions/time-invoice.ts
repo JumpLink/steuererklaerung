@@ -18,31 +18,18 @@ import {
     getReservedTimeEntries,
     getTimeEntry,
     type InvoiceItemInput,
-    ledgerDbPath,
-    type LedgerDatabase,
     listTimeEntries,
     markTimeEntriesInvoiced,
-    migrate,
-    openLedger,
     setInvoiceTimeLinks,
     type StoredInvoice,
     type TimeEntry,
 } from '@steuererklaerung/store';
 import type { InvoiceItemSpec } from '../clients/qonto/client-invoices.ts';
 import { formatDuration, toHours } from './time.ts';
+import { withLedger } from './ledger-scope.ts';
 
 function nowIso(): string {
     return new Date().toISOString();
-}
-
-function withLedger<T>(fn: (db: LedgerDatabase) => T): T {
-    const db = openLedger(ledgerDbPath());
-    try {
-        migrate(db);
-        return fn(db);
-    } finally {
-        db.close();
-    }
 }
 
 export interface BillTimeOptions {

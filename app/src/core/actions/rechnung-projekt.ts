@@ -12,24 +12,11 @@ import {
     getInvoiceProjects,
     listTimeEntries,
     ledgerDbExists,
-    ledgerDbPath,
-    migrate,
-    openLedger,
     setInvoiceProject,
     type InvoiceProjectChange,
-    type LedgerDatabase,
 } from '@steuererklaerung/store';
 import { loadProjects, type Project } from '../config/index.ts';
-
-function withLedger<T>(fn: (db: LedgerDatabase) => T): T {
-    const db = openLedger(ledgerDbPath());
-    try {
-        migrate(db);
-        return fn(db);
-    } finally {
-        db.close();
-    }
-}
+import { withLedger } from './ledger-scope.ts';
 
 const nowIso = () => new Date().toISOString();
 

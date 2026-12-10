@@ -178,10 +178,35 @@ NDJSON rewritten whole without a lock, and gjsify has no `flock`.
      its UUIDv7 ids, the action registry, the device id and the MCP server's write tools behind
      the layer. A write tool becomes an action of the same name, `schemaVersion: 1`, with the
      tool's own zod schema; a call runs as a command and leaves one journal row.
-   - **1b — next.** The journal row belongs in the SAME transaction as the change (point 5). The
-     actions open the ledger per call and commit on their own, so the journal row is written
-     AFTER the action returned: a crash in between leaves a change without a journal row. The
+   - **1b — done.** The journal row belongs in the SAME transaction as the change (point 5). The
+     actions open the ledger per call and commit on their own, so the journal row was written
+     AFTER the action returned: a crash in between left a change without a journal row. The
      actions take a db handle, so change and journal commit together.
+     - **Commands run one at a time.** A promise chain keeps them apart — the next command starts
+       only after the previous one has settled, and a command that FAILS does not jam the chain.
+       Two reasons: the ledger's ambient scope is a module-level variable (see below), and the
+       ledger is one SQLite file, where two writers would fight over the write lock.
+     - **Every action declares its `effects`:** `local` (writes only the SQLite ledger or a local
+       file) or `external` (can reach the network or spawn a process). A `local` action's writes
+       and its journal row commit in ONE transaction: one db, one `BEGIN`, the action inside the
+       ledger's ambient scope, the journal row appended to the same db, one `COMMIT`. If the
+       action THROWS, the transaction is rolled back — the change is discarded — and the
+       `rejected` row is journalled in its own transaction. If the action REPORTS a failure in
+       its answer (an MCP tool's `isError`), the change stays, the transaction commits, and the
+       row is journalled as `rejected` inside that same transaction.
+     - **An `external` action keeps the old order:** the action runs first (it may hold a network
+       call), the journal row follows. A write transaction must not stay open across such a wait
+       — it would block every other writer on the ledger for the length of the call. § 14's
+       two-phase (prepare, then commit) is the proper fix and comes with the sync work.
+     - **The classification is explicit**, in `TOOL_EFFECTS` in the MCP front-end: every write
+       tool is named `local` or `external`. When in doubt: `external` — a mislabelled `local`
+       action would hold the write lock across a network call, while an `external` one only
+       loses the atomicity of the journal row. A tool that is not in the table runs as `external`
+       and says so once on stderr; a test asserts the table is complete.
+     - **Why not AsyncLocalStorage?** gjsify's does not propagate across an `await`
+       (gjsify/gjsify#2818), so an async action would lose the scope halfway through. The scope
+       is a module-level variable instead, which is safe only because the command layer
+       serialises commands: no second command can observe the scope while it is set.
    - **1c — next.** The row-hash preconditions (point 7). The envelope carries the field from
      the start; the hashes are computed and checked.
    - **1d — next.** The CLI and the desktop write through the layer too (point 18). `steuer

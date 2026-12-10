@@ -24,10 +24,6 @@ import {
     markSuperseded,
     type FilingFormType,
     type FilingSnapshot,
-    type LedgerDatabase,
-    ledgerDbPath,
-    migrate,
-    openLedger,
     transactionsSummary,
 } from '@steuererklaerung/store';
 import { round2 } from '../../lib/money.ts';
@@ -54,6 +50,7 @@ import {
 } from './cross-checks.ts';
 import { computeInputFingerprint } from './fingerprint.ts';
 import { aggregateUstvaDerPeriode, entityUsesPaperless } from './ustva.ts';
+import { withLedger } from '../ledger-scope.ts';
 
 export type { FilingFormType, FilingSnapshot, FilingSnapshotStatus } from '@steuererklaerung/store';
 
@@ -80,17 +77,6 @@ export interface FilingSnapshotFigures {
     headline: Record<string, number>;
     /** The machine cross-check verdict at capture time (readiness binding); omitted if it threw. */
     crossChecks?: { summary: CrossCheckSummary; results: CrossCheckResult[] };
-}
-
-/** Open + migrate + close the ledger around a synchronous `fn` (mirrors actions/filings.ts). */
-function withLedger<T>(fn: (db: LedgerDatabase) => T): T {
-    const db = openLedger(ledgerDbPath());
-    try {
-        migrate(db);
-        return fn(db);
-    } finally {
-        db.close();
-    }
 }
 
 function nowIso(): string {

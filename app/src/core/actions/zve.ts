@@ -29,11 +29,7 @@
 
 import {
     getTaxAssessment,
-    type LedgerDatabase,
-    ledgerDbPath,
     listTaxAssessments,
-    migrate,
-    openLedger,
     removeTaxAssessment,
     searchAccountKeys,
     type TaxAssessment,
@@ -51,17 +47,7 @@ import {
 } from '../config/index.ts';
 import { scanZvEFromBescheid, type ZvEBescheidTreffer } from '../elster/zve-bescheid.ts';
 import { estReport } from './elster/est.ts';
-
-/** Open + migrate + close the ledger around a synchronous `fn` (mirrors actions/filings.ts). */
-function withLedger<T>(fn: (db: LedgerDatabase) => T): T {
-    const db = openLedger(ledgerDbPath());
-    try {
-        migrate(db);
-        return fn(db);
-    } finally {
-        db.close();
-    }
-}
+import { withLedger } from './ledger-scope.ts';
 
 function nowIso(): string {
     return new Date().toISOString();

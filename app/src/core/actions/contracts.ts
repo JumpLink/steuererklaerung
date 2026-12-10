@@ -20,10 +20,7 @@ import {
     getContractDocuments,
     getContractTransactions,
     ledgerDbExists,
-    ledgerDbPath,
     listContracts,
-    migrate,
-    openLedger,
     saveContract,
     searchAccountKeys,
     setContractDocument,
@@ -46,16 +43,7 @@ import {
 import { buildIcs } from './ics.ts';
 import { entityAccountKeys } from './invoice-payments.ts';
 import { todayIso } from './recurring-invoices.ts';
-
-function withLedger<T>(fn: (db: LedgerDatabase) => T): T {
-    const db = openLedger(ledgerDbPath());
-    try {
-        migrate(db);
-        return fn(db);
-    } finally {
-        db.close();
-    }
-}
+import { withLedger } from './ledger-scope.ts';
 
 function readLedger<T>(fallback: T, fn: (db: LedgerDatabase) => T): T {
     if (!ledgerDbExists()) return fallback;

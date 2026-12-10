@@ -16,11 +16,8 @@ import {
     findContactByLink,
     getContact,
     type LedgerDatabase,
-    ledgerDbPath,
     listContacts,
     matchContact,
-    migrate,
-    openLedger,
     setContactLink,
     upsertContact,
 } from '@steuererklaerung/store';
@@ -30,21 +27,11 @@ import { type Correspondent, listCorrespondents, resolvePaperlessConfig } from '
 import { findEntity, hasQontoAccount, loadManifest, resolveInvoicingType } from '../config/index.ts';
 import { requireInvoicingBackend } from '../invoices/backend-gate.ts';
 import { _, fmt } from '../lib/i18n.ts';
+import { withLedger } from './ledger-scope.ts';
 
 /** Today's instant as an ISO timestamp (single place so callers can reason about it). */
 function nowIso(): string {
     return new Date().toISOString();
-}
-
-/** Open + migrate + close the ledger around a synchronous `fn`. */
-function withLedger<T>(fn: (db: LedgerDatabase) => T): T {
-    const db = openLedger(ledgerDbPath());
-    try {
-        migrate(db);
-        return fn(db);
-    } finally {
-        db.close();
-    }
 }
 
 /** Resolve an entity's invoicing + DMS config (with the raw Paperless creds) from the manifest. */

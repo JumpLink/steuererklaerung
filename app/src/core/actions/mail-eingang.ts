@@ -25,9 +25,6 @@ import { createHash } from 'node:crypto';
 import {
     getMailEingangLastRun,
     getMailEingangState,
-    ledgerDbPath,
-    migrate,
-    openLedger,
     recordMailEingangRun,
     saveMailEingangState,
     type MailEingangState,
@@ -46,6 +43,7 @@ import { parseMail } from '../mail-eingang/mime.ts';
 import { lookupMailEingangPassword } from '../mail/mail-eingang-secret.ts';
 import { MAX_RECEIPT_BYTES, storeReceipt } from './documents.ts';
 import type { DokumentRegel } from './dokumentregeln.ts';
+import { withLedger } from './ledger-scope.ts';
 
 const log = getLogger('mail-eingang');
 
@@ -318,19 +316,10 @@ function entityDms(entityId: string) {
 }
 
 function ledgerState(entityId: string): MailEingangDeps['state'] {
-    const withDb = <T>(fn: (db: ReturnType<typeof openLedger>) => T): T => {
-        const db = openLedger(ledgerDbPath());
-        try {
-            migrate(db);
-            return fn(db);
-        } finally {
-            db.close();
-        }
-    };
     return {
-        get: (folder) => withDb((db) => getMailEingangState(db, entityId, folder)),
-        save: (state) => withDb((db) => saveMailEingangState(db, state)),
-        recordRun: (folder, at, result) => withDb((db) => recordMailEingangRun(db, entityId, folder, at, result)),
+        get: (folder) => withLedger((db) => getMailEingangState(db, entityId, folder)),
+        save: (state) => withLedger((db) => saveMailEingangState(db, state)),
+        recordRun: (folder, at, result) => withLedger((db) => recordMailEingangRun(db, entityId, folder, at, result)),
     };
 }
 
@@ -350,14 +339,7 @@ export function defaultMailEingangDeps(entityId: string, connector: MailConnecto
 export function mailEingangStatus(entityId: string, hasPassword: boolean): MailEingangStatus {
     const dms = entityDms(entityId);
     const config = loadMailEingang(entityId);
-    const db = openLedger(ledgerDbPath());
-    let last: ReturnType<typeof getMailEingangLastRun> = null;
-    try {
-        migrate(db);
-        last = getMailEingangLastRun(db, entityId);
-    } finally {
-        db.close();
-    }
+    const last = withLedger((db) => getMailEingangLastRun(db, entityId));
     return {
         dms: dms?.type === 'paperless' ? 'paperless' : 'builtin',
         konfiguriert: config != null,

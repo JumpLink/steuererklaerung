@@ -4,10 +4,11 @@ The rule that stays in ADR 0006: **every write is a command**. This is the devel
 that is put together today, and what is still open.
 
 - **An action is a named, versioned write.** `src/core/commands/registry.ts` holds them:
-  `defineAction({ name, schemaVersion, input, primaryOnly?, run })` — the name is the command's
-  `action`, `schemaVersion` is the version of the input schema (bumped when the input changes
-  meaning), `input` is a **zod object** and `run` does the work. `registerAction` refuses a second
-  action under one name: two places that mean different things by one command name is a bug.
+  `defineAction({ name, schemaVersion, input, effects, primaryOnly?, run })` — the name is the
+  command's `action`, `schemaVersion` is the version of the input schema (bumped when the input
+  changes meaning), `input` is a **zod object**, `effects` says what the action does **beyond** the
+  ledger (`local` or `external`, see below) and `run` does the work. `registerAction` refuses a
+  second action under one name: two places that mean different things by one command name is a bug.
 - **The envelope says WHAT happened, not HOW it travelled** (`src/core/commands/envelope.ts`):
   the command id (a **UUIDv7** — the repo has no helper for it, so `uuidv7()` in that file is the
   one place that knows the layout), the issuing device, the epoch, the action, the schema version,
@@ -49,12 +50,56 @@ tool never enters it at all.
 The **CLI, the desktop and the web** do not write through it yet (step 1d) — `steuer commands`
 already *reads* the journal.
 
-## The known gap (step 1b)
+## One transaction for the change and the row (step 1b)
 
 ADR 0006 point 5 wants the journal row in the **same transaction** as the change. The actions open
-the ledger per call and commit on their own, so the journal row is written **after** the action
-returned: a crash in between leaves a change without a journal row. Step 1b fixes that by handing
-the actions a db handle, so change and journal commit together.
+the ledger per call and commit on their own, so the journal row used to be written **after** the
+action returned: a crash in between left a change without a journal row. That is fixed.
+
+- **Every action declares its `effects`** (`ActionEffects` in the registry):
+  - `local` — the action writes only the SQLite ledger or a local file. Its writes and its
+    journal row commit in **one transaction**: one db, one `BEGIN`, the action inside the ledger's
+    ambient scope, the journal row appended to the same db, one `COMMIT`.
+  - `external` — the action can reach the network or spawn a process (Paperless, Qonto, FinTS,
+    ERiC/ELSTER, mail, an LLM). The action runs **first** and the row follows, as before. A write
+    transaction must not stay open across such a wait — it would block every other writer on the
+    ledger for the length of the call. ADR 0006 § 14 replaces this order with two phases
+    (prepare, then commit); that comes with the sync work.
+  - **When in doubt: `external`.** A mislabelled `local` action holds the ledger's write lock
+    across a network call; a mislabelled `external` one only loses the atomicity of the row.
+- **What happens on a failure** (`local`):
+  - the action **throws** → the transaction is rolled back, the change is **discarded**, and the
+    `rejected` row is journalled in its **own** transaction. The error goes to the caller
+    unchanged.
+  - the action **reports** a failure in its answer (an MCP tool's `isError`) → the change **stays**
+    (the work was done), the transaction commits, and the row is journalled as `rejected` inside
+    that same transaction. Today's semantics: the work was done, the answer says it failed.
+- **The classification of the MCP write tools is explicit** — `TOOL_EFFECTS` in
+  `src/frontends/mcp/command-layer.ts` names **every** write tool `local` or `external`. A tool
+  that is not in the table runs as `external` and says so once on stderr; a test asserts the table
+  is complete, so a new write tool cannot slip through unnoticed.
+  - The line is not "where does it write" but "**can it reach the network**". A tool whose WRITE
+    goes to the ledger can still be `external`, because it READS the enriched booking list — and
+    that list is built from the EÜR aggregate and the document list, which are HTTP calls when
+    the entity's DMS is Paperless. So the ELSTER decision tools (`hinweise_ok`,
+    `buchung_bestaetigen`, `erstattung_entscheiden`, `buchung_aufteilen`, `projekt_zuordnen`) are
+    `external` even though they write nothing but the ledger.
+  - A `local` action that writes a **file** (the ELSTER config, the manifest) is still `local` —
+    no network — but its file write cannot be part of the SQLite transaction. Only the LEDGER
+    writes and the journal row commit together.
+- **One ledger helper.** The sixteen per-module copies of "open, migrate, run, close" are gone;
+  `withLedger` (in the store package, `packages/store/src/ledger/scope.ts`) is the one helper every
+  write path uses. **Inside a scope** it runs on the scope's db and does **not** close it — the
+  scope's owner owns the db and the transaction. **Outside** it behaves exactly as the old copies
+  did.
+- **The scope is a module-level variable**, not an AsyncLocalStorage: gjsify's does not propagate
+  across an `await` (gjsify/gjsify#2818), so an async action would lose the scope halfway through.
+  It is safe only because **commands run one at a time** — a promise chain keeps them apart, and a
+  command that fails does not jam the chain.
+- **Nested transactions are savepoints.** `withTransaction` asks SQLite whether a transaction is
+  open (`db.isTransaction`, which exists on `node:sqlite` and on gjsify's `@gjsify/sqlite` alike)
+  and uses `SAVEPOINT`/`RELEASE`/`ROLLBACK TO` when it is. An inner failure therefore discards
+  only the inner writes.
 
 ## Reading the journal
 

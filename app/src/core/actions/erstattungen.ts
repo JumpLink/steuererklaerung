@@ -8,15 +8,11 @@
  */
 
 import {
-    type LedgerDatabase,
     type RefundLinkRecord,
     type UnifiedTransaction,
     getRefundLinks,
     ledgerDbExists,
-    ledgerDbPath,
     linkRefund,
-    migrate,
-    openLedger,
     rejectRefundCandidate,
     removeRefundLink,
     searchAccountKeys,
@@ -28,16 +24,7 @@ import type { EuerErstattung } from '../elster/euer-transactions.ts';
 import type { VorsteuerKorrektur } from '../elster/ustva-aggregate.ts';
 import { ursprungLabel } from '../elster/erstattung.ts';
 import { aufteilungKorrekturen } from './aufteilungen.ts';
-
-function withLedger<T>(fn: (db: LedgerDatabase) => T): T {
-    const db = openLedger(ledgerDbPath());
-    try {
-        migrate(db);
-        return fn(db);
-    } finally {
-        db.close();
-    }
-}
+import { withLedger } from './ledger-scope.ts';
 
 const nowIso = () => new Date().toISOString();
 

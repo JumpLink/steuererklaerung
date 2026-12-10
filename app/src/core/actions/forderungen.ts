@@ -12,15 +12,11 @@
 
 import {
     type InvoiceReminderRecord,
-    type LedgerDatabase,
     type ReminderStage,
     type UnifiedTransaction,
     ledgerDbExists,
-    ledgerDbPath,
     listEntityReminders,
     markReminderSent,
-    migrate,
-    openLedger,
     recordReminderDraft,
     searchAccountKeys,
 } from '@steuererklaerung/store';
@@ -45,6 +41,7 @@ import { normalizeInvoiceStatus } from '../invoices/status.ts';
 import { referenceMatches } from '../lib/transactions/reconcile.ts';
 import { entityAccountKeys } from './invoice-payments.ts';
 import { listOutgoingInvoicesFor } from './outgoing-invoices.ts';
+import { withLedger } from './ledger-scope.ts';
 
 export interface ForderungenUebersicht extends Forderungen {
     alter: AltersUebersicht;
@@ -62,16 +59,6 @@ const heute = (): string => {
     const d = new Date();
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 };
-
-function withLedger<T>(fn: (db: LedgerDatabase) => T): T {
-    const db = openLedger(ledgerDbPath());
-    try {
-        migrate(db);
-        return fn(db);
-    } finally {
-        db.close();
-    }
-}
 
 /** Reminder history of an entity. READ-ONLY: no ledger yet means no reminder was ever recorded. */
 function ladeMahnungen(entityId: string): ForderungMahnung[] {

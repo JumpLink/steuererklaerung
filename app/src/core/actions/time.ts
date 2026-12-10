@@ -21,13 +21,9 @@ import {
     findTimeEntryByExternalId,
     getRunningTimeEntry,
     getTimeEntry,
-    type LedgerDatabase,
-    ledgerDbPath,
     listContacts,
     listTimeEntries,
     markTimeEntriesInvoiced,
-    migrate,
-    openLedger,
     startTimeEntry,
     stopTimeEntry,
     summarizeTime,
@@ -37,21 +33,11 @@ import {
     type TimeSummaryRow,
     upsertTimeEntry,
 } from '@steuererklaerung/store';
+import { withLedger } from './ledger-scope.ts';
 
 /** Today's instant as an ISO timestamp (single place so callers can reason about it). */
 function nowIso(): string {
     return new Date().toISOString();
-}
-
-/** Open + migrate + close the ledger around a synchronous `fn`. */
-function withLedger<T>(fn: (db: LedgerDatabase) => T): T {
-    const db = openLedger(ledgerDbPath());
-    try {
-        migrate(db);
-        return fn(db);
-    } finally {
-        db.close();
-    }
 }
 
 /** `3661` → `01:01:01`. The report format; seconds stay visible because entries are often short. */

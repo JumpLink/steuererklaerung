@@ -24,10 +24,6 @@ import {
     revokeSignoff,
     type FilingSignoff,
     type FilingSnapshot,
-    type LedgerDatabase,
-    ledgerDbPath,
-    migrate,
-    openLedger,
 } from '@steuererklaerung/store';
 import { loadPaperlessConfig } from '../../config/index.ts';
 import {
@@ -40,19 +36,9 @@ import { computeInputFingerprint } from './fingerprint.ts';
 import { ustvaPeriode } from '../../elster/frei-verfuegbar.ts';
 import { _, fmt } from '../../lib/i18n.ts';
 import { assertFormType, getFilingSnapshot, latestFilingSnapshot, resolveEntityScope } from './snapshots.ts';
+import { withLedger } from '../ledger-scope.ts';
 
 export type { FilingSignoff } from '@steuererklaerung/store';
-
-/** Open + migrate + close the ledger around a synchronous `fn` (mirrors actions/snapshots.ts). */
-function withLedger<T>(fn: (db: LedgerDatabase) => T): T {
-    const db = openLedger(ledgerDbPath());
-    try {
-        migrate(db);
-        return fn(db);
-    } finally {
-        db.close();
-    }
-}
 
 function nowIso(): string {
     return new Date().toISOString();

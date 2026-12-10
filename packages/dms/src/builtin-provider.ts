@@ -15,12 +15,10 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync, unlinkSync } from '
 import { join } from 'node:path';
 import {
     getStoreDir,
-    ledgerDbPath,
-    openLedger,
-    migrate,
     entityForAccountKey,
     getPeriodStatus,
     searchTransactions,
+    withLedger,
     type LedgerDatabase,
 } from '@steuererklaerung/store';
 import type {
@@ -168,15 +166,9 @@ export class BuiltinDmsProvider implements DmsProvider {
 
     constructor(private readonly entityId: string) {}
 
-    /** Open + migrate + close the ledger DB around `fn` (mirrors actions/ledger.ts). */
+    /** Open + migrate + close the ledger DB around `fn` — or use the scope's db, if one is set. */
     private withDb<T>(fn: (db: LedgerDatabase) => T): T {
-        const db = openLedger(ledgerDbPath());
-        try {
-            migrate(db);
-            return fn(db);
-        } finally {
-            db.close();
-        }
+        return withLedger(fn);
     }
 
     async list(range: { from: string; to: string }): Promise<DmsDocument[]> {

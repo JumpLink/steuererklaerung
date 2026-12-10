@@ -12,11 +12,10 @@ import {
     entityForAccountKey,
     getPeriodStatus,
     ledgerDbExists,
-    ledgerDbPath,
-    migrate,
-    openLedger,
     searchTransactions,
 } from '@steuererklaerung/store';
+
+import { withLedger } from '../../actions/ledger-scope.ts';
 
 /** Throw when the booking's year is GoBD-locked for its ledger entity. `verb` names the refused write. */
 export function assertTxPeriodUnlocked(txId: string, verb: 'Verknüpfen' | 'Entknüpfen'): void {
@@ -26,14 +25,10 @@ export function assertTxPeriodUnlocked(txId: string, verb: 'Verknüpfen' | 'Entk
     const ledgerEntity = entityForAccountKey(tx.accountKey);
     const year = Number(tx.bookingDate.slice(0, 4));
     if (!ledgerEntity || !Number.isFinite(year)) return;
-    const db = openLedger(ledgerDbPath());
-    try {
-        migrate(db);
+    withLedger((db) => {
         if (getPeriodStatus(db, ledgerEntity, year) === 'locked')
             throw new Error(
                 `Periode ${year} der Entität "${ledgerEntity}" ist festgeschrieben (GoBD) — ${verb} gesperrt.`,
             );
-    } finally {
-        db.close();
-    }
+    });
 }
