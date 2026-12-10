@@ -82,15 +82,15 @@ The privacy text says so. The owner confirmed this scope on 2026-12-10.
      `@gjsify/*` globals packages typage relies on must be real dependencies, because
      `--globals auto` skips uninstalled ones silently.
    - The stock tool asks for a passphrase only on a terminal, which is fine for a manual restore.
-   - **Still open:** a tar writer that streams under GJS.
-2. **Archive key**: generation at setup, recovery sheet, passphrase identity file, recipient in the
+   - Tar writer that streams under GJS: written in step 3.
+2. **Archive key** — *done 2026-12-10. As built: `steuer backup key init|rotate`; the recipient is in the per-user `settings.json` (`backup.recipient`), not the manifest, because the pre-migration backup runs before the manifest may be read; no audit log exists, so a rotation shows only as the new fingerprint; desktop UI for key setup is a follow-up.* Generation at setup, recovery sheet, passphrase identity file, recipient in the
    manifest, optional keyring copy. A headless instance gets only the recipient, through the
    manifest; the key is made on a device with a UI or by the CLI, which prints the sheet as text.
-3. **Encrypted backup** (`steuer backup create --encrypt`, the desktop button, the background
+3. **Encrypted backup** — *done 2026-12-10. As built: a plain folder is staged as `.partial`, tarred through age's stream (own streaming tar writer, `core/archive/tar.ts`) and removed; the pre-migration hook runs the desktop's backup child and waits for it.* (`steuer backup create --encrypt`, the desktop button, the background
    backup) and `steuer backup restore`, with a test that decrypts the file with the stock `age`
    tool and one that restores into an empty data directory. Retention counts encrypted files like
    folders.
-4. **Privacy and manual text**: what it protects and what not; how to restore without the app.
+4. **Privacy and manual text** — *done 2026-12-10, in `docs/app/backup.md`.* what it protects and what not; how to restore without the app.
 5. Later: live encryption, after ADR 0006.
 
 ## Consequences
