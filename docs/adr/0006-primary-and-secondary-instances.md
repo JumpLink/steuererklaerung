@@ -129,6 +129,27 @@ NDJSON rewritten whole without a lock, and gjsify has no `flock`.
     before WebRTC. Object names in the mailbox are keyed hashes, so the storage operator learns
     sizes and timing, not content or which documents repeat.
 
+### Frontends and platforms (recorded 2026-12-10, not a priority now)
+
+18. **All frontends share one core.** The owner plans an **Android** version and a **web** version
+    besides desktop, CLI, MCP and headless. None of them gets its own data logic: every write goes
+    through the command layer, so this ADR holds for all of them. The command layer and the sync
+    core therefore contain no UI code.
+19. **The web version is a frontend of the instance it runs on, not a sync device.** On a server or
+    NAS it is an optional UI of the headless primary, served by the same process family as `serve`.
+    The browser keeps no copy and holds no device keys; its writes are local commands of that
+    primary. A browser that works offline and syncs itself would be a secondary of its own kind
+    (browser storage, WebCrypto) and is not planned.
+20. **Exposing the web UI needs authentication and TLS first.** `steuer web` exists today, binds to
+    `127.0.0.1` on purpose and has no login (`app/src/frontends/web/server.ts:10-11,56`), because
+    it shows figures and tax ids. Before it may listen on a network address it needs a login (per
+    person, not a shared token in a URL), TLS (its own certificate or behind the person's reverse
+    proxy) and a rule that keeps the sync port and the web port apart in what they accept.
+21. **Android** runs the same core through NativeScript (`docs/android/target-gap.md`). A phone is
+    usually a secondary that dials; as a primary it is reached through the mailbox or WebRTC until
+    gjsify's NativeScript target has a server stack. The gjsify gaps for NativeScript are listed in
+    the research note.
+
 ## Order of work
 
 1. **Command layer** (#292, useful without sync): action registry, input schemas with versions

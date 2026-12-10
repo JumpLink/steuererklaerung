@@ -393,6 +393,15 @@ and B.
 | **C. Sync** | device keys and pairing; local-network channel; headless `serve`; epoch and promotion; mailbox; WebRTC | #293 | A (key handling), B |
 | **D. Assistant** | ADR 0005 step 3; stale docs; lotsman target; setup page | none yet | lotsman release for the picker |
 | later | sync UI and touch widgets with Priel | #294 | C |
+| later, no priority | web UI of a headless primary on a server or NAS: login, TLS, network binding | none | C (headless `serve`) |
+| later, no priority | Android (NativeScript) on the same core | none | gjsify NativeScript gaps |
+
+The owner plans an Android and a web version on the same code as desktop, CLI and headless
+(recorded 2026-12-10, not a priority). They change nothing in tracks A to C as long as the command
+layer and the sync core stay free of UI code. The web version is a frontend of the instance it runs
+on, not a sync device; `steuer web` exists but binds to `127.0.0.1` without a login
+(`app/src/frontends/web/server.ts:10-11,56`), so authentication and TLS come before any exposure.
+Details: [ADR 0006](../adr/0006-primary-and-secondary-instances.md), points 18 to 21.
 
 ADR 0005 step 3 lets the assistant write through today's action functions. When track B lands, the
 assistant's writes move onto the command layer like every other caller; step 3 does not have to
