@@ -34,6 +34,14 @@ source and every AI metadata decision records **why** it was made.
   `contracts_link_document` (`src/frontends/mcp/tools/contracts.ts`, logic in
   `src/core/actions/contracts.ts` + the pure rules in `src/core/contracts/`; ledger tables
   since schema v27). Deadlines and findings are derived on every read, never stored.
+  - **The row-hash preconditions (ADR 0006 point 7).** The read tools `list_contacts`,
+    `contracts_list`, `contracts_get` and `list_filings` give every row a `rowHash`; the write
+    tools `save_contact`, `remove_contact`, `contracts_save`, `contracts_archive`,
+    `record_filing` and `remove_filing` take an optional `expected_row_hash` — the hash the
+    agent read, `null` for "the row must not exist yet", omitted for "write unconditionally". A
+    write whose row changed is refused with an MCP error that carries the current hash and row,
+    so the agent re-reads and sends it again. See
+    [the command layer](command-layer.md#the-row-hash-preconditions-step-1c).
 - **Two AI-usage modes, both drawing from `prompts.ts`:**
   - **External** — Claude Code (or another MCP client) drives the workflow through
     the `paperless_*` + `document-workflow` MCP tools, guided by the MCP **prompts**
