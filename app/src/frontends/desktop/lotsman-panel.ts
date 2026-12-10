@@ -22,7 +22,7 @@
  *     credential and this panel reads none; the login lives in the agent's own store.
  *   - `gate` — `assistantGateAnswer` declines the destructive tool kinds and asks about the rest.
  *     It sees tool calls only; it cannot see which model answers.
- *   - `hostTools` + `confirmTool` (ADR 0005) — tier A tools never reach lotsman's dialog or an
+ *   - `hostTools` + `confirmTool` (ADR 0005, 0008) — withheld tools never reach lotsman's dialog or an
  *     always-allow; the app's own dialog below asks, once per call.
  *
  * GJS-GUI → headless not verifiable (Sandbox Exit 144); build-verified. The wiring underneath is
@@ -211,7 +211,7 @@ export class BhLotsmanPanel extends Gtk.Box {
     }
 
     /**
-     * The app's own confirmation for a tier A tool (ADR 0005): one call, never an always. Only
+     * The app's own confirmation for a withheld tool (ADR 0005, 0008): one call, never an always. Only
      * "Allow once" answers true; Cancel, Escape and a closed window all decline. The text is what
      * lotsman projected from the agent's request — the tool title, its locations and raw input — and
      * nothing this app adds.

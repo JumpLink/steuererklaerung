@@ -35,3 +35,14 @@ export function showUndoToast(title: string, onUndo: () => void, timeoutSeconds 
     });
     overlay.add_toast(toast);
 }
+
+/**
+ * A toast with one action button that stays until it is dismissed or used. For something the
+ * person has to act on (the assistant asks for approval), where a toast that fades is a lost request.
+ */
+export function showActionToast(title: string, buttonLabel: string, onClick: () => void): void {
+    if (!overlay) return;
+    const toast = new Adw.Toast({ title, timeout: 0, buttonLabel });
+    toast.connect('button-clicked', onClick);
+    overlay.add_toast(toast);
+}

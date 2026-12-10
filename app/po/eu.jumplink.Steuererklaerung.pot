@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eu.jumplink.Steuererklaerung\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/steuererklaerung/issues\n"
-"POT-Creation-Date: 2026-12-10 16:43+0100\n"
+"POT-Creation-Date: 2026-12-10 18:17+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -202,7 +202,7 @@ msgstr ""
 #: src/core/actions/classification-rules.ts:48
 #: src/frontends/desktop/views/setup-assistant.ts:65
 #: src/frontends/desktop/views/setup-assistant.ts:485
-#: src/frontends/desktop/window.ts:859 src/frontends/desktop/window.ts:890
+#: src/frontends/desktop/window.ts:867 src/frontends/desktop/window.ts:898
 msgid "Private"
 msgstr ""
 
@@ -4846,7 +4846,7 @@ msgstr ""
 #: src/frontends/desktop/views/rechnung-detail-dialog.ts:487
 #: src/frontends/desktop/views/vertrag-vorschlag-dialog.ts:76
 #: src/frontends/desktop/widgets/ai-job-dialog.ts:79
-#: src/frontends/desktop/window.ts:319
+#: src/frontends/desktop/window.ts:321
 msgid "Cancel"
 msgstr ""
 
@@ -5742,6 +5742,60 @@ msgstr ""
 
 #: src/frontends/desktop/views/anlagen-view.ts:396
 msgid "Recording failed"
+msgstr ""
+
+#: src/frontends/desktop/views/assistant-approvals.ts:43
+msgid "{form} {year} for {entity}"
+msgstr ""
+
+#: src/frontends/desktop/views/assistant-approvals.ts:44
+msgid "Binding transmission."
+msgstr ""
+
+#: src/frontends/desktop/views/assistant-approvals.ts:44
+msgid "Test transmission, discarded by ELSTER."
+msgstr ""
+
+#: src/frontends/desktop/views/assistant-approvals.ts:82
+#: src/frontends/desktop/views/assistant-approvals.ts:123
+msgid "The assistant asks for approval"
+msgstr ""
+
+#: src/frontends/desktop/views/assistant-approvals.ts:82
+msgid "Review"
+msgstr ""
+
+#: src/frontends/desktop/views/assistant-approvals.ts:101
+#: src/frontends/desktop/views/konto-hinzufuegen-dialog.ts:516
+#: src/frontends/desktop/views/setup-assistant.ts:79
+#: src/frontends/desktop/views/setup-assistant.ts:205
+#: src/frontends/desktop/views/setup-assistant.ts:606
+#: src/frontends/desktop/views/welcome.ts:109
+msgid "Later"
+msgstr ""
+
+#: src/frontends/desktop/views/assistant-approvals.ts:102
+msgid "Reject"
+msgstr ""
+
+#: src/frontends/desktop/views/assistant-approvals.ts:124
+msgid "Approve"
+msgstr ""
+
+#: src/frontends/desktop/views/assistant-approvals.ts:134
+msgid "The assistant asks to submit to ELSTER"
+msgstr ""
+
+#: src/frontends/desktop/views/assistant-approvals.ts:135
+msgid "Continue…"
+msgstr ""
+
+#: src/frontends/desktop/views/assistant-approvals.ts:150
+msgid "Sent to ELSTER."
+msgstr ""
+
+#: src/frontends/desktop/views/assistant-approvals.ts:150
+msgid "Not sent: {reason}"
 msgstr ""
 
 #: src/frontends/desktop/views/aufteilen-dialog.ts:60
@@ -6697,7 +6751,7 @@ msgstr ""
 
 #: src/frontends/desktop/views/einstellungen/allgemein.ts:41
 #: src/frontends/desktop/views/welcome.ts:238
-#: src/frontends/desktop/window.ts:792
+#: src/frontends/desktop/window.ts:800
 msgid "Use my own data"
 msgstr ""
 
@@ -10207,14 +10261,6 @@ msgstr ""
 msgid "Entity"
 msgstr ""
 
-#: src/frontends/desktop/views/konto-hinzufuegen-dialog.ts:516
-#: src/frontends/desktop/views/setup-assistant.ts:79
-#: src/frontends/desktop/views/setup-assistant.ts:205
-#: src/frontends/desktop/views/setup-assistant.ts:606
-#: src/frontends/desktop/views/welcome.ts:109
-msgid "Later"
-msgstr ""
-
 #: src/frontends/desktop/views/konto-hinzufuegen-dialog.ts:521
 #: src/frontends/desktop/views/setup-assistant.ts:521
 msgid "Currently: {entity}"
@@ -12047,7 +12093,7 @@ msgid "Dauerfristverlängerung: every VAT return is due one month later."
 msgstr ""
 
 #: src/frontends/desktop/views/setup-assistant.ts:441
-#: src/frontends/desktop/window.ts:859 src/frontends/desktop/window.ts:890
+#: src/frontends/desktop/window.ts:867 src/frontends/desktop/window.ts:898
 msgid "Business"
 msgstr ""
 
@@ -14529,56 +14575,56 @@ msgstr ""
 msgid "About Steuererklärung"
 msgstr ""
 
-#: src/frontends/desktop/window.ts:313
+#: src/frontends/desktop/window.ts:315
 msgid "Switch to the demo?"
 msgstr ""
 
-#: src/frontends/desktop/window.ts:313
+#: src/frontends/desktop/window.ts:315
 msgid "Switch to your own data?"
 msgstr ""
 
-#: src/frontends/desktop/window.ts:316
+#: src/frontends/desktop/window.ts:318
 msgid ""
 "The app restarts with fictional sample data. Your own data is not changed."
 msgstr ""
 
-#: src/frontends/desktop/window.ts:317
+#: src/frontends/desktop/window.ts:319
 msgid "The app restarts with your own data. The demo data stays separate."
 msgstr ""
 
-#: src/frontends/desktop/window.ts:320
+#: src/frontends/desktop/window.ts:322
 msgid "Restart"
 msgstr ""
 
-#: src/frontends/desktop/window.ts:334
+#: src/frontends/desktop/window.ts:336
 msgid "Please restart the app yourself to switch."
 msgstr ""
 
-#: src/frontends/desktop/window.ts:780
+#: src/frontends/desktop/window.ts:788
 msgid "Data could not be loaded completely: {error}"
 msgstr ""
 
-#: src/frontends/desktop/window.ts:790
+#: src/frontends/desktop/window.ts:798
 msgid "Demo data"
 msgstr ""
 
-#: src/frontends/desktop/window.ts:790
+#: src/frontends/desktop/window.ts:798
 msgid "Demo data – fictional examples, no real financial data"
 msgstr ""
 
-#: src/frontends/desktop/window.ts:792
+#: src/frontends/desktop/window.ts:800
 msgid "My data"
 msgstr ""
 
-#: src/frontends/desktop/window.ts:821
+#: src/frontends/desktop/window.ts:829
 msgid "Setup is not finished: no business or private tax return is set up yet."
 msgstr ""
 
-#: src/frontends/desktop/window.ts:822
+#: src/frontends/desktop/window.ts:830
 msgid "Setup is not finished: “{entity}” has no bank account yet."
 msgstr ""
 
-#: src/frontends/desktop/window.ts:1016
+#: src/frontends/desktop/window.ts:1024
 msgid ""
 "“{view}” — this view is being ported to native Adwaita widgets step by step. "
 "It is already available in the web interface (steuer web)."
