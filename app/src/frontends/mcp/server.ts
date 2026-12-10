@@ -29,6 +29,7 @@ import { registerMcpPrompts } from './prompts.ts';
 import { guardTaxOnlyTools } from './tax-guard.ts';
 import { guardAssistantWrites, withholdFromAssistant } from './write-guard.ts';
 import { registerAwaitApprovalTool, routeWritesThroughApprovals } from './approvals.ts';
+import { routeWritesThroughCommands } from './command-layer.ts';
 import { assistantAutonomy, writesExposed } from '../../core/actions/assistant/autonomy.ts';
 import { assistantSessionId, isAssistantServer } from '../../core/actions/assistant/change-log.ts';
 import { SessionBackupGate } from '../../core/actions/assistant/session-backup.ts';
@@ -154,6 +155,11 @@ function createMcpServerWithTools(ctx: AppContext): McpServer {
             : null;
     if (session) guardAssistantWrites(server, { session, gate: sessionBackups });
     if (isAssistantServer()) withholdFromAssistant(server);
+    // The command layer goes in LAST: it must wrap the actual execution and not the queueing.
+    // A call that needs approval is queued by the router above and returns there — no journal
+    // row; the approved call runs later through the guard and reaches the command layer, which
+    // leaves exactly one row. A read tool never enters it at all.
+    routeWritesThroughCommands(server);
 
     for (const group of MCP_GROUPS) if (mcp.groups[group]) GROUP_REGISTRARS[group](server, ctx);
     if (router) registerAwaitApprovalTool(server, router);

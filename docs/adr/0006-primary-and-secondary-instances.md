@@ -171,6 +171,23 @@ NDJSON rewritten whole without a lock, and gjsify has no `flock`.
    table, and every writer behind it, including the store package, the built-in DMS provider, the
    manifest and the settings. The transaction store gets a lock (a lock file, as the backup uses,
    or `flock` in gjsify) or moves into the ledger.
+
+   **Sub-steps** (the first slice of the command layer, branch `feat/command-layer`):
+
+   - **1a — done.** The journal table (`command_journal`, ledger schema v29), the envelope with
+     its UUIDv7 ids, the action registry, the device id and the MCP server's write tools behind
+     the layer. A write tool becomes an action of the same name, `schemaVersion: 1`, with the
+     tool's own zod schema; a call runs as a command and leaves one journal row.
+   - **1b — next.** The journal row belongs in the SAME transaction as the change (point 5). The
+     actions open the ledger per call and commit on their own, so the journal row is written
+     AFTER the action returned: a crash in between leaves a change without a journal row. The
+     actions take a db handle, so change and journal commit together.
+   - **1c — next.** The row-hash preconditions (point 7). The envelope carries the field from
+     the start; the hashes are computed and checked.
+   - **1d — next.** The CLI and the desktop write through the layer too (point 18). `steuer
+     commands` already reads the journal; the CLI's own writes are the next to go through it.
+   - **1e — later.** The DMS provider, the manifest and the settings write behind the layer, and
+     the transaction store gets its lock (or moves into the ledger).
 2. **Device keys, pairing, registry, revocation.**
 3. **Local-network channel**: beacon, WebSocket over mutual TLS, outbox, answers, snapshot and
    documents.

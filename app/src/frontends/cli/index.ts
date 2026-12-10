@@ -31,3 +31,4 @@ export * from './demo.ts';
 export * from './config.ts';
 export * from './approvals.ts';
 export * from './backup.ts';
+export * from './commands.ts';

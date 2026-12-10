@@ -626,6 +626,26 @@ Multi-Statement-String — gjsifys `exec()`-Splitter verträgt eingebettete SQL-
 | `ledger import` | Jede RAW-Buchung aus dem NDJSON-Store ins Hauptbuch übernehmen (idempotenter Upsert). Schreibt **keine** Klassifizierungen. |
 | `ledger status` | Inhalt anzeigen: Schema-Version, Stammdaten- + Buchungszahlen je Konto/Entität. |
 
+### commands
+
+**Kommando-Journal** — die Spur aller Schreibvorgänge, die die App verarbeitet hat (ADR 0006,
+Punkt 5). Jeder Schreibvorgang läuft als *Kommando*: ein UUIDv7 als Id, die Eingabe gegen das
+Schema der Aktion geprüft, die Aktion ausgeführt, eine Zeile im Journal — `accepted` mit der
+Antwort oder `rejected` mit dem Grund.
+
+Die Liste zeigt **Reihenfolge (seq), Zeit, Herkunft, Aktion und Status** — **nie die Argumente**.
+Die Eingaben tragen Steuernummern, Beträge und Belegverweise; eine Liste, die personenbezogene
+Daten ins Terminal schreibt, landet im Screenshot. `commands show <id>` holt **einen** Eintrag mit
+seinen Argumenten — das ist der bewusste Weg dorthin.
+
+| Subcommand | Description |
+|------------|-------------|
+| `commands list` | Die letzten Kommandos (älteste zuerst). Optionen: `--limit <n>` (Default 50), `--json`. |
+| `commands show <id>` | Ein Kommando mit seinen Argumenten und der Antwort. |
+
+Die Herkunft (`origin`) sagt, wer geschrieben hat: `mcp` (ein externer Agent am MCP-Server),
+`assistant` (der eingebaute Assistent), `cli`, `desktop`, `web`. Ohne Ledger gibt es keine Zeilen.
+
 ### transactions
 
 Unified transaction store across **Qonto + FinTS (Volksbank et al.)**. `sync` pulls new
