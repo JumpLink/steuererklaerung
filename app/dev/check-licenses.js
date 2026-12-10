@@ -96,6 +96,14 @@ for (const e of entries) {
     if (ack?.note) lines.push(`      ${ack.note}`);
 }
 lines.push('');
+// Data compiled into the bundle, not an npm dependency, so the scan above cannot see it.
+lines.push(
+    'Eingebundene Daten:',
+    '  EFF Large Wordlist for Passphrases (src/core/archive/eff-wordlist.ts) — CC-BY-3.0-US',
+    '      © Electronic Frontier Foundation, https://www.eff.org/dice; unverändert übernommen.',
+    '      https://creativecommons.org/licenses/by/3.0/us/',
+    '',
+);
 
 // Ship the licence text of every acknowledged (i.e. non-permissive) dependency. Rebuilt from
 // scratch each run so a removed dependency does not leave its licence behind, claiming the program

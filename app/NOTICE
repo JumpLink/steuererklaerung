@@ -5,9 +5,18 @@ die in das ausgelieferte Bundle eingebunden wird, mit Version und Lizenz.
 
   @curlew/smtp@0.1.0 — LGPL-3.0-or-later  [eigenes Paket, LGPL-3.0-or-later, Quelltext öffentlich]
       Vom selben Autor, unverändert eingebunden. Der vollständige Quelltext dieses Programms samt Build-Anweisung ist öffentlich; die Bibliothek lässt sich also ersetzen und neu bauen.
-  @hono/node-server@1.19.14 — MIT
-  @inquirer/prompts@8.5.2 — MIT
-  @modelcontextprotocol/sdk@1.29.0 — MIT
+  @gjsify/web-streams@0.64.65 — MIT
+  @gjsify/web-worker@0.64.65 — MIT
+  @gjsify/webcrypto@0.64.65 — MIT
+  @hono/node-server@2.1.4 — MIT
+  @inquirer/prompts@8.7.3 — MIT
+  @lotsman/core@0.6.0 — LGPL-3.0-or-later  [eigenes Paket, LGPL-3.0-or-later, Quelltext öffentlich]
+      Vom selben Autor, unverändert eingebunden. Der vollständige Quelltext dieses Programms samt Build-Anweisung ist öffentlich; die Bibliothek lässt sich also ersetzen und neu bauen.
+  @lotsman/session@0.6.0 — LGPL-3.0-or-later  [eigenes Paket, LGPL-3.0-or-later, Quelltext öffentlich]
+      Vom selben Autor, unverändert eingebunden. Der vollständige Quelltext dieses Programms samt Build-Anweisung ist öffentlich; die Bibliothek lässt sich also ersetzen und neu bauen.
+  @lotsman/widget@0.6.0 — LGPL-3.0-or-later  [eigenes Paket, LGPL-3.0-or-later, Quelltext öffentlich]
+      Vom selben Autor, unverändert eingebunden. Der vollständige Quelltext dieses Programms samt Build-Anweisung ist öffentlich; die Bibliothek lässt sich also ersetzen und neu bauen.
+  @modelcontextprotocol/sdk@1.32.2 — MIT
   @steuererklaerung/charts@0.1.0 — LGPL-3.0-or-later  [eigenes Paket, LGPL-3.0-or-later, Quelltext öffentlich]
       Vom selben Autor, unverändert eingebunden. Der vollständige Quelltext dieses Programms samt Build-Anweisung ist öffentlich; die Bibliothek lässt sich also ersetzen und neu bauen.
   @steuererklaerung/dms@0.1.0 — LGPL-3.0-or-later  [eigenes Paket, LGPL-3.0-or-later, Quelltext öffentlich]
@@ -24,19 +33,26 @@ die in das ausgelieferte Bundle eingebunden wird, mit Version und Lizenz.
       Vom selben Autor, unverändert eingebunden. Der vollständige Quelltext dieses Programms samt Build-Anweisung ist öffentlich; die Bibliothek lässt sich also ersetzen und neu bauen.
   @steuererklaerung/store@0.1.0 — LGPL-3.0-or-later  [eigenes Paket, LGPL-3.0-or-later, Quelltext öffentlich]
       Vom selben Autor, unverändert eingebunden. Der vollständige Quelltext dieses Programms samt Build-Anweisung ist öffentlich; die Bibliothek lässt sich also ersetzen und neu bauen.
-  domrobot-client@3.3.0 — UNKNOWN  [MIT laut README]
+  age-encryption@0.3.1 — BSD-3-Clause
+  comlink@4.4.2 — Apache-2.0
+  domrobot-client@3.3.1 — UNKNOWN  [MIT laut README]
       Das package.json trägt kein license-Feld; README.md sagt MIT. Kein Konflikt mit der Auslieferung, nur eine fehlende maschinenlesbare Angabe — bei INWX gemeldet gehört es trotzdem.
-  dotenv@17.4.2 — BSD-2-Clause
-  express@5.2.1 — MIT
-  fast-xml-parser@5.9.3 — MIT
-  hono@4.12.27 — MIT
-  jsonrepair@3.14.1 — ISC
-  lib-fints@1.4.8 — LGPL-2.1-or-later  [mitgebündelt, LGPL-Auflagen erfüllt]
+  dotenv@18.0.7 — BSD-2-Clause
+  express@5.3.0 — MIT
+  fast-xml-parser@5.11.2 — MIT
+  hono@4.13.13 — MIT
+  jsonrepair@3.15.0 — ISC
+  lib-fints@1.5.2 — LGPL-2.1-or-later  [mitgebündelt, LGPL-Auflagen erfüllt]
       LGPL-2.1-or-later, unverändert und statisch ins Bundle gelinkt. Die Auflagen sind erfüllt: der Lizenztext liegt unter licenses/, die Version steht oben, und der vollständige Quelltext dieses Programms samt Build-Anweisung ist öffentlich — damit kann jeder die Bibliothek durch eine eigene Fassung ersetzen und neu bauen (§6). Upstream: https://github.com/robocode13/lib-fints
   qrcode@1.5.4 — MIT
-  typescript@5.9.3 — Apache-2.0
-  yargs@18.0.0 — MIT
-  zod@4.4.3 — MIT
+  typescript@7.0.2 — Apache-2.0
+  yargs@18.2.0 — MIT
+  zod@4.6.5 — MIT
+
+Eingebundene Daten:
+  EFF Large Wordlist for Passphrases (src/core/archive/eff-wordlist.ts) — CC-BY-3.0-US
+      © Electronic Frontier Foundation, https://www.eff.org/dice; unverändert übernommen.
+      https://creativecommons.org/licenses/by/3.0/us/
 Vollständige Lizenztexte liegen unter licenses/:
   licenses/lib-fints.txt
 
