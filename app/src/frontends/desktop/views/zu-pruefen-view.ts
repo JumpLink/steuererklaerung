@@ -17,7 +17,8 @@ import GObject from '@girs/gobject-2.0';
 
 import Template from './zu-pruefen-view.blp';
 import { nextOpenId, reviewProgressLabel, stepOpenId } from '../../../core/presenters/belege.ts';
-import { confirmZuPruefen, loadZuPruefen, type ZuPruefenRow } from '../../../core/presenters/zu-pruefen.ts';
+import { loadZuPruefen, type ZuPruefenRow } from '../../../core/presenters/zu-pruefen.ts';
+import { runAction } from '../../../core/commands/catalog/run.ts';
 import { grundText } from '../../../core/elster/zu-pruefen.ts';
 import { appSession } from '../data/session.ts';
 import { loadDms } from '../data/settings.ts';
@@ -424,7 +425,11 @@ export class BhZuPruefenView extends Adw.Bin {
         if (!item || !entity || this.busy || this.done.has(item.id) || item.grund !== 'auffangregel') return;
         this.busy = true;
         try {
-            await confirmZuPruefen(appSession(), entity, this.year, item.id);
+            await runAction(
+                'confirm_classification',
+                { entityId: entity.id, year: this.year, transactionId: item.id },
+                { origin: 'desktop', context: { extra: { session: appSession() } } },
+            );
             this.done.set(item.id, fmt(_('confirmed: {category}'), { category: item.category }));
             this.fillRow(item);
             this.updateProgress();

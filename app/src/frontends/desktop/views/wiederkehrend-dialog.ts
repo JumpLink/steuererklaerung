@@ -17,10 +17,10 @@ import Gtk from '@girs/gtk-4.0';
 import {
     listSchedules,
     nextPeriod,
-    saveSchedule,
     slugForSchedule,
     uniqueScheduleId,
 } from '../../../core/actions/recurring-schedules.ts';
+import { runAction } from '../../../core/commands/catalog/run.ts';
 import { issuerNameFor } from '../../../core/actions/recurring-invoices.ts';
 import type { MailTemplate } from '../../../core/config/index.ts';
 import type { Project } from '../../../core/config/schema/project.ts';
@@ -194,7 +194,7 @@ export class BhWiederkehrendDialog extends Adw.Dialog {
         const save = new Gtk.Button({ label: _('Save') });
         save.add_css_class('suggested-action');
         save.add_css_class('pill');
-        save.connect('clicked', () => this.onSave());
+        save.connect('clicked', () => void this.onSave());
         bottom.append(save);
         toolbar.add_bottom_bar(bottom);
         return toolbar;
@@ -427,7 +427,7 @@ export class BhWiederkehrendDialog extends Adw.Dialog {
         return { title };
     }
 
-    private onSave(): void {
+    private async onSave(): Promise<void> {
         const customer = (this.customer.get_text() ?? '').trim();
         if (!customer) return this.warn(_('The customer name is missing.'));
 
@@ -481,32 +481,38 @@ export class BhWiederkehrendDialog extends Adw.Dialog {
                     slugForSchedule(customer, description),
                     listSchedules(this.entity.id).map((s) => s.id),
                 );
-            saveSchedule({
-                ...this.existing,
-                id,
-                entityId: this.entity.id,
-                status: this.existing?.status ?? 'active',
-                projectId: this.selectedProject()?.id,
-                mailTemplateId: this.mailTemplates[this.mailTemplate.get_selected() - 1]?.id,
-                customer: {
-                    ...this.existing?.customer,
-                    name: customer,
-                    contactId: this.selectedContactId(),
-                    ...(email ? { email } : {}),
-                    greeting: greeting || undefined,
-                    formality: this.selectedFormality(),
-                    closing: closing || undefined,
+            await runAction(
+                'save_schedule',
+                {
+                    schedule: {
+                        ...this.existing,
+                        id,
+                        entityId: this.entity.id,
+                        status: this.existing?.status ?? 'active',
+                        projectId: this.selectedProject()?.id,
+                        mailTemplateId: this.mailTemplates[this.mailTemplate.get_selected() - 1]?.id,
+                        customer: {
+                            ...this.existing?.customer,
+                            name: customer,
+                            contactId: this.selectedContactId(),
+                            ...(email ? { email } : {}),
+                            greeting: greeting || undefined,
+                            formality: this.selectedFormality(),
+                            closing: closing || undefined,
+                        },
+                        header: header || undefined,
+                        ...(description ? { description } : {}),
+                        notes: (this.notes.get_text() ?? '').trim() || undefined,
+                        domains: this.existing?.domains ?? [],
+                        intervalMonths: months,
+                        nextPeriod: { start, end },
+                        reminderLeadDays: this.existing?.reminderLeadDays ?? 28,
+                        currency: this.existing?.currency ?? 'EUR',
+                        items,
+                    } as RecurringInvoice,
                 },
-                header: header || undefined,
-                ...(description ? { description } : {}),
-                notes: (this.notes.get_text() ?? '').trim() || undefined,
-                domains: this.existing?.domains ?? [],
-                intervalMonths: months,
-                nextPeriod: { start, end },
-                reminderLeadDays: this.existing?.reminderLeadDays ?? 28,
-                currency: this.existing?.currency ?? 'EUR',
-                items,
-            } as RecurringInvoice);
+                { origin: 'desktop' },
+            );
             this.done(
                 this.existing
                     ? fmt(_('“{name}” saved'), { name: customer })

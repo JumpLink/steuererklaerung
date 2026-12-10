@@ -56,7 +56,7 @@ import { deDate, deDateTime, eur } from '../../../core/lib/format.ts';
 import { errorDialog } from './dialogs.ts';
 import { herkunftText, istAufteilung, istErstattung, wasGiltDanach } from '../../../core/elster/zu-pruefen.ts';
 import { aufteilungAufheben } from './aufteilen-dialog.ts';
-import { loeseErstattung } from '../../../core/presenters/erstattungen.ts';
+import { runAction } from '../../../core/commands/catalog/run.ts';
 import { showToast } from '../toast.ts';
 import { LoadToken, amountLabel, currentOperator, loadIntoStack, markup } from './util.ts';
 import { phoneDialogScroller, phoneSizeDialog } from '../widgets/responsive.ts';
@@ -454,14 +454,16 @@ export class BhHerleitungDialog {
 
         /** Persist a decision, toast, and pop back to the (now recomputed) Herleitung. Never crashes. */
         const commit = (input: ClassificationDecisionInput): void => {
-            try {
-                saveDecision(this.entity, input);
-                showToast(_('Booking updated'));
-                this.navView.pop();
-                this.reloaders.get(spawningPage)?.();
-            } catch (err) {
-                void errorDialog(this.dialog, _('Could not save'), errorText(err));
-            }
+            void (async () => {
+                try {
+                    await saveDecision(this.entity, input);
+                    showToast(_('Booking updated'));
+                    this.navView.pop();
+                    this.reloaders.get(spawningPage)?.();
+                } catch (err) {
+                    void errorDialog(this.dialog, _('Could not save'), errorText(err));
+                }
+            })();
         };
 
         const box = new Gtk.Box({ orientation: Gtk.Orientation.VERTICAL, spacing: 18 });
@@ -563,16 +565,23 @@ export class BhHerleitungDialog {
             });
             button.add_css_class('destructive-action');
             button.connect('clicked', () => {
-                try {
-                    if (erstattung) loeseErstattung(appSession(), this.entity, r.transactionId);
-                    else removeDecision(this.entity, r.transactionId);
-                    appSession().invalidate(this.entity.id);
-                    showToast(erstattung ? _('Unlinked') : _('Transfer taken back'));
-                    this.navView.pop();
-                    this.reloaders.get(spawningPage)?.();
-                } catch (err) {
-                    void errorDialog(this.dialog, _('Could not take back'), errorText(err));
-                }
+                void (async () => {
+                    try {
+                        if (erstattung)
+                            await runAction(
+                                'resolve_refund',
+                                { entityId: this.entity.id, transactionId: r.transactionId },
+                                { origin: 'desktop', context: { extra: { session: appSession() } } },
+                            );
+                        else await removeDecision(this.entity, r.transactionId);
+                        appSession().invalidate(this.entity.id);
+                        showToast(erstattung ? _('Unlinked') : _('Transfer taken back'));
+                        this.navView.pop();
+                        this.reloaders.get(spawningPage)?.();
+                    } catch (err) {
+                        void errorDialog(this.dialog, _('Could not take back'), errorText(err));
+                    }
+                })();
             });
             undo.add_suffix(button);
             umbuchen.add(undo);

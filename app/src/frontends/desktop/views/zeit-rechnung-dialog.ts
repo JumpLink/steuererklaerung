@@ -26,7 +26,7 @@ export interface ZeitRechnungDialogInit {
     project: string;
     customer: string;
     hours: number;
-    onConfirm: (opts: ZeitRechnungOptions) => void;
+    onConfirm: (opts: ZeitRechnungOptions) => void | Promise<void>;
 }
 
 /** Rounding choices in combo order; the selected index maps back to these. */
@@ -125,10 +125,12 @@ export class BhZeitRechnungDialog {
             return;
         }
         this.dialog.close();
-        this.init.onConfirm({
-            hourlyRate,
-            vatRate: VAT_RATES[this.vatRow.get_selected()] ?? 0.19,
-            roundToMinutes: ROUNDING[this.roundRow.get_selected()] ?? 0,
-        });
+        void Promise.resolve(
+            this.init.onConfirm({
+                hourlyRate,
+                vatRate: VAT_RATES[this.vatRow.get_selected()] ?? 0.19,
+                roundToMinutes: ROUNDING[this.roundRow.get_selected()] ?? 0,
+            }),
+        );
     }
 }

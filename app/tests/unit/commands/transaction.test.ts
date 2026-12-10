@@ -80,6 +80,7 @@ export default async () => {
             return defineAction({
                 name,
                 schemaVersion: 1,
+                description: 'A test action.',
                 input: z.object({ value: z.number().optional() }),
                 effects: 'local',
                 run: (input: { value?: number }) =>
@@ -104,6 +105,7 @@ export default async () => {
             registerAction(
                 defineAction({
                     name: 'test_write',
+                    description: 'A test action.',
                     schemaVersion: 1,
                     input: z.object({}),
                     effects: 'local',
@@ -140,6 +142,7 @@ export default async () => {
             registerAction(
                 defineAction({
                     name: 'test_write',
+                    description: 'A test action.',
                     schemaVersion: 1,
                     input: z.object({}),
                     effects: 'local',
@@ -198,6 +201,7 @@ export default async () => {
             registerAction(
                 defineAction({
                     name: 'test_write',
+                    description: 'A test action.',
                     schemaVersion: 1,
                     input: z.object({ value: z.number() }),
                     effects: 'external',
@@ -223,6 +227,7 @@ export default async () => {
             registerAction(
                 defineAction({
                     name: 'test_write',
+                    description: 'A test action.',
                     schemaVersion: 1,
                     input: z.object({ fail: z.boolean().optional() }),
                     effects: 'external',
@@ -256,6 +261,7 @@ export default async () => {
             registerAction(
                 defineAction({
                     name: 'test_write',
+                    description: 'A test action.',
                     schemaVersion: 1,
                     input: z.object({}),
                     effects: 'external',
@@ -305,6 +311,7 @@ export default async () => {
             registerAction(
                 defineAction({
                     name: 'test_write',
+                    description: 'A test action.',
                     schemaVersion: 1,
                     input: z.object({}),
                     effects: 'local',

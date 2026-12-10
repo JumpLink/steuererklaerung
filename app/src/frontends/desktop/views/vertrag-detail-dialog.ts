@@ -16,15 +16,8 @@ import { CONTRACT_DOCUMENT_ROLES, type ContractDocumentRole } from '@steuererkla
 
 import type { ContractCandidate } from '../../../core/contracts/contracts.ts';
 import { deDate, eur } from '../../../core/lib/format.ts';
-import {
-    archiveContractRecord,
-    type ContractDetailView,
-    deadlineUrgency,
-    decideContractTransaction,
-    linkContractDocument,
-    loadContractDetail,
-    saveContractRecord,
-} from '../../../core/presenters/contracts.ts';
+import { type ContractDetailView, deadlineUrgency, loadContractDetail } from '../../../core/presenters/contracts.ts';
+import { runAction } from '../../../core/commands/catalog/run.ts';
 import { contractExtractionAvailable } from '../data/contract-extract.ts';
 import type { AppEntity } from '../entities.ts';
 import { _, _n, fmt } from '../i18n.ts';
@@ -338,20 +331,31 @@ export class BhVertragDetailDialog {
         const button = new Gtk.Button({ label, valign: Gtk.Align.CENTER, cssClasses: ['flat'] });
         button.set_tooltip_text(`${tooltip}: ${cand.bookingDate}`);
         button.connect('clicked', () => {
-            try {
-                decideContractTransaction(this.contractId, cand.txId, status, currentOperator());
-                showToast(
-                    status === 'linked'
-                        ? _('Booking linked')
-                        : status === 'rejected'
-                          ? _('Booking left out')
-                          : _('Link removed'),
-                );
-                this.onChanged();
-                this.refresh();
-            } catch (err) {
-                void errorDialog(this.dialog, _('Could not change the booking'), message(err));
-            }
+            void (async () => {
+                try {
+                    await runAction(
+                        'decide_contract_transaction',
+                        {
+                            contractId: this.contractId,
+                            transactionId: cand.txId,
+                            status,
+                            decidedBy: currentOperator(),
+                        },
+                        { origin: 'desktop' },
+                    );
+                    showToast(
+                        status === 'linked'
+                            ? _('Booking linked')
+                            : status === 'rejected'
+                              ? _('Booking left out')
+                              : _('Link removed'),
+                    );
+                    this.onChanged();
+                    this.refresh();
+                } catch (err) {
+                    void errorDialog(this.dialog, _('Could not change the booking'), message(err));
+                }
+            })();
         });
         return button;
     }
@@ -428,27 +432,35 @@ export class BhVertragDetailDialog {
             documentRef: ref,
             contractId: this.contractId,
             onApply: (input) => {
-                try {
-                    saveContractRecord(input);
-                    showToast(_('Contract updated from the document'));
-                    this.onChanged();
-                    this.refresh();
-                } catch (err) {
-                    void errorDialog(this.dialog, _('Could not save'), message(err));
-                }
+                void (async () => {
+                    try {
+                        await runAction('save_contract', input as never, { origin: 'desktop' });
+                        showToast(_('Contract updated from the document'));
+                        this.onChanged();
+                        this.refresh();
+                    } catch (err) {
+                        void errorDialog(this.dialog, _('Could not save'), message(err));
+                    }
+                })();
             },
         });
     }
 
     private linkDocument(ref: string, role: ContractDocumentRole | null): void {
-        try {
-            linkContractDocument(this.contractId, ref, role);
-            showToast(role ? _('Document attached') : _('Document detached'));
-            this.onChanged();
-            this.refresh();
-        } catch (err) {
-            void errorDialog(this.dialog, _('Could not change the documents'), message(err));
-        }
+        void (async () => {
+            try {
+                await runAction(
+                    'link_contract_document',
+                    { contractId: this.contractId, documentRef: ref, role },
+                    { origin: 'desktop' },
+                );
+                showToast(role ? _('Document attached') : _('Document detached'));
+                this.onChanged();
+                this.refresh();
+            } catch (err) {
+                void errorDialog(this.dialog, _('Could not change the documents'), message(err));
+            }
+        })();
     }
 
     private async archive(): Promise<void> {
@@ -462,7 +474,7 @@ export class BhVertragDetailDialog {
         });
         if (!ok) return;
         try {
-            archiveContractRecord(this.contractId);
+            await runAction('archive_contract', { id: this.contractId }, { origin: 'desktop' });
             showToast(_('Contract archived'));
             this.onChanged();
             this.dialog.close();

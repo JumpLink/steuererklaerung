@@ -5,17 +5,12 @@
  * reaches out to the connected back-ends (Qonto/Paperless). Single import surface for the view.
  */
 
-import {
-    importContacts as coreImportContacts,
-    removeContact as coreRemoveContact,
-    saveContact as coreSaveContact,
-    type ImportContactsResult,
-    listEntityContacts,
-} from '../../../core/actions/contacts.ts';
+import { type ImportContactsResult, listEntityContacts } from '../../../core/actions/contacts.ts';
 import { listOutgoingInvoices } from '../../../core/actions/recurring-invoices.ts';
 import { openReceivablesByContact } from '../../../core/invoices/open-receivables.ts';
 import { contactDisplayName } from '@steuererklaerung/store';
 import type { Contact, ContactInput } from '@steuererklaerung/store';
+import { runAction } from '../../../core/commands/catalog/run.ts';
 import type { AppEntity } from '../entities.ts';
 
 export type { Contact, ContactInput } from '@steuererklaerung/store';
@@ -58,16 +53,16 @@ export async function loadOpenReceivables(entity: AppEntity, contacts: Contact[]
 }
 
 /** Create or update a contact (store write; fields omitted from `input` are preserved on update). */
-export function saveContact(input: ContactInput): Contact {
-    return coreSaveContact(input);
+export async function saveContact(input: ContactInput): Promise<Contact> {
+    return (await runAction('save_contact', { input }, { origin: 'desktop' })) as Contact;
 }
 
 /** Delete a contact and its links, scoped to its owning entity. */
-export function removeContact(entityId: string, id: string): void {
-    coreRemoveContact(entityId, id);
+export async function removeContact(entityId: string, id: string): Promise<void> {
+    await runAction('remove_contact', { entityId, id }, { origin: 'desktop' });
 }
 
 /** Pull + link contacts from the entity's connected back-ends (Qonto clients / Paperless correspondents). */
-export function importContacts(entityId: string): Promise<ImportContactsResult> {
-    return coreImportContacts({ entityId });
+export async function importContacts(entityId: string): Promise<ImportContactsResult> {
+    return (await runAction('import_contacts', { entityId }, { origin: 'desktop' })) as ImportContactsResult;
 }

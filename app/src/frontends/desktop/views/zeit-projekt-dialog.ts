@@ -19,7 +19,8 @@ export interface ZeitProjektDialogInit {
     projects: readonly Project[];
     /** The entry's current project id, or null. */
     current: string | null;
-    onConfirm: (projectId: string | null) => void;
+    /** The chosen project id, or null for "kein Projekt". May be async (the write is a command). */
+    onConfirm: (projectId: string | null) => void | Promise<void>;
 }
 
 export class BhZeitProjektDialog {
@@ -55,6 +56,6 @@ export class BhZeitProjektDialog {
     private confirm(): void {
         const picked = this.init.projects[this.row.get_selected() - 1];
         this.dialog.close();
-        this.init.onConfirm(picked?.id ?? null);
+        void Promise.resolve(this.init.onConfirm(picked?.id ?? null));
     }
 }

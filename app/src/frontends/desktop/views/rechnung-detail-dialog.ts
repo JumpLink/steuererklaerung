@@ -29,18 +29,16 @@ import {
     type OutgoingInvoiceDetail,
     type OutgoingInvoiceSummary,
 } from '../../../core/presenters/rechnungen.ts';
-import {
-    cancelOutgoingInvoice,
-    deleteOutgoingInvoiceDraft,
-    finalizeOutgoingInvoice,
-    markOutgoingInvoicePaid,
-} from '../../../core/actions/outgoing-invoices.ts';
 import { listProjects } from '../../../core/actions/projects.ts';
+import { rechnungProjektAnsicht } from '../../../core/actions/rechnung-projekt.ts';
 import {
-    clearRechnungProjekt,
-    rechnungProjektAnsicht,
-    setRechnungProjekt,
-} from '../../../core/actions/rechnung-projekt.ts';
+    cancelInvoice,
+    clearInvoiceProject,
+    deleteInvoiceDraft,
+    finalizeInvoice,
+    markInvoicePaid,
+    setInvoiceProject,
+} from '../data/outgoing-invoices.ts';
 import type { AppEntity } from '../entities.ts';
 import { deDate, deDateTime, eur, pct } from '../../../core/lib/format.ts';
 import { loadRecurringInvoices } from '../../../core/config/index.ts';
@@ -292,14 +290,16 @@ export class BhRechnungDetailDialog {
                         sub: _('The invoice counts toward this project with its full net amount.'),
                     })),
                     onPick: (i) => {
-                        try {
-                            setRechnungProjekt(this.entity.id, invoiceId, projects[i].id, 'app');
-                            showToast(fmt(_('Invoice now belongs to “{name}”'), { name: projects[i].name }));
-                            this.onChanged?.();
-                            this.reload();
-                        } catch (err) {
-                            void errorDialog(this.dialog, _('Could not assign'), msg(err));
-                        }
+                        void (async () => {
+                            try {
+                                await setInvoiceProject(this.entity.id, invoiceId, projects[i].id, 'app');
+                                showToast(fmt(_('Invoice now belongs to “{name}”'), { name: projects[i].name }));
+                                this.onChanged?.();
+                                this.reload();
+                            } catch (err) {
+                                await errorDialog(this.dialog, _('Could not assign'), msg(err));
+                            }
+                        })();
                     },
                 },
                 this.narrowSource,
@@ -314,10 +314,12 @@ export class BhRechnungDetailDialog {
             });
             undo.set_tooltip_text(a.danach ?? '');
             undo.connect('clicked', () => {
-                clearRechnungProjekt(this.entity.id, invoiceId, 'app');
-                showToast(a.danach ?? _('Assignment removed'));
-                this.onChanged?.();
-                this.reload();
+                void (async () => {
+                    await clearInvoiceProject(this.entity.id, invoiceId, 'app');
+                    showToast(a.danach ?? _('Assignment removed'));
+                    this.onChanged?.();
+                    this.reload();
+                })();
             });
             row.add_suffix(undo);
         }
@@ -628,7 +630,7 @@ export class BhRechnungDetailDialog {
         });
         if (!ok) return;
         try {
-            await finalizeOutgoingInvoice(this.entity.id, this.summary.id);
+            await finalizeInvoice(this.entity.id, this.summary.id);
             showToast(_('Invoice finalized'));
             this.onChanged?.();
             this.dialog.close();
@@ -647,7 +649,7 @@ export class BhRechnungDetailDialog {
         });
         if (!ok) return;
         try {
-            await deleteOutgoingInvoiceDraft(this.entity.id, this.summary.id);
+            await deleteInvoiceDraft(this.entity.id, this.summary.id);
             showToast(_('Draft deleted'));
             this.onChanged?.();
             this.dialog.close();
@@ -702,7 +704,7 @@ export class BhRechnungDetailDialog {
         confirm.connect('activated', () => {
             const paidOn = dateRow.get_text() || today;
             const txId = candidateIds[txRow.get_selected()];
-            void markOutgoingInvoicePaid(this.entity.id, this.summary.id, { paidAt: paidOn, txId })
+            void markInvoicePaid(this.entity.id, this.summary.id, { paidAt: paidOn, txId })
                 .then(() => {
                     dlg.close();
                     showToast(_('Invoice marked as paid'));
@@ -725,7 +727,7 @@ export class BhRechnungDetailDialog {
         });
         if (!ok) return;
         try {
-            await cancelOutgoingInvoice(this.entity.id, this.summary.id, {});
+            await cancelInvoice(this.entity.id, this.summary.id, {});
             showToast(_('Cancellation invoice created'));
             this.onChanged?.();
             this.dialog.close();

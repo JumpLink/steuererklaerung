@@ -51,6 +51,14 @@ export interface ActionDefinition {
     /** The input schema. A command whose input does not fit is REJECTED, not run. */
     input: ActionInputSchema;
     /**
+     * What the action does, in words — for an AI agent that has to decide whether to call it.
+     *
+     * One or two sentences: what it changes, what it returns, what it touches besides the ledger.
+     * The MCP server writes its tool descriptions in this style, and the catalog's descriptions are
+     * written for the SAME reader: an agent that only sees the name and the schema.
+     */
+    description: string;
+    /**
      * What the action does beyond the ledger. REQUIRED: the command layer has to know it, because
      * it decides whether the action's writes and the journal row can share one transaction. An
      * action whose effect is unknown is treated as `external` — the safe side, since an `external`
@@ -102,6 +110,8 @@ export function defineAction<Shape extends z.ZodRawShape>(definition: {
     name: string;
     schemaVersion: number;
     input: z.ZodObject<Shape>;
+    /** What the action does, for an AI agent — one or two sentences. */
+    description: string;
     /** What the action does beyond the ledger. REQUIRED — see {@link ActionEffects}. */
     effects: ActionEffects;
     primaryOnly?: boolean;
@@ -112,6 +122,7 @@ export function defineAction<Shape extends z.ZodRawShape>(definition: {
         name: definition.name,
         schemaVersion: definition.schemaVersion,
         input: definition.input,
+        description: definition.description,
         effects: definition.effects,
         primaryOnly: definition.primaryOnly,
         rejection: definition.rejection,

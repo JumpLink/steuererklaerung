@@ -85,10 +85,9 @@ export function buildBetriebGroup(host: SettingsHost, entity: AppEntity, elster:
             }
             host.saveWith(
                 () =>
-                    mutateElster(entity, (raw) => {
-                        if (date) raw.business_start_date = date;
-                        else delete raw.business_start_date;
-                    }),
+                    // `null` deletes the key in a JSON merge patch — the empty date means
+                    // "not known", and the field must be gone rather than empty.
+                    mutateElster(entity, { business_start_date: date || null }),
                 { clearCache: true },
             );
         }),

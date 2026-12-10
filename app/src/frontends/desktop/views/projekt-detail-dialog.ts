@@ -13,14 +13,8 @@ import Gtk from '@girs/gtk-4.0';
 
 import { deDate, eur } from '../../../core/lib/format.ts';
 import { fmtDe } from '../../../core/lib/money.ts';
-import {
-    legeProjektRegelAn,
-    loadProjektAnsicht,
-    loeseProjektRegel,
-    nimmProjektZuordnungZurueck,
-    weiseProjektZu,
-    type ProjektAnsicht,
-} from '../../../core/presenters/projekt.ts';
+import { loadProjektAnsicht, type ProjektAnsicht } from '../../../core/presenters/projekt.ts';
+import { runAction } from '../../../core/commands/catalog/run.ts';
 import { appSession } from '../data/session.ts';
 import { _, _n, _p, fmt } from '../i18n.ts';
 import { errorText } from '../error-text.ts';
@@ -214,11 +208,20 @@ export class BhProjektDetailDialog {
     private async nimmHeraus(txId: string, teilNr: number | undefined, manuell: boolean): Promise<void> {
         try {
             const session = appSession();
+            const opts = { origin: 'desktop' as const, context: { extra: { session } } };
             if (manuell) {
-                const r = await nimmProjektZuordnungZurueck(session, this.entity, this.year, [txId], { teilNr });
-                showToast(r.zurueckgenommen[0]?.danach ?? _('Assignment taken back'));
+                const r = (await runAction(
+                    'unassign_project',
+                    { entityId: this.entity.id, year: this.year, transactionIds: [txId], partNumber: teilNr },
+                    opts,
+                )) as { zurueckgenommen?: Array<{ id: string; danach: string }> };
+                showToast(r.zurueckgenommen?.[0]?.danach ?? _('Assignment taken back'));
             } else {
-                await weiseProjektZu(session, this.entity, this.year, [txId], null, { decidedBy: 'app' });
+                await runAction(
+                    'assign_project',
+                    { entityId: this.entity.id, year: this.year, transactionIds: [txId], projectId: null },
+                    opts,
+                );
                 showToast(_('Taken out of the project — the rule now leaves this expense alone'));
             }
             this.onChanged();
@@ -251,14 +254,20 @@ export class BhProjektDetailDialog {
             const button = new Gtk.Button({ label: _('Remove rule'), valign: Gtk.Align.CENTER, cssClasses: ['flat'] });
             button.set_tooltip_text(fmt(_('Remove rule: {pattern}'), { pattern: r.muster }));
             button.connect('clicked', () => {
-                try {
-                    loeseProjektRegel(appSession(), this.entity, r.muster, projectId);
-                    showToast(_('Rule removed — assignments by hand stay'));
-                    this.onChanged();
-                    void this.refresh();
-                } catch (err) {
-                    void errorDialog(this.dialog, _p('rule', 'Could not remove'), errorText(err));
-                }
+                void (async () => {
+                    try {
+                        await runAction(
+                            'remove_project_rule',
+                            { entityId: this.entity.id, pattern: r.muster, projectId },
+                            { origin: 'desktop' },
+                        );
+                        showToast(_('Rule removed — assignments by hand stay'));
+                        this.onChanged();
+                        await this.refresh();
+                    } catch (err) {
+                        void errorDialog(this.dialog, _p('rule', 'Could not remove'), errorText(err));
+                    }
+                })();
             });
             row.add_suffix(button);
             group.add(row);
@@ -267,18 +276,24 @@ export class BhProjektDetailDialog {
         neu.connect('apply', () => {
             const muster = neu.get_text().trim();
             if (!muster) return;
-            try {
-                const r = legeProjektRegelAn(appSession(), this.entity, muster, projectId);
-                showToast(
-                    r.added
-                        ? fmt(_('Rule remembered: “{pattern}”'), { pattern: markup(muster) })
-                        : _('This rule already existed'),
-                );
-                this.onChanged();
-                void this.refresh();
-            } catch (err) {
-                void errorDialog(this.dialog, _('Could not save'), errorText(err));
-            }
+            void (async () => {
+                try {
+                    const r = (await runAction(
+                        'remember_project_rule',
+                        { entityId: this.entity.id, pattern: muster, projectId },
+                        { origin: 'desktop', context: { extra: { session: appSession() } } },
+                    )) as { added: boolean };
+                    showToast(
+                        r.added
+                            ? fmt(_('Rule remembered: “{pattern}”'), { pattern: markup(muster) })
+                            : _('This rule already existed'),
+                    );
+                    this.onChanged();
+                    await this.refresh();
+                } catch (err) {
+                    void errorDialog(this.dialog, _('Could not save'), errorText(err));
+                }
+            })();
         });
         group.add(neu);
         return group;

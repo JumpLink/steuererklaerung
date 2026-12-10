@@ -89,6 +89,7 @@ export default async () => {
             return defineAction({
                 name: 'kontakt_umbenennen',
                 schemaVersion: 1,
+                description: 'A test action.',
                 input: z.object({ id: z.string(), name: z.string() }),
                 effects: 'local',
                 run: (input: { id: string; name: string }) =>
@@ -109,6 +110,7 @@ export default async () => {
             const action = defineAction({
                 name,
                 schemaVersion: 1,
+                description: 'A test action.',
                 input: z.object({ id: z.string() }),
                 effects,
                 run: (input: { id: string }) => {

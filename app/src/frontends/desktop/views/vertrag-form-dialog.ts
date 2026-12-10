@@ -23,7 +23,8 @@ import {
 } from '@steuererklaerung/store';
 
 import { parseGermanInput } from '../../../core/lib/parsing.ts';
-import { contractAccountKeys, type ContractSummary, saveContractRecord } from '../../../core/presenters/contracts.ts';
+import { contractAccountKeys, type ContractSummary } from '../../../core/presenters/contracts.ts';
+import { runAction } from '../../../core/commands/catalog/run.ts';
 import { contractExtractionAvailable } from '../data/contract-extract.ts';
 import type { AppEntity } from '../entities.ts';
 import { _, fmt } from '../i18n.ts';
@@ -375,7 +376,7 @@ export class BhVertragFormDialog {
         this.saveButton.set_sensitive(false);
         this.saveButton.set_title(_('Saving …'));
         try {
-            saveContractRecord(input);
+            await runAction('save_contract', input as never, { origin: 'desktop' });
             this.dialog.close();
             showToast(this.existing ? _('Contract updated') : _('Contract created'));
             this.onSaved();

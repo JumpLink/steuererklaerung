@@ -2,17 +2,14 @@
  * Beleg-Eingang confirm/undo + "Automatisch zuordnen" for the native app — thin wrappers over the
  * shared core actions that pair every write with the session cache drop (write + invalidate are
  * inseparable, or the queue and every derived tax figure go stale). Views call THESE, never core.
+ *
+ * Every write goes through the command layer (`runAction`), so each of them leaves a journal row
+ * with the desktop's origin — and the same name a CLI or a secondary would use.
  */
 
-import {
-    confirmBelegDecision,
-    undoBelegConfirmation,
-    type BelegConfirmInput,
-    type BelegConfirmResult,
-    type BelegConfirmUndo,
-} from '../../../core/actions/beleg-review.ts';
-import { autoLinkOffeneBelege, type AutoLinkRunResult } from '../../../core/actions/auto-link-belege.ts';
-import { unlinkDocumentFromTransaction } from '../../../core/actions/link-candidates.ts';
+import type { BelegConfirmInput, BelegConfirmResult, BelegConfirmUndo } from '../../../core/actions/beleg-review.ts';
+import type { AutoLinkRunResult } from '../../../core/actions/auto-link-belege.ts';
+import { runAction } from '../../../core/commands/catalog/run.ts';
 import { appSession } from './session.ts';
 import type { AppEntity } from '../entities.ts';
 import { errorText } from '../error-text.ts';
@@ -28,7 +25,11 @@ export async function confirmBeleg(
     input: Omit<BelegConfirmInput, 'entityId'>,
 ): Promise<BelegConfirmResult> {
     try {
-        return await confirmBelegDecision({ ...input, entityId: entity.id });
+        return (await runAction(
+            'confirm_beleg_decision',
+            { ...input, entityId: entity.id },
+            { origin: 'desktop' },
+        )) as BelegConfirmResult;
     } finally {
         appSession().invalidate(entity.id);
     }
@@ -37,7 +38,7 @@ export async function confirmBeleg(
 /** Take one confirm back (the Undo-Toast write) and drop the caches (finally — see confirmBeleg). */
 export async function undoConfirmBeleg(entity: AppEntity, undo: BelegConfirmUndo): Promise<void> {
     try {
-        await undoBelegConfirmation(undo);
+        await runAction('undo_beleg_confirmation', undo, { origin: 'desktop' });
     } finally {
         appSession().invalidate(entity.id);
     }
@@ -45,7 +46,11 @@ export async function undoConfirmBeleg(entity: AppEntity, undo: BelegConfirmUndo
 
 /** Auto-link the given gap bookings; a real run (not dry-run) that linked anything drops the caches. */
 export async function runAutoLink(entity: AppEntity, txIds: string[], dryRun: boolean): Promise<AutoLinkRunResult> {
-    const result = await autoLinkOffeneBelege(entity.id, txIds, { dryRun });
+    const result = (await runAction(
+        'auto_link_offene_belege',
+        { entityId: entity.id, txIds, dryRun },
+        { origin: 'desktop' },
+    )) as AutoLinkRunResult;
     if (!dryRun && result.linked > 0) appSession().invalidate(entity.id);
     return result;
 }
@@ -63,7 +68,11 @@ export async function undoAutoLink(
     try {
         for (const p of pairs) {
             try {
-                await unlinkDocumentFromTransaction(entity.id, p.documentId, p.txId);
+                await runAction(
+                    'unlink_document_from_transaction',
+                    { entityId: entity.id, documentId: p.documentId, txId: p.txId },
+                    { origin: 'desktop' },
+                );
             } catch (err) {
                 failed.push({ ...p, message: errorText(err) });
             }

@@ -18,6 +18,7 @@ import selfLaunch from './unit/actions/self-launch.test.ts';
 import desktopMarkup from './unit/desktop/markup.test.ts';
 import desktopErrorText from './unit/desktop/error-text.test.ts';
 import desktopAiJobDialog from './unit/frontends/desktop/ai-job-dialog.test.ts';
+import desktopCommandWrites from './unit/frontends/desktop/command-writes.test.ts';
 import desktopReadClient from './unit/desktop/read-client.test.ts';
 import desktopReadQueries from './unit/desktop/read-queries.test.ts';
 import cliCancel from './unit/frontends/cli/cancel.test.ts';
@@ -74,6 +75,8 @@ import toolEffectsSuite from './unit/commands/effects.test.ts';
 import rowHashSuite from './unit/commands/row-hash.test.ts';
 import commandPreconditions from './unit/commands/preconditions.test.ts';
 import mcpPreconditions from './unit/commands/mcp-preconditions.test.ts';
+import commandCatalog from './unit/commands/catalog.test.ts';
+import commandNesting from './unit/commands/nesting.test.ts';
 import setupGaps from './unit/actions/setup-gaps.test.ts';
 import mcpClients from './unit/actions/mcp-clients.test.ts';
 import configLifecycle from './unit/config/lifecycle.test.ts';
@@ -317,6 +320,8 @@ run({
     rowHashSuite,
     commandPreconditions,
     mcpPreconditions,
+    commandCatalog,
+    commandNesting,
     setupGaps,
     mcpClients,
     configLifecycle,
@@ -518,6 +523,7 @@ run({
     desktopMarkup,
     desktopErrorText,
     desktopAiJobDialog,
+    desktopCommandWrites,
     desktopReadClient,
     desktopReadQueries,
     cliCancel,

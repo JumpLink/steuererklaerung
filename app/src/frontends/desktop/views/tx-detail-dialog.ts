@@ -25,10 +25,10 @@ import { removeDecision } from '../data/decisions.ts';
 import { appSession } from '../data/session.ts';
 import { herkunftText, istAufteilung, istErstattung, wasGiltDanach } from '../../../core/elster/zu-pruefen.ts';
 import { BhAufteilenDialog, aufteilungAufheben } from './aufteilen-dialog.ts';
-import { loeseErstattung } from '../../../core/presenters/erstattungen.ts';
+import { runAction } from '../../../core/commands/catalog/run.ts';
 import { erstattungGroup } from './erstattung-group.ts';
 import { errorDialog } from './dialogs.ts';
-import { nimmProjektZuordnungZurueck, type BuchungProjektAnsicht } from '../../../core/presenters/projekt.ts';
+import { type BuchungProjektAnsicht } from '../../../core/presenters/projekt.ts';
 import { BhProjektZuordnenDialog, type ProjektOption } from './projekt-zuordnen-dialog.ts';
 import { _, _p, fmt } from '../i18n.ts';
 import { errorText } from '../error-text.ts';
@@ -277,9 +277,14 @@ export class BhTxDetailDialog {
                 fmt(_('Take back assignment: {what}'), { what: r.counterparty?.trim() || r.purpose?.trim() || r.id }),
             );
             button.connect('clicked', () => {
-                void nimmProjektZuordnungZurueck(appSession(), edit.entity, edit.year, [r.id])
+                void runAction(
+                    'unassign_project',
+                    { entityId: edit.entity.id, year: edit.year, transactionIds: [r.id] },
+                    { origin: 'desktop', context: { extra: { session: appSession() } } },
+                )
                     .then((res) => {
-                        showToast(res.zurueckgenommen[0]?.danach ?? _('Assignment taken back'));
+                        const taken = res as { zurueckgenommen?: Array<{ danach: string }> };
+                        showToast(taken.zurueckgenommen?.[0]?.danach ?? _('Assignment taken back'));
                         dialog.close();
                         edit.onChanged();
                     })
@@ -328,16 +333,23 @@ export class BhTxDetailDialog {
         button.add_css_class('destructive-action');
         button.set_tooltip_text(`${title}: ${r.counterparty?.trim() || r.purpose?.trim() || r.id}`);
         button.connect('clicked', () => {
-            try {
-                if (erstattung) loeseErstattung(appSession(), edit.entity, r.id);
-                else removeDecision(edit.entity, r.id);
-                appSession().invalidate(edit.entity.id, edit.year);
-                showToast(erstattung ? _('Unlinked') : _('Transfer taken back'));
-                dialog.close();
-                edit.onChanged();
-            } catch (err) {
-                void errorDialog(dialog, _('Could not take back'), errorText(err));
-            }
+            void (async () => {
+                try {
+                    if (erstattung)
+                        await runAction(
+                            'resolve_refund',
+                            { entityId: edit.entity.id, transactionId: r.id },
+                            { origin: 'desktop', context: { extra: { session: appSession() } } },
+                        );
+                    else await removeDecision(edit.entity, r.id);
+                    appSession().invalidate(edit.entity.id, edit.year);
+                    showToast(erstattung ? _('Unlinked') : _('Transfer taken back'));
+                    dialog.close();
+                    edit.onChanged();
+                } catch (err) {
+                    void errorDialog(dialog, _('Could not take back'), errorText(err));
+                }
+            })();
         });
         row.add_suffix(button);
         return row;

@@ -60,7 +60,7 @@ import { ericPlatformSupported } from '../../../core/actions/elster/eric-status.
 import { ericVersionLabel } from '../../../core/actions/elster/eric-warnings.ts';
 import { ericWarningMessage, ericWarningRow } from './eric-warning-rows.ts';
 import { showSupportPrompt } from './support-dialog.ts';
-import { claimSupportPrompt } from '../../../core/config/support-prompt.ts';
+import { runAction } from '../../../core/commands/catalog/run.ts';
 import { promptLiveSend, promptRelease, promptTestSend } from './absenden-dialog.ts';
 import { ensurePrivacyAck } from './datenschutz-dialog.ts';
 import { vorAbgabeGroup } from './vor-abgabe-group.ts';
@@ -629,7 +629,16 @@ export class SubmissionSection {
                 done.set_close_response('ok');
                 // Only after this one is dismissed, so the thank-you never stacks on the confirmation.
                 done.connect('response', () => {
-                    if (claimSupportPrompt(this.year)) void showSupportPrompt(this.root);
+                    void (async () => {
+                        const claimed = await runAction(
+                            'claim_support_prompt',
+                            { year: this.year },
+                            {
+                                origin: 'desktop',
+                            },
+                        );
+                        if (claimed) void showSupportPrompt(this.root);
+                    })();
                 });
                 done.present(this.root);
             } else {

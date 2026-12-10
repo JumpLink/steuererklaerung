@@ -13,10 +13,9 @@ import {
     snapshotFormsFromPlan,
     ustvaTargetsForYear,
 } from '../../../core/actions/elster/submission-overview.ts';
-import { createFilingSnapshot } from '../../../core/actions/elster/snapshots.ts';
-import { signOffFiling } from '../../../core/actions/elster/signoffs.ts';
 import { buildUstvaPortalXml } from '../../../core/actions/elster/portal-xml.ts';
-import { submitFiling, validateFilingSnapshot } from '../../../core/actions/elster/submit.ts';
+import { validateFilingSnapshot } from '../../../core/actions/elster/submit.ts';
+import { runAction } from '../../../core/commands/catalog/run.ts';
 import type { AppEntity } from '../entities.ts';
 import type { SubmissionTarget } from '../../../core/actions/elster/submission-overview.ts';
 import type { FilingFormType, FilingSnapshot } from '../../../core/actions/elster/snapshots.ts';
@@ -56,7 +55,12 @@ export function captureSnapshot(
 ): Promise<FilingSnapshot> {
     // The period is passed as a LABEL and turned back into a quarter/month here, because that is
     // what the row carries: the view knows "2025-Q3", not "quarter 3 of the config's rhythm".
-    return createFilingSnapshot(entity.id, year, form, periodParts(period));
+    const parts = periodParts(period);
+    return runAction(
+        'create_filing_snapshot',
+        { entity: entity.id, year, formType: form, ...parts },
+        { origin: 'desktop' },
+    ) as Promise<FilingSnapshot>;
 }
 
 /** `2025-Q3` → `{quarter: 3}`, `2025-07` → `{month: 7}`, nothing → the config's own period. */
@@ -94,14 +98,18 @@ export function releaseSignoff(
     form: FilingFormType,
     opts: { note?: string; signedBy?: string; period?: string } = {},
 ): Promise<SignOffResult> {
-    return signOffFiling({
-        entity: entity.id,
-        year,
-        formType: form,
-        period: opts.period,
-        note: opts.note,
-        signedBy: opts.signedBy,
-    });
+    return runAction(
+        'sign_off_filing',
+        {
+            entity: entity.id,
+            year,
+            formType: form,
+            period: opts.period,
+            note: opts.note,
+            signedBy: opts.signedBy,
+        },
+        { origin: 'desktop' },
+    ) as Promise<SignOffResult>;
 }
 
 /**
@@ -116,15 +124,19 @@ export function sendTest(
     creds: { keystorePath: string; pin: string },
     period?: string,
 ): Promise<SubmitFilingResult> {
-    return submitFiling({
-        entity: entity.id,
-        year,
-        formType: form,
-        period,
-        mode: 'test',
-        keystorePath: creds.keystorePath,
-        pin: creds.pin,
-    });
+    return runAction(
+        'submit_filing',
+        {
+            entity: entity.id,
+            year,
+            formType: form,
+            period,
+            mode: 'test',
+            keystorePath: creds.keystorePath,
+            pin: creds.pin,
+        },
+        { origin: 'desktop' },
+    ) as Promise<SubmitFilingResult>;
 }
 
 /**
@@ -141,18 +153,22 @@ export function sendLive(
     creds: { keystorePath: string; pin: string },
     period?: string,
 ): Promise<SubmitFilingResult> {
-    return submitFiling({
-        entity: entity.id,
-        year,
-        formType: form,
-        period,
-        mode: 'live',
-        allowLive: true,
-        keystorePath: creds.keystorePath,
-        pin: creds.pin,
-        // Who filed it, for the audit trail — the entity's configured Datenlieferant.
-        submittedBy: entity.elster?.datenlieferant ?? entity.name,
-    });
+    return runAction(
+        'submit_filing',
+        {
+            entity: entity.id,
+            year,
+            formType: form,
+            period,
+            mode: 'live',
+            allowLive: true,
+            keystorePath: creds.keystorePath,
+            pin: creds.pin,
+            // Who filed it, for the audit trail — the entity's configured Datenlieferant.
+            submittedBy: entity.elster?.datenlieferant ?? entity.name,
+        },
+        { origin: 'desktop' },
+    ) as Promise<SubmitFilingResult>;
 }
 
 export type { PortalXmlFile } from '../../../core/actions/elster/portal-xml.ts';

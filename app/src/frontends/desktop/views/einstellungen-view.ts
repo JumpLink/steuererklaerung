@@ -443,8 +443,12 @@ export class BhEinstellungenView extends Adw.Bin {
      * Run a config write with the shared success/error contract: on success clear the banner, drop the
      * EÜR aggregate cache (est/elster writes only) so the tax views recompute, and toast; on any error
      * (ConfigError included) surface the message in the banner and keep running (never crash).
+     *
+     * The write may be a PROMISE — a write that goes through the command layer is async — so the
+     * outcome (the banner, the toast) is reported when it settles, not when it is called. The
+     * staleness guard stays synchronous: it reads the manifest revision BEFORE the write starts.
      */
-    private saveWith(fn: () => void, opts: { clearCache?: boolean } = {}): void {
+    private saveWith(fn: () => unknown, opts: { clearCache?: boolean } = {}): void {
         if (this.filling) return;
         // STALENESS GUARD. These groups fill their widgets once and then write whole blocks back
         // from widget state on every edit (betrieb-ust.ts assembles all five required `betrieb`
@@ -463,15 +467,19 @@ export class BhEinstellungenView extends Adw.Bin {
             if (this.entity) this.buildEntityGroups(this.entity, this.year);
             return;
         }
-        try {
-            fn();
-            this.revision = manifestRevision(); // our own write moved it — adopt the new state
-            this._save_banner.set_revealed(false);
-            if (opts.clearCache && this.entity) appSession().invalidate(this.entity.id);
-            showToast(_('Saved'));
-        } catch (err) {
-            this.banner(fmt(_('Could not save: {error}'), { error: msg(err) }));
-        }
+        // The write may settle later — report the outcome then, so a command-layer write shows its
+        // banner/toast when it has actually happened.
+        void Promise.resolve()
+            .then(fn)
+            .then(() => {
+                this.revision = manifestRevision(); // our own write moved it — adopt the new state
+                this._save_banner.set_revealed(false);
+                if (opts.clearCache && this.entity) appSession().invalidate(this.entity.id);
+                showToast(_('Saved'));
+            })
+            .catch((err) => {
+                this.banner(fmt(_('Could not save: {error}'), { error: msg(err) }));
+            });
     }
 
     private banner(message: string): void {

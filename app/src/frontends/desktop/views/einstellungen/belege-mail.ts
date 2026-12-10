@@ -8,12 +8,8 @@
 import Adw from '@girs/adw-1';
 import Gtk from '@girs/gtk-4.0';
 
-import {
-    belegeAusMailAbrufenFuer,
-    mailEingangStatus,
-    paperlessMailHint,
-} from '../../../../core/actions/mail-eingang.ts';
-import { gioMailConnector } from '../../../../core/clients/imap/index.ts';
+import { mailEingangStatus, paperlessMailHint, type AbrufErgebnis } from '../../../../core/actions/mail-eingang.ts';
+import { runAction } from '../../../../core/commands/catalog/run.ts';
 import type { MailEingangConfig } from '../../../../core/config/index.ts';
 import { loadMailEingang, saveMailEingang } from '../../../../core/config/index.ts';
 import {
@@ -137,7 +133,11 @@ export function buildBelegeMailGroup(host: SettingsHost, entity: AppEntity, pare
             fetchRow.set_sensitive(false);
             try {
                 // Saved settings are what is fetched; an unsaved edit is not.
-                const r = await belegeAusMailAbrufenFuer(entity.id, gioMailConnector);
+                const r = (await runAction(
+                    'mail_fetch',
+                    { entityId: entity.id },
+                    { origin: 'desktop' },
+                )) as AbrufErgebnis;
                 if (!r.ok) await errorDialog(parent, _('Fetch not possible'), r.meldung);
                 else showToast(r.zusammenfassung);
             } catch (err) {

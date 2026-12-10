@@ -109,9 +109,7 @@ export class BhKontaktFormDialog {
         this.saveButton.set_sensitive(false);
         this.saveButton.set_title(_('Saving …'));
         try {
-            // saveContact is a synchronous store write; awaiting a plain value is harmless and keeps
-            // the shape identical to the invoice form should this ever move off the store.
-            saveContact(input);
+            await saveContact(input);
             this.dialog.close();
             showToast(this.existing ? _('Contact updated') : _('Contact created'));
             this.onSaved?.();

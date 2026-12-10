@@ -332,7 +332,7 @@ export class BhKontakteView extends Adw.Bin {
         });
         if (!ok) return;
         try {
-            removeContact(this.entity.id, c.id);
+            await removeContact(this.entity.id, c.id);
             showToast(_('Contact deleted'));
             this.refresh();
         } catch (err) {

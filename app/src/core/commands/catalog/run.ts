@@ -1,0 +1,87 @@
+/**
+ * `runAction` — the one way a frontend runs a core write (ADR 0006 step 1d, point 18).
+ *
+ * The helper builds the envelope, hands it to {@link executeCommand} and gives the caller the
+ * action's answer. Everything else — the validation, the preconditions, the journal row, the
+ * one-at-a-time order — is the command layer's business, not the caller's.
+ *
+ * ## What it does NOT do
+ *
+ * It does NOT swallow an error. A core action that throws throws through `runAction` **unchanged**,
+ * so the call site keeps the error handling it has today (the same message in the same dialog).
+ * The command layer journals the failure as `rejected` on its own; the caller does not have to
+ * report it twice.
+ *
+ * It also does NOT look the action up in the registry by itself — the caller says WHICH action it
+ * means, and the registry refuses an unknown name. That is what makes a typo a loud error instead
+ * of a silently missing write.
+ */
+
+import { CURRENT_EPOCH, executeCommand } from '../execute.ts';
+import { uuidv7, type CommandEnvelope, type CommandOrigin } from '../envelope.ts';
+import { deviceId } from '../device.ts';
+import { getAction, type ActionDefinition, type CommandContext } from '../registry.ts';
+import { CATALOG } from './index.ts';
+
+/** How a caller runs an action. */
+export interface RunActionOptions {
+    /**
+     * Where the command came from. `desktop` for the app; the MCP server has its own path and
+     * does not use this helper.
+     */
+    origin: CommandOrigin;
+    /** Where the journal lives. Defaults to the app's ledger. */
+    dbPath?: string;
+    /** This device's id. Defaults to the id in the app's data directory. */
+    device?: string;
+    /** The clock. Defaults to the system clock. */
+    now?: () => Date;
+    /** The action to run, when the caller holds its own instance. */
+    action?: ActionDefinition;
+    /**
+     * What the transport knows and the action cannot see in its input — the same seam the MCP
+     * server uses for its request context. It travels beside the input, never inside it, so the
+     * journal's `input` stays the action's own data.
+     *
+     * The desktop passes its {@link PresenterSession} here: the presenters that write need the
+     * app's session (its caches, its read worker), and a session is a live object — it cannot
+     * travel as JSON.
+     */
+    context?: CommandContext;
+}
+
+/**
+ * Run the named action with the given input, through the command layer.
+ *
+ * The action's answer comes back as it is. An action that throws throws here, unchanged.
+ */
+export async function runAction(name: string, input: unknown, opts: RunActionOptions): Promise<unknown> {
+    // The catalog first, the registry second: the catalog IS the catalog, whether anybody
+    // registered it or not. A frontend that writes through `runAction` therefore needs no
+    // registration step — and a name the catalog does not know falls through to the registry,
+    // where the MCP server's own actions live.
+    const action = opts.action ?? CATALOG[name] ?? getAction(name);
+    if (!action) throw new Error(`There is no action named ${name}.`);
+
+    const now = opts.now ?? (() => new Date());
+    const device = opts.device ?? deviceId();
+    const envelope: CommandEnvelope = {
+        id: uuidv7(now()),
+        device,
+        epoch: CURRENT_EPOCH,
+        action: name,
+        schema: action.schemaVersion,
+        input,
+        origin: opts.origin,
+        createdAt: now().toISOString(),
+    };
+    const result = await executeCommand(envelope, {
+        dbPath: opts.dbPath,
+        device,
+        origin: opts.origin,
+        now: opts.now,
+        context: opts.context,
+        action,
+    });
+    return result.answer;
+}

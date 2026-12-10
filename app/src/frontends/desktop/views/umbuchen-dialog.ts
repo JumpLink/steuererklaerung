@@ -19,9 +19,10 @@ import Adw from '@girs/adw-1';
 import GObject from '@girs/gobject-2.0';
 import Gtk from '@girs/gtk-4.0';
 
-import { rememberRule, suggestPattern } from '../../../core/actions/classification-rules.ts';
-import { removeDecision, saveDecision } from '../data/decisions.ts';
+import { suggestPattern } from '../../../core/actions/classification-rules.ts';
+import { runAction } from '../../../core/commands/catalog/run.ts';
 import { loadEuerCategories } from '../data/decisions.ts';
+import { appSession } from '../data/session.ts';
 import type { AppEntity } from '../entities.ts';
 import { markup } from './util.ts';
 import { _, fmt } from '../i18n.ts';
@@ -192,7 +193,7 @@ export class BhUmbuchenDialog extends Adw.Dialog {
             const row = new Adw.ActionRow({ title: _('Revert transfer') });
             const button = new Gtk.Button({ label: _('Revert'), valign: Gtk.Align.CENTER });
             button.add_css_class('destructive-action');
-            button.connect('clicked', () => this.onRemove());
+            button.connect('clicked', () => void this.onRemove());
             row.add_suffix(button);
             undo.add(row);
             box.append(undo);
@@ -216,13 +217,13 @@ export class BhUmbuchenDialog extends Adw.Dialog {
         const save = new Gtk.Button({ label: _('Save') });
         save.add_css_class('suggested-action');
         save.add_css_class('pill');
-        save.connect('clicked', () => this.onSave());
+        save.connect('clicked', () => void this.onSave());
         bottom.append(save);
         wrapper.append(bottom);
         return wrapper;
     }
 
-    private onSave(): void {
+    private async onSave(): Promise<void> {
         const combo = this.combo;
         const note = this.note;
         if (!combo || !note) return;
@@ -238,18 +239,27 @@ export class BhUmbuchenDialog extends Adw.Dialog {
             return;
         }
         try {
-            saveDecision(this.entity, {
-                transactionId: this.target.transactionId,
-                category,
-                note: text || null,
-                decidedBy: 'app',
-            });
+            await runAction(
+                'record_classification_decision',
+                {
+                    transactionId: this.target.transactionId,
+                    category,
+                    note: text || null,
+                    decidedBy: 'app',
+                },
+                { origin: 'desktop' },
+            );
+            appSession().invalidate(this.entity.id);
             // The rule is a SEPARATE, secondary write: the reclassification already succeeded, so a
             // failing rule must be reported without pretending the booking was not rebooked.
             let learned = '';
             if (this.rememberRow?.get_active() && this.pattern) {
                 try {
-                    const result = rememberRule(this.entity.id, this.pattern, category);
+                    const result = (await runAction(
+                        'remember_rule',
+                        { entityId: this.entity.id, pattern: this.pattern, category },
+                        { origin: 'desktop' },
+                    )) as { added: boolean };
                     learned = result.added ? _(' · rule remembered') : _(' · rule already existed');
                 } catch (err) {
                     learned = fmt(_(' · rule NOT remembered ({error})'), {
@@ -264,9 +274,14 @@ export class BhUmbuchenDialog extends Adw.Dialog {
         }
     }
 
-    private onRemove(): void {
+    private async onRemove(): Promise<void> {
         try {
-            removeDecision(this.entity, this.target.transactionId);
+            await runAction(
+                'remove_classification_decision',
+                { transactionId: this.target.transactionId },
+                { origin: 'desktop' },
+            );
+            appSession().invalidate(this.entity.id);
             this.done(_('Transfer reverted'), true);
             this.close();
         } catch (err) {

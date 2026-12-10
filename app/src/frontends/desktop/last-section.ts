@@ -13,7 +13,8 @@
 import Gio from '@girs/gio-2.0';
 
 import { APP_ID_NOW } from '../../core/build-profile.ts';
-import { loadUserSettings, updateUserSettings } from '../../core/config/user-settings.ts';
+import { loadUserSettings } from '../../core/config/user-settings.ts';
+import { runAction } from '../../core/commands/catalog/run.ts';
 import type { NavViewId } from './nav.ts';
 
 export interface LastSectionStore {
@@ -97,10 +98,12 @@ export function userSettingsStore(): LastSectionStore {
             return sections?.[entityId];
         },
         setLastSection(entityId, view) {
-            updateUserSettings((settings) => {
-                const sections = (settings[USER_KEY] ??= {}) as Record<string, NavViewId>;
-                sections[entityId] = view;
-            });
+            const sections = (loadUserSettings()[USER_KEY] ?? {}) as Record<string, NavViewId>;
+            void runAction(
+                'patch_user_settings',
+                { patch: { [USER_KEY]: { ...sections, [entityId]: view } } },
+                { origin: 'desktop' },
+            );
         },
     };
 }

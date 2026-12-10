@@ -28,8 +28,8 @@ import { BhHomeView } from './views/home-view.ts';
 import { reads } from './read/index.ts';
 import type { HomeCounts } from '../../core/elster/home.ts';
 import { isFirstRun } from '../../core/actions/entities.ts';
-import { belegeAusMailAbrufenFuer } from '../../core/actions/mail-eingang.ts';
-import { gioMailConnector } from '../../core/clients/imap/index.ts';
+import type { AbrufErgebnis } from '../../core/actions/mail-eingang.ts';
+import { runAction } from '../../core/commands/catalog/run.ts';
 import { isAssistantEnabled, loadMailEingang, loadManifest } from '../../core/config/index.ts';
 import { capabilities } from '../../core/countries/index.ts';
 import { loadAppWorkspace, type AppEntity, type AppWorkspace } from './entities.ts';
@@ -41,7 +41,7 @@ import { BhSetupAssistant } from './views/setup-assistant.ts';
 import { AssistantApprovals } from './views/assistant-approvals.ts';
 import { BhWelcome, type WelcomeChoice } from './views/welcome.ts';
 import { isDemoMode } from '../../core/config/demo.ts';
-import { loadUserSettings, shouldShowWelcome, updateUserSettings } from '../../core/config/user-settings.ts';
+import { loadUserSettings, shouldShowWelcome } from '../../core/config/user-settings.ts';
 import {
     setupGapFingerprint,
     setupGaps,
@@ -760,7 +760,11 @@ export class MainWindow extends Adw.ApplicationWindow {
         void (async () => {
             for (const e of wanted) {
                 try {
-                    const r = await belegeAusMailAbrufenFuer(e.id, gioMailConnector);
+                    const r = (await runAction(
+                        'mail_fetch',
+                        { entityId: e.id },
+                        { origin: 'desktop' },
+                    )) as AbrufErgebnis;
                     if (r.ok && r.neu > 0) {
                         appSession().invalidate(e.id);
                         showToast(r.zusammenfassung);
@@ -851,9 +855,7 @@ export class MainWindow extends Adw.ApplicationWindow {
     /** Close: remember today's gaps, so only a new one brings the banner back. */
     private dismissSetupBanner(): void {
         const fingerprint = setupGapFingerprint(this.setupGapsShown);
-        updateUserSettings((s) => {
-            s.setupBannerDismissed = fingerprint;
-        });
+        void runAction('patch_user_settings', { patch: { setupBannerDismissed: fingerprint } }, { origin: 'desktop' });
         this._setup_bar.set_revealed(false);
     }
 

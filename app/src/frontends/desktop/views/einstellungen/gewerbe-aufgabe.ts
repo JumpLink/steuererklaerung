@@ -24,15 +24,7 @@ import { _ } from '../../i18n.ts';
 
 /** Read-modify-write one key of `raw.gewerbe`, creating the block if the manifest has none. */
 function saveGewerbe(host: SettingsHost, entity: AppEntity, patch: Record<string, unknown>): void {
-    host.saveWith(
-        () =>
-            mutateElster(entity, (raw) => {
-                const block = (raw.gewerbe ?? {}) as Record<string, unknown>;
-                Object.assign(block, patch);
-                raw.gewerbe = block;
-            }),
-        { clearCache: true },
-    );
+    host.saveWith(() => mutateElster(entity, { gewerbe: patch }), { clearCache: true });
 }
 
 /** Read-modify-write one key of `raw.gewerbe.<section>` (Hinzurechnungen / Kürzungen). */
@@ -43,17 +35,7 @@ function saveGewerbeSection(
     key: string,
     value: number,
 ): void {
-    host.saveWith(
-        () =>
-            mutateElster(entity, (raw) => {
-                const block = (raw.gewerbe ?? {}) as Record<string, unknown>;
-                const inner = (block[section] ?? {}) as Record<string, unknown>;
-                inner[key] = value;
-                block[section] = inner;
-                raw.gewerbe = block;
-            }),
-        { clearCache: true },
-    );
+    host.saveWith(() => mutateElster(entity, { gewerbe: { [section]: { [key]: value } } }), { clearCache: true });
 }
 
 /** Gemeinde, Hebesatz and the §8/§9 Hinzurechnungen/Kürzungen behind the GewSt 1 A. */
@@ -256,15 +238,5 @@ export function buildAufgabeGroup(host: SettingsHost, entity: AppEntity, elster:
 
 /** Read-modify-write `raw.adjustments.betriebsaufgabe`, leaving the other adjustment blocks alone. */
 function saveAufgabe(host: SettingsHost, entity: AppEntity, patch: Record<string, unknown>): void {
-    host.saveWith(
-        () =>
-            mutateElster(entity, (raw) => {
-                const adjustments = (raw.adjustments ?? {}) as Record<string, unknown>;
-                const block = (adjustments.betriebsaufgabe ?? {}) as Record<string, unknown>;
-                Object.assign(block, patch);
-                adjustments.betriebsaufgabe = block;
-                raw.adjustments = adjustments;
-            }),
-        { clearCache: true },
-    );
+    host.saveWith(() => mutateElster(entity, { adjustments: { betriebsaufgabe: patch } }), { clearCache: true });
 }

@@ -400,6 +400,34 @@ async function runExternal(
     }
 }
 
+/**
+ * Field names whose value is a secret: a PIN, password, token or key. Matched at any depth, in
+ * camelCase and snake_case alike.
+ */
+const SECRET_FIELD = /(pin|password|passwort|secret|token|api_?key|secret_?key)$/i;
+
+/** What the journal stores instead of a secret. */
+export const REDACTED = '[redacted]';
+
+/**
+ * The input as the journal stores it: every secret field replaced by {@link REDACTED}.
+ *
+ * The journal lives in `ledger.db`, goes into every backup and will be replicated to secondaries
+ * (ADR 0006). A keystore PIN, a FinTS PIN or an API token passed to an action must reach the action,
+ * never the journal. The match is by field NAME, so a new action with a `pin` or `…Token` field is
+ * covered without being listed anywhere. Over-matching only costs a replay its value — a secret
+ * is never replayed from the journal anyway, the person enters it again.
+ */
+export function redactSecrets(value: unknown): unknown {
+    if (Array.isArray(value)) return value.map(redactSecrets);
+    if (value === null || typeof value !== 'object') return value;
+    const out: Record<string, unknown> = {};
+    for (const [key, field] of Object.entries(value as Record<string, unknown>)) {
+        out[key] = SECRET_FIELD.test(key) && field != null && field !== '' ? REDACTED : redactSecrets(field);
+    }
+    return out;
+}
+
 function journalEntry(
     envelope: CommandEnvelope,
     device: string,
@@ -415,7 +443,7 @@ function journalEntry(
         baseSeq: envelope.baseSeq ?? null,
         action: envelope.action,
         schema: envelope.schema,
-        input: envelope.input ?? {},
+        input: redactSecrets(envelope.input ?? {}),
         origin,
         status,
         answer,

@@ -359,6 +359,11 @@ export const EstConfigRawSchema = z.object({
 export type EstJahr = z.infer<typeof EstJahrSchema>;
 export type EstKind = z.infer<typeof EstKindSchema>;
 export type EstKindJahr = z.infer<typeof EstKindJahrSchema>;
+/**
+ * The Anlage Kind's schema, exported so the command layer's catalog can validate a child against
+ * the SAME shape the config itself parses — one schema, so the two cannot drift.
+ */
+export { EstKindSchema };
 export type EstConfig = z.infer<typeof EstConfigRawSchema>;
 
 /** The inline manifest section is shape-identical with the former est-config.json. */

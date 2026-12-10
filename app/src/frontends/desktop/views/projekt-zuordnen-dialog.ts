@@ -12,7 +12,8 @@ import Adw from '@girs/adw-1';
 import GObject from '@girs/gobject-2.0';
 import Gtk from '@girs/gtk-4.0';
 
-import { projektRegelVorschau, weiseProjektZu, type ProjektRegelVorschau } from '../../../core/presenters/projekt.ts';
+import { projektRegelVorschau, type ProjektRegelVorschau } from '../../../core/presenters/projekt.ts';
+import { runAction } from '../../../core/commands/catalog/run.ts';
 import { appSession } from '../data/session.ts';
 import { _, _n, fmt } from '../i18n.ts';
 import { errorText } from '../error-text.ts';
@@ -244,10 +245,24 @@ export class BhProjektZuordnenDialog extends Adw.Dialog {
         const muster = (this.musterRow?.get_text() ?? '').trim();
         try {
             const ausnahmen = [...this.abgewaehlt];
-            const r = await weiseProjektZu(appSession(), this.entity, this.year, this.ids, projectId, {
-                decidedBy: 'app',
-                regel: regelAn ? { muster, ausnahmen } : undefined,
-            });
+            const r = (await runAction(
+                'assign_project',
+                {
+                    entityId: this.entity.id,
+                    year: this.year,
+                    transactionIds: this.ids,
+                    projectId,
+                    decidedBy: 'app',
+                    rule: regelAn ? { pattern: muster, exceptions: ausnahmen } : undefined,
+                },
+                { origin: 'desktop', context: { extra: { session: appSession() } } },
+            )) as {
+                zugeordnet: string[];
+                unveraendert: string[];
+                viaRegel: string[];
+                uebersprungen: Array<{ id: string; warum: string }>;
+                regel?: { added: boolean };
+            };
             const name = this.projekte.find((p) => p.id === projectId)?.name;
             const n = r.zugeordnet.length + r.unveraendert.length + r.viaRegel.length;
             const was =

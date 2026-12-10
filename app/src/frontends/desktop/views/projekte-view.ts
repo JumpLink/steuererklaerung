@@ -222,7 +222,7 @@ export class BhProjekteView extends Adw.Bin {
         });
         if (!ok) return;
         try {
-            removeProject(this.entity.id, p.id);
+            await removeProject(this.entity.id, p.id);
             showToast(_('Project deleted'));
             this.refresh();
         } catch (err) {

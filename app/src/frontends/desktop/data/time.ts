@@ -7,24 +7,20 @@
  */
 
 import {
-    addTimeEntry as coreAddTimeEntry,
-    assignTimeProject,
     currentTracking,
     customerContacts,
     listTime,
     projectsForContact,
-    removeTimeEntry as coreRemoveTimeEntry,
     resolveTimeProject,
-    startTracking,
-    stopTracking,
     timeProjectLabel,
     timeSummary,
-    updateTimeEntry as coreUpdateTimeEntry,
 } from '../../../core/actions/time.ts';
+import { runAction } from '../../../core/commands/catalog/run.ts';
 import { listProjects } from '../../../core/actions/projects.ts';
 import type { Project } from '../../../core/config/index.ts';
 import { contactDisplayName } from '@steuererklaerung/store';
-import type { Contact, TimeEntry, TimeSummaryRow } from '@steuererklaerung/store';
+import type { Contact, TimeEntry, TimeEntryInput, TimeSummaryRow } from '@steuererklaerung/store';
+import type { StartTimeInput } from '../../../core/actions/time.ts';
 
 export type { TimeEntry, TimeSummaryRow } from '@steuererklaerung/store';
 export { formatDuration, toHours } from '../../../core/actions/time.ts';
@@ -73,14 +69,34 @@ export function loadTimeView(entityId: string): TimeViewModel {
     };
 }
 
-export {
-    assignTimeProject,
-    projectsForContact,
-    resolveTimeProject,
-    timeProjectLabel,
-    coreAddTimeEntry as addTimeEntry,
-    coreRemoveTimeEntry as removeTimeEntry,
-    coreUpdateTimeEntry as updateTimeEntry,
-    startTracking,
-    stopTracking,
-};
+export { projectsForContact, resolveTimeProject, timeProjectLabel };
+
+/** Start the timer. The write goes through the command layer. */
+export async function startTracking(input: StartTimeInput): Promise<TimeEntry> {
+    return (await runAction('start_tracking', input, { origin: 'desktop' })) as TimeEntry;
+}
+
+/** Stop the timer. The write goes through the command layer. */
+export async function stopTracking(entityId: string, id?: string, endedAt?: string): Promise<TimeEntry> {
+    return (await runAction('stop_tracking', { entityId, id, endedAt }, { origin: 'desktop' })) as TimeEntry;
+}
+
+/** One new time entry. The write goes through the command layer. */
+export async function addTimeEntry(input: TimeEntryInput): Promise<TimeEntry> {
+    return (await runAction('add_time_entry', input, { origin: 'desktop' })) as TimeEntry;
+}
+
+/** One time entry's patch. The write goes through the command layer. */
+export async function updateTimeEntry(input: TimeEntryInput & { id: string }): Promise<TimeEntry> {
+    return (await runAction('update_time_entry', input, { origin: 'desktop' })) as TimeEntry;
+}
+
+/** The removal of one time entry. The write goes through the command layer. */
+export async function removeTimeEntry(id: string): Promise<void> {
+    await runAction('remove_time_entry', { id }, { origin: 'desktop' });
+}
+
+/** The assignment of a time entry to a manifest project. The write goes through the command layer. */
+export async function assignTimeProject(id: string, projectId: string | null): Promise<TimeEntry> {
+    return (await runAction('assign_time_project', { id, projectId }, { origin: 'desktop' })) as TimeEntry;
+}

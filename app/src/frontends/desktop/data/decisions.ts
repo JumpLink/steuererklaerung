@@ -14,12 +14,11 @@
 import { getDocument, getStringField } from '@steuererklaerung/paperless';
 import type { ClassificationRecord, DecisionLogEntry } from '@steuererklaerung/store';
 import {
-    removeClassificationDecision,
     getClassificationDecision,
     getDecisionLog,
-    recordClassificationDecision,
     type ClassificationDecisionInput,
 } from '../../../core/actions/classifications.ts';
+import { runAction } from '../../../core/commands/catalog/run.ts';
 import { createAppContext } from '../../../core/context.ts';
 import { appSession } from './session.ts';
 import { reads } from '../read/index.ts';
@@ -43,8 +42,13 @@ export interface DocMeta {
  * AND drop the entity's cached EÜR aggregate so every derived figure recomputes with the manual
  * override. Synchronous (the ledger DB is a local SQLite write). Returns the saved record.
  */
-export function saveDecision(entity: AppEntity, input: ClassificationDecisionInput): ClassificationRecord {
-    const record = recordClassificationDecision(input);
+export async function saveDecision(
+    entity: AppEntity,
+    input: ClassificationDecisionInput,
+): Promise<ClassificationRecord> {
+    const record = (await runAction('record_classification_decision', input as never, {
+        origin: 'desktop',
+    })) as ClassificationRecord;
     appSession().invalidate(entity.id);
     return record;
 }
@@ -107,6 +111,10 @@ export async function loadDocMeta(entity: AppEntity, documentId: number): Promis
  * `removeClassificationDecision` existed in the core and had NO caller outside the beleg-review
  * Undo path: once a booking was reclassified by hand, the app offered no way back.
  */
-export function removeDecision(_entity: AppEntity, txId: string): boolean {
-    return removeClassificationDecision(txId);
+export async function removeDecision(_entity: AppEntity, txId: string): Promise<boolean> {
+    return (await runAction(
+        'remove_classification_decision',
+        { transactionId: txId },
+        { origin: 'desktop' },
+    )) as boolean;
 }

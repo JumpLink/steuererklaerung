@@ -20,7 +20,7 @@ import type {
     HinweisStatus,
 } from '../../../core/elster/hinweise.ts';
 import type { YearHinweis } from '../../../core/presenters/hinweise.ts';
-import { markHinweisInOrdnung } from '../../../core/presenters/hinweise.ts';
+import { runAction } from '../../../core/commands/catalog/run.ts';
 import type { EnrichedTxRow } from '../../../core/presenters/buchungen.ts';
 import { loadCapabilities, loadOutgoingInvoices } from '../../../core/presenters/rechnungen.ts';
 import { appSession } from '../data/session.ts';
@@ -144,7 +144,11 @@ async function dispatch(
         return;
     }
     if (target.art === 'aktion') {
-        await markHinweisInOrdnung(appSession(), ctx.entity, ctx.year, key);
+        await runAction(
+            'mark_hint_done',
+            { entityId: ctx.entity.id, year: ctx.year, key },
+            { origin: 'desktop', context: { extra: { session: appSession() } } },
+        );
         showToast(_('Marked as fine'));
         ctx.onChanged();
         return;
