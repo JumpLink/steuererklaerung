@@ -1,6 +1,6 @@
 # Encryption at rest, serverless device sync, and the assistant's agents
 
-Three questions, one document, because the first two share one key hierarchy:
+Three questions, one document, because the first two share the key design:
 
 1. Can the app keep its data encrypted on disk, or at least archived and optionally encrypted?
 2. Can desktop and phone reconcile without a server of ours, finding the fastest path (LAN or
@@ -50,7 +50,7 @@ not re-check is marked *(unverified)*. Proposals are mine and marked as such.
 | `transactions-data/ledger.db` | invoices, contracts, bookings, filings, periods, audit | SQLite, WAL, `busy_timeout` 5 s, several processes write | `packages/store/src/ledger/db.ts:10-14` |
 | `documents/<entity>/` | built-in DMS file bytes, metadata in `documents` table | files on disk | `packages/store/src/ledger/schema.ts:79-84` |
 | `assistant-agent/` | sessions of the assistant | 0700 directory, declared `state` | `app/src/core/actions/assistant/lotsman-embed.ts:70,229-235` |
-| OS keyring / DPAPI | secrets | per device, not portable | `app/src/core/secrets/*` *(per background pass)* |
+| OS keyring / DPAPI | secrets | per device, not portable | `app/src/core/secrets/store.ts:5-14` |
 
 Writers are the desktop app, the CLI, the web UI and the resident MCP server, all on the same
 `ledger.db` (`db.ts:10-14`). Searched and **not found** in `docs/` and `docs/adr/`: sync, P2P,
@@ -85,7 +85,7 @@ at-rest encryption, CRDT metadata, an archive export. Mobile is planned as a Nat
 | Option | Protects | Cost | Verdict |
 |---|---|---|---|
 | Full-disk encryption (LUKS, FileVault, BitLocker) | stolen device | none for us; document it | assume as baseline, say so in the manual |
-| **Encrypted backup** (age, passphrase recipient) | copies of the data: backup folder, cloud, USB stick | small: encrypt the backup output | **do first** |
+| **Encrypted backup** (age, to the vault's archive key) | copies of the data: backup folder, cloud, USB stick | small: encrypt the backup output | **do first** |
 | Per-file envelope encryption of NDJSON and documents | live files at rest | medium, key access for CLI, MCP and app | after the key design |
 | SQLCipher for `ledger.db` ([SQLCipher](https://github.com/sqlcipher/sqlcipher): AES-256, `PRAGMA key`) | live database at rest | **core change**: gjsify would have to link SQLCipher instead of plain libsqlite3; every process (app, CLI, MCP) then needs the key | defer; revisit with sync |
 | Own container with WebCrypto (AES-GCM + PBKDF2) | same as age | we own a format forever, PBKDF2 instead of Argon2 | **not recommended**; age is a published spec |
@@ -137,8 +137,8 @@ Every system below needs a third party for the failing cases, or accepts failure
 ### Local discovery
 
 mDNS and DNS-SD are not a web standard; browsers use mDNS only to hide ICE candidate IPs. Under GJS
-the options are Avahi over GObject introspection *(typelib availability unverified)*, UDP multicast
-through `node:dgram` (the package exists in gjsify, behaviour unverified), and Android NSD. A small
+the options are Avahi over its D-Bus API through Gio (no typelib needed), UDP multicast through
+`node:dgram` (API present in gjsify, see [gjsify gaps](#gjsify-gaps)), and Android NSD. A small
 beacon in the style of [Syncthing local discovery](https://docs.syncthing.net/specs/localdisco-v4.html)
 (announce device id and port) is the least moving parts. Proposal: beacon plus a manual address that
 the QR code also carries.
@@ -148,15 +148,16 @@ the QR code also carries.
 A QR code carrying a 128-bit random secret needs no PAKE, because nothing guessable is typed. PAKE
 (SPAKE2) or Noise is only needed for a short code the person types; WebCrypto has no SPAKE2 and a
 JS library *(unverified)* would be needed. Proposal: QR first, typed code later if wanted. The QR
-exchanges device public keys (X25519 and Ed25519 exist in gjsify) and hands over the wrapped vault
-key from section 2.
+carries the primary's addresses, the secret and its key fingerprints; the new device answers with
+its public keys. No vault key travels: backups need only the public archive recipient (section 2),
+and sync uses per-device keys (ADR 0006, points 15 and 16).
 
 ### Merge model
 
 | Model | How it merges | Audit and locked periods | Verdict |
 |---|---|---|---|
-| **Single writer, handover** | one device writes; the other pulls a consistent snapshot; version vector detects "both changed" and stops | audit log stays linear; locks trivially hold | **start here** |
-| **Operation log with app rules** | every write is a signed, content-addressed operation; merge replays operations with our rules (reject into locked period, fresh ids, number ranges) | best audit trail, hash chain possible | next step; needs `AUTOINCREMENT` replaced by device-scoped ids |
+| **Single writer, handover** | one device writes; the other pulls a consistent snapshot; version vector detects "both changed" and stops | audit log stays linear; locks trivially hold | too strict: a secondary could not edit offline |
+| **Operation log with app rules** | every write is a signed operation; merge replays operations with our rules (reject into locked period, fresh ids, number ranges) | best audit trail, hash chain possible | **chosen, with one arbiter**: ADR 0006 combines both rows above. Because only the primary applies operations, the `AUTOINCREMENT` tables stay |
 | **CRDT on SQLite** (cr-sqlite) | automatic convergence per row | convergence is not business correctness: two valid merges can still be a wrong ledger | not recommended; loadable extension into libsqlite3 is also core work |
 | **Document CRDT** (Automerge, Yjs, Loro) | automatic | same objection | only for unimportant metadata |
 | **File sync** (Syncthing on the data folder) | by file, conflict copies | SQLite files and live WAL must never be synced as plain files | only for documents and backups |
@@ -389,7 +390,7 @@ and B.
 
 | Track | Steps | Issues | Waits for |
 |---|---|---|---|
-| **A. Encryption** | age spike; archive key, recovery sheet, passphrase identity file; encrypted backup and restore; privacy text | #290, #291 | nothing |
+| **A. Encryption** | age spike (done); archive key, recovery sheet, passphrase identity file; encrypted backup and restore; privacy text | #290, #291 | nothing |
 | **B. Command layer** | measure the write paths exactly; registry and envelope; journal; row-hash preconditions; move the bypassing writers behind it; transaction store lock | #292 | nothing |
 | **C. Sync** | device keys and pairing; local-network channel; headless `serve`; epoch and promotion; mailbox; WebRTC | #293 | A (key handling), B |
 | **D. Assistant** | ADR 0005 step 3; stale docs; lotsman target; setup page | none yet | lotsman release for the picker |
@@ -422,9 +423,8 @@ Still open, here:
 2. **Claude in the Flatpak:** ask Anthropic (way A), or ship way C now?
 3. **Lotsman target:** `^0.7.0` now, or wait for the release with the agent picker?
 
-Still open, in the ADRs: raw bank
-transactions into the ledger, documents on the phone, secrets at pairing, public STUN servers and
-invoice number ranges (ADR 0006, "Open decisions").
+Still open, in the ADRs: raw bank transactions into the ledger, documents on the phone, secrets at
+pairing, public STUN servers and invoice number ranges (ADR 0006, "Open decisions").
 
 ## Open points
 

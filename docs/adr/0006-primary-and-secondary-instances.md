@@ -40,19 +40,25 @@ NDJSON rewritten whole without a lock, and gjsify has no `flock`.
    is an envelope: `id` (UUIDv7, made by the issuing device), `device`, `epoch`, `base_seq` (the
    primary's journal position the device had seen), `schema` (the action's input schema version),
    `action`, `input`, `preconditions`, `created_at`. Commands from other devices are signed with
-   the device's Ed25519 key.
-5. **The primary keeps a journal** of accepted commands with a gapless sequence number `seq`,
+   the device's Ed25519 key. Order comes from the primary's `seq`, never from `created_at`, which
+   is the device clock and only informative.
+5. **The primary keeps a journal** of processed commands with a gapless sequence number `seq`,
    written in the same SQLite transaction as the change. The journal is the trail of who changed
    what from which device (useful for GoBD traceability; not a compliance claim), the basis for
-   later delta sync, and the recovery path after a forced promotion (point 13).
-6. **Commands are idempotent.** The primary stores each processed command id with its answer. A
-   secondary that resends its outbox after a lost acknowledgement gets the stored answer, never a
-   second booking.
+   later delta sync, and the recovery path after a forced promotion (point 13). One transaction
+   covers only `ledger.db`. A command that also writes files stores them first under their content
+   hash (repeating that is harmless) and commits the journal last; the transaction store and the
+   manifest, which are rewritten in place, are the reason for open decision 1.
+6. **Commands are idempotent.** The journal also records rejected and conflicting commands with
+   their answer. A secondary that resends its outbox after a lost acknowledgement gets the stored
+   answer, never a second booking.
 7. **Updates carry preconditions; creates do not conflict.** An update or delete names the rows it
    touches and a hash of each row as the device saw it. If a row changed since, the primary does
    not apply the command and answers *conflict* with both versions. The person resolves it on any
    device, and the resolution is a new command. The hash is computed by the command layer over the
-   row's canonical form, so no `updated_at` or version column has to be added to the schema.
+   row's canonical form, so no `updated_at` or version column has to be added to the schema. The
+   preconditions cover the rows a command writes, plus any row an action declares it decides on
+   (for example the invoice a payment is matched to); other reads are not checked.
 8. **Answers:** *accepted*, *accepted with change* (the primary assigned an invoice number or
    normalised a field), *conflict*, *rejected* with a reason (locked period, validation, an
    unsupported schema version, a revoked device). Commands that depend on a rejected or
@@ -66,7 +72,7 @@ NDJSON rewritten whole without a lock, and gjsify has no `flock`.
 
 10. **The primary ships a snapshot**: the ledger (`VACUUM INTO`, which gjsify supports through
     `exec`), the transaction store and the manifest, named by `(epoch, seq, schema version)`,
-    encrypted to the recipients of the active devices and signed by the primary. Documents travel
+    encrypted to the active devices and signed by the primary. Documents travel
     separately, content-addressed, and only the missing ones; a phone may fetch them on demand.
     The secondary replaces its copy and replays its still-pending commands locally so its view
     shows them as *pending*. Deltas from the journal are a later optimisation.
@@ -84,12 +90,16 @@ NDJSON rewritten whole without a lock, and gjsify has no `flock`.
     reject traffic from an older epoch.
     - **Planned handover:** the old primary ships a final snapshot and its journal, then demotes
       itself. Nothing is lost.
-    - **Forced promotion** (the old primary is gone): the epoch increases. If the old primary
-      returns, it learns that it was demoted, and its journal entries after the last snapshot the
-      new primary had become its outbox: they are submitted as commands and go through the
-      normal conflict rules. Entries with effects outside the app (an invoice sent with a number,
-      an ELSTER submission) cannot be redone; they come back as conflicts for the person. The app
-      says this before the person confirms a forced promotion.
+    - **Forced promotion** (the old primary is gone): the person promotes a device, and the epoch
+      increases. The device registry travels in every snapshot, so each secondary knows the
+      other devices' keys. A secondary accepts a promotion only from a registered device and only
+      after the person confirms it on that secondary, because otherwise any paired device could
+      make itself primary. If the old primary returns, it learns under the same rule that it was
+      demoted, and its journal entries after the last snapshot the new primary had become its
+      outbox: they are submitted as commands and go through the normal conflict rules. Entries
+      with effects outside the app (an invoice sent with a number, an ELSTER submission) cannot
+      be redone; they come back as conflicts for the person. The app says this before the person
+      confirms a forced promotion.
 
 ### Actions with effects outside the app
 
@@ -98,22 +108,25 @@ NDJSON rewritten whole without a lock, and gjsify has no `flock`.
     on the primary (for example the invoice gets its number and the state *sending*), runs the
     action, and reports the result as a command. An offline secondary can prepare but not send.
     This is needed because a headless primary cannot ask for a FinTS TAN or an ELSTER certificate
-    PIN, and because the credentials stay where they were set up (point 12). Imported bank
-    transactions carry the bank's ids, so a second import of the same day is deduplicated.
+    PIN, and because the credentials stay where they were set up (point 12). A second import of
+    the same bank day is deduplicated by the transaction store's existing key.
 
 ### Devices and channels
 
-15. **Each instance has device keys** that never leave it: an age identity (snapshots and mailbox
-    messages are encrypted to it), an Ed25519 signing key and a self-signed TLS certificate. A
+15. **Each instance has device keys** that never leave it: an age identity of the same kind as the
+    archive key in ADR 0007 (snapshots and mailbox messages are encrypted to it), an Ed25519
+    signing key and a self-signed TLS certificate. A
     headless instance reads them from a file named by `STEUER_DEVICE_KEY_FILE` (mode 0600, outside
     the data directory, not in backups; systemd credentials or a container secret where
     available), never from an environment value. The archive key from ADR 0007 is a different key
     and is not needed for sync.
 16. **Pairing** shows a QR code on the primary with its addresses, a one-time 128-bit secret and its
-    key fingerprints. The new device connects, proves the secret, and sends its public keys; the
-    primary adds it to its device registry. Both sides pin each other's keys; there is no
-    certificate authority. **Revoking** a device removes it from the registry: it gets no further
-    snapshots and its connections are refused. It keeps what it already had.
+    key fingerprints. The new device connects and proves the secret with a MAC over both TLS
+    certificate fingerprints, so a machine in the middle cannot relay the proof; then it sends its
+    public keys, and the primary adds it to its device registry. Both sides pin each other's keys;
+    there is no certificate authority. **Revoking** a device removes it from the registry: it gets
+    no further snapshots, its connections are refused, and its mailbox objects are ignored. It
+    keeps what it already had, and the storage credentials it knew should be changed.
 17. **Topology is a star; role is not network direction.** Secondaries talk only to the primary.
     Whoever can listen listens, either side may dial, and the message protocol is the same on
     every channel:
@@ -152,7 +165,8 @@ NDJSON rewritten whole without a lock, and gjsify has no `flock`.
 
 ## Order of work
 
-1. **Command layer** (#292, useful without sync): action registry, input schemas with versions
+1. **Command layer** (#292, useful without sync): first count the write paths exactly (the
+   research note has only an estimate), then the action registry, input schemas with versions
    (from the zod schemas the MCP tools carry), the envelope, row-hash preconditions, the journal
    table, and every writer behind it, including the store package, the built-in DMS provider, the
    manifest and the settings. The transaction store gets a lock (a lock file, as the backup uses,

@@ -40,15 +40,25 @@ The privacy text says so.
    - an **identity file encrypted with a passphrase** (age's scrypt recipient), stored next to the
      backups, so the passphrase alone restores on a new machine.
 
+   Whoever copies the backups also copies that file and can guess the passphrase offline, so the
+   passphrase carries the whole protection. The app therefore proposes a generated one (six
+   words from a word list, about 77 bits) and refuses weak ones it can detect; scrypt stays at
+   age's default work factor (point 1 of the order of work).
+
    UI instances may also keep the identity in the OS keyring (`secret-tool`, Keychain, DPAPI, as
    `app/src/core/secrets/store.ts` already does for other secrets) so a restore needs no typing.
-   Losing both the sheet and the passphrase loses the backups; the setup text says so.
+   Losing both the sheet and the passphrase loses the backups; the setup text says so. The
+   recipient in the manifest changes only through rotation (point 5), which the audit log records,
+   and the settings show its fingerprint, so a swapped recipient does not go unnoticed.
 5. **Rotation keeps old backups readable.** A new archive key encrypts new backups; the identity
    file holds the old identities as well (an age identity file may list several).
 6. **Post-quantum is the default** (confirmed by the spike, see below). age defines a hybrid
    ML-KEM-768 + X25519 recipient (`age1pq…`), and typage supports it. Backups that sit in
    other people's storage for ten years are the case "store now, decrypt later" is about. The spec
    says not to mix post-quantum and classic recipients in one file, so the vault uses one kind.
+   Measured sizes: the secret identity is 77 characters, which fits the recovery sheet and its QR
+   code; the public recipient is 1971 characters, which is fine in the manifest but is never shown
+   as a QR code or typed.
 7. **Device keys are not the archive key.** Keys for the sync channel and for encrypting snapshots
    to one device belong to ADR 0006; a revoked device never had the archive key unless the person
    stored it there.
@@ -74,10 +84,12 @@ The privacy text says so.
    - The stock tool asks for a passphrase only on a terminal, which is fine for a manual restore.
    - **Still open:** a tar writer that streams under GJS.
 2. **Archive key**: generation at setup, recovery sheet, passphrase identity file, recipient in the
-   manifest, optional keyring copy.
+   manifest, optional keyring copy. A headless instance gets only the recipient, through the
+   manifest; the key is made on a device with a UI or by the CLI, which prints the sheet as text.
 3. **Encrypted backup** (`steuer backup create --encrypt`, the desktop button, the background
    backup) and `steuer backup restore`, with a test that decrypts the file with the stock `age`
-   tool and one that restores into an empty data directory.
+   tool and one that restores into an empty data directory. Retention counts encrypted files like
+   folders.
 4. **Privacy and manual text**: what it protects and what not; how to restore without the app.
 5. Later: live encryption, after ADR 0006.
 
