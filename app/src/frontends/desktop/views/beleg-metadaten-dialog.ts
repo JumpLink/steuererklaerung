@@ -23,16 +23,15 @@ import Adw from '@girs/adw-1';
 import GObject from '@girs/gobject-2.0';
 import Gtk from '@girs/gtk-4.0';
 
-import { nimmDokumentRegelZurueck, rememberDokumentRegelFromDocument } from '../../../core/actions/dokumentregeln.ts';
+import { nimmDokumentRegelZurueck } from '../../../core/actions/dokumentregeln.ts';
 import {
     deriveAmounts,
     type ReceiptMetadataInput,
-    updateReceiptMetadata,
     VAT_RATES,
     validateReceiptMetadata,
 } from '../../../core/actions/documents.ts';
+import { runAction } from '../../../core/commands/catalog/run.ts';
 import type { DmsDocument } from '../../../core/presenters/belege.ts';
-import { dmsProviderFor } from '../data/dms.ts';
 import type { AppEntity } from '../entities.ts';
 import { prefillFromLastInvoice, prefillReason, type PrefillRecord } from '../../../core/invoices/e-rechnung/index.ts';
 import { herkunftSatz, suggestDokumentMuster } from '../../../core/dokumentregeln/regeln.ts';
@@ -371,8 +370,12 @@ export class BhBelegMetadatenDialog extends Adw.Dialog {
             return;
         }
         try {
-            await updateReceiptMetadata(dmsProviderFor(this.entity), this.doc.id, input);
-            const message = this.remember.get_active() ? this.rememberRule(input) : _('Receipt saved');
+            await runAction(
+                'update_receipt_metadata',
+                { entityId: this.entity.id, documentId: this.doc.id, patch: input },
+                { origin: 'desktop' },
+            );
+            const message = this.remember.get_active() ? await this.rememberRule(input) : _('Receipt saved');
             this.done(message, true);
             this.close();
         } catch (err) {
@@ -381,7 +384,7 @@ export class BhBelegMetadatenDialog extends Adw.Dialog {
     }
 
     /** Store the saved values as a Dokumentregel for this sender; the sentence is the toast. */
-    private rememberRule(input: ReceiptMetadataInput): string {
+    private async rememberRule(input: ReceiptMetadataInput): Promise<string> {
         const values = {
             correspondent: input.correspondent ?? null,
             documentType: input.documentType ?? null,
@@ -391,7 +394,11 @@ export class BhBelegMetadatenDialog extends Adw.Dialog {
         const muster = suggestDokumentMuster(values);
         if (!muster) return _('Receipt saved — a rule needs a correspondent');
         try {
-            const { added, changed } = rememberDokumentRegelFromDocument(this.entity.id, values, muster);
+            const { added, changed } = (await runAction(
+                'remember_dokument_regel_from_document',
+                { entityId: this.entity.id, doc: values, pattern: muster },
+                { origin: 'desktop' },
+            )) as { added: boolean; changed: boolean };
             if (added) return fmt(_('Receipt saved · rule for “{pattern}” remembered'), { pattern: muster });
             return changed
                 ? fmt(_('Receipt saved · rule for “{pattern}” updated'), { pattern: muster })
@@ -406,7 +413,11 @@ export class BhBelegMetadatenDialog extends Adw.Dialog {
     /** „Zurücknehmen": clear what the rule set on this receipt and say what applies then. */
     private async onUndoRule(): Promise<void> {
         try {
-            const { satz } = await nimmDokumentRegelZurueck(dmsProviderFor(this.entity), this.entity.id, this.doc.id);
+            const { satz } = (await runAction(
+                'nimm_dokument_regel_zurueck',
+                { entityId: this.entity.id, documentId: this.doc.id },
+                { origin: 'desktop' },
+            )) as { satz: string };
             this.done(satz, true);
             this.close();
         } catch (err) {

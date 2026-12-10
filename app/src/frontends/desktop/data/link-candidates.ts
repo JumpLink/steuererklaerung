@@ -6,13 +6,12 @@
  */
 
 import {
-    linkDocumentToTransaction,
     searchLinkableDocuments,
     suggestDocumentLinksForTransaction,
     suggestTransactionLinksForDocument,
-    unlinkDocumentFromTransaction,
     type LinkCandidate,
 } from '../../../core/actions/link-candidates.ts';
+import { runAction } from '../../../core/commands/catalog/run.ts';
 import type { DmsDocument } from '../../../core/presenters/belege.ts';
 import type { AppEntity } from '../entities.ts';
 import { appSession } from './session.ts';
@@ -35,7 +34,11 @@ export async function linkDocument(
     documentId: string,
     txId: string,
 ): Promise<{ documentId: string; linkedTxIds: string[] }> {
-    const result = await linkDocumentToTransaction(entity.id, documentId, txId);
+    const result = (await runAction(
+        'link_document_to_transaction',
+        { entityId: entity.id, documentId, txId },
+        { origin: 'desktop' },
+    )) as { documentId: string; linkedTxIds: string[] };
     // A freshly linked receipt must leave the Eingang on reload, and the booking (now source='document')
     // can move the EÜR/USt — invalidate the entity's session caches (aggregate + documents) so the queue
     // + tax figures recompute (before this the queue showed the just-linked receipt stale).
@@ -58,5 +61,9 @@ export async function searchDocuments(entity: AppEntity, query: string): Promise
 
 /** Remove a document ⇄ transaction link. GoBD-guarded in the core. */
 export async function unlinkDocument(entity: AppEntity, documentId: string, txId: string): Promise<void> {
-    await unlinkDocumentFromTransaction(entity.id, documentId, txId);
+    await runAction(
+        'unlink_document_from_transaction',
+        { entityId: entity.id, documentId, txId },
+        { origin: 'desktop' },
+    );
 }

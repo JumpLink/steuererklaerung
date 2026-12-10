@@ -29,8 +29,9 @@ import { pinnableCluster, rowActions } from '../widgets/responsive.ts';
 import { _, _n, _p, fmt } from '../i18n.ts';
 import { BhAiJobDialog, type AiJobResult } from '../widgets/ai-job-dialog.ts';
 import { aiJobSummaryLines } from '../widgets/ai-job-summary.ts';
-import { classifyDocuments } from '../../../core/actions/paperless/classify-documents.ts';
 import { reviewMetadata } from '../../../core/actions/paperless/review-metadata.ts';
+import type { ClassifyDocumentsResult } from '../../../core/actions/paperless/classify-documents.ts';
+import { runAction } from '../../../core/commands/catalog/run.ts';
 import { loadPaperlessConfig } from '../../../core/config/index.ts';
 import type { ViewAction } from '../view.ts';
 import { headerActionsChanged } from '../widgets/header-actions.ts';
@@ -168,8 +169,8 @@ export class BhDokumenteView extends Adw.Bin {
             loadingDescription: _('Reading each document and choosing the best document type …'),
             safeHint: _('Document types are only changed when the AI is confident enough.'),
             run: (signal) =>
-                classifyDocuments({ signal }).then((result) => ({
-                    summary: aiJobSummaryLines({ ...result, changed: result.changed }),
+                runAction('classify_documents', { signal }, { origin: 'desktop' }).then((result) => ({
+                    summary: aiJobSummaryLines(result as ClassifyDocumentsResult),
                 })),
         });
     }

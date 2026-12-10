@@ -18,8 +18,8 @@ import Gtk from '@girs/gtk-4.0';
 import { readFileSync } from 'node:fs';
 import { basename } from 'node:path';
 
-import { RECEIPT_FORMATS_LABEL, RECEIPT_PATTERNS, storeReceipt } from '../../../core/actions/documents.ts';
-import { dmsProviderFor } from '../data/dms.ts';
+import { RECEIPT_FORMATS_LABEL, RECEIPT_PATTERNS } from '../../../core/actions/documents.ts';
+import { runAction } from '../../../core/commands/catalog/run.ts';
 import type { AppEntity } from '../entities.ts';
 import { markup } from './util.ts';
 import { _, _n, fmt } from '../i18n.ts';
@@ -49,18 +49,21 @@ export async function pickAndStoreReceipts(
     const paths = await pickReceiptFiles(parent);
     if (paths.length === 0) return null; // cancelled
 
-    const provider = dmsProviderFor(entity);
     const outcome: UploadOutcome = { stored: 0, failed: [] };
     for (const path of paths) {
         const filename = basename(path);
         try {
-            await storeReceipt(provider, {
-                bytes: readFileSync(path),
-                filename,
-                viewYear: year,
-                linkTxId: opts.linkTxId,
-                entityId: entity.id,
-            });
+            await runAction(
+                'store_receipt',
+                {
+                    entityId: entity.id,
+                    bytes: readFileSync(path),
+                    filename,
+                    viewYear: year,
+                    linkTxId: opts.linkTxId,
+                },
+                { origin: 'desktop' },
+            );
             outcome.stored++;
         } catch (err) {
             outcome.failed.push({ filename, reason: errorText(err) });
