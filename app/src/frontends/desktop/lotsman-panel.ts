@@ -13,7 +13,7 @@
  * without a display. This file is the surface: it builds the chat, fills the host's own no-agent
  * page from lotsman's sentences, and hands `shutdown()` to the window.
  *
- * Three things here are policy rather than chrome:
+ * Four things here are policy rather than chrome:
  *   - No `modelPolicy` (issue #95): a free hosted model may answer, and lotsman's warning card above
  *     the message field says where the text goes while one is selected. Background jobs keep the
  *     hard block (`LOTSMAN_MODEL_POLICY`), because nobody is there to read a card.
@@ -22,6 +22,8 @@
  *     credential and this panel reads none; the login lives in the agent's own store.
  *   - `gate` — `assistantGateAnswer` declines the destructive tool kinds and asks about the rest.
  *     It sees tool calls only; it cannot see which model answers.
+ *   - `hostTools` + `confirmTool` (ADR 0005) — tier A tools never reach lotsman's dialog or an
+ *     always-allow; the app's own dialog below asks, once per call.
  *
  * GJS-GUI → headless not verifiable (Sandbox Exit 144); build-verified. The wiring underneath is
  * covered by `tests/unit/assistant/lotsman-embed.test.ts` on both runtimes.
@@ -34,7 +36,7 @@ import Gtk from '@girs/gtk-4.0';
 
 import { DEFAULT_AGENT, emptyStateView, gatherResolveContext, requireLauncher, resolveRecorded } from '@lotsman/core';
 import { createSessionStore } from '@lotsman/session';
-import { LotsmanChat } from '@lotsman/widget';
+import { LotsmanChat, type PermissionQuestion } from '@lotsman/widget';
 
 import {
     agentInstallOffer,
@@ -198,6 +200,8 @@ export class BhLotsmanPanel extends Gtk.Box {
             noAgentPage: this._no_agent_page,
             providerOnboarding: true,
             gate: (question) => assistantGateAnswer(question.view),
+            hostTools: plan.hostTools,
+            confirmTool: (question) => this.confirmTool(question),
             onNotice: (message) => console.error(`[lotsman] ${message}`),
         });
         chat.set_vexpand(true);
@@ -207,8 +211,35 @@ export class BhLotsmanPanel extends Gtk.Box {
     }
 
     /**
+     * The app's own confirmation for a tier A tool (ADR 0005): one call, never an always. Only
+     * "Allow once" answers true; Cancel, Escape and a closed window all decline. The text is what
+     * lotsman projected from the agent's request — the tool title, its locations and raw input — and
+     * nothing this app adds.
+     */
+    private confirmTool(question: PermissionQuestion): Promise<boolean> {
+        const { tool, locations, rawInput } = question.view;
+        const lines = [_('The assistant wants to run this action. It cannot be undone from here.'), ...locations];
+        if (rawInput) lines.push(rawInput.length > 1000 ? `${rawInput.slice(0, 1000)}…` : rawInput);
+        const dlg = new Adw.AlertDialog({ heading: tool, body: lines.join('\n\n') });
+        dlg.add_response('cancel', _('Cancel'));
+        dlg.add_response('allow-once', _('Allow once'));
+        dlg.set_response_appearance('allow-once', Adw.ResponseAppearance.DESTRUCTIVE);
+        dlg.set_close_response('cancel');
+        dlg.set_default_response('cancel');
+        return new Promise<boolean>((resolve) => {
+            dlg.choose(this, null, (_s, res) => {
+                try {
+                    resolve(dlg.choose_finish(res) === 'allow-once');
+                } catch {
+                    resolve(false);
+                }
+            });
+        });
+    }
+
+    /**
      * Stop the agent subprocess. The window blocks its close on this: a pane torn down while a
-     * child is mid-turn leaves the child behind, and that child holds a read-only MCP server onto
+     * child is mid-turn leaves the child behind, and that child holds an MCP server (writes guarded, ADR 0005) onto
      * this person's bookkeeping. Safe to call when nothing was ever built.
      */
     async shutdown(): Promise<void> {

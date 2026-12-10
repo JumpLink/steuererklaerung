@@ -8,6 +8,7 @@
  * directory, and `createBackup` takes it along.
  */
 
+import { randomUUID } from 'node:crypto';
 import { appendFileSync, chmodSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
@@ -21,6 +22,47 @@ export const CHANGE_LOG_FILE = 'assistant-changes.ndjson';
  * sees no change.
  */
 export const ACP_SESSION_ENV = 'STEUER_ACP_SESSION';
+
+/**
+ * Marks an MCP server the app started for its own assistant pane (`lotsmanMcpLaunch`). The ACP
+ * session id is assigned by the agent after `session/new`, so it cannot be in the child's env; this
+ * marker is what tells the child it serves the assistant at all.
+ */
+export const ASSISTANT_ENV = 'STEUER_ASSISTANT';
+
+type Env = Record<string, string | undefined>;
+
+export function isAssistantServer(env: Env = process.env): boolean {
+    return env[ASSISTANT_ENV]?.trim() === '1';
+}
+
+let processSession: string | null = null;
+
+/**
+ * The session id the write guard keys its once-per-session backup and the change log on, or `null`
+ * when this server is not the assistant's. An explicit `STEUER_ACP_SESSION` wins; otherwise the
+ * assistant marker yields ONE generated id per process. The agent starts one MCP child per agent
+ * process, so that is the session in practice; if it ever shares a child across chats the backup is
+ * taken once per child, which is still before the first write.
+ */
+export function assistantSessionId(env: Env = process.env): string | null {
+    const explicit = env[ACP_SESSION_ENV]?.trim();
+    if (explicit) return explicit;
+    if (!isAssistantServer(env)) return null;
+    processSession ??= randomUUID();
+    return processSession;
+}
+
+/**
+ * Why `submit_filing` refuses under the assistant, or `null` when it may run. ADR 0005: the
+ * keystore PIN is never handed to an agent, and this tool takes it as an argument. Checked before
+ * the PIN is read; the person submits from the app's ELSTER page instead.
+ */
+export function submitFilingRefusal(env: Env = process.env): string | null {
+    return isAssistantServer(env)
+        ? 'Submitting to ELSTER is not available through the assistant: the keystore PIN is never passed through an assistant. Submit from the ELSTER page of the app.'
+        : null;
+}
 
 export type ChangeOutcome = 'ok' | 'error' | 'declined';
 

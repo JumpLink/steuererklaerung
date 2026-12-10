@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eu.jumplink.Steuererklaerung\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/steuererklaerung/issues\n"
-"POT-Creation-Date: 2026-12-05 15:59+0100\n"
+"POT-Creation-Date: 2026-12-05 20:23+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -4660,11 +4660,11 @@ msgid ""
 "suggestion to apply:"
 msgstr ""
 
-#: src/frontends/desktop/data/elster-secret.ts:47
+#: src/frontends/desktop/data/elster-secret.ts:48
 msgid "Encrypted in the GNOME keyring, never in clear text."
 msgstr ""
 
-#: src/frontends/desktop/data/elster-secret.ts:49
+#: src/frontends/desktop/data/elster-secret.ts:50
 msgid "Stored {where}."
 msgstr ""
 
@@ -4811,7 +4811,8 @@ msgid "No window is open in which the bank could ask."
 msgstr ""
 
 #: src/frontends/desktop/fints-interaction.ts:58
-#: src/frontends/desktop/lotsman-panel.ts:128
+#: src/frontends/desktop/lotsman-panel.ts:130
+#: src/frontends/desktop/lotsman-panel.ts:224
 #: src/frontends/desktop/views/absenden-dialog.ts:78
 #: src/frontends/desktop/views/absenden-dialog.ts:275
 #: src/frontends/desktop/views/datenschutz-dialog.ts:77
@@ -4865,27 +4866,35 @@ msgstr ""
 msgid "Documentation"
 msgstr ""
 
-#: src/frontends/desktop/lotsman-panel.ts:120
+#: src/frontends/desktop/lotsman-panel.ts:122
 msgid "Download {agent}?"
 msgstr ""
 
-#: src/frontends/desktop/lotsman-panel.ts:123
+#: src/frontends/desktop/lotsman-panel.ts:125
 msgid ""
 "{agent} {version} ({size} MB) is downloaded from registry.npmjs.org, checked "
 "against a fixed checksum and stored in this app’s own data folder. Nothing "
 "outside it is changed."
 msgstr ""
 
-#: src/frontends/desktop/lotsman-panel.ts:129
+#: src/frontends/desktop/lotsman-panel.ts:131
 msgid "Download"
 msgstr ""
 
-#: src/frontends/desktop/lotsman-panel.ts:140
+#: src/frontends/desktop/lotsman-panel.ts:142
 msgid "Downloading {agent}…"
 msgstr ""
 
-#: src/frontends/desktop/lotsman-panel.ts:182
+#: src/frontends/desktop/lotsman-panel.ts:184
 msgid "Install {agent} ({size} MB)"
+msgstr ""
+
+#: src/frontends/desktop/lotsman-panel.ts:221
+msgid "The assistant wants to run this action. It cannot be undone from here."
+msgstr ""
+
+#: src/frontends/desktop/lotsman-panel.ts:225
+msgid "Allow once"
 msgstr ""
 
 #: src/frontends/desktop/main.ts:131

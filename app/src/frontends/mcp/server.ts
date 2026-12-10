@@ -27,8 +27,8 @@ import { registerContactsTools } from './tools/contacts.ts';
 import { registerContractsTools } from './tools/contracts.ts';
 import { registerMcpPrompts } from './prompts.ts';
 import { guardTaxOnlyTools } from './tax-guard.ts';
-import { guardAssistantWrites } from './write-guard.ts';
-import { ACP_SESSION_ENV } from '../../core/actions/assistant/change-log.ts';
+import { guardAssistantWrites, withholdFromAssistant } from './write-guard.ts';
+import { assistantSessionId, isAssistantServer } from '../../core/actions/assistant/change-log.ts';
 import { SessionBackupGate } from '../../core/actions/assistant/session-backup.ts';
 import { runConfiguredBackup } from '../../core/actions/backup.ts';
 import { createHttpMcpServer, DEFAULT_MCP_HOST } from './http-server.ts';
@@ -141,8 +141,9 @@ function createMcpServerWithTools(ctx: AppContext): McpServer {
                 : (orig as (...a: unknown[]) => unknown)(name, config, ...rest)) as typeof server.registerTool;
     }
     guardTaxOnlyTools(server);
-    const session = process.env[ACP_SESSION_ENV]?.trim();
+    const session = assistantSessionId();
     if (session) guardAssistantWrites(server, { session, gate: sessionBackups });
+    if (isAssistantServer()) withholdFromAssistant(server);
 
     for (const group of MCP_GROUPS) if (mcp.groups[group]) GROUP_REGISTRARS[group](server, ctx);
 

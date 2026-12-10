@@ -9,6 +9,7 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { appendChangeLog, type ChangeOutcome } from '../../core/actions/assistant/change-log.ts';
 import type { SessionBackupGate } from '../../core/actions/assistant/session-backup.ts';
+import { ASSISTANT_WITHHELD_TOOLS } from '../../core/actions/assistant/write-tiers.ts';
 import { mcpErrorFrom } from './types.ts';
 
 export interface WriteGuardOptions {
@@ -61,4 +62,14 @@ export function guardAssistantWrites(server: McpServer, opts: WriteGuardOptions)
             }
         });
     }) as typeof server.registerTool;
+}
+
+/**
+ * Leave out the tools the assistant pane must not even see ({@link ASSISTANT_WITHHELD_TOOLS}). Applied
+ * before the groups register, so a withheld tool never reaches `tools/list`.
+ */
+export function withholdFromAssistant(server: McpServer, withheld: readonly string[] = ASSISTANT_WITHHELD_TOOLS): void {
+    const orig = server.registerTool.bind(server) as (...a: unknown[]) => unknown;
+    server.registerTool = ((name: string, ...rest: unknown[]) =>
+        withheld.includes(name) ? undefined : orig(name, ...rest)) as typeof server.registerTool;
 }
