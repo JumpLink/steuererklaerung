@@ -164,8 +164,8 @@ export class BhProjektFormDialog {
         this.saveButton.set_sensitive(false);
         this.saveButton.set_title(_('Saving …'));
         try {
-            if (this.existing) updateProject(this.entity.id, this.existing.id, common);
-            else addProject(this.entity.id, common);
+            if (this.existing) await updateProject(this.entity.id, this.existing.id, common);
+            else await addProject(this.entity.id, common);
             this.dialog.close();
             showToast(this.existing ? _('Project updated') : _('Project created'));
             this.onSaved?.();

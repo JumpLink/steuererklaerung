@@ -6,14 +6,8 @@
  */
 
 import { listEntityContacts } from '../../../core/actions/contacts.ts';
-import {
-    addProject as coreAddProject,
-    listProjects,
-    type ProjectInput,
-    type ProjectPatch,
-    removeProject as coreRemoveProject,
-    updateProject as coreUpdateProject,
-} from '../../../core/actions/projects.ts';
+import { listProjects, type ProjectInput, type ProjectPatch } from '../../../core/actions/projects.ts';
+import { runAction } from '../../../core/commands/catalog/run.ts';
 import { listSchedules } from '../../../core/actions/recurring-schedules.ts';
 import type { Project } from '../../../core/config/index.ts';
 import type { Contact } from '@steuererklaerung/store';
@@ -43,15 +37,15 @@ export function loadEntityProjects(entityId: string): Project[] {
     return listProjects(entityId);
 }
 
-export function addProject(entityId: string, input: ProjectInput): Project {
-    return coreAddProject(entityId, input);
+export async function addProject(entityId: string, input: ProjectInput): Promise<Project> {
+    return (await runAction('add_project', { entityId, input }, { origin: 'desktop' })) as Project;
 }
 
-export function updateProject(entityId: string, id: string, patch: ProjectPatch): Project {
-    return coreUpdateProject(entityId, id, patch);
+export async function updateProject(entityId: string, id: string, patch: ProjectPatch): Promise<Project> {
+    return (await runAction('update_project', { entityId, id, patch }, { origin: 'desktop' })) as Project;
 }
 
 /** Refused by the action while a recurring invoice still belongs to the project. */
-export function removeProject(entityId: string, id: string): void {
-    coreRemoveProject(entityId, id);
+export async function removeProject(entityId: string, id: string): Promise<void> {
+    await runAction('remove_project', { entityId, id }, { origin: 'desktop' });
 }
