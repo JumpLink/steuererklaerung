@@ -38,6 +38,7 @@ Aus [`AGENTS.md`](../AGENTS.md) ausgelagerte Details — dort bleiben nur die ha
 | [agents/api-clients.md](agents/api-clients.md) | Konvention für handgeschriebene REST-Clients (Qonto) und Ablauf für einen neuen Endpoint |
 | [agents/ai-enrichment.md](agents/ai-enrichment.md) | Ein Prompt-Quelle, `ai_note`, `dms_*`- und `contracts_*`-Tools, registrierte MCP-Prompts |
 | [agents/check-gates.md](agents/check-gates.md) | `check:fields`, `check:ai` und `check:assistant-tiers`: was sie prüfen und wie man Ausnahmen einträgt |
+| [agents/command-layer.md](agents/command-layer.md) | Die Kommando-Schicht: jede Schreiboperation ist ein Kommando — Aktionen, Envelope, Journal, Idempotenz und die offene Lücke (Transaktion) |
 
 ## Referenzen
 
