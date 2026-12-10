@@ -113,10 +113,16 @@ refuses German-tax tools for an entity whose module is off. And the read-only `*
 2. **Backup and the change log**, both behind the still-closed gate: the once-per-session snapshot
    with its failure path, the NDJSON writer, its state-manifest entry, and tests that the first
    write snapshots and the second does not.
-3. **Open the pane.** Drop the read-only marker from `lotsmanMcpLaunch`, pass `hostTools`
-   (`hostConfirmed` + `alwaysAllow: 'session'`) and the app's confirmation callback, wire the
-   ELSTER PIN dialog and the deletion dialogs to it. Keep `STEUER_MCP_READONLY` for external
-   clients and jobs.
+3. **Open the pane.** *(Done 2026-12-10.)* Drop the read-only marker from `lotsmanMcpLaunch`, pass
+   `hostTools` (`hostConfirmed` + `alwaysAllow: 'session'`) and the app's confirmation callback, wire
+   the ELSTER PIN dialog and the deletion dialogs to it. Keep `STEUER_MCP_READONLY` for external
+   clients and jobs. As built: the launch carries `STEUER_ASSISTANT=1`; the ACP session id is
+   assigned by the agent after `session/new` and cannot be in the child's env, so the server uses
+   `STEUER_ACP_SESSION` if set and otherwise one generated id per process (one MCP child per agent
+   process; a child shared across chats backs up once per child, still before the first write).
+   The app's dialog (Cancel / Allow once) confirms tier A tools. `submit_filing` takes the PIN as a
+   tool argument, so under the assistant it is refused with a pointer to the ELSTER page; the real
+   PIN dialog and the deletion dialogs' presentation are a follow-up.
 4. **The surfaces:** the change-log page, undo, the `toolPresenter` for this app's tools (#22),
    gettext EN + DE, real screenshots EN + DE from the demo entity under
    `./scripts/headless-run --window-shot`.

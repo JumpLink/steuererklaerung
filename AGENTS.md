@@ -14,7 +14,7 @@ Feststellung). The same actions back three frontends: the CLI, an **MCP server**
 |**One git repo, two gjsify workspaces:** `app/` + `packages/eric/` (our ERiC wrapper) are plain
 DIRECTORIES, NOT nested submodules; the only submodules are `refs/*`
 |install with `gjsify install`, never `npm install` (it prunes the gjsify-managed deps)
-|`@lotsman/*` comes from npm (`^0.3.0`, `gjsify-lock.json`): `gjsify install --immutable` works, in
+|`@lotsman/*` comes from npm (`^0.6.0`, `gjsify-lock.json`): `gjsify install --immutable` works, in
 CI too; for UNRELEASED lotsman only `gjsify link ../lotsman`, and `gjsify unlink` +
 `gjsify install --immutable` before committing (`--immutable` refuses while `.gjsify-link.json`
 exists) — traps: [`docs/app/lotsman-entwicklung.md`](docs/app/lotsman-entwicklung.md)
