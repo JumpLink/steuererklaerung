@@ -74,6 +74,8 @@ import toolEffectsSuite from './unit/commands/effects.test.ts';
 import rowHashSuite from './unit/commands/row-hash.test.ts';
 import commandPreconditions from './unit/commands/preconditions.test.ts';
 import mcpPreconditions from './unit/commands/mcp-preconditions.test.ts';
+import commandCatalog from './unit/commands/catalog.test.ts';
+import commandNesting from './unit/commands/nesting.test.ts';
 import setupGaps from './unit/actions/setup-gaps.test.ts';
 import mcpClients from './unit/actions/mcp-clients.test.ts';
 import configLifecycle from './unit/config/lifecycle.test.ts';
@@ -317,6 +319,8 @@ run({
     rowHashSuite,
     commandPreconditions,
     mcpPreconditions,
+    commandCatalog,
+    commandNesting,
     setupGaps,
     mcpClients,
     configLifecycle,
