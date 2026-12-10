@@ -59,6 +59,7 @@ import {
 } from '../../../src/core/actions/assistant/write-tiers.ts';
 import type { AppContext } from '../../../src/core/context.ts';
 import { describeMcpTools } from '../../../src/frontends/mcp/server.ts';
+import { generatedActions } from '../../../src/frontends/mcp/catalog-tools.ts';
 import { withholdFromAssistant } from '../../../src/frontends/mcp/write-guard.ts';
 import type { McpServer as SdkMcpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { MCP_SERVER_NAME, resolveMcpLaunch, type McpInstallation } from '../../../src/core/actions/mcp-clients.ts';
@@ -390,7 +391,11 @@ export default async () => {
         });
 
         await it('puts every write tool in exactly one tier, and nothing else in either', async () => {
-            const tiered = [...APPROVAL_TOOLS, ...WITHHELD_TOOLS, ...AUTONOMOUS_TOOLS];
+            // The GENERATED catalog tools are write tools too, and their tier is derived from the
+            // catalog rather than written down here: `describeMcpTools` registers them, and the
+            // registration hands their names and their facts to the core. So the tiered list is
+            // the hand-written tiers plus the generated names.
+            const tiered = [...APPROVAL_TOOLS, ...WITHHELD_TOOLS, ...AUTONOMOUS_TOOLS, ...generatedActions()];
             expect(new Set(tiered).size).toBe(tiered.length);
             for (const name of writeTools) expect(writeTierOf(name) === null).toBe(false);
             expect([...writeTools].sort().join(',')).toBe([...tiered].sort().join(','));
