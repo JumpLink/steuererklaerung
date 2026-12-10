@@ -25,8 +25,12 @@ export interface SettingsHost {
      * Run a config write with the shared success/error contract: on success clear the banner, drop the
      * EÜR aggregate cache (est/elster writes only) so the tax views recompute, and toast; on any error
      * surface it in the banner and keep running.
+     *
+     * The write may be a PROMISE — a write that goes through the command layer is async — so the
+     * outcome (the banner, the toast) is reported when it settles, not when it is called. The return
+     * value of the write is ignored either way (the banner carries the message).
      */
-    saveWith(fn: () => void, opts?: { clearCache?: boolean }): void;
+    saveWith(fn: () => unknown, opts?: { clearCache?: boolean }): void;
     /**
      * Rebuild the per-entity groups from the manifest.
      *

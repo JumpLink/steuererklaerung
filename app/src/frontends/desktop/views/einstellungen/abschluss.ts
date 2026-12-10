@@ -14,6 +14,7 @@ import Adw from '@girs/adw-1';
 
 import {
     mutateElster,
+    readEntitySection,
     type ElsterConfig,
     type ElsterAnlagegut,
     type ElsterPrivatanteil,
@@ -139,22 +140,22 @@ function saveAnlagen(host: SettingsHost, entity: AppEntity, rows: AnlageRowWidge
  * tab so both surfaces mutate the same list through {@link setAdjArray} (every sibling adjustment
  * block survives untouched). Returns the freshly validated config for the caller to render.
  */
-export function saveAnlageverzeichnis(entity: AppEntity, list: ElsterAnlagegut[]): ElsterConfig {
-    return mutateElster(entity, (raw) => setAdjArray(raw, 'anlageverzeichnis', list));
+export async function saveAnlageverzeichnis(entity: AppEntity, list: ElsterAnlagegut[]): Promise<ElsterConfig> {
+    return mutateElster(entity, { adjustments: { anlageverzeichnis: list } });
 }
 
 /**
  * Append ONE asset to the Anlageverzeichnis — the Steuer-Hub "Anlagen" tab's "Erfassen" write. Reads
  * the CURRENT list from the on-disk raw config inside the mutate transaction (not a possibly-stale
  * in-memory snapshot), so a concurrent edit in the Einstellungen editor is never clobbered. Shares the
- * same {@link setAdjArray} path as {@link saveAnlageverzeichnis}.
+ * same path as {@link saveAnlageverzeichnis}.
  */
-export function appendAnlagegut(entity: AppEntity, item: ElsterAnlagegut): ElsterConfig {
-    return mutateElster(entity, (raw) => {
-        const adj = raw.adjustments as { anlageverzeichnis?: unknown } | undefined;
-        const current = Array.isArray(adj?.anlageverzeichnis) ? (adj.anlageverzeichnis as ElsterAnlagegut[]) : [];
-        setAdjArray(raw, 'anlageverzeichnis', [...current, item]);
-    });
+export async function appendAnlagegut(entity: AppEntity, item: ElsterAnlagegut): Promise<ElsterConfig> {
+    const adj = readEntitySection(entity.id, 'elster').adjustments as
+        | { anlageverzeichnis?: unknown }
+        | undefined;
+    const current = Array.isArray(adj?.anlageverzeichnis) ? (adj.anlageverzeichnis as ElsterAnlagegut[]) : [];
+    return mutateElster(entity, { adjustments: { anlageverzeichnis: [...current, item] } });
 }
 
 // ── Privatanteile ─────────────────────────────────────────────────────────────────────────────
@@ -216,7 +217,7 @@ function savePrivatanteile(host: SettingsHost, entity: AppEntity, rows: Privatan
         netto: money2(w.netto.get_value()),
         ust_satz: UST_SATZ_RATES[w.ustSatz.get_selected()] ?? 0.19,
     }));
-    host.saveWith(() => mutateElster(entity, (raw) => setAdjArray(raw, 'privatanteile', list)), {
+    host.saveWith(() => mutateElster(entity, { adjustments: { privatanteile: list } }), {
         clearCache: true,
     });
 }
@@ -301,7 +302,7 @@ function saveSonder(host: SettingsHost, entity: AppEntity, rows: SonderRowWidget
         bezeichnung: (w.bezeichnung.get_text() ?? '').trim(),
         betrag: money2(w.betrag.get_value()),
     }));
-    host.saveWith(() => mutateElster(entity, (raw) => setAdjArray(raw, 'sonderbetriebsausgaben', list)), {
+    host.saveWith(() => mutateElster(entity, { adjustments: { sonderbetriebsausgaben: list } }), {
         clearCache: true,
     });
 }

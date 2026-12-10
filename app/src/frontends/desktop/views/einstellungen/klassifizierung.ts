@@ -27,7 +27,8 @@ import {
     type ElsterKlassifizierungRegel,
     type NeedleList,
 } from '../../../../core/actions/classification-rules.ts';
-import { loadDokumentRegeln, saveDokumentRegeln } from '../../../../core/actions/dokumentregeln.ts';
+import { loadDokumentRegeln } from '../../../../core/actions/dokumentregeln.ts';
+import { runAction } from '../../../../core/commands/catalog/run.ts';
 import type { DokumentRegel } from '../../../../core/dokumentregeln/regeln.ts';
 import type { AppEntity } from '../../entities.ts';
 import { _, _n, _p, fmt } from '../../i18n.ts';
@@ -141,7 +142,11 @@ export function buildKlassifizierungGroup(
         const belegButton = new Gtk.Button({ label: _('Edit'), valign: Gtk.Align.CENTER });
         belegButton.connect('clicked', () => {
             presentBelegRegelEditor(parent, belegRegeln, (next) => {
-                host.saveWith(() => saveDokumentRegeln(entity.id, next), { clearCache: false });
+                host.saveWith(
+                    () =>
+                        runAction('save_dokument_regeln', { entityId: entity.id, rules: next }, { origin: 'desktop' }),
+                    { clearCache: false },
+                );
                 rebuild();
             });
         });

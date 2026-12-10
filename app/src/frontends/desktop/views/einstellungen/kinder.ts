@@ -16,7 +16,8 @@
 import Adw from '@girs/adw-1';
 import Gtk from '@girs/gtk-4.0';
 
-import { kindKey, listKinder, removeKind, upsertKind, type EstKind } from '../../../../core/actions/est-kinder.ts';
+import { kindKey, listKinder, type EstKind } from '../../../../core/actions/est-kinder.ts';
+import { runAction } from '../../../../core/commands/catalog/run.ts';
 import type { AppEntity } from '../../entities.ts';
 import { markup } from '../util.ts';
 import type { SettingsHost } from './rows.ts';
@@ -74,7 +75,10 @@ export function buildKinderGroup(
         remove.add_css_class('flat');
         remove.set_tooltip_text(_('Remove child — changes the tax calculation for the year'));
         remove.connect('clicked', () => {
-            host.saveWith(() => removeKind(entity.id, kindKey(kind)), { clearCache: true });
+            host.saveWith(
+                () => runAction('remove_kind', { entityId: entity.id, key: kindKey(kind) }, { origin: 'desktop' }),
+                { clearCache: true },
+            );
             host.reloadEntityGroups();
         });
         row.add_suffix(remove);
@@ -208,7 +212,9 @@ function presentKindDialog(
         } as EstKind;
 
         try {
-            host.saveWith(() => upsertKind(entity.id, kind), { clearCache: true });
+            host.saveWith(() => runAction('upsert_kind', { entityId: entity.id, kind }, { origin: 'desktop' }), {
+                clearCache: true,
+            });
             host.reloadEntityGroups();
             dialog.close();
         } catch (err) {

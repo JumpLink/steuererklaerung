@@ -103,12 +103,7 @@ function save(host: SettingsHost, entity: AppEntity, rows: RowWidgets[]): void {
         };
     });
     host.saveWith(
-        () =>
-            mutateElster(entity, (raw) => {
-                const adj = (raw.adjustments as Record<string, unknown> | undefined) ?? {};
-                raw.adjustments = adj;
-                adj.vorsteuer_ohne_zahlung = list;
-            }),
+        () => mutateElster(entity, { adjustments: { vorsteuer_ohne_zahlung: list } }),
         { clearCache: true },
     );
 }

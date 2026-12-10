@@ -384,7 +384,7 @@ async function persistErfassen(
     button.set_sensitive(false);
     button.set_title(_('Recording …'));
     try {
-        const updated = appendAnlagegut(entity, item); // append on the authoritative on-disk list
+        const updated = await appendAnlagegut(entity, item); // append on the authoritative on-disk list
         entity.elster = updated; // keep the shared in-memory model in sync with disk for later reloads
         appSession().invalidate(entity.id); // drop the EÜR aggregate cache so the tax views recompute
         dialog.close();

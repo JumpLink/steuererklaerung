@@ -10,7 +10,14 @@
 
 import Adw from '@girs/adw-1';
 
-import { saveEstPerson, saveEstJahr, mutateEst, estJahr, type EstConfig } from '../../data/settings.ts';
+import {
+    saveEstPerson,
+    saveEstJahr,
+    mutateEst,
+    readEntitySection,
+    estJahr,
+    type EstConfig,
+} from '../../data/settings.ts';
 import type { AppEntity } from '../../entities.ts';
 import { entlastungBetrag } from '../../../../core/actions/elster/est-intake-topics.ts';
 import { comboRow, entryRow, spinRow, toggleRow, type SettingsHost } from './rows.ts';
@@ -78,10 +85,7 @@ export function buildPersonGroup(host: SettingsHost, entity: AppEntity, est: Est
         est.veranlagung === 'splitting' ? 1 : 0,
         (i) =>
             host.saveWith(
-                () =>
-                    mutateEst(entity, (raw) => {
-                        raw.veranlagung = i === 1 ? 'splitting' : 'einzel';
-                    }),
+                () => mutateEst(entity, { veranlagung: i === 1 ? 'splitting' : 'einzel' }),
                 { clearCache: true },
             ),
     );
@@ -94,10 +98,7 @@ export function buildPersonGroup(host: SettingsHost, entity: AppEntity, est: Est
         est.abgabe_extern === true,
         (on) =>
             host.saveWith(
-                () =>
-                    mutateEst(entity, (raw) => {
-                        raw.abgabe_extern = on;
-                    }),
+                () => mutateEst(entity, { abgabe_extern: on }),
                 { clearCache: true },
             ),
     );
@@ -434,26 +435,43 @@ export function buildEntlastungGroup(
 }
 
 /**
+ * The entity's ESt year rows, read from disk.
+ *
+ * A JSON merge patch replaces an ARRAY as a whole, so merging into ONE year row means writing
+ * the whole list back. The list is read from the manifest file — the same place the patch is
+ * written to — so the merge sees what is on disk and not a possibly-stale snapshot.
+ */
+function readJahre(entity: AppEntity): Array<Record<string, unknown>> {
+    const raw = readEntitySection(entity.id, 'est');
+    return Array.isArray(raw.jahre) ? (raw.jahre as Array<Record<string, unknown>>) : [];
+}
+
+/** One year row, seeded when it does not exist yet (the bruttoarbeitslohn is required). */
+function yearRow(jahre: Array<Record<string, unknown>>, year: number): Record<string, unknown> {
+    let entry = jahre.find((j) => (j as { jahr?: number }).jahr === year);
+    if (!entry) {
+        entry = { jahr: year, bruttoarbeitslohn: 0 };
+        jahre.push(entry);
+    }
+    return entry;
+}
+
+/**
  * Merge a partial patch into `jahre[year].entlastung_alleinerziehende` via the same raw mutation seam
  * as {@link mutateJahrBlock} — preserves the other fields (monate/weitere_kinder/kind_idnr) instead of
  * replacing the whole object. Seeds a minimal year row (bruttoarbeitslohn required) if none exists yet.
  */
 function mutateEntlastung(host: SettingsHost, entity: AppEntity, year: number, patch: Record<string, unknown>): void {
     host.saveWith(
-        () =>
-            mutateEst(entity, (raw) => {
-                const jahre = Array.isArray(raw.jahre) ? (raw.jahre as Array<Record<string, unknown>>) : [];
-                raw.jahre = jahre;
-                let entry = jahre.find((j) => (j as { jahr?: number }).jahr === year);
-                if (!entry) {
-                    entry = { jahr: year, bruttoarbeitslohn: 0 };
-                    jahre.push(entry);
-                }
-                entry.entlastung_alleinerziehende = {
-                    ...(entry.entlastung_alleinerziehende as Record<string, unknown> | undefined),
-                    ...patch,
-                };
-            }),
+        () => {
+            const jahre = readJahre(entity);
+            const entry = yearRow(jahre, year);
+            entry.entlastung_alleinerziehende = {
+                ...(entry.entlastung_alleinerziehende as Record<string, unknown> | undefined),
+                ...patch,
+            };
+            return mutateEst(entity, { jahre });
+        },
         { clearCache: true },
     );
 }
@@ -471,17 +489,12 @@ function mutateJahrBlock(
     patch: Record<string, unknown>,
 ): void {
     host.saveWith(
-        () =>
-            mutateEst(entity, (raw) => {
-                const jahre = Array.isArray(raw.jahre) ? (raw.jahre as Array<Record<string, unknown>>) : [];
-                raw.jahre = jahre;
-                let entry = jahre.find((j) => (j as { jahr?: number }).jahr === year);
-                if (!entry) {
-                    entry = { jahr: year, bruttoarbeitslohn: 0 };
-                    jahre.push(entry);
-                }
-                entry[block] = { ...(entry[block] as Record<string, unknown> | undefined), ...patch };
-            }),
+        () => {
+            const jahre = readJahre(entity);
+            const entry = yearRow(jahre, year);
+            entry[block] = { ...(entry[block] as Record<string, unknown> | undefined), ...patch };
+            return mutateEst(entity, { jahre });
+        },
         { clearCache: true },
     );
 }
