@@ -120,6 +120,105 @@ transaction inside its own — and deadlock. The rule is **checked, not remember
 `executeCommand`/`runAction`, and fails if it finds one. The catalog itself is the one place that
 may know the layer — it **wraps** core actions, it is not called by them.
 
+## Catalog tools (step 2a)
+
+The MCP server now exposes the **catalog** as tools: the 93 catalog actions become tools of the
+server, not only the hand-written ones. The coverage table
+(`app/src/frontends/mcp/catalog-tools.ts`) says, for **every** catalog action, which of the three
+states it is in:
+
+| State | What it means |
+|---|---|
+| `covered: '<tool>'` | a hand-written MCP tool already does this write. The catalog action stays the core's entry; the tool name is the one the server exposes. |
+| `generated` | the MCP server **generates** a tool from the catalog action: same name, same description, same zod input schema, same effects. |
+| `exempt: '<reason>'` | the action is deliberately **not** exposed. The reason is written down in the table. |
+
+The table has **93 entries** — one per catalog action, and a test fails if an action is missing from
+it or an entry points at nothing. The current split:
+
+- **24 `covered`** — `mail_fetch` → `belege_mail_abrufen`, `save_contact` → `save_contact`,
+  `cancel_outgoing_invoice` → `invoices_cancel`, … (the tool names live in the table).
+- **64 `generated`** — the rest of the writes.
+- **5 `exempt`** — `sign_off_filing`, `submit_filing`, `save_entity_dms`, `connect_qonto`,
+  `connect_fints` (the reasons are in the table).
+
+### The two mandatory exemptions
+
+An action is **exempt** when it carries a **secret** or when it is a **twin** of a tool that ADR
+0008 reserves for the person. Both facts are **derived from the code**, not written down by hand:
+
+- **A secret-bearing action.** The core knows the secret regex
+  (`/(pin|password|passwort|secret|token|api_?key|secret_?key)$/i`, the one the command layer uses to
+  redact a journal row). `secretFieldsOf(action)` walks the action's **zod schema at every depth**
+  and lists the fields whose name matches it. An action with such a field is exempt: a PIN or a
+  token that travels through an agent ends up at the model provider.
+  - `submit_filing` (`pin`), `save_entity_dms` (`paperlessToken`), `connect_qonto` (`secretKey`),
+    `connect_fints` (`pin`).
+- **A twin of an approval-gated or withheld tool.** `twinsOf(action)` compares the action's name
+  against the gated and withheld tools (`elster_lock_period`, `invoices_cancel`,
+  `request_submission`, `submit_filing`, `sign_off_filing`). A twin is an action whose name **is**
+  the tool's name, or whose **verb** is the tool's verb — the catalog names a write after the verb
+  (`cancel_outgoing_invoice`), the MCP tools after the object (`invoices_cancel`). A twin would be
+  a **second door** to the same write: the person approves `invoices_cancel`, and the agent takes
+  `cancel_outgoing_invoice` instead. A twin is therefore **never generated** — it is `covered` or
+  `exempt`.
+  - `cancel_outgoing_invoice` → `invoices_cancel` (covered), `submit_filing` (exempt),
+    `sign_off_filing` (exempt).
+
+### How a generated tool works
+
+- **The name** is the catalog's own — `add_time_entry`, `update_entity`, … The tool says what the
+  catalog says.
+- **The description** is the catalog's `description`, word for word. The catalog is the one source
+  for every frontend, so the description is written once for the same reader in all of them.
+- **The input schema** is the action's own zod shape. A field that holds **bytes**
+  (`z.instanceof(Uint8Array)`) has no JSON form, so it is carried as **base64** — the same pattern
+  the catalog's own `import_account_file` uses (`bytesBase64` → `bytes`). The core's schema stays
+  untouched; only the MCP wire changes.
+- **The effects** come from the **catalog**, not from `TOOL_EFFECTS`: a generated tool is not in
+  the table, and the table would only be a second truth.
+- **The annotations**: `readOnlyHint: false`, `destructiveHint: false`, `idempotentHint: false`,
+  `openWorldHint: <effects === 'external'>`.
+- **The journal**: the generated tools are registered **after** the hand-written ones, so the
+  approval router, the write guard and the command layer all wrap them. The command layer's action
+  is derived **from** the catalog action (same name, same description, same schema version, same
+  effects), so a call leaves **exactly one** journal row, under the **catalog's** name, with the
+  origin `mcp` (or `assistant`).
+- **The autonomy** works like for every other write: under `read-only` the server exposes no write
+  tool at all, under `confirm-writes` the call is queued and the person approves it. A generated
+  tool gets a **tier** from the catalog: a twin of a gated write → `approval`, carries a secret →
+  `withheld`, otherwise `autonomous`. The facts are pushed **from the MCP layer into the core**
+  (`registerCatalogToolTiers`) — the core decides the tier, the core never imports the catalog (the
+  no-nesting rule).
+
+### How to add an action
+
+1. Write the action in `catalog/index.ts` with a name, a `description` and a zod `input`.
+2. Add it to `CATALOG_COVERAGE` in `catalog-tools.ts` with its state. The test fails if you forget.
+3. If it carries a secret or is a twin of a gated tool, write the reason into the `exempt` entry —
+   the test checks the state, not the prose, but the prose is the decision.
+
+### The tool counts
+
+- **Before**: 114 hand-written MCP tools.
+- **After**: 114 hand-written + **64 generated** = **178** tools. The catalog's 24 covered actions
+  are counted once (as their hand-written tool), and the 5 exempt ones are not exposed at all.
+
+The generated tools appear in the settings UI under the group **„Katalog"** — without a switch,
+because the catalog is the one list every frontend writes through and it is not configurable. The
+table that says which action is in which state is `app/src/frontends/mcp/catalog-tools.ts`.
+
+### Still open
+
+- **Step 2b — the read actions.** The catalog holds only writes today. The read actions of the
+  catalog become tools too, and the same table covers them.
+- **Step 2b — the CLI parity test.** A test proves that every generated tool has its CLI
+  counterpart and the other way round — one list of names, two frontends.
+- **Step 2c — the rename and the aliases.** The hand-written MCP tools keep their old names
+  (`invoices_cancel`, `save_contact`, …); the catalog's names are canonical. Step 2c renames the
+  tools onto the canonical names and leaves an **alias** for the old name, so an agent that learned
+  the old name keeps working.
+
 ## One transaction for the change and the row (step 1b)
 
 ADR 0006 point 5 wants the journal row in the **same transaction** as the change. The actions open
