@@ -46,6 +46,7 @@ Aus [`AGENTS.md`](../AGENTS.md) ausgelagerte Details — dort bleiben nur die ha
 | [references/tax-sources.md](references/tax-sources.md) | **Steuerrechtliche Konstanten je Veranlagungszeitraum — jede mit Quelle und Abrufdatum.** Die zentrale Registry, auf die der Code per Kommentar verweist |
 | [references/elster-schemas.md](references/elster-schemas.md) | Formular → DatenArt / Nutzdaten-Root / Kennzahlen, verifiziert aus der lokalen ERiC-Distribution |
 | [research/austria.md](research/austria.md) | Machbarkeit Österreich (Einzelunternehmer): E/A, UVA, E1/E1a, FinanzOnline-Webservices, Aufwandsschätzung |
+| [research/sync-encryption-assistant.md](research/sync-encryption-assistant.md) | Verschlüsselung at-rest, serverloser Geräteabgleich (P2P/Mailbox) und der Assistent mit Claude Code und Pi — Stand, Optionen, Stufenplan, Entscheidungen |
 | [research/contracts-prior-art.md](research/contracts-prior-art.md) | Verträge: Firefly III, Wallos, Kündigungsdienste und Rechtslage — was die Vertragsverwaltung übernimmt |
 
 ## Architektur
