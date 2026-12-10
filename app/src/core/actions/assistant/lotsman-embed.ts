@@ -16,13 +16,12 @@
  *      file holds the text of conversations about this person's tax data; it belongs with the rest
  *      of that data, in a 0700 directory, declared as `state` in `.werkstatt-state.json` — not
  *      mixed into another app's history. `lotsmanPathsUnder` is lotsman's seam for precisely this.
- *   4. **The tools it gets are the write catalogue, in two tiers** (ADR 0005). The agent reaches this
- *      app through this app's own MCP server, started with `STEUER_ASSISTANT=1`: the manifest's
- *      `mcp.groups` and `mcp.allowWrite` decide what is exposed, and the server then takes a
- *      backup before the first write and logs every one. Tier A tools (`submit_filing`, locking,
- *      sign-off, deletions) are `hostConfirmed`: the app's own dialog, one call, never an always
- *      ({@link lotsmanHostTools}). Tier B goes through lotsman's dialog, always-allow scoped to the
- *      session. `STEUER_MCP_READONLY` stays for external clients and unattended jobs.
+ *   4. **The tools it gets are the write catalogue, in three tiers** (ADR 0008). The agent reaches
+ *      this app through this app's own MCP server, started with `STEUER_ASSISTANT=1` and the
+ *      person's `assistant.autonomy`: the server runs autonomous tools at once (after a backup and
+ *      with a change log), queues approval tools until the person decides in the app, and never
+ *      offers the withheld ones. `mcp.groups` still restricts by area. `STEUER_MCP_READONLY` stays
+ *      for external clients and unattended jobs.
  *   5. **A free hosted model may answer — with a warning, not a block** (issue #95, ADR 0002). The
  *      pane passes no `modelPolicy`, so `LotsmanChat` shows its warning card above the message field
  *      while a free model is selected: the provider may store and train on what is sent. Everything
@@ -30,8 +29,8 @@
  *      and decides. {@link LOTSMAN_MODEL_POLICY} stays for unattended jobs, which show no card.
  *
  * **What the gate can and cannot do.** {@link assistantGateAnswer} answers the agent's
- * `session/request_permission`: it declines tier A tools and the agent's own destructive kinds
- * outright and asks the person about tier B and everything else. It is a RESTRICTION —
+ * `session/request_permission`: it declines withheld tools and the agent's own destructive kinds
+ * outright and asks the person about everything else. It is a RESTRICTION —
  * `HostGateAnswer` has no value that approves, so no answer from here can widen what lotsman would
  * otherwise allow. It sees tool calls and nothing
  * else: it cannot see, and therefore cannot police, which MODEL the agent uses. That is point 5's
@@ -72,7 +71,7 @@ import { loadUserSettings, type UserSettings } from '../../config/user-settings.
 import { userDataDir } from '../../paths.ts';
 import { MCP_SERVER_NAME, resolveMcpLaunch, type McpInstallation, type McpLaunch } from '../mcp-clients.ts';
 import { ASSISTANT_ENV } from './change-log.ts';
-import { TIER_A_HOST_CONFIRMED, writeTierOf } from './write-tiers.ts';
+import { HOST_CONFIRMED_TOOLS, writeTierOf } from './write-tiers.ts';
 
 /** Subdirectory of the app's data directory that is lotsman's alone. */
 export const LOTSMAN_DATA_DIR_NAME = 'assistant-agent';
@@ -131,11 +130,11 @@ export function loadAssistantAutonomy(): AssistantAutonomy {
 }
 
 /**
- * What the pane tells lotsman about tool calls: tier A tools are the app's to confirm and never
+ * What the pane tells lotsman about tool calls: withheld tools are the app's to confirm and never
  * covered by an always-allow; an always-allow for the rest lives only as long as the session.
  */
 export function lotsmanHostTools(): HostToolPolicy {
-    return { hostConfirmed: TIER_A_HOST_CONFIRMED, alwaysAllow: 'session' };
+    return { hostConfirmed: HOST_CONFIRMED_TOOLS, alwaysAllow: 'session' };
 }
 
 /** The launch as lotsman wants it: one stdio `McpServer`, its env as name/value pairs. */
@@ -171,19 +170,19 @@ const DECLINED_TOOL_KINDS: ReadonlySet<string> = new Set(['delete', 'move', 'edi
 /**
  * `'decline'` or `'ask'` — never an approval; `HostGateAnswer` has no such value by design.
  *
- * A write tool of this app is judged by its tier (ADR 0005), not by its kind:
- *   - tier A is declined. Lotsman may never approve it; the app's own dialog does, and lotsman routes
- *     such a call there (`hostTools.hostConfirmed`) without consulting this gate. A tier A name that
- *     reaches the gate anyway means that routing is missing, and the one safe answer is no.
- *   - tier B is asked, so lotsman's dialog puts it to the person.
+ * A write tool of this app is judged by its tier (ADR 0008), not by its kind:
+ *   - withheld is declined. The server never offers it; a call that arrives anyway is refused.
+ *   - autonomous and approval are asked, so lotsman's dialog (if the agent sends a permission request
+ *     at all) puts them to the person. The real decisions are the server's: it runs an autonomous
+ *     tool at once and queues an approval one; this gate can only add a question, never remove one.
  * Anything else falls back to the kind: the agent's own writes and commands stay declined. The name
  * is read off `tool`, which is the agent's own sentence and may not carry the MCP name; an unrecognised
  * one is declined by its kind, never asked about because of it.
  */
 export function assistantGateAnswer(view: { tool: string; kind: string }): 'ask' | 'decline' {
     const tier = writeTierOf(view.tool);
-    if (tier === 'A') return 'decline';
-    if (tier === 'B') return 'ask';
+    if (tier === 'withheld') return 'decline';
+    if (tier !== null) return 'ask';
     return DECLINED_TOOL_KINDS.has(view.kind.trim().toLowerCase()) ? 'decline' : 'ask';
 }
 
@@ -220,7 +219,7 @@ export interface LotsmanEmbedPlan {
     paths: LotsmanPaths;
     /** This app's MCP server, marked as the assistant's, as the only server the agent gets. */
     mcpServers: McpServer[];
-    /** Tier A confirmation by the app, always-allow per session — see {@link lotsmanHostTools}. */
+    /** Host confirmation by the app, always-allow per session — see {@link lotsmanHostTools}. */
     hostTools: HostToolPolicy;
     /** The directory a new conversation runs in — the data root, never a source checkout. */
     cwd: string;

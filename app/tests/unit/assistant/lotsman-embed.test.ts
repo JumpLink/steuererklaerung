@@ -51,10 +51,10 @@ import {
     submitFilingRefusal,
 } from '../../../src/core/actions/assistant/change-log.ts';
 import {
-    ASSISTANT_WITHHELD_TOOLS,
-    TIER_A_HOST_CONFIRMED,
-    TIER_A_TOOLS,
-    TIER_B_TOOLS,
+    APPROVAL_TOOLS,
+    AUTONOMOUS_TOOLS,
+    HOST_CONFIRMED_TOOLS,
+    WITHHELD_TOOLS,
     writeTierOf,
 } from '../../../src/core/actions/assistant/write-tiers.ts';
 import type { AppContext } from '../../../src/core/context.ts';
@@ -218,14 +218,16 @@ export default async () => {
         });
     });
 
-    await describe('lotsmanEmbedPlan — host tools: tier A is the app’s to confirm', async () => {
-        await it('lists every tier A tool under its MCP name, and no tier B tool', async () => {
+    await describe('lotsmanEmbedPlan — host tools: withheld tools are the app’s to confirm', async () => {
+        await it('lists every withheld tool under its MCP name, and no other', async () => {
             const built = plan();
             if (!built) return;
             const names = (built.hostTools.hostConfirmed ?? []).map((match) => match.name);
-            for (const tool of TIER_A_TOOLS) expect(names.includes(`${MCP_SERVER_NAME}.${tool}`)).toBe(true);
-            for (const tool of TIER_B_TOOLS) expect(names.includes(`${MCP_SERVER_NAME}.${tool}`)).toBe(false);
-            expect(names.length).toBe(TIER_A_TOOLS.length);
+            for (const tool of WITHHELD_TOOLS) expect(names.includes(`${MCP_SERVER_NAME}.${tool}`)).toBe(true);
+            for (const tool of [...APPROVAL_TOOLS, ...AUTONOMOUS_TOOLS]) {
+                expect(names.includes(`${MCP_SERVER_NAME}.${tool}`)).toBe(false);
+            }
+            expect(names.length).toBe(WITHHELD_TOOLS.length);
         });
 
         await it('keeps an always-allow in the session', async () => {
@@ -269,11 +271,12 @@ export default async () => {
             const check = source.indexOf('submitFilingRefusal()');
             expect(check > 0).toBe(true);
             expect(check < source.indexOf('await submitFiling({')).toBe(true);
-            expect(writeTierOf('submit_filing')).toBe('A');
+            expect(writeTierOf('submit_filing')).toBe('withheld');
         });
 
         await it('withholds submit_filing from the pane, so no agent ever sees a PIN field', async () => {
-            expect(ASSISTANT_WITHHELD_TOOLS.includes('submit_filing')).toBe(true);
+            expect(WITHHELD_TOOLS.includes('submit_filing')).toBe(true);
+            expect(WITHHELD_TOOLS.includes('sign_off_filing')).toBe(true);
             const registered: string[] = [];
             const server = {
                 registerTool: (name: string) => {
@@ -387,53 +390,50 @@ export default async () => {
         });
 
         await it('puts every write tool in exactly one tier, and nothing else in either', async () => {
-            const tiered = [...TIER_A_TOOLS, ...TIER_B_TOOLS];
+            const tiered = [...APPROVAL_TOOLS, ...WITHHELD_TOOLS, ...AUTONOMOUS_TOOLS];
             expect(new Set(tiered).size).toBe(tiered.length);
             for (const name of writeTools) expect(writeTierOf(name) === null).toBe(false);
             expect([...writeTools].sort().join(',')).toBe([...tiered].sort().join(','));
         });
 
-        await it('names tier A as the ADR does, and no read tool is classified', async () => {
-            expect([...TIER_A_TOOLS].sort().join(',')).toBe(
-                [
-                    'submit_filing',
-                    'elster_lock_period',
-                    'sign_off_filing',
-                    'revoke_signoff',
-                    'remove_filing',
-                    'remove_contact',
-                    'invoices_delete_draft',
-                    'invoices_cancel',
-                    'detach_filing_document',
-                ]
-                    .sort()
-                    .join(','),
-            );
+        await it('names the approval and withheld tiers as ADR 0008 does, and no read tool is classified', async () => {
+            expect([...APPROVAL_TOOLS].sort()).toStrictEqual(['elster_lock_period', 'invoices_cancel']);
+            expect([...WITHHELD_TOOLS].sort()).toStrictEqual(['sign_off_filing', 'submit_filing']);
+            for (const name of [
+                'remove_filing',
+                'remove_contact',
+                'invoices_delete_draft',
+                'detach_filing_document',
+                'revoke_signoff',
+            ]) {
+                expect(writeTierOf(name)).toBe('autonomous');
+            }
+            expect(writeTierOf('elster_lock_period')).toBe('approval');
             expect(writeTierOf('paperless_list_tags')).toBe(null);
         });
 
-        await it('never lets a tier A tool reach lotsman’s own approval', async () => {
-            const policy = { hostConfirmed: TIER_A_HOST_CONFIRMED };
+        await it('routes withheld tools to the app and declines them at the gate', async () => {
+            const policy = { hostConfirmed: HOST_CONFIRMED_TOOLS };
             const refFor = (tool: string): ToolRef => ({
                 title: tool,
                 kind: 'edit',
                 names: [tool, `${MCP_SERVER_NAME}.${tool}`],
             });
-            for (const tool of TIER_A_TOOLS) {
-                // lotsman routes it to the app's dialog, which skips lotsman's gate and dialog entirely…
+            for (const tool of WITHHELD_TOOLS) {
                 expect(hostConfirmed(policy, refFor(tool))).toBe(true);
-                // …and if the routing were ever missing, the gate itself refuses.
                 for (const name of [tool, `${MCP_SERVER_NAME}.${tool}`, `${MCP_SERVER_NAME}_${tool}`.toUpperCase()]) {
                     for (const kind of ['edit', 'other', 'read']) {
                         expect(assistantGateAnswer({ tool: name, kind })).toBe('decline');
                     }
                 }
             }
-            for (const tool of TIER_B_TOOLS) expect(hostConfirmed(policy, refFor(tool))).toBe(false);
+            for (const tool of [...APPROVAL_TOOLS, ...AUTONOMOUS_TOOLS]) {
+                expect(hostConfirmed(policy, refFor(tool))).toBe(false);
+            }
         });
 
-        await it('asks about every tier B tool, whatever kind the agent reports', async () => {
-            for (const tool of TIER_B_TOOLS) {
+        await it('asks about every autonomous and approval tool, whatever kind the agent reports', async () => {
+            for (const tool of [...APPROVAL_TOOLS, ...AUTONOMOUS_TOOLS]) {
                 for (const kind of ['edit', 'write', 'execute', 'other']) {
                     expect(assistantGateAnswer({ tool, kind })).toBe('ask');
                     expect(assistantGateAnswer({ tool: `${MCP_SERVER_NAME}_${tool}`, kind })).toBe('ask');
@@ -442,7 +442,15 @@ export default async () => {
         });
 
         await it('answers only ask or decline, for every tool and kind', async () => {
-            const tools = [...TIER_A_TOOLS, ...TIER_B_TOOLS, 'bash', 'read', '', 'unknown-tool'];
+            const tools = [
+                ...APPROVAL_TOOLS,
+                ...WITHHELD_TOOLS,
+                ...AUTONOMOUS_TOOLS,
+                'bash',
+                'read',
+                '',
+                'unknown-tool',
+            ];
             for (const tool of tools) {
                 for (const kind of ['read', 'edit', 'delete', 'move', 'write', 'execute', 'fetch', 'other', '']) {
                     const answer: string = assistantGateAnswer({ tool, kind });

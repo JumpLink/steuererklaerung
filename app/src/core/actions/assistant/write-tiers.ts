@@ -1,46 +1,49 @@
 /**
- * Which approval each write tool of this app's MCP server needs when the lotsman assistant calls it
- * (ADR 0005). Every tool annotated `readOnlyHint: false` is in exactly ONE of the two lists below;
- * `dev/check-assistant-tiers.js` (`check:assistant-tiers`) fails the build for a write tool in
- * neither, so adding one forces the decision in the commit that adds it.
+ * Which approval each write tool of this app's MCP server needs when the assistant calls it
+ * (ADR 0008, which replaces the A/B split of ADR 0005). Every tool annotated `readOnlyHint: false`
+ * is in exactly ONE of the three lists below; `dev/check-assistant-tiers.js`
+ * (`check:assistant-tiers`) fails the build for a write tool in none, so adding one forces the
+ * decision in the commit that adds it.
  *
  * The lists are the one thing maintained by hand. The catalogue of readable tools is not: it is
  * `mcp.groups` plus each tool's own `readOnlyHint` (ADR 0003), so there is no second list of reads
  * to drift. A tier is a judgement about consequences and cannot be derived from an annotation.
  *
  * Plain data on purpose — no `@lotsman/*` import, so this file is not an AI site for `check:ai` and
- * the gate script can read the arrays without loading TypeScript. {@link TIER_A_HOST_CONFIRMED}
- * is shaped like lotsman's `HostToolMatch` so the pane can hand it over as `hostTools.hostConfirmed`.
+ * the gate script can read the arrays without loading TypeScript. {@link HOST_CONFIRMED_TOOLS} is
+ * shaped like lotsman's `HostToolMatch` so the pane can hand it over as `hostTools.hostConfirmed`.
  */
 
 import { MCP_SERVER_NAME } from '../mcp-clients.ts';
 
 /**
- * Tier A — the app's own dialog, one call, never an always. Lotsman may never approve these, not from
- * its dialog and not from an always-allow left over from earlier in the session.
- *
- * What lands here is irreversible or in someone's name: a submission (the keystore PIN is the app's
- * to ask for and is never handed to an agent), a Festschreibung, a signature, and every deletion the
- * change log cannot reconstruct. A tool that moves money belongs here the day it exists; the app has
- * none (`generate_sepa_qr` only draws a code the person scans, and an agent's TAN prompt is refused).
+ * Approval — the call is queued, the person decides in the app, and only then does the server run
+ * it. What lands here is hard to undo or in someone's name: a Festschreibung, a cancellation that
+ * leaves a Stornorechnung, and a submission to ELSTER (`request_submission`, which the app's own
+ * dialog completes with the keystore PIN the assistant never sees).
  */
-export const TIER_A_TOOLS = [
-    'submit_filing',
-    'elster_lock_period',
-    'sign_off_filing',
+export const APPROVAL_TOOLS = ['elster_lock_period', 'invoices_cancel'] as const;
+
+/**
+ * Withheld — never registered for the assistant, so it does not appear in `tools/list` at all.
+ * `submit_filing` takes the keystore PIN as an argument: an agent that sees the field asks the
+ * person for the PIN in the chat, and the PIN then goes to the model provider before any refusal
+ * could run. `sign_off_filing` is the person's own confirmation of a return; the assistant asks for
+ * it through `request_submission`, whose dialog signs off and sends in one step.
+ */
+export const WITHHELD_TOOLS = ['submit_filing', 'sign_off_filing'] as const;
+
+/**
+ * Autonomous — the assistant just does it. The server takes a backup before the session's first
+ * write and logs every call, which is what makes the deletions here tolerable: the person can undo
+ * the session from the backup.
+ */
+export const AUTONOMOUS_TOOLS = [
     'revoke_signoff',
     'remove_filing',
     'remove_contact',
     'invoices_delete_draft',
-    'invoices_cancel',
     'detach_filing_document',
-] as const;
-
-/**
- * Tier B — lotsman's dialog, approval per call, an always-allow only for the rest of the session.
- * The daily work: confirmations, splits, links, metadata, drafts and classifications.
- */
-export const TIER_B_TOOLS = [
     'save_contact',
     'contracts_save',
     'contracts_archive',
@@ -81,11 +84,12 @@ export const TIER_B_TOOLS = [
     'attach_filing_document',
 ] as const;
 
-export type WriteTier = 'A' | 'B';
+export type WriteTier = 'autonomous' | 'approval' | 'withheld';
 
 const TIER_OF: ReadonlyMap<string, WriteTier> = new Map<string, WriteTier>([
-    ...TIER_A_TOOLS.map((name): [string, WriteTier] => [name, 'A']),
-    ...TIER_B_TOOLS.map((name): [string, WriteTier] => [name, 'B']),
+    ...AUTONOMOUS_TOOLS.map((name): [string, WriteTier] => [name, 'autonomous']),
+    ...APPROVAL_TOOLS.map((name): [string, WriteTier] => [name, 'approval']),
+    ...WITHHELD_TOOLS.map((name): [string, WriteTier] => [name, 'withheld']),
 ]);
 
 /** Prefixes an agent may put in front of a tool name: `steuererklaerung.x` (ACP) or `steuererklaerung_x` (opencode). */
@@ -108,13 +112,10 @@ export function writeTierOf(name: string): WriteTier | null {
 }
 
 /**
- * Tier A tools the assistant pane is not offered at all. `submit_filing` takes the keystore PIN as an
- * argument: an agent that sees the field asks the person for the PIN in the chat, and the PIN then
- * goes to the model provider before any refusal could run. So the tool is withheld, not refused.
+ * The withheld tools by the MCP name lotsman matches on (`steuererklaerung.submit_filing`), for
+ * `hostTools.hostConfirmed`. The server never registers them for the assistant; if it ever did, the
+ * pane would route the call to the app's own dialog instead of lotsman's.
  */
-export const ASSISTANT_WITHHELD_TOOLS: readonly string[] = ['submit_filing'];
-
-/** Tier A by the MCP name lotsman matches on (`steuererklaerung.submit_filing`), for `hostTools.hostConfirmed`. */
-export const TIER_A_HOST_CONFIRMED: readonly { readonly name: string }[] = TIER_A_TOOLS.map((tool) => ({
+export const HOST_CONFIRMED_TOOLS: readonly { readonly name: string }[] = WITHHELD_TOOLS.map((tool) => ({
     name: `${MCP_SERVER_NAME}.${tool}`,
 }));
