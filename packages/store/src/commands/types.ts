@@ -17,11 +17,12 @@ export const COMMAND_ORIGINS: readonly CommandOrigin[] = ["mcp", "assistant", "c
  * What the primary did with a command.
  *
  * `accepted` = the action ran and its answer is stored; `rejected` = it did not run (bad input,
- * or the action threw) and the reason is stored. ADR 0006 names further answers (conflict,
- * blocked) — they come with the preconditions and the promotion work, not in this first slice.
+ * or the action threw) and the reason is stored; `conflict` = it did not run because a row it
+ * expected to find unchanged HAS changed (ADR 0006 point 7, step 1c). ADR 0006 names a further
+ * answer (blocked) — it comes with the promotion work.
  */
-export type CommandStatus = "accepted" | "rejected";
-export const COMMAND_STATUSES: readonly CommandStatus[] = ["accepted", "rejected"];
+export type CommandStatus = "accepted" | "rejected" | "conflict";
+export const COMMAND_STATUSES: readonly CommandStatus[] = ["accepted", "rejected", "conflict"];
 
 export interface CommandJournalEntry {
   /** The journal position — the order of the journal, gapless. */

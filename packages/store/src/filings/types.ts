@@ -53,6 +53,11 @@ export interface Filing {
     note: string | null;
     createdAt: string;
     updatedAt: string;
+    /**
+     * The hash of the row as it is stored (ADR 0006 point 7) — what a write's precondition
+     * compares against. Filled in by the store's read functions.
+     */
+    rowHash?: string;
 }
 
 /** Upsert payload. Omitted fields are PRESERVED on an existing row (merge); pass null to clear. */

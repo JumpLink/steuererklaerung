@@ -11,6 +11,7 @@
  */
 
 import type { LedgerDatabase } from '../ledger/db.ts';
+import { hashRow } from '../commands/row-hash.ts';
 import type { Filing, FilingInput } from './types.ts';
 
 interface FilingRow {
@@ -29,7 +30,7 @@ interface FilingRow {
     updated_at: string;
 }
 
-function rowToFiling(row: FilingRow): Filing {
+function rowToFiling(row: FilingRow, hash?: string): Filing {
     return {
         entityId: row.entity_id,
         kind: row.kind,
@@ -46,6 +47,31 @@ function rowToFiling(row: FilingRow): Filing {
         note: row.note,
         createdAt: row.created_at,
         updatedAt: row.updated_at,
+        rowHash: hash,
+    };
+}
+
+/**
+ * The raw stored values of a filing row, in the table's column order.
+ *
+ * The hash is computed over THESE values, not over the camelCased view: the view renames every
+ * column, and the hash has to be over what is stored.
+ */
+function rawFilingRow(row: FilingRow): Record<string, unknown> {
+    return {
+        entity_id: row.entity_id,
+        kind: row.kind,
+        period: row.period,
+        filed_at: row.filed_at,
+        paid_at: row.paid_at,
+        amount: row.amount,
+        declared_amount: row.declared_amount,
+        surcharge: row.surcharge,
+        assessed_amount: row.assessed_amount,
+        assessed_at: row.assessed_at,
+        note: row.note,
+        created_at: row.created_at,
+        updated_at: row.updated_at,
     };
 }
 
@@ -54,7 +80,7 @@ export function getFiling(db: LedgerDatabase, entityId: string, kind: string, pe
     const row = db
         .prepare(`SELECT * FROM filings WHERE entity_id = ? AND kind = ? AND period = ?`)
         .get(entityId, kind, period) as unknown as FilingRow | undefined;
-    return row ? rowToFiling(row) : null;
+    return row ? rowToFiling(row, hashRow(rawFilingRow(row))) : null;
 }
 
 /**
@@ -76,7 +102,7 @@ export function listFilings(db: LedgerDatabase, opts: { entityId?: string; year?
     const rows = db
         .prepare(`SELECT * FROM filings ${where} ORDER BY period DESC, entity_id, kind`)
         .all(...params) as unknown as FilingRow[];
-    return rows.map(rowToFiling);
+    return rows.map((row) => rowToFiling(row, hashRow(rawFilingRow(row))));
 }
 
 /** Insert or merge-update a filing. Returns the resulting row. */
