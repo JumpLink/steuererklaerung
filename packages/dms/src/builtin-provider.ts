@@ -155,6 +155,14 @@ const SELECT_DOC = `SELECT d.*,
    FROM documents d
    LEFT JOIN document_ocr ocr ON ocr.dms = 'builtin' AND ocr.doc_id = d.id`;
 
+/** The file is already a document of another entity (the content hash is the id over all entities). */
+export class DocumentOfOtherEntityError extends Error {
+    constructor(readonly ownerEntityId: string) {
+        super(`Dieses Dokument gehört schon zur Entität '${ownerEntityId}'.`);
+        this.name = 'DocumentOfOtherEntityError';
+    }
+}
+
 export class BuiltinDmsProvider implements DmsProvider {
     readonly kind = 'builtin' as const;
 
@@ -271,6 +279,12 @@ export class BuiltinDmsProvider implements DmsProvider {
     }): Promise<DmsDocument> {
         const bytes = input.bytes instanceof Buffer ? input.bytes : Buffer.from(input.bytes);
         const sha = createHash('sha256').update(bytes).digest('hex');
+        // The id is the content hash and is unique over all entities: the same file cannot be a
+        // document of two entities. Refuse before writing, so the other entity's row stays as it is.
+        const owner = this.withDb(
+            (db) => db.prepare('SELECT entity_id FROM documents WHERE id = ?').get(sha) as { entity_id: string } | undefined,
+        )?.entity_id;
+        if (owner && owner !== this.entityId) throw new DocumentOfOtherEntityError(owner);
         const ext = extOf(input.filename, input.mimeType);
         const dir = join(documentsRoot(), this.entityId, sha.slice(0, 2));
         if (!existsSync(dir)) mkdirSync(dir, { recursive: true });
@@ -285,7 +299,8 @@ export class BuiltinDmsProvider implements DmsProvider {
                 `INSERT INTO documents (id, entity_id, title, created, added, filename, mime_type, size_bytes, file_path, created_by, origin)
                  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                  ON CONFLICT(id) DO UPDATE SET filename = excluded.filename, mime_type = excluded.mime_type,
-                   size_bytes = excluded.size_bytes, file_path = excluded.file_path`,
+                   size_bytes = excluded.size_bytes, file_path = excluded.file_path
+                 WHERE documents.entity_id = excluded.entity_id`,
             ).run(
                 sha,
                 this.entityId,
