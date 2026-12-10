@@ -19,7 +19,7 @@
 
 import { type LedgerDatabase, withTransaction } from "./db.ts";
 
-export const SCHEMA_VERSION = 28;
+export const SCHEMA_VERSION = 29;
 
 /**
  * The `classifications` DDL (schema v6). Defined once so the fresh-database baseline
@@ -408,6 +408,20 @@ const STATEMENTS: readonly string[] = [
      tool TEXT NOT NULL, args_json TEXT NOT NULL, summary TEXT NOT NULL, details_json TEXT,
      status TEXT NOT NULL DEFAULT 'pending', decided_at TEXT, result_json TEXT)`,
   `CREATE INDEX IF NOT EXISTS idx_assistant_approvals_status ON assistant_approvals(status, created_at)`,
+
+  // --- The command journal (ADR 0006) ---
+  // One row per command the app processed. `seq` is the journal position (the order — never
+  // `created_at`, which is the issuing device's clock). `id` is the command id (UUIDv7) and
+  // UNIQUE, so a command journalled twice cannot get a second row. `input_json`/`answer_json`
+  // are the command's input and the answer; `status` is accepted|rejected for now (ADR 0006
+  // names conflict and blocked too — they come with the preconditions and the promotion work).
+  `CREATE TABLE IF NOT EXISTS command_journal (
+     seq INTEGER PRIMARY KEY AUTOINCREMENT, id TEXT NOT NULL UNIQUE,
+     device TEXT NOT NULL, epoch INTEGER NOT NULL, base_seq INTEGER,
+     action TEXT NOT NULL, schema INTEGER NOT NULL, input_json TEXT NOT NULL,
+     origin TEXT NOT NULL, status TEXT NOT NULL, answer_json TEXT,
+     created_at TEXT NOT NULL, applied_at TEXT NOT NULL)`,
+  `CREATE INDEX IF NOT EXISTS idx_command_journal_action ON command_journal(action, seq)`,
 ];
 
 // Versioned upgrade steps on top of the idempotent baseline. STATEMENTS always describe
@@ -549,6 +563,10 @@ const UPGRADES: ReadonlyArray<{ to: number; statements: readonly string[] }> = [
   // v26 → v27: add the `contracts`, `contract_transactions` and `contract_documents` tables (Verträge,
   // ADR 0004). Purely additive like v24 → v25 — no UPGRADES entry; the SCHEMA_VERSION bump records it.
   // v27 → v28: add `assistant_approvals` (ADR 0008). Purely additive — no UPGRADES entry.
+  // v28 → v29: add `command_journal` (ADR 0006). Purely additive — a new table is fully expressed
+  // by `CREATE TABLE IF NOT EXISTS` in STATEMENTS (which migrate() runs on every open, for fresh
+  // AND existing databases), so per this file's doctrine it needs no UPGRADES entry; the
+  // SCHEMA_VERSION bump to 29 records the addition. Existing rows are untouched.
 ];
 
 /** True when the database carries no schema yet (fresh file or :memory:). */
