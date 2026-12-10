@@ -22,7 +22,13 @@ import { MCP_SERVER_NAME } from '../mcp-clients.ts';
  * leaves a Stornorechnung, and a submission to ELSTER (`request_submission`, which the app's own
  * dialog completes with the keystore PIN the assistant never sees).
  */
-export const APPROVAL_TOOLS = ['elster_lock_period', 'invoices_cancel'] as const;
+export const APPROVAL_TOOLS = ['elster_lock_period', 'invoices_cancel', 'request_submission'] as const;
+
+/**
+ * Approval tools that queue themselves: `request_submission` checks readiness first and stores a
+ * structured summary for the app's own dialog, so the server must not wrap it in the generic queue.
+ */
+export const SELF_QUEUEING_TOOLS = ['request_submission'] as const;
 
 /**
  * Withheld — never registered for the assistant, so it does not appear in `tools/list` at all.

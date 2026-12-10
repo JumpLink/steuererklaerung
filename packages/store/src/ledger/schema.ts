@@ -19,7 +19,7 @@
 
 import { type LedgerDatabase, withTransaction } from "./db.ts";
 
-export const SCHEMA_VERSION = 27;
+export const SCHEMA_VERSION = 28;
 
 /**
  * The `classifications` DDL (schema v6). Defined once so the fresh-database baseline
@@ -400,6 +400,14 @@ const STATEMENTS: readonly string[] = [
      linked_at TEXT NOT NULL,
      PRIMARY KEY (contract_id, document_ref))`,
   `CREATE INDEX IF NOT EXISTS idx_contract_documents_doc ON contract_documents(document_ref)`,
+  // The assistant's approval queue (ADR 0008): a call waiting for the person's decision. kind is
+  // generic|submission; status pending|approved|rejected|expired|running|executed|failed. args_json
+  // never holds a keystore PIN — the app's dialog asks for it itself.
+  `CREATE TABLE IF NOT EXISTS assistant_approvals (
+     id TEXT PRIMARY KEY, created_at TEXT NOT NULL, session TEXT NOT NULL, kind TEXT NOT NULL,
+     tool TEXT NOT NULL, args_json TEXT NOT NULL, summary TEXT NOT NULL, details_json TEXT,
+     status TEXT NOT NULL DEFAULT 'pending', decided_at TEXT, result_json TEXT)`,
+  `CREATE INDEX IF NOT EXISTS idx_assistant_approvals_status ON assistant_approvals(status, created_at)`,
 ];
 
 // Versioned upgrade steps on top of the idempotent baseline. STATEMENTS always describe
@@ -540,6 +548,7 @@ const UPGRADES: ReadonlyArray<{ to: number; statements: readonly string[] }> = [
   },
   // v26 → v27: add the `contracts`, `contract_transactions` and `contract_documents` tables (Verträge,
   // ADR 0004). Purely additive like v24 → v25 — no UPGRADES entry; the SCHEMA_VERSION bump records it.
+  // v27 → v28: add `assistant_approvals` (ADR 0008). Purely additive — no UPGRADES entry.
 ];
 
 /** True when the database carries no schema yet (fresh file or :memory:). */

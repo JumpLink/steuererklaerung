@@ -1,0 +1,267 @@
+/**
+ * The assistant's approval queue (ADR 0008): tiers, routing per autonomy level, the await tool, and
+ * `request_submission`. A temp ledger and made-up tools throughout; nothing calls ERiC.
+ */
+import { afterEach, beforeEach, describe, expect, it } from '@gjsify/unit';
+import { existsSync, mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+
+import {
+    claimApprovalRequest,
+    decideApprovalRequest,
+    getApprovalRequest,
+    listApprovalRequests,
+    APPROVAL_TTL_MS,
+    type ApprovalStoreOptions,
+} from '../../../src/core/actions/assistant/approvals.ts';
+import { assistantAutonomy, needsApproval, writesExposed } from '../../../src/core/actions/assistant/autonomy.ts';
+import { requestSubmission } from '../../../src/core/actions/assistant/submission-request.ts';
+import { SessionBackupGate } from '../../../src/core/actions/assistant/session-backup.ts';
+import { APPROVAL_TOOLS, AUTONOMOUS_TOOLS, WITHHELD_TOOLS } from '../../../src/core/actions/assistant/write-tiers.ts';
+import { ASSISTANT_AUTONOMY_ENV, ASSISTANT_ENV } from '../../../src/core/actions/assistant/change-log.ts';
+import { awaitApproval, routeWritesThroughApprovals } from '../../../src/frontends/mcp/approvals.ts';
+import { guardAssistantWrites, withholdFromAssistant } from '../../../src/frontends/mcp/write-guard.ts';
+import type { SubmissionOverview } from '../../../src/core/actions/elster/submission-overview.ts';
+
+type Handler = (...a: unknown[]) => Promise<{ isError?: boolean; content: { text: string }[] }>;
+
+function stubServer() {
+    const handlers: Record<string, Handler> = {};
+    const server = {
+        registerTool: (name: string, _c: unknown, cb: Handler) => {
+            handlers[name] = cb;
+            return undefined;
+        },
+    } as unknown as McpServer;
+    return { server, handlers };
+}
+
+const body = (r: { content: { text: string }[] }) => JSON.parse(r.content[0].text) as Record<string, unknown>;
+
+export default async () => {
+    await describe('assistant approvals', async () => {
+        let dir = '';
+        let store: ApprovalStoreOptions;
+        let clock = 0;
+
+        beforeEach(() => {
+            dir = mkdtempSync(join(tmpdir(), 'approvals-test-'));
+            clock = Date.parse('2026-12-10T10:00:00Z');
+            store = { dbPath: join(dir, 'ledger.db'), signalPath: join(dir, 'signal'), now: () => new Date(clock) };
+        });
+        afterEach(() => rmSync(dir, { recursive: true, force: true }));
+
+        const noSleep = { sleep: async () => undefined, now: () => clock };
+
+        await it('has complete, disjoint tier tables', async () => {
+            const all = [...AUTONOMOUS_TOOLS, ...APPROVAL_TOOLS, ...WITHHELD_TOOLS];
+            expect(new Set(all).size).toBe(all.length);
+            expect([...APPROVAL_TOOLS].sort()).toStrictEqual([
+                'elster_lock_period',
+                'invoices_cancel',
+                'request_submission',
+            ]);
+        });
+
+        await it('resolves the autonomy level from the environment, only under the marker', async () => {
+            expect(assistantAutonomy({})).toBe(null);
+            expect(assistantAutonomy({ [ASSISTANT_ENV]: '1' })).toBe('autonomous');
+            expect(assistantAutonomy({ [ASSISTANT_ENV]: '1', [ASSISTANT_AUTONOMY_ENV]: 'confirm-writes' })).toBe(
+                'confirm-writes',
+            );
+            expect(assistantAutonomy({ [ASSISTANT_ENV]: '1', [ASSISTANT_AUTONOMY_ENV]: 'typo' })).toBe('read-only');
+        });
+
+        await it('exposes writes by autonomy for the assistant and by allowWrite for everyone else', async () => {
+            const off = { allowWrite: false } as never;
+            const a = (level: string) => ({ [ASSISTANT_ENV]: '1', [ASSISTANT_AUTONOMY_ENV]: level });
+            expect(writesExposed(off, a('autonomous'))).toBe(true);
+            expect(writesExposed(off, a('confirm-writes'))).toBe(true);
+            expect(writesExposed(off, a('read-only'))).toBe(false);
+            expect(writesExposed(off, {})).toBe(false);
+            expect(writesExposed({ allowWrite: true } as never, {})).toBe(true);
+            expect(writesExposed(off, { ...a('autonomous'), STEUER_MCP_READONLY: '1' })).toBe(false);
+        });
+
+        await it('never lists a withheld tool', async () => {
+            const { server, handlers } = stubServer();
+            withholdFromAssistant(server);
+            for (const t of WITHHELD_TOOLS)
+                server.registerTool(t, { annotations: { readOnlyHint: false } } as never, (async () => ({})) as never);
+            expect(Object.keys(handlers)).toStrictEqual([]);
+        });
+
+        function routed(autonomy: 'autonomous' | 'confirm-writes') {
+            const { server, handlers } = stubServer();
+            const logPath = join(dir, 'log.ndjson');
+            let backups = 0;
+            const router = routeWritesThroughApprovals(server, { session: 'ses_t', autonomy, store });
+            guardAssistantWrites(server, {
+                session: 'ses_t',
+                logPath,
+                gate: new SessionBackupGate(() => {
+                    backups++;
+                }),
+            });
+            const ran: unknown[] = [];
+            const w = (name: string) =>
+                server.registerTool(
+                    name,
+                    { title: name, annotations: { readOnlyHint: false }, inputSchema: {} } as never,
+                    (async (args: unknown) => {
+                        ran.push([name, args]);
+                        return { content: [{ type: 'text', text: '{"done":true}' }] };
+                    }) as never,
+                );
+            return { handlers, router, ran, w, backups: () => backups };
+        }
+
+        await it('runs an autonomous write straight away, queues an approval-tier one without running it', async () => {
+            const r = routed('autonomous');
+            r.w('invoices_cancel');
+            r.w('remove_filing');
+            await r.handlers.remove_filing({ a: 1 }, {});
+            expect(r.ran.length).toBe(1);
+            const out = body(await r.handlers.invoices_cancel({ id: 'x' }, {}));
+            expect(out.status).toBe('approval_pending');
+            expect(r.ran.length).toBe(1);
+            expect(listApprovalRequests('pending', store).length).toBe(1);
+            expect(existsSync(join(dir, 'signal'))).toBe(true);
+        });
+
+        await it('executes an approved call once, through the write guard', async () => {
+            const r = routed('autonomous');
+            r.w('invoices_cancel');
+            const id = body(await r.handlers.invoices_cancel({ id: 'x' }, {})).id as string;
+            expect(r.backups()).toBe(0);
+            expect(decideApprovalRequest(id, 'approved', store)).toBe(true);
+            const out = body((await awaitApproval(id, 5, r.router, noSleep)) as never);
+            expect(out.status).toBe('executed');
+            expect(r.ran).toStrictEqual([['invoices_cancel', { id: 'x' }]]);
+            expect(r.backups()).toBe(1);
+            const again = body((await awaitApproval(id, 5, r.router, noSleep)) as never);
+            expect(again.status).toBe('executed');
+            expect(r.ran.length).toBe(1);
+            expect(claimApprovalRequest(id, 'approved', store)).toBe(false);
+        });
+
+        await it('does not run a rejected call and reports it', async () => {
+            const r = routed('autonomous');
+            r.w('invoices_cancel');
+            const id = body(await r.handlers.invoices_cancel({}, {})).id as string;
+            decideApprovalRequest(id, 'rejected', store);
+            expect(body((await awaitApproval(id, 5, r.router, noSleep)) as never).status).toBe('rejected');
+            expect(r.ran.length).toBe(0);
+        });
+
+        await it('expires a request nobody decided in time', async () => {
+            const r = routed('autonomous');
+            r.w('invoices_cancel');
+            const id = body(await r.handlers.invoices_cancel({}, {})).id as string;
+            clock += APPROVAL_TTL_MS + 1000;
+            expect(body((await awaitApproval(id, 5, r.router, noSleep)) as never).status).toBe('expired');
+            expect(decideApprovalRequest(id, 'approved', store)).toBe(false);
+            expect(r.ran.length).toBe(0);
+        });
+
+        await it('stays pending after the timeout and says to call again', async () => {
+            const r = routed('autonomous');
+            r.w('invoices_cancel');
+            const id = body(await r.handlers.invoices_cancel({}, {})).id as string;
+            const sleep = async (ms: number) => {
+                clock += ms;
+            };
+            const out = body((await awaitApproval(id, 2, r.router, { sleep, now: () => clock })) as never);
+            expect(out.status).toBe('pending');
+        });
+
+        await it('routes every write through approval under confirm-writes', async () => {
+            const r = routed('confirm-writes');
+            r.w('remove_filing');
+            const out = body(await r.handlers.remove_filing({}, {}));
+            expect(out.status).toBe('approval_pending');
+            expect(r.ran.length).toBe(0);
+            expect(needsApproval('remove_filing', 'confirm-writes')).toBe(true);
+            expect(needsApproval('remove_filing', 'autonomous')).toBe(false);
+            expect(needsApproval('request_submission', 'confirm-writes')).toBe(false);
+        });
+
+        await it('refuses request_submission when the return is not ready', async () => {
+            const overview = async () =>
+                ({
+                    ericAvailable: true,
+                    ericVersion: '1',
+                    forms: [
+                        {
+                            title: 'X',
+                            snapshot: { id: 's1' },
+                            testBlockers: ['No sign-off.'],
+                            liveBlockers: ['No sign-off.'],
+                            ericWarnings: [],
+                            isTestArtifact: true,
+                        },
+                    ],
+                }) as unknown as SubmissionOverview;
+            const out = await requestSubmission({ entity: 'e', year: 2025, form: 'euer', mode: 'test' }, 'ses', {
+                overview,
+                store,
+            });
+            expect(out.ok).toBe(false);
+            expect(listApprovalRequests(undefined, store).length).toBe(0);
+        });
+
+        await it('queues a submission summary when ready, and it has no bare approve and no PIN', async () => {
+            const overview = async () =>
+                ({
+                    ericAvailable: true,
+                    ericVersion: '1',
+                    forms: [
+                        {
+                            title: 'Anlage EÜR',
+                            snapshot: { id: 's1', period: null, figures: { headline: { gewinn: 1 } } },
+                            testBlockers: [],
+                            liveBlockers: [],
+                            ericWarnings: [],
+                            isTestArtifact: true,
+                        },
+                    ],
+                }) as unknown as SubmissionOverview;
+            const out = await requestSubmission({ entity: 'e', year: 2025, form: 'euer', mode: 'test' }, 'ses', {
+                overview,
+                store,
+            });
+            expect(out.ok).toBe(true);
+            if (!out.ok) return;
+            const rec = getApprovalRequest(out.record.id, store);
+            expect(rec?.kind).toBe('submission');
+            expect((rec?.details as { snapshotId: string } | null)?.snapshotId).toBe('s1');
+            expect(JSON.stringify(rec).toLowerCase().includes('pin')).toBe(false);
+            let threw = false;
+            try {
+                decideApprovalRequest(out.record.id, 'approved', store);
+            } catch {
+                threw = true;
+            }
+            expect(threw).toBe(true);
+            expect(decideApprovalRequest(out.record.id, 'rejected', store)).toBe(true);
+        });
+
+        await it('puts no PIN field in the approval tool schemas', async () => {
+            const fs = await import('node:fs');
+            const elster = fs.readFileSync('src/frontends/mcp/tools/elster.ts', 'utf-8');
+            const at = elster.indexOf("'request_submission',");
+            const from = elster.indexOf('inputSchema', at);
+            const req = elster.slice(from, elster.indexOf('annotations', from));
+            expect(req.length > 50).toBe(true);
+            expect(/\bpin\b/i.test(req)).toBe(false);
+            const approvals = fs.readFileSync('src/frontends/mcp/approvals.ts', 'utf-8');
+            const aw = approvals.slice(
+                approvals.indexOf('inputSchema'),
+                approvals.indexOf('annotations', approvals.indexOf('inputSchema')),
+            );
+            expect(/\bpin\b/i.test(aw)).toBe(false);
+        });
+    });
+};

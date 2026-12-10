@@ -28,6 +28,8 @@ import { registerContractsTools } from './tools/contracts.ts';
 import { registerMcpPrompts } from './prompts.ts';
 import { guardTaxOnlyTools } from './tax-guard.ts';
 import { guardAssistantWrites, withholdFromAssistant } from './write-guard.ts';
+import { registerAwaitApprovalTool, routeWritesThroughApprovals } from './approvals.ts';
+import { assistantAutonomy, writesExposed } from '../../core/actions/assistant/autonomy.ts';
 import { assistantSessionId, isAssistantServer } from '../../core/actions/assistant/change-log.ts';
 import { SessionBackupGate } from '../../core/actions/assistant/session-backup.ts';
 import { runConfiguredBackup } from '../../core/actions/backup-encrypted.ts';
@@ -129,7 +131,7 @@ function createMcpServerWithTools(ctx: AppContext): McpServer {
 
     // Gate the mutating tools centrally — identified by each tool's own `readOnlyHint`
     // annotation, so there is no hand-maintained name list to drift as tools are added.
-    if (!mcp.allowWrite) {
+    if (!writesExposed(mcp)) {
         const orig = server.registerTool.bind(server);
         server.registerTool = ((
             name: string,
@@ -142,10 +144,19 @@ function createMcpServerWithTools(ctx: AppContext): McpServer {
     }
     guardTaxOnlyTools(server);
     const session = assistantSessionId();
+    // The approval router goes in before the guard: the first wrapper installed runs first, so a
+    // queued call is not yet a write (no backup, no change-log line) and an approved one runs
+    // through the guard like any other.
+    const autonomy = assistantAutonomy();
+    const router =
+        autonomy && autonomy !== 'read-only'
+            ? routeWritesThroughApprovals(server, { session: session ?? 'assistant', autonomy })
+            : null;
     if (session) guardAssistantWrites(server, { session, gate: sessionBackups });
     if (isAssistantServer()) withholdFromAssistant(server);
 
     for (const group of MCP_GROUPS) if (mcp.groups[group]) GROUP_REGISTRARS[group](server, ctx);
+    if (router) registerAwaitApprovalTool(server, router);
 
     return server;
 }
