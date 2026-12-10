@@ -13,6 +13,7 @@ export * from "./transactions/statements.ts";
 
 // SQLite ledger core
 export * from "./ledger/db.ts";
+export * from "./ledger/scope.ts";
 export * from "./ledger/schema.ts";
 export * from "./ledger/periods.ts";
 export * from "./ledger/types.ts";
