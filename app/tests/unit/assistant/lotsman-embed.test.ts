@@ -50,6 +50,7 @@ import {
     submitFilingRefusal,
 } from '../../../src/core/actions/assistant/change-log.ts';
 import {
+    ASSISTANT_WITHHELD_TOOLS,
     TIER_A_HOST_CONFIRMED,
     TIER_A_TOOLS,
     TIER_B_TOOLS,
@@ -57,6 +58,8 @@ import {
 } from '../../../src/core/actions/assistant/write-tiers.ts';
 import type { AppContext } from '../../../src/core/context.ts';
 import { describeMcpTools } from '../../../src/frontends/mcp/server.ts';
+import { withholdFromAssistant } from '../../../src/frontends/mcp/write-guard.ts';
+import type { McpServer as SdkMcpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { MCP_SERVER_NAME, resolveMcpLaunch, type McpInstallation } from '../../../src/core/actions/mcp-clients.ts';
 import { MCP_READONLY_ENV, readOnlyRequested, restrictMcpToReadOnly } from '../../../src/core/config/mcp-readonly.ts';
 import { defaultAppSettings } from '../../../src/core/config/schema/app-settings.ts';
@@ -255,6 +258,24 @@ export default async () => {
             expect(check > 0).toBe(true);
             expect(check < source.indexOf('await submitFiling({')).toBe(true);
             expect(writeTierOf('submit_filing')).toBe('A');
+        });
+
+        await it('withholds submit_filing from the pane, so no agent ever sees a PIN field', async () => {
+            expect(ASSISTANT_WITHHELD_TOOLS.includes('submit_filing')).toBe(true);
+            const registered: string[] = [];
+            const server = {
+                registerTool: (name: string) => {
+                    registered.push(name);
+                    return undefined;
+                },
+            } as unknown as SdkMcpServer;
+            withholdFromAssistant(server);
+            const register = server.registerTool as unknown as (name: string, config: object) => unknown;
+            register('submit_filing', {});
+            register('save_contact', {});
+            expect(registered).toStrictEqual(['save_contact']);
+            const source = readFileSync(join(process.cwd(), 'src/frontends/mcp/server.ts'), 'utf-8');
+            expect(source.includes('if (isAssistantServer()) withholdFromAssistant(server);')).toBe(true);
         });
     });
 

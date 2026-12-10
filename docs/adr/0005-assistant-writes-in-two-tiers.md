@@ -121,8 +121,11 @@ refuses German-tax tools for an entity whose module is off. And the read-only `*
    `STEUER_ACP_SESSION` if set and otherwise one generated id per process (one MCP child per agent
    process; a child shared across chats backs up once per child, still before the first write).
    The app's dialog (Cancel / Allow once) confirms tier A tools. `submit_filing` takes the PIN as a
-   tool argument, so under the assistant it is refused with a pointer to the ELSTER page; the real
-   PIN dialog and the deletion dialogs' presentation are a follow-up.
+   tool argument, so the assistant's server does not offer it at all (`ASSISTANT_WITHHELD_TOOLS`):
+   an agent that saw the field would ask for the PIN in the chat, and the PIN would reach the
+   model provider before any refusal ran. The handler also refuses under the marker, as a second
+   line. Submitting stays on the app's ELSTER page; a PIN dialog of the app's own for the pane and
+   the deletion dialogs' presentation are a follow-up.
 4. **The surfaces:** the change-log page, undo, the `toolPresenter` for this app's tools (#22),
    gettext EN + DE, real screenshots EN + DE from the demo entity under
    `./scripts/headless-run --window-shot`.

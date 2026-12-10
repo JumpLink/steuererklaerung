@@ -107,6 +107,13 @@ export function writeTierOf(name: string): WriteTier | null {
     return TIER_OF.get(key) ?? null;
 }
 
+/**
+ * Tier A tools the assistant pane is not offered at all. `submit_filing` takes the keystore PIN as an
+ * argument: an agent that sees the field asks the person for the PIN in the chat, and the PIN then
+ * goes to the model provider before any refusal could run. So the tool is withheld, not refused.
+ */
+export const ASSISTANT_WITHHELD_TOOLS: readonly string[] = ['submit_filing'];
+
 /** Tier A by the MCP name lotsman matches on (`steuererklaerung.submit_filing`), for `hostTools.hostConfirmed`. */
 export const TIER_A_HOST_CONFIRMED: readonly { readonly name: string }[] = TIER_A_TOOLS.map((tool) => ({
     name: `${MCP_SERVER_NAME}.${tool}`,
