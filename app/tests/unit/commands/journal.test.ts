@@ -79,9 +79,9 @@ export default async () => {
             migrate(migrated);
             expect(schemaVersion(migrated)).toBe(SCHEMA_VERSION);
             // The old row is untouched…
-            const approval = migrated
-                .prepare(`SELECT status FROM assistant_approvals WHERE id = 'apr_1'`)
-                .get() as { status: string };
+            const approval = migrated.prepare(`SELECT status FROM assistant_approvals WHERE id = 'apr_1'`).get() as {
+                status: string;
+            };
             expect(approval.status).toBe('pending');
             // …and the journal is there and empty.
             expect(maxCommandSeq(migrated)).toBe(0);

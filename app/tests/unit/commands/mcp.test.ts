@@ -66,7 +66,9 @@ export default async () => {
                     annotations: { readOnlyHint: false },
                     inputSchema: { wert: z.number() },
                 } as never,
-                (async (params: { wert: number }) => ({ content: [{ type: 'text', text: String(params.wert) }] })) as never,
+                (async (params: { wert: number }) => ({
+                    content: [{ type: 'text', text: String(params.wert) }],
+                })) as never,
             );
             server.registerTool(
                 'beispiel_lesen',

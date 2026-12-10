@@ -13,7 +13,7 @@ import type { CommandModule } from 'yargs';
 import type { CommandJournalEntry } from '@steuererklaerung/store';
 
 import { commandById, commandJournal } from '../../core/actions/commands.ts';
-import { pickArgv, printJson, runAndExit } from './output.ts';
+import { pickArgv, printJson } from './output.ts';
 
 const DEFAULT_LIMIT = 50;
 

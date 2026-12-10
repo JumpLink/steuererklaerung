@@ -29,7 +29,7 @@ import {
 
 import type { CommandEnvelope, CommandOrigin } from './envelope.ts';
 import { deviceId } from './device.ts';
-import { getAction, type ActionDefinition, type CommandContext } from './registry.ts';
+import { getAction, type CommandContext } from './registry.ts';
 
 export interface CommandDeps {
     /** Where the ledger lives. Defaults to the app's ledger. */

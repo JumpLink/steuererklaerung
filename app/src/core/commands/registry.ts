@@ -11,7 +11,7 @@
  * without a second copy.
  */
 
-import { z } from 'zod';
+import type { z } from 'zod';
 
 /** The zod shape an action's input must have. */
 export type ActionInputSchema = z.ZodObject<z.ZodRawShape>;
@@ -46,9 +46,11 @@ export interface ActionDefinition {
      * The work itself. Its result is the command's answer.
      *
      * The input is `any` here on purpose: the registry looks an action up by NAME and does not
-     * know its input type, so the stored shape has to accept every action's `run`. The action
-     * itself is typed ({@link TypedActionDefinition}) — `run` sees the action's own input type.
+     * know its input type, so the stored shape has to accept every action's `run` — and `run` is
+     * contravariant in its input, so no other type does. The action itself is typed
+     * ({@link TypedActionDefinition}) — there `run` sees the action's own input type.
      */
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- the registry holds actions of every input type
     run: (input: any, context?: CommandContext) => Promise<unknown> | unknown;
 }
 
@@ -74,7 +76,7 @@ export function defineAction<Shape extends z.ZodRawShape>(definition: {
     schemaVersion: number;
     input: z.ZodObject<Shape>;
     primaryOnly?: boolean;
-    run: (input: z.infer<z.ZodObject<Shape>>, context?: CommandContext) => Promise<unknown> | unknown;
+    run(input: z.infer<z.ZodObject<Shape>>, context?: CommandContext): Promise<unknown> | unknown;
 }): TypedActionDefinition<z.infer<z.ZodObject<Shape>>> {
     return {
         name: definition.name,
