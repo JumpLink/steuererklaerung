@@ -4,9 +4,9 @@
     "@gjsify/cli@0.64.65",
     "@gjsify/site@0.64.65",
     "@gjsify/web-worker@0.64.65",
-    "@lotsman/core@^0.6.0",
-    "@lotsman/session@^0.6.0",
-    "@lotsman/widget@^0.6.0",
+    "@lotsman/core@^0.7.0",
+    "@lotsman/session@^0.7.0",
+    "@lotsman/widget@^0.7.0",
     "@curlew/smtp@0.1.0",
     "@gjsify/web-streams@0.64.65",
     "@gjsify/webcrypto@0.64.65",
@@ -4577,36 +4577,36 @@
       }
     },
     "node_modules/@lotsman/acp": {
-      "version": "0.6.0",
-      "resolved": "https://registry.npmjs.org/@lotsman/acp/-/acp-0.6.0.tgz",
-      "integrity": "sha512-pw8N0M3nqak8jtTBptSrO2qKgVdxzep/NTLpyFNPn1zXYzQX1/GLUlQTnZnG/G4pVX496Xr4kx2OOpW8XzxLiQ=="
+      "version": "0.7.0",
+      "resolved": "https://registry.npmjs.org/@lotsman/acp/-/acp-0.7.0.tgz",
+      "integrity": "sha512-X2UjiiDStDzFtZi1IKPWpC/4t71RGUNXWIFUqJ6pMwUUWIFj+hAul9IOzWSmOuUuCgSelmcDBHHeN4xv7iDCFg=="
     },
     "node_modules/@lotsman/core": {
-      "version": "0.6.0",
-      "resolved": "https://registry.npmjs.org/@lotsman/core/-/core-0.6.0.tgz",
-      "integrity": "sha512-u/USa8+a73TkOkmJ5cBejYp5MpLdnpT7h5s1A2GQ0JADp9PR92zpcsbiwmslSRR2JpHPCM8AP5E00hYadS95bw==",
+      "version": "0.7.0",
+      "resolved": "https://registry.npmjs.org/@lotsman/core/-/core-0.7.0.tgz",
+      "integrity": "sha512-jmbdTuuP8J0oyn5JnHUFuUZH25CSBXS/7XQ6inepD2a7CJQzNwubdD/0YKhdmZGHhmZlMDZv0+KohdZFDFoGjA==",
       "dependencies": {
-        "@lotsman/acp": "^0.6.0",
-        "@lotsman/session": "^0.6.0",
+        "@lotsman/acp": "^0.7.0",
+        "@lotsman/session": "^0.7.0",
         "@modelcontextprotocol/sdk": "^1.32.2"
       }
     },
     "node_modules/@lotsman/session": {
-      "version": "0.6.0",
-      "resolved": "https://registry.npmjs.org/@lotsman/session/-/session-0.6.0.tgz",
-      "integrity": "sha512-UJmXU+tpzdN7ny5G63p83j8VgWvC4pxGJ0EmIH63ktMqLeaT73gTmOImoBaBYuZ0nDXd+e1AyH8UjZlt5Q+PVA==",
+      "version": "0.7.0",
+      "resolved": "https://registry.npmjs.org/@lotsman/session/-/session-0.7.0.tgz",
+      "integrity": "sha512-tAnwZGIIEERTikYbZK+mWSXJrvG6T71E8Y2+A+qWign9klbQP6+DJMFLp5JIiCIb81t8qYe5sSsbA49r0eLzYQ==",
       "dependencies": {
-        "@lotsman/acp": "^0.6.0"
+        "@lotsman/acp": "^0.7.0"
       }
     },
     "node_modules/@lotsman/widget": {
-      "version": "0.6.0",
-      "resolved": "https://registry.npmjs.org/@lotsman/widget/-/widget-0.6.0.tgz",
-      "integrity": "sha512-u34hgond4sTpQuxOMEgIJ2sd7WgMGGCspuYM8Y8/LvxnkiwTmLrT1C/nDCqcPrf7+cuXmd1thdZ2izKt1KwYJg==",
+      "version": "0.7.0",
+      "resolved": "https://registry.npmjs.org/@lotsman/widget/-/widget-0.7.0.tgz",
+      "integrity": "sha512-3iWLXDH8kiB+NCbD4BftqEpqrIbrp9uhPfW+lMDIl4KJuzlVX9aL4nsv8/s2O3V5mWlErEKsRROGEMZLJw3QwQ==",
       "dependencies": {
-        "@lotsman/acp": "^0.6.0",
-        "@lotsman/core": "^0.6.0",
-        "@lotsman/session": "^0.6.0"
+        "@lotsman/acp": "^0.7.0",
+        "@lotsman/core": "^0.7.0",
+        "@lotsman/session": "^0.7.0"
       },
       "peerDependencies": {
         "@girs/adw-1": "^5.5.0",
