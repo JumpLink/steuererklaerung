@@ -62,7 +62,7 @@ export default async () => {
             const roots = scanRoots();
             expect(roots.length).toBeGreaterThan(1);
 
-            for (const { dir, label } of roots) {
+            for (const { dir } of roots) {
                 for (const file of tsFiles(dir)) {
                     const source = readFileSync(file, 'utf8');
                     const relative = file.startsWith(REPO_DIR) ? file.slice(REPO_DIR.length + 1) : file;

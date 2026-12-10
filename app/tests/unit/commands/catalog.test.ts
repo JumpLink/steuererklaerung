@@ -16,6 +16,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { z } from 'zod';
+import { globalRegistry } from 'zod/v4/core';
 
 import { listCommands, migrate, openLedger } from '@steuererklaerung/store';
 
@@ -113,6 +114,36 @@ export default async () => {
                 expect(typeof action.input.safeParse).toBe('function');
                 expect(['local', 'external']).toContain(action.effects);
             }
+        });
+
+        await it('describes every action for an agent that will call it', async () => {
+            // The catalog is the ONE source for every frontend, and the MCP server will expose
+            // every entry as a tool. So every entry says what it changes, what it returns and
+            // what it does to the world — in English, in the style of the MCP tool descriptions.
+            for (const action of listCatalogActions()) {
+                expect(typeof action.description).toBe('string');
+                expect(action.description.trim().length).toBeGreaterThan(20);
+                // An agent reads the description; a description with no sentence in it is no help.
+                expect(action.description).toMatch(/[.!?]\s*$/);
+            }
+        });
+
+        await it('describes every input field, so a caller knows what to send', async () => {
+            const offenders: string[] = [];
+            for (const action of listCatalogActions()) {
+                const shape = (action.input as unknown as { shape?: Record<string, unknown> }).shape;
+                expect(shape).toBeDefined();
+                for (const [field, schema] of Object.entries(shape ?? {})) {
+                    // zod v4 keeps the description in the global registry, not on the schema.
+                    const described = globalRegistry.get(schema as never)?.description;
+                    if (typeof described !== 'string' || described.trim().length === 0) {
+                        offenders.push(`${action.name}.${field}`);
+                    }
+                    // The field name must survive the trip: camelCase in, camelCase out.
+                    if (!/^[a-z][A-Za-z0-9]*$/.test(field)) offenders.push(`${action.name}.${field} (name)`);
+                }
+            }
+            expect(offenders).toStrictEqual([]);
         });
 
         await it('classifies every action in the effects table', async () => {
