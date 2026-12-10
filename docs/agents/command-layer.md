@@ -224,6 +224,18 @@ that.
     agent can re-read and try again instead of getting a success-looking answer that changed
     nothing.
 
+## Secrets never reach the journal
+
+An action may need a secret: the keystore PIN to sign a return, the FinTS PIN or a Qonto key to
+connect an account, a Paperless token. The action gets the value; the journal does not.
+`redactSecrets` in `app/src/core/commands/execute.ts` replaces every field whose NAME ends in
+`pin`, `password`, `secret`, `token`, `apiKey`/`api_key` or `secretKey`/`secret_key`, at any
+depth, with `[redacted]` before the row is written. The match is by name, so a new action is
+covered without being listed. The journal is in `ledger.db`, in every backup, and will be
+replicated to secondaries (ADR 0006) — a secret there would leak to all of them. A replayed
+command never needs the secret: replay returns the stored answer, and a new attempt is a new
+command the person enters the secret for again.
+
 ## Reading the journal
 
 `steuer commands list [--limit N] [--json]` shows seq, time, origin, action and status — **never
