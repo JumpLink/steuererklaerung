@@ -246,7 +246,6 @@ function isDemoWorkspace(ledgerPath: string): boolean {
  * ids mean re-seeding upserts the same rows.
  */
 export async function seedDemo(options: { force?: boolean } = {}): Promise<DemoSeedResult> {
-    const dir = demoDir();
     // In demo mode applyDemoEnv() has already pointed both paths at the demo — or kept the ones set
     // explicitly, which is how the E2E scripts run on a throwaway COPY of it. Overriding them here
     // sent every such run's seed and writes into app/demo/ledger.db after all. Outside demo mode (a
