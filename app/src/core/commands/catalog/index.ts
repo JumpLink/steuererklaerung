@@ -128,8 +128,11 @@ import {
     upsertEstJahr,
 } from '../../config/accessors.ts';
 import { resolveEntityElster, resolveEntityEst } from '../../config/index.ts';
+import { paperlessTrashDocument } from '../../actions/paperless/write.ts';
 import * as s from './schemas.ts';
 import { listReadActions } from './reads.ts';
+import { listReadActions2 } from './reads-2.ts';
+import { listElsterXmlReadActions } from './elster-xml-reads.ts';
 import { confirmClassification } from '../../actions/classifications.ts';
 import { removeErstattungLink } from '../../actions/erstattungen.ts';
 import { markHinweisOk } from '../../actions/elster/hinweise.ts';
@@ -727,6 +730,21 @@ define(
         input: s.updateReceiptMetadataInput,
         effects: 'external',
         run: (input) => updateReceiptMetadata(providerFor(input.entityId), input.documentId, input.patch as never),
+    }),
+);
+
+define(
+    'trash_paperless_document',
+    defineAction({
+        name: 'trash_paperless_document',
+        description:
+            "Move a document to Paperless' trash — a soft delete: the document disappears from the lists but stays restorable for Paperless' retention window. Used to drop the worse copy of a duplicate scan. Writes to Paperless.",
+        schemaVersion: 1,
+        input: z.object({
+            id: z.number().int().positive().describe('The id of the document to trash.'),
+        }),
+        effects: 'external',
+        run: (input) => paperlessTrashDocument(input.id),
     }),
 );
 
@@ -1789,6 +1807,7 @@ define(
         schemaVersion: 1,
         input: s.suggestZvEInput,
         effects: 'read',
+        network: true,
         run: (input) => suggestZvEFromDocument(input.belegId),
     }),
 );
@@ -1807,6 +1826,7 @@ define(
         schemaVersion: 1,
         input: s.recurringDashboardInput,
         effects: 'read',
+        network: false,
         run: (input) =>
             recurringDashboard({
                 entityId: input.entityId,
@@ -1827,6 +1847,7 @@ define(
         schemaVersion: 1,
         input: s.recurringDashboardInput,
         effects: 'read',
+        network: false,
         run: (input) =>
             recurringDashboard({
                 entityId: input.entityId,
@@ -1867,6 +1888,7 @@ define(
         schemaVersion: 1,
         input: z.object({}),
         effects: 'read',
+        network: false,
         run: () => listImports(),
     }),
 );
@@ -1898,6 +1920,7 @@ define(
         schemaVersion: 1,
         input: s.listBackupsInput,
         effects: 'read',
+        network: false,
         run: (input) => listBackups(input.root ?? configuredBackupRoot()),
     }),
 );
@@ -1942,6 +1965,19 @@ define(
 // command layer validates the input and runs the action — see `reads.ts` for the why.
 
 for (const action of listReadActions()) {
+    define(action.name, action);
+}
+
+// The reads beside the reports: the approvals, the journal, the projects, the time entries, the
+// configuration, the Paperless and Qonto lookups, the financing calculations, the exports —
+// and the ELSTER XML builds and the ERiC checks, which live in their own module because they
+// pull in the whole filing stack.
+
+for (const action of listReadActions2()) {
+    define(action.name, action);
+}
+
+for (const action of listElsterXmlReadActions()) {
     define(action.name, action);
 }
 

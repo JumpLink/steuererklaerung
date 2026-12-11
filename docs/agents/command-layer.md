@@ -133,12 +133,12 @@ states it is in:
 | `generated` | the MCP server **generates** a tool from the catalog action: same name, same description, same zod input schema, same effects. |
 | `exempt: '<reason>'` | the action is deliberately **not** exposed. The reason is written down in the table. |
 
-The table has **111 entries** — one per catalog action (99 writes and 12 reads), and a test fails if
+The table has **171 entries** — one per catalog action (100 writes and 71 reads), and a test fails if
 an action is missing from it or an entry points at nothing. The current split:
 
 - **28 `covered`** — `mail_fetch` → `belege_mail_abrufen`, `save_contact` → `save_contact`,
   `cancel_outgoing_invoice` → `invoices_cancel`, … (the tool names live in the table).
-- **68 `generated`** — the rest, including the read actions.
+- **128 `generated`** — the rest, including the read actions.
 - **15 `exempt`** — `sign_off_filing`, `submit_filing`, `save_entity_dms`, `connect_qonto`,
   `connect_fints`, `save_app_settings`, `patch_user_settings`, `decide_approval_request`,
   `acknowledge_privacy`, `save_entity_invoicing`, `save_eric_home`, `save_keystore_path`,
@@ -228,8 +228,10 @@ split** yet. Later — as separate tools — these harmless parts could stand on
   untouched; only the MCP wire changes.
 - **The effects** come from the **catalog**, not from `TOOL_EFFECTS`: a generated tool is not in
   the table, and the table would only be a second truth.
-- **The annotations**: `readOnlyHint: false`, `destructiveHint: false`, `idempotentHint: false`,
-  `openWorldHint: <effects === 'external'>`.
+- **The annotations**: `readOnlyHint: <effects === 'read'>`, `destructiveHint: false`,
+  `idempotentHint: false`, `openWorldHint: <effects === 'external' || (effects === 'read' && network
+  === true)>`. The `openWorldHint` of a **read** comes from the read's own `network` flag — see the
+  network flag below.
 - **The journal**: the generated tools are registered **after** the hand-written ones, so the
   approval router, the write guard and the command layer all wrap them. The command layer's action
   is derived **from** the catalog action (same name, same description, same schema version, same
@@ -312,10 +314,98 @@ A read returns **structured data**, not formatted text: the whole report, field 
 agent can ask about a single figure instead of parsing a table. Every input field carries a
 `.describe()` — an agent that gets a field without a description has to guess.
 
-**A read tool on the MCP server.** A generated read tool gets `readOnlyHint: true` and
-`openWorldHint: true`, so the write guard and the approval router leave it alone. It gets **no write
-tier** (`catalogToolTier` returns `null` for a read) — under `confirm-writes` a tiered write would
-put a plain question to the person, and a read must never ask the person for permission to look.
+**A read tool on the MCP server.** A generated read tool gets `readOnlyHint: true`, so the write guard
+and the approval router leave it alone. It gets **no write tier** (`catalogToolTier` returns `null`
+for a read) — under `confirm-writes` a tiered write would put a plain question to the person, and a
+read must never ask the person for permission to look.
+
+### The network flag of a read (step 2d, slice 2)
+
+A read is not automatically a local one: `elster ustva report` asks Paperless for the invoices, and
+`qonto statements` asks Qonto for the transactions. The MCP specification has an annotation for
+exactly this — `openWorldHint` — and the client is meant to rely on it.
+
+So a read says **on its own action** whether it leaves the machine:
+
+```ts
+defineAction({
+    name: 'list_qonto_clients',
+    effects: 'read',
+    network: true, // ← it asks Qonto
+    …
+});
+```
+
+- **`network` is REQUIRED on every read.** `defineAction` throws when a read has no `network` flag and
+  throws when a **non**-read carries one. The reason is that `openWorldHint` must be **derived**:
+  a read whose flag is missing would make the annotation a guess, and a guess in the wrong
+  direction is the one that costs something — a client that believes a tool is local when it is not.
+- **The MCP layer keeps no list of its own.** `catalog-registry.ts` reads
+  `action.network` and turns it into the annotation:
+  `openWorldHint = action.effects === 'external' || (action.effects === 'read' && action.network ===
+  true)`. A second list of "which reads reach the network" would be a second truth that drifts from
+  the catalog.
+- **The current split**: **71 reads** — **39 reach the network**, **32 stay on the machine**.
+
+| | Reads | Count |
+|---|---|---|
+| `network: true` | the Paperless and Qonto lookups, the reports that ask the DMS for invoices, `check_apis`, `suggest_zve`, the ELSTER XML builds except the ESt | 39 |
+| `network: false` | the ledger, the manifest, the config, the store, the time entries, the projects, the approvals, the journal, the ESt report and the ESt XML build, the ERiC checks | 32 |
+
+The **ERiC checks are local reads**: ERiC is a library that is loaded from disk, it asks no server
+and needs no PIN. The **ELSTER XML builds** are network reads where they aggregate the invoices
+from Paperless — the ESt is the exception, it reads the store only.
+
+### The secret rule for reads (step 2d, slice 2)
+
+The secret rule above is about the **input**: an action that carries a secret is exempt, because the
+secret would travel to the model provider. A **read** has no such input — but its **answer** can
+carry one. `config show` answers with the whole configuration, tokens and PINs included, and Paperless'
+mail accounts answer with the **IMAP password**.
+
+So a read whose answer may carry a secret must not be generated — **unless** the secret is taken
+out of the answer first. The two cases here are **stripped**, not exempted:
+
+- **The Paperless mail accounts** (`list_paperless_mail_accounts`, `get_paperless_mail_account`) —
+  the answer runs through `withoutMailAccountPasswords`, which drops every `password` field at every
+  depth. The answer says which mailbox is set up and where it fetches from; it never carries the
+  credential. A test asserts the field is **absent** and that the secret does not appear anywhere in
+  the answer.
+- **The configuration** (`show_config`) — the answer runs through the core's `redactSecrets`, the
+  same function the journal uses. A test asserts that a manifest with a Paperless token does not
+  answer with it.
+
+`belege mail-konfig anzeigen` needed no strip: `mailEingangStatus(entityId, hasStoredPassword)` answers
+with a **boolean** (`passwortGespeichert`), never with the password itself.
+
+### The reads of the second 2d slice
+
+The second slice of step 2d closes every gap that is a **read**. **59 new actions** — 58 reads and
+one write (`trash_paperless_document`) — each one the **same core function the CLI calls**:
+
+| Group | The new actions |
+|---|---|
+| The approvals and the journal | `list_approval_requests`, `get_approval_request`, `list_command_journal`, `get_command_journal_entry` |
+| The projects and the time | `list_projects`, `get_project`, `list_project_rules`, `list_time_entries`, `time_report`, `current_time_tracking` |
+| The ledger and the configuration | `ledger_status`, `show_config`, `validate_config`, `check_apis`, `show_mail_config` |
+| The money and the financing | `build_revenue_listing`, `get_tax_account_report`, `compute_financing_need`, `compute_household_budget`, `compute_financing_scenarios`, `compute_financing_documents` |
+| The exports | `camt_export_summary`, `camt_export_list`, `camt_export_search`, `qonto_export_summary`, `qonto_export_list`, `qonto_export_search` |
+| The Paperless lookups | `list_paperless_correspondents`, `get_paperless_correspondent`, `list_paperless_custom_fields`, `get_paperless_custom_field`, `get_paperless_document_type`, `get_paperless_tag`, `list_paperless_mail_accounts`, `get_paperless_mail_account`, `list_paperless_mail_rules`, `get_paperless_mail_rule`, `list_paperless_processed_mail`, `get_paperless_processed_mail_item`, `get_paperless_document_assignment` |
+| The Qonto lookups | `get_qonto_organisation`, `list_qonto_bank_accounts`, `get_qonto_bank_account`, `list_qonto_clients`, `list_qonto_invoices`, `list_qonto_statements`, `get_qonto_statement` |
+| The ELSTER XML | `generate_ustva_xml`, `generate_euer_xml`, `generate_uste_xml`, `generate_gewst_xml`, `generate_feststellung_xml`, `generate_est_xml`, and the six `validate_*_eric` |
+
+Three decisions worth spelling out:
+
+- **The XML builds answer with the XML itself, not with a path.** The CLI's `generate-xml` writes the
+  string to a file; an agent cannot use a file it cannot see, and handing over a path would turn a
+  read into a write. The answer is `{ xml: '…' }` — the very string the CLI writes.
+- **The ERiC checks answer even when ERiC is not installed.** The answer is always
+  `{ available, valid, … }`: `available: false` says *the checker was not there*, which is a
+  different thing from *the form is wrong*. A missing commercial library must not throw.
+- **`trash_paperless_document` is a write, not a read.** The trash removes the document from the
+  lists, so the action is `effects: 'external'` and the MCP server exposes it with
+  `readOnlyHint: false` — the write guard and the approval router treat it like every other write.
+  A **restore from the trash** does not exist in the CLI or the core yet: that is a follow-up.
 
 **The scope caveat.** A read that runs *inside* a local write sees that write's uncommitted data,
 because the write's transaction is still open. A read that runs on its own sees the committed
@@ -377,10 +467,10 @@ the one mistake that matters — a command that writes must not point at a **rea
 
 The table has **246 rows** — one per CLI leaf command. The current split:
 
-- **42 `catalog`** — the command writes through a catalog action.
+- **101 `catalog`** — the command writes through a catalog action.
 - **85 `tool`** — a hand-written tool already covers it.
 - **13 `exempt`** — 5 `secret`, 5 `person-only`, 3 `local-file`.
-- **106 `gap`** — the rest.
+- **47 `gap`** — the rest.
 
 **What an exemption has to survive.** An exemption is a **claim** that an agent cannot meaningfully
 do the command, so the claim has to survive one question: *could an agent do this, somehow, with the
@@ -420,7 +510,7 @@ it has no subcommand of its own — a group (`elster`) only dispatches, so the l
 one `.command(CLI_COMMAND_MODULES)` — the same 34 modules in the same order as before, but now the
 tree can be walked by the test.
 
-**The ratchet.** `MAX_PARITY_GAPS` is the number of `gap` rows at the end of this slice: **106**. A
+**The ratchet.** `MAX_PARITY_GAPS` is the number of `gap` rows at the end of this slice: **47**. A
 later slice may **lower** it, never raise it. The test fails if the gap count rises above it — so
 a new CLI command without an MCP counterpart is caught the moment it is added, and the number only
 ever goes down. The one move that raises it is a gap that was **hidden** behind a wrong row: the
@@ -474,15 +564,16 @@ A new CLI command is a **parity event**, whether or not anybody thought about th
 ### The tool counts
 
 - **Before**: 108 hand-written MCP tools.
-- **After**: 108 hand-written + **74 generated** = **182** tools. The catalog's 28 covered actions
+- **After**: 114 hand-written + **128 generated** = **242** tools. The catalog's 28 covered actions
   are counted once (as their hand-written tool), and the 15 exempt ones are not exposed at all.
 
 The generated tools appear in the settings UI under the group **„Katalog"** — without a switch,
 because the catalog is the one list every frontend writes through and it is not configurable. The
 table that says which action is in which state is `app/src/frontends/mcp/catalog-tools.ts`.
 
-The catalog holds **111 actions** now: **99 writes** (71 `local`, 28 `external`) and **12 reads**.
-The coverage table has **111 entries** — 28 `covered`, 68 `generated`, 15 `exempt`.
+The catalog holds **171 actions** now: **100 writes** (71 `local`, 29 `external`) and **71 reads**
+(39 with `network: true`, 32 with `network: false`). The coverage table has **171 entries** — 28
+`covered`, 128 `generated`, 15 `exempt`.
 
 ### Still open
 
@@ -490,10 +581,28 @@ The coverage table has **111 entries** — 28 `covered`, 68 `generated`, 15 `exe
   (`invoices_cancel`, `save_contact`, …); the catalog's names are canonical. Step 2c renames the
   tools onto the canonical names and leaves an **alias** for the old name, so an agent that learned
   the old name keeps working.
-- **Step 2d — the remaining gaps.** The parity table's **106 `gap` rows** are the CLI commands that
+- **Step 2d — the remaining gaps.** The parity table's **47 `gap` rows** are the CLI commands that
   have no MCP counterpart yet. Step 2d closes them, category by category (the recurring invoices,
   the document rules, the intake commands that write into the ESt's year rows), and **lowers**
   `MAX_PARITY_GAPS` with every slice that does.
+
+### What the 47 remaining gaps are
+
+The second slice closed every gap that is a **read**. What is left is grouped by what it would
+take to close it — one line per group:
+
+| Group | Gaps | Why they are still gaps |
+|---|---|---|
+| **The writes** (the bulk) | 35 — the config and the demo seeding, the ledger's import and init, the Paperless field setup and the Amazon import, the invoice exports (PDF, XML, EÜR annex), the intake commands that write into the ESt's year rows, the Qonto invoice writes, the reconciliation, the transaction and invoice syncs, the time import, the ERiC setup, the wizard, the reclassification, the filing protocol import, the duplicate merges, the desktop notification | they **write**. A write needs a tier, an approval and a journal row — that is the next slice, not this one. |
+| **The FinTS reads that may ask for a TAN** | 4 — `fints accounts`, `fints balance`, `fints tan-methods`, `fints transactions` | a read that may trigger a TAN prompt is **not** a read: the bank asks the person for a code on their phone, out of band. The core does not yet prove that it never prompts, so they stay gaps rather than become guesses. |
+| **The financing plans** | 3 — `finanzierung darlehen`, `finanzierung mix`, `finanzierung tragbar` | they compute a **plan** the person has to agree to; they are not a lookup. |
+| **The server starters** | 2 — `mcp`, `web` | they start the very server the agent is already talking to. |
+| **The provider that needs an account** | 1 — `invoices inwx list` | the INWX provider needs the person's own account; there is no way to make it a plain lookup. |
+| **The person-only action** | 1 — `elster datenschutz` | the catalog action is `personOnly`: it acknowledges the privacy notice, and only the person may do that. |
+| **The project suggestion** | 1 — `projects suggest` | it needs the recurring schedules **and** the time entries — it is a plan, like the financing ones. |
+
+`fints sync` sits with the writes: it synchronizes the TAN methods, the accounts and the BPD/UPD
+with the bank — a write that reaches out.
 
 ## One transaction for the change and the row (step 1b)
 

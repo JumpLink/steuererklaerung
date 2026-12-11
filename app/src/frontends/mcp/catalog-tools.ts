@@ -388,6 +388,103 @@ export const CATALOG_COVERAGE: Record<string, CatalogCoverage> = {
     feststellung_report: { state: 'covered', tool: 'elster_feststellung_datenblatt' },
     // The final accounts of a business that is being wound up have no tool of their own.
     aufgabebilanz_report: { state: 'generated' },
+
+    // ── The reads beside the reports (ADR 0006 step 2d, slice 2) ───────────────────────────
+    // The CLI offered these as leaf commands and the server had no tool for them. Each one is a
+    // READ: it calls the same core function the CLI calls and answers with the data.
+
+    // The assistant's approval queue.
+    list_approval_requests: { state: 'generated' },
+    get_approval_request: { state: 'generated' },
+
+    // The command journal — the writes that ran, with their input and their outcome.
+    list_command_journal: { state: 'generated' },
+    get_command_journal_entry: { state: 'generated' },
+
+    // The projects, their rules and their assignment.
+    list_projects: { state: 'generated' },
+    get_project: { state: 'generated' },
+    list_project_rules: { state: 'generated' },
+
+    // The time tracking.
+    list_time_entries: { state: 'generated' },
+    time_report: { state: 'generated' },
+    current_time_tracking: { state: 'generated' },
+
+    // The ledger and the configuration.
+    ledger_status: { state: 'generated' },
+    show_config: { state: 'generated' },
+    validate_config: { state: 'generated' },
+
+    // The API probe.
+    check_apis: { state: 'generated' },
+
+    // The revenue listing and the tax account.
+    build_revenue_listing: { state: 'generated' },
+    get_tax_account_report: { state: 'generated' },
+
+    // The financing calculations.
+    compute_financing_need: { state: 'generated' },
+    compute_household_budget: { state: 'generated' },
+    compute_financing_scenarios: { state: 'generated' },
+    compute_financing_documents: { state: 'generated' },
+
+    // The exports — the CAMT file and the Qonto XLS.
+    camt_export_summary: { state: 'generated' },
+    camt_export_list: { state: 'generated' },
+    camt_export_search: { state: 'generated' },
+    qonto_export_summary: { state: 'generated' },
+    qonto_export_list: { state: 'generated' },
+    qonto_export_search: { state: 'generated' },
+
+    // The mailbox setup of the Belege-Eingang. The answer never carries the password.
+    show_mail_config: { state: 'generated' },
+
+    // The Paperless lookups. The mail accounts are stripped of their password before the answer
+    // leaves — the secret rule for reads.
+    list_paperless_correspondents: { state: 'generated' },
+    get_paperless_correspondent: { state: 'generated' },
+    list_paperless_custom_fields: { state: 'generated' },
+    get_paperless_custom_field: { state: 'generated' },
+    get_paperless_document_type: { state: 'generated' },
+    get_paperless_tag: { state: 'generated' },
+    list_paperless_mail_accounts: { state: 'generated' },
+    get_paperless_mail_account: { state: 'generated' },
+    list_paperless_mail_rules: { state: 'generated' },
+    get_paperless_mail_rule: { state: 'generated' },
+    list_paperless_processed_mail: { state: 'generated' },
+    get_paperless_processed_mail_item: { state: 'generated' },
+    get_paperless_document_assignment: { state: 'generated' },
+
+    // The Qonto lookups.
+    get_qonto_organisation: { state: 'generated' },
+    list_qonto_bank_accounts: { state: 'generated' },
+    get_qonto_bank_account: { state: 'generated' },
+    list_qonto_clients: { state: 'generated' },
+    list_qonto_invoices: { state: 'generated' },
+    list_qonto_statements: { state: 'generated' },
+    get_qonto_statement: { state: 'generated' },
+
+    // The ELSTER XML builds — the very strings the CLI's `generate-xml` writes to a file.
+    generate_ustva_xml: { state: 'generated' },
+    generate_euer_xml: { state: 'generated' },
+    generate_uste_xml: { state: 'generated' },
+    generate_gewst_xml: { state: 'generated' },
+    generate_feststellung_xml: { state: 'generated' },
+    generate_est_xml: { state: 'generated' },
+
+    // The ERiC checks — a LOCAL library, no network, no PIN.
+    validate_ustva_eric: { state: 'generated' },
+    validate_euer_eric: { state: 'generated' },
+    validate_uste_eric: { state: 'generated' },
+    validate_gewst_eric: { state: 'generated' },
+    validate_feststellung_eric: { state: 'generated' },
+    validate_est_eric: { state: 'generated' },
+
+    // ── The write: Paperless' trash ─────────────────────────────────────────────────────────
+    // A SOFT delete: the document leaves the lists but stays restorable for Paperless' retention
+    // window. The CLI's `paperless trash` calls the same `paperlessTrashDocument`.
+    trash_paperless_document: { state: 'generated' },
 };
 
 /** The catalog actions whose input carries a secret. */

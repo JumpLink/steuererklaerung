@@ -120,8 +120,11 @@ function decodeBase64(encoded: string): Uint8Array {
  * and the approval router read the same annotation, so a read is neither blocked under `read-only`
  * nor queued for an approval it does not need.
  *
- * `openWorldHint` for a read: the read may reach the network — a report asks Paperless for the
- * invoices — so it is `true` for a read too.
+ * `openWorldHint` for a read: the read's OWN `network` flag says it. A read that reaches the
+ * network (a report asks Paperless for the invoices) is `openWorldHint: true`; a read that only
+ * reads the local files (the ledger, the manifest) is `false`. The flag is DERIVED from the
+ * catalog, never listed here — the MCP layer must not keep a second truth about which read
+ * leaves the machine.
  */
 export function registerCatalogTools(server: McpServer): void {
     const names: string[] = [];
@@ -174,9 +177,11 @@ export function registerCatalogTools(server: McpServer): void {
                     readOnlyHint: action.effects === 'read',
                     destructiveHint: false,
                     idempotentHint: false,
-                    // A read may reach the network (a report asks Paperless for the invoices),
-                    // so `openWorldHint` is true for it too.
-                    openWorldHint: action.effects === 'external' || action.effects === 'read',
+                    // A write that reaches the network says so through its `effects`. A read says
+                    // it through its own `network` flag — so a local read is honestly annotated
+                    // as local, and a network read as one that leaves the machine.
+                    openWorldHint:
+                        action.effects === 'external' || (action.effects === 'read' && action.network === true),
                 },
             },
             async (args: Record<string, unknown>) => {

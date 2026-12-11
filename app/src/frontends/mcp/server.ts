@@ -68,6 +68,12 @@ export interface McpToolInfo {
     description: string;
     /** false ⇒ a mutating tool (exposed only with mcp.allowWrite). */
     readOnly: boolean;
+    /**
+     * The `openWorldHint` annotation: true ⇒ the tool leaves the machine (the network, another
+     * service). It is READ OFF the registration, not from a second list — so the test can see
+     * what the server really tells the client.
+     */
+    openWorld: boolean;
 }
 export interface McpGroupTools {
     /**
@@ -84,7 +90,7 @@ export interface McpGroupTools {
 interface ToolConfig {
     title?: string;
     description?: string;
-    annotations?: { readOnlyHint?: boolean };
+    annotations?: { readOnlyHint?: boolean; openWorldHint?: boolean };
 }
 
 /**
@@ -103,6 +109,7 @@ export function describeMcpTools(ctx: AppContext): McpGroupTools[] {
                     title: config?.title ?? name,
                     description: config?.description ?? '',
                     readOnly: config?.annotations?.readOnlyHint !== false,
+                    openWorld: config?.annotations?.openWorldHint === true,
                 });
                 return undefined;
             },
@@ -136,6 +143,7 @@ export function describeCatalogTools(): McpGroupTools {
                 title: config?.title ?? name,
                 description: config?.description ?? '',
                 readOnly: config?.annotations?.readOnlyHint !== false,
+                openWorld: config?.annotations?.openWorldHint === true,
             });
             return undefined;
         },
