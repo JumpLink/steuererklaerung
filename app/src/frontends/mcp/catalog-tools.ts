@@ -248,6 +248,33 @@ export const CATALOG_COVERAGE: Record<string, CatalogCoverage> = {
     // ── The recurring schedules ─────────────────────────────────────────────────────────────
     save_schedule: { state: 'generated' },
     create_recurring_invoice_draft: { state: 'generated' },
+    // The schedules and the due ones are reports over the manifest — no tool does them.
+    list_recurring_schedules: { state: 'generated' },
+    list_due_recurring_invoices: { state: 'generated' },
+    // The mail goes out in the business's name, so the action carries the APPROVAL flag: the
+    // generated tool keeps the person's decision (ADR 0008) instead of running on its own.
+    send_recurring_invoice_email: { state: 'generated' },
+
+    // ── The zvE (the tax assessment) ────────────────────────────────────────────────────────
+    // `elster_zve` only READS the recorded years — it never writes. So the three writes need
+    // their own actions; the proposal reads a Paperless document and writes nothing.
+    record_zve: { state: 'generated' },
+    remove_zve: { state: 'generated' },
+    suggest_zve: { state: 'generated' },
+
+    // ── The import batches ──────────────────────────────────────────────────────────────────
+    list_import_batches: { state: 'generated' },
+    undo_import_batch: { state: 'generated' },
+
+    // ── The backups ─────────────────────────────────────────────────────────────────────────
+    list_backups: { state: 'generated' },
+    create_backup: { state: 'generated' },
+    // Person-only (c): a restore replaces the whole data directory with the content of an
+    // archive — the person's books come back from a file.
+    restore_backup: {
+        state: 'exempt',
+        reason: 'Person-only (c): it replaces the whole data directory with the content of an archive — the person’s books, invoices and ledger come back from a file.',
+    },
 
     // ── The privacy acknowledgement ─────────────────────────────────────────────────────────
     // Person-only (b): it records that the PERSON read the tax administration's privacy notice —
