@@ -134,6 +134,7 @@ import * as s from './schemas.ts';
 import { listReadActions } from './reads.ts';
 import { listReadActions2 } from './reads-2.ts';
 import { listElsterXmlReadActions } from './elster-xml-reads.ts';
+import { listGapActions3 } from './gap-actions-3.ts';
 import { confirmClassification } from '../../actions/classifications.ts';
 import { removeErstattungLink } from '../../actions/erstattungen.ts';
 import { markHinweisOk } from '../../actions/elster/hinweise.ts';
@@ -2084,6 +2085,18 @@ for (const action of listReadActions2()) {
 }
 
 for (const action of listElsterXmlReadActions()) {
+    define(action.name, action);
+}
+
+// ── The parity gaps, slice 3 ──────────────────────────────────────────────────────────────────────
+// The actions that close the last gaps of the CLI parity table: the writes (the ledger, the demo
+// seed, the config migration, the ESt intake, the decision log, the time import, the invoice
+// exports, the annexes), the pure calculations (the financing) and the reports that the table
+// called "a plan, not a lookup" (the tax return plan, the Prüfblatt, the Aufgabebilanz).
+// Two gaps — `mcp` and `web` — start the very server the agent is talking to, so they become
+// exemptions instead of actions; see `docs/agents/command-layer.md`.
+
+for (const action of listGapActions3()) {
     define(action.name, action);
 }
 
