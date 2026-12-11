@@ -14,7 +14,7 @@ import {
     type McpSettings,
 } from '../../config/schema/app-settings.ts';
 import { ASSISTANT_AUTONOMY_ENV, isAssistantServer } from './change-log.ts';
-import { APPROVAL_TOOLS, SELF_QUEUEING_TOOLS, writeTierOf } from './write-tiers.ts';
+import { SELF_QUEUEING_TOOLS, writeTierOf } from './write-tiers.ts';
 
 type Env = Record<string, string | undefined>;
 
@@ -41,10 +41,17 @@ export function writesExposed(mcp: McpSettings, env: Env = process.env): boolean
     return autonomy === null ? mcp.allowWrite : autonomy !== 'read-only';
 }
 
-/** Whether a write tool's call waits for the person's approval at this autonomy level. */
+/**
+ * Whether a write tool's call waits for the person's approval at this autonomy level.
+ *
+ * The answer comes from the tool's TIER, not from a name list: `writeTierOf` knows the hand-written
+ * tools' tiers AND the tiers of the generated catalog tools (a catalog action that carries the
+ * approval flag keeps its gate, whichever name it is exposed under). So a generated tool queues
+ * exactly like a hand-written one — there is no second path around ADR 0008.
+ */
 export function needsApproval(tool: string, autonomy: AssistantAutonomy): boolean {
     if ((SELF_QUEUEING_TOOLS as readonly string[]).includes(tool)) return false;
     if (autonomy === 'confirm-writes') return writeTierOf(tool) !== null;
-    if (autonomy === 'autonomous') return (APPROVAL_TOOLS as readonly string[]).includes(tool);
+    if (autonomy === 'autonomous') return writeTierOf(tool) === 'approval';
     return false;
 }

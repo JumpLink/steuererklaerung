@@ -120,7 +120,10 @@ const CATALOG_TOOL_TIERS = new Map<string, WriteTier>();
  * schemas and names cannot be read here. The MCP layer reads them (it already has the catalog)
  * and passes the results in.
  */
-const CATALOG_FACTS = new Map<string, { secretFields: readonly string[]; twinOfGated: boolean; isRead: boolean }>();
+const CATALOG_FACTS = new Map<
+    string,
+    { secretFields: readonly string[]; twinOfGated: boolean; isRead: boolean; needsApproval?: boolean }
+>();
 
 /**
  * The tier of a generated catalog tool — derived, never written by hand.
@@ -130,6 +133,9 @@ const CATALOG_FACTS = new Map<string, { secretFields: readonly string[]; twinOfG
  *     would put a plain question to the person.
  *   - a TWIN of a gated write (`cancel_outgoing_invoice` beside `invoices_cancel`) keeps the
  *     person's decision: `approval`.
+ *   - an action that carries the APPROVAL flag keeps the person's decision too: `approval`. The
+ *     flag is the action's own (`approval: true`), so the rule is read where the action is
+ *     written — the name is never listed here a second time.
  *   - an action whose input carries a SECRET is never offered: `withheld`.
  *   - everything else: `autonomous` — the server takes a backup before the session's first write
  *     and logs every call, which is what makes the deletions tolerable.
@@ -138,6 +144,7 @@ export function catalogToolTier(actionName: string): WriteTier | null {
     const facts = CATALOG_FACTS.get(actionName);
     if (facts?.isRead) return null;
     if (facts?.twinOfGated) return 'approval';
+    if (facts?.needsApproval) return 'approval';
     if ((facts?.secretFields.length ?? 0) > 0) return 'withheld';
     return 'autonomous';
 }
@@ -150,12 +157,16 @@ export function catalogToolTier(actionName: string): WriteTier | null {
  * ADR 0008 unclassified.
  *
  * @param names the catalog actions exposed as tools
- * @param facts per action: the secret-bearing fields of its input and whether it is a twin of a
- *     gated write — the caller that knows the catalog's schemas and names supplies them
+ * @param facts per action: the secret-bearing fields of its input, whether it is a twin of a
+ *     gated write, and whether the action itself carries the approval flag — the caller that
+ *     knows the catalog's schemas and names supplies them
  */
 export function registerCatalogToolTiers(
     names: readonly string[],
-    facts: ReadonlyMap<string, { secretFields: readonly string[]; twinOfGated: boolean; isRead: boolean }> = new Map(),
+    facts: ReadonlyMap<
+        string,
+        { secretFields: readonly string[]; twinOfGated: boolean; isRead: boolean; needsApproval?: boolean }
+    > = new Map(),
 ): void {
     CATALOG_FACTS.clear();
     for (const [name, fact] of facts) CATALOG_FACTS.set(name, fact);
