@@ -303,6 +303,7 @@ export default async () => {
                                     vorname: 'Mia',
                                     geburtsdatum: '2016-04-02',
                                     idnr: '12345678902',
+                                    jahre: [{ jahr: 2025, kindergeld_anspruch: 1530 }],
                                 },
                             ],
                             jahre: [],
@@ -352,7 +353,9 @@ export default async () => {
             ).rejects.toThrow();
         });
 
-        await it('writes the childcare costs into the ESt config', async () => {
+        await it('refuses the intake for a child year without a Kindergeld claim', async () => {
+            // A placeholder claim of 0 would file "no Kindergeld" and silence the missing-claim
+            // check, so the intake refuses and leaves the manifest as it was.
             const made = writeManifestFixture({
                 entities: [
                     {
@@ -361,6 +364,40 @@ export default async () => {
                         est: {
                             person: { name: 'Max Mustermann', steuer_id: '12345678901', kinder: 1 },
                             kinder: [{ vorname: 'Mia', geburtsdatum: '2016-04-02', idnr: '12345678902' }],
+                            jahre: [],
+                        },
+                    },
+                ],
+            });
+            manifestDir = made.dir;
+            process.env.STEUER_WORKSPACE = made.path;
+            const before = readFileSync(made.path, 'utf8');
+            await expect(
+                runAction(
+                    'est_intake_kinderbetreuung',
+                    { entityId: 'privat', year: 2025, kindIdnr: '12345678902', hatKosten: false, abzug: 'ich' },
+                    RUN,
+                ),
+            ).rejects.toThrow('Kindergeld');
+            expect(readFileSync(made.path, 'utf8')).toBe(before);
+        });
+
+        await it('writes the childcare costs into the ESt config', async () => {
+            const made = writeManifestFixture({
+                entities: [
+                    {
+                        id: 'privat',
+                        kind: 'privat',
+                        est: {
+                            person: { name: 'Max Mustermann', steuer_id: '12345678901', kinder: 1 },
+                            kinder: [
+                                {
+                                    vorname: 'Mia',
+                                    geburtsdatum: '2016-04-02',
+                                    idnr: '12345678902',
+                                    jahre: [{ jahr: 2025, kindergeld_anspruch: 1530 }],
+                                },
+                            ],
                             jahre: [],
                         },
                     },
@@ -591,10 +628,12 @@ export default async () => {
 
         // ── The deadline reminder ─────────────────────────────────────────────────────────────────
 
-        await it('asks for the approval before it notifies about the deadlines', async () => {
+        await it('notifies about the deadlines without an approval, as a local write', async () => {
+            // An approval request is itself a notification; asking with one whether to send
+            // another would only double it.
             const action = CATALOG['notify_deadlines'];
-            expect(action?.approval).toBe(true);
-            expect(action?.approvalReason?.length ?? 0).toBeGreaterThan(0);
+            expect(action?.approval).toBeFalsy();
+            expect(action?.effects).toBe('local');
         });
 
         await it('builds the reminder without sending anything when it is told to print only', async () => {

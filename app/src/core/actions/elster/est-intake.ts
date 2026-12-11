@@ -343,15 +343,20 @@ function mutateKindJahr(
         if (!kind) throw new Error(fmt(_('No child with IdNr “{idnr}” in the est config.'), { idnr: kindIdnr }));
         const jahre = Array.isArray(kind.jahre) ? (kind.jahre as Array<Record<string, unknown>>) : [];
         kind.jahre = jahre;
-        let jahr = jahre.find((j) => (j as { jahr?: number }).jahr === year);
+        const jahr = jahre.find((j) => (j as { jahr?: number }).jahr === year);
         if (!jahr) {
-            // A year entry the schema accepts: `kindergeld_anspruch` is NOT optional in the est
-            // schema (E0500702), so a year block created without it made the whole manifest
-            // mutation fail — the intake could not write the household block for a child whose
-            // year had no entry yet. The claim itself stays the person's fact: 0 means "no claim
-            // entered yet", and the Kinder screen edits it.
-            jahr = { jahr: year, kindergeld_anspruch: 0 };
-            jahre.push(jahr);
+            // The year entry needs `kindergeld_anspruch` (E0500702, the yearly claim in €). A
+            // placeholder 0 would file "no Kindergeld" and silence the "kindergeld_anspruch fehlt"
+            // check, so the Günstigerprüfung would come out wrong. Refuse instead: the claim is
+            // entered first, then the intake writes into that year.
+            throw new Error(
+                fmt(
+                    _(
+                        'The child with IdNr “{idnr}” has no entry for {year} yet. Enter the yearly Kindergeld claim for {year} first (Settings → Children).',
+                    ),
+                    { idnr: kindIdnr, year: String(year) },
+                ),
+            );
         }
         fn(jahr);
     });
