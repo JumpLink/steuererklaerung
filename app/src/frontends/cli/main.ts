@@ -18,6 +18,8 @@ import 'dotenv/config';
 import yargs from 'yargs';
 import { hideBin } from 'yargs/helpers';
 
+import type { CommandModule } from 'yargs';
+
 import {
     approvalsCommand,
     backupCommand,
@@ -61,6 +63,51 @@ import { terminalFinTSInteraction } from './fints-interaction.ts';
 import { applyPathEnv } from '../../core/paths.ts';
 import { APP_VERSION } from '../desktop/constants.ts';
 
+/**
+ * The top-level command modules of the CLI, in the order the CLI registers them.
+ *
+ * The list is exported because the parity table (`parity.ts`) must describe the SAME tree the CLI
+ * runs: a test enumerates the leaves of this list and compares them with the table. A second,
+ * hand-written list of the top-level commands would drift from the one below — and the drift
+ * would be invisible, because the parity test would compare the table with the wrong tree.
+ */
+export const CLI_COMMAND_MODULES: CommandModule[] = [
+    checkApisCommand,
+    qontoCommand,
+    qontoExportCommand,
+    paperlessCommand,
+    syncCommand,
+    elsterCommand,
+    bmfKurseCommand,
+    invoicesCommand,
+    mcpCommand,
+    fintsCommand,
+    camtExportCommand,
+    transactionsCommand,
+    reconcileCommand,
+    ledgerCommand,
+    webCommand,
+    fristenCommand,
+    freiVerfuegbarCommand,
+    hinweiseCommand,
+    buchungenCommand,
+    belegeCommand,
+    laufendeKostenCommand,
+    contractsCommand,
+    finanzierungCommand,
+    filingCommand,
+    contactsCommand,
+    timeCommand,
+    projectsCommand,
+    zveCommand,
+    umsatzAufstellungCommand,
+    demoCommand,
+    configCommand,
+    approvalsCommand,
+    backupCommand,
+    commandsCommand,
+];
+
 function reportError(err: unknown): void {
     // With yargs' `.fail(false)` (below) yargs no longer prints its own usage dump on a
     // validation/demandCommand failure — so we surface every error's message here, exactly once.
@@ -71,40 +118,7 @@ function reportError(err: unknown): void {
 
 const parseArgs = () =>
     yargs(hideBin(process.argv))
-        .command(checkApisCommand)
-        .command(qontoCommand)
-        .command(qontoExportCommand)
-        .command(paperlessCommand)
-        .command(syncCommand)
-        .command(elsterCommand)
-        .command(bmfKurseCommand)
-        .command(invoicesCommand)
-        .command(mcpCommand)
-        .command(fintsCommand)
-        .command(camtExportCommand)
-        .command(transactionsCommand)
-        .command(reconcileCommand)
-        .command(ledgerCommand)
-        .command(fristenCommand)
-        .command(freiVerfuegbarCommand)
-        .command(hinweiseCommand)
-        .command(buchungenCommand)
-        .command(belegeCommand)
-        .command(laufendeKostenCommand)
-        .command(contractsCommand)
-        .command(finanzierungCommand)
-        .command(filingCommand)
-        .command(contactsCommand)
-        .command(timeCommand)
-        .command(projectsCommand)
-        .command(zveCommand)
-        .command(umsatzAufstellungCommand)
-        .command(webCommand)
-        .command(demoCommand)
-        .command(configCommand)
-        .command(approvalsCommand)
-        .command(backupCommand)
-        .command(commandsCommand)
+        .command(CLI_COMMAND_MODULES)
         .option('demo', {
             type: 'boolean',
             default: false,

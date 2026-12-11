@@ -194,6 +194,20 @@ async function runCommand(envelope: CommandEnvelope, deps: CommandDeps): Promise
         return { answer: reason, entry: { seq: 0, id: envelope.id, status: 'rejected' }, replayed: false };
     }
 
+    // A READ is not a command. It changes nothing, so it gets no journal row and no
+    // serialization: the input is validated and the action runs, and that is all. `runAction`
+    // short-circuits before it gets here — this guard is the belt to that pair of braces, so a
+    // read can never be journalled even if it is run through the command layer by mistake.
+    if (action.effects === 'read') {
+        const readParsed = action.input.safeParse(envelope.input);
+        if (!readParsed.success) {
+            const reason = `The input does not fit the schema of ${action.name}: ${readParsed.error.message}`;
+            return { answer: reason, entry: { seq: 0, id: envelope.id, status: 'rejected' }, replayed: false };
+        }
+        const readAnswer = await action.run(readParsed.data, { extra: deps.context?.extra });
+        return { answer: readAnswer, entry: { seq: 0, id: envelope.id, status: 'accepted' }, replayed: false };
+    }
+
     // 2. Validation: an input that does not fit the action's schema is rejected, and the action
     //    never runs.
     const parsed = action.input.safeParse(envelope.input);

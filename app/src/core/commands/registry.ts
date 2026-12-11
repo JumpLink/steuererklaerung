@@ -36,8 +36,10 @@ export interface CommandContext {
  *     it would block every other writer on the ledger for the length of the network call. The
  *     action runs first and the journal row follows, which is the order ADR 0006 point 5 wanted
  *     improved and § 14 fixes properly (two-phase: prepare, then commit).
+ *   - `read`: the action changes NOTHING. It is not a command: no id, no journal row, no
+ *     serialization. The command layer only validates the input and runs the action.
  */
-export type ActionEffects = 'local' | 'external';
+export type ActionEffects = 'local' | 'external' | 'read';
 
 /**
  * An action as the REGISTRY holds it: the input is `unknown`, because the registry looks an

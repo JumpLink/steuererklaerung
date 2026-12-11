@@ -112,7 +112,9 @@ export default async () => {
                 expect(action.input).toBeDefined();
                 // A zod object — `safeParse` is what the command layer calls.
                 expect(typeof action.input.safeParse).toBe('function');
-                expect(['local', 'external']).toContain(action.effects);
+                // `read` is the third effect (ADR 0006 step 2b): the action changes nothing, so it
+                // is not a command — no id, no journal row, no serialization.
+                expect(['local', 'external', 'read']).toContain(action.effects);
             }
         });
 

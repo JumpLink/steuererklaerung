@@ -121,6 +121,7 @@ import {
 } from '../../config/accessors.ts';
 import { resolveEntityElster, resolveEntityEst } from '../../config/index.ts';
 import * as s from './schemas.ts';
+import { listReadActions } from './reads.ts';
 import { confirmClassification } from '../../actions/classifications.ts';
 import { removeErstattungLink } from '../../actions/erstattungen.ts';
 import { markHinweisOk } from '../../actions/elster/hinweise.ts';
@@ -1732,6 +1733,14 @@ define(
         },
     }),
 );
+
+// ── The reads: the reports ───────────────────────────────────────────────────────────────────────
+// A read changes NOTHING, so it is not a command: no id, no journal row, no serialization. The
+// command layer validates the input and runs the action — see `reads.ts` for the why.
+
+for (const action of listReadActions()) {
+    define(action.name, action);
+}
 
 /** Every catalog action, by name — the list a caller can enumerate. */
 export function listCatalogActions(): ActionDefinition[] {

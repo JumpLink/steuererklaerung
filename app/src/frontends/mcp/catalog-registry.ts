@@ -110,6 +110,18 @@ function decodeBase64(encoded: string): Uint8Array {
  * (`openWorldHint: false`), an `external` one can reach the network (`openWorldHint: true`).
  * `readOnlyHint: false` — every catalog action is a write. `idempotentHint: false` — the catalog
  * does not promise that a repeated call does nothing twice.
+ *
+ * ## A READ is not routed through the command layer
+ *
+ * A read action (`effects: 'read'`) changes nothing, so it is not a command: no id, no journal row,
+ * no serialization. Its tool therefore carries `readOnlyHint: true` — the annotation the MCP
+ * specification reserves for a tool that does not modify anything — and the command layer leaves it
+ * alone (`routeWritesThroughCommands` only wraps tools with `readOnlyHint: false`). The write guard
+ * and the approval router read the same annotation, so a read is neither blocked under `read-only`
+ * nor queued for an approval it does not need.
+ *
+ * `openWorldHint` for a read: the read may reach the network — a report asks Paperless for the
+ * invoices — so it is `true` for a read too.
  */
 export function registerCatalogTools(server: McpServer): void {
     const names: string[] = [];
@@ -132,7 +144,14 @@ export function registerCatalogTools(server: McpServer): void {
     registerCatalogToolTiers(
         names,
         new Map(
-            names.map((name) => [name, { secretFields: secretFieldsOf(name), twinOfGated: twinsOf(name).length > 0 }]),
+            names.map((name) => [
+                name,
+                {
+                    secretFields: secretFieldsOf(name),
+                    twinOfGated: twinsOf(name).length > 0,
+                    isRead: CATALOG[name]?.effects === 'read',
+                },
+            ]),
         ),
     );
 
@@ -146,14 +165,21 @@ export function registerCatalogTools(server: McpServer): void {
                 description: descriptionOf(name),
                 inputSchema: toolShape(name),
                 annotations: {
-                    readOnlyHint: false,
+                    // A read changes nothing, so it says so — and the command layer, the write
+                    // guard and the approval router all read this annotation.
+                    readOnlyHint: action.effects === 'read',
                     destructiveHint: false,
                     idempotentHint: false,
-                    openWorldHint: action.effects === 'external',
+                    // A read may reach the network (a report asks Paperless for the invoices),
+                    // so `openWorldHint` is true for it too.
+                    openWorldHint: action.effects === 'external' || action.effects === 'read',
                 },
             },
             async (args: Record<string, unknown>) => {
                 try {
+                    // A read runs straight: it is not a command, so it gets no id, no journal row
+                    // and no serialization. The command layer does not wrap it (its annotation
+                    // says `readOnlyHint: true`), so the handler is the one that runs.
                     const answer = await action.run(toActionInput(name, args), { extra: {} });
                     return mcpSuccess(answer);
                 } catch (err) {

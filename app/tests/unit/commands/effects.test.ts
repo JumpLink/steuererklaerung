@@ -62,9 +62,17 @@ export default async () => {
         await it('takes the generated tools’ effects from the catalog', async () => {
             // A generated tool is not in the table: the CATALOG says what it touches, and the
             // command layer reads it from there. The table would only be a second truth.
+            //
+            // A generated READ is not a write tool at all (ADR 0006 step 2b): it changes nothing,
+            // so it is not in `writeTools` and its effect is `read` — not `local`, not `external`.
             for (const name of generated) {
-                expect(writeTools.includes(name)).toBe(true);
                 expect(name in TOOL_EFFECTS).toBe(false);
+                if (CATALOG_EFFECTS[name] === 'read') {
+                    expect(writeTools.includes(name)).toBe(false);
+                    expect(['local', 'external']).not.toContain(CATALOG_EFFECTS[name]);
+                    continue;
+                }
+                expect(writeTools.includes(name)).toBe(true);
                 expect(['local', 'external']).toContain(CATALOG_EFFECTS[name]);
             }
         });

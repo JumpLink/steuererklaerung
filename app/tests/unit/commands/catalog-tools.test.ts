@@ -334,8 +334,9 @@ export default async () => {
                 expect(tool === undefined).toBe(false);
                 // The description is the CATALOG's — the one source for every frontend.
                 expect(tool?.description).toBe(CATALOG[name].description);
-                // Every catalog action is a write.
-                expect(tool?.readOnly).toBe(false);
+                // Every catalog action is a write — unless it is a READ (ADR 0006 step 2b): a read
+                // changes nothing, so its tool says so and the command layer leaves it alone.
+                expect(tool?.readOnly).toBe(CATALOG[name].effects === 'read');
             }
         });
 
@@ -459,6 +460,14 @@ export default async () => {
             const { server } = stubServer();
             registerCatalogTools(server);
             for (const name of generatedActions()) {
+                // A generated WRITE has a tier. A generated READ (ADR 0006 step 2b) has NONE: it
+                // changes nothing, so there is nothing to back up, nothing to log and nothing to
+                // approve — a tier would say "this is a write" and under `confirm-writes` that
+                // would put a plain question to the person.
+                if (CATALOG[name].effects === 'read') {
+                    expect(writeTierOf(name)).toBe(null);
+                    continue;
+                }
                 expect(writeTierOf(name)).not.toBe(null);
             }
             // A generated tool is autonomous: it is a core write with no hand-written tool, and

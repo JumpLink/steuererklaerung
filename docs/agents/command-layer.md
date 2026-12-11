@@ -122,7 +122,7 @@ may know the layer — it **wraps** core actions, it is not called by them.
 
 ## Catalog tools (step 2a)
 
-The MCP server now exposes the **catalog** as tools: the 93 catalog actions become tools of the
+The MCP server now exposes the **catalog** as tools: the catalog actions become tools of the
 server, not only the hand-written ones. The coverage table
 (`app/src/frontends/mcp/catalog-tools.ts`) says, for **every** catalog action, which of the three
 states it is in:
@@ -133,12 +133,12 @@ states it is in:
 | `generated` | the MCP server **generates** a tool from the catalog action: same name, same description, same zod input schema, same effects. |
 | `exempt: '<reason>'` | the action is deliberately **not** exposed. The reason is written down in the table. |
 
-The table has **93 entries** — one per catalog action, and a test fails if an action is missing from
-it or an entry points at nothing. The current split:
+The table has **100 entries** — one per catalog action (93 writes and 7 reads), and a test fails if
+an action is missing from it or an entry points at nothing. The current split:
 
-- **24 `covered`** — `mail_fetch` → `belege_mail_abrufen`, `save_contact` → `save_contact`,
+- **28 `covered`** — `mail_fetch` → `belege_mail_abrufen`, `save_contact` → `save_contact`,
   `cancel_outgoing_invoice` → `invoices_cancel`, … (the tool names live in the table).
-- **55 `generated`** — the rest of the writes.
+- **58 `generated`** — the rest, including the read actions.
 - **14 `exempt`** — `sign_off_filing`, `submit_filing`, `save_entity_dms`, `connect_qonto`,
   `connect_fints`, `save_app_settings`, `patch_user_settings`, `decide_approval_request`,
   `acknowledge_privacy`, `save_entity_invoicing`, `save_eric_home`, `save_keystore_path`,
@@ -241,6 +241,130 @@ split** yet. Later — as separate tools — these harmless parts could stand on
   (`registerCatalogToolTiers`) — the core decides the tier, the core never imports the catalog (the
   no-nesting rule).
 
+### The read actions (step 2b)
+
+The catalog holds **reads** as well as writes. A read is **not a write with a different label**: it
+changes nothing, so it is not a command. A read gets **no id, no envelope, no journal row and no
+serialization** — the command layer validates the input against the schema and runs the action, and
+that is all.
+
+The journal answers *what changed*. A read changed nothing, so a journal row for it would say
+nothing — and it would grow the ledger by one row per question an agent asked. The row would also
+have to be replayable, and replaying *"read the tax report for 2025"* a month later would answer a
+question about a month ago. So a read is simply not a command, and the two places that could have
+journalled one refuse to:
+
+- **`runAction`** short-circuits before the envelope is built: validate → run → return the result.
+- **`executeCommand`** refuses to journal an action with `effects: 'read'`, whatever route it was
+  reached by. A read that arrives through another way is still not a command.
+
+The catalog's `effects` therefore gained a third value: `'local' | 'external' | 'read'`.
+
+| Read action | The CLI command it mirrors | The core function both call |
+|---|---|---|
+| `est_report` | `elster est report` | `estReport` |
+| `ustva_report` | `elster ustva report` | `aggregateUstvaDerPeriode` + `buildReportJson` |
+| `euer_report` | `elster euer report` | `euerReportByTransactions` |
+| `uste_report` | `elster uste report` | `usteReport` |
+| `gewst_report` | `elster gewst report` | `gewstReport` |
+| `feststellung_report` | `elster feststellung report` | `feststellungReport` |
+| `aufgabebilanz_report` | `elster aufgabenbilanz report` | `aufgabebilanzReport` |
+
+Every read **calls the same core function the CLI calls** — the numbers an agent sees are the
+numbers the person sees, not a second implementation that drifts. The entity and the account scope
+are resolved in the **core** the way the CLI resolves them: an explicit `--entity` wins (and fails
+loudly when it does not exist), else the default entity for the kind; the account scope is the
+explicit `--account-key`, else the entity's own accounts expanded against the store's real keys —
+never a blanket sum over `camt:*`.
+
+A read returns **structured data**, not formatted text: the whole report, field by field, so an
+agent can ask about a single figure instead of parsing a table. Every input field carries a
+`.describe()` — an agent that gets a field without a description has to guess.
+
+**A read tool on the MCP server.** A generated read tool gets `readOnlyHint: true` and
+`openWorldHint: true`, so the write guard and the approval router leave it alone. It gets **no write
+tier** (`catalogToolTier` returns `null` for a read) — under `confirm-writes` a tiered write would
+put a plain question to the person, and a read must never ask the person for permission to look.
+
+**The scope caveat.** A read that runs *inside* a local write sees that write's uncommitted data,
+because the write's transaction is still open. A read that runs on its own sees the committed
+state. That is deliberate: the write's own report should show what the write just changed.
+
+### The CLI parity table (step 2b)
+
+`app/src/frontends/cli/parity.ts` holds the **CLI↔MCP parity table**: for every **CLI leaf
+command** — the way a person types it (`elster est report`) — it says what the MCP server offers.
+The table sits **next to the CLI it describes**, because it is a statement about the CLI's own
+surface.
+
+Every row is one of four kinds:
+
+| Row | What it means |
+|---|---|
+| `{ catalog: '<action>' }` | the catalog action exists, and the MCP server exposes its generated tool. |
+| `{ tool: '<tool>' }` | a hand-written MCP tool already does this. |
+| `{ exempt: '<category>: <reason>' }` | deliberately not exposed. The category is one of `secret`, `interactive`, `person-only`, `local-file`. |
+| `{ gap: '<one line>' }` | nothing on the MCP side yet — the gap this slice is closing down. |
+
+The table has **246 rows** — one per CLI leaf command. The current split:
+
+- **32 `catalog`** — the command writes through a catalog action.
+- **89 `tool`** — a hand-written tool already covers it.
+- **11 `exempt`** — 5 `secret`, 4 `person-only`, 2 `local-file`.
+- **114 `gap`** — the rest.
+
+**What an exemption has to survive.** An exemption is a **claim** that an agent cannot meaningfully
+do the command, so the claim has to survive one question: *could an agent do this, somehow, with the
+tools the MCP server offers?*
+
+- If the **data or the effect** would be useful to an agent, the row is a **gap**, not an exemption. A
+  gap is a to-do; an exemption is a decision. Deciding "nobody may do this" to make the ratchet look
+  good is exactly the failure the table exists to prevent.
+- If a **file** is the obstacle, the obstacle is usually the *path*, not the content: the MCP server
+  runs on the person's own machine, so an agent can hand over the file's **content** (base64, the
+  way `import_account_file` does) and the import runs. A path argument is a CLI-shaped detail, not a
+  reason to hide the capability. So every import and export of readable data is a gap or a mapping —
+  never a `local-file` exemption.
+- If the CLI **prompts**, the capability may still be reachable non-interactively (`--auto`,
+  `--dry-run`). Where it is, the row names the tool that does it. Where it is not, the row is a gap.
+- `local-file` is therefore the **narrowest** category: it covers the commands whose whole point is
+  a file the person handles by hand — a calendar feed their calendar app subscribes to, a backup
+  archive in their own data directory.
+
+A **TAN** is not an exemption either: the MCP server already exposes the TAN-requiring FinTS calls
+(`dms_plan_fints_statements`), because the agent triggers the call and the **person** approves the
+TAN on their phone — out of band. So the FinTS and the account sync are gaps, not exemptions.
+
+The reasons are written in **English**: the code is English, and a reason is read by whoever
+maintains the table next.
+
+**How the leaf commands are enumerated.** The table's keys must come from the **CLI itself**, not
+from a list someone typed — a hand-written list drifts the moment a command is added, renamed or
+removed, and the drift is invisible. So `app/src/frontends/cli/leaf-commands.ts` walks the **real**
+yargs tree: it takes the same `CommandModule` objects `main.ts` registers, drives their `builder`
+functions against a recording yargs instance and collects the commands. A command is a **leaf** when
+it has no subcommand of its own — a group (`elster`) only dispatches, so the leaf below it
+(`elster est report`) is the command the person actually runs. Positional arguments are stripped
+(`bank-account <id>` → `bank-account`) and the `$0` default marker is dropped.
+
+`main.ts` therefore exports the command modules as `CLI_COMMAND_MODULES` and registers them with
+one `.command(CLI_COMMAND_MODULES)` — the same 34 modules in the same order as before, but now the
+tree can be walked by the test.
+
+**The ratchet.** `MAX_PARITY_GAPS` is the number of `gap` rows at the end of this slice: **114**. A
+later slice may **lower** it, never raise it. The test fails if the gap count rises above it — so
+a new CLI command without an MCP counterpart is caught the moment it is added, and the number only
+ever goes down.
+
+**The test** (`app/tests/unit/frontends/cli-parity.test.ts`) makes the table trustworthy:
+
+- **(a)** the table's keys are **exactly** the leaf commands of the real CLI tree — a command
+  added, renamed or removed shows up as a missing or unknown row;
+- **(b)** every `catalog` and `tool` target really exists **and** is exposed on the **real** MCP
+  server (the list comes from the real registration code, not from a constant);
+- **(c)** every `exempt: person-only` row names a catalog action that carries `personOnly`;
+- **(d)** the gap count never rises above `MAX_PARITY_GAPS`.
+
 ### How to add an action
 
 1. Write the action in `catalog/index.ts` with a name, a `description` and a zod `input`.
@@ -251,26 +375,46 @@ split** yet. Later — as separate tools — these harmless parts could stand on
    action itself. `defineAction` refuses the flag without the reason, and `mayBeGenerated` refuses
    the action whatever the table says.
 
+### How to add a CLI command
+
+A new CLI command is a **parity event**, whether or not anybody thought about the MCP side:
+
+1. Add the command to the CLI tree (the module that owns it).
+2. Add its row to `CLI_PARITY`: `{ catalog: '<action>' }` if the command writes through a catalog
+   action, `{ tool: '<tool>' }` if a hand-written tool already does it, or `{ gap: '<one line>' }` if
+   nothing does it yet.
+3. If the command cannot and should not reach an agent (a PIN, a password, an interactive prompt, a
+   file only the person handles, an act the person alone may do), use
+   `{ exempt: '<category>: <reason>' }` with one of the four categories — and write **why**, in the
+   row. Before you exempt anything, ask the question from above: *could an agent do this somehow?*
+   If the data or the effect would be useful to an agent, it is a `gap`, not an exemption.
+4. Run the test. If the new command adds a `gap`, `MAX_PARITY_GAPS` fails — that is the ratchet
+   doing its job: either close the gap (add the catalog action and the tool) or state the gap
+   explicitly **and** raise the number in the same commit, with the reason in the commit message.
+
 ### The tool counts
 
 - **Before**: 114 hand-written MCP tools.
-- **After**: 114 hand-written + **55 generated** = **169** tools. The catalog's 24 covered actions
+- **After**: 114 hand-written + **58 generated** = **172** tools. The catalog's 28 covered actions
   are counted once (as their hand-written tool), and the 14 exempt ones are not exposed at all.
 
 The generated tools appear in the settings UI under the group **„Katalog"** — without a switch,
 because the catalog is the one list every frontend writes through and it is not configurable. The
 table that says which action is in which state is `app/src/frontends/mcp/catalog-tools.ts`.
 
+The catalog holds **100 actions** now: **93 writes** and **7 reads**. The coverage table has
+**100 entries** — 28 `covered`, 58 `generated`, 14 `exempt`.
+
 ### Still open
 
-- **Step 2b — the read actions.** The catalog holds only writes today. The read actions of the
-  catalog become tools too, and the same table covers them.
-- **Step 2b — the CLI parity test.** A test proves that every generated tool has its CLI
-  counterpart and the other way round — one list of names, two frontends.
 - **Step 2c — the rename and the aliases.** The hand-written MCP tools keep their old names
   (`invoices_cancel`, `save_contact`, …); the catalog's names are canonical. Step 2c renames the
   tools onto the canonical names and leaves an **alias** for the old name, so an agent that learned
   the old name keeps working.
+- **Step 2d — the remaining gaps.** The parity table's **114 `gap` rows** are the CLI commands that
+  have no MCP counterpart yet. Step 2d closes them, category by category (the recurring invoices,
+  the document rules, the intake commands that write into the ESt's year rows), and **lowers**
+  `MAX_PARITY_GAPS` with every slice that does.
 
 ## One transaction for the change and the row (step 1b)
 
