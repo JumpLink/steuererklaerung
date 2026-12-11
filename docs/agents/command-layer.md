@@ -439,7 +439,7 @@ the CLI calls**:
 | `import_time_csv` | `time import` | `local` | — |
 | `outgoing_invoice_pdf` | `invoices self pdf` | `local` | — |
 | `outgoing_invoice_xml` | `invoices self xml` | `local` | — |
-| `notify_deadlines` | `fristen notify` | `external` | **`approval`** |
+| `notify_deadlines` | `fristen notify` | `local` | — |
 
 Five decisions worth spelling out:
 
@@ -457,9 +457,9 @@ Five decisions worth spelling out:
 - **The financing calculations are reads.** `finanzierung darlehen|mix|tragbar` compute a plan but
   change nothing, so they are `effects: 'read'` with `network: false` — no id, no envelope, no
   journal row.
-- **`notify_deadlines` asks for the approval.** A desktop notification appears on the person's
-  screen, so the action reaches out of the app: `approval: true` plus a reason, and the tier comes
-  from the flag.
+- **`notify_deadlines` needs no approval.** The desktop notification stays on this machine, and an
+  approval request is itself a notification: asking with one whether to send another would only
+  double it. So it is a plain `local` write.
 
 **The demo seed moved into the core.** The CLI's `demo seed` held the seeding logic itself; the
 action needs the same logic, so it was **moved** to `src/core/actions/demo-seed.ts` and the CLI

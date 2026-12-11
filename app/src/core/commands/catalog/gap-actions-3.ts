@@ -973,10 +973,9 @@ const GAP_ACTIONS_3 = {
                 .optional()
                 .describe('Build the reminder but send nothing — return its text instead.'),
         }),
-        approval: true,
-        approvalReason:
-            'It raises a desktop notification on the person’s screen — the person decides whether that may happen now.',
-        effects: 'external',
+        // Local and without approval: the notification stays on this machine, and an approval
+        // request would itself notify the person — asking with a notification whether to notify.
+        effects: 'local',
         run: async (input) => {
             const items = await listOpenItems();
             const reminder = buildFristenReminder(items, { leadDays: input.leadDays });
