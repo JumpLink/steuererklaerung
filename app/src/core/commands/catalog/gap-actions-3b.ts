@@ -66,7 +66,9 @@ import { downloadProviderInvoices } from '../../actions/invoices/download.ts';
 import { importProviderInvoices } from '../../actions/invoices/import.ts';
 import { listProviderInvoices } from '../../actions/invoices/list.ts';
 import { updateProviderInvoices } from '../../actions/invoices/update.ts';
-import { qontoSendInvoice } from '../../actions/qonto.ts';
+import { qontoSendInvoice, qontoUpdateInvoice } from '../../actions/qonto.ts';
+import type { CreateClientBody, InvoiceSpec } from '../../clients/qonto/index.ts';
+import * as s from './schemas.ts';
 import { syncTransactions } from '../../actions/transactions.ts';
 import { importProtokolle } from '../../actions/filing-import.ts';
 import { matchQontoPaperless } from '../../actions/sync/match-qonto-paperless.ts';
@@ -688,6 +690,31 @@ const GAP_ACTIONS_3B = {
     }),
 
     // ── The Qonto invoice ──────────────────────────────────────────────────────────────────────
+
+    /**
+     * Update a Qonto DRAFT invoice in place. The CLI's `qonto invoice update` calls the same
+     * `qontoUpdateInvoice`. A draft reaches nobody, so — like creating one — no approval.
+     */
+    update_qonto_invoice: defineCatalogAction({
+        group: 'qonto',
+        name: 'update_qonto_invoice',
+        description:
+            'Update an existing Qonto DRAFT invoice in place from { client, invoice }. The line items are replaced in full. The customer is matched by name. Nothing is sent. Use dryRun to see the rebuilt payload without changing the draft. Writes the Qonto instance.',
+        schemaVersion: 1,
+        input: z.object({
+            invoiceId: z.string().min(1).describe('The id of the Qonto draft invoice to update.'),
+            client: s.qontoClientSchema.describe('The customer to bill, matched by name.'),
+            invoice: s.qontoInvoiceSpecSchema.describe('The new invoice content; the items replace the old ones.'),
+            dryRun: z.boolean().optional().describe('Rebuild the payload, but change nothing.'),
+        }),
+        effects: 'external',
+        run: (input) =>
+            qontoUpdateInvoice(input.invoiceId, {
+                client: { ...input.client, kind: input.client.kind ?? 'company' } as CreateClientBody,
+                invoice: input.invoice as InvoiceSpec,
+                dryRun: input.dryRun === true,
+            }),
+    }),
 
     /**
      * Mail a finalized Qonto invoice to the customer.

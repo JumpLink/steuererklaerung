@@ -487,6 +487,7 @@ each one the **same core function the CLI calls**:
 | `download_inwx_invoices` | `invoices inwx download` | `invoices` | `external` | — |
 | `import_inwx_invoices` | `invoices inwx import` | `invoices` | `external` | — |
 | `update_inwx_invoices` | `invoices inwx update` | `invoices` | `external` | — |
+| `update_qonto_invoice` | `qonto invoice update` | `qonto` | `external` | — (a draft reaches nobody) |
 | `send_qonto_invoice` | `qonto invoice send` | `qonto` | `external` | **`approval`** |
 | `sync_transactions` | `transactions sync` | `transactions` | `local` | — |
 | `import_filing_protocols` | `filing import-protokoll` | `filing` | `local` | — |
@@ -680,7 +681,7 @@ A new CLI command is a **parity event**, whether or not anybody thought about th
 ### The tool counts
 
 - **Before**: 108 hand-written MCP tools.
-- **After**: 114 hand-written + **163 generated** = **277** tools. The catalog's 28 covered actions
+- **After**: 114 hand-written + **164 generated** = **278** tools. The catalog's 28 covered actions
   are counted once (as their hand-written tool), and the 17 exempt ones are not exposed at all.
 
 The generated tools appear in the settings UI **under the group of the domain they serve** — there is
@@ -698,7 +699,7 @@ loses that domain's tools, whichever of the two kinds they are.
 |---|---:|---:|---:|---|
 | `dms` | 13 | 12 | **25** | the document management system: the inbox, the classification, the link to a transaction |
 | `paperless` | 9 | 20 | **29** | Paperless: the correspondents, the tags, the document types, the mail rules |
-| `qonto` | 5 | 8 | **13** | Qonto: the organisation, the bank accounts, the clients, the invoices, the statements |
+| `qonto` | 5 | 9 | **14** | Qonto: the organisation, the bank accounts, the clients, the invoices, the statements |
 | `transactions` | 2 | 11 | **13** | the transactions: the CAMT/Qonto import, the exports, the FinTS connection |
 | `reconcile` | 12 | 2 | **14** | the reconciliation: the store-side matching, the filing record |
 | `documentWorkflow` | 8 | 3 | **11** | the document rules: the mail fetch, the rules a document follows |
@@ -711,7 +712,7 @@ loses that domain's tools, whichever of the two kinds they are.
 | `projects` | 0 | 21 | **21** | the projects, the project rules and the time tracking — **new** |
 | `filing` | 11 | 13 | **24** | the ELSTER filing: the XML, the ERiC validation, the sign-off, the submission — **new** |
 | `financing` | 0 | 8 | **8** | the financing and the household budget — **new** |
-| **Total** | **114** | **163** | **277** | |
+| **Total** | **114** | **164** | **278** | |
 
 The largest group holds **35** tools — well below the limit of **45** a group may reach before it
 has to be split. One split was made to get there:
@@ -729,9 +730,9 @@ household budget, the scenarios). The **filing** was the fourth. The consolidati
 way: the reminders joined the **invoices**, the bank statements joined the **transactions**, the
 backups joined the **workspace**.
 
-The catalog holds **208 actions** now: **129 writes** (89 `local`, 40 `external`) and **79 reads**
-(43 with `network: true`, 36 with `network: false`). The coverage table has **208 entries** — 28
-`covered`, 163 `generated`, 17 `exempt`.
+The catalog holds **209 actions** now: **130 writes** (89 `local`, 41 `external`) and **79 reads**
+(43 with `network: true`, 36 with `network: false`). The coverage table has **209 entries** — 28
+`covered`, 164 `generated`, 17 `exempt`.
 
 ### Still open
 
@@ -739,21 +740,20 @@ The catalog holds **208 actions** now: **129 writes** (89 `local`, 40 `external`
   (`invoices_cancel`, `save_contact`, …); the catalog's names are canonical. Step 2c renames the
   tools onto the canonical names and leaves an **alias** for the old name, so an agent that learned
   the old name keeps working.
-- **Step 2d — the remaining gaps.** The parity table's **8 `gap` rows** are the CLI commands that
+- **Step 2d — the remaining gaps.** The parity table's **7 `gap` rows** are the CLI commands that
   have no MCP counterpart yet. Step 2d closes them, category by category (the FinTS calls and the
   ERiC installation), and **lowers** `MAX_PARITY_GAPS` with every slice that does.
 
-### What the 8 remaining gaps are
+### What the 7 remaining gaps are
 
 The fourth slice closed the **external** gaps: the mailbox, the Paperless fetches, the INWX
-provider, the Qonto invoice mail, the transaction sync, the filing protocol and the cross-system
+provider, the Qonto draft update and invoice mail, the transaction sync, the filing protocol and the cross-system
 match. What is left needs the **person at the bank** or installs something on the machine:
 
 | Group | Gaps | Why they are still gaps |
 |---|---|---|
 | **The FinTS calls** | 5 — `fints accounts`, `fints balance`, `fints tan-methods`, `fints transactions`, `fints sync` | the bank asks the person for a TAN on their phone, out of band; a read that may trigger a prompt is **not** a read, and `fints sync` reaches the bank outright. The core does not yet prove that it never prompts, so they stay gaps rather than become guesses. |
 | **The ERiC installation** | 2 — `elster eric`, `elster setup` | they install the ERiC runtime on the machine — a process outside the app, and the setup writes the certificate path. |
-| **The Qonto invoice update** | 1 — `qonto invoice update` | it changes a Qonto invoice that has already left the house — a write that reaches out and cannot be undone. It is out of this slice's scope and stays a gap on purpose. |
 
 ## One transaction for the change and the row (step 1b)
 

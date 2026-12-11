@@ -351,7 +351,7 @@ export const CLI_PARITY: Readonly<Record<string, ParityEntry>> = {
     'qonto invoice finalize': { tool: 'qonto_finalize_invoice', writes: true },
     'qonto invoices': { catalog: 'list_qonto_invoices' },
     'qonto invoice send': { catalog: 'send_qonto_invoice', writes: true },
-    'qonto invoice update': { gap: 'updates a Qonto invoice - a write' },
+    'qonto invoice update': { catalog: 'update_qonto_invoice', writes: true },
     'qonto org': { catalog: 'get_qonto_organisation' },
     'qonto statement': { catalog: 'get_qonto_statement' },
     'qonto statements': { catalog: 'list_qonto_statements' },
@@ -411,15 +411,15 @@ export const CLI_PARITY: Readonly<Record<string, ParityEntry>> = {
  * mailbox password and the privacy acknowledgement are the person's own.
  *
  * What is left are the gaps that need the PERSON at the keyboard: the FinTS commands (the bank
- * may ask for a TAN), the ERiC installation (`elster eric` / `elster setup`) and the update of a
- * Qonto draft invoice from a spec file.
+ * may ask for a TAN) and the ERiC installation (`elster eric` / `elster setup`). The update of a
+ * Qonto draft invoice closed in the same slice: the spec file became the input itself.
  *
  * The one exception is a gap that was HIDDEN behind a wrong row: `sync match-qonto-paperless`
  * pointed at a read-only tool that never did what the command does. The write check (see the
  * `writes` flag above) found it; the honest row was a gap, and now it points at the catalog action
  * that does the write.
  */
-export const MAX_PARITY_GAPS = 8;
+export const MAX_PARITY_GAPS = 7;
 
 /**
  * The exemption category of a row, or `null` when the row is not an exemption.

@@ -594,6 +594,7 @@ export const CATALOG_COVERAGE: Record<string, CatalogCoverage> = {
     // The invoice mail to the customer. The CLI's `qonto invoice send` calls the same
     // `qontoSendInvoice`. The mail reaches somebody who did not give the order, so the action
     // asks for the person's approval.
+    update_qonto_invoice: { state: 'generated' },
     send_qonto_invoice: { state: 'generated' },
 
     // The transaction sync. The CLI's `transactions sync` calls the same `syncTransactions`. A

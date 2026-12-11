@@ -187,6 +187,7 @@ export default async () => {
                 'download_inwx_invoices',
                 'import_inwx_invoices',
                 'update_inwx_invoices',
+                'update_qonto_invoice',
                 'send_qonto_invoice',
                 'sync_transactions',
                 'import_filing_protocols',
@@ -222,6 +223,7 @@ export default async () => {
                 'download_inwx_invoices',
                 'import_inwx_invoices',
                 'update_inwx_invoices',
+                'update_qonto_invoice',
                 'send_qonto_invoice',
                 'sync_transactions',
                 'import_filing_protocols',
@@ -498,6 +500,28 @@ export default async () => {
             writeFileSync(file, 'not a pdf');
 
             await expect(runAction('import_filing_protocols', { files: [file] }, RUN)).rejects.toThrow();
+        });
+
+        // ── The Qonto draft ─────────────────────────────────────────────────────────────────────────
+
+        await it('updates a Qonto draft without the approval, and checks the spec first', async () => {
+            const action = CATALOG['update_qonto_invoice'];
+            // A draft reaches nobody — like creating one, the update needs no approval.
+            expect(action.approval).toBeFalsy();
+            expect(action.effects).toBe('external');
+            // A spec without a line item is rejected by the command layer before anything
+            // reaches Qonto: the answer names the schema, and the action never runs.
+            useDemoManifest();
+            const answer = await runAction(
+                'update_qonto_invoice',
+                {
+                    invoiceId: 'draft-1',
+                    client: { name: 'Demo GmbH' },
+                    invoice: { issue_date: '2025-01-31', items: [] },
+                },
+                RUN,
+            );
+            expect(String(answer)).toContain('does not fit the schema of update_qonto_invoice');
         });
 
         // ── The approval-gated writes ──────────────────────────────────────────────────────────────

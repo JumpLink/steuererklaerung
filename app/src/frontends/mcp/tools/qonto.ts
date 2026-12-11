@@ -17,6 +17,7 @@ import type { CreateClientBody, InvoiceSpec } from '../../../core/clients/qonto/
 import { qontoFinalizeInvoice } from '../../../core/actions/qonto.ts';
 import { createOutgoingInvoiceDraft } from '../../../core/actions/outgoing-invoices.ts';
 import { mcpError, mcpErrorFrom, mcpSuccess } from '../types.ts';
+import { qontoClientSchema, qontoInvoiceSpecSchema } from '../../../core/commands/catalog/schemas.ts';
 
 export function registerQontoTools(server: McpServer, _ctx: AppContext): void {
     // ── qonto_search_transactions ───────────────────────────────────────
@@ -167,60 +168,8 @@ export function registerQontoTools(server: McpServer, _ctx: AppContext): void {
                     .string()
                     .optional()
                     .describe('Entity id whose invoicing back-end applies (default: the workspace Qonto config)'),
-                client: z
-                    .object({
-                        kind: z
-                            .enum(['company', 'individual', 'freelancer'])
-                            .optional()
-                            .describe('Customer kind (default: company)'),
-                        name: z.string().optional().describe('Company name (or use first_name + last_name)'),
-                        first_name: z.string().optional(),
-                        last_name: z.string().optional(),
-                        email: z.string().optional(),
-                        currency: z.string().optional().describe('Customer currency (e.g. EUR)'),
-                        locale: z.string().optional().describe('Customer locale (e.g. de)'),
-                    })
-                    .describe('Customer to bill — matched or created by name (Qonto back-end)'),
-                invoice: z
-                    .object({
-                        issue_date: z.string().describe('Issue date (YYYY-MM-DD)'),
-                        due_date: z
-                            .string()
-                            .optional()
-                            .describe('Due date (YYYY-MM-DD); else issue_date + payment_terms_days'),
-                        payment_terms_days: z
-                            .number()
-                            .int()
-                            .positive()
-                            .optional()
-                            .describe('Payment term in days (default 15)'),
-                        currency: z.string().optional().describe('Invoice currency (default EUR)'),
-                        iban: z.string().optional().describe('Own IBAN the customer pays to (default from entity/env)'),
-                        status: z.enum(['draft', 'unpaid']).optional().describe('Lifecycle (default draft)'),
-                        number: z.string().optional().describe('Explicit number (only if auto-numbering is off)'),
-                        header: z.string().optional(),
-                        footer: z.string().optional(),
-                        performance_start_date: z.string().optional().describe('Leistungszeitraum start (YYYY-MM-DD)'),
-                        performance_end_date: z.string().optional().describe('Leistungszeitraum end (YYYY-MM-DD)'),
-                        items: z
-                            .array(
-                                z.object({
-                                    title: z.string().describe('Line-item title (Qonto: ≤ 40 chars)'),
-                                    description: z.string().optional(),
-                                    quantity: z.union([z.string(), z.number()]).describe('Quantity, e.g. 3 or "0.5"'),
-                                    unit: z.string().optional().describe('Unit, e.g. "Std"'),
-                                    unit_price: z
-                                        .union([z.string(), z.number()])
-                                        .describe('Net unit price, e.g. 100 or "100.00"'),
-                                    vat_rate: z
-                                        .union([z.string(), z.number()])
-                                        .describe('VAT: percent (19) or decimal ("0.19")'),
-                                }),
-                            )
-                            .min(1)
-                            .describe('At least one line item'),
-                    })
-                    .describe('Invoice content'),
+                client: qontoClientSchema.describe('Customer to bill — matched or created by name (Qonto back-end)'),
+                invoice: qontoInvoiceSpecSchema.describe('Invoice content'),
                 dry_run: z
                     .boolean()
                     .optional()
