@@ -71,6 +71,12 @@ import {
 import { _, _p, fmt } from '../i18n.ts';
 import { errorText } from '../error-text.ts';
 
+/**
+ * The label of each MCP tool group — what the settings page shows next to the switch.
+ *
+ * A group is a DOMAIN, and a group holds the hand-written tools of that domain AND the generated
+ * tools of the catalog actions that serve it. So the label names the domain, not the file.
+ */
 const GROUP_LABEL: Record<McpGroup, string> = {
     dms: _('Documents (DMS)'),
     paperless: 'Paperless (DMS)',
@@ -83,6 +89,10 @@ const GROUP_LABEL: Record<McpGroup, string> = {
     invoices: _('Invoices (self)'),
     contacts: _('Contacts'),
     contracts: _('Contracts'),
+    workspace: _p('MCP tool group', 'Workspace & settings'),
+    projects: _p('MCP tool group', 'Projects & time tracking'),
+    filing: _p('MCP tool group', 'ELSTER filing'),
+    financing: _p('MCP tool group', 'Financing & budget'),
 };
 
 export class BhEinstellungenView extends Adw.Bin {

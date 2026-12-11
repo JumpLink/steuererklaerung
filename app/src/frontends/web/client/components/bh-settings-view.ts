@@ -16,6 +16,13 @@ import {
 import { esc } from '../lib/format.ts';
 import { q } from '../lib/dom.ts';
 
+/**
+ * The label of each MCP tool group — what the settings page shows next to the switch.
+ *
+ * A group is a DOMAIN: it holds the hand-written tools of that domain AND the generated tools of
+ * the catalog actions that serve it. So there is no separate "Katalog" row any more — every tool
+ * belongs to a domain, and every domain has its switch.
+ */
 const GROUP_LABELS: Record<string, string> = {
     dms: 'Dokumente (DMS)',
     paperless: 'Paperless',
@@ -25,7 +32,13 @@ const GROUP_LABELS: Record<string, string> = {
     documentWorkflow: 'Dokument-Workflow',
     crossSystem: 'Cross-System',
     elster: 'ELSTER',
+    invoices: 'Rechnungen (eigene)',
     contacts: 'Kontakte (Parteienstamm)',
+    contracts: 'Verträge',
+    workspace: 'Arbeitsbereich & Einstellungen',
+    projects: 'Projekte & Zeiterfassung',
+    filing: 'ELSTER-Abgabe',
+    financing: 'Finanzierung & Budget',
 };
 
 export class BhSettingsView extends HTMLElement {
@@ -137,16 +150,6 @@ export class BhSettingsView extends HTMLElement {
         return `<adw-expander-row data-k="mcp.groups.${esc(key)}" title="${esc(label)}" subtitle="${esc(sub)}" show-enable-switch enable-expansion="${checked ? 'true' : 'false'}">${toolRows}</adw-expander-row>`;
     }
 
-    /** The catalog's own tools: they are not a switchable group, so the row has no switch —
-     * they come from the catalog, which is the one list every frontend writes through. */
-    private catalogRow(): string {
-        const tools = this.toolsFor('catalog');
-        if (tools.length === 0) return '';
-        const writeN = tools.filter((t) => !t.readOnly).length;
-        const sub = `${tools.length} Tools · ${writeN} schreibend · aus dem Katalog (Quelle: app/src/frontends/mcp/catalog-tools.ts)`;
-        return `<adw-expander-row title="Katalog" subtitle="${esc(sub)}">${this.toolRows(tools)}</adw-expander-row>`;
-    }
-
     /** The tools of a group as action-rows. */
     private toolRows(tools: McpToolInfo[]): string {
         return tools
@@ -163,7 +166,9 @@ export class BhSettingsView extends HTMLElement {
         if (!this.s) return;
         const s = this.s;
         const groups = Object.entries(GROUP_LABELS)
-            .map(([k, label]) => this.groupRow(k, label, (s.mcp.groups as Record<string, boolean>)[k] ?? false))
+            // A group that is not in the settings object at all is ON: the schema defaults every
+            // group to on, and a group that did not exist yet cannot have been switched off.
+            .map(([k, label]) => this.groupRow(k, label, (s.mcp.groups as Record<string, boolean>)[k] ?? true))
             .join('');
         const total = this.catalog.reduce((n, c) => n + c.tools.length, 0);
         const assistantSection = this.assistantOffered
@@ -189,7 +194,7 @@ export class BhSettingsView extends HTMLElement {
       </adw-preferences-group>
 
       <div class="bh-subhead">Tool-Gruppen${total ? ` · ${total} Tools` : ''}</div>
-      <adw-preferences-group>${groups}${this.catalogRow()}</adw-preferences-group>
+      <adw-preferences-group>${groups}</adw-preferences-group>
 
       <div class="bh-set-actions">
         <button class="adw-button suggested-action" data-act="save">Speichern</button>
