@@ -345,7 +345,12 @@ function mutateKindJahr(
         kind.jahre = jahre;
         let jahr = jahre.find((j) => (j as { jahr?: number }).jahr === year);
         if (!jahr) {
-            jahr = { jahr: year };
+            // A year entry the schema accepts: `kindergeld_anspruch` is NOT optional in the est
+            // schema (E0500702), so a year block created without it made the whole manifest
+            // mutation fail — the intake could not write the household block for a child whose
+            // year had no entry yet. The claim itself stays the person's fact: 0 means "no claim
+            // entered yet", and the Kinder screen edits it.
+            jahr = { jahr: year, kindergeld_anspruch: 0 };
             jahre.push(jahr);
         }
         fn(jahr);
