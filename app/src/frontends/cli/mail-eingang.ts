@@ -18,7 +18,7 @@ import {
     storeMailEingangPassword,
 } from '../../core/mail/mail-eingang-secret.ts';
 import { createPresenterSession } from '../../core/presenters/session.ts';
-import { ensureDemoSeeded } from './demo.ts';
+import { ensureDemoSeeded } from '../../core/actions/demo-seed.ts';
 import { runAndExit } from './output.ts';
 
 const entityOption = {

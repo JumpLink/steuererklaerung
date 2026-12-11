@@ -161,7 +161,7 @@ export const CLI_PARITY: Readonly<Record<string, ParityEntry>> = {
     'config add-entity': { catalog: 'update_entity', writes: true },
     'config init': { catalog: 'update_entity', writes: true },
     'config migrate': {
-        gap: 'assembles the manifest from the seven legacy config files - a write the next slice adds',
+        exempt: 'person-only: config_migrate - it changes where the configuration lives — the scattered files become one manifest — and writes a backup of them',
     },
     'config remove-entity': { catalog: 'remove_entity', writes: true },
     'config rename-entity': { catalog: 'update_entity', writes: true },
@@ -179,22 +179,18 @@ export const CLI_PARITY: Readonly<Record<string, ParityEntry>> = {
     'contracts speichern': { tool: 'contracts_save', writes: true },
     'contracts vorschlag': { tool: 'contracts_suggest_from_document' },
     'contracts zeigen': { tool: 'contracts_get' },
-    'demo seed': { gap: 'builds the demo workspace - a write the next slice adds' },
-    'elster aufgabebilanz export': { gap: 'exports the EÜR annex as a file - a write that produces a file' },
+    'demo seed': { catalog: 'seed_demo', writes: true },
+    'elster aufgabebilanz export': { catalog: 'aufgabebilanz_export', writes: true },
     'elster aufgabebilanz report': { catalog: 'aufgabebilanz_report' },
     'elster crosscheck': { tool: 'elster_cross_checks' },
     'elster datenschutz': { gap: 'the catalog action is person-only' },
     'elster eric': { gap: 'sets up the ERiC installation - a write the next slice adds' },
     'elster est generate-xml': { catalog: 'generate_est_xml' },
     'elster est intake-entlastung': { catalog: 'save_est_jahr', writes: true },
-    'elster est intake-haushalt': {
-        gap: 'writes the household into the child-year rows - a write the next slice adds',
-    },
-    'elster est intake-kinderbetreuung': {
-        gap: 'writes the child care into the child-year rows - a write the next slice adds',
-    },
+    'elster est intake-haushalt': { catalog: 'est_intake_haushalt', writes: true },
+    'elster est intake-kinderbetreuung': { catalog: 'est_intake_kinderbetreuung', writes: true },
     'elster est intake-lohnersatz': { catalog: 'save_est_jahr', writes: true },
-    'elster est pruefblatt': { gap: 'writes the review sheet as PDF - a write that produces a file' },
+    'elster est pruefblatt': { catalog: 'est_pruefblatt', writes: true },
     'elster est report': { catalog: 'est_report' },
     'elster est validate-eric': { catalog: 'validate_est_eric' },
     'elster euer generate-xml': { catalog: 'generate_euer_xml' },
@@ -211,7 +207,7 @@ export const CLI_PARITY: Readonly<Record<string, ParityEntry>> = {
     'elster kontoabfrage': { exempt: 'secret: asks the tax office and needs the ELSTER PIN' },
     'elster lock': { tool: 'elster_lock_period', writes: true },
     'elster pin': { exempt: 'secret: stores the ELSTER PIN in the keyring' },
-    'elster reclassify': { gap: 'reclassifies a transaction - a write; its decision log comes with it' },
+    'elster reclassify': { catalog: 'record_classification_decision_with_log', writes: true },
     'elster setup': { gap: 'sets up the ERiC installation - a write the next slice adds' },
     'elster signoff revoke': { tool: 'revoke_signoff', writes: true },
     'elster signoff sign': {
@@ -230,7 +226,7 @@ export const CLI_PARITY: Readonly<Record<string, ParityEntry>> = {
     'elster ustva generate-xml': { catalog: 'generate_ustva_xml' },
     'elster ustva report': { catalog: 'ustva_report' },
     'elster ustva validate-eric': { catalog: 'validate_ustva_eric' },
-    'elster wizard': { gap: 'plans the return - a write that records the plan' },
+    'elster wizard': { catalog: 'tax_return_plan' },
     'filing attach-doc': { tool: 'attach_filing_document', writes: true },
     'filing detach-doc': { tool: 'detach_filing_document', writes: true },
     'filing docs': { tool: 'list_filing_documents' },
@@ -241,11 +237,11 @@ export const CLI_PARITY: Readonly<Record<string, ParityEntry>> = {
     'filing record': { tool: 'record_filing', writes: true },
     'filing remove': { tool: 'remove_filing', writes: true },
     'finanzierung bedarf': { catalog: 'compute_financing_need' },
-    'finanzierung darlehen': { gap: 'computes a repayment schedule - the plan a financing needs' },
+    'finanzierung darlehen': { catalog: 'financing_loan_plan' },
     'finanzierung haushalt': { catalog: 'compute_household_budget' },
-    'finanzierung mix': { gap: 'computes a mix of financings - the plan a financing needs' },
+    'finanzierung mix': { catalog: 'financing_mix' },
     'finanzierung szenario': { catalog: 'compute_financing_scenarios' },
-    'finanzierung tragbar': { gap: 'computes the affordability - the plan a financing needs' },
+    'finanzierung tragbar': { catalog: 'financing_max_loan' },
     'finanzierung unterlagen': { catalog: 'compute_financing_documents' },
     'fints accounts': { gap: 'lists the bank accounts - the bank may ask for a TAN' },
     'fints balance': { gap: 'asks the bank for the balance - the bank may ask for a TAN' },
@@ -257,7 +253,7 @@ export const CLI_PARITY: Readonly<Record<string, ParityEntry>> = {
     'fristen ics': {
         exempt: 'local-file: writes the calendar file the person subscribes to; the deadlines themselves are readable via list_open_items and list_upcoming_deadlines',
     },
-    'fristen notify': { gap: 'writes a desktop notification - a write on the desktop' },
+    'fristen notify': { catalog: 'notify_deadlines', writes: true },
     'hinweise liste': { tool: 'hinweise_list' },
     'hinweise ok': { tool: 'hinweise_ok', writes: true },
     'invoices e-rechnung lesen': { tool: 'invoices_e_rechnung_lesen' },
@@ -293,17 +289,17 @@ export const CLI_PARITY: Readonly<Record<string, ParityEntry>> = {
     'invoices self list': { tool: 'invoices_list' },
     'invoices self mahnung': { tool: 'forderungen_mahnung_versandt', writes: true },
     'invoices self mark-paid': { tool: 'invoices_mark_paid', writes: true },
-    'invoices self pdf': { gap: 'writes the invoice as PDF - a write that produces a file' },
+    'invoices self pdf': { catalog: 'outgoing_invoice_pdf', writes: true },
     'invoices self projekt': { tool: 'invoices_project_set', writes: true },
     'invoices self show': { tool: 'invoices_get' },
     'invoices self suggest-paid': { tool: 'invoices_suggest_paid' },
-    'invoices self xml': { gap: 'writes the invoice as XML - a write that produces a file' },
+    'invoices self xml': { catalog: 'outgoing_invoice_xml', writes: true },
     'laufende-kosten entscheiden': { tool: 'laufende_kosten_entscheiden', writes: true },
     'laufende-kosten liste': { tool: 'laufende_kosten_list' },
-    'ledger import': { gap: 'folds the NDJSON store into the SQLite ledger - a write' },
-    'ledger init': { gap: 'seeds the ledger schema and the chart of accounts - a write' },
+    'ledger import': { catalog: 'ledger_import', writes: true },
+    'ledger init': { catalog: 'ledger_init', writes: true },
     'ledger status': { catalog: 'ledger_status' },
-    mcp: { gap: 'starts the MCP server - it runs inside the app anyway' },
+    mcp: { exempt: 'local-file: starts the very MCP server the agent is talking to' },
     'paperless classify-documents': { catalog: 'classify_documents', writes: true },
     'paperless correspondent': { catalog: 'get_paperless_correspondent' },
     'paperless correspondents': { tool: 'paperless_list_correspondents' },
@@ -349,7 +345,7 @@ export const CLI_PARITY: Readonly<Record<string, ParityEntry>> = {
     'projects rule': { catalog: 'remember_project_rule', writes: true },
     'projects rules': { catalog: 'list_project_rules' },
     'projects show': { catalog: 'get_project' },
-    'projects suggest': { gap: 'suggests projects - it needs the recurring schedules and the time entries' },
+    'projects suggest': { catalog: 'suggest_projects' },
     'projects unassign': { catalog: 'unassign_project', writes: true },
     'qonto bank-account': { catalog: 'get_qonto_bank_account' },
     'qonto bank-accounts': { tool: 'qonto_get_account_summary' },
@@ -371,7 +367,7 @@ export const CLI_PARITY: Readonly<Record<string, ParityEntry>> = {
     'reconcile document': { tool: 'match_document_to_store_transaction', writes: true },
     'reconcile open-items': { tool: 'dms_apply_reconcile_open_items', writes: true },
     'reconcile status': { tool: 'get_reconciliation_status' },
-    'reconcile store': { gap: 'reconciles the store - a write' },
+    'reconcile store': { catalog: 'reconcile_store_batch', writes: true },
     'sync match-qonto-paperless': {
         gap: 'matches Qonto transactions with Paperless and updates the matched ones - a write',
     },
@@ -379,7 +375,7 @@ export const CLI_PARITY: Readonly<Record<string, ParityEntry>> = {
     'time add': { catalog: 'add_time_entry', writes: true },
     'time assign': { catalog: 'assign_time_project', writes: true },
     'time bill': { catalog: 'create_invoice_from_time', writes: true },
-    'time import': { gap: 'imports the legacy tracker CSV into time entries - a write that reads a CSV' },
+    'time import': { catalog: 'import_time_csv', writes: true },
     'time list': { catalog: 'list_time_entries' },
     'time remove': { catalog: 'remove_time_entry', writes: true },
     'time report': { catalog: 'time_report' },
@@ -397,7 +393,7 @@ export const CLI_PARITY: Readonly<Record<string, ParityEntry>> = {
     'transactions sync': { gap: 'pulls the new transactions of every source into the store - a write' },
     'transactions undo-import': { catalog: 'undo_import_batch', writes: true },
     'umsatz-aufstellung': { catalog: 'build_revenue_listing' },
-    web: { gap: 'starts the web server - it runs inside the app anyway' },
+    web: { exempt: 'local-file: starts the web server - it runs inside the app anyway' },
     'zve record': { catalog: 'record_zve', writes: true },
     'zve remove': { catalog: 'remove_zve', writes: true },
     'zve suggest': { catalog: 'suggest_zve' },
@@ -406,22 +402,26 @@ export const CLI_PARITY: Readonly<Record<string, ParityEntry>> = {
 /**
  * The number of gaps the parity table is allowed to have.
  *
- * The ratchet: it is the count at the end of this slice (ADR 0006 step 2d, slice 2). A later
+ * The ratchet: it is the count at the end of this slice (ADR 0006 step 2d, slice 3). A later
  * slice lowers it. Raising it is a regression — the test below fails when the gap count rises
  * above this constant, so a new CLI command without a row here is a test failure, not a silent
  * hole.
  *
- * Slice 2 closed every gap that is a READ: the approvals, the journal, the projects, the time
- * entries, the ledger, the configuration, the API probe, the Paperless and Qonto lookups, the
- * financing calculations, the exports, the revenue listing, the tax account and the ELSTER XML
- * builds with their ERiC checks. What is left are the WRITES (the next slice) and the FinTS
- * commands, where the bank may ask for a TAN.
+ * Slice 2 closed every gap that is a READ. Slice 3 closed the LOCAL WRITES and the PLANS: the
+ * ledger, the demo seed, the config migration, the ESt intake, the decision log, the readiness
+ * plan, the Prüfblatt, the annexes, the project suggestion, the three financing calculations, the
+ * store reconciliation, the time import, the invoice exports and the deadline reminder.
+ *
+ * What is left are the gaps that reach OUT of the app and the ones that carry a credential: the
+ * FinTS commands (the bank may ask for a TAN), the INWX and the Qonto writes (they send mail or
+ * need an account), the Paperless writes that fetch (LLM extraction, duplicates, the Amazon
+ * receipts), the mailbox setup (it stores a password) and the ERiC installation.
  *
  * The one exception is a gap that was HIDDEN behind a wrong row: `sync match-qonto-paperless`
  * pointed at a read-only tool that never did what the command does. The write check (see the
  * `writes` flag above) found it; the honest row is a gap, and the count says so.
  */
-export const MAX_PARITY_GAPS = 47;
+export const MAX_PARITY_GAPS = 26;
 
 /**
  * The exemption category of a row, or `null` when the row is not an exemption.

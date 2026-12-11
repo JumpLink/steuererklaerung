@@ -51,7 +51,7 @@ import {
 import { createPresenterSession, type PresenterSession } from '../../core/presenters/session.ts';
 import type { EntityModel } from '../../core/presenters/workspace.ts';
 import { fmtDe } from '../../core/lib/money.ts';
-import { ensureDemoSeeded } from './demo.ts';
+import { ensureDemoSeeded } from '../../core/actions/demo-seed.ts';
 import { runAndExit } from './output.ts';
 
 /** `--entity` omitted on a read command falls back to the manifest's default business entity. */

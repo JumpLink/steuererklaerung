@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eu.jumplink.Steuererklaerung\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/steuererklaerung/issues\n"
-"POT-Creation-Date: 2026-12-11 08:53+0100\n"
+"POT-Creation-Date: 2026-12-11 11:54+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -768,83 +768,89 @@ msgstr ""
 msgid "No child with IdNr “{idnr}” in the est config."
 msgstr ""
 
-#: src/core/actions/elster/est-intake.ts:418
+#: src/core/actions/elster/est-intake.ts:355
+msgid ""
+"The child with IdNr “{idnr}” has no entry for {year} yet. Enter the yearly "
+"Kindergeld claim for {year} first (Settings → Children)."
+msgstr ""
+
+#: src/core/actions/elster/est-intake.ts:428
 msgid ""
 "Did you (the child’s parents) live apart during the year — at least for a "
 "while, no longer sharing a household?"
 msgstr ""
 
-#: src/core/actions/elster/est-intake.ts:426
+#: src/core/actions/elster/est-intake.ts:436
 msgid "From which month did you live apart?"
 msgstr ""
 
-#: src/core/actions/elster/est-intake.ts:427
+#: src/core/actions/elster/est-intake.ts:437
 msgid "For example the month the other parent moved out. Empty = from January."
 msgstr ""
 
-#: src/core/actions/elster/est-intake.ts:434
+#: src/core/actions/elster/est-intake.ts:444
 msgid "Until which month did the separation last?"
 msgstr ""
 
-#: src/core/actions/elster/est-intake.ts:436
+#: src/core/actions/elster/est-intake.ts:446
 msgid ""
 "Empty = through the end of the year. Only fill this in if you shared a "
 "household again in the same year."
 msgstr ""
 
-#: src/core/actions/elster/est-intake.ts:444
+#: src/core/actions/elster/est-intake.ts:454
 msgid "Who did the child live with during the separation?"
 msgstr ""
 
-#: src/core/actions/elster/est-intake.ts:446
+#: src/core/actions/elster/est-intake.ts:456
 msgid "With me"
 msgstr ""
 
-#: src/core/actions/elster/est-intake.ts:447
+#: src/core/actions/elster/est-intake.ts:457
 msgid "With the other parent"
 msgstr ""
 
-#: src/core/actions/elster/est-intake.ts:449
+#: src/core/actions/elster/est-intake.ts:459
 msgid ""
 "The §24b months only count for the parent whose household the child belonged "
 "to."
 msgstr ""
 
-#: src/core/actions/elster/est-intake.ts:454
+#: src/core/actions/elster/est-intake.ts:464
 msgid "Did the child belong to your household while you shared one?"
 msgstr ""
 
-#: src/core/actions/elster/est-intake.ts:455
+#: src/core/actions/elster/est-intake.ts:465
 msgid ""
 "Before/after the separation — or the whole year if you lived together. "
 "Almost always yes."
 msgstr ""
 
-#: src/core/actions/elster/est-intake.ts:483
+#: src/core/actions/elster/est-intake.ts:493
 msgid ""
 "No separation during the year → a shared household throughout; §24b (single "
 "parents) does not apply."
 msgstr ""
 
-#: src/core/actions/elster/est-intake.ts:497
+#: src/core/actions/elster/est-intake.ts:507
 msgid ""
 "The separation ends before it starts — the months were swapped; please check."
 msgstr ""
 
-#: src/core/actions/elster/est-intake.ts:511
+#: src/core/actions/elster/est-intake.ts:521
 msgid ""
 "A shared household again after the separation (from month {month}) — the KBK "
 "block can only carry ONE “shared” period; please add the second one in the "
 "settings."
 msgstr ""
 
-#: src/core/actions/elster/est-intake.ts:527
+#: src/core/actions/elster/est-intake.ts:537
 msgid ""
 "The child was with the other parent during the separation → no §24b months "
 "on your side."
 msgstr ""
 
-#: src/core/actions/elster/est-intake.ts:536
+#: src/core/actions/elster/est-intake.ts:546
 msgid ""
 "The child was with you during the separation → {n} month as a single parent "
 "(§24b: {n}/12)."
@@ -854,58 +860,58 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/core/actions/elster/est-intake.ts:595
+#: src/core/actions/elster/est-intake.ts:605
 msgid ""
 "Did you receive or repay tax-free Lohnersatzleistungen during the year "
 "(Elterngeld, Arbeitslosengeld, Krankengeld, Mutterschaftsgeld …)?"
 msgstr ""
 
-#: src/core/actions/elster/est-intake.ts:598
+#: src/core/actions/elster/est-intake.ts:608
 msgid ""
 "These benefits are tax-free but raise the tax rate on your remaining income "
 "(Progressionsvorbehalt §32b)."
 msgstr ""
 
-#: src/core/actions/elster/est-intake.ts:607
+#: src/core/actions/elster/est-intake.ts:617
 msgid "How much did you receive this year (€)?"
 msgstr ""
 
-#: src/core/actions/elster/est-intake.ts:608
+#: src/core/actions/elster/est-intake.ts:618
 msgid ""
 "The amount received in the calendar year. 0 if you only repaid this year."
 msgstr ""
 
-#: src/core/actions/elster/est-intake.ts:616
+#: src/core/actions/elster/est-intake.ts:626
 msgid "How much did you repay this year (€)?"
 msgstr ""
 
-#: src/core/actions/elster/est-intake.ts:618
+#: src/core/actions/elster/est-intake.ts:628
 msgid ""
 "For example Elterngeld from last year that you repay in instalments or in "
 "full. 0 if there was no repayment."
 msgstr ""
 
-#: src/core/actions/elster/est-intake.ts:632
+#: src/core/actions/elster/est-intake.ts:642
 msgid "No Lohnersatzleistungen → no Progressionsvorbehalt (§32b)."
 msgstr ""
 
-#: src/core/actions/elster/est-intake.ts:644
+#: src/core/actions/elster/est-intake.ts:654
 msgid ""
 "The repayment is larger (net {amount} €) → a negative Progressionsvorbehalt "
 "lowers the tax rate."
 msgstr ""
 
-#: src/core/actions/elster/est-intake.ts:652
+#: src/core/actions/elster/est-intake.ts:662
 msgid ""
 "net {amount} € tax-free, but they raise the tax rate on your remaining "
 "income."
 msgstr ""
 
-#: src/core/actions/elster/est-intake.ts:656
+#: src/core/actions/elster/est-intake.ts:666
 msgid "received and repaid cancel each other out → no effect on the tax rate."
 msgstr ""
 
-#: src/core/actions/elster/est-intake.ts:657
+#: src/core/actions/elster/est-intake.ts:667
 msgid ""
 "What counts is the year of receipt/payment (§11) — repayments count in the "
 "year they are paid."

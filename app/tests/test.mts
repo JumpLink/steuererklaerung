@@ -83,6 +83,7 @@ import catalogReadsSuite from './unit/commands/catalog-reads.test.ts';
 import catalogReads2Suite from './unit/commands/catalog-reads-2.test.ts';
 import catalogXmlReadsSuite from './unit/commands/catalog-xml-reads.test.ts';
 import catalogParityActions from './unit/commands/catalog-parity-actions.test.ts';
+import catalogGapActions3 from './unit/commands/catalog-gap-actions-3.test.ts';
 import commandNesting from './unit/commands/nesting.test.ts';
 import setupGaps from './unit/actions/setup-gaps.test.ts';
 import mcpClients from './unit/actions/mcp-clients.test.ts';
@@ -333,6 +334,7 @@ run({
     catalogReads2Suite,
     catalogXmlReadsSuite,
     catalogParityActions,
+    catalogGapActions3,
     commandNesting,
     setupGaps,
     mcpClients,

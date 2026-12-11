@@ -485,6 +485,69 @@ export const CATALOG_COVERAGE: Record<string, CatalogCoverage> = {
     // A SOFT delete: the document leaves the lists but stays restorable for Paperless' retention
     // window. The CLI's `paperless trash` calls the same `paperlessTrashDocument`.
     trash_paperless_document: { state: 'generated' },
+
+    // ── The parity gaps, slice 3 ───────────────────────────────────────────────────────────
+    // The ledger: `ledger init` and `ledger import` call the same `ledgerInit` and
+    // `ledgerImportFromStore`. The import overwrites the ledger's rows, so it refuses without
+    // `force` — the flag is part of the action, not a separate gate.
+    ledger_init: { state: 'generated' },
+    ledger_import: { state: 'generated' },
+
+    // The demo seed writes into the DEMO directory — never into the person's own store. The CLI's
+    // `demo seed` calls the same `seedDemo`.
+    seed_demo: { state: 'generated' },
+
+    // Person-only (c): the migration moves the scattered config files into ONE manifest and
+    // writes a backup of them — it changes WHERE the configuration lives. Where the person's
+    // books live is the person's call.
+    config_migrate: {
+        state: 'exempt',
+        reason: 'Person-only (c): it changes where the configuration lives — the scattered files become one manifest — and writes a backup of them.',
+    },
+
+    // The private ESt intake: the household timeline and the childcare costs of a child. The
+    // CLI's `elster est intake-haushalt` / `intake-kinderbetreuung` call the same core functions.
+    est_intake_haushalt: { state: 'generated' },
+    est_intake_kinderbetreuung: { state: 'generated' },
+
+    // The bookkeeping decision for one transaction, WITH its decision log. The CLI's
+    // `elster reclassify` does both in one go and shows the log, so this action is the one the
+    // parity row points at.
+    record_classification_decision_with_log: { state: 'generated' },
+
+    // The filing: the readiness plan, the Prüfblatt and the annexes of the Aufgabebilanz. The
+    // CLI's `elster wizard`, `elster est pruefblatt` and `elster aufgabebilanz export` call the
+    // same core functions.
+    tax_return_plan: { state: 'generated' },
+    est_pruefblatt: { state: 'generated' },
+    aufgabebilanz_export: { state: 'generated' },
+
+    // The projects: the suggestion which project a recurring invoice belongs to. The CLI's
+    // `projects suggest` calls the same `suggestProjects`.
+    suggest_projects: { state: 'generated' },
+
+    // The financing: three pure calculations. The CLI's `finanzierung darlehen` / `mix` /
+    // `tragbar` call the same kernel.
+    financing_loan_plan: { state: 'generated' },
+    financing_mix: { state: 'generated' },
+    financing_max_loan: { state: 'generated' },
+
+    // The reconciliation against the local store, in bulk. The CLI's `reconcile store` calls the
+    // same `reconcileStoreBatch`.
+    reconcile_store_batch: { state: 'generated' },
+
+    // The time import from the old tracker's CSV. The CLI's `time import` calls the same
+    // `parseLegacyTimeCsv` and `importTimeRows`.
+    import_time_csv: { state: 'generated' },
+
+    // The exports of an own invoice: the PDF and the XRechnung XML. The CLI's `invoices self pdf`
+    // / `invoices self xml` call the same core functions.
+    outgoing_invoice_pdf: { state: 'generated' },
+    outgoing_invoice_xml: { state: 'generated' },
+
+    // The deadline reminder. It raises a DESKTOP NOTIFICATION on the person's screen — it reaches
+    // out of the app, so it asks for the person's approval.
+    notify_deadlines: { state: 'generated' },
 };
 
 /** The catalog actions whose input carries a secret. */

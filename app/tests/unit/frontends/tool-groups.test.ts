@@ -120,6 +120,9 @@ export default async () => {
                 'compute_financing_need',
                 'compute_financing_scenarios',
                 'compute_household_budget',
+                'financing_loan_plan',
+                'financing_max_loan',
+                'financing_mix',
                 'suggest_zve',
             ]);
         });
