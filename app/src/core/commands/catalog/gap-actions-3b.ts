@@ -50,7 +50,11 @@ import { defaultEntityFor } from '../../config/entities.ts';
 import { loadPaperlessConfig } from '../../config/accessors.ts';
 import { loadMailEingang, saveMailEingang } from '../../config/accessors.ts';
 import { loadFinTSConfig } from '../../config/index.ts';
-import { clearMailEingangPassword, hasStoredMailEingangPassword } from '../../mail/mail-eingang-secret.ts';
+import {
+    clearMailEingangPassword,
+    hasStoredMailEingangPassword,
+    lookupMailEingangPassword,
+} from '../../mail/mail-eingang-secret.ts';
 import { mailEingangStatus } from '../../actions/mail-eingang.ts';
 import { paperlessDocumentTypes, paperlessTags, paperlessTagsAll } from '../../actions/paperless/read.ts';
 import { setupPaperlessFields } from '../../actions/paperless/setup.ts';
@@ -191,13 +195,31 @@ const GAP_ACTIONS_3B = {
                     'The mailbox setup needs a server and a login name: pass host and username, or set them once.',
                 );
             }
+            const port = input.port ?? old?.port ?? 993;
+            const security = input.security ?? old?.security ?? 'tls';
+            // The stored password is keyed by the entity, not by the server. Pointing a mailbox
+            // that has one at another server (or re-creating a removed setup) would hand the
+            // person's password to that server on the next fetch — so the connection fields
+            // change only while no password is stored, or stay exactly as they are.
+            const sameConnection =
+                old !== null &&
+                old !== undefined &&
+                host === old.host &&
+                username === old.username &&
+                port === (old.port ?? 993) &&
+                security === (old.security ?? 'tls');
+            if (!sameConnection && lookupMailEingangPassword(entityId) !== null) {
+                throw new Error(
+                    'A password is stored for this mailbox, so its server, port, security and login name are the person’s to change in the app. The folder, the sender filter and the start-up fetch may change.',
+                );
+            }
             // A blank sender filter means "all senders" — the CLI's own rule.
             const sender = input.sender !== undefined ? input.sender.trim() : (old?.sender ?? '');
             saveMailEingang(entityId, {
                 host,
                 username,
-                port: input.port ?? old?.port ?? 993,
-                security: input.security ?? old?.security ?? 'tls',
+                port,
+                security,
                 folder: input.folder ?? old?.folder ?? 'INBOX',
                 ...(sender ? { sender } : {}),
                 ...(input.onStart !== undefined

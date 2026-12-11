@@ -290,6 +290,35 @@ export default async () => {
             expect(rows.some((r) => r.action === 'remove_mailbox')).toBe(true);
         });
 
+        await it('keeps the server of a mailbox with a stored password', async () => {
+            // The password is keyed by the entity, not by the server: pointing the mailbox at
+            // another server would hand the password to that server on the next fetch.
+            useDemoManifest();
+            await runAction('setup_mailbox', { host: 'imap.example.invalid', username: 'post@example.invalid' }, RUN);
+            vi.stubEnv('STEUER_MAIL_EINGANG_PASSWORD', 'demo-password');
+
+            await expect(
+                runAction('setup_mailbox', { host: 'imap.other.invalid', username: 'post@example.invalid' }, RUN),
+            ).rejects.toThrow(/password is stored/);
+            await expect(runAction('setup_mailbox', { port: 143 }, RUN)).rejects.toThrow(/password is stored/);
+
+            // The folder and the filter are not part of the connection — they may change.
+            const result = (await runAction('setup_mailbox', { folder: 'Belege' }, RUN)) as {
+                host: string | null;
+                folder: string | null;
+            };
+            expect(result.host).toBe('imap.example.invalid');
+            expect(result.folder).toBe('Belege');
+        });
+
+        await it('refuses to re-create a removed mailbox while a password is stored', async () => {
+            useDemoManifest();
+            vi.stubEnv('STEUER_MAIL_EINGANG_PASSWORD', 'demo-password');
+            await expect(
+                runAction('setup_mailbox', { host: 'imap.example.invalid', username: 'post@example.invalid' }, RUN),
+            ).rejects.toThrow(/password is stored/);
+        });
+
         await it('keeps the mailbox password to the person — the delete is person-only', async () => {
             const action = CATALOG['delete_mailbox_password'];
             expect(action.personOnly).toBe(true);
