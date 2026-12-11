@@ -1,10 +1,11 @@
 import type { CommandModule } from 'yargs';
 
 import { matchQontoPaperless } from '../../../core/actions/sync/match-qonto-paperless.ts';
+import { runAutoMatch } from '../../../core/actions/sync/auto-match.ts';
 import { syncPaperlessToQonto } from '../../../core/actions/sync/push-to-qonto.ts';
 import { getDefaultBankAccountId, getQontoEnv } from '../../../core/clients/qonto/index.ts';
 import { pickArgv } from '../output.ts';
-import { runInteractiveMatch, runAutoMatch } from './interactive.ts';
+import { runInteractiveMatch } from './interactive.ts';
 
 export const syncCommand: CommandModule = {
     command: 'sync',
@@ -71,6 +72,12 @@ export const syncCommand: CommandModule = {
                         });
                         if (auto) {
                             const result = await runAutoMatch(report);
+                            for (const entry of result.entries) {
+                                const where = entry.documentId != null ? ` #${entry.documentId}` : '';
+                                const what = entry.message ?? entry.outcome;
+                                if (entry.outcome === 'error') console.error(`${what}${where}`);
+                                else console.log(`${entry.outcome}${where}: ${what}`);
+                            }
                             console.log(
                                 `Imported ${result.imported}, updated ${result.updated}, skipped ${result.skipped}, errors ${result.errors}`,
                             );

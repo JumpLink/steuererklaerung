@@ -105,6 +105,7 @@ import recurringSchedules from './unit/actions/recurring-schedules.test.ts';
 import sendInvoiceEmail from './unit/actions/send-invoice-email.test.ts';
 import syncPlan from './unit/sync/sync-plan.test.ts';
 import syncService from './unit/sync/sync-service.test.ts';
+import syncAutoMatch from './unit/sync/sync-auto-match.test.ts';
 import qontoGate from './unit/invoices/qonto-gate.test.ts';
 import invoiceMail from './unit/mail/invoice-mail.test.ts';
 import invoiceMailE2e from './unit/mail/invoice-mail-e2e.test.ts';
@@ -356,6 +357,7 @@ run({
     sendInvoiceEmail,
     syncPlan,
     syncService,
+    syncAutoMatch,
     qontoGate,
     invoiceMail,
     invoiceMailE2e,
