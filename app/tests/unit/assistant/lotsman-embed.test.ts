@@ -395,7 +395,13 @@ export default async () => {
             // catalog rather than written down here: `describeMcpTools` registers them, and the
             // registration hands their names and their facts to the core. So the tiered list is
             // the hand-written tiers plus the generated names.
-            const tiered = [...APPROVAL_TOOLS, ...WITHHELD_TOOLS, ...AUTONOMOUS_TOOLS, ...generatedActions()];
+            //
+            // A generated READ is not a write tool (ADR 0006 step 2b): its tool carries
+            // `readOnlyHint: true`, so `describeMcpTools` calls it read-only and it belongs to no
+            // tier — a tier would say "this is a write" and under `confirm-writes` that would put
+            // a plain question to the person.
+            const generatedWrites = generatedActions().filter((name) => writeTierOf(name) !== null);
+            const tiered = [...APPROVAL_TOOLS, ...WITHHELD_TOOLS, ...AUTONOMOUS_TOOLS, ...generatedWrites];
             expect(new Set(tiered).size).toBe(tiered.length);
             for (const name of writeTools) expect(writeTierOf(name) === null).toBe(false);
             expect([...writeTools].sort().join(',')).toBe([...tiered].sort().join(','));

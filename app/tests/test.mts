@@ -22,6 +22,7 @@ import desktopCommandWrites from './unit/frontends/desktop/command-writes.test.t
 import desktopReadClient from './unit/desktop/read-client.test.ts';
 import desktopReadQueries from './unit/desktop/read-queries.test.ts';
 import cliCancel from './unit/frontends/cli/cancel.test.ts';
+import cliParity from './unit/frontends/cli-parity.test.ts';
 import paperlessCancel from './unit/core/actions/paperless/cancel.test.ts';
 import launchModeSuite from './unit/desktop/launch-mode.test.ts';
 import breakpointOrder from './unit/desktop/breakpoint-order.test.ts';
@@ -77,6 +78,7 @@ import commandPreconditions from './unit/commands/preconditions.test.ts';
 import mcpPreconditions from './unit/commands/mcp-preconditions.test.ts';
 import commandCatalog from './unit/commands/catalog.test.ts';
 import catalogToolsSuite from './unit/commands/catalog-tools.test.ts';
+import catalogReadsSuite from './unit/commands/catalog-reads.test.ts';
 import commandNesting from './unit/commands/nesting.test.ts';
 import setupGaps from './unit/actions/setup-gaps.test.ts';
 import mcpClients from './unit/actions/mcp-clients.test.ts';
@@ -323,6 +325,7 @@ run({
     mcpPreconditions,
     commandCatalog,
     catalogToolsSuite,
+    catalogReadsSuite,
     commandNesting,
     setupGaps,
     mcpClients,
@@ -529,6 +532,7 @@ run({
     desktopReadClient,
     desktopReadQueries,
     cliCancel,
+    cliParity,
     paperlessCancel,
     launchModeSuite,
     breakpointOrder,
