@@ -54,6 +54,17 @@ export interface RunActionOptions {
  * Run the named action with the given input, through the command layer.
  *
  * The action's answer comes back as it is. An action that throws throws here, unchanged.
+ *
+ * ## A READ is not a command
+ *
+ * An action with `effects: 'read'` changes nothing. It gets **no id, no journal row and no
+ * serialization**: the command layer validates the input against the schema and runs the action,
+ * and that is all. A journal row for a read would be noise — the journal answers "what changed",
+ * and a read changed nothing — and it would grow the ledger with a row per question asked.
+ *
+ * The scope caveat: a read that runs INSIDE a local write sees that write's uncommitted data,
+ * because the write's transaction is still open. A read is not a snapshot of the world before the
+ * write; it is the state at the moment it runs.
  */
 export async function runAction(name: string, input: unknown, opts: RunActionOptions): Promise<unknown> {
     // The catalog first, the registry second: the catalog IS the catalog, whether anybody
@@ -62,6 +73,16 @@ export async function runAction(name: string, input: unknown, opts: RunActionOpt
     // where the MCP server's own actions live.
     const action = opts.action ?? CATALOG[name] ?? getAction(name);
     if (!action) throw new Error(`There is no action named ${name}.`);
+
+    // A READ: validate and run. No envelope, no journal row, no serialization — the action
+    // changes nothing, so there is nothing to journal and nothing to replay.
+    if (action.effects === 'read') {
+        const parsed = action.input.safeParse(input);
+        if (!parsed.success) {
+            throw new Error(`The input for ${name} does not fit its schema: ${parsed.error.message}`);
+        }
+        return action.run(parsed.data, { extra: opts.context?.extra });
+    }
 
     const now = opts.now ?? (() => new Date());
     const device = opts.device ?? deviceId();
