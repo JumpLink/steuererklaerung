@@ -72,6 +72,28 @@ export interface ActionDefinition {
      */
     primaryOnly?: boolean;
     /**
+     * True for an action only the PERSON may run — the agent must never run it, however it is
+     * reached.
+     *
+     * An action is person-only when it
+     *
+     *   - (a) changes what the assistant or any agent may do: the autonomy level, the MCP groups,
+     *     the approvals, the write tiers;
+     *   - (b) records the person's own consent or acknowledgement (a privacy notice, a licence
+     *     duty);
+     *   - (c) changes where data or backups go, or how they are encrypted: the backup recipient
+     *     and key, the sync targets, a DMS or remote endpoint;
+     *   - (d) signs or submits.
+     *
+     * The reason is REQUIRED when the flag is set: the flag says "no", the reason says why, and
+     * the reason is what a reader checks when the rule is questioned.
+     */
+    personOnly?: boolean;
+    /**
+     * Why this action is person-only — one line, required when {@link personOnly} is set.
+     */
+    personOnlyReason?: string;
+    /**
      * For an action that reports failure in its result instead of throwing (an MCP tool answers
      * `isError: true`): the reason when `answer` is such a failure, otherwise `null`. The command is
      * then journalled as rejected, with the answer as it is.
@@ -115,9 +137,23 @@ export function defineAction<Shape extends z.ZodRawShape>(definition: {
     /** What the action does beyond the ledger. REQUIRED — see {@link ActionEffects}. */
     effects: ActionEffects;
     primaryOnly?: boolean;
+    /** True when only the person may run this action — see {@link ActionDefinition.personOnly}. */
+    personOnly?: boolean;
+    /** Why only the person may run it. REQUIRED when `personOnly` is set. */
+    personOnlyReason?: string;
     rejection?: (answer: unknown) => string | null;
     run(input: z.infer<z.ZodObject<Shape>>, context?: CommandContext): Promise<unknown> | unknown;
 }): TypedActionDefinition<z.infer<z.ZodObject<Shape>>> {
+    // The flag and the reason belong together: a person-only action without a reason is a rule
+    // nobody can check, and a reason without the flag is a comment.
+    if (definition.personOnly && !definition.personOnlyReason?.trim()) {
+        throw new Error(
+            `The action ${definition.name} is person-only, so it needs a personOnlyReason: what makes it one.`,
+        );
+    }
+    if (!definition.personOnly && definition.personOnlyReason) {
+        throw new Error(`The action ${definition.name} has a personOnlyReason but is not person-only.`);
+    }
     return {
         name: definition.name,
         schemaVersion: definition.schemaVersion,
@@ -125,6 +161,8 @@ export function defineAction<Shape extends z.ZodRawShape>(definition: {
         description: definition.description,
         effects: definition.effects,
         primaryOnly: definition.primaryOnly,
+        personOnly: definition.personOnly,
+        personOnlyReason: definition.personOnlyReason,
         rejection: definition.rejection,
         run: definition.run as (input: unknown, context?: CommandContext) => Promise<unknown> | unknown,
     };

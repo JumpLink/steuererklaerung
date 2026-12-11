@@ -898,6 +898,8 @@ define(
             'Sign off a filing snapshot — the person signs for the prepared return with a note. May read Paperless. Returns the sign-off.',
         schemaVersion: 1,
         input: s.signOffInput,
+        personOnly: true,
+        personOnlyReason: "It signs off the prepared return. The sign-off is the person's declaration.",
         effects: 'external',
         run: (input) =>
             signOffFiling({
@@ -920,6 +922,8 @@ define(
             "Submit a filing to ELSTER through ERiC, in the test or the live mode. The PIN is passed in and never stored. Returns the submission's result.",
         schemaVersion: 1,
         input: s.submitFilingInput,
+        personOnly: true,
+        personOnlyReason: "It submits the return to ELSTER. The submission is the person's.",
         effects: 'external',
         run: (input) =>
             submitFiling({
@@ -949,6 +953,9 @@ define(
             "Save the app settings (the assistant's autonomy, the MCP groups, the sync intervals) into the manifest's app section. The whole section is written as given.",
         schemaVersion: 1,
         input: s.appSettingsInput,
+        personOnly: true,
+        personOnlyReason:
+            "It writes the assistant's autonomy level and the MCP groups — the settings that decide what the assistant and any agent may do. An agent that may change them governs itself.",
         effects: 'local',
         run: (input) => saveAppSettings(input.settings as never, input.path),
     }),
@@ -1014,6 +1021,9 @@ define(
             "Apply a JSON merge patch to one entity's raw manifest section ('elster' or 'est'): null deletes a key, an object merges deeply, everything else replaces. The write is atomic — a rejected patch leaves the file untouched. Returns the updated section.",
         schemaVersion: 1,
         input: s.entitySectionPatchInput,
+        personOnly: true,
+        personOnlyReason:
+            "It patches the entity's raw elster or est section, which can hold the endpoints and the keys of the filing.",
         effects: 'local',
         run: (input) => {
             patchEntitySection(input.entityId, input.section, input.patch, input.path);
@@ -1051,6 +1061,9 @@ define(
             "Save an entity's document management settings — the provider (the built-in store or Paperless) and, for Paperless, its URL and token. The token is write-only: an empty value keeps the stored one.",
         schemaVersion: 1,
         input: s.entityDmsInput,
+        personOnly: true,
+        personOnlyReason:
+            "It sets the DMS provider and the Paperless endpoint, so it decides where the entity's documents go and which server receives them.",
         effects: 'local',
         run: (input) => saveEntityDms(input.entityId, input.update, input.path),
     }),
@@ -1064,6 +1077,9 @@ define(
             "Save an entity's outgoing-invoicing settings — the provider (Qonto or the own numbering), the IBAN, the payment terms, the letter templates and the mail account. Merges — fields you leave out are preserved.",
         schemaVersion: 1,
         input: s.entityInvoicingInput,
+        personOnly: true,
+        personOnlyReason:
+            'It sets the mail account the outgoing invoices go out through, so it decides where the documents and the payment data are sent.',
         effects: 'local',
         run: (input) => saveEntityInvoicing(input.entityId, input.update as never, input.path),
     }),
@@ -1274,6 +1290,9 @@ define(
             "Record that the person read the tax administration's privacy notice, as the licence duty demands before the first ELSTER send. Returns the version and the time of the confirmation.",
         schemaVersion: 1,
         input: s.acknowledgePrivacyInput,
+        personOnly: true,
+        personOnlyReason:
+            "It records that the PERSON read the tax administration's privacy notice — a licence duty. An agent's acknowledgement is not the person's.",
         effects: 'local',
         run: (input) => acknowledgePrivacy(undefined, new Date(input.now ?? Date.now())),
     }),
@@ -1290,6 +1309,9 @@ define(
             "Decide one of the assistant's pending approval requests — approve or reject it. A submission request cannot be approved this way: it is approved by sending it, with the keystore PIN the app asks for.",
         schemaVersion: 1,
         input: s.decideApprovalInput,
+        personOnly: true,
+        personOnlyReason:
+            "It decides the assistant's own approval requests, so an agent could approve the writes it queued itself. Only the person decides a request.",
         effects: 'local',
         run: (input) => decideApprovalRequest(input.id, input.decision),
     }),
@@ -1306,6 +1328,9 @@ define(
             'Write a new entity into the manifest: its name, its kind (private or business), the accounts it takes over and its per-entity sections. One validated write — on failure nothing lands on disk. Returns the id of the new entity.',
         schemaVersion: 1,
         input: s.entitySetupInput,
+        personOnly: true,
+        personOnlyReason:
+            'It writes a new entity with its accounts and its sections — a new workspace where the data goes.',
         effects: 'local',
         run: (input) => applyEntitySetup(input.draft as never, input.path ?? getManifestPath()),
     }),
@@ -1355,6 +1380,9 @@ define(
             "Change the user's own settings — the ones of this machine, not of an entity: the assistant switch, the backup folder, the welcome state. Merges — fields you leave out are preserved. Returns the saved settings.",
         schemaVersion: 1,
         input: s.userSettingsInput,
+        personOnly: true,
+        personOnlyReason:
+            "It writes the user's own settings: the assistant switch and the agent choice (what the assistant may do), and the backup folder and the backup recipient — the key every encrypted backup is sealed to. Both the gate and the key to the data stay with the person.",
         effects: 'local',
         run: (input) => patchUserSettings(input.patch),
     }),
@@ -1387,6 +1415,9 @@ define(
             'Add or update a FinTS account in the manifest and store its PIN in the local .env file. The PIN is asked for again at every sync (the bank demands it) — this is only the stored copy.',
         schemaVersion: 1,
         input: s.connectFintsInput,
+        personOnly: true,
+        personOnlyReason:
+            "It adds the bank connection with the FinTS server URL — the remote endpoint the account's data is fetched from.",
         effects: 'external',
         run: (input) =>
             connectFints({
@@ -1597,6 +1628,9 @@ define(
             'Save the folder the ERiC runtime uses for an entity. A blank value clears it. Returns the updated ELSTER config.',
         schemaVersion: 1,
         input: s.ericHomeInput,
+        personOnly: true,
+        personOnlyReason:
+            'It sets the folder the ERiC runtime is loaded from, so it decides which code and which plugins handle the submission.',
         effects: 'local',
         run: (input) => saveEricHome(input.entityId, input.ericHome, input.path),
     }),
@@ -1610,6 +1644,8 @@ define(
             'Save the path of the ELSTER certificate of an entity. A blank value clears it. The matching PIN lives in the OS keyring, never here. Returns the updated ELSTER config.',
         schemaVersion: 1,
         input: s.keystorePathInput,
+        personOnly: true,
+        personOnlyReason: 'It sets the path of the ELSTER certificate — the key pair the return is signed with.',
         effects: 'local',
         run: (input) => saveKeystorePath(input.entityId, input.keystorePath, input.path),
     }),

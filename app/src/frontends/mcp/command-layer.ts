@@ -53,6 +53,7 @@ import {
     type CommandContext,
 } from '../../core/commands/registry.ts';
 import { mcpError } from './types.ts';
+import { generatedCatalogAction } from './catalog-tools.ts';
 import {
     EXPECTED_ROW_HASH_DESCRIPTION,
     EXPECTED_ROW_HASH_FIELD,
@@ -273,23 +274,44 @@ export function routeWritesThroughCommands(server: McpServer, opts: CommandLayer
             shape[EXPECTED_ROW_HASH_FIELD] = z.string().nullable().optional().describe(EXPECTED_ROW_HASH_DESCRIPTION);
         }
         const registered: typeof config = guarded ? { ...config, inputSchema: shape } : config;
-        const action = defineAction({
-            name,
-            schemaVersion: 1,
-            input: z.object(shape),
-            // The tool's OWN description is the action's description: the same words for the same
-            // write, so a later catalog rename cannot drift away from what the MCP server tells
-            // an agent today.
-            description: config.description ?? config.title ?? name,
-            // What the tool does beyond the ledger — the table says it; an unlisted tool is
-            // 'external' and says so once.
-            effects: toolEffects(name),
-            // The tool's own handler is the action's work: the command runs exactly what the
-            // tool would have run, and the tool's result is the command's answer.
-            run: async (input: unknown, context?: CommandContext) =>
-                cb(guarded ? stripPreconditionField(input) : input, context?.extra ?? {}),
-            rejection: toolRejection,
-        });
+        // A GENERATED catalog tool runs a catalog action, so its command IS the catalog action:
+        // the same name, the same schema version, the same input schema, the same description and
+        // the same `effects`. Only the transport's wrapper differs — the tool's handler instead of
+        // the catalog's `run`, so the answer comes back in the MCP shape the caller expects.
+        //
+        // Without this the effects would come from {@link TOOL_EFFECTS}, which knows only the
+        // hand-written tools, and a `local` catalog action would run as `external`: it would lose
+        // the atomicity of its journal row for no reason.
+        const catalog = generatedCatalogAction(name);
+        const action = catalog
+            ? {
+                  ...catalog,
+                  input: z.object(shape),
+                  run: async (input: unknown, context?: CommandContext) =>
+                      cb(guarded ? stripPreconditionField(input) : input, context?.extra ?? {}),
+                  // A generated tool answers like every other tool: a failure it REPORTED (an MCP
+                  // error) keeps its writes and is journalled as `rejected`. The catalog's own
+                  // action has no `rejection`, so the tool's shape decides — the same rule the
+                  // hand-written tools follow.
+                  rejection: toolRejection,
+              }
+            : defineAction({
+                  name,
+                  schemaVersion: 1,
+                  input: z.object(shape),
+                  // The tool's OWN description is the action's description: the same words for the same
+                  // write, so a later catalog rename cannot drift away from what the MCP server tells
+                  // an agent today.
+                  description: config.description ?? config.title ?? name,
+                  // What the tool does beyond the ledger — the table says it; an unlisted tool is
+                  // 'external' and says so once.
+                  effects: toolEffects(name),
+                  // The tool's own handler is the action's work: the command runs exactly what the
+                  // tool would have run, and the tool's result is the command's answer.
+                  run: async (input: unknown, context?: CommandContext) =>
+                      cb(guarded ? stripPreconditionField(input) : input, context?.extra ?? {}),
+                  rejection: toolRejection,
+              });
         // A tool registered twice under one name would mean two commands with one name.
         if (!getAction(name)) registerAction(action);
 
