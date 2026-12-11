@@ -338,6 +338,29 @@ export const CATALOG_COVERAGE: Record<string, CatalogCoverage> = {
     // ── The invoice mail history ────────────────────────────────────────────────────────────
     record_invoice_mail_attempt: { state: 'generated' },
     record_invoice_sent: { state: 'generated' },
+
+    // ── The reads: the reports (ADR 0006 step 2b) ──────────────────────────────────────────
+    // A read is not a write: it changes nothing, so it is not a command — no id, no journal
+    // row, no serialization. It is exposed like any other catalog action; the difference is the
+    // `readOnlyHint: true` its generated tool carries, which keeps the command layer, the write
+    // guard and the approval router out of its way.
+    //
+    // The private income-tax estimate has no tool of its own — the server could not compute it
+    // before, because the estimate needs the entity's ESt config.
+    est_report: { state: 'generated' },
+    // The VAT return of a period: the server had no tool for it either. Its siblings (the EÜR,
+    // the USt-Jahreserklärung, the GewSt, the Feststellung) already have one.
+    ustva_report: { state: 'generated' },
+    // `elster_euer_report` calls the same euerReportByTransactions.
+    euer_report: { state: 'covered', tool: 'elster_euer_report' },
+    // `elster_uste_report` calls the same usteReport.
+    uste_report: { state: 'covered', tool: 'elster_uste_report' },
+    // `elster_gewst_report` calls the same gewstReport.
+    gewst_report: { state: 'covered', tool: 'elster_gewst_report' },
+    // `elster_feststellung_datenblatt` calls the same feststellungReport.
+    feststellung_report: { state: 'covered', tool: 'elster_feststellung_datenblatt' },
+    // The final accounts of a business that is being wound up have no tool of their own.
+    aufgabebilanz_report: { state: 'generated' },
 };
 
 /** The catalog actions whose input carries a secret. */
