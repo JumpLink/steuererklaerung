@@ -8,7 +8,20 @@
 
 import { z } from 'zod';
 
-/** The MCP tool groups — match the registerXTools(...) functions in mcp/server.ts. */
+/**
+ * The MCP tool groups — match the registerXTools(...) functions in mcp/server.ts.
+ *
+ * A group is a DOMAIN, not a file: it holds the hand-written tools of that domain AND the
+ * generated tools of the catalog actions that serve it (the catalog action carries its own
+ * `group`). So a person who turns a domain off loses that domain's tools, whichever of the two
+ * kinds they are.
+ *
+ * The list grew with the catalog: four groups exist only for the generated tools, because their
+ * clusters had no home among the hand-written ones — `workspace` (the manifest, the settings,
+ * the journal, the backups), `projects` (projects, rules, time tracking), `filing` (the ELSTER
+ * filing: XML, ERiC, sign-off, submission) and `financing` (the financing and budget
+ * calculations).
+ */
 export const MCP_GROUPS = [
     'dms',
     'paperless',
@@ -21,6 +34,10 @@ export const MCP_GROUPS = [
     'invoices',
     'contacts',
     'contracts',
+    'workspace',
+    'projects',
+    'filing',
+    'financing',
 ] as const;
 export type McpGroup = (typeof MCP_GROUPS)[number];
 
@@ -49,22 +66,41 @@ const AssistantSchema = z
     })
     .default({ enabled: true, autonomy: DEFAULT_ASSISTANT_AUTONOMY });
 
-/** Which MCP tool groups are exposed (to external clients + the future internal agent). */
+/**
+ * Which MCP tool groups are exposed (to external clients + the future internal agent).
+ *
+ * The shape is DERIVED from {@link MCP_GROUPS}, so a new group cannot be added to the list and
+ * forgotten here. Every key defaults to `true` — a group that the manifest does not mention is
+ * exposed, exactly as it was before the group existed. That is what keeps an OLD manifest
+ * working: a manifest written before a group was introduced parses, and the new group is on.
+ */
 const McpGroupsSchema = z
-    .object({
-        dms: z.boolean().default(true),
-        paperless: z.boolean().default(true),
-        qonto: z.boolean().default(true),
-        transactions: z.boolean().default(true),
-        reconcile: z.boolean().default(true),
-        documentWorkflow: z.boolean().default(true),
-        crossSystem: z.boolean().default(true),
-        elster: z.boolean().default(true),
-        invoices: z.boolean().default(true),
-        contacts: z.boolean().default(true),
-        contracts: z.boolean().default(true),
-    })
+    .preprocess(
+        inheritSplitGroups,
+        z.object(
+            Object.fromEntries(MCP_GROUPS.map((group) => [group, z.boolean().default(true)])) as {
+                [K in McpGroup]: z.ZodDefault<z.ZodBoolean>;
+            },
+        ),
+    )
     .default(ALL_GROUPS_ON);
+
+/**
+ * Groups split out of an older group: new group → the group its tools came from. A manifest
+ * written before the split has no key for the new group; it takes the old group's value, so a
+ * group the person switched off does not come back on through the split (`filing` was part of
+ * `elster`).
+ */
+const SPLIT_FROM: Partial<Record<McpGroup, McpGroup>> = { filing: 'elster' };
+
+function inheritSplitGroups(value: unknown): unknown {
+    if (value === null || typeof value !== 'object' || Array.isArray(value)) return value;
+    const groups = { ...(value as Record<string, unknown>) };
+    for (const [group, from] of Object.entries(SPLIT_FROM)) {
+        if (!(group in groups) && typeof groups[from] === 'boolean') groups[group] = groups[from];
+    }
+    return groups;
+}
 
 const McpSchema = z
     .object({

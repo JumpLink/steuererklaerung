@@ -53,7 +53,7 @@ import {
     secretBearingActions,
     twinsOf,
 } from '../../../src/frontends/mcp/catalog-tools.ts';
-import { registerCatalogTools } from '../../../src/frontends/mcp/catalog-registry.ts';
+import { registerAllCatalogTools } from '../../../src/frontends/mcp/catalog-registry.ts';
 import { createMcpServerWithTools, describeMcpTools } from '../../../src/frontends/mcp/server.ts';
 import { routeWritesThroughCommands } from '../../../src/frontends/mcp/command-layer.ts';
 import { routeWritesThroughApprovals } from '../../../src/frontends/mcp/approvals.ts';
@@ -366,7 +366,7 @@ export default async () => {
         await it('journals a generated tool’s call once, under the catalog name', async () => {
             const { server, handlers } = stubServer();
             routeWritesThroughCommands(server, { dbPath, device: 'device-test', origin: 'mcp' });
-            registerCatalogTools(server);
+            registerAllCatalogTools(server);
 
             expect(handlers[ACTION] === undefined).toBe(false);
 
@@ -387,7 +387,7 @@ export default async () => {
             // `external` and lose the atomicity of its journal row.
             const { server } = stubServer();
             routeWritesThroughCommands(server, { dbPath, device: 'device-test', origin: 'mcp' });
-            registerCatalogTools(server);
+            registerAllCatalogTools(server);
 
             const action = getAction(ACTION);
             expect(action?.effects).toBe('local');
@@ -397,7 +397,7 @@ export default async () => {
         await it('writes the change a generated tool makes', async () => {
             const { server, handlers } = stubServer();
             routeWritesThroughCommands(server, { dbPath, device: 'device-test', origin: 'mcp' });
-            registerCatalogTools(server);
+            registerAllCatalogTools(server);
 
             await handlers[ACTION](ARGS);
 
@@ -441,7 +441,7 @@ export default async () => {
                 autonomy: 'confirm-writes',
             });
             routeWritesThroughCommands(server, { dbPath, device: 'device-test', origin: 'mcp' });
-            registerCatalogTools(server);
+            registerAllCatalogTools(server);
 
             const result = (await handlers[ACTION](ARGS)) as { content: { text: string }[] };
             const payload = JSON.parse(result.content[0].text) as { status?: string };
@@ -459,7 +459,7 @@ export default async () => {
 
         await it('gives every generated tool a tier, so confirm-writes can ask', async () => {
             const { server } = stubServer();
-            registerCatalogTools(server);
+            registerAllCatalogTools(server);
             for (const name of generatedActions()) {
                 // A generated WRITE has a tier. A generated READ (ADR 0006 step 2b) has NONE: it
                 // changes nothing, so there is nothing to back up, nothing to log and nothing to
@@ -487,7 +487,7 @@ export default async () => {
                 autonomy: 'autonomous',
             });
             routeWritesThroughCommands(server, { dbPath, device: 'device-test', origin: 'mcp' });
-            registerCatalogTools(server);
+            registerAllCatalogTools(server);
 
             // The action carries the flag …
             expect(CATALOG['send_recurring_invoice_email'].approval).toBe(true);
@@ -524,7 +524,7 @@ export default async () => {
             // Without the command layer: the tool catches what the action throws and answers with
             // an MCP error — `isError: true` and the reason in the text.
             const { server, handlers } = stubServer();
-            registerCatalogTools(server);
+            registerAllCatalogTools(server);
 
             const failed = (await handlers[ACTION]({ entityId: 'muster' })) as {
                 isError?: boolean;
@@ -537,7 +537,7 @@ export default async () => {
         await it('refuses an input that does not fit the catalog schema, and journals it as rejected', async () => {
             const { server, handlers } = stubServer();
             routeWritesThroughCommands(server, { dbPath, device: 'device-test', origin: 'mcp' });
-            registerCatalogTools(server);
+            registerAllCatalogTools(server);
 
             // The command layer validates against the CATALOG's schema, so a field the action
             // needs but the caller left out never reaches the action.

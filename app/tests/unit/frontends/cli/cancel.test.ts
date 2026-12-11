@@ -9,7 +9,7 @@ export default async () => {
     await describe('CLI cancel helper', async () => {
         let sigintListeners: Array<() => void> = [];
         let exitCalls: Array<{ code: number }> = [];
-        let originalExit: typeof process.exit;
+        let originalCwd: typeof process.cwd;
         let originalConsoleLog: typeof console.log;
         let originalConsoleError: typeof console.error;
         let logMessages: string[] = [];
@@ -20,7 +20,7 @@ export default async () => {
             exitCalls = [];
             logMessages = [];
             errorMessages = [];
-            originalExit = process.exit;
+            originalCwd = process.cwd;
             originalConsoleLog = console.log;
             originalConsoleError = console.error;
 
@@ -33,6 +33,11 @@ export default async () => {
 
             vi.stubGlobal('process', {
                 ...process,
+                // The spread copies only the OWN enumerable properties — `cwd`, `chdir` and `kill`
+                // live on the PROTOTYPE. Without this line the stub is a plain object that no
+                // longer knows `process.cwd()`, and every later suite that resolves a path from
+                // the working directory breaks with "process.cwd is not a function".
+                cwd: () => originalCwd(),
                 on: (event: string, listener: () => void) => {
                     if (event === 'SIGINT') sigintListeners.push(listener);
                 },
@@ -49,10 +54,10 @@ export default async () => {
         afterEach(() => {
             console.log = originalConsoleLog;
             console.error = originalConsoleError;
-            vi.stubGlobal('process', {
-                ...process,
-                exit: originalExit,
-            });
+            // Restore the REAL process. The stub is a plain object, so spreading it once more
+            // would keep the stub alive for EVERY later suite in the run. `vi.stubGlobal`
+            // remembers the previous value — that is the honest restore.
+            vi.unstubAllGlobals();
         });
 
         await it('withAbortSignal aborts the signal on SIGINT', async () => {

@@ -12,6 +12,7 @@
  */
 
 import type { z } from 'zod';
+import type { McpGroup } from '../config/schema/app-settings.ts';
 
 /** The zod shape an action's input must have. */
 export type ActionInputSchema = z.ZodObject<z.ZodRawShape>;
@@ -60,6 +61,21 @@ export interface ActionDefinition {
      * written for the SAME reader: an agent that only sees the name and the schema.
      */
     description: string;
+    /**
+     * The TOOL GROUP the action belongs to — the domain it serves.
+     *
+     * The MCP server exposes a generated tool under the group of the action it exposes, so a
+     * person who turns a domain off loses that domain's generated tools together with its
+     * hand-written ones. The group is therefore part of the ACTION, not of the MCP layer: it is
+     * read where the action is written.
+     *
+     * It is OPTIONAL here, because the registry also holds the actions the command layer and the
+     * CLI register — those have no tool group. The catalog actions, which DO become tools, are
+     * defined through `defineCatalogAction` (see `core/commands/catalog/group.ts`), and there the
+     * group is REQUIRED: a catalog action without a group would be a tool nobody could switch
+     * off.
+     */
+    group?: McpGroup;
     /**
      * What the action does beyond the ledger. REQUIRED: the command layer has to know it, because
      * it decides whether the action's writes and the journal row can share one transaction. An
@@ -176,6 +192,12 @@ export function defineAction<Shape extends z.ZodRawShape>(definition: {
     /** What the action does beyond the ledger. REQUIRED — see {@link ActionEffects}. */
     effects: ActionEffects;
     /**
+     * The tool group the action belongs to — see {@link ActionDefinition.group}. OPTIONAL here
+     * (the command layer's own actions have none); the catalog actions require it through
+     * `defineCatalogAction`.
+     */
+    group?: McpGroup;
+    /**
      * True when a READ reaches the network. REQUIRED for a read — see
      * {@link ActionDefinition.network}.
      */
@@ -239,6 +261,7 @@ export function defineAction<Shape extends z.ZodRawShape>(definition: {
         input: definition.input,
         description: definition.description,
         effects: definition.effects,
+        group: definition.group,
         network: definition.network,
         primaryOnly: definition.primaryOnly,
         personOnly: definition.personOnly,

@@ -14,6 +14,9 @@
  * A temp ledger and a temp manifest throughout — nothing writes real data.
  */
 import { describe, expect, it } from '@gjsify/unit';
+import { rmSync } from 'node:fs';
+import { Client } from '@modelcontextprotocol/sdk/client/index.js';
+import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 
 import { CATALOG, listCatalogActions } from '../../../src/core/commands/catalog/index.ts';
 import { isPersonOnly } from '../../../src/core/commands/catalog/risks.ts';
@@ -27,9 +30,10 @@ import {
     parityGaps,
     type ParityEntry,
 } from '../../../src/frontends/cli/parity.ts';
-import { describeMcpTools } from '../../../src/frontends/mcp/server.ts';
+import { createMcpServerWithTools, describeMcpTools } from '../../../src/frontends/mcp/server.ts';
 import { DEFAULT_SYNC_CONFIG } from '../../../src/core/config/schema/paperless.ts';
 import type { AppContext } from '../../../src/core/context.ts';
+import { writeManifestFixture } from '../../helpers/manifest-fixture.ts';
 
 export default async () => {
     await describe('cli parity', async () => {
@@ -203,8 +207,82 @@ export default async () => {
             const wrong = writing.filter(([, entry]) => !('catalog' in entry || 'tool' in entry)).map(([path]) => path);
             expect(wrong).toStrictEqual([]);
         });
+
+        // ── (f) The group switch ────────────────────────────────────────────────────────────────
+
+        await it('keeps the parity targets when every group is on', async () => {
+            // The REAL server with the REAL registration: every group on, every tool there.
+            const names = await toolsOfServer({});
+            // The parity table's catalog targets are all exposed.
+            const missing = Object.values(CLI_PARITY)
+                .filter((entry): entry is { catalog: string } => 'catalog' in entry)
+                .map((entry) => CATALOG_TOOL_NAME(entry.catalog))
+                .filter((name) => !names.includes(name));
+            expect(missing).toStrictEqual([]);
+        });
+
+        await it('takes the generated tools of a switched-off group away, and keeps the rest', async () => {
+            // A group that exists only for the generated tools: `projects`. With it off, its
+            // catalog actions are gone from the server — and the tools of the other groups are
+            // still there, untouched.
+            const all = await toolsOfServer({});
+            const without = await toolsOfServer({ projects: false });
+
+            const gone = ['list_projects', 'add_time_entry', 'time_report'];
+            for (const name of gone) {
+                expect(all).toContain(name);
+                expect(without).not.toContain(name);
+            }
+            // Exactly the group's own tools vanish — no more, no less. The group is known from
+            // the tool list itself, so the count cannot drift away from the registration.
+            const projectsTools = describeMcpTools({} as unknown as AppContext).find((g) => g.group === 'projects');
+            expect(projectsTools).toBeDefined();
+            const ofGroup = (projectsTools?.tools ?? []).map((tool) => tool.name);
+            expect(ofGroup.length).toBeGreaterThan(gone.length);
+            for (const name of ofGroup) {
+                expect(all).toContain(name);
+                expect(without).not.toContain(name);
+            }
+            // The rest stays: a group switch touches its own group only.
+            expect(without.length).toBe(all.length - ofGroup.length);
+            expect(without).toContain('save_contact');
+            expect(without).toContain('generate_ustva_xml');
+        });
     });
 };
+
+/**
+ * The tools the REAL MCP server exposes, with the given groups switched off.
+ *
+ * The server reads its groups from the manifest, so the manifest is what carries the switch —
+ * the test writes a throwaway one and points the workspace at it. Everything else is the real
+ * registration code.
+ */
+async function toolsOfServer(off: Record<string, boolean>): Promise<string[]> {
+    const { dir, path } = writeManifestFixture({
+        entities: [{ id: 'x', name: 'X', kind: 'gbr', accounts: ['camt:*'] }],
+        app: {
+            assistant: { enabled: true },
+            mcp: { enabled: true, allowWrite: true, groups: off },
+        },
+    });
+    const previous = process.env.STEUER_WORKSPACE;
+    process.env.STEUER_WORKSPACE = path;
+    try {
+        const server = createMcpServerWithTools({ config: DEFAULT_SYNC_CONFIG } as unknown as AppContext);
+        const client = new Client({ name: 'test', version: '0' });
+        const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
+        await Promise.all([client.connect(clientTransport), server.connect(serverTransport)]);
+        const listed = await client.listTools();
+        const names = listed.tools.map((tool) => tool.name);
+        await client.close();
+        return names;
+    } finally {
+        if (previous === undefined) delete process.env.STEUER_WORKSPACE;
+        else process.env.STEUER_WORKSPACE = previous;
+        rmSync(dir, { recursive: true, force: true });
+    }
+}
 
 /**
  * The MCP tool name a catalog action is exposed under.

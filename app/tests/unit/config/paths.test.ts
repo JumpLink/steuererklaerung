@@ -38,14 +38,13 @@ const KEYS = ['STEUER_WORKSPACE', 'BUCHHALTUNG_WORKSPACE', 'TRANSACTIONS_DATA_DI
 
 export default async () => {
     const dirs: string[] = [];
-    let saved: Record<string, string | undefined> = {};
+    // `null` = this test did not stub. Restoring an empty record after such a test deleted every
+    // key, the suite-wide XDG sandbox included, and a later suite wrote into the real data dir.
+    let saved: Record<string, string | undefined> | null = null;
 
     function stub(values: Record<string, string | undefined>): void {
-        saved = {};
-        for (const k of KEYS) {
-            saved[k] = process.env[k];
-            delete process.env[k];
-        }
+        saved ??= Object.fromEntries(KEYS.map((k) => [k, process.env[k]]));
+        for (const k of KEYS) delete process.env[k];
         for (const [k, v] of Object.entries(values)) {
             if (v === undefined) delete process.env[k];
             else process.env[k] = v;
@@ -53,9 +52,12 @@ export default async () => {
     }
 
     afterEach(() => {
-        for (const k of KEYS) {
-            if (saved[k] === undefined) delete process.env[k];
-            else process.env[k] = saved[k];
+        if (saved) {
+            for (const k of KEYS) {
+                if (saved[k] === undefined) delete process.env[k];
+                else process.env[k] = saved[k];
+            }
+            saved = null;
         }
         for (const d of dirs.splice(0)) rmSync(d, { recursive: true, force: true });
     });

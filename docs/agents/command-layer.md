@@ -567,9 +567,51 @@ A new CLI command is a **parity event**, whether or not anybody thought about th
 - **After**: 114 hand-written + **128 generated** = **242** tools. The catalog's 28 covered actions
   are counted once (as their hand-written tool), and the 15 exempt ones are not exposed at all.
 
-The generated tools appear in the settings UI under the group **„Katalog"** — without a switch,
-because the catalog is the one list every frontend writes through and it is not configurable. The
-table that says which action is in which state is `app/src/frontends/mcp/catalog-tools.ts`.
+The generated tools appear in the settings UI **under the group of the domain they serve** — there is
+no „Katalog" group any more. Every group is switchable, and the switch takes the generated tools of
+that group with it. The table that says which action is in which state is
+`app/src/frontends/mcp/catalog-tools.ts`.
+
+### The groups and their size (issue #304)
+
+A **group** is a domain. It holds the hand-written tools of that domain AND the generated tools of
+the catalog actions that serve it, so a switch means one thing: a person who turns a domain off
+loses that domain's tools, whichever of the two kinds they are.
+
+| Group | Hand-written | Generated | Total | What it holds |
+|---|---:|---:|---:|---|
+| `dms` | 13 | 12 | **25** | the document management system: the inbox, the classification, the link to a transaction |
+| `paperless` | 9 | 13 | **22** | Paperless: the correspondents, the tags, the document types, the mail rules |
+| `qonto` | 5 | 7 | **12** | Qonto: the organisation, the bank accounts, the clients, the invoices, the statements |
+| `transactions` | 2 | 10 | **12** | the transactions: the CAMT/Qonto import, the exports, the FinTS connection |
+| `reconcile` | 12 | 0 | **12** | the reconciliation: the store-side matching, the filing record |
+| `documentWorkflow` | 8 | 3 | **11** | the document rules: the mail fetch, the rules a document follows |
+| `crossSystem` | 3 | 3 | **6** | the rules that cross the systems: the needle lists, the expense rules |
+| `elster` | 23 | 6 | **29** | the tax reports: ESt, USt-VA, EÜR, UStE, GewSt, the income listing |
+| `invoices` | 16 | 8 | **24** | the outgoing invoices: the drafts, the schedules, the reminders, the sends |
+| `contacts` | 3 | 1 | **4** | the contacts: save, remove, import |
+| `contracts` | 9 | 0 | **9** | the contracts: save, archive, the link to a document or a transaction |
+| `workspace` | 0 | 29 | **29** | the workspace itself: the manifest, the settings, the journal, the backups — **new** |
+| `projects` | 0 | 19 | **19** | the projects, the project rules and the time tracking — **new** |
+| `filing` | 11 | 12 | **23** | the ELSTER filing: the XML, the ERiC validation, the sign-off, the submission — **new** |
+| `financing` | 0 | 5 | **5** | the financing and the household budget — **new** |
+| **Total** | **114** | **128** | **242** | |
+
+The largest group holds **29** tools — well below the limit of **45** a group may reach before it
+has to be split. One split was made to get there:
+
+- **`elster` → `filing`.** The filing is a workflow of its own (snapshot → sign off → submit), not
+  part of the tax reports. The ten hand-written filing tools moved to
+  `app/src/frontends/mcp/tools/filing.ts`, and the XML/ERiC catalog actions followed them into the
+  new group. The tax reports stayed together — they are one workflow, and each of them reads the
+  ledger the same way.
+
+Three clusters had **no home** and became new groups: the **workspace** (the manifest, the settings,
+the journal, the backups — the things that configure the app itself), the **projects** (the
+projects, their rules and the time tracking) and the **financing** (the financing need, the
+household budget, the scenarios). The **filing** was the fourth. The consolidations went the other
+way: the reminders joined the **invoices**, the bank statements joined the **transactions**, the
+backups joined the **workspace**.
 
 The catalog holds **171 actions** now: **100 writes** (71 `local`, 29 `external`) and **71 reads**
 (39 with `network: true`, 32 with `network: false`). The coverage table has **171 entries** — 28

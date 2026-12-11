@@ -49,7 +49,7 @@ import { defaultEntityFor, requireEntity, resolveEntityAccounts } from '../../co
 import { loadPaperlessConfig } from '../../config/accessors.ts';
 import { getManifestPath } from '../../config/index.ts';
 import { transactionsSummary } from '../../actions/transactions.ts';
-import { defineAction } from '../registry.ts';
+import { defineCatalogAction } from './group.ts';
 import type { ElsterConfig } from '../../config/schema/elster.ts';
 import type { EstConfig } from '../../config/schema/est.ts';
 
@@ -171,7 +171,8 @@ export const READ_ACTIONS = {
      * The private income-tax estimate of a year: the waterfall, the tax themes and the likely
      * refund. The CLI's `elster est report` calls the same `estReport`.
      */
-    est_report: defineAction({
+    est_report: defineCatalogAction({
+        group: 'elster',
         name: 'est_report',
         description:
             'Read the private income-tax estimate (ESt) for one tax year: the income waterfall, the tax themes and the likely refund, computed from the entity’s ESt config and its transactions. Read-only: nothing is written and nothing is journaled. Returns the whole report as data.',
@@ -207,7 +208,8 @@ export const READ_ACTIONS = {
      * validation of the required details. The CLI's `elster ustva report --json` calls the same
      * `aggregateUstvaDerPeriode` and the same `buildReportJson`.
      */
-    ustva_report: defineAction({
+    ustva_report: defineCatalogAction({
+        group: 'elster',
         name: 'ustva_report',
         description:
             'Read the VAT return (USt-VA) of one period: the outgoing and the incoming invoices, the amounts, and the validation of the details the tax office requires. Read-only: nothing is written and nothing is journaled. Returns the whole report as data.',
@@ -239,7 +241,8 @@ export const READ_ACTIONS = {
      * The cash-basis year aggregate of the bookkeeping (EÜR) — the profit-and-loss the tax office
      * asks for. The CLI's `elster euer report` calls the same `euerReportByTransactions`.
      */
-    euer_report: defineAction({
+    euer_report: defineCatalogAction({
+        group: 'elster',
         name: 'euer_report',
         description:
             'Read the cash-basis year aggregate (EÜR) of the bookkeeping for one tax year: the income and the expenses by category, and the cross-check against the receipts. Read-only: nothing is written and nothing is journaled. Returns the whole report as data.',
@@ -279,7 +282,8 @@ export const READ_ACTIONS = {
      * against the filed quarterly returns. The CLI's `elster uste report` calls the same
      * `usteReport`.
      */
-    uste_report: defineAction({
+    uste_report: defineCatalogAction({
+        group: 'elster',
         name: 'uste_report',
         description:
             'Read the annual VAT return (USt-Jahreserklärung) for one tax year: the year’s VAT summary and the closing balance against the filed quarterly returns. Read-only: nothing is written and nothing is journaled. Returns the whole report as data.',
@@ -307,7 +311,8 @@ export const READ_ACTIONS = {
      * The trade-tax assessment (GewSt): the taxable profit and the measure. The CLI's
      * `elster gewst report` calls the same `gewstReport`.
      */
-    gewst_report: defineAction({
+    gewst_report: defineCatalogAction({
+        group: 'elster',
         name: 'gewst_report',
         description:
             'Read the trade-tax assessment (Gewerbesteuer) for one tax year: the taxable profit derived from the bookkeeping profit and the measure of the tax. Read-only: nothing is written and nothing is journaled. Returns the whole report as data.',
@@ -336,7 +341,8 @@ export const READ_ACTIONS = {
      * distribution of the profit and the EÜR figures. The CLI's `elster feststellung report`
      * calls the same `feststellungReport`.
      */
-    feststellung_report: defineAction({
+    feststellung_report: defineCatalogAction({
+        group: 'elster',
         name: 'feststellung_report',
         description:
             'Read the determination sheet (Gesonderte und einheitliche Feststellung) for one tax year: the distribution of the profit among the partners and the EÜR figures the tax office asks for. Read-only: nothing is written and nothing is journaled. Returns the whole report as data.',
@@ -364,7 +370,8 @@ export const READ_ACTIONS = {
      * The final accounts of a business that is being wound up (Aufgabebilanz). The CLI's
      * `elster aufgabebilanz report` calls the same `aufgabebilanzReport`.
      */
-    aufgabebilanz_report: defineAction({
+    aufgabebilanz_report: defineCatalogAction({
+        group: 'elster',
         name: 'aufgabebilanz_report',
         description:
             'Read the final accounts of a business that is being wound up (Aufgabebilanz) for one tax year: the closing balance sheet, the transitional profit and the reconciliation to the running profit of the EÜR. Read-only: nothing is written and nothing is journaled. Returns the whole report as data.',

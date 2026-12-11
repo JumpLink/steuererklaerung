@@ -22,6 +22,7 @@ import { registerReconcileStoreTools } from './tools/reconcile-store.ts';
 import { registerDocumentWorkflowTools } from './tools/document-workflow.ts';
 import { registerTransactionsTools } from './tools/transactions.ts';
 import { registerElsterTools } from './tools/elster.ts';
+import { registerFilingTools } from './tools/filing.ts';
 import { registerInvoicesTools } from './tools/invoices.ts';
 import { registerContactsTools } from './tools/contacts.ts';
 import { registerContractsTools } from './tools/contracts.ts';
@@ -47,8 +48,29 @@ const sessionBackups = new SessionBackupGate(async () => {
     await runConfiguredBackup({ reason: 'assistant-session' });
 });
 
-/** Group → its tool-registration function. The single source for what each group exposes. */
-const GROUP_REGISTRARS: Record<McpGroup, (server: McpServer, ctx: AppContext) => void> = {
+/**
+ * A registrar for a group that has NO hand-written tool file — the group exists only for the
+ * catalog actions of that domain.
+ *
+ * The generated tools are registered per group, so the group switch covers them: a person who
+ * turns a domain off loses the domain's catalog actions too, and the ones that stay keep their
+ * command layer, their approval gate and their write guard — those wrap by ANNOTATION, not by
+ * group.
+ */
+function noHandWrittenTools(server: McpServer, ctx: AppContext): void {
+    void server;
+    void ctx;
+}
+
+/**
+ * Group → its tool-registration function. The single source for what each group exposes.
+ *
+ * A registrar registers the group's HAND-WRITTEN tools. The generated tools of the catalog
+ * actions that serve the same domain are registered right after them, per group — so a group is
+ * never empty: either a file of hand-written tools, or the catalog actions of that domain, or
+ * both.
+ */
+export const GROUP_REGISTRARS: Record<McpGroup, (server: McpServer, ctx: AppContext) => void> = {
     dms: registerDmsTools,
     paperless: registerPaperlessTools,
     qonto: registerQontoTools,
@@ -60,6 +82,11 @@ const GROUP_REGISTRARS: Record<McpGroup, (server: McpServer, ctx: AppContext) =>
     invoices: registerInvoicesTools,
     contacts: registerContactsTools,
     contracts: registerContractsTools,
+    filing: registerFilingTools,
+    // The three groups that exist only for the catalog: they have no hand-written tool file.
+    workspace: noHandWrittenTools,
+    projects: noHandWrittenTools,
+    financing: noHandWrittenTools,
 };
 
 export interface McpToolInfo {
@@ -77,12 +104,11 @@ export interface McpToolInfo {
 }
 export interface McpGroupTools {
     /**
-     * The group the tools belong to. `catalog` is the one group that is NOT configurable: the
-     * catalog's tools are the core writes that no hand-written tool does, and they are exposed
-     * with the catalog's own names — there is no switch for them, because the catalog is the one
-     * list every frontend writes through.
+     * The group the tools belong to. Every tool belongs to a domain — the generated tools of the
+     * catalog included, because a catalog action carries the group of the domain it serves. So
+     * there is no `catalog` group: every group can be switched off, and every tool with it.
      */
-    group: McpGroup | 'catalog';
+    group: McpGroup;
     tools: McpToolInfo[];
 }
 
@@ -94,49 +120,13 @@ interface ToolConfig {
 }
 
 /**
- * Enumerate EVERY tool of EVERY group with its title/description/read-only flag — derived
- * from the real registration code via a recording stub (no second list to drift). Handlers
- * are never invoked, so `ctx`'s clients are not used; registration only reads `ctx.config`.
- * Ignores the enabled/allowWrite settings on purpose: the UI shows the full catalogue.
- */
-export function describeMcpTools(ctx: AppContext): McpGroupTools[] {
-    const groups: McpGroupTools[] = MCP_GROUPS.map((group) => {
-        const tools: McpToolInfo[] = [];
-        const recorder = {
-            registerTool: (name: string, config: ToolConfig) => {
-                tools.push({
-                    name,
-                    title: config?.title ?? name,
-                    description: config?.description ?? '',
-                    readOnly: config?.annotations?.readOnlyHint !== false,
-                    openWorld: config?.annotations?.openWorldHint === true,
-                });
-                return undefined;
-            },
-        } as unknown as McpServer;
-        try {
-            GROUP_REGISTRARS[group](recorder, ctx);
-        } catch {
-            /* a group that can't introspect (e.g. missing config) just lists what it managed */
-        }
-        return { group, tools };
-    });
-    // The catalog's own tools — the ones no group registers, because they ARE the catalog.
-    const catalog = describeCatalogTools();
-    if (catalog.tools.length > 0) groups.push(catalog);
-    return groups;
-}
-
-/**
- * The catalog's generated tools as the UI sees them.
+ * A stub that records what a registration would register, without running anything.
  *
- * They are no group of their own in the manifest — they come from the catalog, not from a
- * hand-written tool file — but the assistant pane lists every tool with its description, and a
- * tool it cannot see is a tool it cannot use.
+ * Handlers are never invoked, so `ctx`'s clients are not used; registration only reads
+ * `ctx.config`.
  */
-export function describeCatalogTools(): McpGroupTools {
-    const tools: McpToolInfo[] = [];
-    const recorder = {
+function recordingServer(tools: McpToolInfo[]): McpServer {
+    return {
         registerTool: (name: string, config: ToolConfig) => {
             tools.push({
                 name,
@@ -148,8 +138,33 @@ export function describeCatalogTools(): McpGroupTools {
             return undefined;
         },
     } as unknown as McpServer;
-    registerCatalogTools(recorder);
-    return { group: 'catalog', tools };
+}
+
+/**
+ * Enumerate EVERY tool of EVERY group with its title/description/read-only flag — derived
+ * from the real registration code via a recording stub (no second list to drift). Handlers
+ * are never invoked, so `ctx`'s clients are not used; registration only reads `ctx.config`.
+ * Ignores the enabled/allowWrite settings on purpose: the UI shows the full catalogue.
+ *
+ * The GENERATED tools are part of their group here, exactly as they are in the running server:
+ * a group's list holds its hand-written tools AND the catalog actions that serve the domain.
+ */
+export function describeMcpTools(ctx: AppContext): McpGroupTools[] {
+    return MCP_GROUPS.map((group) => {
+        const tools: McpToolInfo[] = [];
+        const server = recordingServer(tools);
+        try {
+            GROUP_REGISTRARS[group](server, ctx);
+        } catch {
+            /* a group that can't introspect (e.g. missing config) just lists what it managed */
+        }
+        try {
+            registerCatalogTools(server, group);
+        } catch {
+            /* same: a group whose catalog actions cannot be read lists what it managed */
+        }
+        return { group, tools };
+    });
 }
 
 /**
@@ -204,12 +219,19 @@ export function createMcpServerWithTools(ctx: AppContext): McpServer {
     // leaves exactly one row. A read tool never enters it at all.
     routeWritesThroughCommands(server);
 
-    for (const group of MCP_GROUPS) if (mcp.groups[group]) GROUP_REGISTRARS[group](server, ctx);
-    // The catalog's own tools come LAST: they are the core writes that no hand-written tool
-    // does, exposed under the catalog's names. They go after the groups so a generated tool never
-    // shadows a hand-written one — and they go after the approval router, the write guard and the
-    // command layer, so they queue, are blocked and are journalled exactly like every other write.
-    registerCatalogTools(server);
+    // Every group registers its hand-written tools AND the generated tools of the catalog actions
+    // that serve the same domain. The generated ones come LAST inside the group, so a generated
+    // tool never shadows a hand-written one — and they go after the approval router, the write
+    // guard and the command layer, so they queue, are blocked and are journalled exactly like
+    // every other write.
+    //
+    // The tiers come with the group: a tier belongs to the ACTION, not to the group it is exposed
+    // in — so it does not matter which group is switched off.
+    for (const group of MCP_GROUPS) {
+        if (!mcp.groups[group]) continue;
+        GROUP_REGISTRARS[group](server, ctx);
+        registerCatalogTools(server, group);
+    }
     if (router) registerAwaitApprovalTool(server, router);
 
     return server;

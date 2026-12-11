@@ -179,6 +179,31 @@ export function registerCatalogToolTiers(
     }
 }
 
+/**
+ * ADD the tier of these catalog tools, keeping the ones already registered.
+ *
+ * The MCP server registers group by group, and a group brings its own generated tools — so the
+ * registration has to ACCUMULATE. The clearing variant above is the one for a caller that owns
+ * the whole picture (the server startup, a test that builds its own world).
+ *
+ * @param names the catalog actions exposed as tools by this group
+ * @param facts per action: the secret-bearing fields of its input, whether it is a twin of a
+ *     gated write, and whether the action itself carries the approval flag
+ */
+export function addCatalogToolTiers(
+    names: readonly string[],
+    facts: ReadonlyMap<
+        string,
+        { secretFields: readonly string[]; twinOfGated: boolean; isRead: boolean; needsApproval?: boolean }
+    > = new Map(),
+): void {
+    for (const [name, fact] of facts) CATALOG_FACTS.set(name, fact);
+    for (const name of names) {
+        const tier = catalogToolTier(name);
+        if (tier) CATALOG_TOOL_TIERS.set(name, tier);
+    }
+}
+
 /** Forget the registered catalog tools — for tests that build their own world. */
 export function clearCatalogToolTiers(): void {
     CATALOG_TOOL_TIERS.clear();

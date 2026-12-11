@@ -16,6 +16,18 @@
  *     tool therefore queues for approval under `confirm-writes` and is blocked under `read-only`,
  *     exactly like a hand-written write tool — there is no second path around ADR 0008.
  *
+ * ## Which group a generated tool belongs to
+ *
+ * The group is the ACTION's own (`group` on the catalog action), so a generated tool lives in the
+ * same group as the hand-written tools of its domain. That is what makes the group switch mean
+ * one thing: a person who turns the domain off loses that domain's tools, whichever of the two
+ * kinds they are. There is no `catalog` group any more — every tool belongs to a domain, and
+ * every domain can be switched off.
+ *
+ * The registration is therefore PER GROUP: {@link registerCatalogTools} takes the group and
+ * registers only the generated tools of that group, so the caller registers them together with
+ * the hand-written tools of the same group.
+ *
  * ## The journal row
  *
  * The command layer registers an action for every write tool, under the tool's name. For a
@@ -34,9 +46,11 @@ import { z } from 'zod';
 
 import { CATALOG, listCatalogActions } from '../../core/commands/catalog/index.ts';
 import { binaryFieldsOf, secretFieldsOf } from '../../core/commands/catalog/risks.ts';
-import { registerCatalogToolTiers } from '../../core/actions/assistant/write-tiers.ts';
+import { registerCatalogToolTiers, addCatalogToolTiers } from '../../core/actions/assistant/write-tiers.ts';
 import { mcpErrorFrom, mcpSuccess } from './types.ts';
 import { CATALOG_COVERAGE, mayBeGenerated, twinsOf } from './catalog-tools.ts';
+import type { McpGroup } from '../../core/config/index.ts';
+import { MCP_GROUPS } from '../../core/config/index.ts';
 
 /**
  * The tool's description: the catalog action's own.
@@ -101,7 +115,95 @@ function decodeBase64(encoded: string): Uint8Array {
 }
 
 /**
- * Register the catalog actions that have no hand-written tool as MCP tools.
+ * The facts the core needs to derive a tier for a catalog action.
+ *
+ * The shape is the core's — the core decides what a tier is — so the MCP layer only supplies
+ * what it read from the catalog.
+ */
+type TierFacts = {
+    secretFields: readonly string[];
+    twinOfGated: boolean;
+    isRead: boolean;
+    needsApproval?: boolean;
+};
+
+/**
+ * The tier facts of these catalog actions — what the core needs to derive a tier.
+ *
+ * The tier of a generated tool is derived from the catalog (ADR 0008). The core owns the
+ * decision — the tier says what happens to a call — so the MCP layer hands over the names it
+ * exposes and the facts it read from the catalog: the secret-bearing fields of each input,
+ * whether the action is a twin of a gated write, and whether the action itself asks for the
+ * person's approval. Without this a generated tool would have NO tier: it would run unasked
+ * under `confirm-writes`, which is exactly what ADR 0008 forbids.
+ */
+function tierFactsOf(names: string[]): Map<string, TierFacts> {
+    return new Map(
+        names.map((name) => [
+            name,
+            {
+                secretFields: secretFieldsOf(name),
+                twinOfGated: twinsOf(name).length > 0,
+                isRead: CATALOG[name]?.effects === 'read',
+                // The action's OWN flag: an action that asks for the person's approval keeps
+                // that gate, whichever name it is exposed under.
+                needsApproval: CATALOG[name]?.approval === true,
+            },
+        ]),
+    );
+}
+
+/**
+ * Register the tier of EVERY generated tool — all groups together.
+ *
+ * The tier is a property of the ACTION, not of the group it is exposed in — so it is registered
+ * once, for all groups, and a group that is switched off simply exposes no tool with that tier.
+ */
+export function registerCatalogToolTiersForAllGroups(): void {
+    const names = allGeneratedToolNames();
+    registerCatalogToolTiers(names, tierFactsOf(names));
+}
+
+/**
+ * The names of the generated tools of one group.
+ *
+ * A catalog action is a generated tool when the coverage table says so AND the action may be
+ * generated at all: a secret in the input, a twin of an approval-gated tool, or a person-only
+ * action is exempt — and the check refuses it even if the table were wrong.
+ */
+function generatedNamesOf(group: McpGroup): string[] {
+    const names: string[] = [];
+    for (const action of listCatalogActions()) {
+        const name = action.name;
+        if (action.group !== group) continue;
+        const coverage = CATALOG_COVERAGE[name];
+        if (!coverage || coverage.state !== 'generated') continue;
+        if (!mayBeGenerated(name)) continue;
+        names.push(name);
+    }
+    return names;
+}
+
+/**
+ * The names of ALL generated tools — every group together.
+ *
+ * Used for the tier registration, which is about the action and not about the group.
+ */
+export function allGeneratedToolNames(): string[] {
+    const names: string[] = [];
+    for (const action of listCatalogActions()) {
+        const name = action.name;
+        if (!action.group) continue;
+        const coverage = CATALOG_COVERAGE[name];
+        if (!coverage || coverage.state !== 'generated') continue;
+        if (!mayBeGenerated(name)) continue;
+        names.push(name);
+    }
+    return names;
+}
+
+/**
+ * Register the catalog actions of ONE group as MCP tools.
  *
  * The tool's schema is the action's zod shape, the description is the action's description, and
  * the handler runs the action — the very same core write the desktop makes.
@@ -126,41 +228,12 @@ function decodeBase64(encoded: string): Uint8Array {
  * catalog, never listed here — the MCP layer must not keep a second truth about which read
  * leaves the machine.
  */
-export function registerCatalogTools(server: McpServer): void {
-    const names: string[] = [];
-    for (const action of listCatalogActions()) {
-        const name = action.name;
-        const coverage = CATALOG_COVERAGE[name];
-        if (!coverage || coverage.state !== 'generated') continue;
-        // A secret in the input, a twin of an approval-gated tool, or a person-only action: the
-        // coverage table says `exempt`, and the check below refuses it even if the table were
-        // wrong.
-        if (!mayBeGenerated(name)) continue;
-        names.push(name);
-    }
+export function registerCatalogTools(server: McpServer, group: McpGroup): void {
+    const names = generatedNamesOf(group);
 
-    // The tier of every generated tool, derived from the catalog (ADR 0008). The core owns the
-    // decision — the tier says what happens to a call — so the MCP layer hands over the names it
-    // exposes and the facts it read from the catalog: the secret-bearing fields of each input,
-    // whether the action is a twin of a gated write, and whether the action itself asks for the
-    // person's approval. Without this a generated tool would have NO tier: it would run unasked
-    // under `confirm-writes`, which is exactly what ADR 0008 forbids.
-    registerCatalogToolTiers(
-        names,
-        new Map(
-            names.map((name) => [
-                name,
-                {
-                    secretFields: secretFieldsOf(name),
-                    twinOfGated: twinsOf(name).length > 0,
-                    isRead: CATALOG[name]?.effects === 'read',
-                    // The action's OWN flag: an action that asks for the person's approval keeps
-                    // that gate, whichever name it is exposed under.
-                    needsApproval: CATALOG[name]?.approval === true,
-                },
-            ]),
-        ),
-    );
+    // The tier of THIS group's generated tools, added to the ones already registered: the tier
+    // belongs to the action, so each group brings its own and the groups accumulate.
+    addCatalogToolTiers(names, tierFactsOf(names));
 
     for (const action of listCatalogActions()) {
         const name = action.name;
@@ -197,4 +270,15 @@ export function registerCatalogTools(server: McpServer): void {
             },
         );
     }
+}
+
+/**
+ * Register the generated tools of EVERY group — the whole catalogue.
+ *
+ * The RUNNING server never calls this: it registers group by group, so a group that is switched
+ * off takes its generated tools with it. This is for the places that want the whole catalogue
+ * regardless of the switches — the tests, and the tooling that counts the tools.
+ */
+export function registerAllCatalogTools(server: McpServer): void {
+    for (const group of MCP_GROUPS) registerCatalogTools(server, group);
 }
