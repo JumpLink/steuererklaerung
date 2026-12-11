@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eu.jumplink.Steuererklaerung\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/steuererklaerung/issues\n"
-"POT-Creation-Date: 2026-12-10 18:51+0100\n"
+"POT-Creation-Date: 2026-12-10 23:29+0100\n"
 "PO-Revision-Date: 2026-10-09 19:00+0200\n"
 "Last-Translator: Steuererklärung contributors\n"
 "Language-Team: German\n"
@@ -2174,6 +2174,7 @@ msgstr ""
 "Das Muster „{pattern}“ gibt es für mehrere Projekte ({projects}) — Projekt "
 "angeben."
 
+#: src/core/actions/recurring-invoice-mail.ts:81
 #: src/core/actions/recurring-invoices.ts:371
 msgid ""
 "There is no issued invoice for “{id}” yet. Create one first: steuer invoices "
@@ -2181,6 +2182,25 @@ msgid ""
 msgstr ""
 "Zu „{id}“ gibt es noch keine ausgestellte Rechnung. Erst erstellen: steuer "
 "invoices recurring create {id}"
+
+#: src/core/actions/recurring-invoice-mail.ts:108
+msgid "Not ready to send: unknown placeholders {list}. Fix the template."
+msgstr ""
+"Nicht versandfertig: unbekannte Platzhalter {list}. Vorlage korrigieren."
+
+#: src/core/actions/recurring-invoice-mail.ts:115
+msgid "The schedule has no e-mail address for the customer."
+msgstr "Für den Kunden ist im Terminplan keine E-Mail-Adresse hinterlegt."
+
+#: src/core/actions/recurring-invoice-mail.ts:119
+#: src/frontends/desktop/views/rechnung-versand-dialog.ts:334
+msgid "The sending account is not set up."
+msgstr "Das Versandkonto ist nicht eingerichtet."
+
+#: src/core/actions/recurring-invoice-mail.ts:123
+msgid "There is no password for the sending account in the keyring."
+msgstr ""
+"Für das Versandkonto liegt kein Passwort im Schlüsselbund."
 
 #: src/core/actions/recurring-schedules.ts:40
 msgid "No free id found for “{base}”."
@@ -2771,7 +2791,7 @@ msgstr "nicht berechenbar, weil kein Betrag erfasst ist — nicht abgezogen"
 #: src/frontends/desktop/views/fristen-view.ts:166
 #: src/frontends/desktop/views/fristen-view.ts:213
 #: src/frontends/desktop/views/fristen-view.ts:253
-#: src/frontends/desktop/views/rechnungen-view.ts:681
+#: src/frontends/desktop/views/rechnungen-view.ts:689
 msgid "due {date}"
 msgstr "fällig {date}"
 
@@ -4319,7 +4339,7 @@ msgid "via rule {rule} (catch-all)"
 msgstr "via Regel {rule} (Auffangregel)"
 
 #: src/core/elster/zu-pruefen.ts:114
-#: src/frontends/desktop/views/dokumente-view.ts:287
+#: src/frontends/desktop/views/dokumente-view.ts:297
 msgid "via rule {rule}"
 msgstr "via Regel {rule}"
 
@@ -4788,21 +4808,21 @@ msgstr "Entwurf"
 
 #: src/core/invoices/status.ts:46
 #: src/frontends/desktop/views/rechnungen-view.ts:84
-#: src/frontends/desktop/views/rechnungen-view.ts:507
+#: src/frontends/desktop/views/rechnungen-view.ts:515
 msgctxt "invoice status"
 msgid "Open"
 msgstr "Offen"
 
 #: src/core/invoices/status.ts:48
 #: src/frontends/desktop/views/rechnungen-view.ts:85
-#: src/frontends/desktop/views/rechnungen-view.ts:512
+#: src/frontends/desktop/views/rechnungen-view.ts:520
 msgctxt "invoice status"
 msgid "Overdue"
 msgstr "Überfällig"
 
 #: src/core/invoices/status.ts:50
 #: src/frontends/desktop/views/rechnungen-view.ts:86
-#: src/frontends/desktop/views/rechnungen-view.ts:518
+#: src/frontends/desktop/views/rechnungen-view.ts:526
 msgctxt "invoice status"
 msgid "Paid"
 msgstr "Bezahlt"
@@ -6648,16 +6668,16 @@ msgstr "Beleg-Eingang konnte nicht geladen werden"
 
 #: src/frontends/desktop/views/beleg-eingang-view.ts:225
 #: src/frontends/desktop/views/beleg-eingang-view.ts:395
-#: src/frontends/desktop/views/dokumente-view.ts:291
+#: src/frontends/desktop/views/dokumente-view.ts:301
 msgid "(untitled)"
 msgstr "(ohne Titel)"
 
 #: src/frontends/desktop/views/beleg-eingang-view.ts:229
 #: src/frontends/desktop/views/beleg-link-dialog.ts:236
-#: src/frontends/desktop/views/dokumente-view.ts:285
+#: src/frontends/desktop/views/dokumente-view.ts:295
 #: src/frontends/desktop/views/rechnung-detail-dialog.ts:156
 #: src/frontends/desktop/views/rechnung-detail-dialog.ts:438
-#: src/frontends/desktop/views/rechnungen-view.ts:679
+#: src/frontends/desktop/views/rechnungen-view.ts:687
 msgid "No. {number}"
 msgstr "Nr. {number}"
 
@@ -7203,7 +7223,7 @@ msgstr "Belege anhand ihres Inhalts per KI klassifizieren"
 
 #: src/frontends/desktop/views/dokumente-view.ts:131
 #: src/frontends/desktop/views/dokumente-view.ts:151
-#: src/frontends/desktop/views/dokumente-view.ts:188
+#: src/frontends/desktop/views/dokumente-view.ts:193
 msgid "Review metadata"
 msgstr "Metadaten prüfen"
 
@@ -7213,7 +7233,7 @@ msgstr "Titel, Korrespondenten und Daten per KI prüfen"
 
 #: src/frontends/desktop/views/dokumente-view.ts:146
 #: src/frontends/desktop/views/dokumente-view.ts:168
-#: src/frontends/desktop/views/dokumente-view.ts:269
+#: src/frontends/desktop/views/dokumente-view.ts:279
 msgid "Classify documents"
 msgstr "Belege klassifizieren"
 
@@ -7232,14 +7252,14 @@ msgstr ""
 "Bereits verarbeitete Belege behalten ihre Änderungen, wenn du abbrichst."
 
 #: src/frontends/desktop/views/dokumente-view.ts:164
-#: src/frontends/desktop/views/dokumente-view.ts:184
-#: src/frontends/desktop/views/rechnungen-view.ts:581
+#: src/frontends/desktop/views/dokumente-view.ts:189
+#: src/frontends/desktop/views/rechnungen-view.ts:589
 msgctxt "button"
 msgid "Start"
 msgstr "Starten"
 
 #: src/frontends/desktop/views/dokumente-view.ts:169
-#: src/frontends/desktop/views/dokumente-view.ts:270
+#: src/frontends/desktop/views/dokumente-view.ts:280
 msgid "Reading each document and choosing the best document type …"
 msgstr "Jeden Beleg lesen und den besten Dokumententyp wählen …"
 
@@ -7248,11 +7268,11 @@ msgid "Document types are only changed when the AI is confident enough."
 msgstr ""
 "Dokumententypen werden nur geändert, wenn die KI ausreichend sicher ist."
 
-#: src/frontends/desktop/views/dokumente-view.ts:180
+#: src/frontends/desktop/views/dokumente-view.ts:185
 msgid "Review metadata?"
 msgstr "Metadaten prüfen?"
 
-#: src/frontends/desktop/views/dokumente-view.ts:182
+#: src/frontends/desktop/views/dokumente-view.ts:187
 msgid ""
 "The content of the matching documents will be sent to the configured AI "
 "provider, and titles, correspondents, dates and tags of matching Paperless "
@@ -7264,31 +7284,31 @@ msgstr ""
 "Paperless-Dokumente werden geändert. Bereits verarbeitete Belege behalten "
 "ihre Änderungen, wenn du abbrichst."
 
-#: src/frontends/desktop/views/dokumente-view.ts:189
+#: src/frontends/desktop/views/dokumente-view.ts:194
 msgid "Reviewing titles, correspondents and dates for each document …"
 msgstr "Titel, Korrespondenten und Daten für jeden Beleg prüfen …"
 
-#: src/frontends/desktop/views/dokumente-view.ts:190
-#: src/frontends/desktop/views/dokumente-view.ts:271
+#: src/frontends/desktop/views/dokumente-view.ts:195
+#: src/frontends/desktop/views/dokumente-view.ts:281
 msgid "Documents already processed keep their changes when you cancel."
 msgstr ""
 "Bereits verarbeitete Belege behalten ihre Änderungen, wenn du abbrichst."
 
-#: src/frontends/desktop/views/dokumente-view.ts:241
+#: src/frontends/desktop/views/dokumente-view.ts:251
 #: src/frontends/desktop/views/transactions-view.ts:309
 msgid "{shown} of {total} shown"
 msgstr "{shown} von {total} angezeigt"
 
-#: src/frontends/desktop/views/dokumente-view.ts:242
+#: src/frontends/desktop/views/dokumente-view.ts:252
 #: src/frontends/desktop/views/transactions-view.ts:310
 msgid "{total} total"
 msgstr "{total} gesamt"
 
-#: src/frontends/desktop/views/dokumente-view.ts:248
+#: src/frontends/desktop/views/dokumente-view.ts:258
 msgid "No receipts this year"
 msgstr "Keine Belege in diesem Jahr"
 
-#: src/frontends/desktop/views/dokumente-view.ts:250
+#: src/frontends/desktop/views/dokumente-view.ts:260
 msgid ""
 "Invoices and receipts belong here — they are what input VAT and business "
 "expenses are read from."
@@ -7296,18 +7316,18 @@ msgstr ""
 "Rechnungen und Quittungen gehören hierher — sie sind es, aus denen Vorsteuer "
 "und Betriebsausgaben gelesen werden."
 
-#: src/frontends/desktop/views/dokumente-view.ts:253
+#: src/frontends/desktop/views/dokumente-view.ts:263
 msgid "Add receipts"
 msgstr "Belege hinzufügen"
 
-#: src/frontends/desktop/views/dokumente-view.ts:280
+#: src/frontends/desktop/views/dokumente-view.ts:290
 #: src/frontends/desktop/views/konten-view.ts:705
 msgid "{n} transaction"
 msgid_plural "{n} transactions"
 msgstr[0] "{n} Buchung"
 msgstr[1] "{n} Buchungen"
 
-#: src/frontends/desktop/views/dokumente-view.ts:281
+#: src/frontends/desktop/views/dokumente-view.ts:291
 msgid "no transaction"
 msgstr "ohne Buchung"
 
@@ -9463,9 +9483,9 @@ msgstr "Offen"
 #: src/frontends/desktop/views/forderungen-view.ts:157
 #: src/frontends/desktop/views/projekt-detail-dialog.ts:109
 #: src/frontends/desktop/views/projekte-view.ts:169
-#: src/frontends/desktop/views/rechnungen-view.ts:509
-#: src/frontends/desktop/views/rechnungen-view.ts:515
-#: src/frontends/desktop/views/rechnungen-view.ts:521
+#: src/frontends/desktop/views/rechnungen-view.ts:517
+#: src/frontends/desktop/views/rechnungen-view.ts:523
+#: src/frontends/desktop/views/rechnungen-view.ts:529
 msgid "{n} invoice"
 msgid_plural "{n} invoices"
 msgstr[0] "{n} Rechnung"
@@ -11930,7 +11950,7 @@ msgid "Loading details …"
 msgstr "Lade Details …"
 
 #: src/frontends/desktop/views/rechnung-detail-dialog.ts:155
-#: src/frontends/desktop/views/rechnungen-view.ts:677
+#: src/frontends/desktop/views/rechnungen-view.ts:685
 #: src/frontends/desktop/views/zeiten-view.ts:321
 #: data/eu.jumplink.Steuererklaerung.metainfo.xml:125
 msgid "Invoice"
@@ -12140,7 +12160,7 @@ msgid "Not sent by email yet."
 msgstr "Noch nicht per E-Mail gesendet."
 
 #: src/frontends/desktop/views/rechnung-detail-dialog.ts:540
-#: src/frontends/desktop/views/rechnungen-view.ts:690
+#: src/frontends/desktop/views/rechnungen-view.ts:698
 #: src/frontends/desktop/views/rechnung-versand-dialog.ts:216
 msgid "sent"
 msgstr "gesendet"
@@ -12366,7 +12386,7 @@ msgid "{n} due soon"
 msgstr "{n} bald fällig"
 
 #: src/frontends/desktop/views/rechnungen-view.ts:275
-#: src/frontends/desktop/views/rechnungen-view.ts:620
+#: src/frontends/desktop/views/rechnungen-view.ts:628
 msgid "{n} total"
 msgstr "{n} gesamt"
 
@@ -12425,27 +12445,27 @@ msgstr "Lade Rechnungen aus dem Back-End …"
 msgid "Invoices not available"
 msgstr "Rechnungen nicht verfügbar"
 
-#: src/frontends/desktop/views/rechnungen-view.ts:534
-#: src/frontends/desktop/views/rechnungen-view.ts:552
+#: src/frontends/desktop/views/rechnungen-view.ts:542
+#: src/frontends/desktop/views/rechnungen-view.ts:560
 #: src/frontends/desktop/views/rechnung-form-dialog.ts:118
 msgid "New invoice"
 msgstr "Neue Rechnung"
 
-#: src/frontends/desktop/views/rechnungen-view.ts:538
-#: src/frontends/desktop/views/rechnungen-view.ts:562
-#: src/frontends/desktop/views/rechnungen-view.ts:587
+#: src/frontends/desktop/views/rechnungen-view.ts:546
+#: src/frontends/desktop/views/rechnungen-view.ts:570
+#: src/frontends/desktop/views/rechnungen-view.ts:595
 msgid "Extract invoice fields"
 msgstr "Rechnungsfelder auslesen"
 
-#: src/frontends/desktop/views/rechnungen-view.ts:567
+#: src/frontends/desktop/views/rechnungen-view.ts:575
 msgid "Extract invoice fields from outgoing invoices with AI"
 msgstr "Rechnungsfelder ausgehender Rechnungen per KI auslesen"
 
-#: src/frontends/desktop/views/rechnungen-view.ts:577
+#: src/frontends/desktop/views/rechnungen-view.ts:585
 msgid "Extract invoice fields?"
 msgstr "Rechnungsfelder auslesen?"
 
-#: src/frontends/desktop/views/rechnungen-view.ts:579
+#: src/frontends/desktop/views/rechnungen-view.ts:587
 msgid ""
 "The content of the matching outgoing invoices will be sent to the configured "
 "AI provider, and invoice fields of matching Paperless documents will be "
@@ -12456,54 +12476,54 @@ msgstr ""
 "geändert. Bereits verarbeitete Belege behalten ihre Änderungen, wenn du "
 "abbrichst."
 
-#: src/frontends/desktop/views/rechnungen-view.ts:588
+#: src/frontends/desktop/views/rechnungen-view.ts:596
 msgid "Reading invoice numbers, dates and amounts from the outgoing invoices …"
 msgstr ""
 "Rechnungsnummern, Daten und Beträge aus den ausgehenden Rechnungen lesen …"
 
-#: src/frontends/desktop/views/rechnungen-view.ts:589
+#: src/frontends/desktop/views/rechnungen-view.ts:597
 msgid "Existing values are only overwritten when the AI returns a valid value."
 msgstr ""
 "Vorhandene Werte werden nur überschrieben, wenn die KI einen gültigen Wert "
 "liefert."
 
-#: src/frontends/desktop/views/rechnungen-view.ts:627
+#: src/frontends/desktop/views/rechnungen-view.ts:635
 msgid "Nothing in this status"
 msgstr "Nichts in diesem Status"
 
-#: src/frontends/desktop/views/rechnungen-view.ts:628
+#: src/frontends/desktop/views/rechnungen-view.ts:636
 msgid "No invoice has this status — another filter shows more."
 msgstr "Keine Rechnung hat diesen Status — ein anderer Filter zeigt mehr."
 
-#: src/frontends/desktop/views/rechnungen-view.ts:629
+#: src/frontends/desktop/views/rechnungen-view.ts:637
 #: src/frontends/desktop/views/vertraege-view.ts:289
 msgid "Show all"
 msgstr "Alle zeigen"
 
-#: src/frontends/desktop/views/rechnungen-view.ts:633
+#: src/frontends/desktop/views/rechnungen-view.ts:641
 msgid "No invoices yet"
 msgstr "Noch keine Rechnungen"
 
-#: src/frontends/desktop/views/rechnungen-view.ts:634
+#: src/frontends/desktop/views/rechnungen-view.ts:642
 msgid ""
 "Outgoing invoices are created here — as PDF and as e-invoice (XRechnung)."
 msgstr ""
 "Ausgangsrechnungen entstehen hier — als PDF und als E-Rechnung (XRechnung)."
 
-#: src/frontends/desktop/views/rechnungen-view.ts:635
+#: src/frontends/desktop/views/rechnungen-view.ts:643
 msgid "Create invoice"
 msgstr "Rechnung anlegen"
 
-#: src/frontends/desktop/views/rechnungen-view.ts:680
+#: src/frontends/desktop/views/rechnungen-view.ts:688
 msgid "issued {date}"
 msgstr "ausgestellt {date}"
 
-#: src/frontends/desktop/views/rechnungen-view.ts:691
+#: src/frontends/desktop/views/rechnungen-view.ts:699
 #: src/frontends/desktop/views/rechnung-versand-dialog.ts:444
 msgid "Sending failed"
 msgstr "Versand fehlgeschlagen"
 
-#: src/frontends/desktop/views/rechnungen-view.ts:692
+#: src/frontends/desktop/views/rechnungen-view.ts:700
 msgid "not sent"
 msgstr "nicht gesendet"
 
@@ -12738,10 +12758,6 @@ msgstr "Unbekannte Platzhalter: {list}"
 #: src/frontends/desktop/views/rechnung-versand-dialog.ts:314
 msgid "Missing values: {list}"
 msgstr "Fehlende Werte: {list}"
-
-#: src/frontends/desktop/views/rechnung-versand-dialog.ts:334
-msgid "The sending account is not set up."
-msgstr "Das Versandkonto ist nicht eingerichtet."
 
 #: src/frontends/desktop/views/rechnung-versand-dialog.ts:405
 msgid "Send invoice now?"
