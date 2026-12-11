@@ -15,7 +15,7 @@ import {
     type YearHinweis,
 } from '../../core/presenters/hinweise.ts';
 import type { EntityModel } from '../../core/presenters/workspace.ts';
-import { ensureDemoSeeded } from './demo.ts';
+import { ensureDemoSeeded } from '../../core/actions/demo-seed.ts';
 import { runAndExit } from './output.ts';
 
 const LEVEL: Record<string, string> = { warnung: '⚠', tipp: '★', info: 'ℹ' };

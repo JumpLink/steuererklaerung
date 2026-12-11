@@ -9,7 +9,7 @@ import type { CommandModule } from 'yargs';
 import { createPresenterSession } from '../../core/presenters/session.ts';
 import { loadFreiVerfuegbar } from '../../core/presenters/frei-verfuegbar.ts';
 import type { FreiErgebnis, FreiVerfuegbarModel } from '../../core/elster/frei-verfuegbar.ts';
-import { ensureDemoSeeded } from './demo.ts';
+import { ensureDemoSeeded } from '../../core/actions/demo-seed.ts';
 import { fmtDe } from '../../core/lib/money.ts';
 
 const STATUS: Record<string, string> = {

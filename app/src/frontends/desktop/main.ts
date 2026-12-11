@@ -33,7 +33,7 @@ import { applyDemoEnv } from '../../core/config/demo.ts';
 import { loadUserSettings } from '../../core/config/user-settings.ts';
 import { setFinTSInteraction } from '../../core/clients/fints/interaction.ts';
 import { applyPathEnv } from '../../core/paths.ts';
-import { ensureDemoSeeded } from '../cli/demo.ts';
+import { ensureDemoSeeded } from '../../core/actions/demo-seed.ts';
 import { runCli } from '../cli/main.ts';
 import { BACKUP_RESULT_PREFIX } from './background-backup.ts';
 import { APP_ID, APP_NAME, APP_VERSION, ISSUES_URL } from './constants.ts';

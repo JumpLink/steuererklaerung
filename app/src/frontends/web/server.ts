@@ -17,7 +17,7 @@ import { Hono } from 'hono';
 import { serve } from '@hono/node-server';
 import { serveStatic } from '@hono/node-server/serve-static';
 import { isDemoMode } from '../../core/config/demo.ts';
-import { ensureDemoSeeded } from '../cli/demo.ts';
+import { ensureDemoSeeded } from '../../core/actions/demo-seed.ts';
 import type { ElsterConfig } from '../../core/config/index.ts';
 import type { EstConfig } from '../../core/config/index.ts';
 import { loadAppSettings } from '../../core/config/index.ts';

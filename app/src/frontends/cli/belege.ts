@@ -24,7 +24,7 @@ import { paperlessZuordnungForEntity } from '../../core/actions/paperless/zuordn
 import { herkunftSatz, regelZeile, type DokumentRegel } from '../../core/dokumentregeln/regeln.ts';
 import { createPresenterSession } from '../../core/presenters/session.ts';
 import type { EntityModel } from '../../core/presenters/workspace.ts';
-import { ensureDemoSeeded } from './demo.ts';
+import { ensureDemoSeeded } from '../../core/actions/demo-seed.ts';
 import { mailAbrufModule, mailKonfigModule, mailPasswortModule } from './mail-eingang.ts';
 import { runAndExit } from './output.ts';
 

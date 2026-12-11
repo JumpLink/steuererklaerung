@@ -36,7 +36,7 @@ import { teilAusText } from '../../core/elster/splitbuchung.ts';
 import type { EuerTeilZeile } from '../../core/elster/euer-transactions.ts';
 import type { EntityModel } from '../../core/presenters/workspace.ts';
 import { fmtDe } from '../../core/lib/money.ts';
-import { ensureDemoSeeded } from './demo.ts';
+import { ensureDemoSeeded } from '../../core/actions/demo-seed.ts';
 import { runAndExit } from './output.ts';
 
 function pickEntity(entities: EntityModel[], wanted?: string): EntityModel {

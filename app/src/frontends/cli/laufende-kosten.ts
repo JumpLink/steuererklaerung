@@ -17,7 +17,7 @@ import {
 import { abstandText, zuBestaetigenTitel, type SerienAbstand } from '../../core/elster/laufende-kosten.ts';
 import type { EntityModel } from '../../core/presenters/workspace.ts';
 import { fmtDe } from '../../core/lib/money.ts';
-import { ensureDemoSeeded } from './demo.ts';
+import { ensureDemoSeeded } from '../../core/actions/demo-seed.ts';
 import { runAndExit } from './output.ts';
 
 function pickEntity(entities: EntityModel[], wanted?: string): EntityModel {
