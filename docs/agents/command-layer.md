@@ -297,7 +297,7 @@ command** — the way a person types it (`elster est report`) — it says what t
 The table sits **next to the CLI it describes**, because it is a statement about the CLI's own
 surface.
 
-Every row is one of five kinds:
+Every row is one of four kinds:
 
 | Row | What it means |
 |---|---|
@@ -308,10 +308,35 @@ Every row is one of five kinds:
 
 The table has **246 rows** — one per CLI leaf command. The current split:
 
-- **26 `catalog`** — the command writes through a catalog action.
-- **90 `tool`** — a hand-written tool already covers it.
-- **46 `exempt`** — 26 `local-file`, 10 `interactive`, 8 `secret`, 2 `person-only`.
-- **84 `gap`** — the rest.
+- **32 `catalog`** — the command writes through a catalog action.
+- **89 `tool`** — a hand-written tool already covers it.
+- **11 `exempt`** — 5 `secret`, 4 `person-only`, 2 `local-file`.
+- **114 `gap`** — the rest.
+
+**What an exemption has to survive.** An exemption is a **claim** that an agent cannot meaningfully
+do the command, so the claim has to survive one question: *could an agent do this, somehow, with the
+tools the MCP server offers?*
+
+- If the **data or the effect** would be useful to an agent, the row is a **gap**, not an exemption. A
+  gap is a to-do; an exemption is a decision. Deciding "nobody may do this" to make the ratchet look
+  good is exactly the failure the table exists to prevent.
+- If a **file** is the obstacle, the obstacle is usually the *path*, not the content: the MCP server
+  runs on the person's own machine, so an agent can hand over the file's **content** (base64, the
+  way `import_account_file` does) and the import runs. A path argument is a CLI-shaped detail, not a
+  reason to hide the capability. So every import and export of readable data is a gap or a mapping —
+  never a `local-file` exemption.
+- If the CLI **prompts**, the capability may still be reachable non-interactively (`--auto`,
+  `--dry-run`). Where it is, the row names the tool that does it. Where it is not, the row is a gap.
+- `local-file` is therefore the **narrowest** category: it covers the commands whose whole point is
+  a file the person handles by hand — a calendar feed their calendar app subscribes to, a backup
+  archive in their own data directory.
+
+A **TAN** is not an exemption either: the MCP server already exposes the TAN-requiring FinTS calls
+(`dms_plan_fints_statements`), because the agent triggers the call and the **person** approves the
+TAN on their phone — out of band. So the FinTS and the account sync are gaps, not exemptions.
+
+The reasons are written in **English**: the code is English, and a reason is read by whoever
+maintains the table next.
 
 **How the leaf commands are enumerated.** The table's keys must come from the **CLI itself**, not
 from a list someone typed — a hand-written list drifts the moment a command is added, renamed or
@@ -326,7 +351,7 @@ it has no subcommand of its own — a group (`elster`) only dispatches, so the l
 one `.command(CLI_COMMAND_MODULES)` — the same 34 modules in the same order as before, but now the
 tree can be walked by the test.
 
-**The ratchet.** `MAX_PARITY_GAPS` is the number of `gap` rows at the end of this slice: **84**. A
+**The ratchet.** `MAX_PARITY_GAPS` is the number of `gap` rows at the end of this slice: **114**. A
 later slice may **lower** it, never raise it. The test fails if the gap count rises above it — so
 a new CLI command without an MCP counterpart is caught the moment it is added, and the number only
 ever goes down.
@@ -358,9 +383,11 @@ A new CLI command is a **parity event**, whether or not anybody thought about th
 2. Add its row to `CLI_PARITY`: `{ catalog: '<action>' }` if the command writes through a catalog
    action, `{ tool: '<tool>' }` if a hand-written tool already does it, or `{ gap: '<one line>' }` if
    nothing does it yet.
-3. If the command cannot and should not reach an agent (a PIN, an interactive prompt, a file on the
-   person's disk, an act the person alone may do), use `{ exempt: '<category>: <reason>' }` with
-   one of the four categories — and write **why**, in the row.
+3. If the command cannot and should not reach an agent (a PIN, a password, an interactive prompt, a
+   file only the person handles, an act the person alone may do), use
+   `{ exempt: '<category>: <reason>' }` with one of the four categories — and write **why**, in the
+   row. Before you exempt anything, ask the question from above: *could an agent do this somehow?*
+   If the data or the effect would be useful to an agent, it is a `gap`, not an exemption.
 4. Run the test. If the new command adds a `gap`, `MAX_PARITY_GAPS` fails — that is the ratchet
    doing its job: either close the gap (add the catalog action and the tool) or state the gap
    explicitly **and** raise the number in the same commit, with the reason in the commit message.
@@ -384,7 +411,7 @@ The catalog holds **100 actions** now: **93 writes** and **7 reads**. The covera
   (`invoices_cancel`, `save_contact`, …); the catalog's names are canonical. Step 2c renames the
   tools onto the canonical names and leaves an **alias** for the old name, so an agent that learned
   the old name keeps working.
-- **Step 2d — the remaining gaps.** The parity table's **84 `gap` rows** are the CLI commands that
+- **Step 2d — the remaining gaps.** The parity table's **114 `gap` rows** are the CLI commands that
   have no MCP counterpart yet. Step 2d closes them, category by category (the recurring invoices,
   the document rules, the intake commands that write into the ESt's year rows), and **lowers**
   `MAX_PARITY_GAPS` with every slice that does.
