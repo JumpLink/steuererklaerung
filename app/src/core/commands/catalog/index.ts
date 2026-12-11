@@ -68,7 +68,16 @@ import { linkDocumentToTransaction, unlinkDocumentFromTransaction } from '../../
 import { applyProposal } from '../../actions/elster/est-intake-topics.ts';
 import { storeReceipt, updateReceiptMetadata } from '../../actions/documents.ts';
 import { saveOutgoingInvoiceDraft } from '../../actions/outgoing-invoices.ts';
-import { reconcileRecurringInvoices } from '../../actions/recurring-invoices.ts';
+import {
+    createRecurringInvoiceDraft,
+    reconcileRecurringInvoices,
+    recurringDashboard,
+} from '../../actions/recurring-invoices.ts';
+import { sendRecurringInvoiceMail } from '../../actions/recurring-invoice-mail.ts';
+import { recordZvE, removeZvE, suggestZvEFromDocument } from '../../actions/zve.ts';
+import { listImports, undoImportBatch } from '../../actions/imports.ts';
+import { configuredBackupRoot, listBackups } from '../../actions/backup.ts';
+import { restoreEncryptedBackup, runConfiguredBackup } from '../../actions/backup-encrypted.ts';
 import { classifyDocuments } from '../../actions/paperless/classify-documents.ts';
 import { reviewMetadata } from '../../actions/paperless/review-metadata.ts';
 import {
@@ -89,7 +98,6 @@ import {
 } from '../../actions/outgoing-invoices.ts';
 import { clearRechnungProjekt, setRechnungProjekt } from '../../actions/rechnung-projekt.ts';
 import { saveSchedule } from '../../actions/recurring-schedules.ts';
-import { createRecurringInvoiceDraft } from '../../actions/recurring-invoices.ts';
 import { acknowledgePrivacy } from '../../actions/elster/privacy-ack.ts';
 import { decideApprovalRequest } from '../../actions/assistant/approvals.ts';
 import { applyEntitySetup } from '../../actions/entity-setup.ts';
@@ -1731,6 +1739,201 @@ define(
             saveRecurringInvoices(next);
             return true;
         },
+    }),
+);
+
+// ── The zvE (the tax assessment) ─────────────────────────────────────────────────────────────────
+// The recorded Bescheid values live in the ledger — `local`. The proposal reads a Paperless
+// document and writes NOTHING, so it is a `read`: the person confirms the figure before it is
+// recorded, and an agent may look but not decide.
+
+define(
+    'record_zve',
+    defineAction({
+        name: 'record_zve',
+        description:
+            "Record (or replace) one year's assessed income tax (zvE) as read off a Bescheid. The value is written to the ledger and shows up in the zvE list from then on. Returns the recorded row.",
+        schemaVersion: 1,
+        input: s.recordZvEInput,
+        effects: 'local',
+        run: (input) =>
+            recordZvE({
+                jahr: input.jahr,
+                betrag: input.betrag,
+                entityId: input.entityId,
+                belegId: input.belegId ?? null,
+                notiz: input.notiz ?? null,
+            }),
+    }),
+);
+
+define(
+    'remove_zve',
+    defineAction({
+        name: 'remove_zve',
+        description:
+            "Remove one year's recorded assessed income tax (zvE) — the row a wrong Bescheid left behind. Returns whether a row was removed.",
+        schemaVersion: 1,
+        input: s.removeZvEInput,
+        effects: 'local',
+        run: (input) => removeZvE(input.jahr, { entityId: input.entityId }),
+    }),
+);
+
+define(
+    'suggest_zve',
+    defineAction({
+        name: 'suggest_zve',
+        description:
+            'Propose an assessed income tax (zvE) from the OCR text of a Paperless Bescheid: the proposed amount, the tax year and the matching lines verbatim. Reads only — nothing is written, and a person confirms the figure before it is recorded.',
+        schemaVersion: 1,
+        input: s.suggestZvEInput,
+        effects: 'read',
+        run: (input) => suggestZvEFromDocument(input.belegId),
+    }),
+);
+
+// ── The recurring invoices ──────────────────────────────────────────────────────────────────────
+// The schedules live in the manifest — a local file. The report is a `read`; the mail reaches the
+// network — `external`, and it needs the person's nod: a mail in the customer's name is not the
+// agent's to send.
+
+define(
+    'list_recurring_schedules',
+    defineAction({
+        name: 'list_recurring_schedules',
+        description:
+            'List the recurring invoice schedules with their next period, their amount and how urgent they are: every schedule, or only the ones that are overdue or due soon. Read-only: nothing is written and nothing is journaled. Returns the schedules as data.',
+        schemaVersion: 1,
+        input: s.recurringDashboardInput,
+        effects: 'read',
+        run: (input) =>
+            recurringDashboard({
+                entityId: input.entityId,
+                today: input.today,
+                leadDays: input.leadDays,
+                actionableOnly: input.actionableOnly ?? false,
+                path: input.path ?? undefined,
+            }),
+    }),
+);
+
+define(
+    'list_due_recurring_invoices',
+    defineAction({
+        name: 'list_due_recurring_invoices',
+        description:
+            'List the recurring invoices that are due: the schedules that are overdue or fall due within the reminder window, with their amounts and due dates. Read-only: nothing is written and nothing is journaled. Returns the due schedules as data.',
+        schemaVersion: 1,
+        input: s.recurringDashboardInput,
+        effects: 'read',
+        run: (input) =>
+            recurringDashboard({
+                entityId: input.entityId,
+                today: input.today,
+                leadDays: input.leadDays,
+                actionableOnly: true,
+                path: input.path ?? undefined,
+            }),
+    }),
+);
+
+define(
+    'send_recurring_invoice_email',
+    defineAction({
+        name: 'send_recurring_invoice_email',
+        description:
+            "Send the invoice mail of a recurring schedule: the schedule's most recently issued invoice goes to the customer. The recipient, the wording and the sending account come from the entity's own setup — the caller names the schedule and nothing else. Needs the person's approval: the mail goes out in the business's name and cannot be taken back.",
+        schemaVersion: 1,
+        input: s.recurringEmailInput,
+        approval: true,
+        approvalReason:
+            'The mail goes out in the business’s name, to the customer, and cannot be taken back once it is out. The person decides that it goes out.',
+        effects: 'external',
+        run: (input) => sendRecurringInvoiceMail(input.id, input.path ?? undefined, input.templateId),
+    }),
+);
+
+// ── The import batches ──────────────────────────────────────────────────────────────────────────
+// The batches live in the store — a local file. The list is a `read`; taking one back writes the
+// store and the ledger — `local`.
+
+define(
+    'list_import_batches',
+    defineAction({
+        name: 'list_import_batches',
+        description:
+            'List the file imports still represented in the store, newest first: the batch id, how many transactions each brought in, which accounts it touched and the date range it covers. Read-only: nothing is written and nothing is journaled. Returns the batches as data.',
+        schemaVersion: 1,
+        input: z.object({}),
+        effects: 'read',
+        run: () => listImports(),
+    }),
+);
+
+define(
+    'undo_import_batch',
+    defineAction({
+        name: 'undo_import_batch',
+        description:
+            'Take back one import: remove the transactions it ADDED from the store and from the ledger. Rows it merely updated existed before and are kept. Refused for festgeschriebene periods (GoBD). Returns how many transactions were removed.',
+        schemaVersion: 1,
+        input: s.undoImportInput,
+        effects: 'local',
+        run: (input) => undoImportBatch(input.batchId),
+    }),
+);
+
+// ── The backups ─────────────────────────────────────────────────────────────────────────────────
+// The archives live in the configured backup folder — outside the data dir, and the encrypted form
+// runs a child process. So both writes are `external`. The restore replaces the whole store, so it
+// is the person's alone.
+
+define(
+    'list_backups',
+    defineAction({
+        name: 'list_backups',
+        description:
+            'List the backups in the configured backup folder, newest first: the name, the reason, the size and whether the archive is encrypted. Read-only: nothing is written and nothing is journaled. Returns the backups as data.',
+        schemaVersion: 1,
+        input: s.listBackupsInput,
+        effects: 'read',
+        run: (input) => listBackups(input.root ?? configuredBackupRoot()),
+    }),
+);
+
+define(
+    'create_backup',
+    defineAction({
+        name: 'create_backup',
+        description:
+            'Back up now: the manifest, the invoices, the transaction store and the ledger go into an archive in the CONFIGURED backup folder. The folder, the retention and the archive key are the person’s own settings — the caller chooses none of them. With a configured key the archive is encrypted to it. Returns the archive’s path and what it holds.',
+        schemaVersion: 1,
+        input: s.createBackupInput,
+        effects: 'external',
+        run: (input) => runConfiguredBackup({ reason: input.reason }),
+    }),
+);
+
+define(
+    'restore_backup',
+    defineAction({
+        name: 'restore_backup',
+        description:
+            'Restore a backup archive into an EMPTY data directory: the manifest, the invoices, the store and the ledger come back from the archive. The target directory must be empty — the restore writes nothing over what is there.',
+        schemaVersion: 1,
+        input: s.restoreBackupInput,
+        personOnly: true,
+        personOnlyReason:
+            'It replaces the whole data directory with the content of an archive — the person’s books, their invoices and their ledger come back from a file, and nothing of the agent’s making survives.',
+        effects: 'external',
+        run: (input) =>
+            restoreEncryptedBackup({
+                file: input.file,
+                identities: input.identities,
+                passphrase: input.passphrase,
+                dataDir: input.dataDir,
+            }),
     }),
 );
 
