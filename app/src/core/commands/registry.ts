@@ -96,6 +96,25 @@ export interface ActionDefinition {
      */
     personOnlyReason?: string;
     /**
+     * True for a write whose call waits for the person's approval — ADR 0008's middle tier.
+     *
+     * A person-only action is NEVER offered to an agent. An approval-gated one IS offered, but its
+     * call queues: the person decides in the app, and only then does the write run. The two are
+     * different doors: "nobody but me" (person-only) against "not without my nod" (approval).
+     *
+     * The flag belongs to the ACTION, so the rule is read where the action is written — a
+     * generated catalog tool inherits the tier of the action it exposes, and the name is never
+     * hard-coded in two places.
+     */
+    approval?: boolean;
+    /**
+     * Why this action needs the person's approval — one line, required when {@link approval} is set.
+     *
+     * The reason says what the person is being asked to approve: it is what a reader checks when
+     * the gate is questioned.
+     */
+    approvalReason?: string;
+    /**
      * For an action that reports failure in its result instead of throwing (an MCP tool answers
      * `isError: true`): the reason when `answer` is such a failure, otherwise `null`. The command is
      * then journalled as rejected, with the answer as it is.
@@ -143,6 +162,10 @@ export function defineAction<Shape extends z.ZodRawShape>(definition: {
     personOnly?: boolean;
     /** Why only the person may run it. REQUIRED when `personOnly` is set. */
     personOnlyReason?: string;
+    /** True when the person's approval is required before the write runs — see {@link ActionDefinition.approval}. */
+    approval?: boolean;
+    /** Why the person's approval is required. REQUIRED when `approval` is set. */
+    approvalReason?: string;
     rejection?: (answer: unknown) => string | null;
     run(input: z.infer<z.ZodObject<Shape>>, context?: CommandContext): Promise<unknown> | unknown;
 }): TypedActionDefinition<z.infer<z.ZodObject<Shape>>> {
@@ -156,6 +179,23 @@ export function defineAction<Shape extends z.ZodRawShape>(definition: {
     if (!definition.personOnly && definition.personOnlyReason) {
         throw new Error(`The action ${definition.name} has a personOnlyReason but is not person-only.`);
     }
+    // The same for the approval gate: the flag says "wait for the person", the reason says what
+    // they are approving.
+    if (definition.approval && !definition.approvalReason?.trim()) {
+        throw new Error(
+            `The action ${definition.name} needs an approval, so it needs an approvalReason: what the person approves.`,
+        );
+    }
+    if (!definition.approval && definition.approvalReason) {
+        throw new Error(`The action ${definition.name} has an approvalReason but needs no approval.`);
+    }
+    // A person-only action is never offered to an agent, so its approval gate would never be
+    // reached. Refusing the combination keeps the two doors apart.
+    if (definition.approval && definition.personOnly) {
+        throw new Error(
+            `The action ${definition.name} is person-only, so it needs no approval: the agent may not run it at all.`,
+        );
+    }
     return {
         name: definition.name,
         schemaVersion: definition.schemaVersion,
@@ -165,6 +205,8 @@ export function defineAction<Shape extends z.ZodRawShape>(definition: {
         primaryOnly: definition.primaryOnly,
         personOnly: definition.personOnly,
         personOnlyReason: definition.personOnlyReason,
+        approval: definition.approval,
+        approvalReason: definition.approvalReason,
         rejection: definition.rejection,
         run: definition.run as (input: unknown, context?: CommandContext) => Promise<unknown> | unknown,
     };

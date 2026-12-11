@@ -236,6 +236,27 @@ export function personOnlyActions(): string[] {
 }
 
 /**
+ * Whether a catalog action needs the PERSON's approval before it runs — ADR 0008's middle tier.
+ *
+ * The flag is the action's own (`approval`), with the reason next to it (`approvalReason`), so the
+ * rule is read where the action is written — and a test checks that the two belong together.
+ *
+ * An approval-gated action IS offered to an agent; its call queues until the person decides. That
+ * is the difference to a person-only action, which is never offered at all.
+ */
+export function needsApproval(actionName: string): boolean {
+    return CATALOG[actionName]?.approval === true;
+}
+
+/**
+ * Why a catalog action needs the person's approval — the reason the catalog wrote down, or `null`
+ * when the action is not approval-gated.
+ */
+export function approvalReasonOf(actionName: string): string | null {
+    return CATALOG[actionName]?.approvalReason ?? null;
+}
+
+/**
  * The fields of a catalog action's input that carry BINARY data — bytes that cannot be written
  * in JSON.
  *

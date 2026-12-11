@@ -1124,3 +1124,87 @@ export const invoiceSentLogInput = z.object({
     sentTo: z.array(z.string()).describe('The recipients the mail went to.'),
     messageId: z.string().describe('The id the mail server gave the message.'),
 });
+
+// ── The zvE (the tax assessment) ────────────────────────────────────────────────────────────────
+
+/** The zvE to record, read off a Bescheid. */
+export const recordZvEInput = z.object({
+    jahr: z.number().int().describe('The tax year the Bescheid is for.'),
+    betrag: z.number().describe('The assessed income tax amount, in euro.'),
+    entityId: entityIdSchema
+        .optional()
+        .describe('The entity (workspace) the year belongs to. Omit for the app’s own entity.'),
+    belegId: z.string().nullable().optional().describe('The DMS reference of the Bescheid, e.g. "paperless:2900".'),
+    notiz: z.string().nullable().optional().describe('A note about the Bescheid.'),
+});
+
+/** The zvE year to take back. */
+export const removeZvEInput = z.object({
+    jahr: z.number().int().describe('The tax year whose recorded zvE is to be removed.'),
+    entityId: entityIdSchema
+        .optional()
+        .describe('The entity (workspace) the year belongs to. Omit for the app’s own entity.'),
+});
+
+/** The Bescheid to propose a zvE from. */
+export const suggestZvEInput = z.object({
+    belegId: z.string().min(1).describe('The DMS reference of the Bescheid to read, e.g. "paperless:2900".'),
+});
+
+// ── The recurring invoices ─────────────────────────────────────────────────────────────────────
+
+/** Which recurring schedules to report on. */
+export const recurringDashboardInput = z.object({
+    entityId: entityIdSchema.optional().describe('Restrict to one entity (workspace). Omit to span every entity.'),
+    today: z.string().min(1).optional().describe('The reference day, as an ISO date. Default: today.'),
+    leadDays: z
+        .number()
+        .int()
+        .optional()
+        .describe('How many days ahead a schedule counts as due. Default: the configured window.'),
+    actionableOnly: z
+        .boolean()
+        .optional()
+        .describe('Only the schedules that are overdue or due soon, instead of all of them.'),
+    path: manifestPathSchema.describe("The manifest to read the schedules from. Omit for the app's own manifest."),
+});
+
+/** The schedule whose invoice mail is to be sent. */
+export const recurringEmailInput = z.object({
+    id: z.string().min(1).describe('The id of the recurring schedule to mail the invoice of.'),
+    templateId: z.string().min(1).optional().describe('The id of a mail template of the entity.'),
+    path: manifestPathSchema.describe("The manifest to read the schedule from. Omit for the app's own manifest."),
+});
+
+// ── The import batches ─────────────────────────────────────────────────────────────────────────
+
+/** The import batch to take back. */
+export const undoImportInput = z.object({
+    batchId: z.string().min(1).describe('The id of the import batch to take back, as listed by list_import_batches.'),
+});
+
+// ── The backups ─────────────────────────────────────────────────────────────────────────────────
+
+/** Which backups to report on. */
+export const listBackupsInput = z.object({
+    root: z.string().min(1).optional().describe('The folder to look in. Omit for the configured backup folder.'),
+});
+
+/** The backup to write. */
+export const createBackupInput = z.object({
+    reason: z.string().min(1).optional().describe('Why the backup is written, e.g. "before-migration".'),
+});
+
+/** The backup archive to restore. */
+export const restoreBackupInput = z.object({
+    file: z.string().min(1).describe('The backup archive to restore, by its path.'),
+    identities: z.array(z.string()).describe('The archive keys (identities) the archive may be opened with.'),
+    passphrase: z
+        .string()
+        .optional()
+        .describe('The passphrase of an encrypted identity file, when the key is protected.'),
+    dataDir: z
+        .string()
+        .optional()
+        .describe('Where to restore into. Must be empty. Omit for the folder of the manifest.'),
+});

@@ -133,16 +133,16 @@ states it is in:
 | `generated` | the MCP server **generates** a tool from the catalog action: same name, same description, same zod input schema, same effects. |
 | `exempt: '<reason>'` | the action is deliberately **not** exposed. The reason is written down in the table. |
 
-The table has **100 entries** — one per catalog action (93 writes and 7 reads), and a test fails if
+The table has **111 entries** — one per catalog action (99 writes and 12 reads), and a test fails if
 an action is missing from it or an entry points at nothing. The current split:
 
 - **28 `covered`** — `mail_fetch` → `belege_mail_abrufen`, `save_contact` → `save_contact`,
   `cancel_outgoing_invoice` → `invoices_cancel`, … (the tool names live in the table).
-- **58 `generated`** — the rest, including the read actions.
-- **14 `exempt`** — `sign_off_filing`, `submit_filing`, `save_entity_dms`, `connect_qonto`,
+- **68 `generated`** — the rest, including the read actions.
+- **15 `exempt`** — `sign_off_filing`, `submit_filing`, `save_entity_dms`, `connect_qonto`,
   `connect_fints`, `save_app_settings`, `patch_user_settings`, `decide_approval_request`,
   `acknowledge_privacy`, `save_entity_invoicing`, `save_eric_home`, `save_keystore_path`,
-  `apply_entity_setup`, `patch_entity_section` (the reasons are in the table).
+  `apply_entity_setup`, `patch_entity_section`, `restore_backup` (the reasons are in the table).
 
 ### The three mandatory exemptions
 
@@ -202,6 +202,7 @@ agent. The current person-only actions:
 | `patch_entity_section` | (c) | patches the raw `elster`/`est` section — it can hold the endpoints and the keys of the filing. |
 | `sign_off_filing` | (d) | the sign-off is the person's declaration. |
 | `submit_filing` | (d) | the submission is the person's. |
+| `restore_backup` | (c) | restores an archive over the **whole** data directory — where the data comes from and what it replaces is the person's call. |
 
 `claim_support_prompt` is **not** person-only: it records that a *dismissible donation note was
 shown*, not that the person agreed to anything — the app decides it, the person only sees it. It is
@@ -240,6 +241,36 @@ split** yet. Later — as separate tools — these harmless parts could stand on
   `withheld`, otherwise `autonomous`. The facts are pushed **from the MCP layer into the core**
   (`registerCatalogToolTiers`) — the core decides the tier, the core never imports the catalog (the
   no-nesting rule).
+
+### The approval flag (step 2d)
+
+A write that reaches **out of the app** — mail to a customer, a process on the machine — is not a
+write the app may do on its own. So an action can ask for the person's approval **in every autonomy
+level**, including `autonomous`. The flag lives on the action itself, next to the person-only flag:
+
+```ts
+defineAction({
+    name: 'send_recurring_invoice_email',
+    approval: true,
+    approvalReason: 'sends a mail to the customer - the person decides whether it goes out now',
+    …
+});
+```
+
+`defineAction` refuses the flag without a reason and refuses `approval` together with
+`personOnly` — a person-only action is never exposed at all, so an approval for it would be dead
+weight.
+
+**The tier comes from the flag, not from a name list.** `catalogToolTier` returns `approval` for an
+action whose `approval` flag is set; the MCP layer pushes that fact into the core together with the
+other tier facts. The autonomy then asks the **tier**, not a list of tool names: `needsApproval(tool)`
+is `writeTierOf(tool) === 'approval'`. That is why a **generated** tool can be gated without a
+second list of names — the list would be a second truth that drifts from the catalog.
+
+The current gated action is `send_recurring_invoice_email`: it really sends a mail through the
+entity's SMTP account, so the person approves every send. Under `autonomous` the call is **queued**
+(`status: 'approval_pending'`), not sent — the test asserts that no journal row appears until the
+person approves.
 
 ### The read actions (step 2b)
 
@@ -290,6 +321,38 @@ put a plain question to the person, and a read must never ask the person for per
 because the write's transaction is still open. A read that runs on its own sees the committed
 state. That is deliberate: the write's own report should show what the write just changed.
 
+### The actions of the first 2d slice
+
+The first step-2d slice closes the gaps that the parity table found in four corners. Eleven new
+actions, each one the **same core function the CLI calls**:
+
+| Action | The CLI command | Effects | Gate |
+|---|---|---|---|
+| `record_zve` | `zve record` | `local` | — |
+| `remove_zve` | `zve remove` | `local` | — |
+| `suggest_zve` | `zve suggest` | `read` | — |
+| `list_recurring_schedules` | `invoices recurring list` | `read` | — |
+| `list_due_recurring_invoices` | `invoices recurring due` | `read` | — |
+| `send_recurring_invoice_email` | `invoices recurring email` | `external` | **`approval`** |
+| `list_import_batches` | `transactions imports` | `read` | — |
+| `undo_import_batch` | `transactions undo-import` | `local` | — |
+| `list_backups` | `backup list` | `read` | — |
+| `create_backup` | `backup create` | `external` | — |
+| `restore_backup` | `backup restore` | `external` | **`personOnly`** |
+
+Three of them carry a decision worth spelling out:
+
+- **`send_recurring_invoice_email`** really **sends**: it goes out through the entity's SMTP
+  account, with the password from the keyring. The caller names only the **schedule** — never the
+  recipient, never a body. Because a mail leaves the app, the action is `approval`-gated.
+- **`create_backup`** runs the **configured** backup: the configured directory and the configured
+  recipient, both from the settings. The caller chooses neither, so an agent cannot send a copy of
+  the data to an address of its choosing. It is `external`, because it writes outside the data
+  directory (and spawns the encryption when a recipient is set).
+- **`restore_backup`** is **person-only** (criterion c): it replaces the **whole** data directory
+  with an archive, so where the data comes from and what it overwrites is the person's call. The
+  parity row is therefore an exemption (`person-only: restore_backup - …`), not a mapping.
+
 ### The CLI parity table (step 2b)
 
 `app/src/frontends/cli/parity.ts` holds the **CLI↔MCP parity table**: for every **CLI leaf
@@ -306,12 +369,18 @@ Every row is one of four kinds:
 | `{ exempt: '<category>: <reason>' }` | deliberately not exposed. The category is one of `secret`, `interactive`, `person-only`, `local-file`. |
 | `{ gap: '<one line>' }` | nothing on the MCP side yet — the gap this slice is closing down. |
 
+A `catalog` or a `tool` row may carry **`writes: true`**: the CLI command **changes** something.
+A row without the flag is a command that only reads. The flag is what makes the table honest about
+the one mistake that matters — a command that writes must not point at a **read-only** tool.
+`zve record` once pointed at `elster_zve`, a tool that only reads the zvE, so an agent could
+"record" a value and nothing happened. The write check below makes that mistake fail the build.
+
 The table has **246 rows** — one per CLI leaf command. The current split:
 
-- **32 `catalog`** — the command writes through a catalog action.
-- **89 `tool`** — a hand-written tool already covers it.
-- **11 `exempt`** — 5 `secret`, 4 `person-only`, 2 `local-file`.
-- **114 `gap`** — the rest.
+- **42 `catalog`** — the command writes through a catalog action.
+- **85 `tool`** — a hand-written tool already covers it.
+- **13 `exempt`** — 5 `secret`, 5 `person-only`, 3 `local-file`.
+- **106 `gap`** — the rest.
 
 **What an exemption has to survive.** An exemption is a **claim** that an agent cannot meaningfully
 do the command, so the claim has to survive one question: *could an agent do this, somehow, with the
@@ -351,10 +420,11 @@ it has no subcommand of its own — a group (`elster`) only dispatches, so the l
 one `.command(CLI_COMMAND_MODULES)` — the same 34 modules in the same order as before, but now the
 tree can be walked by the test.
 
-**The ratchet.** `MAX_PARITY_GAPS` is the number of `gap` rows at the end of this slice: **114**. A
+**The ratchet.** `MAX_PARITY_GAPS` is the number of `gap` rows at the end of this slice: **106**. A
 later slice may **lower** it, never raise it. The test fails if the gap count rises above it — so
 a new CLI command without an MCP counterpart is caught the moment it is added, and the number only
-ever goes down.
+ever goes down. The one move that raises it is a gap that was **hidden** behind a wrong row: the
+write check below finds those.
 
 **The test** (`app/tests/unit/frontends/cli-parity.test.ts`) makes the table trustworthy:
 
@@ -363,7 +433,10 @@ ever goes down.
 - **(b)** every `catalog` and `tool` target really exists **and** is exposed on the **real** MCP
   server (the list comes from the real registration code, not from a constant);
 - **(c)** every `exempt: person-only` row names a catalog action that carries `personOnly`;
-- **(d)** the gap count never rises above `MAX_PARITY_GAPS`.
+- **(d)** the gap count never rises above `MAX_PARITY_GAPS`;
+- **(e)** the **write check**: a row with `writes: true` never names a read-only target (a catalog
+  action with `effects: 'read'`, a tool with `readOnlyHint: true`), and a read-only target is never
+  reached by a row that claims to write. The target's own annotation decides — not a second list.
 
 ### How to add an action
 
@@ -374,6 +447,9 @@ ever goes down.
 4. If it falls under the person-only rule, set `personOnly: true` **and** `personOnlyReason` on the
    action itself. `defineAction` refuses the flag without the reason, and `mayBeGenerated` refuses
    the action whatever the table says.
+5. If it reaches **out of the app** and the person must say yes before it runs, set `approval: true`
+   **and** `approvalReason`. The tier comes from the flag, so the action is gated in every autonomy
+   level — including `autonomous`.
 
 ### How to add a CLI command
 
@@ -382,7 +458,8 @@ A new CLI command is a **parity event**, whether or not anybody thought about th
 1. Add the command to the CLI tree (the module that owns it).
 2. Add its row to `CLI_PARITY`: `{ catalog: '<action>' }` if the command writes through a catalog
    action, `{ tool: '<tool>' }` if a hand-written tool already does it, or `{ gap: '<one line>' }` if
-   nothing does it yet.
+   nothing does it yet. Add **`writes: true`** when the command changes something — the write check
+   compares it with the target's own annotation.
 3. If the command cannot and should not reach an agent (a PIN, a password, an interactive prompt, a
    file only the person handles, an act the person alone may do), use
    `{ exempt: '<category>: <reason>' }` with one of the four categories — and write **why**, in the
@@ -391,19 +468,21 @@ A new CLI command is a **parity event**, whether or not anybody thought about th
 4. Run the test. If the new command adds a `gap`, `MAX_PARITY_GAPS` fails — that is the ratchet
    doing its job: either close the gap (add the catalog action and the tool) or state the gap
    explicitly **and** raise the number in the same commit, with the reason in the commit message.
+   If the write check fails, the row points at a **reader** for a command that writes: either name
+   the tool that really writes, or make the row a gap.
 
 ### The tool counts
 
-- **Before**: 114 hand-written MCP tools.
-- **After**: 114 hand-written + **58 generated** = **172** tools. The catalog's 28 covered actions
-  are counted once (as their hand-written tool), and the 14 exempt ones are not exposed at all.
+- **Before**: 108 hand-written MCP tools.
+- **After**: 108 hand-written + **74 generated** = **182** tools. The catalog's 28 covered actions
+  are counted once (as their hand-written tool), and the 15 exempt ones are not exposed at all.
 
 The generated tools appear in the settings UI under the group **„Katalog"** — without a switch,
 because the catalog is the one list every frontend writes through and it is not configurable. The
 table that says which action is in which state is `app/src/frontends/mcp/catalog-tools.ts`.
 
-The catalog holds **100 actions** now: **93 writes** and **7 reads**. The coverage table has
-**100 entries** — 28 `covered`, 58 `generated`, 14 `exempt`.
+The catalog holds **111 actions** now: **99 writes** (71 `local`, 28 `external`) and **12 reads**.
+The coverage table has **111 entries** — 28 `covered`, 68 `generated`, 15 `exempt`.
 
 ### Still open
 
@@ -411,7 +490,7 @@ The catalog holds **100 actions** now: **93 writes** and **7 reads**. The covera
   (`invoices_cancel`, `save_contact`, …); the catalog's names are canonical. Step 2c renames the
   tools onto the canonical names and leaves an **alias** for the old name, so an agent that learned
   the old name keeps working.
-- **Step 2d — the remaining gaps.** The parity table's **114 `gap` rows** are the CLI commands that
+- **Step 2d — the remaining gaps.** The parity table's **106 `gap` rows** are the CLI commands that
   have no MCP counterpart yet. Step 2d closes them, category by category (the recurring invoices,
   the document rules, the intake commands that write into the ESt's year rows), and **lowers**
   `MAX_PARITY_GAPS` with every slice that does.

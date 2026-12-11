@@ -20,6 +20,18 @@
  * - `gap: '<one line>'` — the command has no agent-facing counterpart yet. Every gap is a
  *   to-do, and the count is the RATCHET: `MAX_PARITY_GAPS` below.
  *
+ * ## `writes: true` — the row says what the CLI command does
+ *
+ * A row that names a target also says whether the CLI command WRITES: `writes: true` on a
+ * `catalog` or `tool` row means "the person types this and something changes". A row without the
+ * flag is a command that only reads.
+ *
+ * The flag is what keeps the table honest about the one mistake that matters: a command that
+ * writes must not be pointed at a READ-only tool. `zve record` once pointed at `elster_zve`, a
+ * tool that only reads the zvE — so the agent could "record" a value and nothing happened. The
+ * test compares every row's flag with the target's OWN annotation (a catalog action's `effects`,
+ * a tool's `readOnlyHint`), so that mistake fails the build instead of shipping.
+ *
  * ## Why the exemptions are categories and not free text
  *
  * A free-text exemption is a loophole: the next command can claim "it is special". A fixed
@@ -59,8 +71,9 @@
  * ## The ratchet
  *
  * `MAX_PARITY_GAPS` is the number of gaps at the end of this slice. Later slices LOWER it. It is
- * never raised: a new CLI command that lands without a row here fails the test, and raising the
- * constant to make the test pass would turn the ratchet off.
+ * not raised for a new CLI command: a command that lands without a row here fails the test, and
+ * raising the constant to make the test pass would turn the ratchet off. The one case that moves
+ * it is a gap that was HIDDEN behind a wrong row — the write check below finds those.
  *
  * ## Where the keys come from
  *
@@ -85,9 +98,9 @@ export type ParityExemptCategory = (typeof PARITY_EXEMPT_CATEGORIES)[number];
 /** What the MCP server offers for one CLI leaf command. */
 export type ParityEntry =
     /** Covered by a catalog action — exposed as a generated MCP tool. */
-    | { readonly catalog: string }
+    | { readonly catalog: string; readonly writes?: boolean }
     /** Covered by a hand-written MCP tool. */
-    | { readonly tool: string }
+    | { readonly tool: string; readonly writes?: boolean }
     /** Deliberately not exposed to an agent, with a category and a reason. */
     | { readonly exempt: string }
     /** No agent-facing counterpart yet. */
@@ -107,18 +120,16 @@ export const CLI_PARITY: Readonly<Record<string, ParityEntry>> = {
         exempt: 'person-only: decide_approval_request - an agent must not reject the writes it queued itself',
     },
     'approvals show': { gap: 'shows one approval - the MCP server has no tool for that' },
-    'backup create': {
-        gap: 'writes the manifest, the invoices, the store and the ledger into a backup archive - no MCP tool does that',
-    },
+    'backup create': { catalog: 'create_backup', writes: true },
     'backup key init': { exempt: 'secret: generates the archive key and asks for the passphrase' },
     'backup key rotate': { exempt: 'secret: rotates the archive key and asks for the passphrase' },
-    'backup list': { gap: 'lists the backups in the data directory - no MCP tool does that' },
+    'backup list': { catalog: 'list_backups' },
     'backup restore': {
-        gap: 'replays a backup into an empty data directory - no MCP tool does that; may become person-only later',
+        exempt: 'person-only: restore_backup - it replaces the whole data directory with the content of an archive',
     },
     'belege herkunft': { tool: 'dokument_herkunft' },
-    'belege hinzufuegen': { tool: 'paperless_upload_document' },
-    'belege mail-abruf': { tool: 'belege_mail_abrufen' },
+    'belege hinzufuegen': { tool: 'paperless_upload_document', writes: true },
+    'belege mail-abruf': { tool: 'belege_mail_abrufen', writes: true },
     'belege mail-konfig anzeigen': {
         gap: 'shows the mailbox setup without the password - the MCP server has no tool for the mailbox setup',
     },
@@ -134,17 +145,17 @@ export const CLI_PARITY: Readonly<Record<string, ParityEntry>> = {
     'belege mail-passwort speichern': {
         exempt: 'secret: reads the mailbox password from stdin and stores it in the keyring',
     },
-    'belege regel-entfernen': { tool: 'dokumentregel_entfernen' },
-    'belege regel-merken': { tool: 'dokumentregel_merken' },
+    'belege regel-entfernen': { tool: 'dokumentregel_entfernen', writes: true },
+    'belege regel-merken': { tool: 'dokumentregel_merken', writes: true },
     'belege regeln': { tool: 'dokumentregeln_list' },
     'belege zuruecknehmen': {
         gap: 'takes a document rule back - the catalog action exists but has no tool',
     },
-    'bmf-kurse import': { catalog: 'import_bmf_rates' },
-    'buchungen aufteilen': { tool: 'buchung_aufteilen' },
+    'bmf-kurse import': { catalog: 'import_bmf_rates', writes: true },
+    'buchungen aufteilen': { tool: 'buchung_aufteilen', writes: true },
     'buchungen aufteilungen': { tool: 'aufteilungen_list' },
-    'buchungen bestaetigen': { tool: 'buchung_bestaetigen' },
-    'buchungen erstattung': { tool: 'erstattung_entscheiden' },
+    'buchungen bestaetigen': { tool: 'buchung_bestaetigen', writes: true },
+    'buchungen erstattung': { tool: 'erstattung_entscheiden', writes: true },
     'buchungen erstattungen': { tool: 'erstattungen_list' },
     'buchungen zu-pruefen': { tool: 'buchungen_zu_pruefen' },
     'camt-export list': {
@@ -159,25 +170,25 @@ export const CLI_PARITY: Readonly<Record<string, ParityEntry>> = {
     'check-apis': { gap: 'checks whether the APIs are reachable - no MCP tool does that' },
     'commands list': { gap: 'shows the command journal - the MCP server has no tool for it' },
     'commands show': { gap: 'shows one journal row - the MCP server has no tool for it' },
-    'config add-entity': { catalog: 'update_entity' },
-    'config init': { catalog: 'update_entity' },
+    'config add-entity': { catalog: 'update_entity', writes: true },
+    'config init': { catalog: 'update_entity', writes: true },
     'config migrate': {
         gap: 'assembles the manifest from the seven legacy config files - the MCP server has no migration action',
     },
-    'config remove-entity': { catalog: 'remove_entity' },
-    'config rename-entity': { catalog: 'update_entity' },
+    'config remove-entity': { catalog: 'remove_entity', writes: true },
+    'config rename-entity': { catalog: 'update_entity', writes: true },
     'config show': { gap: 'shows the configuration - the MCP server has no tool for it' },
     'config validate': { gap: 'validates the configuration - the MCP server has no tool for it' },
-    'contacts add': { catalog: 'save_contact' },
+    'contacts add': { catalog: 'save_contact', writes: true },
     'contacts list': { tool: 'list_contacts' },
-    'contacts remove': { catalog: 'remove_contact' },
+    'contacts remove': { catalog: 'remove_contact', writes: true },
     'contracts abgleich': { tool: 'contracts_match' },
-    'contracts archivieren': { tool: 'contracts_archive' },
-    'contracts buchung': { tool: 'contracts_link_transaction' },
-    'contracts dokument': { tool: 'contracts_link_document' },
+    'contracts archivieren': { tool: 'contracts_archive', writes: true },
+    'contracts buchung': { tool: 'contracts_link_transaction', writes: true },
+    'contracts dokument': { tool: 'contracts_link_document', writes: true },
     'contracts fristen': { tool: 'contracts_deadlines' },
     'contracts liste': { tool: 'contracts_list' },
-    'contracts speichern': { tool: 'contracts_save' },
+    'contracts speichern': { tool: 'contracts_save', writes: true },
     'contracts vorschlag': { tool: 'contracts_suggest_from_document' },
     'contracts zeigen': { tool: 'contracts_get' },
     'demo seed': { gap: 'builds the demo workspace - the MCP server has no tool for it' },
@@ -187,14 +198,14 @@ export const CLI_PARITY: Readonly<Record<string, ParityEntry>> = {
     'elster datenschutz': { gap: 'confirms the privacy notices - the catalog action is person-only' },
     'elster eric': { gap: 'sets up the ERiC installation - no MCP tool does that' },
     'elster est generate-xml': { gap: 'builds the ELSTER XML - no MCP tool writes that file' },
-    'elster est intake-entlastung': { catalog: 'save_est_jahr' },
+    'elster est intake-entlastung': { catalog: 'save_est_jahr', writes: true },
     'elster est intake-haushalt': {
         gap: 'writes the household into the child-year rows - no catalog action does that',
     },
     'elster est intake-kinderbetreuung': {
         gap: 'writes the child care into the child-year rows - no catalog action does that',
     },
-    'elster est intake-lohnersatz': { catalog: 'save_est_jahr' },
+    'elster est intake-lohnersatz': { catalog: 'save_est_jahr', writes: true },
     'elster est pruefblatt': { gap: 'writes the review sheet as PDF - no MCP tool writes that file' },
     'elster est report': { catalog: 'est_report' },
     'elster est validate-eric': { gap: 'validates against ERiC - no MCP tool does that' },
@@ -205,21 +216,21 @@ export const CLI_PARITY: Readonly<Record<string, ParityEntry>> = {
     'elster feststellung generate-xml': { gap: 'builds the ELSTER XML - no MCP tool writes that file' },
     'elster feststellung report': { tool: 'elster_feststellung_datenblatt' },
     'elster feststellung validate-eric': { gap: 'validates against ERiC - no MCP tool does that' },
-    'elster filing record-web': { tool: 'record_web_filing' },
+    'elster filing record-web': { tool: 'record_web_filing', writes: true },
     'elster gewst generate-xml': { gap: 'builds the ELSTER XML - no MCP tool writes that file' },
     'elster gewst report': { tool: 'elster_gewst_report' },
     'elster gewst validate-eric': { gap: 'validates against ERiC - no MCP tool does that' },
     'elster kontoabfrage': { exempt: 'secret: asks the tax office and needs the ELSTER PIN' },
-    'elster lock': { tool: 'elster_lock_period' },
+    'elster lock': { tool: 'elster_lock_period', writes: true },
     'elster pin': { exempt: 'secret: stores the ELSTER PIN in the keyring' },
     'elster reclassify': { gap: 'shows the decision log - the MCP server has no tool for it' },
     'elster setup': { gap: 'sets up the ERiC installation - no MCP tool does that' },
-    'elster signoff revoke': { tool: 'revoke_signoff' },
+    'elster signoff revoke': { tool: 'revoke_signoff', writes: true },
     'elster signoff sign': {
         exempt: 'person-only: sign_off_filing - the sign-off is the person’s own declaration',
     },
     'elster signoff status': { tool: 'elster_signoff_status' },
-    'elster snapshot': { tool: 'create_filing_snapshot' },
+    'elster snapshot': { tool: 'create_filing_snapshot', writes: true },
     'elster stammdaten': { tool: 'elster_stammdaten' },
     'elster steuerkonto': { gap: 'shows the tax account - the MCP server has no tool for it' },
     'elster submit': {
@@ -232,15 +243,15 @@ export const CLI_PARITY: Readonly<Record<string, ParityEntry>> = {
     'elster ustva report': { catalog: 'ustva_report' },
     'elster ustva validate-eric': { gap: 'validates against ERiC - no MCP tool does that' },
     'elster wizard': { gap: 'plans the return - the MCP server has no tool for it' },
-    'filing attach-doc': { tool: 'attach_filing_document' },
-    'filing detach-doc': { tool: 'detach_filing_document' },
+    'filing attach-doc': { tool: 'attach_filing_document', writes: true },
+    'filing detach-doc': { tool: 'detach_filing_document', writes: true },
     'filing docs': { tool: 'list_filing_documents' },
     'filing import-protokoll': {
         gap: 'parses the filing protocols from PDFs and records them - the catalog records a filing but does not parse a PDF',
     },
     'filing list': { tool: 'list_filings' },
-    'filing record': { tool: 'record_filing' },
-    'filing remove': { tool: 'remove_filing' },
+    'filing record': { tool: 'record_filing', writes: true },
+    'filing remove': { tool: 'remove_filing', writes: true },
     'finanzierung bedarf': { gap: 'computes the financing need - the MCP server has no tool for it' },
     'finanzierung darlehen': { gap: 'computes a repayment schedule - the MCP server has no tool for it' },
     'finanzierung haushalt': { gap: 'computes the household budget - the MCP server has no tool for it' },
@@ -250,7 +261,7 @@ export const CLI_PARITY: Readonly<Record<string, ParityEntry>> = {
     'finanzierung unterlagen': { gap: 'computes the documents needed - the MCP server has no tool for it' },
     'fints accounts': { gap: 'lists the bank accounts - no MCP tool reads the bank accounts' },
     'fints balance': { gap: 'asks the bank for the balance - no MCP tool asks the bank for the balance' },
-    'fints statements': { tool: 'dms_plan_fints_statements' },
+    'fints statements': { tool: 'dms_apply_fints_statements', writes: true },
     'fints sync': {
         gap: 'synchronizes the TAN methods, the accounts and the BPD/UPD with the bank - no MCP tool does that',
     },
@@ -264,7 +275,7 @@ export const CLI_PARITY: Readonly<Record<string, ParityEntry>> = {
     },
     'fristen notify': { gap: 'writes a desktop notification - no MCP tool does that' },
     'hinweise liste': { tool: 'hinweise_list' },
-    'hinweise ok': { tool: 'hinweise_ok' },
+    'hinweise ok': { tool: 'hinweise_ok', writes: true },
     'invoices e-rechnung lesen': { tool: 'invoices_e_rechnung_lesen' },
     'invoices inwx download': {
         gap: 'downloads the INWX invoice PDFs into a local directory - no MCP tool talks to the provider',
@@ -278,33 +289,36 @@ export const CLI_PARITY: Readonly<Record<string, ParityEntry>> = {
     'invoices inwx update': {
         gap: 'updates the Paperless documents with fresh provider metadata - no MCP tool talks to the provider',
     },
-    'invoices recurring create': { catalog: 'create_recurring_invoice_draft' },
-    'invoices recurring due': { gap: 'lists the due recurring invoices - the MCP server has no tool for it' },
-    'invoices recurring email': { gap: 'sends the mail - the MCP server has no tool for it' },
+    'invoices recurring create': { catalog: 'create_recurring_invoice_draft', writes: true },
+    'invoices recurring due': { catalog: 'list_due_recurring_invoices' },
+    // The CLI prints the draft; the agent tool really sends it - and asks for approval first.
+    'invoices recurring email': { catalog: 'send_recurring_invoice_email' },
     'invoices recurring ics': {
-        exempt: 'local-file: writes the calendar file the person subscribes to; the recurring schedules themselves have no MCP tool yet (see the gaps for invoices recurring list and due)',
+        exempt: 'local-file: writes the calendar file the person subscribes to; the recurring schedules themselves are readable via list_recurring_schedules and list_due_recurring_invoices',
     },
-    'invoices recurring list': { gap: 'lists the recurring invoices - the MCP server has no tool for it' },
-    'invoices recurring notify': { gap: 'writes a desktop notification - no MCP tool does that' },
-    'invoices recurring reconcile': { catalog: 'reconcile_recurring_invoices' },
-    'invoices recurring set-project': { catalog: 'save_schedule' },
-    'invoices self cancel': { tool: 'invoices_cancel' },
+    'invoices recurring list': { catalog: 'list_recurring_schedules' },
+    'invoices recurring notify': {
+        exempt: 'local-file: shows a desktop notification; the same due list is readable via list_due_recurring_invoices',
+    },
+    'invoices recurring reconcile': { catalog: 'reconcile_recurring_invoices', writes: true },
+    'invoices recurring set-project': { catalog: 'save_schedule', writes: true },
+    'invoices self cancel': { tool: 'invoices_cancel', writes: true },
     'invoices self caps': { tool: 'invoices_capabilities' },
-    'invoices self create': { tool: 'invoices_create_draft' },
-    'invoices self delete': { tool: 'invoices_delete_draft' },
+    'invoices self create': { tool: 'invoices_create_draft', writes: true },
+    'invoices self delete': { tool: 'invoices_delete_draft', writes: true },
     'invoices self doppelzahlung': { tool: 'invoices_doppelzahlung_list' },
-    'invoices self doppelzahlung-entscheiden': { tool: 'invoices_doppelzahlung_decide' },
-    'invoices self finalize': { tool: 'invoices_finalize' },
+    'invoices self doppelzahlung-entscheiden': { tool: 'invoices_doppelzahlung_decide', writes: true },
+    'invoices self finalize': { tool: 'invoices_finalize', writes: true },
     'invoices self forderungen': { tool: 'forderungen_list' },
     'invoices self list': { tool: 'invoices_list' },
-    'invoices self mahnung': { tool: 'forderungen_mahnung_versandt' },
-    'invoices self mark-paid': { tool: 'invoices_mark_paid' },
+    'invoices self mahnung': { tool: 'forderungen_mahnung_versandt', writes: true },
+    'invoices self mark-paid': { tool: 'invoices_mark_paid', writes: true },
     'invoices self pdf': { gap: 'writes the invoice as PDF - no MCP tool writes that file' },
-    'invoices self projekt': { tool: 'invoices_project_set' },
+    'invoices self projekt': { tool: 'invoices_project_set', writes: true },
     'invoices self show': { tool: 'invoices_get' },
     'invoices self suggest-paid': { tool: 'invoices_suggest_paid' },
     'invoices self xml': { gap: 'writes the invoice as XML - no MCP tool writes that file' },
-    'laufende-kosten entscheiden': { tool: 'laufende_kosten_entscheiden' },
+    'laufende-kosten entscheiden': { tool: 'laufende_kosten_entscheiden', writes: true },
     'laufende-kosten liste': { tool: 'laufende_kosten_list' },
     'ledger import': {
         gap: 'folds the NDJSON store into the SQLite ledger - the MCP server has no ledger import action',
@@ -314,7 +328,7 @@ export const CLI_PARITY: Readonly<Record<string, ParityEntry>> = {
     },
     'ledger status': { gap: 'shows the state of the store - the MCP server has no tool for it' },
     mcp: { gap: 'starts the MCP server - it runs inside the app anyway' },
-    'paperless classify-documents': { catalog: 'classify_documents' },
+    'paperless classify-documents': { catalog: 'classify_documents', writes: true },
     'paperless correspondent': { gap: 'shows one correspondent - the MCP server has no tool for it' },
     'paperless correspondents': { tool: 'paperless_list_correspondents' },
     'paperless custom-field': { gap: 'shows one custom field - the MCP server has no tool for it' },
@@ -344,27 +358,27 @@ export const CLI_PARITY: Readonly<Record<string, ParityEntry>> = {
     'paperless mail-rules': { gap: 'lists the mail rules - the MCP server has no tool for it' },
     'paperless processed-mail': { gap: 'lists the processed mail - the MCP server has no tool for it' },
     'paperless processed-mail-item': { gap: 'shows one processed mail - the MCP server has no tool for it' },
-    'paperless review-metadata': { catalog: 'review_document_metadata' },
+    'paperless review-metadata': { catalog: 'review_document_metadata', writes: true },
     'paperless setup-fields': { gap: 'creates the fields in Paperless - the MCP server has no tool for it' },
     'paperless tag': { gap: 'shows one tag - the MCP server has no tool for it' },
     'paperless tags': { tool: 'paperless_list_tags' },
     'paperless task': { tool: 'paperless_get_processing_status' },
     'paperless trash': { gap: 'moves a document to the trash - the MCP server has no tool for it' },
-    'paperless update': { tool: 'paperless_update_document' },
-    'paperless upload': { tool: 'paperless_upload_document' },
+    'paperless update': { tool: 'paperless_update_document', writes: true },
+    'paperless upload': { tool: 'paperless_upload_document', writes: true },
     'paperless zuordnung': { gap: 'shows the assignment of a receipt - the MCP server has no tool for it' },
-    'projects add': { catalog: 'add_project' },
-    'projects assign': { tool: 'projekt_zuordnen' },
-    'projects edit': { catalog: 'update_project' },
-    'projects exclude': { tool: 'projekt_zuordnen' },
+    'projects add': { catalog: 'add_project', writes: true },
+    'projects assign': { tool: 'projekt_zuordnen', writes: true },
+    'projects edit': { catalog: 'update_project', writes: true },
+    'projects exclude': { tool: 'projekt_zuordnen', writes: true },
     'projects list': { gap: 'lists the projects - the MCP server has no tool for it' },
-    'projects remove': { catalog: 'remove_project' },
+    'projects remove': { catalog: 'remove_project', writes: true },
     'projects result': { tool: 'projekt_ergebnis' },
-    'projects rule': { catalog: 'remember_project_rule' },
+    'projects rule': { catalog: 'remember_project_rule', writes: true },
     'projects rules': { gap: 'shows the project rules - the MCP server has no tool for it' },
     'projects show': { gap: 'shows one project - the MCP server has no tool for it' },
     'projects suggest': { gap: 'suggests projects - the MCP server has no tool for it' },
-    'projects unassign': { catalog: 'unassign_project' },
+    'projects unassign': { catalog: 'unassign_project', writes: true },
     'qonto bank-account': { gap: 'shows one account - the MCP server has no tool for it' },
     'qonto bank-accounts': { tool: 'qonto_get_account_summary' },
     'qonto clients': { gap: 'lists the Qonto clients - the MCP server has no tool for it' },
@@ -377,8 +391,8 @@ export const CLI_PARITY: Readonly<Record<string, ParityEntry>> = {
     'qonto-export summary': {
         gap: 'reads the Qonto XLS export and totals it - no MCP tool reads that file',
     },
-    'qonto invoice create': { tool: 'create_outgoing_invoice_draft' },
-    'qonto invoice finalize': { tool: 'qonto_finalize_invoice' },
+    'qonto invoice create': { tool: 'create_outgoing_invoice_draft', writes: true },
+    'qonto invoice finalize': { tool: 'qonto_finalize_invoice', writes: true },
     'qonto invoices': { gap: 'lists the Qonto invoices - the MCP server has no tool for it' },
     'qonto invoice send': { gap: 'sends a Qonto invoice - the MCP server has no tool for it' },
     'qonto invoice update': { gap: 'updates a Qonto invoice - the MCP server has no tool for it' },
@@ -388,43 +402,45 @@ export const CLI_PARITY: Readonly<Record<string, ParityEntry>> = {
     'qonto transaction': { tool: 'qonto_get_transaction' },
     'qonto transactions': { tool: 'qonto_search_transactions' },
     'reconcile candidates': { tool: 'suggest_link_candidates' },
-    'reconcile document': { tool: 'match_document_to_store_transaction' },
-    'reconcile open-items': { tool: 'dms_plan_reconcile_open_items' },
+    'reconcile document': { tool: 'match_document_to_store_transaction', writes: true },
+    'reconcile open-items': { tool: 'dms_apply_reconcile_open_items', writes: true },
     'reconcile status': { tool: 'get_reconciliation_status' },
     'reconcile store': { gap: 'reconciles the store - the MCP server has no tool for it' },
-    'sync match-qonto-paperless': { tool: 'suggest_link_candidates' },
-    'sync push-paperless-to-qonto': { tool: 'push_document_to_qonto' },
-    'time add': { catalog: 'add_time_entry' },
-    'time assign': { catalog: 'assign_time_project' },
-    'time bill': { catalog: 'create_invoice_from_time' },
+    'sync match-qonto-paperless': {
+        gap: 'matches Qonto transactions with Paperless, imports the unmatched attachments and updates the matched ones - no MCP tool writes that',
+    },
+    'sync push-paperless-to-qonto': { tool: 'push_document_to_qonto', writes: true },
+    'time add': { catalog: 'add_time_entry', writes: true },
+    'time assign': { catalog: 'assign_time_project', writes: true },
+    'time bill': { catalog: 'create_invoice_from_time', writes: true },
     'time import': {
         gap: 'imports the legacy tracker CSV into time entries - the catalog has no CSV import action',
     },
     'time list': { gap: 'lists the time entries - the MCP server has no tool for it' },
-    'time remove': { catalog: 'remove_time_entry' },
+    'time remove': { catalog: 'remove_time_entry', writes: true },
     'time report': { gap: 'summarises the time entries - the MCP server has no tool for it' },
-    'time start': { catalog: 'start_tracking' },
+    'time start': { catalog: 'start_tracking', writes: true },
     'time status': { gap: 'shows the running time tracking - the MCP server has no tool for it' },
-    'time stop': { catalog: 'stop_tracking' },
-    'transactions enrich-amazon': { catalog: 'import_account_file' },
-    'transactions enrich-qonto': { catalog: 'import_account_file' },
-    'transactions import': { catalog: 'import_account_file' },
-    'transactions import-paypal': { catalog: 'import_account_file' },
-    'transactions imports': { gap: 'lists the import batches - the MCP server has no tool for it' },
+    'time stop': { catalog: 'stop_tracking', writes: true },
+    'transactions enrich-amazon': { catalog: 'import_account_file', writes: true },
+    'transactions enrich-qonto': { catalog: 'import_account_file', writes: true },
+    'transactions import': { catalog: 'import_account_file', writes: true },
+    'transactions import-paypal': { catalog: 'import_account_file', writes: true },
+    'transactions imports': { catalog: 'list_import_batches' },
     'transactions list': { tool: 'transactions_search' },
     'transactions search': { tool: 'transactions_search' },
     'transactions summary': { tool: 'transactions_summary' },
     'transactions sync': {
         gap: 'pulls the new transactions of every source into the store - the MCP server has no sync action',
     },
-    'transactions undo-import': { gap: 'takes one import back - the MCP server has no tool for it' },
+    'transactions undo-import': { catalog: 'undo_import_batch', writes: true },
     'umsatz-aufstellung': {
         gap: 'builds the revenue listing for an entity and year - the catalog has no Umsatzaufstellung read',
     },
     web: { gap: 'starts the web server - it runs inside the app anyway' },
-    'zve record': { tool: 'elster_zve' },
-    'zve remove': { tool: 'elster_zve' },
-    'zve suggest': { tool: 'elster_zve' },
+    'zve record': { catalog: 'record_zve', writes: true },
+    'zve remove': { catalog: 'remove_zve', writes: true },
+    'zve suggest': { catalog: 'suggest_zve' },
 };
 
 /**
@@ -433,8 +449,12 @@ export const CLI_PARITY: Readonly<Record<string, ParityEntry>> = {
  * The ratchet: it is the count at the end of this slice (ADR 0006 step 2b). A later slice lowers
  * it. Raising it is a regression — the test below fails when the gap count rises above this
  * constant, so a new CLI command without a row here is a test failure, not a silent hole.
+ *
+ * The one exception is a gap that was HIDDEN behind a wrong row: `sync match-qonto-paperless`
+ * pointed at a read-only tool that never did what the command does. The write check (see the
+ * `writes` flag above) found it; the honest row is a gap, and the count says so.
  */
-export const MAX_PARITY_GAPS = 114;
+export const MAX_PARITY_GAPS = 106;
 
 /**
  * The exemption category of a row, or `null` when the row is not an exemption.

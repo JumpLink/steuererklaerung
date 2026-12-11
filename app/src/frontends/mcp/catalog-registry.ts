@@ -138,9 +138,10 @@ export function registerCatalogTools(server: McpServer): void {
 
     // The tier of every generated tool, derived from the catalog (ADR 0008). The core owns the
     // decision — the tier says what happens to a call — so the MCP layer hands over the names it
-    // exposes and the facts it read from the catalog: the secret-bearing fields of each input and
-    // whether the action is a twin of a gated write. Without this a generated tool would have NO
-    // tier: it would run unasked under `confirm-writes`, which is exactly what ADR 0008 forbids.
+    // exposes and the facts it read from the catalog: the secret-bearing fields of each input,
+    // whether the action is a twin of a gated write, and whether the action itself asks for the
+    // person's approval. Without this a generated tool would have NO tier: it would run unasked
+    // under `confirm-writes`, which is exactly what ADR 0008 forbids.
     registerCatalogToolTiers(
         names,
         new Map(
@@ -150,6 +151,9 @@ export function registerCatalogTools(server: McpServer): void {
                     secretFields: secretFieldsOf(name),
                     twinOfGated: twinsOf(name).length > 0,
                     isRead: CATALOG[name]?.effects === 'read',
+                    // The action's OWN flag: an action that asks for the person's approval keeps
+                    // that gate, whichever name it is exposed under.
+                    needsApproval: CATALOG[name]?.approval === true,
                 },
             ]),
         ),

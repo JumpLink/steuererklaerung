@@ -41,6 +41,7 @@ import {
     clearCatalogToolTiers,
     writeTierOf,
 } from '../../../src/core/actions/assistant/write-tiers.ts';
+import { needsApproval } from '../../../src/core/actions/assistant/autonomy.ts';
 import { isPersonOnly, personOnlyFieldPaths, personOnlyReasonOf } from '../../../src/core/commands/catalog/risks.ts';
 import {
     CATALOG_COVERAGE,
@@ -473,6 +474,41 @@ export default async () => {
             // A generated tool is autonomous: it is a core write with no hand-written tool, and
             // the backup before the session's first write is what makes it tolerable.
             expect(writeTierOf(ACTION)).toBe('autonomous');
+        });
+
+        await it('keeps the approval gate of a generated tool, even under the autonomous level', async () => {
+            // `send_recurring_invoice_email` is a generated tool — but the action behind it carries
+            // the APPROVAL flag, because the mail goes out in the business's name. Under
+            // `autonomous` every other write runs on its own; this one must still wait for the
+            // person. The gate comes from the ACTION's flag, not from a name list in the router.
+            const { server, handlers } = stubServer();
+            const router = routeWritesThroughApprovals(server, {
+                session: 'ses_t',
+                autonomy: 'autonomous',
+            });
+            routeWritesThroughCommands(server, { dbPath, device: 'device-test', origin: 'mcp' });
+            registerCatalogTools(server);
+
+            // The action carries the flag …
+            expect(CATALOG['send_recurring_invoice_email'].approval).toBe(true);
+            // … so the tier is `approval`, not `autonomous` …
+            expect(writeTierOf('send_recurring_invoice_email')).toBe('approval');
+            // … and the router asks.
+            expect(needsApproval('send_recurring_invoice_email', 'autonomous')).toBe(true);
+            // A plain generated write is still autonomous — the flag is what makes the difference.
+            expect(needsApproval(ACTION, 'autonomous')).toBe(false);
+
+            // The call QUEUES: nothing is sent, nothing is journaled.
+            const result = (await handlers['send_recurring_invoice_email']({ id: 'schedule-1' })) as {
+                content: { text: string }[];
+            };
+            const payload = JSON.parse(result.content[0].text) as { status?: string };
+            expect(payload.status).toBe('approval_pending');
+            expect(readJournal(dbPath).length).toBe(0);
+
+            // The approved run goes through the router's own handle: one row.
+            await router.invoke('send_recurring_invoice_email', { id: 'schedule-1' });
+            expect(readJournal(dbPath).length).toBe(1);
         });
 
         await it('never generates a tool that a gated tool already does', async () => {

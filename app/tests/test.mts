@@ -79,6 +79,7 @@ import mcpPreconditions from './unit/commands/mcp-preconditions.test.ts';
 import commandCatalog from './unit/commands/catalog.test.ts';
 import catalogToolsSuite from './unit/commands/catalog-tools.test.ts';
 import catalogReadsSuite from './unit/commands/catalog-reads.test.ts';
+import catalogParityActions from './unit/commands/catalog-parity-actions.test.ts';
 import commandNesting from './unit/commands/nesting.test.ts';
 import setupGaps from './unit/actions/setup-gaps.test.ts';
 import mcpClients from './unit/actions/mcp-clients.test.ts';
@@ -326,6 +327,7 @@ run({
     commandCatalog,
     catalogToolsSuite,
     catalogReadsSuite,
+    catalogParityActions,
     commandNesting,
     setupGaps,
     mcpClients,
