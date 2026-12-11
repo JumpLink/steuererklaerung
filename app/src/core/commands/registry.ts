@@ -69,6 +69,24 @@ export interface ActionDefinition {
      */
     effects: ActionEffects;
     /**
+     * True when a READ reaches the NETWORK — the report asks Paperless for the invoices, the
+     * probe pings Qonto.
+     *
+     * The flag exists because `effects` says what an action does to the WORLD, not where it
+     * reaches: a read has no effect at all, and a read that asks a server is still a read. The
+     * MCP annotation `openWorldHint` says exactly that — "this tool touches something outside
+     * this process" — and an agent has to know it before it calls the tool.
+     *
+     * So the flag is the action's own, read where the action is written, and the MCP layer
+     * DERIVES the annotation from it: a read without the flag is a local read
+     * (`openWorldHint: false`), a read with it is a network read (`openWorldHint: true`).
+     *
+     * It is REQUIRED for a read: a read that reaches the network and does not say so would be
+     * annotated as a local one, and the annotation would lie. `defineAction` refuses a read
+     * without the flag.
+     */
+    network?: boolean;
+    /**
      * True for an action only the primary may run (ADR 0006 point 1). Not checked yet — there
      * is no promotion, so every instance is the primary.
      */
@@ -157,6 +175,11 @@ export function defineAction<Shape extends z.ZodRawShape>(definition: {
     description: string;
     /** What the action does beyond the ledger. REQUIRED — see {@link ActionEffects}. */
     effects: ActionEffects;
+    /**
+     * True when a READ reaches the network. REQUIRED for a read — see
+     * {@link ActionDefinition.network}.
+     */
+    network?: boolean;
     primaryOnly?: boolean;
     /** True when only the person may run this action — see {@link ActionDefinition.personOnly}. */
     personOnly?: boolean;
@@ -196,12 +219,27 @@ export function defineAction<Shape extends z.ZodRawShape>(definition: {
             `The action ${definition.name} is person-only, so it needs no approval: the agent may not run it at all.`,
         );
     }
+    // The network flag belongs to a READ: a write already says through `effects: 'external'`
+    // that it may reach the network. And a read must say it — otherwise the MCP annotation
+    // `openWorldHint` would be a guess, and a network read annotated as a local one lies to the
+    // agent about where the data comes from.
+    if (definition.effects === 'read' && typeof definition.network !== 'boolean') {
+        throw new Error(
+            `The read ${definition.name} needs a network flag: say whether it reaches the network (true) or only the local files (false).`,
+        );
+    }
+    if (definition.effects !== 'read' && definition.network) {
+        throw new Error(
+            `The action ${definition.name} is not a read, so it does not need a network flag: a write says through its effects that it may reach the network.`,
+        );
+    }
     return {
         name: definition.name,
         schemaVersion: definition.schemaVersion,
         input: definition.input,
         description: definition.description,
         effects: definition.effects,
+        network: definition.network,
         primaryOnly: definition.primaryOnly,
         personOnly: definition.personOnly,
         personOnlyReason: definition.personOnlyReason,
