@@ -49,13 +49,10 @@ import { loadManifest } from '../../config/manifest.ts';
 import { defaultEntityFor } from '../../config/entities.ts';
 import { loadPaperlessConfig } from '../../config/accessors.ts';
 import { loadMailEingang, saveMailEingang } from '../../config/accessors.ts';
+import { loadFinTSConfig } from '../../config/index.ts';
 import { clearMailEingangPassword, hasStoredMailEingangPassword } from '../../mail/mail-eingang-secret.ts';
 import { mailEingangStatus } from '../../actions/mail-eingang.ts';
-import {
-    paperlessDocumentTypes,
-    paperlessTags,
-    paperlessTagsAll,
-} from '../../actions/paperless/read.ts';
+import { paperlessDocumentTypes, paperlessTags, paperlessTagsAll } from '../../actions/paperless/read.ts';
 import { setupPaperlessFields } from '../../actions/paperless/setup.ts';
 import { extractInvoiceFields } from '../../actions/paperless/extract-invoice.ts';
 import { findAndMergeDuplicates } from '../../actions/paperless/find-duplicates.ts';
@@ -110,6 +107,20 @@ function defaultEntityId(): string {
     const entity = defaultEntityFor(manifest);
     if (!entity) throw new Error('The manifest has no entity to act on.');
     return entity.id;
+}
+
+/**
+ * The names of the configured FinTS accounts — the ones a TAN could be needed for.
+ *
+ * A manifest without a FinTS section simply has none: the sync then has nothing to skip.
+ */
+function fintsAccountNames(): string[] {
+    try {
+        const config = loadFinTSConfig();
+        return config.accounts.map((a) => a.name);
+    } catch {
+        return [];
+    }
 }
 
 /** The output directory of a file-producing action: the caller's path, else the export directory. */
@@ -189,7 +200,11 @@ const GAP_ACTIONS_3B = {
                 security: input.security ?? old?.security ?? 'tls',
                 folder: input.folder ?? old?.folder ?? 'INBOX',
                 ...(sender ? { sender } : {}),
-                ...(input.onStart !== undefined ? { onStart: input.onStart } : old?.onStart !== undefined ? { onStart: old.onStart } : {}),
+                ...(input.onStart !== undefined
+                    ? { onStart: input.onStart }
+                    : old?.onStart !== undefined
+                      ? { onStart: old.onStart }
+                      : {}),
             });
             return mailEingangStatus(entityId, hasStoredMailEingangPassword(entityId));
         },
@@ -231,7 +246,7 @@ const GAP_ACTIONS_3B = {
         group: 'workspace',
         name: 'delete_mailbox_password',
         description:
-            'Delete the stored mailbox password of an entity from the OS keyring. The setup itself stays. Person-only: the keyring entry is the person\'s own credential, so they remove it themselves.',
+            "Delete the stored mailbox password of an entity from the OS keyring. The setup itself stays. Person-only: the keyring entry is the person's own credential, so they remove it themselves.",
         schemaVersion: 1,
         input: z.object({
             entityId: z
@@ -273,9 +288,7 @@ const GAP_ACTIONS_3B = {
         network: true,
         run: (input) =>
             paperlessDocumentTypes(
-                input.pageSize != null || input.page != null
-                    ? { page_size: input.pageSize, page: input.page }
-                    : {},
+                input.pageSize != null || input.page != null ? { page_size: input.pageSize, page: input.page } : {},
             ),
     }),
 
@@ -418,7 +431,7 @@ const GAP_ACTIONS_3B = {
         group: 'paperless',
         name: 'merge_duplicate_invoices',
         description:
-            'Find the duplicate invoices of one kind (incoming or outgoing) — the same invoice number, gross amount and invoice date — merge their custom fields into the primary document and move the duplicates to the trash. Merging removes documents from the DMS, so the call waits for the person\'s approval before it runs. With dryRun the groups are listed and nothing is changed. Writes the Paperless instance.',
+            "Find the duplicate invoices of one kind (incoming or outgoing) — the same invoice number, gross amount and invoice date — merge their custom fields into the primary document and move the duplicates to the trash. Merging removes documents from the DMS, so the call waits for the person's approval before it runs. With dryRun the groups are listed and nothing is changed. Writes the Paperless instance.",
         schemaVersion: 1,
         input: z.object({
             direction: z
@@ -523,14 +536,14 @@ const GAP_ACTIONS_3B = {
         group: 'invoices',
         name: 'download_inwx_invoices',
         description:
-            'Download the invoice PDFs of the INWX domain registrar into a local directory. The INWX credentials come from the environment, never from the input. Without an outputPath the files go into the workspace\'s export directory. The answer names every file with its size — never the file\'s body. Writes the local disk.',
+            "Download the invoice PDFs of the INWX domain registrar into a local directory. The INWX credentials come from the environment, never from the input. Without an outputPath the files go into the workspace's export directory. The answer names every file with its size — never the file's body. Writes the local disk.",
         schemaVersion: 1,
         input: z.object({
             outputPath: z
                 .string()
                 .min(1)
                 .optional()
-                .describe('The directory to download into. Omit for the workspace\'s export directory.'),
+                .describe("The directory to download into. Omit for the workspace's export directory."),
             from: z.string().optional().describe('Only the invoices dated on or after this date (YYYY-MM-DD).'),
             to: z.string().optional().describe('Only the invoices dated on or before this date (YYYY-MM-DD).'),
             ids: z
@@ -553,6 +566,11 @@ const GAP_ACTIONS_3B = {
                 downloaded: result.downloaded,
                 errors: result.errors,
                 outputDir,
+                summary: summarize(
+                    `${result.downloaded} Rechnungen`,
+                    outputDir,
+                    result.details.reduce((sum, d) => sum + fileSize(d.path), 0),
+                ),
                 files: result.details.map((d) => ({
                     id: d.id,
                     filename: d.filename,
@@ -581,11 +599,7 @@ const GAP_ACTIONS_3B = {
                 .boolean()
                 .optional()
                 .describe('Skip the LLM extraction; the provider metadata is still applied.'),
-            providerKey: z
-                .string()
-                .min(1)
-                .optional()
-                .describe('The provider key in the sync config. Default "inwx".'),
+            providerKey: z.string().min(1).optional().describe('The provider key in the sync config. Default "inwx".'),
         }),
         effects: 'external',
         run: async (input) => {
@@ -627,11 +641,7 @@ const GAP_ACTIONS_3B = {
                 .boolean()
                 .optional()
                 .describe('Skip the LLM extraction; the provider metadata is still applied.'),
-            providerKey: z
-                .string()
-                .min(1)
-                .optional()
-                .describe('The provider key in the sync config. Default "inwx".'),
+            providerKey: z.string().min(1).optional().describe('The provider key in the sync config. Default "inwx".'),
         }),
         effects: 'external',
         run: async (input) => {
@@ -668,23 +678,19 @@ const GAP_ACTIONS_3B = {
         group: 'qonto',
         name: 'send_qonto_invoice',
         description:
-            'Send a finalized Qonto invoice to the customer by email. The mail goes out to somebody who did not give the order, so the call waits for the person\'s approval before it sends. Without confirm the answer is the preview of the exact payload — the recipients, the subject and the body. Writes the Qonto instance.',
+            "Send a finalized Qonto invoice to the customer by email. The mail goes out to somebody who did not give the order, so the call waits for the person's approval before it sends. Without confirm the answer is the preview of the exact payload — the recipients, the subject and the body. Writes the Qonto instance.",
         schemaVersion: 1,
         input: z.object({
             invoiceId: z.string().min(1).describe('The id of the finalized Qonto invoice.'),
             to: z.string().min(1).describe('The recipient of the mail. Several addresses separated by commas.'),
             subject: z.string().min(1).describe('The subject of the mail.'),
             body: z.string().optional().describe('The text of the mail. Omit for an empty body.'),
-            copyToSelf: z
-                .boolean()
-                .optional()
-                .describe('Send a copy to the own mailbox. Default true.'),
+            copyToSelf: z.boolean().optional().describe('Send a copy to the own mailbox. Default true.'),
             confirm: z.boolean().optional().describe('Actually send the mail. Without it the answer is the preview.'),
         }),
         effects: 'external',
         approval: true,
-        approvalReason:
-            'The invoice mail reaches a customer — the person decides whether it goes out and to whom.',
+        approvalReason: 'The invoice mail reaches a customer — the person decides whether it goes out and to whom.',
         run: async (input) => {
             const result = await qontoSendInvoice(
                 input.invoiceId,
@@ -718,7 +724,7 @@ const GAP_ACTIONS_3B = {
         group: 'transactions',
         name: 'sync_transactions',
         description:
-            'Pull the new transactions of every source into the local store. Qonto runs unattended; a FinTS account that would need a TAN is NOT synced — it is reported as needsPerson, because an agent cannot answer the bank\'s TAN prompt. The answer names every account with the fetched, added and updated counts. Writes the local store.',
+            "Pull the new transactions of every source into the local store. Qonto runs unattended; a FinTS account that would need a TAN is NOT synced — it is reported as needsPerson, because an agent cannot answer the bank's TAN prompt. The answer names every account with the fetched, added and updated counts. Writes the local store.",
         schemaVersion: 1,
         input: z.object({
             account: z
@@ -731,14 +737,16 @@ const GAP_ACTIONS_3B = {
         }),
         effects: 'local',
         run: async (input) => {
+            // The FinTS accounts are NOT even asked: the bank may want a TAN, and an agent cannot
+            // answer the bank's prompt. The action skips them and names them as needing the
+            // person, instead of stalling on a dialog nobody is there to answer.
             const { reports } = await syncTransactions({
                 account: input.account,
                 from: input.from,
                 full: input.full,
+                skipFints: true,
             });
-            // A FinTS account that needs a TAN is reported, not waited for: the agent cannot
-            // answer the bank's prompt, so the account stays untouched.
-            const needsPerson = reports.filter((r) => r.source === 'fints').map((r) => r.accountKey);
+            const needsPerson = input.account && input.account !== 'qonto' ? [] : fintsAccountNames();
             return {
                 accounts: reports.map((r) => ({
                     accountKey: r.accountKey,
@@ -812,10 +820,7 @@ const GAP_ACTIONS_3B = {
                 .optional()
                 .describe('Only this Qonto bank account. Omit for the configured default account.'),
             iban: z.string().min(1).optional().describe('Only the transactions of this IBAN.'),
-            from: z
-                .string()
-                .optional()
-                .describe('Only the transactions settled on or after this date (YYYY-MM-DD).'),
+            from: z.string().optional().describe('Only the transactions settled on or after this date (YYYY-MM-DD).'),
             to: z.string().optional().describe('Only the transactions settled on or before this date (YYYY-MM-DD).'),
         }),
         effects: 'external',

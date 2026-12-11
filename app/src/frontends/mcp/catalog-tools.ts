@@ -561,7 +561,10 @@ export const CATALOG_COVERAGE: Record<string, CatalogCoverage> = {
     remove_mailbox: { state: 'generated' },
     // The stored mailbox password lives in the OS keyring — it is the person's own credential, so
     // only they may delete it. The action is flagged person-only.
-    delete_mailbox_password: { state: 'exempt', reason: 'Person-only: the keyring entry is the person\'s own credential.' },
+    delete_mailbox_password: {
+        state: 'exempt',
+        reason: "Person-only: the keyring entry is the person's own credential.",
+    },
 
     // The Paperless resources. The CLI's `paperless document-types` / `correspondents` / `tags` /
     // `custom-fields` call the same read functions. The correspondents and the custom fields were
