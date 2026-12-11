@@ -548,6 +548,61 @@ export const CATALOG_COVERAGE: Record<string, CatalogCoverage> = {
     // The deadline reminder. It raises a DESKTOP NOTIFICATION on the person's screen — it reaches
     // out of the app, so it asks for the person's approval.
     notify_deadlines: { state: 'generated' },
+
+    // ── The parity gaps, slice 3b ─────────────────────────────────────────────────────────
+    // The gaps that reach OUT: the mailbox, the Paperless resources, the INWX invoices, the Qonto
+    // invoice mail, the transaction sync, the filing protocol import and the Qonto⇄Paperless match.
+
+    // The mailbox setup: the server, the folder and the filters. The CLI's
+    // `belege mail-konfig setzen` calls the same `saveMailEingang`. The password is NEVER an
+    // input — it lives in the OS keyring.
+    setup_mailbox: { state: 'generated' },
+    // The CLI's `belege mail-konfig entfernen` calls the same `saveMailEingang`.
+    remove_mailbox: { state: 'generated' },
+    // The stored mailbox password lives in the OS keyring — it is the person's own credential, so
+    // only they may delete it. The action is flagged person-only.
+    delete_mailbox_password: { state: 'exempt', reason: 'Person-only: the keyring entry is the person\'s own credential.' },
+
+    // The Paperless resources. The CLI's `paperless document-types` / `correspondents` / `tags` /
+    // `custom-fields` call the same read functions. The correspondents and the custom fields were
+    // already catalog actions and are listed above with the other Paperless lookups — here only
+    // the two that were missing.
+    list_paperless_document_types: { state: 'generated' },
+    list_paperless_tags: { state: 'generated' },
+    // The CLI's `paperless setup-fields` calls the same `setupPaperlessFields`.
+    setup_paperless_fields: { state: 'generated' },
+    // The CLI's `paperless extract-invoice-fields-incoming` / `-outgoing` call the same
+    // `extractInvoiceFields`.
+    extract_incoming_invoice_fields: { state: 'generated' },
+    extract_outgoing_invoice_fields: { state: 'generated' },
+    // The CLI's `paperless duplicates` calls the same `findAndMergeDuplicates`. Merging moves
+    // documents to the trash, so the action asks for the person's approval.
+    merge_duplicate_invoices: { state: 'generated' },
+    // The CLI's `paperless import-amazon` calls the same `importAmazonReceipts`.
+    import_amazon_receipts: { state: 'generated' },
+
+    // The INWX invoices. The CLI's `invoices list` / `download` / `import` / `update` call the same
+    // provider functions. The INWX credentials come from the environment, never from the input.
+    list_inwx_invoices: { state: 'generated' },
+    download_inwx_invoices: { state: 'generated' },
+    import_inwx_invoices: { state: 'generated' },
+    update_inwx_invoices: { state: 'generated' },
+
+    // The invoice mail to the customer. The CLI's `qonto invoice send` calls the same
+    // `qontoSendInvoice`. The mail reaches somebody who did not give the order, so the action
+    // asks for the person's approval.
+    send_qonto_invoice: { state: 'generated' },
+
+    // The transaction sync. The CLI's `transactions sync` calls the same `syncTransactions`. A
+    // FinTS account that would need a TAN is reported as `needsPerson`, never waited for.
+    sync_transactions: { state: 'generated' },
+
+    // The filing protocols. The CLI's `elster import-protokolle` calls the same `importProtokolle`.
+    import_filing_protocols: { state: 'generated' },
+
+    // The Qonto⇄Paperless match. The CLI's `sync match-qonto-paperless --auto` calls the same
+    // `matchQontoPaperless` and `runAutoMatch`.
+    match_qonto_paperless: { state: 'generated' },
 };
 
 /** The catalog actions whose input carries a secret. */
