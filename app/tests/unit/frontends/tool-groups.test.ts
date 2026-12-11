@@ -35,6 +35,7 @@ import { describeMcpTools } from '../../../src/frontends/mcp/server.ts';
 import { routeWritesThroughCommands } from '../../../src/frontends/mcp/command-layer.ts';
 import { routeWritesThroughApprovals } from '../../../src/frontends/mcp/approvals.ts';
 import { registerCatalogTools } from '../../../src/frontends/mcp/catalog-registry.ts';
+import { writeManifestFixture } from '../../helpers/manifest-fixture.ts';
 
 /** The size a group may reach before it has to be split (issue #304). */
 const MAX_GROUP_TOOLS = 45;
@@ -172,14 +173,27 @@ export default async () => {
         await describe('a switched-off group does not open a path around the layers', async () => {
             let dbPath: string;
             let dir: string;
+            let manifestDir: string;
+            let previousWorkspace: string | undefined;
 
             beforeEach(() => {
                 dir = mkdtempSync(join(tmpdir(), 'tool-groups-'));
                 dbPath = join(dir, 'ledger.db');
                 openLedger(dbPath);
+                // A manifest with the entity the write needs — the core reads the entity from it.
+                const made = writeManifestFixture({
+                    entities: [{ id: 'muster', name: 'Muster', kind: 'einzelunternehmen' }],
+                    app: { mcp: { enabled: true, allowWrite: true } },
+                });
+                manifestDir = made.dir;
+                previousWorkspace = process.env.STEUER_WORKSPACE;
+                process.env.STEUER_WORKSPACE = made.path;
             });
 
             afterEach(() => {
+                if (previousWorkspace === undefined) delete process.env.STEUER_WORKSPACE;
+                else process.env.STEUER_WORKSPACE = previousWorkspace;
+                rmSync(manifestDir, { recursive: true, force: true });
                 rmSync(dir, { recursive: true, force: true });
             });
 
@@ -188,17 +202,24 @@ export default async () => {
                 // nothing about that, because the layer reads the ANNOTATION, not the group.
                 const { server, handlers } = stubServer();
                 routeWritesThroughCommands(server, { dbPath, device: 'device-test', origin: 'mcp' });
-                // A group that stays: `contacts`.
-                registerCatalogTools(server, 'contacts');
+                // A group that stays: `projects`. `add_time_entry` is a GENERATED tool of it —
+                // the catalog's own write, exposed as a tool.
+                registerCatalogTools(server, 'projects');
 
-                expect(handlers['save_contact'] === undefined).toBe(false);
+                expect(handlers['add_time_entry'] === undefined).toBe(false);
 
-                await handlers['save_contact']({ entityId: 'muster', name: 'Kontakt' });
+                await handlers['add_time_entry']({
+                    entityId: 'muster',
+                    project: 'Beispielprojekt',
+                    startedAt: '2026-03-01T09:00:00.000Z',
+                    endedAt: '2026-03-01T10:30:00.000Z',
+                    description: 'Ein Testeintrag',
+                });
 
                 // The command layer journalled it — one row, under the catalog's name.
                 const rows = readJournal(dbPath);
                 expect(rows.length).toBe(1);
-                expect(rows[0].action).toBe('save_contact');
+                expect(rows[0].action).toBe('add_time_entry');
             });
 
             await it('keeps the approval gate on the tools of the groups that stay', async () => {
