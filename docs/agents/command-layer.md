@@ -133,16 +133,17 @@ states it is in:
 | `generated` | the MCP server **generates** a tool from the catalog action: same name, same description, same zod input schema, same effects. |
 | `exempt: '<reason>'` | the action is deliberately **not** exposed. The reason is written down in the table. |
 
-The table has **171 entries** — one per catalog action (100 writes and 71 reads), and a test fails if
+The table has **190 entries** — one per catalog action (114 writes and 76 reads), and a test fails if
 an action is missing from it or an entry points at nothing. The current split:
 
 - **28 `covered`** — `mail_fetch` → `belege_mail_abrufen`, `save_contact` → `save_contact`,
   `cancel_outgoing_invoice` → `invoices_cancel`, … (the tool names live in the table).
-- **128 `generated`** — the rest, including the read actions.
-- **15 `exempt`** — `sign_off_filing`, `submit_filing`, `save_entity_dms`, `connect_qonto`,
+- **146 `generated`** — the rest, including the read actions.
+- **16 `exempt`** — `sign_off_filing`, `submit_filing`, `save_entity_dms`, `connect_qonto`,
   `connect_fints`, `save_app_settings`, `patch_user_settings`, `decide_approval_request`,
   `acknowledge_privacy`, `save_entity_invoicing`, `save_eric_home`, `save_keystore_path`,
-  `apply_entity_setup`, `patch_entity_section`, `restore_backup` (the reasons are in the table).
+  `apply_entity_setup`, `patch_entity_section`, `restore_backup`, `config_migrate` (the reasons are
+  in the table).
 
 ### The three mandatory exemptions
 
@@ -203,6 +204,7 @@ agent. The current person-only actions:
 | `sign_off_filing` | (d) | the sign-off is the person's declaration. |
 | `submit_filing` | (d) | the submission is the person's. |
 | `restore_backup` | (c) | restores an archive over the **whole** data directory — where the data comes from and what it replaces is the person's call. |
+| `config_migrate` | (c) | assembles the scattered legacy config files into **one** manifest and writes a backup of them — it changes where the configuration lives. |
 
 `claim_support_prompt` is **not** person-only: it records that a *dismissible donation note was
 shown*, not that the person agreed to anything — the app decides it, the person only sees it. It is
@@ -411,6 +413,58 @@ Three decisions worth spelling out:
 because the write's transaction is still open. A read that runs on its own sees the committed
 state. That is deliberate: the write's own report should show what the write just changed.
 
+### The actions of the third 2d slice
+
+The third step-2d slice closes the gaps that stay **inside the workspace**: the local writes and
+the **plans** the person has to agree to. Nineteen new actions, each one the **same core function
+the CLI calls**:
+
+| Action | The CLI command | Effects | Gate |
+|---|---|---|---|
+| `ledger_init` | `ledger init` | `local` | — |
+| `ledger_import` | `ledger import` | `local` | refuses without `force` |
+| `seed_demo` | `demo seed` | `local` | refuses a foreign target without `force` |
+| `config_migrate` | `config migrate` | `local` | **`personOnly`** |
+| `est_intake_haushalt` | `elster est intake-haushalt` | `local` | — |
+| `est_intake_kinderbetreuung` | `elster est intake-kinderbetreuung` | `local` | — |
+| `record_classification_decision_with_log` | `elster reclassify` | `local` | — |
+| `tax_return_plan` | `elster wizard` | `local` | — |
+| `est_pruefblatt` | `elster est pruefblatt` | `local` | — |
+| `aufgabebilanz_export` | `elster aufgabebilanz export` | `local` | — |
+| `suggest_projects` | `projects suggest` | `read` | — |
+| `financing_loan_plan` | `finanzierung darlehen` | `read` | — |
+| `financing_mix` | `finanzierung mix` | `read` | — |
+| `financing_max_loan` | `finanzierung tragbar` | `read` | — |
+| `reconcile_store_batch` | `reconcile store` | `local` | — |
+| `import_time_csv` | `time import` | `local` | — |
+| `outgoing_invoice_pdf` | `invoices self pdf` | `local` | — |
+| `outgoing_invoice_xml` | `invoices self xml` | `local` | — |
+| `notify_deadlines` | `fristen notify` | `external` | **`approval`** |
+
+Five decisions worth spelling out:
+
+- **A file-producing action names its file; it never carries it.** The PDF, the XML, the Prüfblatt
+  and the EÜR annex are written to a path — the caller's `outputPath`, else the workspace's
+  `exports/` directory — and the answer says **path, size and a one-line summary**. The body never
+  travels as base64 through the journal and the model's context; a path is what the person can
+  open.
+- **Two actions refuse without an explicit flag.** `ledger_import` overwrites the ledger's rows, and
+  `seed_demo` writes into a directory that is not the demo one. Both refuse and say what `force`
+  would do — a bulk write is never a guess.
+- **`config_migrate` is person-only** (criterion c): it assembles the scattered legacy config files
+  into **one** manifest and writes a backup of them, so it changes where the configuration lives.
+  The parity row is therefore an exemption (`person-only: config_migrate - …`), not a mapping.
+- **The financing calculations are reads.** `finanzierung darlehen|mix|tragbar` compute a plan but
+  change nothing, so they are `effects: 'read'` with `network: false` — no id, no envelope, no
+  journal row.
+- **`notify_deadlines` asks for the approval.** A desktop notification appears on the person's
+  screen, so the action reaches out of the app: `approval: true` plus a reason, and the tier comes
+  from the flag.
+
+**The demo seed moved into the core.** The CLI's `demo seed` held the seeding logic itself; the
+action needs the same logic, so it was **moved** to `src/core/actions/demo-seed.ts` and the CLI
+calls it now. No logic is written twice — that is the rule the whole slice follows.
+
 ### The actions of the first 2d slice
 
 The first step-2d slice closes the gaps that the parity table found in four corners. Eleven new
@@ -467,10 +521,10 @@ the one mistake that matters — a command that writes must not point at a **rea
 
 The table has **246 rows** — one per CLI leaf command. The current split:
 
-- **101 `catalog`** — the command writes through a catalog action.
+- **119 `catalog`** — the command writes through a catalog action.
 - **85 `tool`** — a hand-written tool already covers it.
-- **13 `exempt`** — 5 `secret`, 5 `person-only`, 3 `local-file`.
-- **47 `gap`** — the rest.
+- **16 `exempt`** — 5 `secret`, 6 `person-only`, 5 `local-file`.
+- **26 `gap`** — the rest.
 
 **What an exemption has to survive.** An exemption is a **claim** that an agent cannot meaningfully
 do the command, so the claim has to survive one question: *could an agent do this, somehow, with the
@@ -510,7 +564,7 @@ it has no subcommand of its own — a group (`elster`) only dispatches, so the l
 one `.command(CLI_COMMAND_MODULES)` — the same 34 modules in the same order as before, but now the
 tree can be walked by the test.
 
-**The ratchet.** `MAX_PARITY_GAPS` is the number of `gap` rows at the end of this slice: **47**. A
+**The ratchet.** `MAX_PARITY_GAPS` is the number of `gap` rows at the end of this slice: **26**. A
 later slice may **lower** it, never raise it. The test fails if the gap count rises above it — so
 a new CLI command without an MCP counterpart is caught the moment it is added, and the number only
 ever goes down. The one move that raises it is a gap that was **hidden** behind a wrong row: the
@@ -564,8 +618,8 @@ A new CLI command is a **parity event**, whether or not anybody thought about th
 ### The tool counts
 
 - **Before**: 108 hand-written MCP tools.
-- **After**: 114 hand-written + **128 generated** = **242** tools. The catalog's 28 covered actions
-  are counted once (as their hand-written tool), and the 15 exempt ones are not exposed at all.
+- **After**: 114 hand-written + **146 generated** = **260** tools. The catalog's 28 covered actions
+  are counted once (as their hand-written tool), and the 16 exempt ones are not exposed at all.
 
 The generated tools appear in the settings UI **under the group of the domain they serve** — there is
 no „Katalog" group any more. Every group is switchable, and the switch takes the generated tools of
@@ -584,20 +638,20 @@ loses that domain's tools, whichever of the two kinds they are.
 | `paperless` | 9 | 13 | **22** | Paperless: the correspondents, the tags, the document types, the mail rules |
 | `qonto` | 5 | 7 | **12** | Qonto: the organisation, the bank accounts, the clients, the invoices, the statements |
 | `transactions` | 2 | 10 | **12** | the transactions: the CAMT/Qonto import, the exports, the FinTS connection |
-| `reconcile` | 12 | 0 | **12** | the reconciliation: the store-side matching, the filing record |
+| `reconcile` | 12 | 1 | **13** | the reconciliation: the store-side matching, the filing record |
 | `documentWorkflow` | 8 | 3 | **11** | the document rules: the mail fetch, the rules a document follows |
 | `crossSystem` | 3 | 3 | **6** | the rules that cross the systems: the needle lists, the expense rules |
-| `elster` | 23 | 6 | **29** | the tax reports: ESt, USt-VA, EÜR, UStE, GewSt, the income listing |
-| `invoices` | 16 | 8 | **24** | the outgoing invoices: the drafts, the schedules, the reminders, the sends |
+| `elster` | 23 | 12 | **35** | the tax reports: ESt, USt-VA, EÜR, UStE, GewSt, the income listing |
+| `invoices` | 16 | 10 | **26** | the outgoing invoices: the drafts, the schedules, the reminders, the sends |
 | `contacts` | 3 | 1 | **4** | the contacts: save, remove, import |
 | `contracts` | 9 | 0 | **9** | the contracts: save, archive, the link to a document or a transaction |
-| `workspace` | 0 | 29 | **29** | the workspace itself: the manifest, the settings, the journal, the backups — **new** |
-| `projects` | 0 | 19 | **19** | the projects, the project rules and the time tracking — **new** |
+| `workspace` | 0 | 33 | **33** | the workspace itself: the manifest, the settings, the journal, the backups — **new** |
+| `projects` | 0 | 21 | **21** | the projects, the project rules and the time tracking — **new** |
 | `filing` | 11 | 12 | **23** | the ELSTER filing: the XML, the ERiC validation, the sign-off, the submission — **new** |
-| `financing` | 0 | 5 | **5** | the financing and the household budget — **new** |
-| **Total** | **114** | **128** | **242** | |
+| `financing` | 0 | 8 | **8** | the financing and the household budget — **new** |
+| **Total** | **114** | **146** | **260** | |
 
-The largest group holds **29** tools — well below the limit of **45** a group may reach before it
+The largest group holds **35** tools — well below the limit of **45** a group may reach before it
 has to be split. One split was made to get there:
 
 - **`elster` → `filing`.** The filing is a workflow of its own (snapshot → sign off → submit), not
@@ -613,9 +667,9 @@ household budget, the scenarios). The **filing** was the fourth. The consolidati
 way: the reminders joined the **invoices**, the bank statements joined the **transactions**, the
 backups joined the **workspace**.
 
-The catalog holds **171 actions** now: **100 writes** (71 `local`, 29 `external`) and **71 reads**
-(39 with `network: true`, 32 with `network: false`). The coverage table has **171 entries** — 28
-`covered`, 128 `generated`, 15 `exempt`.
+The catalog holds **190 actions** now: **114 writes** (83 `local`, 31 `external`) and **76 reads**
+(40 with `network: true`, 36 with `network: false`). The coverage table has **190 entries** — 28
+`covered`, 146 `generated`, 16 `exempt`.
 
 ### Still open
 
@@ -623,28 +677,29 @@ The catalog holds **171 actions** now: **100 writes** (71 `local`, 29 `external`
   (`invoices_cancel`, `save_contact`, …); the catalog's names are canonical. Step 2c renames the
   tools onto the canonical names and leaves an **alias** for the old name, so an agent that learned
   the old name keeps working.
-- **Step 2d — the remaining gaps.** The parity table's **47 `gap` rows** are the CLI commands that
-  have no MCP counterpart yet. Step 2d closes them, category by category (the recurring invoices,
-  the document rules, the intake commands that write into the ESt's year rows), and **lowers**
+- **Step 2d — the remaining gaps.** The parity table's **26 `gap` rows** are the CLI commands that
+  have no MCP counterpart yet. Step 2d closes them, category by category (the FinTS calls, the
+  INWX and the Qonto writes, the Paperless fetches, the mailbox setup), and **lowers**
   `MAX_PARITY_GAPS` with every slice that does.
 
-### What the 47 remaining gaps are
+### What the 26 remaining gaps are
 
-The second slice closed every gap that is a **read**. What is left is grouped by what it would
-take to close it — one line per group:
+The third slice closed the **local** gaps: the writes that stay inside the workspace and the
+**plans** the person has to agree to. What is left reaches **out** of the app or carries a
+credential — one line per group:
 
 | Group | Gaps | Why they are still gaps |
 |---|---|---|
-| **The writes** (the bulk) | 35 — the config and the demo seeding, the ledger's import and init, the Paperless field setup and the Amazon import, the invoice exports (PDF, XML, EÜR annex), the intake commands that write into the ESt's year rows, the Qonto invoice writes, the reconciliation, the transaction and invoice syncs, the time import, the ERiC setup, the wizard, the reclassification, the filing protocol import, the duplicate merges, the desktop notification | they **write**. A write needs a tier, an approval and a journal row — that is the next slice, not this one. |
-| **The FinTS reads that may ask for a TAN** | 4 — `fints accounts`, `fints balance`, `fints tan-methods`, `fints transactions` | a read that may trigger a TAN prompt is **not** a read: the bank asks the person for a code on their phone, out of band. The core does not yet prove that it never prompts, so they stay gaps rather than become guesses. |
-| **The financing plans** | 3 — `finanzierung darlehen`, `finanzierung mix`, `finanzierung tragbar` | they compute a **plan** the person has to agree to; they are not a lookup. |
-| **The server starters** | 2 — `mcp`, `web` | they start the very server the agent is already talking to. |
-| **The provider that needs an account** | 1 — `invoices inwx list` | the INWX provider needs the person's own account; there is no way to make it a plain lookup. |
+| **The FinTS calls** | 5 — `fints accounts`, `fints balance`, `fints tan-methods`, `fints transactions`, `fints sync` | the bank asks the person for a TAN on their phone, out of band; a read that may trigger a prompt is **not** a read, and `fints sync` reaches the bank outright. The core does not yet prove that it never prompts, so they stay gaps rather than become guesses. |
+| **The INWX provider** | 4 — `invoices inwx list`, `invoices inwx download`, `invoices inwx import`, `invoices inwx update` | the INWX provider needs the person's own account and reaches a provider outside the app. |
+| **The Qonto writes** | 2 — `qonto invoice send`, `qonto invoice update` | they write into the person's Qonto account — a write that reaches out. |
+| **The Paperless fetches** | 6 — `paperless extract-invoice-fields-incoming`, `paperless extract-invoice-fields-outgoing`, `paperless find-duplicates-incoming`, `paperless find-duplicates-outgoing`, `paperless import-amazon`, `paperless setup-fields` | they **fetch**: the LLM extraction, the duplicate search, the Amazon receipts and the field setup all call Paperless and read what comes back. |
+| **The mailbox setup** | 3 — `belege mail-konfig setzen`, `belege mail-konfig entfernen`, `belege mail-passwort loeschen` | they carry the **password** of the person's own mail account. |
+| **The ERiC installation** | 2 — `elster eric`, `elster setup` | they install the ERiC runtime on the machine — a process outside the app, and the setup writes the certificate path. |
 | **The person-only action** | 1 — `elster datenschutz` | the catalog action is `personOnly`: it acknowledges the privacy notice, and only the person may do that. |
-| **The project suggestion** | 1 — `projects suggest` | it needs the recurring schedules **and** the time entries — it is a plan, like the financing ones. |
-
-`fints sync` sits with the writes: it synchronizes the TAN methods, the accounts and the BPD/UPD
-with the bank — a write that reaches out.
+| **The cross-system match** | 1 — `sync match-qonto-paperless` | it matches Qonto transactions with Paperless and **updates** the matched ones — a write across two systems. |
+| **The transaction sync** | 1 — `transactions sync` | it pulls the new transactions of every source into the store — a write that reaches out. |
+| **The filing protocol** | 1 — `filing import-protokoll` | it imports the filing protocol from an external source. |
 
 ## One transaction for the change and the row (step 1b)
 
