@@ -268,7 +268,9 @@ export default async () => {
             expect(typeof refusal).toBe('string');
             expect((refusal ?? '').includes('PIN')).toBe(true);
             expect(submitFilingRefusal({})).toBe(null);
-            const source = readFileSync(join(process.cwd(), 'src/frontends/mcp/tools/elster.ts'), 'utf-8');
+            // The filing tools live in their own file since the `filing` group was split off
+            // `elster` — the refusal still has to come BEFORE the submit, so the PIN is never used.
+            const source = readFileSync(join(process.cwd(), 'src/frontends/mcp/tools/filing.ts'), 'utf-8');
             const check = source.indexOf('submitFilingRefusal()');
             expect(check > 0).toBe(true);
             expect(check < source.indexOf('await submitFiling({')).toBe(true);

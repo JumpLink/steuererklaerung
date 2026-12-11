@@ -36,7 +36,7 @@ import { clearActions } from '../../../src/core/commands/registry.ts';
 import { resetDeviceIdCache } from '../../../src/core/commands/device.ts';
 import { clearCatalogToolTiers } from '../../../src/core/actions/assistant/write-tiers.ts';
 import { runAction } from '../../../src/core/commands/catalog/run.ts';
-import { registerCatalogTools } from '../../../src/frontends/mcp/catalog-registry.ts';
+import { registerAllCatalogTools } from '../../../src/frontends/mcp/catalog-registry.ts';
 import { createMcpServerWithTools, describeMcpTools } from '../../../src/frontends/mcp/server.ts';
 
 /** A read action's arguments for a call that must return data. */
@@ -284,7 +284,7 @@ export default async () => {
                     return undefined;
                 },
             } as unknown as McpServer;
-            registerCatalogTools(stub);
+            registerAllCatalogTools(stub);
 
             const before = readJournal(dbPath).length;
             const result = (await handlers.est_report({ ...EST_ARGS, path: manifestPath })) as {
