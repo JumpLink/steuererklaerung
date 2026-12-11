@@ -61,7 +61,7 @@ import {
     usteDatenartVersion,
 } from '../../elster/index.ts';
 import { buildEstEds } from '../../elster/est-xml.ts';
-import { defineAction } from '../registry.ts';
+import { defineCatalogAction } from './group.ts';
 
 /** The year a filing is about. */
 const yearSchema = z.number().int().min(1990).max(2100).describe('The year the filing is about, e.g. 2025.');
@@ -200,7 +200,8 @@ export const ELSTER_XML_READ_ACTIONS = {
      * The USt-VA (Umsatzsteuer-Voranmeldung) as ELSTER XML. The CLI's `elster ustva generate-xml`
      * builds the very same string and writes it to a file.
      */
-    generate_ustva_xml: defineAction({
+    generate_ustva_xml: defineCatalogAction({
+        group: 'filing',
         name: 'generate_ustva_xml',
         description:
             'Build the USt-VA (Umsatzsteuer-Voranmeldung) as ELSTER-conformant XML and answer with the XML. Read-only: nothing is written to disk and nothing is journaled — the CLI’s “generate-xml” writes the same string to a file. Returns the XML as data.',
@@ -232,7 +233,8 @@ export const ELSTER_XML_READ_ACTIONS = {
      * The Anlage EÜR as ELSTER XML. The CLI's `elster euer generate-xml` builds the very same
      * string and writes it to a file.
      */
-    generate_euer_xml: defineAction({
+    generate_euer_xml: defineCatalogAction({
+        group: 'filing',
         name: 'generate_euer_xml',
         description:
             'Build the Anlage EÜR (Einnahmen-Überschuss-Rechnung) as ELSTER-conformant XML and answer with the XML. Read-only: nothing is written to disk and nothing is journaled. Returns the XML as data.',
@@ -257,7 +259,8 @@ export const ELSTER_XML_READ_ACTIONS = {
      * The USt-Jahreserklärung as ELSTER XML. The CLI's `elster uste generate-xml` builds the very
      * same string and writes it to a file.
      */
-    generate_uste_xml: defineAction({
+    generate_uste_xml: defineCatalogAction({
+        group: 'filing',
         name: 'generate_uste_xml',
         description:
             'Build the USt-Jahreserklärung as ELSTER-conformant XML and answer with the XML. Read-only: nothing is written to disk and nothing is journaled. Returns the XML as data.',
@@ -281,7 +284,8 @@ export const ELSTER_XML_READ_ACTIONS = {
      * The Gewerbesteuererklärung as ELSTER XML. The CLI's `elster gewst generate-xml` builds the
      * very same string and writes it to a file.
      */
-    generate_gewst_xml: defineAction({
+    generate_gewst_xml: defineCatalogAction({
+        group: 'filing',
         name: 'generate_gewst_xml',
         description:
             'Build the Gewerbesteuererklärung as ELSTER-conformant XML and answer with the XML. Read-only: nothing is written to disk and nothing is journaled. Returns the XML as data.',
@@ -305,7 +309,8 @@ export const ELSTER_XML_READ_ACTIONS = {
      * The Feststellungserklärung as ELSTER XML. The CLI's `elster feststellung generate-xml`
      * builds the very same string and writes it to a file.
      */
-    generate_feststellung_xml: defineAction({
+    generate_feststellung_xml: defineCatalogAction({
+        group: 'filing',
         name: 'generate_feststellung_xml',
         description:
             'Build the Feststellungserklärung as ELSTER-conformant XML and answer with the XML. Read-only: nothing is written to disk and nothing is journaled. Returns the XML as data.',
@@ -329,7 +334,8 @@ export const ELSTER_XML_READ_ACTIONS = {
      * The Einkommensteuererklärung (E10) as ELSTER XML. The CLI's `elster est generate-xml`
      * builds the very same string and writes it to a file.
      */
-    generate_est_xml: defineAction({
+    generate_est_xml: defineCatalogAction({
+        group: 'filing',
         name: 'generate_est_xml',
         description:
             'Build the Einkommensteuererklärung (E10) as ELSTER-conformant XML and answer with the XML. Read-only: nothing is written to disk and nothing is journaled. Returns the XML as data.',
@@ -356,7 +362,8 @@ export const ELSTER_XML_READ_ACTIONS = {
     /**
      * The ERiC verdict on the USt-VA. ERiC is a local library — no network, no PIN.
      */
-    validate_ustva_eric: defineAction({
+    validate_ustva_eric: defineCatalogAction({
+        group: 'filing',
         name: 'validate_ustva_eric',
         description:
             'Check the USt-VA with the local ERiC library (schema and plausibility checks) and answer with the verdict. Read-only: ERiC is a local library, asks no server and needs no PIN; nothing is written and nothing is journaled. When ERiC is not installed the answer says so instead of failing. Returns the verdict as data.',
@@ -390,7 +397,8 @@ export const ELSTER_XML_READ_ACTIONS = {
     /**
      * The ERiC verdict on the Anlage EÜR. ERiC is a local library — no network, no PIN.
      */
-    validate_euer_eric: defineAction({
+    validate_euer_eric: defineCatalogAction({
+        group: 'filing',
         name: 'validate_euer_eric',
         description:
             'Check the Anlage EÜR with the local ERiC library (schema and plausibility checks) and answer with the verdict. Read-only: ERiC is a local library, asks no server and needs no PIN; nothing is written and nothing is journaled. When ERiC is not installed the answer says so instead of failing. Returns the verdict as data.',
@@ -414,7 +422,8 @@ export const ELSTER_XML_READ_ACTIONS = {
     /**
      * The ERiC verdict on the USt-Jahreserklärung. ERiC is a local library — no network, no PIN.
      */
-    validate_uste_eric: defineAction({
+    validate_uste_eric: defineCatalogAction({
+        group: 'filing',
         name: 'validate_uste_eric',
         description:
             'Check the USt-Jahreserklärung with the local ERiC library (schema and plausibility checks) and answer with the verdict. Read-only: ERiC is a local library, asks no server and needs no PIN; nothing is written and nothing is journaled. When ERiC is not installed the answer says so instead of failing. Returns the verdict as data.',
@@ -437,7 +446,8 @@ export const ELSTER_XML_READ_ACTIONS = {
     /**
      * The ERiC verdict on the Gewerbesteuererklärung. ERiC is a local library — no network, no PIN.
      */
-    validate_gewst_eric: defineAction({
+    validate_gewst_eric: defineCatalogAction({
+        group: 'filing',
         name: 'validate_gewst_eric',
         description:
             'Check the Gewerbesteuererklärung with the local ERiC library (schema and plausibility checks) and answer with the verdict. Read-only: ERiC is a local library, asks no server and needs no PIN; nothing is written and nothing is journaled. When ERiC is not installed the answer says so instead of failing. Returns the verdict as data.',
@@ -461,7 +471,8 @@ export const ELSTER_XML_READ_ACTIONS = {
     /**
      * The ERiC verdict on the Feststellungserklärung. ERiC is a local library — no network, no PIN.
      */
-    validate_feststellung_eric: defineAction({
+    validate_feststellung_eric: defineCatalogAction({
+        group: 'filing',
         name: 'validate_feststellung_eric',
         description:
             'Check the Feststellungserklärung with the local ERiC library (schema and plausibility checks) and answer with the verdict. Read-only: ERiC is a local library, asks no server and needs no PIN; nothing is written and nothing is journaled. When ERiC is not installed the answer says so instead of failing. Returns the verdict as data.',
@@ -486,7 +497,8 @@ export const ELSTER_XML_READ_ACTIONS = {
      * The ERiC verdict on the Einkommensteuererklärung (E10). ERiC is a local library — no
      * network, no PIN.
      */
-    validate_est_eric: defineAction({
+    validate_est_eric: defineCatalogAction({
+        group: 'filing',
         name: 'validate_est_eric',
         description:
             'Check the Einkommensteuererklärung (E10) with the local ERiC library (schema and plausibility checks) and answer with the verdict. Read-only: ERiC is a local library, asks no server and needs no PIN; nothing is written and nothing is journaled. When ERiC is not installed the answer says so instead of failing. Returns the verdict as data.',

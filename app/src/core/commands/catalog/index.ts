@@ -112,7 +112,8 @@ import { claimSupportPrompt } from '../../config/support-prompt.ts';
 import { getManifestPath, loadPaperlessConfig } from '../../config/index.ts';
 import { saveElsterSubmitter, saveEricHome, saveKeystorePath } from '../../config/accessors.ts';
 
-import { defineAction, getAction, registerAction, type ActionDefinition, type ActionEffects } from '../registry.ts';
+import { getAction, registerAction, type ActionDefinition, type ActionEffects } from '../registry.ts';
+import { defineCatalogAction } from './group.ts';
 import { resolveEntityDms } from '../../actions/link-candidates.ts';
 import {
     patchEntitySection,
@@ -175,8 +176,9 @@ function define(name: string, action: ActionDefinition): void {
 
 define(
     'update_entity',
-    defineAction({
+    defineCatalogAction({
         name: 'update_entity',
+        group: 'workspace',
         description:
             'Update an entity in the manifest (the workspace registry): its display name, its tax numbers, its notes. Merges — fields you leave out are preserved. Returns the updated entity.',
         schemaVersion: 1,
@@ -188,8 +190,9 @@ define(
 
 define(
     'remove_entity',
-    defineAction({
+    defineCatalogAction({
         name: 'remove_entity',
+        group: 'workspace',
         description:
             "Remove an entity from the manifest entirely, including its accounts and its per-entity config. Irreversible: the entity's own files are not deleted.",
         schemaVersion: 1,
@@ -204,8 +207,9 @@ define(
 
 define(
     'assign_account',
-    defineAction({
+    defineCatalogAction({
         name: 'assign_account',
+        group: 'workspace',
         description:
             "Assign a bank account (by its key) to an entity, so the account's transactions belong to that entity. An account already assigned elsewhere is moved.",
         schemaVersion: 1,
@@ -220,8 +224,9 @@ define(
 
 define(
     'remove_connection',
-    defineAction({
+    defineCatalogAction({
         name: 'remove_connection',
+        group: 'workspace',
         description:
             "Remove a bank connection — the account's stored transactions and its sync state. The account itself stays in the manifest; only its data is dropped.",
         schemaVersion: 1,
@@ -236,8 +241,9 @@ define(
 
 define(
     'mail_fetch',
-    defineAction({
+    defineCatalogAction({
         name: 'mail_fetch',
+        group: 'documentWorkflow',
         description:
             "Fetch receipts from the entity's mailbox (IMAP) and file each attachment as a receipt in the entity's DMS. Returns the documents that were found; nothing is filed when the mailbox holds no new mail.",
         schemaVersion: 1,
@@ -252,8 +258,9 @@ define(
 
 define(
     'add_project',
-    defineAction({
+    defineCatalogAction({
         name: 'add_project',
+        group: 'projects',
         description:
             "Add a project to an entity's project list in the manifest. Returns the created project with its generated id.",
         schemaVersion: 1,
@@ -265,8 +272,9 @@ define(
 
 define(
     'update_project',
-    defineAction({
+    defineCatalogAction({
         name: 'update_project',
+        group: 'projects',
         description:
             'Update one project of an entity by id. Merges — fields you leave out are preserved. Returns the updated project.',
         schemaVersion: 1,
@@ -279,8 +287,9 @@ define(
 
 define(
     'remove_project',
-    defineAction({
+    defineCatalogAction({
         name: 'remove_project',
+        group: 'projects',
         description:
             'Remove one project from an entity by id. The invoices and time entries that reference it keep their data but lose the link.',
         schemaVersion: 1,
@@ -292,8 +301,9 @@ define(
 
 define(
     'set_project_assignment',
-    defineAction({
+    defineCatalogAction({
         name: 'set_project_assignment',
+        group: 'projects',
         description:
             'Set the project of one or more bookings, without the checks a person would want: a booking that is no expense is written all the same. A null project id means "no project", which wins over a matching rule. All the bookings of one call change together, or none does. Returns the bookings that changed.',
         schemaVersion: 1,
@@ -309,8 +319,9 @@ define(
 
 define(
     'remember_project_rule',
-    defineAction({
+    defineCatalogAction({
         name: 'remember_project_rule',
+        group: 'projects',
         description:
             'Remember a project rule: a pattern on the booking text and the project its bookings belong to. Later bookings that match the pattern are assigned automatically. Returns the stored rule and whether it was new.',
         schemaVersion: 1,
@@ -323,8 +334,9 @@ define(
 
 define(
     'remove_project_rule',
-    defineAction({
+    defineCatalogAction({
         name: 'remove_project_rule',
+        group: 'projects',
         description:
             'Remove a project rule by its pattern (and the project, when the pattern is used for several). The decisions the person made on a booking stay untouched. Returns whether a rule was removed.',
         schemaVersion: 1,
@@ -346,8 +358,9 @@ define(
 
 define(
     'create_invoice_from_time',
-    defineAction({
+    defineCatalogAction({
         name: 'create_invoice_from_time',
+        group: 'projects',
         description:
             'Turn booked time entries into an outgoing invoice draft (the entries are marked as invoiced). Returns the draft and the ids of the consumed time entries.',
         schemaVersion: 1,
@@ -362,8 +375,9 @@ define(
 
 define(
     'start_tracking',
-    defineAction({
+    defineCatalogAction({
         name: 'start_tracking',
+        group: 'projects',
         description:
             'Start a running time entry for an entity. A new entry starts now; an already running entry is closed first. Returns the running entry.',
         schemaVersion: 1,
@@ -375,8 +389,9 @@ define(
 
 define(
     'stop_tracking',
-    defineAction({
+    defineCatalogAction({
         name: 'stop_tracking',
+        group: 'projects',
         description: 'Stop a running time entry and write its end time. Returns the stopped entry.',
         schemaVersion: 1,
         input: s.stopTrackingInput,
@@ -387,8 +402,9 @@ define(
 
 define(
     'add_time_entry',
-    defineAction({
+    defineCatalogAction({
         name: 'add_time_entry',
+        group: 'projects',
         description:
             'Add a time entry (the work done, its duration and its note) to an entity. Returns the created entry.',
         schemaVersion: 1,
@@ -400,8 +416,9 @@ define(
 
 define(
     'update_time_entry',
-    defineAction({
+    defineCatalogAction({
         name: 'update_time_entry',
+        group: 'projects',
         description:
             'Update one time entry by id. Merges — fields you leave out are preserved. Returns the updated entry.',
         schemaVersion: 1,
@@ -413,8 +430,9 @@ define(
 
 define(
     'remove_time_entry',
-    defineAction({
+    defineCatalogAction({
         name: 'remove_time_entry',
+        group: 'projects',
         description: 'Remove one time entry by id. Irreversible.',
         schemaVersion: 1,
         input: s.removeTimeEntryInput,
@@ -425,8 +443,9 @@ define(
 
 define(
     'assign_time_project',
-    defineAction({
+    defineCatalogAction({
         name: 'assign_time_project',
+        group: 'projects',
         description:
             'Assign a time entry to a manifest project, or clear the assignment by passing null. Returns the updated entry.',
         schemaVersion: 1,
@@ -441,8 +460,9 @@ define(
 
 define(
     'upsert_kind',
-    defineAction({
+    defineCatalogAction({
         name: 'upsert_kind',
+        group: 'workspace',
         description:
             "Insert or update one child (Kind) in an entity's private income-tax (ESt) config, matched by its key. Returns the updated ESt config.",
         schemaVersion: 1,
@@ -454,8 +474,9 @@ define(
 
 define(
     'remove_kind',
-    defineAction({
+    defineCatalogAction({
         name: 'remove_kind',
+        group: 'workspace',
         description: "Remove one child (Kind) from an entity's private income-tax (ESt) config, matched by its key.",
         schemaVersion: 1,
         input: z.object({
@@ -472,8 +493,9 @@ define(
 
 define(
     'remember_rule',
-    defineAction({
+    defineCatalogAction({
         name: 'remember_rule',
+        group: 'crossSystem',
         description:
             'Remember a classification rule for an entity: a pattern on the booking text and the category it maps to. Later bookings that match the pattern are classified automatically. Returns the stored rule.',
         schemaVersion: 1,
@@ -485,8 +507,9 @@ define(
 
 define(
     'save_needle_list',
-    defineAction({
+    defineCatalogAction({
         name: 'save_needle_list',
+        group: 'crossSystem',
         description:
             "Replace one of an entity's needle lists — the terms that mark a booking as one of the entity's own sides (own accounts, private or shareholder counterparties, KSK identifiers, revenue counterparties). The whole list is written as given. Returns the cleaned terms.",
         schemaVersion: 1,
@@ -498,8 +521,9 @@ define(
 
 define(
     'save_aufwand_regeln',
-    defineAction({
+    defineCatalogAction({
         name: 'save_aufwand_regeln',
+        group: 'crossSystem',
         description:
             "Replace an entity's supplier → category rules wholesale — the patterns that book an expense into an EÜR category before the built-in keyword list applies. Rules you leave out are gone; the exceptions of a rule ride along untouched. Returns the cleaned rules.",
         schemaVersion: 1,
@@ -515,8 +539,9 @@ define(
 
 define(
     'save_dokument_regeln',
-    defineAction({
+    defineCatalogAction({
         name: 'save_dokument_regeln',
+        group: 'documentWorkflow',
         description:
             "Replace an entity's document rules (the patterns that classify an incoming document by its content). The whole list is written as given; rules you leave out are gone.",
         schemaVersion: 1,
@@ -528,8 +553,9 @@ define(
 
 define(
     'remember_dokument_regel_from_document',
-    defineAction({
+    defineCatalogAction({
         name: 'remember_dokument_regel_from_document',
+        group: 'documentWorkflow',
         description:
             "Derive a document rule from one document's own text and remember it for the entity, so similar documents are classified the same way next time. Returns the stored rule.",
         schemaVersion: 1,
@@ -541,8 +567,9 @@ define(
 
 define(
     'nimm_dokument_regel_zurueck',
-    defineAction({
+    defineCatalogAction({
         name: 'nimm_dokument_regel_zurueck',
+        group: 'documentWorkflow',
         description:
             "Undo one document rule: the rule is removed and the document's own classification in the DMS is reverted to what the rule had changed. Writes to the DMS, which may be Paperless.",
         schemaVersion: 1,
@@ -560,8 +587,9 @@ define(
 
 define(
     'record_filing',
-    defineAction({
+    defineCatalogAction({
         name: 'record_filing',
+        group: 'reconcile',
         description:
             'Record a filed tax return in the filing register (the ledger): which return, for which year and period, was filed, when and by whom. Returns the filing row.',
         schemaVersion: 1,
@@ -576,8 +604,9 @@ define(
 
 define(
     'record_classification_decision',
-    defineAction({
+    defineCatalogAction({
         name: 'record_classification_decision',
+        group: 'dms',
         description:
             'Record a manual classification decision for one transaction — the category it belongs to, plus the reasoning. Returns the decision. A transaction can hold only one decision.',
         schemaVersion: 1,
@@ -589,8 +618,9 @@ define(
 
 define(
     'remove_classification_decision',
-    defineAction({
+    defineCatalogAction({
         name: 'remove_classification_decision',
+        group: 'dms',
         description:
             'Remove the manual classification decision of one transaction, so it is classified by the rules again.',
         schemaVersion: 1,
@@ -610,8 +640,9 @@ define(
 
 define(
     'confirm_beleg_decision',
-    defineAction({
+    defineCatalogAction({
         name: 'confirm_beleg_decision',
+        group: 'dms',
         description:
             "Confirm a receipt's classification decision: the receipt is accepted with the chosen category and the transaction it belongs to is updated. Reads the enriched booking list and writes to the DMS, which may be Paperless.",
         schemaVersion: 1,
@@ -623,8 +654,9 @@ define(
 
 define(
     'undo_beleg_confirmation',
-    defineAction({
+    defineCatalogAction({
         name: 'undo_beleg_confirmation',
+        group: 'dms',
         description:
             'Undo a confirmed receipt decision: the confirmation is withdrawn and the receipt goes back into the open state it had before.',
         schemaVersion: 1,
@@ -636,8 +668,9 @@ define(
 
 define(
     'auto_link_offene_belege',
-    defineAction({
+    defineCatalogAction({
         name: 'auto_link_offene_belege',
+        group: 'dms',
         description:
             "Match the entity's open receipts to its transactions by amount and date, and link each pair. With dryRun, the matches are only reported. Writes to the DMS, which may be Paperless.",
         schemaVersion: 1,
@@ -652,8 +685,9 @@ define(
 
 define(
     'link_document_to_transaction',
-    defineAction({
+    defineCatalogAction({
         name: 'link_document_to_transaction',
+        group: 'dms',
         description:
             'Link a receipt to a transaction: the receipt is marked as belonging to that booking. Writes to the DMS, which may be Paperless.',
         schemaVersion: 1,
@@ -665,8 +699,9 @@ define(
 
 define(
     'unlink_document_from_transaction',
-    defineAction({
+    defineCatalogAction({
         name: 'unlink_document_from_transaction',
+        group: 'dms',
         description:
             'Remove the link between a receipt and a transaction, so the receipt is open again. Writes to the DMS, which may be Paperless.',
         schemaVersion: 1,
@@ -682,8 +717,9 @@ define(
 
 define(
     'apply_proposal',
-    defineAction({
+    defineCatalogAction({
         name: 'apply_proposal',
+        group: 'dms',
         description:
             "Apply the assistant's intake proposal to an entity's private income-tax (ESt) config — the answers the person gave to the questions. Returns the updated ESt config.",
         schemaVersion: 1,
@@ -698,8 +734,9 @@ define(
 
 define(
     'store_receipt',
-    defineAction({
+    defineCatalogAction({
         name: 'store_receipt',
+        group: 'dms',
         description:
             "File a receipt in the entity's DMS: the bytes are stored under the given filename and, when a transaction id is given, the receipt is linked to it. Writes to the DMS, which may be Paperless.",
         schemaVersion: 1,
@@ -722,8 +759,9 @@ define(
 
 define(
     'update_receipt_metadata',
-    defineAction({
+    defineCatalogAction({
         name: 'update_receipt_metadata',
+        group: 'dms',
         description:
             'Update the metadata of a stored receipt — its title, its date, its tags and the values of its custom fields. Writes to the DMS, which may be Paperless.',
         schemaVersion: 1,
@@ -735,8 +773,9 @@ define(
 
 define(
     'trash_paperless_document',
-    defineAction({
+    defineCatalogAction({
         name: 'trash_paperless_document',
+        group: 'dms',
         description:
             "Move a document to Paperless' trash — a soft delete: the document disappears from the lists but stays restorable for Paperless' retention window. Used to drop the worse copy of a duplicate scan. Writes to Paperless.",
         schemaVersion: 1,
@@ -753,8 +792,9 @@ define(
 
 define(
     'save_outgoing_invoice_draft',
-    defineAction({
+    defineCatalogAction({
         name: 'save_outgoing_invoice_draft',
+        group: 'invoices',
         description:
             "Save an outgoing invoice as a draft — either locally or in Qonto, depending on the entity's invoicing provider. Returns the saved draft with its id and its links.",
         schemaVersion: 1,
@@ -770,8 +810,9 @@ define(
 
 define(
     'reconcile_recurring_invoices',
-    defineAction({
+    defineCatalogAction({
         name: 'reconcile_recurring_invoices',
+        group: 'transactions',
         description:
             "Reconcile an entity's recurring invoice schedules: the invoices that are due are created as drafts. With dryRun, the invoices are only reported. Writes to the provider, which may be Qonto.",
         schemaVersion: 1,
@@ -792,8 +833,9 @@ define(
 
 define(
     'classify_documents',
-    defineAction({
+    defineCatalogAction({
         name: 'classify_documents',
+        group: 'dms',
         description:
             "Classify the entity's documents with the AI classifier — the document type and the field values are read and written back. With dryRun, nothing is written. Needs the LLM and the DMS.",
         schemaVersion: 1,
@@ -816,8 +858,9 @@ define(
 
 define(
     'save_contract',
-    defineAction({
+    defineCatalogAction({
         name: 'save_contract',
+        group: 'contracts',
         description:
             'Save a contract: its term, its payment data and its notes. With an id, only the fields you pass change; without one, a new contract is created. Returns the saved contract.',
         schemaVersion: 1,
@@ -829,8 +872,9 @@ define(
 
 define(
     'archive_contract',
-    defineAction({
+    defineCatalogAction({
         name: 'archive_contract',
+        group: 'contracts',
         description:
             'Archive a contract — it is hidden from the lists but keeps its data. Returns whether the contract was found.',
         schemaVersion: 1,
@@ -844,8 +888,9 @@ define(
 
 define(
     'decide_contract_transaction',
-    defineAction({
+    defineCatalogAction({
         name: 'decide_contract_transaction',
+        group: 'contracts',
         description:
             "Decide whether a booking belongs to a contract: 'linked' (it does) or 'rejected' (it does not, and is not offered again). A null status takes the decision back.",
         schemaVersion: 1,
@@ -859,8 +904,9 @@ define(
 
 define(
     'link_contract_document',
-    defineAction({
+    defineCatalogAction({
         name: 'link_contract_document',
+        group: 'contracts',
         description:
             'Attach a document to a contract with a role (contract, invoice, notice, confirmation or other), or detach it again with a null role.',
         schemaVersion: 1,
@@ -874,8 +920,9 @@ define(
 
 define(
     'review_document_metadata',
-    defineAction({
+    defineCatalogAction({
         name: 'review_document_metadata',
+        group: 'dms',
         description:
             'Let the AI read the documents and correct their title, correspondent, date and tags in Paperless. With dryRun, nothing is written. Needs the LLM and a Paperless connection.',
         schemaVersion: 1,
@@ -901,8 +948,9 @@ define(
 
 define(
     'create_filing_snapshot',
-    defineAction({
+    defineCatalogAction({
         name: 'create_filing_snapshot',
+        group: 'filing',
         description:
             'Create a filing snapshot: the tax return is rendered and frozen so it can be signed and submitted later. May read Paperless. Returns the snapshot with its id.',
         schemaVersion: 1,
@@ -919,8 +967,9 @@ define(
 
 define(
     'sign_off_filing',
-    defineAction({
+    defineCatalogAction({
         name: 'sign_off_filing',
+        group: 'filing',
         description:
             'Sign off a filing snapshot — the person signs for the prepared return with a note. May read Paperless. Returns the sign-off.',
         schemaVersion: 1,
@@ -943,8 +992,9 @@ define(
 
 define(
     'submit_filing',
-    defineAction({
+    defineCatalogAction({
         name: 'submit_filing',
+        group: 'filing',
         description:
             "Submit a filing to ELSTER through ERiC, in the test or the live mode. The PIN is passed in and never stored. Returns the submission's result.",
         schemaVersion: 1,
@@ -974,8 +1024,9 @@ define(
 
 define(
     'save_app_settings',
-    defineAction({
+    defineCatalogAction({
         name: 'save_app_settings',
+        group: 'workspace',
         description:
             "Save the app settings (the assistant's autonomy, the MCP groups, the sync intervals) into the manifest's app section. The whole section is written as given.",
         schemaVersion: 1,
@@ -990,8 +1041,9 @@ define(
 
 define(
     'save_elster_tax_number',
-    defineAction({
+    defineCatalogAction({
         name: 'save_elster_tax_number',
+        group: 'workspace',
         description:
             "Save an entity's tax number (Steuernummer) — the field every filing is keyed by. Returns the updated ELSTER config.",
         schemaVersion: 1,
@@ -1003,8 +1055,9 @@ define(
 
 define(
     'save_elster_betrieb',
-    defineAction({
+    defineCatalogAction({
         name: 'save_elster_betrieb',
+        group: 'workspace',
         description:
             "Save an entity's business details (the Stammdaten block: name, address, kind of business) into its ELSTER config. Returns the updated ELSTER config.",
         schemaVersion: 1,
@@ -1016,8 +1069,9 @@ define(
 
 define(
     'save_elster_uste',
-    defineAction({
+    defineCatalogAction({
         name: 'save_elster_uste',
+        group: 'workspace',
         description:
             "Save an entity's VAT year-end figures — the sum of the prepaid VAT — into its ELSTER config. Returns the updated ELSTER config.",
         schemaVersion: 1,
@@ -1029,8 +1083,9 @@ define(
 
 define(
     'save_elster_flags',
-    defineAction({
+    defineCatalogAction({
         name: 'save_elster_flags',
+        group: 'workspace',
         description:
             "Save a subset of an entity's filing flags (the test mode, the taxation basis, the VAT exemptions and deadlines) into its ELSTER config. Merges — flags you leave out are preserved. Returns the updated ELSTER config.",
         schemaVersion: 1,
@@ -1042,8 +1097,9 @@ define(
 
 define(
     'patch_entity_section',
-    defineAction({
+    defineCatalogAction({
         name: 'patch_entity_section',
+        group: 'workspace',
         description:
             "Apply a JSON merge patch to one entity's raw manifest section ('elster' or 'est'): null deletes a key, an object merges deeply, everything else replaces. The write is atomic — a rejected patch leaves the file untouched. Returns the updated section.",
         schemaVersion: 1,
@@ -1063,8 +1119,9 @@ define(
 
 define(
     'save_entity_country',
-    defineAction({
+    defineCatalogAction({
         name: 'save_entity_country',
+        group: 'workspace',
         description:
             "Save an entity's country and the tax module it implies. The values that equal the defaults are not stored. Returns the updated entity.",
         schemaVersion: 1,
@@ -1082,8 +1139,9 @@ define(
 
 define(
     'save_entity_dms',
-    defineAction({
+    defineCatalogAction({
         name: 'save_entity_dms',
+        group: 'workspace',
         description:
             "Save an entity's document management settings — the provider (the built-in store or Paperless) and, for Paperless, its URL and token. The token is write-only: an empty value keeps the stored one.",
         schemaVersion: 1,
@@ -1098,8 +1156,9 @@ define(
 
 define(
     'save_entity_invoicing',
-    defineAction({
+    defineCatalogAction({
         name: 'save_entity_invoicing',
+        group: 'workspace',
         description:
             "Save an entity's outgoing-invoicing settings — the provider (Qonto or the own numbering), the IBAN, the payment terms, the letter templates and the mail account. Merges — fields you leave out are preserved.",
         schemaVersion: 1,
@@ -1114,8 +1173,9 @@ define(
 
 define(
     'save_est_person',
-    defineAction({
+    defineCatalogAction({
         name: 'save_est_person',
+        group: 'workspace',
         description:
             "Save a patch to an entity's private income-tax (ESt) person block — the name, the birth data, the reliefs. Returns the updated ESt config.",
         schemaVersion: 1,
@@ -1127,8 +1187,9 @@ define(
 
 define(
     'save_est_jahr',
-    defineAction({
+    defineCatalogAction({
         name: 'save_est_jahr',
+        group: 'workspace',
         description:
             "Insert or update one year of an entity's private income-tax (ESt) rows — the wages and the withholding certificates of that year. Returns the updated ESt config.",
         schemaVersion: 1,
@@ -1144,8 +1205,9 @@ define(
 
 define(
     'save_contact',
-    defineAction({
+    defineCatalogAction({
         name: 'save_contact',
+        group: 'contacts',
         description:
             'Create or update a contact (a customer, a supplier or a correspondent) in the contact master. Merges — fields you leave out are preserved. Returns the saved contact.',
         schemaVersion: 1,
@@ -1157,8 +1219,9 @@ define(
 
 define(
     'remove_contact',
-    defineAction({
+    defineCatalogAction({
         name: 'remove_contact',
+        group: 'contacts',
         description:
             'Remove a contact from the contact master, together with its links to invoices and receipts. Irreversible.',
         schemaVersion: 1,
@@ -1170,8 +1233,9 @@ define(
 
 define(
     'import_contacts',
-    defineAction({
+    defineCatalogAction({
         name: 'import_contacts',
+        group: 'contacts',
         description:
             "Pull the contacts from the entity's connected back-ends (Qonto clients, Paperless correspondents) into the contact master and link the ones that already exist. Returns how many were created, updated and skipped.",
         schemaVersion: 1,
@@ -1186,8 +1250,9 @@ define(
 
 define(
     'finalize_outgoing_invoice',
-    defineAction({
+    defineCatalogAction({
         name: 'finalize_outgoing_invoice',
+        group: 'invoices',
         description:
             'Festschreiben: assign the final invoice number, freeze the invoice, render and archive it. Irreversible — the time entries the draft reserved become billed here. Returns the finalized invoice.',
         schemaVersion: 1,
@@ -1199,8 +1264,9 @@ define(
 
 define(
     'delete_outgoing_invoice_draft',
-    defineAction({
+    defineCatalogAction({
         name: 'delete_outgoing_invoice_draft',
+        group: 'invoices',
         description:
             'Delete a DRAFT outgoing invoice. Its reserved time entries become open again. A finalized invoice cannot be deleted this way.',
         schemaVersion: 1,
@@ -1212,8 +1278,9 @@ define(
 
 define(
     'mark_outgoing_invoice_paid',
-    defineAction({
+    defineCatalogAction({
         name: 'mark_outgoing_invoice_paid',
+        group: 'invoices',
         description:
             'Mark an open outgoing invoice as paid, optionally linking the settling transaction. Returns the invoice with its new status.',
         schemaVersion: 1,
@@ -1230,8 +1297,9 @@ define(
 
 define(
     'cancel_outgoing_invoice',
-    defineAction({
+    defineCatalogAction({
         name: 'cancel_outgoing_invoice',
+        group: 'invoices',
         description:
             'Cancel an outgoing invoice by booking a storno counter-invoice. Returns the storno and the original invoice.',
         schemaVersion: 1,
@@ -1246,8 +1314,9 @@ define(
 
 define(
     'set_invoice_project',
-    defineAction({
+    defineCatalogAction({
         name: 'set_invoice_project',
+        group: 'projects',
         description:
             "Assign an outgoing invoice to one of the entity's projects. Throws when the project does not exist. Returns what changed.",
         schemaVersion: 1,
@@ -1260,8 +1329,9 @@ define(
 
 define(
     'clear_invoice_project',
-    defineAction({
+    defineCatalogAction({
         name: 'clear_invoice_project',
+        group: 'projects',
         description:
             'Take back the project assignment of an outgoing invoice. Returns true when there was one to take back.',
         schemaVersion: 1,
@@ -1276,8 +1346,9 @@ define(
 
 define(
     'save_schedule',
-    defineAction({
+    defineCatalogAction({
         name: 'save_schedule',
+        group: 'invoices',
         description:
             'Create or update a recurring schedule — the template of an invoice and the interval it repeats in. Returns the saved schedule with its id.',
         schemaVersion: 1,
@@ -1289,8 +1360,9 @@ define(
 
 define(
     'create_recurring_invoice_draft',
-    defineAction({
+    defineCatalogAction({
         name: 'create_recurring_invoice_draft',
+        group: 'invoices',
         description:
             "Create a DRAFT invoice from a recurring schedule's template and advance the schedule (roll the period forward). Returns the created draft and the advanced schedule. With `dryRun` nothing is created — the prepared invoice input is returned instead.",
         schemaVersion: 1,
@@ -1311,8 +1383,9 @@ define(
 
 define(
     'acknowledge_privacy',
-    defineAction({
+    defineCatalogAction({
         name: 'acknowledge_privacy',
+        group: 'workspace',
         description:
             "Record that the person read the tax administration's privacy notice, as the licence duty demands before the first ELSTER send. Returns the version and the time of the confirmation.",
         schemaVersion: 1,
@@ -1330,8 +1403,9 @@ define(
 
 define(
     'decide_approval_request',
-    defineAction({
+    defineCatalogAction({
         name: 'decide_approval_request',
+        group: 'workspace',
         description:
             "Decide one of the assistant's pending approval requests — approve or reject it. A submission request cannot be approved this way: it is approved by sending it, with the keystore PIN the app asks for.",
         schemaVersion: 1,
@@ -1349,8 +1423,9 @@ define(
 
 define(
     'apply_entity_setup',
-    defineAction({
+    defineCatalogAction({
         name: 'apply_entity_setup',
+        group: 'workspace',
         description:
             'Write a new entity into the manifest: its name, its kind (private or business), the accounts it takes over and its per-entity sections. One validated write — on failure nothing lands on disk. Returns the id of the new entity.',
         schemaVersion: 1,
@@ -1369,8 +1444,9 @@ define(
 
 define(
     'import_account_file',
-    defineAction({
+    defineCatalogAction({
         name: 'import_account_file',
+        group: 'transactions',
         description:
             'Import an uploaded bank export file (CAMT.052/053, PayPal, Amazon, N26, Revolut, Outlook) into the store and fold it into the ledger. Everything the import adds carries one batch id, so a wrong import can be taken back as a whole.',
         schemaVersion: 1,
@@ -1385,8 +1461,9 @@ define(
 
 define(
     'import_bmf_rates',
-    defineAction({
+    defineCatalogAction({
         name: 'import_bmf_rates',
+        group: 'workspace',
         description:
             'Fetch the official exchange rates of the tax administration (BMF) for one year and write them into the local rates file. Returns how many rates were added and updated.',
         schemaVersion: 1,
@@ -1401,8 +1478,9 @@ define(
 
 define(
     'patch_user_settings',
-    defineAction({
+    defineCatalogAction({
         name: 'patch_user_settings',
+        group: 'workspace',
         description:
             "Change the user's own settings — the ones of this machine, not of an entity: the assistant switch, the backup folder, the welcome state. Merges — fields you leave out are preserved. Returns the saved settings.",
         schemaVersion: 1,
@@ -1417,8 +1495,9 @@ define(
 
 define(
     'connect_qonto',
-    defineAction({
+    defineCatalogAction({
         name: 'connect_qonto',
+        group: 'qonto',
         description:
             'Store the Qonto API credentials (login, secret key, environment) in the local .env file, so the sync can fetch the transactions and invoices. The credentials never leave this computer.',
         schemaVersion: 1,
@@ -1436,8 +1515,9 @@ define(
 
 define(
     'connect_fints',
-    defineAction({
+    defineCatalogAction({
         name: 'connect_fints',
+        group: 'transactions',
         description:
             'Add or update a FinTS account in the manifest and store its PIN in the local .env file. The PIN is asked for again at every sync (the bank demands it) — this is only the stored copy.',
         schemaVersion: 1,
@@ -1465,8 +1545,9 @@ define(
 
 define(
     'mark_hint_done',
-    defineAction({
+    defineCatalogAction({
         name: 'mark_hint_done',
+        group: 'transactions',
         description:
             'Mark one finding of the „Vor der Abgabe klären" list as checked. The finding is recomputed first, so the stored fingerprint is the one that was on screen. An unknown key is refused. Returns the key, the year and the fingerprint.',
         schemaVersion: 1,
@@ -1490,8 +1571,9 @@ define(
 
 define(
     'confirm_classification',
-    defineAction({
+    defineCatalogAction({
         name: 'confirm_classification',
+        group: 'dms',
         description:
             'Confirm the category of one booking, so it counts as decided. A booking that was rebooked by hand is refused — the hand-made decision wins. Returns the booking id and the confirmed category.',
         schemaVersion: 1,
@@ -1521,8 +1603,9 @@ define(
 
 define(
     'resolve_refund',
-    defineAction({
+    defineCatalogAction({
         name: 'resolve_refund',
+        group: 'elster',
         description:
             'Take back the link between a refund booking and its original booking, so the refund is booked on its own again. Returns whether a link was there.',
         schemaVersion: 1,
@@ -1540,8 +1623,9 @@ define(
 
 define(
     'unassign_project',
-    defineAction({
+    defineCatalogAction({
         name: 'unassign_project',
+        group: 'projects',
         description:
             'Take the project away from one or more bookings. A matching rule may still assign one afterwards. Returns the bookings that changed.',
         schemaVersion: 1,
@@ -1562,8 +1646,9 @@ define(
 
 define(
     'draft_reminder',
-    defineAction({
+    defineCatalogAction({
         name: 'draft_reminder',
+        group: 'invoices',
         description:
             'Draft the text of one reminder stage for an open, overdue invoice. Writes at most the note that a draft was made — never that the reminder went out. Returns the draft text with the recipient, the amount and the due date.',
         schemaVersion: 1,
@@ -1575,8 +1660,9 @@ define(
 
 define(
     'mark_reminder_sent',
-    defineAction({
+    defineCatalogAction({
         name: 'mark_reminder_sent',
+        group: 'invoices',
         description:
             'Record that one reminder stage of an open claim went out. It sends nothing itself — the reminder is written by hand. Returns the invoice, the stage and the day.',
         schemaVersion: 1,
@@ -1588,8 +1674,9 @@ define(
 
 define(
     'save_split',
-    defineAction({
+    defineCatalogAction({
         name: 'save_split',
+        group: 'elster',
         description:
             'Write the split of one booking: its parts, each with an amount, a category and a VAT rate. In a filed period nothing is written unless `despiteFiling` is set — then the answer asks for the confirmation. Returns the saved parts and the hint about double counting.',
         schemaVersion: 1,
@@ -1608,8 +1695,9 @@ define(
 
 define(
     'unassign_split',
-    defineAction({
+    defineCatalogAction({
         name: 'unassign_split',
+        group: 'elster',
         description:
             'Take the split of one booking back: the booking counts as a whole again. In a filed period nothing is written unless `despiteFiling` is set — then the answer asks for the confirmation. Returns what applies afterwards.',
         schemaVersion: 1,
@@ -1628,8 +1716,9 @@ define(
 
 define(
     'assign_project',
-    defineAction({
+    defineCatalogAction({
         name: 'assign_project',
+        group: 'projects',
         description:
             'Assign bookings to a project, or take the assignment back. A null project id means "no project", which wins over a matching rule. A rule can be remembered along with it, so later bookings follow it. Bookings that are not expenses of the year are skipped, not written. Returns the bookings that changed, stayed, followed the rule and were skipped.',
         schemaVersion: 1,
@@ -1649,8 +1738,9 @@ define(
 
 define(
     'save_eric_home',
-    defineAction({
+    defineCatalogAction({
         name: 'save_eric_home',
+        group: 'workspace',
         description:
             'Save the folder the ERiC runtime uses for an entity. A blank value clears it. Returns the updated ELSTER config.',
         schemaVersion: 1,
@@ -1665,8 +1755,9 @@ define(
 
 define(
     'save_keystore_path',
-    defineAction({
+    defineCatalogAction({
         name: 'save_keystore_path',
+        group: 'workspace',
         description:
             'Save the path of the ELSTER certificate of an entity. A blank value clears it. The matching PIN lives in the OS keyring, never here. Returns the updated ELSTER config.',
         schemaVersion: 1,
@@ -1680,8 +1771,9 @@ define(
 
 define(
     'save_elster_submitter',
-    defineAction({
+    defineCatalogAction({
         name: 'save_elster_submitter',
+        group: 'workspace',
         description:
             'Save the submitter identity of an entity: the id of the submitting software and the id of the data provider. A blank value clears the field. Returns the updated ELSTER config.',
         schemaVersion: 1,
@@ -1698,8 +1790,9 @@ define(
 
 define(
     'claim_support_prompt',
-    defineAction({
+    defineCatalogAction({
         name: 'claim_support_prompt',
+        group: 'workspace',
         description:
             'Claim the support prompt for one tax year: it is recorded as shown, so the same year is never asked about twice. Returns whether the prompt should be shown now — false when the year was asked about already or the channel does not allow it.',
         schemaVersion: 1,
@@ -1711,8 +1804,9 @@ define(
 
 define(
     'record_invoice_mail_attempt',
-    defineAction({
+    defineCatalogAction({
         name: 'record_invoice_mail_attempt',
+        group: 'invoices',
         description:
             'Append one send attempt of an invoice mail to the history: when it was tried, to whom, from which address, and whether the server accepted it. Metadata only — never the text and never a credential. Returns the id of the new history row.',
         schemaVersion: 1,
@@ -1738,8 +1832,9 @@ define(
 
 define(
     'record_invoice_sent',
-    defineAction({
+    defineCatalogAction({
         name: 'record_invoice_sent',
+        group: 'invoices',
         description:
             'Write the note of a successful send onto the invoice: when it went out, to whom and with which message id. The invoice then counts as sent and is not mailed again. Returns whether the note was written.',
         schemaVersion: 1,
@@ -1767,8 +1862,9 @@ define(
 
 define(
     'record_zve',
-    defineAction({
+    defineCatalogAction({
         name: 'record_zve',
+        group: 'workspace',
         description:
             "Record (or replace) one year's assessed income tax (zvE) as read off a Bescheid. The value is written to the ledger and shows up in the zvE list from then on. Returns the recorded row.",
         schemaVersion: 1,
@@ -1787,8 +1883,9 @@ define(
 
 define(
     'remove_zve',
-    defineAction({
+    defineCatalogAction({
         name: 'remove_zve',
+        group: 'workspace',
         description:
             "Remove one year's recorded assessed income tax (zvE) — the row a wrong Bescheid left behind. Returns whether a row was removed.",
         schemaVersion: 1,
@@ -1800,8 +1897,9 @@ define(
 
 define(
     'suggest_zve',
-    defineAction({
+    defineCatalogAction({
         name: 'suggest_zve',
+        group: 'financing',
         description:
             'Propose an assessed income tax (zvE) from the OCR text of a Paperless Bescheid: the proposed amount, the tax year and the matching lines verbatim. Reads only — nothing is written, and a person confirms the figure before it is recorded.',
         schemaVersion: 1,
@@ -1819,8 +1917,9 @@ define(
 
 define(
     'list_recurring_schedules',
-    defineAction({
+    defineCatalogAction({
         name: 'list_recurring_schedules',
+        group: 'invoices',
         description:
             'List the recurring invoice schedules with their next period, their amount and how urgent they are: every schedule, or only the ones that are overdue or due soon. Read-only: nothing is written and nothing is journaled. Returns the schedules as data.',
         schemaVersion: 1,
@@ -1840,8 +1939,9 @@ define(
 
 define(
     'list_due_recurring_invoices',
-    defineAction({
+    defineCatalogAction({
         name: 'list_due_recurring_invoices',
+        group: 'invoices',
         description:
             'List the recurring invoices that are due: the schedules that are overdue or fall due within the reminder window, with their amounts and due dates. Read-only: nothing is written and nothing is journaled. Returns the due schedules as data.',
         schemaVersion: 1,
@@ -1861,8 +1961,9 @@ define(
 
 define(
     'send_recurring_invoice_email',
-    defineAction({
+    defineCatalogAction({
         name: 'send_recurring_invoice_email',
+        group: 'invoices',
         description:
             "Send the invoice mail of a recurring schedule: the schedule's most recently issued invoice goes to the customer. The recipient, the wording and the sending account come from the entity's own setup — the caller names the schedule and nothing else. Needs the person's approval: the mail goes out in the business's name and cannot be taken back.",
         schemaVersion: 1,
@@ -1881,8 +1982,9 @@ define(
 
 define(
     'list_import_batches',
-    defineAction({
+    defineCatalogAction({
         name: 'list_import_batches',
+        group: 'transactions',
         description:
             'List the file imports still represented in the store, newest first: the batch id, how many transactions each brought in, which accounts it touched and the date range it covers. Read-only: nothing is written and nothing is journaled. Returns the batches as data.',
         schemaVersion: 1,
@@ -1895,8 +1997,9 @@ define(
 
 define(
     'undo_import_batch',
-    defineAction({
+    defineCatalogAction({
         name: 'undo_import_batch',
+        group: 'transactions',
         description:
             'Take back one import: remove the transactions it ADDED from the store and from the ledger. Rows it merely updated existed before and are kept. Refused for festgeschriebene periods (GoBD). Returns how many transactions were removed.',
         schemaVersion: 1,
@@ -1913,8 +2016,9 @@ define(
 
 define(
     'list_backups',
-    defineAction({
+    defineCatalogAction({
         name: 'list_backups',
+        group: 'workspace',
         description:
             'List the backups in the configured backup folder, newest first: the name, the reason, the size and whether the archive is encrypted. Read-only: nothing is written and nothing is journaled. Returns the backups as data.',
         schemaVersion: 1,
@@ -1927,8 +2031,9 @@ define(
 
 define(
     'create_backup',
-    defineAction({
+    defineCatalogAction({
         name: 'create_backup',
+        group: 'workspace',
         description:
             'Back up now: the manifest, the invoices, the transaction store and the ledger go into an archive in the CONFIGURED backup folder. The folder, the retention and the archive key are the person’s own settings — the caller chooses none of them. With a configured key the archive is encrypted to it. Returns the archive’s path and what it holds.',
         schemaVersion: 1,
@@ -1940,8 +2045,9 @@ define(
 
 define(
     'restore_backup',
-    defineAction({
+    defineCatalogAction({
         name: 'restore_backup',
+        group: 'workspace',
         description:
             'Restore a backup archive into an EMPTY data directory: the manifest, the invoices, the store and the ledger come back from the archive. The target directory must be empty — the restore writes nothing over what is there.',
         schemaVersion: 1,

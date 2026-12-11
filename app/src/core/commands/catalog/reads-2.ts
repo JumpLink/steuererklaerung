@@ -89,7 +89,7 @@ import {
     resolveEntityFinanzierung,
 } from '../../config/accessors.ts';
 import { getManifestPath, loadPaperlessConfig } from '../../config/index.ts';
-import { defineAction } from '../registry.ts';
+import { defineCatalogAction } from './group.ts';
 
 /** The manifest path, so a read can be pointed at a fixture. */
 const manifestPathSchema = z
@@ -127,7 +127,8 @@ export const READ_ACTIONS_2 = {
      * The approval requests the assistant queued — the writes waiting for the person's nod.
      * The CLI's `approvals list` calls the same `listApprovalRequests`.
      */
-    list_approval_requests: defineAction({
+    list_approval_requests: defineCatalogAction({
+        group: 'workspace',
         name: 'list_approval_requests',
         description:
             'List the assistant’s approval requests: the writes that were queued and wait for the person to decide, with their status, their tool and what they would change. Read-only: nothing is written and nothing is journaled. Returns the requests as data.',
@@ -146,7 +147,8 @@ export const READ_ACTIONS_2 = {
     /**
      * One approval request, by id. The CLI's `approvals show` calls the same `getApprovalRequest`.
      */
-    get_approval_request: defineAction({
+    get_approval_request: defineCatalogAction({
+        group: 'workspace',
         name: 'get_approval_request',
         description:
             'Read one approval request of the assistant: its status, the tool that waits for the person’s nod, what it would change and what it decided. Read-only: nothing is written and nothing is journaled. Returns the request as data, or null when there is none.',
@@ -165,7 +167,8 @@ export const READ_ACTIONS_2 = {
      * The journal of the commands that ran: what was written, by whom, when, and whether it
      * succeeded. The CLI's `commands list` calls the same `commandJournal`.
      */
-    list_command_journal: defineAction({
+    list_command_journal: defineCatalogAction({
+        group: 'workspace',
         name: 'list_command_journal',
         description:
             'Read the command journal: every write that ran, with its action, its origin, its result and the time it ran. Read-only: nothing is written and nothing is journaled. Returns the entries as data.',
@@ -181,7 +184,8 @@ export const READ_ACTIONS_2 = {
     /**
      * One journal row, by id. The CLI's `commands show` calls the same `commandById`.
      */
-    get_command_journal_entry: defineAction({
+    get_command_journal_entry: defineCatalogAction({
+        group: 'workspace',
         name: 'get_command_journal_entry',
         description:
             'Read one row of the command journal by its id: the action, the input (with the secrets redacted), the result and the time. Read-only: nothing is written and nothing is journaled. Returns the row as data, or null when there is none.',
@@ -199,7 +203,8 @@ export const READ_ACTIONS_2 = {
     /**
      * The projects of an entity. The CLI's `projects list` calls the same `listProjects`.
      */
-    list_projects: defineAction({
+    list_projects: defineCatalogAction({
+        group: 'projects',
         name: 'list_projects',
         description:
             'List the projects of an entity: their name, their customer and their domains. Read-only: nothing is written and nothing is journaled. Returns the projects as data.',
@@ -215,7 +220,8 @@ export const READ_ACTIONS_2 = {
     /**
      * One project, by id. The CLI's `projects show` calls the same `getProject`.
      */
-    get_project: defineAction({
+    get_project: defineCatalogAction({
+        group: 'projects',
         name: 'get_project',
         description:
             'Read one project by its id: its name, its customer, its status, its budget and its time entries. Read-only: nothing is written and nothing is journaled. Returns the project as data.',
@@ -233,7 +239,8 @@ export const READ_ACTIONS_2 = {
      * The project's own assignment rules — the patterns that decide which bookings belong to it.
      * The CLI's `projects rules` calls the same `loadProjektRegeln`.
      */
-    list_project_rules: defineAction({
+    list_project_rules: defineCatalogAction({
+        group: 'projects',
         name: 'list_project_rules',
         description:
             'List the assignment rules of an entity: the patterns that decide which bookings belong to which project. Read-only: nothing is written and nothing is journaled. Returns the rules as data.',
@@ -251,7 +258,8 @@ export const READ_ACTIONS_2 = {
     /**
      * The time entries. The CLI's `time list` calls the same `listTime`.
      */
-    list_time_entries: defineAction({
+    list_time_entries: defineCatalogAction({
+        group: 'projects',
         name: 'list_time_entries',
         description:
             'List the time entries: what was worked on, when, for which project and customer, and whether it has been billed yet. Read-only: nothing is written and nothing is journaled. Returns the entries as data.',
@@ -280,7 +288,8 @@ export const READ_ACTIONS_2 = {
     /**
      * The time summary per project. The CLI's `time report` calls the same `timeSummary`.
      */
-    time_report: defineAction({
+    time_report: defineCatalogAction({
+        group: 'projects',
         name: 'time_report',
         description:
             'Summarise the time entries per project: the hours worked, the billable ones and the ones already on an invoice. Read-only: nothing is written and nothing is journaled. Returns the summary as data.',
@@ -306,7 +315,8 @@ export const READ_ACTIONS_2 = {
      * The timer that is running right now. The CLI's `time status` calls the same
      * `currentTracking`.
      */
-    current_time_tracking: defineAction({
+    current_time_tracking: defineCatalogAction({
+        group: 'projects',
         name: 'current_time_tracking',
         description:
             'Read the time tracking that is running right now: the project, the description and when it started. Read-only: nothing is written and nothing is journaled. Returns the running entry as data, or null when no timer runs.',
@@ -325,7 +335,8 @@ export const READ_ACTIONS_2 = {
      * The state of the ledger: the accounts, the transactions, the periods. The CLI's
      * `ledger status` calls the same `ledgerStatusReport`.
      */
-    ledger_status: defineAction({
+    ledger_status: defineCatalogAction({
+        group: 'workspace',
         name: 'ledger_status',
         description:
             'Read the state of the ledger: the accounts it holds, how many transactions they carry, the last import and the locked periods. Read-only: nothing is written and nothing is journaled. Returns the status as data.',
@@ -345,7 +356,8 @@ export const READ_ACTIONS_2 = {
      * whether one is stored. The mailbox setup itself — host, folder, sender filter — is not a
      * secret, so the answer carries it.
      */
-    show_mail_config: defineAction({
+    show_mail_config: defineCatalogAction({
+        group: 'workspace',
         name: 'show_mail_config',
         description:
             'Read the mailbox setup of the Belege-Eingang: the server, the folder, the sender filter and when it fetches. The password is NEVER part of the answer — the answer says only whether one is stored in the keychain. Read-only: nothing is written and nothing is journaled. Returns the setup as data.',
@@ -365,7 +377,8 @@ export const READ_ACTIONS_2 = {
      * The resolved configuration, with the secrets redacted. The CLI's `config show` calls the
      * same `loadManifest` + `resolveEntity` and redacts with the same `redactSecrets`.
      */
-    show_config: defineAction({
+    show_config: defineCatalogAction({
+        group: 'workspace',
         name: 'show_config',
         description:
             'Read the resolved configuration: the entities, their accounts and their sections. Every secret (token, key, PIN, password) is redacted before the answer leaves — the answer carries the setup, never a credential. Read-only: nothing is written and nothing is journaled. Returns the configuration as data.',
@@ -393,7 +406,8 @@ export const READ_ACTIONS_2 = {
     /**
      * The schema check of the configuration. The CLI's `config validate` checks the same manifest.
      */
-    validate_config: defineAction({
+    validate_config: defineCatalogAction({
+        group: 'workspace',
         name: 'validate_config',
         description:
             'Check the configuration against its schema: the manifest version, the entities, the sections each one has and the recurring schedules. Read-only: nothing is written and nothing is journaled. Returns the result as data.',
@@ -433,7 +447,8 @@ export const READ_ACTIONS_2 = {
     /**
      * Whether the configured back-ends answer. The CLI's `check-apis` calls the same probes.
      */
-    check_apis: defineAction({
+    check_apis: defineCatalogAction({
+        group: 'workspace',
         name: 'check_apis',
         description:
             'Probe the configured back-ends — Paperless, Qonto, INWX, FinTS — and report which one answers and what it said. Read-only: nothing is written and nothing is journaled. Returns the probe result as data.',
@@ -450,7 +465,8 @@ export const READ_ACTIONS_2 = {
      * The revenue listing (Umsatzaufstellung) of an entity and year. The CLI's
      * `umsatz-aufstellung` calls the same `buildUmsatzAufstellung`.
      */
-    build_revenue_listing: defineAction({
+    build_revenue_listing: defineCatalogAction({
+        group: 'elster',
         name: 'build_revenue_listing',
         description:
             'Build the revenue listing (Umsatzaufstellung) of an entity and year: every revenue row, the total, and how complete the listing is. Read-only: nothing is written and nothing is journaled. Returns the listing as data.',
@@ -475,7 +491,8 @@ export const READ_ACTIONS_2 = {
      *
      * The CLI's `elster steuerkonto` calls the same `steuerkontoReport` over the same scope.
      */
-    get_tax_account_report: defineAction({
+    get_tax_account_report: defineCatalogAction({
+        group: 'elster',
         name: 'get_tax_account_report',
         description:
             'Read the tax account: the VAT, the trade tax and the income tax payments and refunds that flowed through the accounts, by entity and tax year — the cross-check against Mein ELSTER. Read-only: nothing is written and nothing is journaled. Returns the report as data.',
@@ -497,7 +514,8 @@ export const READ_ACTIONS_2 = {
     /**
      * The financing need of a plan. The CLI's `finanzierung bedarf` calls the same `berechneBedarf`.
      */
-    compute_financing_need: defineAction({
+    compute_financing_need: defineCatalogAction({
+        group: 'financing',
         name: 'compute_financing_need',
         description:
             'Compute the financing need of a plan: what it costs, what comes back and the gap that has to be financed. Read-only: nothing is written and nothing is journaled. Returns the calculation as data.',
@@ -525,7 +543,8 @@ export const READ_ACTIONS_2 = {
      * The household budget of a plan. The CLI's `finanzierung haushalt` calls the same
      * `berechneHaushalt`.
      */
-    compute_household_budget: defineAction({
+    compute_household_budget: defineCatalogAction({
+        group: 'financing',
         name: 'compute_household_budget',
         description:
             'Compute the household budget of a plan: the income, the expenses per post and what is left over every month. Read-only: nothing is written and nothing is journaled. Returns the calculation as data.',
@@ -545,7 +564,8 @@ export const READ_ACTIONS_2 = {
      * The scenarios of a financing plan. The CLI's `finanzierung szenario` calls the same
      * `berechneSzenarien`.
      */
-    compute_financing_scenarios: defineAction({
+    compute_financing_scenarios: defineCatalogAction({
+        group: 'financing',
         name: 'compute_financing_scenarios',
         description:
             'Compute the scenarios of a financing plan: the variants with their rate, their term and what each one costs over the whole time. Read-only: nothing is written and nothing is journaled. Returns the scenarios as data.',
@@ -571,7 +591,8 @@ export const READ_ACTIONS_2 = {
      * The documents a financing plan needs. The CLI's `finanzierung unterlagen` calls the same
      * `berechneUnterlagen`.
      */
-    compute_financing_documents: defineAction({
+    compute_financing_documents: defineCatalogAction({
+        group: 'financing',
         name: 'compute_financing_documents',
         description:
             'Compute the documents a financing plan needs: which ones are there, which are missing and which are outdated. Read-only: nothing is written and nothing is journaled. Returns the list as data.',
@@ -593,7 +614,8 @@ export const READ_ACTIONS_2 = {
      * The summary of a CAMT export file. The CLI's `camt-export summary` calls the same
      * `camtExportSummary`.
      */
-    camt_export_summary: defineAction({
+    camt_export_summary: defineCatalogAction({
+        group: 'transactions',
         name: 'camt_export_summary',
         description:
             'Read a CAMT export file and total it: how many transactions it holds, the balance per account and the period it covers. Read-only: nothing is written and nothing is journaled. Returns the summary as data.',
@@ -610,7 +632,8 @@ export const READ_ACTIONS_2 = {
      * The transactions of a CAMT export file. The CLI's `camt-export list` calls the same
      * `camtExportList`.
      */
-    camt_export_list: defineAction({
+    camt_export_list: defineCatalogAction({
+        group: 'transactions',
         name: 'camt_export_list',
         description:
             'Read a CAMT export file and list its transactions: the date, the counterparty, the purpose and the amount of each row. Read-only: nothing is written and nothing is journaled. Returns the transactions as data.',
@@ -629,7 +652,8 @@ export const READ_ACTIONS_2 = {
      * The search in a CAMT export file. The CLI's `camt-export search` calls the same
      * `camtExportSearch`.
      */
-    camt_export_search: defineAction({
+    camt_export_search: defineCatalogAction({
+        group: 'transactions',
         name: 'camt_export_search',
         description:
             'Search a CAMT export file for transactions: the rows whose text, counterparty or amount matches. Read-only: nothing is written and nothing is journaled. Returns the matching transactions as data.',
@@ -658,7 +682,8 @@ export const READ_ACTIONS_2 = {
      * The summary of the Qonto XLS export. The CLI's `qonto-export summary` calls the same
      * `qontoExportSummary`.
      */
-    qonto_export_summary: defineAction({
+    qonto_export_summary: defineCatalogAction({
+        group: 'transactions',
         name: 'qonto_export_summary',
         description:
             'Read the Qonto XLS export and total it: how many transactions it holds, the total per account and the period it covers. Read-only: nothing is written and nothing is journaled. Returns the summary as data.',
@@ -675,7 +700,8 @@ export const READ_ACTIONS_2 = {
      * The transactions of the Qonto XLS export. The CLI's `qonto-export list` calls the same
      * `qontoExportList`.
      */
-    qonto_export_list: defineAction({
+    qonto_export_list: defineCatalogAction({
+        group: 'transactions',
         name: 'qonto_export_list',
         description:
             'Read the Qonto XLS export and list its transactions: the date, the counterparty, the label and the amount of each row. Read-only: nothing is written and nothing is journaled. Returns the transactions as data.',
@@ -694,7 +720,8 @@ export const READ_ACTIONS_2 = {
      * The search in the Qonto XLS export. The CLI's `qonto-export search` calls the same
      * `qontoExportSearch`.
      */
-    qonto_export_search: defineAction({
+    qonto_export_search: defineCatalogAction({
+        group: 'transactions',
         name: 'qonto_export_search',
         description:
             'Search the Qonto XLS export for transactions: the rows whose label, counterparty or amount matches. Read-only: nothing is written and nothing is journaled. Returns the matching transactions as data.',
@@ -726,7 +753,8 @@ export const READ_ACTIONS_2 = {
      * The correspondents of Paperless. The CLI's `paperless correspondent` shows one; this lists
      * them all, so an agent can pick the id it needs.
      */
-    list_paperless_correspondents: defineAction({
+    list_paperless_correspondents: defineCatalogAction({
+        group: 'paperless',
         name: 'list_paperless_correspondents',
         description:
             'List the correspondents of Paperless: the senders the documents are filed under, with their id and their name. Read-only: nothing is written and nothing is journaled. Returns the correspondents as data.',
@@ -741,7 +769,8 @@ export const READ_ACTIONS_2 = {
      * One correspondent of Paperless. The CLI's `paperless correspondent` calls the same
      * `paperlessCorrespondent`.
      */
-    get_paperless_correspondent: defineAction({
+    get_paperless_correspondent: defineCatalogAction({
+        group: 'paperless',
         name: 'get_paperless_correspondent',
         description:
             'Read one correspondent of Paperless by its id: the name, the matching rules and how many documents are filed under it. Read-only: nothing is written and nothing is journaled. Returns the correspondent as data.',
@@ -759,7 +788,8 @@ export const READ_ACTIONS_2 = {
      * The custom fields of Paperless — the slots the app fills. The CLI's `paperless custom-fields`
      * calls the same `paperlessCustomFields`.
      */
-    list_paperless_custom_fields: defineAction({
+    list_paperless_custom_fields: defineCatalogAction({
+        group: 'paperless',
         name: 'list_paperless_custom_fields',
         description:
             'List the custom fields of Paperless: the slots the receipts are filed into, with their id, their type and their options. Read-only: nothing is written and nothing is journaled. Returns the fields as data.',
@@ -774,7 +804,8 @@ export const READ_ACTIONS_2 = {
      * One custom field of Paperless. The CLI's `paperless custom-field` calls the same
      * `paperlessCustomField`.
      */
-    get_paperless_custom_field: defineAction({
+    get_paperless_custom_field: defineCatalogAction({
+        group: 'paperless',
         name: 'get_paperless_custom_field',
         description:
             'Read one custom field of Paperless by its id: its name, its type, its options and what it holds. Read-only: nothing is written and nothing is journaled. Returns the field as data.',
@@ -792,7 +823,8 @@ export const READ_ACTIONS_2 = {
      * One document type of Paperless. The CLI's `paperless document-type` calls the same
      * `paperlessDocumentType`.
      */
-    get_paperless_document_type: defineAction({
+    get_paperless_document_type: defineCatalogAction({
+        group: 'paperless',
         name: 'get_paperless_document_type',
         description:
             'Read one document type of Paperless by its id: its name and how many documents carry it. Read-only: nothing is written and nothing is journaled. Returns the document type as data.',
@@ -809,7 +841,8 @@ export const READ_ACTIONS_2 = {
     /**
      * One tag of Paperless. The CLI's `paperless tag` calls the same `paperlessTag`.
      */
-    get_paperless_tag: defineAction({
+    get_paperless_tag: defineCatalogAction({
+        group: 'paperless',
         name: 'get_paperless_tag',
         description:
             'Read one tag of Paperless by its id: its name and how many documents carry it. Read-only: nothing is written and nothing is journaled. Returns the tag as data.',
@@ -830,7 +863,8 @@ export const READ_ACTIONS_2 = {
      * `password` field, so the read **strips** it. The answer says which mailbox is set up and
      * where it fetches from; it never carries the credential.
      */
-    list_paperless_mail_accounts: defineAction({
+    list_paperless_mail_accounts: defineCatalogAction({
+        group: 'paperless',
         name: 'list_paperless_mail_accounts',
         description:
             'List the mail accounts of Paperless: the mailbox, its server, its folder and its sender filter. The password is NEVER part of the answer — it is stripped before the answer leaves. Read-only: nothing is written and nothing is journaled. Returns the accounts as data.',
@@ -846,7 +880,8 @@ export const READ_ACTIONS_2 = {
      * One mail account of Paperless — WITHOUT the password. The CLI's `paperless mail-account`
      * calls the same `paperlessMailAccount`.
      */
-    get_paperless_mail_account: defineAction({
+    get_paperless_mail_account: defineCatalogAction({
+        group: 'paperless',
         name: 'get_paperless_mail_account',
         description:
             'Read one mail account of Paperless by its id: the mailbox, its server, its folder and its sender filter. The password is NEVER part of the answer — it is stripped before the answer leaves. Read-only: nothing is written and nothing is journaled. Returns the account as data.',
@@ -863,7 +898,8 @@ export const READ_ACTIONS_2 = {
     /**
      * The mail rules of Paperless — the filters its own mail fetcher applies.
      */
-    list_paperless_mail_rules: defineAction({
+    list_paperless_mail_rules: defineCatalogAction({
+        group: 'paperless',
         name: 'list_paperless_mail_rules',
         description:
             'List the mail rules of Paperless: the filters its own mail fetcher applies — the sender, the subject, the folder and the document type each rule files under. Read-only: nothing is written and nothing is journaled. Returns the rules as data.',
@@ -877,7 +913,8 @@ export const READ_ACTIONS_2 = {
     /**
      * One mail rule of Paperless.
      */
-    get_paperless_mail_rule: defineAction({
+    get_paperless_mail_rule: defineCatalogAction({
+        group: 'paperless',
         name: 'get_paperless_mail_rule',
         description:
             'Read one mail rule of Paperless by its id: the filter it applies and where the matching mail is filed. Read-only: nothing is written and nothing is journaled. Returns the rule as data.',
@@ -894,7 +931,8 @@ export const READ_ACTIONS_2 = {
     /**
      * The mail Paperless has already processed.
      */
-    list_paperless_processed_mail: defineAction({
+    list_paperless_processed_mail: defineCatalogAction({
+        group: 'paperless',
         name: 'list_paperless_processed_mail',
         description:
             'List the mail Paperless has already processed: the subject, the sender, when it arrived and which documents it produced. Read-only: nothing is written and nothing is journaled. Returns the entries as data.',
@@ -908,7 +946,8 @@ export const READ_ACTIONS_2 = {
     /**
      * One processed mail of Paperless.
      */
-    get_paperless_processed_mail_item: defineAction({
+    get_paperless_processed_mail_item: defineCatalogAction({
+        group: 'paperless',
         name: 'get_paperless_processed_mail_item',
         description:
             'Read one processed mail of Paperless by its id: the subject, the sender, when it arrived and which documents it produced. Read-only: nothing is written and nothing is journaled. Returns the entry as data.',
@@ -927,7 +966,8 @@ export const READ_ACTIONS_2 = {
      *
      * The CLI's `paperless zuordnung` calls the same `paperlessZuordnung`.
      */
-    get_paperless_document_assignment: defineAction({
+    get_paperless_document_assignment: defineCatalogAction({
+        group: 'paperless',
         name: 'get_paperless_document_assignment',
         description:
             'Read the assignment of a receipt: what Paperless’ own rules make of it — its document type, its correspondent, its tags and its fields. Read-only: nothing is written and nothing is journaled. Returns the assignment as data.',
@@ -948,7 +988,8 @@ export const READ_ACTIONS_2 = {
      *
      * The CLI's `qonto invoices` calls the same `qontoClientInvoices`.
      */
-    list_qonto_invoices: defineAction({
+    list_qonto_invoices: defineCatalogAction({
+        group: 'qonto',
         name: 'list_qonto_invoices',
         description:
             'List the outgoing invoices of Qonto: their number, their client, their amount and their status. Read-only: nothing is written and nothing is journaled. Returns the invoices as data.',
@@ -974,7 +1015,8 @@ export const READ_ACTIONS_2 = {
     /**
      * The Qonto organisation — the company the account belongs to.
      */
-    get_qonto_organisation: defineAction({
+    get_qonto_organisation: defineCatalogAction({
+        group: 'qonto',
         name: 'get_qonto_organisation',
         description:
             'Read the Qonto organisation: the company the account belongs to, its legal form and its address. Read-only: nothing is written and nothing is journaled. Returns the organisation as data.',
@@ -993,7 +1035,8 @@ export const READ_ACTIONS_2 = {
     /**
      * The Qonto bank accounts.
      */
-    list_qonto_bank_accounts: defineAction({
+    list_qonto_bank_accounts: defineCatalogAction({
+        group: 'qonto',
         name: 'list_qonto_bank_accounts',
         description:
             'List the bank accounts of Qonto: the IBAN, the currency and the balance of each one. Read-only: nothing is written and nothing is journaled. Returns the accounts as data.',
@@ -1007,7 +1050,8 @@ export const READ_ACTIONS_2 = {
     /**
      * One Qonto bank account.
      */
-    get_qonto_bank_account: defineAction({
+    get_qonto_bank_account: defineCatalogAction({
+        group: 'qonto',
         name: 'get_qonto_bank_account',
         description:
             'Read one bank account of Qonto by its id: the IBAN, the currency and the balance. Read-only: nothing is written and nothing is journaled. Returns the account as data.',
@@ -1023,7 +1067,8 @@ export const READ_ACTIONS_2 = {
     /**
      * The Qonto clients — the customers on the books.
      */
-    list_qonto_clients: defineAction({
+    list_qonto_clients: defineCatalogAction({
+        group: 'qonto',
         name: 'list_qonto_clients',
         description:
             'List the clients of Qonto: the customers on the books, with their id and their name. Read-only: nothing is written and nothing is journaled. Returns the clients as data.',
@@ -1037,7 +1082,8 @@ export const READ_ACTIONS_2 = {
     /**
      * The Qonto statements (Kontoauszüge).
      */
-    list_qonto_statements: defineAction({
+    list_qonto_statements: defineCatalogAction({
+        group: 'qonto',
         name: 'list_qonto_statements',
         description:
             'List the statements of Qonto: the bank statements and their period. Read-only: nothing is written and nothing is journaled. Returns the statements as data.',
@@ -1065,7 +1111,8 @@ export const READ_ACTIONS_2 = {
     /**
      * One Qonto statement.
      */
-    get_qonto_statement: defineAction({
+    get_qonto_statement: defineCatalogAction({
+        group: 'qonto',
         name: 'get_qonto_statement',
         description:
             'Read one statement of Qonto by its id: the period it covers and its lines. Read-only: nothing is written and nothing is journaled. Returns the statement as data.',
