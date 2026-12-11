@@ -192,6 +192,7 @@ export const READ_ACTIONS = {
             path: manifestPathSchema,
         }),
         effects: 'read',
+        network: false,
         run: (input) => {
             const config = reportEstConfig(input.entityId, input.path);
             return estReport(config, input.year, {
@@ -222,6 +223,7 @@ export const READ_ACTIONS = {
             path: manifestPathSchema,
         }),
         effects: 'read',
+        network: true,
         run: async (input) => {
             const config = withPeriod(reportElsterConfig(input.entityId, input.path), {
                 year: input.year,
@@ -253,6 +255,7 @@ export const READ_ACTIONS = {
             path: manifestPathSchema,
         }),
         effects: 'read',
+        network: true,
         run: async (input) => {
             const elster = (() => {
                 try {
@@ -291,6 +294,7 @@ export const READ_ACTIONS = {
             path: manifestPathSchema,
         }),
         effects: 'read',
+        network: true,
         run: async (input) => {
             const elster = reportElsterConfig(input.entityId, input.path);
             return usteReport(loadPaperlessConfig(), elster, input.year, {
@@ -318,6 +322,7 @@ export const READ_ACTIONS = {
             path: manifestPathSchema,
         }),
         effects: 'read',
+        network: true,
         run: async (input) => {
             const elster = reportElsterConfig(input.entityId, input.path);
             return gewstReport(loadPaperlessConfig(), elster, input.year, {
@@ -346,6 +351,7 @@ export const READ_ACTIONS = {
             path: manifestPathSchema,
         }),
         effects: 'read',
+        network: true,
         run: async (input) => {
             const elster = reportElsterConfig(input.entityId, input.path);
             return feststellungReport(loadPaperlessConfig(), elster, input.year, {
@@ -373,6 +379,7 @@ export const READ_ACTIONS = {
             path: manifestPathSchema,
         }),
         effects: 'read',
+        network: true,
         run: async (input) => {
             const elster = reportElsterConfig(input.entityId, input.path);
             return aufgabebilanzReport(loadPaperlessConfig(), elster, input.year, {
