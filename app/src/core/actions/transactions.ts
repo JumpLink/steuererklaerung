@@ -55,6 +55,15 @@ export interface SyncOptions {
     full?: boolean;
     /** Limit to one account: "qonto" or a FinTS config name (e.g. "musterbank-privat"). */
     account?: string;
+    /**
+     * Skip the FinTS accounts entirely — do NOT even handshake with the bank.
+     *
+     * The FinTS sync may ask for a TAN, and a TAN is the PERSON's business: an agent cannot answer
+     * the bank's prompt. So a caller that cannot wait for the person (the agent's catalog action)
+     * sets this and gets the FinTS accounts named back as "needs the person", instead of a run that
+     * stalls on a dialog nobody is there to answer.
+     */
+    skipFints?: boolean;
 }
 
 export interface AccountSyncReport {
@@ -207,7 +216,7 @@ export async function syncTransactions(opts: SyncOptions = {}): Promise<{ report
         const q = await syncQonto(opts, cursors);
         if (q) reports.push(q);
     }
-    if (opts.account !== 'qonto') {
+    if (opts.account !== 'qonto' && !opts.skipFints) {
         reports.push(...(await syncFints(opts, cursors)));
     }
 

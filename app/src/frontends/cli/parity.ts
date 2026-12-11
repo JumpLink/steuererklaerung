@@ -131,13 +131,11 @@ export const CLI_PARITY: Readonly<Record<string, ParityEntry>> = {
     'belege hinzufuegen': { tool: 'paperless_upload_document', writes: true },
     'belege mail-abruf': { tool: 'belege_mail_abrufen', writes: true },
     'belege mail-konfig anzeigen': { catalog: 'show_mail_config' },
-    'belege mail-konfig entfernen': {
-        gap: 'removes the mailbox setup - it is a write, and the next slice adds the writes',
+    'belege mail-konfig entfernen': { catalog: 'remove_mailbox', writes: true },
+    'belege mail-konfig setzen': { catalog: 'setup_mailbox', writes: true },
+    'belege mail-passwort loeschen': {
+        exempt: 'person-only: delete_mailbox_password - the keyring entry is the person’s own credential',
     },
-    'belege mail-konfig setzen': {
-        gap: 'stores the IMAP server, the folder and the filters - a write that carries a credential',
-    },
-    'belege mail-passwort loeschen': { gap: 'deletes the stored mailbox password - a write on the keychain' },
     'belege mail-passwort speichern': {
         exempt: 'secret: reads the mailbox password from stdin and stores it in the keyring',
     },
@@ -183,7 +181,9 @@ export const CLI_PARITY: Readonly<Record<string, ParityEntry>> = {
     'elster aufgabebilanz export': { catalog: 'aufgabebilanz_export', writes: true },
     'elster aufgabebilanz report': { catalog: 'aufgabebilanz_report' },
     'elster crosscheck': { tool: 'elster_cross_checks' },
-    'elster datenschutz': { gap: 'the catalog action is person-only' },
+    'elster datenschutz': {
+        exempt: 'person-only: acknowledge_privacy - the privacy acknowledgement is the person’s own',
+    },
     'elster eric': { gap: 'sets up the ERiC installation - a write the next slice adds' },
     'elster est generate-xml': { catalog: 'generate_est_xml' },
     'elster est intake-entlastung': { catalog: 'save_est_jahr', writes: true },
@@ -230,9 +230,7 @@ export const CLI_PARITY: Readonly<Record<string, ParityEntry>> = {
     'filing attach-doc': { tool: 'attach_filing_document', writes: true },
     'filing detach-doc': { tool: 'detach_filing_document', writes: true },
     'filing docs': { tool: 'list_filing_documents' },
-    'filing import-protokoll': {
-        gap: 'parses the filing protocols from PDFs and records them - a write that reads PDFs',
-    },
+    'filing import-protokoll': { catalog: 'import_filing_protocols', writes: true },
     'filing list': { tool: 'list_filings' },
     'filing record': { tool: 'record_filing', writes: true },
     'filing remove': { tool: 'remove_filing', writes: true },
@@ -257,14 +255,10 @@ export const CLI_PARITY: Readonly<Record<string, ParityEntry>> = {
     'hinweise liste': { tool: 'hinweise_list' },
     'hinweise ok': { tool: 'hinweise_ok', writes: true },
     'invoices e-rechnung lesen': { tool: 'invoices_e_rechnung_lesen' },
-    'invoices inwx download': { gap: 'downloads the INWX invoice PDFs into a local directory - a write that fetches' },
-    'invoices inwx import': {
-        gap: 'imports the INWX invoices into Paperless with the LLM extraction - a write that fetches',
-    },
-    'invoices inwx list': { gap: 'lists the INWX invoices of the provider - the provider needs an account' },
-    'invoices inwx update': {
-        gap: 'updates the Paperless documents with fresh provider metadata - a write that fetches',
-    },
+    'invoices inwx download': { catalog: 'download_inwx_invoices', writes: true },
+    'invoices inwx import': { catalog: 'import_inwx_invoices', writes: true },
+    'invoices inwx list': { catalog: 'list_inwx_invoices' },
+    'invoices inwx update': { catalog: 'update_inwx_invoices', writes: true },
     'invoices recurring create': { catalog: 'create_recurring_invoice_draft', writes: true },
     'invoices recurring due': { catalog: 'list_due_recurring_invoices' },
     // The CLI prints the draft; the agent tool really sends it - and asks for approval first.
@@ -310,16 +304,16 @@ export const CLI_PARITY: Readonly<Record<string, ParityEntry>> = {
     'paperless document-type': { catalog: 'get_paperless_document_type' },
     'paperless document-types': { tool: 'paperless_list_document_types' },
     'paperless extract-invoice-fields-incoming': {
-        gap: 'extracts the invoice fields of the incoming invoices via the LLM - a write',
+        catalog: 'extract_incoming_invoice_fields',
+        writes: true,
     },
     'paperless extract-invoice-fields-outgoing': {
-        gap: 'extracts the invoice fields of the outgoing invoices via the LLM - a write',
+        catalog: 'extract_outgoing_invoice_fields',
+        writes: true,
     },
-    'paperless find-duplicates-incoming': { gap: 'merges the duplicate incoming invoices - a write' },
-    'paperless find-duplicates-outgoing': { gap: 'merges the duplicate outgoing invoices - a write' },
-    'paperless import-amazon': {
-        gap: 'uploads the Amazon receipt PDFs scoped by the orders CSV - a write that takes two files',
-    },
+    'paperless find-duplicates-incoming': { catalog: 'merge_duplicate_invoices', writes: true },
+    'paperless find-duplicates-outgoing': { catalog: 'merge_duplicate_invoices', writes: true },
+    'paperless import-amazon': { catalog: 'import_amazon_receipts', writes: true },
     'paperless mail-account': { catalog: 'get_paperless_mail_account' },
     'paperless mail-accounts': { catalog: 'list_paperless_mail_accounts' },
     'paperless mail-rule': { catalog: 'get_paperless_mail_rule' },
@@ -327,7 +321,7 @@ export const CLI_PARITY: Readonly<Record<string, ParityEntry>> = {
     'paperless processed-mail': { catalog: 'list_paperless_processed_mail' },
     'paperless processed-mail-item': { catalog: 'get_paperless_processed_mail_item' },
     'paperless review-metadata': { catalog: 'review_document_metadata', writes: true },
-    'paperless setup-fields': { gap: 'creates the fields in Paperless - a write' },
+    'paperless setup-fields': { catalog: 'setup_paperless_fields', writes: true },
     'paperless tag': { catalog: 'get_paperless_tag' },
     'paperless tags': { tool: 'paperless_list_tags' },
     'paperless task': { tool: 'paperless_get_processing_status' },
@@ -356,8 +350,8 @@ export const CLI_PARITY: Readonly<Record<string, ParityEntry>> = {
     'qonto invoice create': { tool: 'create_outgoing_invoice_draft', writes: true },
     'qonto invoice finalize': { tool: 'qonto_finalize_invoice', writes: true },
     'qonto invoices': { catalog: 'list_qonto_invoices' },
-    'qonto invoice send': { gap: 'sends a Qonto invoice - a write that sends mail' },
-    'qonto invoice update': { gap: 'updates a Qonto invoice - a write' },
+    'qonto invoice send': { catalog: 'send_qonto_invoice', writes: true },
+    'qonto invoice update': { catalog: 'update_qonto_invoice', writes: true },
     'qonto org': { catalog: 'get_qonto_organisation' },
     'qonto statement': { catalog: 'get_qonto_statement' },
     'qonto statements': { catalog: 'list_qonto_statements' },
@@ -368,9 +362,7 @@ export const CLI_PARITY: Readonly<Record<string, ParityEntry>> = {
     'reconcile open-items': { tool: 'dms_apply_reconcile_open_items', writes: true },
     'reconcile status': { tool: 'get_reconciliation_status' },
     'reconcile store': { catalog: 'reconcile_store_batch', writes: true },
-    'sync match-qonto-paperless': {
-        gap: 'matches Qonto transactions with Paperless and updates the matched ones - a write',
-    },
+    'sync match-qonto-paperless': { catalog: 'match_qonto_paperless', writes: true },
     'sync push-paperless-to-qonto': { tool: 'push_document_to_qonto', writes: true },
     'time add': { catalog: 'add_time_entry', writes: true },
     'time assign': { catalog: 'assign_time_project', writes: true },
@@ -390,7 +382,7 @@ export const CLI_PARITY: Readonly<Record<string, ParityEntry>> = {
     'transactions list': { tool: 'transactions_search' },
     'transactions search': { tool: 'transactions_search' },
     'transactions summary': { tool: 'transactions_summary' },
-    'transactions sync': { gap: 'pulls the new transactions of every source into the store - a write' },
+    'transactions sync': { catalog: 'sync_transactions', writes: true },
     'transactions undo-import': { catalog: 'undo_import_batch', writes: true },
     'umsatz-aufstellung': { catalog: 'build_revenue_listing' },
     web: { exempt: 'local-file: starts the web server - it runs inside the app anyway' },
@@ -412,16 +404,22 @@ export const CLI_PARITY: Readonly<Record<string, ParityEntry>> = {
  * plan, the Prüfblatt, the annexes, the project suggestion, the three financing calculations, the
  * store reconciliation, the time import, the invoice exports and the deadline reminder.
  *
- * What is left are the gaps that reach OUT of the app and the ones that carry a credential: the
- * FinTS commands (the bank may ask for a TAN), the INWX and the Qonto writes (they send mail or
- * need an account), the Paperless writes that fetch (LLM extraction, duplicates, the Amazon
- * receipts), the mailbox setup (it stores a password) and the ERiC installation.
+ * Slice 3b closed the gaps that reach OUT of the app: the mailbox setup, the Paperless resources
+ * and the writes that fetch (the field extraction, the duplicates, the Amazon receipts), the INWX
+ * invoices, the invoice mail to the customer, the transaction sync, the filing protocol import
+ * and the Qonto⇄Paperless match. Two rows became EXEMPT rather than a catalog action: the stored
+ * mailbox password and the privacy acknowledgement are the person's own.
+ *
+ * What is left are the gaps that need the PERSON at the keyboard: the FinTS commands (the bank
+ * may ask for a TAN) and the ERiC installation (`elster eric` / `elster setup`). The update of a
+ * Qonto draft invoice closed in the same slice: the spec file became the input itself.
  *
  * The one exception is a gap that was HIDDEN behind a wrong row: `sync match-qonto-paperless`
  * pointed at a read-only tool that never did what the command does. The write check (see the
- * `writes` flag above) found it; the honest row is a gap, and the count says so.
+ * `writes` flag above) found it; the honest row was a gap, and now it points at the catalog action
+ * that does the write.
  */
-export const MAX_PARITY_GAPS = 26;
+export const MAX_PARITY_GAPS = 7;
 
 /**
  * The exemption category of a row, or `null` when the row is not an exemption.

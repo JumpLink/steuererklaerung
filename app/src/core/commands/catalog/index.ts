@@ -135,6 +135,7 @@ import { listReadActions } from './reads.ts';
 import { listReadActions2 } from './reads-2.ts';
 import { listElsterXmlReadActions } from './elster-xml-reads.ts';
 import { listGapActions3 } from './gap-actions-3.ts';
+import { listGapActions3b } from './gap-actions-3b.ts';
 import { confirmClassification } from '../../actions/classifications.ts';
 import { removeErstattungLink } from '../../actions/erstattungen.ts';
 import { markHinweisOk } from '../../actions/elster/hinweise.ts';
@@ -2097,6 +2098,18 @@ for (const action of listElsterXmlReadActions()) {
 // exemptions instead of actions; see `docs/agents/command-layer.md`.
 
 for (const action of listGapActions3()) {
+    define(action.name, action);
+}
+
+// ── The parity gaps, slice 3b ─────────────────────────────────────────────────────────────────────
+// The gaps that reach OUT: the mailbox, the Paperless resources, the INWX invoices, the Qonto
+// invoice mail, the transaction sync, the filing protocol import and the Qonto⇄Paperless match.
+// A credential is never an input — the mailbox password, the INWX and the Qonto credentials live in
+// the keyring or in the environment. A write that goes outward (a customer mail, a merge that
+// moves documents to the trash) waits for the person's approval. A source that needs the person
+// (a FinTS TAN) is reported, never waited for. See `docs/agents/command-layer.md`.
+
+for (const action of listGapActions3b()) {
     define(action.name, action);
 }
 

@@ -84,6 +84,7 @@ import catalogReads2Suite from './unit/commands/catalog-reads-2.test.ts';
 import catalogXmlReadsSuite from './unit/commands/catalog-xml-reads.test.ts';
 import catalogParityActions from './unit/commands/catalog-parity-actions.test.ts';
 import catalogGapActions3 from './unit/commands/catalog-gap-actions-3.test.ts';
+import catalogGapActions3b from './unit/commands/catalog-gap-actions-3b.test.ts';
 import commandNesting from './unit/commands/nesting.test.ts';
 import setupGaps from './unit/actions/setup-gaps.test.ts';
 import mcpClients from './unit/actions/mcp-clients.test.ts';
@@ -105,6 +106,7 @@ import recurringSchedules from './unit/actions/recurring-schedules.test.ts';
 import sendInvoiceEmail from './unit/actions/send-invoice-email.test.ts';
 import syncPlan from './unit/sync/sync-plan.test.ts';
 import syncService from './unit/sync/sync-service.test.ts';
+import syncAutoMatch from './unit/sync/sync-auto-match.test.ts';
 import qontoGate from './unit/invoices/qonto-gate.test.ts';
 import invoiceMail from './unit/mail/invoice-mail.test.ts';
 import invoiceMailE2e from './unit/mail/invoice-mail-e2e.test.ts';
@@ -335,6 +337,7 @@ run({
     catalogXmlReadsSuite,
     catalogParityActions,
     catalogGapActions3,
+    catalogGapActions3b,
     commandNesting,
     setupGaps,
     mcpClients,
@@ -356,6 +359,7 @@ run({
     sendInvoiceEmail,
     syncPlan,
     syncService,
+    syncAutoMatch,
     qontoGate,
     invoiceMail,
     invoiceMailE2e,
