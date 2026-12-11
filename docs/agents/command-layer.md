@@ -465,6 +465,68 @@ Five decisions worth spelling out:
 action needs the same logic, so it was **moved** to `src/core/actions/demo-seed.ts` and the CLI
 calls it now. No logic is written twice — that is the rule the whole slice follows.
 
+### The actions of the fourth 2d slice (the external gaps)
+
+The fourth slice closes the gaps that reach **out** of the app — the mailbox, Paperless, INWX,
+Qonto, the transaction sync, the filing protocol and the cross-system match. **19 new actions**,
+each one the **same core function the CLI calls**:
+
+| Action | The CLI command | Group | Effects | Gate |
+|---|---|---|---|---|
+| `setup_mailbox` | `belege mail-konfig setzen` | `workspace` | `local` | — |
+| `remove_mailbox` | `belege mail-konfig entfernen` | `workspace` | `local` | — |
+| `delete_mailbox_password` | `belege mail-passwort loeschen` | `workspace` | `local` | **`personOnly`** |
+| `list_paperless_document_types` | `paperless document-types` † | `paperless` | `read` (`network: true`) | — |
+| `list_paperless_tags` | `paperless tags` † | `paperless` | `read` (`network: true`) | — |
+| `setup_paperless_fields` | `paperless setup-fields` | `paperless` | `external` | — |
+| `extract_incoming_invoice_fields` | `paperless extract-invoice-fields-incoming` | `paperless` | `external` | — |
+| `extract_outgoing_invoice_fields` | `paperless extract-invoice-fields-outgoing` | `paperless` | `external` | — |
+| `merge_duplicate_invoices` | `paperless find-duplicates-incoming` / `-outgoing` | `paperless` | `external` | **`approval`** |
+| `import_amazon_receipts` | `paperless import-amazon` | `paperless` | `external` | — |
+| `list_inwx_invoices` | `invoices inwx list` | `invoices` | `read` (`network: true`) | — |
+| `download_inwx_invoices` | `invoices inwx download` | `invoices` | `external` | — |
+| `import_inwx_invoices` | `invoices inwx import` | `invoices` | `external` | — |
+| `update_inwx_invoices` | `invoices inwx update` | `invoices` | `external` | — |
+| `send_qonto_invoice` | `qonto invoice send` | `qonto` | `external` | **`approval`** |
+| `sync_transactions` | `transactions sync` | `transactions` | `local` | — |
+| `import_filing_protocols` | `filing import-protokoll` | `filing` | `local` | — |
+| `match_qonto_paperless` | `sync match-qonto-paperless` | `reconcile` | `external` | — |
+
+† The two Paperless **lookups** were already covered by hand-written MCP tools
+(`paperless_list_document_types`, `paperless_list_tags`), so their parity rows point at those and
+stay `tool` rows. The catalog actions call the **same core functions** the CLI calls and give the
+agent the canonical names; step 2c renames the tools onto them and leaves the old names as
+aliases.
+
+Seven decisions worth spelling out:
+
+- **No action takes a credential.** The mailbox password lives in the OS keyring and the person
+  types it into the app; the INWX and the Qonto credentials come from the environment. So
+  `setup_mailbox` stores the **server, the folder and the filters** and answers with
+  `passwortGespeichert` — whether one is stored, never the password. `list_inwx_invoices` reads
+  `INWX_USERNAME`/`INWX_PASSWORD` itself; the credentials are never an input field.
+- **The stored password is the person's.** `delete_mailbox_password` is `personOnly` (criterion a):
+  the keyring entry is the person's own credential, so the parity row is an exemption
+  (`person-only: delete_mailbox_password - …`), not a mapping.
+- **Two writes wait for the person.** `send_qonto_invoice` sends a mail to a customer and
+  `merge_duplicate_invoices` moves documents to the trash — both `approval: true` with a reason.
+  The merge also keeps a `dryRun`, so the groups can be listed before anything is changed.
+- **A TAN is the person's, so the FinTS accounts are not asked.** `sync_transactions` runs the
+  Qonto sync and **skips** the FinTS accounts entirely — the bank is not even asked — and names
+  them in `needsPerson`. The core gained a `skipFints` option for it, because a sync that stalls
+  on a dialog nobody is there to answer is worse than one that says what is left to do.
+- **A file-producing action names its file.** `download_inwx_invoices` writes into the caller's
+  `outputPath`, else the workspace's `exports/` directory, and answers with the path, the size and
+  a one-line summary — never the file's body.
+- **Two rows became exemptions, not gaps.** `elster datenschutz` acknowledges the privacy notice
+  and is `personOnly` (`acknowledge_privacy`), and `belege mail-passwort loeschen` deletes the
+  keyring entry — both are the person's own act. They were never gaps; they were rows that pointed
+  at nothing.
+- **The cross-system match moved into the core.** The CLI's `sync match-qonto-paperless` held the
+  matching logic itself, so it was **moved** to `src/core/actions/sync/auto-match.ts`
+  (`runAutoMatch`, with `getImportBlockReason` and `shouldSkipLinkBecauseAmountMismatch`) and the
+  CLI calls it now. The interactive part stays in the CLI — an agent never asks a question.
+
 ### The actions of the first 2d slice
 
 The first step-2d slice closes the gaps that the parity table found in four corners. Eleven new
@@ -521,10 +583,10 @@ the one mistake that matters — a command that writes must not point at a **rea
 
 The table has **246 rows** — one per CLI leaf command. The current split:
 
-- **119 `catalog`** — the command writes through a catalog action.
+- **135 `catalog`** — the command writes through a catalog action.
 - **85 `tool`** — a hand-written tool already covers it.
-- **16 `exempt`** — 5 `secret`, 6 `person-only`, 5 `local-file`.
-- **26 `gap`** — the rest.
+- **18 `exempt`** — 5 `secret`, 8 `person-only`, 5 `local-file`.
+- **8 `gap`** — the rest.
 
 **What an exemption has to survive.** An exemption is a **claim** that an agent cannot meaningfully
 do the command, so the claim has to survive one question: *could an agent do this, somehow, with the
@@ -564,7 +626,7 @@ it has no subcommand of its own — a group (`elster`) only dispatches, so the l
 one `.command(CLI_COMMAND_MODULES)` — the same 34 modules in the same order as before, but now the
 tree can be walked by the test.
 
-**The ratchet.** `MAX_PARITY_GAPS` is the number of `gap` rows at the end of this slice: **26**. A
+**The ratchet.** `MAX_PARITY_GAPS` is the number of `gap` rows at the end of this slice: **8**. A
 later slice may **lower** it, never raise it. The test fails if the gap count rises above it — so
 a new CLI command without an MCP counterpart is caught the moment it is added, and the number only
 ever goes down. The one move that raises it is a gap that was **hidden** behind a wrong row: the
@@ -618,8 +680,8 @@ A new CLI command is a **parity event**, whether or not anybody thought about th
 ### The tool counts
 
 - **Before**: 108 hand-written MCP tools.
-- **After**: 114 hand-written + **146 generated** = **260** tools. The catalog's 28 covered actions
-  are counted once (as their hand-written tool), and the 16 exempt ones are not exposed at all.
+- **After**: 114 hand-written + **163 generated** = **277** tools. The catalog's 28 covered actions
+  are counted once (as their hand-written tool), and the 17 exempt ones are not exposed at all.
 
 The generated tools appear in the settings UI **under the group of the domain they serve** — there is
 no „Katalog" group any more. Every group is switchable, and the switch takes the generated tools of
@@ -635,21 +697,21 @@ loses that domain's tools, whichever of the two kinds they are.
 | Group | Hand-written | Generated | Total | What it holds |
 |---|---:|---:|---:|---|
 | `dms` | 13 | 12 | **25** | the document management system: the inbox, the classification, the link to a transaction |
-| `paperless` | 9 | 13 | **22** | Paperless: the correspondents, the tags, the document types, the mail rules |
-| `qonto` | 5 | 7 | **12** | Qonto: the organisation, the bank accounts, the clients, the invoices, the statements |
-| `transactions` | 2 | 10 | **12** | the transactions: the CAMT/Qonto import, the exports, the FinTS connection |
-| `reconcile` | 12 | 1 | **13** | the reconciliation: the store-side matching, the filing record |
+| `paperless` | 9 | 20 | **29** | Paperless: the correspondents, the tags, the document types, the mail rules |
+| `qonto` | 5 | 8 | **13** | Qonto: the organisation, the bank accounts, the clients, the invoices, the statements |
+| `transactions` | 2 | 11 | **13** | the transactions: the CAMT/Qonto import, the exports, the FinTS connection |
+| `reconcile` | 12 | 2 | **14** | the reconciliation: the store-side matching, the filing record |
 | `documentWorkflow` | 8 | 3 | **11** | the document rules: the mail fetch, the rules a document follows |
 | `crossSystem` | 3 | 3 | **6** | the rules that cross the systems: the needle lists, the expense rules |
 | `elster` | 23 | 12 | **35** | the tax reports: ESt, USt-VA, EÜR, UStE, GewSt, the income listing |
-| `invoices` | 16 | 10 | **26** | the outgoing invoices: the drafts, the schedules, the reminders, the sends |
+| `invoices` | 16 | 14 | **30** | the outgoing invoices: the drafts, the schedules, the reminders, the sends |
 | `contacts` | 3 | 1 | **4** | the contacts: save, remove, import |
 | `contracts` | 9 | 0 | **9** | the contracts: save, archive, the link to a document or a transaction |
-| `workspace` | 0 | 33 | **33** | the workspace itself: the manifest, the settings, the journal, the backups — **new** |
+| `workspace` | 0 | 35 | **35** | the workspace itself: the manifest, the settings, the journal, the backups — **new** |
 | `projects` | 0 | 21 | **21** | the projects, the project rules and the time tracking — **new** |
-| `filing` | 11 | 12 | **23** | the ELSTER filing: the XML, the ERiC validation, the sign-off, the submission — **new** |
+| `filing` | 11 | 13 | **24** | the ELSTER filing: the XML, the ERiC validation, the sign-off, the submission — **new** |
 | `financing` | 0 | 8 | **8** | the financing and the household budget — **new** |
-| **Total** | **114** | **146** | **260** | |
+| **Total** | **114** | **163** | **277** | |
 
 The largest group holds **35** tools — well below the limit of **45** a group may reach before it
 has to be split. One split was made to get there:
@@ -667,9 +729,9 @@ household budget, the scenarios). The **filing** was the fourth. The consolidati
 way: the reminders joined the **invoices**, the bank statements joined the **transactions**, the
 backups joined the **workspace**.
 
-The catalog holds **190 actions** now: **114 writes** (83 `local`, 31 `external`) and **76 reads**
-(40 with `network: true`, 36 with `network: false`). The coverage table has **190 entries** — 28
-`covered`, 146 `generated`, 16 `exempt`.
+The catalog holds **208 actions** now: **129 writes** (89 `local`, 40 `external`) and **79 reads**
+(43 with `network: true`, 36 with `network: false`). The coverage table has **208 entries** — 28
+`covered`, 163 `generated`, 17 `exempt`.
 
 ### Still open
 
@@ -677,29 +739,21 @@ The catalog holds **190 actions** now: **114 writes** (83 `local`, 31 `external`
   (`invoices_cancel`, `save_contact`, …); the catalog's names are canonical. Step 2c renames the
   tools onto the canonical names and leaves an **alias** for the old name, so an agent that learned
   the old name keeps working.
-- **Step 2d — the remaining gaps.** The parity table's **26 `gap` rows** are the CLI commands that
-  have no MCP counterpart yet. Step 2d closes them, category by category (the FinTS calls, the
-  INWX and the Qonto writes, the Paperless fetches, the mailbox setup), and **lowers**
-  `MAX_PARITY_GAPS` with every slice that does.
+- **Step 2d — the remaining gaps.** The parity table's **8 `gap` rows** are the CLI commands that
+  have no MCP counterpart yet. Step 2d closes them, category by category (the FinTS calls and the
+  ERiC installation), and **lowers** `MAX_PARITY_GAPS` with every slice that does.
 
-### What the 26 remaining gaps are
+### What the 8 remaining gaps are
 
-The third slice closed the **local** gaps: the writes that stay inside the workspace and the
-**plans** the person has to agree to. What is left reaches **out** of the app or carries a
-credential — one line per group:
+The fourth slice closed the **external** gaps: the mailbox, the Paperless fetches, the INWX
+provider, the Qonto invoice mail, the transaction sync, the filing protocol and the cross-system
+match. What is left needs the **person at the bank** or installs something on the machine:
 
 | Group | Gaps | Why they are still gaps |
 |---|---|---|
 | **The FinTS calls** | 5 — `fints accounts`, `fints balance`, `fints tan-methods`, `fints transactions`, `fints sync` | the bank asks the person for a TAN on their phone, out of band; a read that may trigger a prompt is **not** a read, and `fints sync` reaches the bank outright. The core does not yet prove that it never prompts, so they stay gaps rather than become guesses. |
-| **The INWX provider** | 4 — `invoices inwx list`, `invoices inwx download`, `invoices inwx import`, `invoices inwx update` | the INWX provider needs the person's own account and reaches a provider outside the app. |
-| **The Qonto writes** | 2 — `qonto invoice send`, `qonto invoice update` | they write into the person's Qonto account — a write that reaches out. |
-| **The Paperless fetches** | 6 — `paperless extract-invoice-fields-incoming`, `paperless extract-invoice-fields-outgoing`, `paperless find-duplicates-incoming`, `paperless find-duplicates-outgoing`, `paperless import-amazon`, `paperless setup-fields` | they **fetch**: the LLM extraction, the duplicate search, the Amazon receipts and the field setup all call Paperless and read what comes back. |
-| **The mailbox setup** | 3 — `belege mail-konfig setzen`, `belege mail-konfig entfernen`, `belege mail-passwort loeschen` | they carry the **password** of the person's own mail account. |
 | **The ERiC installation** | 2 — `elster eric`, `elster setup` | they install the ERiC runtime on the machine — a process outside the app, and the setup writes the certificate path. |
-| **The person-only action** | 1 — `elster datenschutz` | the catalog action is `personOnly`: it acknowledges the privacy notice, and only the person may do that. |
-| **The cross-system match** | 1 — `sync match-qonto-paperless` | it matches Qonto transactions with Paperless and **updates** the matched ones — a write across two systems. |
-| **The transaction sync** | 1 — `transactions sync` | it pulls the new transactions of every source into the store — a write that reaches out. |
-| **The filing protocol** | 1 — `filing import-protokoll` | it imports the filing protocol from an external source. |
+| **The Qonto invoice update** | 1 — `qonto invoice update` | it changes a Qonto invoice that has already left the house — a write that reaches out and cannot be undone. It is out of this slice's scope and stays a gap on purpose. |
 
 ## One transaction for the change and the row (step 1b)
 
