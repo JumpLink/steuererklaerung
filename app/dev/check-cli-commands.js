@@ -45,6 +45,21 @@ function withoutComments(src) {
     return src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1');
 }
 
+/**
+ * The command modules registered on the top-level yargs instance.
+ *
+ * A module is registered when the entry file either names it in a `.command(name)` call or lists it
+ * in the exported `CLI_COMMAND_MODULES` array — the array exists so the parity table can enumerate
+ * the SAME tree the CLI runs (ADR 0006 step 2b). Both forms are registrations; neither is a
+ * shortcut past the guard.
+ */
+function isRegistered(entry, name) {
+    if (new RegExp(`\\.command\\(\\s*${name}\\s*\\)`).test(entry)) return true;
+    const array = entry.match(/CLI_COMMAND_MODULES[^{]*\[([\s\S]*?)\]/);
+    if (!array) return false;
+    return new RegExp(`(^|[\\s,])${name}\\s*(,|$)`, 'm').test(array[1]);
+}
+
 const barrel = withoutComments(readFileSync(BARREL, 'utf8'));
 const entry = withoutComments(readFileSync(ENTRY, 'utf8'));
 const problems = [];
@@ -59,7 +74,7 @@ for (const [spec, path] of surfaceModules()) {
         continue;
     }
     for (const name of commands) {
-        if (!new RegExp(`\\.command\\(\\s*${name}\\s*\\)`).test(entry)) {
+        if (!isRegistered(entry, name)) {
             problems.push(`${name} (${spec}) ist nicht per .command() in src/frontends/cli/main.ts registriert`);
         }
     }
