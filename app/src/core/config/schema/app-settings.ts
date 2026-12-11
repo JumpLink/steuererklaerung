@@ -75,12 +75,32 @@ const AssistantSchema = z
  * working: a manifest written before a group was introduced parses, and the new group is on.
  */
 const McpGroupsSchema = z
-    .object(
-        Object.fromEntries(MCP_GROUPS.map((group) => [group, z.boolean().default(true)])) as {
-            [K in McpGroup]: z.ZodDefault<z.ZodBoolean>;
-        },
+    .preprocess(
+        inheritSplitGroups,
+        z.object(
+            Object.fromEntries(MCP_GROUPS.map((group) => [group, z.boolean().default(true)])) as {
+                [K in McpGroup]: z.ZodDefault<z.ZodBoolean>;
+            },
+        ),
     )
     .default(ALL_GROUPS_ON);
+
+/**
+ * Groups split out of an older group: new group → the group its tools came from. A manifest
+ * written before the split has no key for the new group; it takes the old group's value, so a
+ * group the person switched off does not come back on through the split (`filing` was part of
+ * `elster`).
+ */
+const SPLIT_FROM: Partial<Record<McpGroup, McpGroup>> = { filing: 'elster' };
+
+function inheritSplitGroups(value: unknown): unknown {
+    if (value === null || typeof value !== 'object' || Array.isArray(value)) return value;
+    const groups = { ...(value as Record<string, unknown>) };
+    for (const [group, from] of Object.entries(SPLIT_FROM)) {
+        if (!(group in groups) && typeof groups[from] === 'boolean') groups[group] = groups[from];
+    }
+    return groups;
+}
 
 const McpSchema = z
     .object({

@@ -161,6 +161,17 @@ export default async () => {
             expect(s.mcp.groups.financing).toBe(true);
         });
 
+        await it('keeps the filing tools off when the old manifest switched elster off', async () => {
+            // The filing tools were part of `elster`. Defaulting `filing` to on would expose them
+            // again to someone who had switched `elster` off.
+            const off = parseAppSettings({ mcp: { groups: { elster: false } } });
+            expect(off.mcp.groups.filing).toBe(false);
+            expect(off.mcp.groups.elster).toBe(false);
+            // A manifest that names `filing` keeps its own value.
+            const own = parseAppSettings({ mcp: { groups: { elster: false, filing: true } } });
+            expect(own.mcp.groups.filing).toBe(true);
+        });
+
         await it('defaults every group to on', async () => {
             const s = parseAppSettings({});
             for (const group of MCP_GROUPS) {
