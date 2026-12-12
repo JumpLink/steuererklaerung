@@ -13,6 +13,7 @@
 
 import type { z } from 'zod';
 import type { McpGroup } from '../config/schema/app-settings.ts';
+import type { Capability } from '../countries/types.ts';
 
 /** The zod shape an action's input must have. */
 export type ActionInputSchema = z.ZodObject<z.ZodRawShape>;
@@ -43,10 +44,52 @@ export interface CommandContext {
 export type ActionEffects = 'local' | 'external' | 'read';
 
 /**
+ * The row a write's `expectedRowHash` names: the table, and where the action's input carries each
+ * column of the row's primary key.
+ *
+ * `input` is a path into the action's input: `id` for a top-level field, `input.id` for a field of
+ * a nested object (the contact is `{ input: { id, … } }`).
+ */
+export interface ActionPrecondition {
+    table: string;
+    key: { column: string; input: string }[];
+}
+
+/**
+ * What an action guards, declared ON the action — the one place a guard is written. A frontend
+ * reads these fields and never keeps a second list keyed by a tool name.
+ */
+export interface ActionGuards {
+    /**
+     * The tax capability the call's entity must have (ADR 0001). A call for an entity whose tax
+     * module lacks it is refused. The entity is the call's `entityId` (else `entity`); without
+     * one, the default business entity — or the privat one with {@link defaultEntityKind}.
+     */
+    requiresCapability?: Capability;
+    /** The entity kind an omitted entity falls back to. Only `privat` differs from the business default. */
+    defaultEntityKind?: 'privat';
+    /**
+     * The row the write wants unchanged since the caller read it. The tool's input gains the
+     * optional `expectedRowHash`; the check runs as a command precondition (see
+     * `core/commands/preconditions.ts`).
+     */
+    precondition?: ActionPrecondition;
+    /**
+     * True when the action queues its own approval request (it checks something first, or the app
+     * runs the call), so the generic approval queue must not wrap it.
+     */
+    selfQueueing?: boolean;
+    /** MCP `destructiveHint`: the write deletes or overwrites data. Default false. */
+    destructive?: boolean;
+    /** MCP `idempotentHint`: calling it again with the same input changes nothing more. Default false. */
+    idempotent?: boolean;
+}
+
+/**
  * An action as the REGISTRY holds it: the input is `unknown`, because the registry looks an
  * action up by name and does not know its input type.
  */
-export interface ActionDefinition {
+export interface ActionDefinition extends ActionGuards {
     /** The action's name — the command's `action`. */
     name: string;
     /** The version of the input schema. Bumped when the input changes meaning. */
@@ -183,37 +226,39 @@ const registry = new Map<string, ActionDefinition>();
  * The input type comes from the schema, so `run` sees the action's own input type and not
  * `unknown`.
  */
-export function defineAction<Shape extends z.ZodRawShape>(definition: {
-    name: string;
-    schemaVersion: number;
-    input: z.ZodObject<Shape>;
-    /** What the action does, for an AI agent — one or two sentences. */
-    description: string;
-    /** What the action does beyond the ledger. REQUIRED — see {@link ActionEffects}. */
-    effects: ActionEffects;
-    /**
-     * The tool group the action belongs to — see {@link ActionDefinition.group}. OPTIONAL here
-     * (the command layer's own actions have none); the catalog actions require it through
-     * `defineCatalogAction`.
-     */
-    group?: McpGroup;
-    /**
-     * True when a READ reaches the network. REQUIRED for a read — see
-     * {@link ActionDefinition.network}.
-     */
-    network?: boolean;
-    primaryOnly?: boolean;
-    /** True when only the person may run this action — see {@link ActionDefinition.personOnly}. */
-    personOnly?: boolean;
-    /** Why only the person may run it. REQUIRED when `personOnly` is set. */
-    personOnlyReason?: string;
-    /** True when the person's approval is required before the write runs — see {@link ActionDefinition.approval}. */
-    approval?: boolean;
-    /** Why the person's approval is required. REQUIRED when `approval` is set. */
-    approvalReason?: string;
-    rejection?: (answer: unknown) => string | null;
-    run(input: z.infer<z.ZodObject<Shape>>, context?: CommandContext): Promise<unknown> | unknown;
-}): TypedActionDefinition<z.infer<z.ZodObject<Shape>>> {
+export function defineAction<Shape extends z.ZodRawShape>(
+    definition: {
+        name: string;
+        schemaVersion: number;
+        input: z.ZodObject<Shape>;
+        /** What the action does, for an AI agent — one or two sentences. */
+        description: string;
+        /** What the action does beyond the ledger. REQUIRED — see {@link ActionEffects}. */
+        effects: ActionEffects;
+        /**
+         * The tool group the action belongs to — see {@link ActionDefinition.group}. OPTIONAL here
+         * (the command layer's own actions have none); the catalog actions require it through
+         * `defineCatalogAction`.
+         */
+        group?: McpGroup;
+        /**
+         * True when a READ reaches the network. REQUIRED for a read — see
+         * {@link ActionDefinition.network}.
+         */
+        network?: boolean;
+        primaryOnly?: boolean;
+        /** True when only the person may run this action — see {@link ActionDefinition.personOnly}. */
+        personOnly?: boolean;
+        /** Why only the person may run it. REQUIRED when `personOnly` is set. */
+        personOnlyReason?: string;
+        /** True when the person's approval is required before the write runs — see {@link ActionDefinition.approval}. */
+        approval?: boolean;
+        /** Why the person's approval is required. REQUIRED when `approval` is set. */
+        approvalReason?: string;
+        rejection?: (answer: unknown) => string | null;
+        run(input: z.infer<z.ZodObject<Shape>>, context?: CommandContext): Promise<unknown> | unknown;
+    } & ActionGuards,
+): TypedActionDefinition<z.infer<z.ZodObject<Shape>>> {
     // The flag and the reason belong together: a person-only action without a reason is a rule
     // nobody can check, and a reason without the flag is a comment.
     if (definition.personOnly && !definition.personOnlyReason?.trim()) {
@@ -255,6 +300,19 @@ export function defineAction<Shape extends z.ZodRawShape>(definition: {
             `The action ${definition.name} is not a read, so it does not need a network flag: a write says through its effects that it may reach the network.`,
         );
     }
+    // The guards belong to a write: a read changes nothing, so there is nothing to be destructive
+    // about and no row to precondition.
+    if (
+        definition.effects === 'read' &&
+        (definition.destructive || definition.precondition || definition.selfQueueing)
+    ) {
+        throw new Error(
+            `The read ${definition.name} changes nothing, so it cannot be destructive, preconditioned or self-queueing.`,
+        );
+    }
+    if (definition.defaultEntityKind && !definition.requiresCapability) {
+        throw new Error(`The action ${definition.name} names a defaultEntityKind but requires no capability.`);
+    }
     return {
         name: definition.name,
         schemaVersion: definition.schemaVersion,
@@ -269,6 +327,12 @@ export function defineAction<Shape extends z.ZodRawShape>(definition: {
         approval: definition.approval,
         approvalReason: definition.approvalReason,
         rejection: definition.rejection,
+        requiresCapability: definition.requiresCapability,
+        defaultEntityKind: definition.defaultEntityKind,
+        precondition: definition.precondition,
+        selfQueueing: definition.selfQueueing,
+        destructive: definition.destructive,
+        idempotent: definition.idempotent,
         run: definition.run as (input: unknown, context?: CommandContext) => Promise<unknown> | unknown,
     };
 }
