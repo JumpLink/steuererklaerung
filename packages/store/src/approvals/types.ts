@@ -1,10 +1,11 @@
 /**
  * The assistant's approval queue (schema v28, ADR 0008): a call of the assistant that waits for the
  * person's decision. `generic` requests are executed by the MCP server once approved; a `submission`
- * is completed by the app's own dialog (it asks the keystore PIN itself) and stores the outcome.
+ * is completed by the app's own dialog (it asks the keystore PIN itself) and stores the outcome; a
+ * `bank` fetch is run by the app too (the bank's TAN is answered inside that one call).
  */
 
-export type ApprovalKind = "generic" | "submission";
+export type ApprovalKind = "generic" | "submission" | "bank";
 
 /**
  * `running` = claimed by whoever executes it right now (a second claim must fail, so an approved

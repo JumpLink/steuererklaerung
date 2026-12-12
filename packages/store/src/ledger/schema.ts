@@ -401,7 +401,7 @@ const STATEMENTS: readonly string[] = [
      PRIMARY KEY (contract_id, document_ref))`,
   `CREATE INDEX IF NOT EXISTS idx_contract_documents_doc ON contract_documents(document_ref)`,
   // The assistant's approval queue (ADR 0008): a call waiting for the person's decision. kind is
-  // generic|submission; status pending|approved|rejected|expired|running|executed|failed. args_json
+  // generic|submission|bank; status pending|approved|rejected|expired|running|executed|failed. args_json
   // never holds a keystore PIN — the app's dialog asks for it itself.
   `CREATE TABLE IF NOT EXISTS assistant_approvals (
      id TEXT PRIMARY KEY, created_at TEXT NOT NULL, session TEXT NOT NULL, kind TEXT NOT NULL,
