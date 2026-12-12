@@ -682,7 +682,7 @@ A new CLI command is a **parity event**, whether or not anybody thought about th
 ### The tool counts
 
 - **Before**: 108 hand-written MCP tools.
-- **After**: 114 hand-written + **164 generated** = **278** tools. The catalog's 28 covered actions
+- **After**: 114 hand-written + **167 generated** = **281** tools. The catalog's 28 covered actions
   are counted once (as their hand-written tool), and the 17 exempt ones are not exposed at all.
 
 The generated tools appear in the settings UI **under the group of the domain they serve** — there is
@@ -731,9 +731,9 @@ household budget, the scenarios). The **filing** was the fourth. The consolidati
 way: the reminders joined the **invoices**, the bank statements joined the **transactions**, the
 backups joined the **workspace**.
 
-The catalog holds **209 actions** now: **130 writes** (89 `local`, 41 `external`) and **79 reads**
-(43 with `network: true`, 36 with `network: false`). The coverage table has **209 entries** — 28
-`covered`, 164 `generated`, 17 `exempt`.
+The catalog holds **212 actions** now: **131 writes** (90 `local`, 41 `external`) and **81 reads**
+(43 with `network: true`, 38 with `network: false`). The coverage table has **212 entries** — 28
+`covered`, 167 `generated`, 17 `exempt`.
 
 ### Still open
 
