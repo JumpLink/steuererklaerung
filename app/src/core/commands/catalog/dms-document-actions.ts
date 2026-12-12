@@ -278,7 +278,7 @@ const ACTIONS = {
         group: 'dms',
         name: 'apply_reconcile_open_items',
         description: reconcileDescription(
-            'Link each unambiguous open invoice to its bank transaction and set it to bezahlt. Run plan_reconcile_open_items first and call this only after the person approved the plan.',
+            'Link each unambiguous open invoice to its bank transaction and set it to bezahlt. Run plan_reconcile_open_items first and show the plan to the person. Autonomous: nothing enforces that step, so the person keeps control through the confirm-writes level; every status set here can be set back.',
         ),
         schemaVersion: 1,
         input: z.object({ entityId: entityField, minScore: minScoreField }),
@@ -318,7 +318,7 @@ const ACTIONS = {
         group: 'dms',
         name: 'apply_fints_statements',
         description:
-            "Upload the PDF statements the DMS lacks (type Kontoauszug, tag Neu, correspondent = the bank when it exists). Run plan_fints_statements first and call this only after the person approved the plan. Triggers a TAN approval on the owner's phone. Never acknowledges receipt at the bank. Writes to the DMS, which may be Paperless.",
+            "Upload the PDF statements the DMS lacks (type Kontoauszug, tag Neu, correspondent = the bank when it exists). Run plan_fints_statements first and show the plan to the person. Autonomous: nothing enforces that step; the bank asks the owner for a TAN on the phone, which is the person's check. Never acknowledges receipt at the bank. Writes to the DMS, which may be Paperless.",
         schemaVersion: 1,
         input: z.object(statementsFields),
         effects: 'external',
