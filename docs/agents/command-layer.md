@@ -497,8 +497,8 @@ each one the **same core function the CLI calls**:
 † The two Paperless **lookups** were already covered by hand-written MCP tools
 (`paperless_list_document_types`, `paperless_list_tags`), so their parity rows point at those and
 stay `tool` rows. The catalog actions call the **same core functions** the CLI calls and give the
-agent the canonical names; step 2c renames the tools onto them and leaves the old names as
-aliases.
+agent the canonical names; step 2c deletes the hand-written tools, so only the canonical names
+remain (no aliases).
 
 Seven decisions worth spelling out:
 
@@ -731,18 +731,66 @@ household budget, the scenarios). The **filing** was the fourth. The consolidati
 way: the reminders joined the **invoices**, the bank statements joined the **transactions**, the
 backups joined the **workspace**.
 
-The catalog holds **212 actions** now: **131 writes** (90 `local`, 41 `external`) and **81 reads**
-(43 with `network: true`, 38 with `network: false`). The coverage table has **212 entries** — 28
+The catalog holds **213 actions** now: **132 writes** (82 `local`, 50 `external`) and **81 reads**
+(43 with `network: true`, 38 with `network: false`). The coverage table has **213 entries** — 29
 `covered`, 167 `generated`, 17 `exempt`.
 
 ### Still open
 
-- **Step 2c — the rename and the aliases.** The hand-written MCP tools keep their old names
-  (`invoices_cancel`, `save_contact`, …); the catalog's names are canonical. Step 2c renames the
-  tools onto the canonical names and leaves an **alias** for the old name, so an agent that learned
-  the old name keeps working.
+- **Step 2c — one path, no aliases** (issue #304). The hand-written MCP tools go away; the
+  generated path is the only path, and the catalog's names are the tool names. There are **no
+  aliases**: a tool that disappears is gone, and an agent reads the tool list instead of
+  remembering a name. Every guard a hand-written tool carries must therefore be a property of the
+  catalog ACTION first — that was PR 0 (below). The deletions are cut by domain:
+
+  | PR | Scope |
+  |---|---|
+  | 0 | the guards become action fields (done; no tool deleted) |
+  | 1 | contacts and contracts: add the missing reads, delete the 12 tools |
+  | 2 | reconcile-store, transactions and the filing register: delete the 14 tools |
+  | 3 | qonto, cross-system and paperless: add the reads, drop the 3 duplicates, delete 17 |
+  | 4 | dms and document-workflow: one action for plan + apply, the document rules, delete 21 |
+  | 5 | invoices: reads, e-invoice, `doppelzahlung_decide`, delete 16 |
+  | 6 | elster: the decision/list pairs, delete 23 |
+  | 7 | filing and meta: decide `request_submission` / `assistant_await_approval` (a `selfQueueing` action or one small `approvals.ts`), then delete `tools/`, `GROUP_REGISTRARS`, `TOOL_EFFECTS` and `CATALOG_COVERAGE.covered` |
+
+  Each PR moves logic to the core, extends the catalog, deletes the tools and updates the name
+  tables, the CLI parity rows, the prompts and the tests.
 - **Step 2d — the remaining gaps.** Closed in slices; slice 3c closed the last seven, so
   `MAX_PARITY_GAPS` is **0**.
+
+### The guards of an action (step 2c, PR 0)
+
+A guard is a property of the ACTION, declared in `defineAction` / `defineCatalogAction`. No
+frontend keeps a second list keyed by a tool name for a generated tool.
+
+| Field | What it does on a generated tool |
+|---|---|
+| `requiresCapability` (+ `defaultEntityKind: 'privat'`) | the tax guard refuses a call whose entity (`entityId`, else the default business entity — the privat one for the zvE) lacks the capability |
+| `precondition: { table, key }` | the tool's input gains the optional `expectedRowHash` (camelCase; the hand-written tools keep `expected_row_hash`); a stale hash is a conflict and writes nothing |
+| `selfQueueing` | the generic approval queue does not wrap the action (it queues its own request) |
+| `approval` / `approvalReason` | the call queues for the person under `autonomous` too (unchanged field, now set on `cancel_outgoing_invoice` and the new `lock_period`) |
+| `destructive` / `idempotent` | the MCP `destructiveHint` / `idempotentHint`; false unless the action says so |
+
+The name tables (`TAX_ONLY_TOOLS`, `TOOL_PRECONDITION_TABLES`, `SELF_QUEUEING_TOOLS`) hold only
+HAND-WRITTEN names now and shrink with the tools. `twinsOf` still finds the twins of an approval
+or withheld tool by name; a test checks that every twin ALSO carries the flag itself, and
+`PARTIAL_COUNTERPARTS` (next to `CATALOG_COVERAGE`) lists the pairs the parity tests compare:
+tax capability, row hash, approval, effects and group must match between a hand-written tool and
+its action.
+
+PR 0 changed:
+
+- **new action** `lock_period` (group `filing`, `approval`, `taxFiling`), `covered` by
+  `elster_lock_period`; the tool count does not change.
+- **effects → `external`** (their hand-written twin builds the presenter session or calls out):
+  `mark_hint_done`, `confirm_classification`, `resolve_refund`, `save_split`, `unassign_split`,
+  `assign_project`, `set_invoice_project`, `clear_invoice_project`, `mark_reminder_sent`.
+- **groups moved to the hand-written tool's group**: `assign_project`, `set_project_assignment`,
+  `unassign_project`, `confirm_classification`, `mark_hint_done`, `record_classification_decision`
+  → `elster`; `set_invoice_project`, `clear_invoice_project` → `invoices`; `record_zve`,
+  `remove_zve`, `suggest_zve`, `tax_return_plan` → `filing`. Of the generated tools only
+  `suggest_zve` is visible: it left `financing` for `filing`.
 
 ### How the last gaps closed (slice 3c)
 

@@ -24,7 +24,7 @@
  */
 
 import type { z } from 'zod';
-import { defineAction, type TypedActionDefinition } from '../registry.ts';
+import { defineAction, type ActionGuards, type TypedActionDefinition } from '../registry.ts';
 import { MCP_GROUPS, type McpGroup } from '../../config/schema/app-settings.ts';
 
 /** The group names a catalog action may use. */
@@ -42,25 +42,27 @@ export function isMcpGroup(value: string): value is McpGroup {
  * forgotten action into one group and make the switch mean something different from what the
  * action says.
  */
-export function defineCatalogAction<Shape extends z.ZodRawShape>(definition: {
-    name: string;
-    schemaVersion: number;
-    input: z.ZodObject<Shape>;
-    /** What the action does, for an AI agent — one or two sentences. */
-    description: string;
-    /** What the action does beyond the ledger. */
-    effects: 'local' | 'external' | 'read';
-    /** The tool group the action serves — REQUIRED. */
-    group: McpGroup;
-    network?: boolean;
-    primaryOnly?: boolean;
-    personOnly?: boolean;
-    personOnlyReason?: string;
-    approval?: boolean;
-    approvalReason?: string;
-    rejection?: (answer: unknown) => string | null;
-    run(input: z.infer<z.ZodObject<Shape>>, context?: { extra?: unknown }): Promise<unknown> | unknown;
-}): TypedActionDefinition<z.infer<z.ZodObject<Shape>>> {
+export function defineCatalogAction<Shape extends z.ZodRawShape>(
+    definition: {
+        name: string;
+        schemaVersion: number;
+        input: z.ZodObject<Shape>;
+        /** What the action does, for an AI agent — one or two sentences. */
+        description: string;
+        /** What the action does beyond the ledger. */
+        effects: 'local' | 'external' | 'read';
+        /** The tool group the action serves — REQUIRED. */
+        group: McpGroup;
+        network?: boolean;
+        primaryOnly?: boolean;
+        personOnly?: boolean;
+        personOnlyReason?: string;
+        approval?: boolean;
+        approvalReason?: string;
+        rejection?: (answer: unknown) => string | null;
+        run(input: z.infer<z.ZodObject<Shape>>, context?: { extra?: unknown }): Promise<unknown> | unknown;
+    } & ActionGuards,
+): TypedActionDefinition<z.infer<z.ZodObject<Shape>>> {
     if (!isMcpGroup(definition.group)) {
         throw new Error(
             `The catalog action ${definition.name} says the group "${definition.group}", which is not a tool group. Known groups: ${MCP_GROUPS.join(', ')}.`,

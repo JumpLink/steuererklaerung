@@ -108,6 +108,7 @@ import { loadRecurringInvoices, saveRecurringInvoices } from '../../config/acces
 import { applySentLog, type SentLog } from '../../actions/send-invoice-email.ts';
 import { recordInvoiceMail } from '@steuererklaerung/store';
 import { withLedger } from '../../actions/ledger-scope.ts';
+import { lockLedgerPeriod } from '../../actions/ledger.ts';
 import { claimSupportPrompt } from '../../config/support-prompt.ts';
 import { getManifestPath, loadPaperlessConfig } from '../../config/index.ts';
 import { saveElsterSubmitter, saveEricHome, saveKeystorePath } from '../../config/accessors.ts';
@@ -306,7 +307,7 @@ define(
     'set_project_assignment',
     defineCatalogAction({
         name: 'set_project_assignment',
-        group: 'projects',
+        group: 'elster',
         description:
             'Set the project of one or more bookings, without the checks a person would want: a booking that is no expense is written all the same. A null project id means "no project", which wins over a matching rule. All the bookings of one call change together, or none does. Returns the bookings that changed.',
         schemaVersion: 1,
@@ -598,6 +599,16 @@ define(
         schemaVersion: 1,
         input: s.filingInput,
         effects: 'local',
+        requiresCapability: 'taxFiling',
+        precondition: {
+            table: 'filings',
+            key: [
+                { column: 'entity_id', input: 'entityId' },
+                { column: 'kind', input: 'kind' },
+                { column: 'period', input: 'period' },
+            ],
+        },
+        idempotent: true,
         run: (input) => recordFiling(input),
     }),
 );
@@ -609,12 +620,13 @@ define(
     'record_classification_decision',
     defineCatalogAction({
         name: 'record_classification_decision',
-        group: 'dms',
+        group: 'elster',
         description:
             'Record a manual classification decision for one transaction — the category it belongs to, plus the reasoning. Returns the decision. A transaction can hold only one decision.',
         schemaVersion: 1,
         input: s.classificationDecisionInput,
         effects: 'local',
+        idempotent: true,
         run: (input) => recordClassificationDecision(input as never),
     }),
 );
@@ -869,6 +881,10 @@ define(
         schemaVersion: 1,
         input: s.contractInput,
         effects: 'local',
+        precondition: {
+            table: 'contracts',
+            key: [{ column: 'id', input: 'id' }],
+        },
         run: (input) => saveContractRecord(input as never),
     }),
 );
@@ -885,6 +901,11 @@ define(
             id: z.string().min(1).describe('The id of the contract to archive.'),
         }),
         effects: 'local',
+        precondition: {
+            table: 'contracts',
+            key: [{ column: 'id', input: 'id' }],
+        },
+        idempotent: true,
         run: (input) => archiveContractRecord(input.id),
     }),
 );
@@ -899,6 +920,7 @@ define(
         schemaVersion: 1,
         input: s.contractTransactionInput,
         effects: 'local',
+        idempotent: true,
         run: (input) => {
             decideContractTransaction(input.contractId, input.transactionId, input.status, input.decidedBy);
         },
@@ -915,6 +937,7 @@ define(
         schemaVersion: 1,
         input: s.contractDocumentInput,
         effects: 'local',
+        idempotent: true,
         run: (input) => {
             linkContractDocument(input.contractId, input.documentRef, input.role as never);
         },
@@ -959,12 +982,35 @@ define(
         schemaVersion: 1,
         input: s.createSnapshotInput,
         effects: 'external',
+        requiresCapability: 'taxFiling',
         run: (input) =>
             createFilingSnapshot(input.entity, input.year, input.formType, {
                 quarter: input.quarter,
                 month: input.month,
                 berichtigt: input.berichtigt,
             }),
+    }),
+);
+
+define(
+    'lock_period',
+    defineCatalogAction({
+        name: 'lock_period',
+        group: 'filing',
+        description:
+            'Lock an entity’s tax year (Festschreibung, GoBD): the books are final before filing. Writes an audit log entry. The lock cannot be lifted through the assistant. Returns the lock.',
+        schemaVersion: 1,
+        input: z.object({
+            entityId: s.entityIdSchema,
+            year: z.number().int().min(1990).max(2100).describe('The tax year to lock, e.g. 2025.'),
+        }),
+        approval: true,
+        approvalReason:
+            'The Festschreibung makes the books of a year final and cannot be lifted through the assistant, so the person decides.',
+        requiresCapability: 'taxFiling',
+        idempotent: true,
+        effects: 'local',
+        run: (input) => lockLedgerPeriod(input.entityId, input.year),
     }),
 );
 
@@ -980,6 +1026,7 @@ define(
         personOnly: true,
         personOnlyReason: "It signs off the prepared return. The sign-off is the person's declaration.",
         effects: 'external',
+        requiresCapability: 'taxFiling',
         run: (input) =>
             signOffFiling({
                 entity: input.entity,
@@ -1005,6 +1052,7 @@ define(
         personOnly: true,
         personOnlyReason: "It submits the return to ELSTER. The submission is the person's.",
         effects: 'external',
+        requiresCapability: 'electronicFiling',
         run: (input) =>
             submitFiling({
                 entity: input.entity,
@@ -1216,6 +1264,10 @@ define(
         schemaVersion: 1,
         input: s.saveContactInput,
         effects: 'local',
+        precondition: {
+            table: 'contacts',
+            key: [{ column: 'id', input: 'input.id' }],
+        },
         run: (input) => saveContact(input.input as never),
     }),
 );
@@ -1230,6 +1282,12 @@ define(
         schemaVersion: 1,
         input: s.removeContactInput,
         effects: 'local',
+        precondition: {
+            table: 'contacts',
+            key: [{ column: 'id', input: 'id' }],
+        },
+        destructive: true,
+        idempotent: true,
         run: (input) => removeContact(input.entityId, input.id),
     }),
 );
@@ -1275,6 +1333,8 @@ define(
         schemaVersion: 1,
         input: s.invoiceRefInput,
         effects: 'external',
+        destructive: true,
+        idempotent: true,
         run: (input) => deleteOutgoingInvoiceDraft(input.entityId, input.id, input.path),
     }),
 );
@@ -1289,6 +1349,7 @@ define(
         schemaVersion: 1,
         input: s.markInvoicePaidInput,
         effects: 'external',
+        idempotent: true,
         run: (input) =>
             markOutgoingInvoicePaid(input.entityId, input.id, {
                 txId: input.txId,
@@ -1308,6 +1369,9 @@ define(
         schemaVersion: 1,
         input: s.cancelInvoiceInput,
         effects: 'external',
+        approval: true,
+        approvalReason:
+            'It books a Stornorechnung in the business’s name and the cancellation cannot be taken back, so the person decides.',
         run: (input) => cancelOutgoingInvoice(input.entityId, input.id, { reason: input.reason, path: input.path }),
     }),
 );
@@ -1319,12 +1383,13 @@ define(
     'set_invoice_project',
     defineCatalogAction({
         name: 'set_invoice_project',
-        group: 'projects',
+        group: 'invoices',
         description:
             "Assign an outgoing invoice to one of the entity's projects. Throws when the project does not exist. Returns what changed.",
         schemaVersion: 1,
         input: s.invoiceProjectInput,
-        effects: 'local',
+        effects: 'external',
+        idempotent: true,
         run: (input) =>
             setRechnungProjekt(input.entityId, input.invoiceId, input.projectId, input.decidedBy ?? undefined),
     }),
@@ -1334,12 +1399,13 @@ define(
     'clear_invoice_project',
     defineCatalogAction({
         name: 'clear_invoice_project',
-        group: 'projects',
+        group: 'invoices',
         description:
             'Take back the project assignment of an outgoing invoice. Returns true when there was one to take back.',
         schemaVersion: 1,
         input: s.clearInvoiceProjectInput,
-        effects: 'local',
+        effects: 'external',
+        idempotent: true,
         run: (input) => clearRechnungProjekt(input.entityId, input.invoiceId, input.decidedBy ?? undefined),
     }),
 );
@@ -1550,12 +1616,13 @@ define(
     'mark_hint_done',
     defineCatalogAction({
         name: 'mark_hint_done',
-        group: 'transactions',
+        group: 'elster',
         description:
             'Mark one finding of the „Vor der Abgabe klären" list as checked. The finding is recomputed first, so the stored fingerprint is the one that was on screen. An unknown key is refused. Returns the key, the year and the fingerprint.',
         schemaVersion: 1,
         input: s.hintInput,
-        effects: 'local',
+        effects: 'external',
+        idempotent: true,
         run: async (input, context) => {
             const session = sessionOf(context);
             const entity = entityOfId(session, input.entityId);
@@ -1576,12 +1643,13 @@ define(
     'confirm_classification',
     defineCatalogAction({
         name: 'confirm_classification',
-        group: 'dms',
+        group: 'elster',
         description:
             'Confirm the category of one booking, so it counts as decided. A booking that was rebooked by hand is refused — the hand-made decision wins. Returns the booking id and the confirmed category.',
         schemaVersion: 1,
         input: s.confirmClassificationInput,
-        effects: 'local',
+        effects: 'external',
+        idempotent: true,
         run: async (input, context) => {
             const session = sessionOf(context);
             const entity = entityOfId(session, input.entityId);
@@ -1613,7 +1681,8 @@ define(
             'Take back the link between a refund booking and its original booking, so the refund is booked on its own again. Returns whether a link was there.',
         schemaVersion: 1,
         input: s.resolveRefundInput,
-        effects: 'local',
+        effects: 'external',
+        idempotent: true,
         run: (input, context) => {
             const session = sessionOf(context);
             const entity = entityOfId(session, input.entityId);
@@ -1628,12 +1697,13 @@ define(
     'unassign_project',
     defineCatalogAction({
         name: 'unassign_project',
-        group: 'projects',
+        group: 'elster',
         description:
             'Take the project away from one or more bookings. A matching rule may still assign one afterwards. Returns the bookings that changed.',
         schemaVersion: 1,
         input: s.unassignProjectInput,
         effects: 'local',
+        idempotent: true,
         run: (input, context) => {
             const session = sessionOf(context);
             const entity = entityOfId(session, input.entityId);
@@ -1670,7 +1740,8 @@ define(
             'Record that one reminder stage of an open claim went out. It sends nothing itself — the reminder is written by hand. Returns the invoice, the stage and the day.',
         schemaVersion: 1,
         input: s.reminderStageInput,
-        effects: 'local',
+        effects: 'external',
+        idempotent: true,
         run: (input) => markiereMahnungVersandt(input.entityId, input.invoiceId, input.stage, { datum: input.today }),
     }),
 );
@@ -1684,7 +1755,8 @@ define(
             'Write the split of one booking: its parts, each with an amount, a category and a VAT rate. In a filed period nothing is written unless `despiteFiling` is set — then the answer asks for the confirmation. Returns the saved parts and the hint about double counting.',
         schemaVersion: 1,
         input: s.splitInput,
-        effects: 'local',
+        effects: 'external',
+        idempotent: true,
         run: async (input, context) => {
             const session = sessionOf(context);
             const entity = entityOfId(session, input.entityId);
@@ -1705,7 +1777,8 @@ define(
             'Take the split of one booking back: the booking counts as a whole again. In a filed period nothing is written unless `despiteFiling` is set — then the answer asks for the confirmation. Returns what applies afterwards.',
         schemaVersion: 1,
         input: s.splitInput,
-        effects: 'local',
+        effects: 'external',
+        idempotent: true,
         run: async (input, context) => {
             const session = sessionOf(context);
             const entity = entityOfId(session, input.entityId);
@@ -1721,12 +1794,13 @@ define(
     'assign_project',
     defineCatalogAction({
         name: 'assign_project',
-        group: 'projects',
+        group: 'elster',
         description:
             'Assign bookings to a project, or take the assignment back. A null project id means "no project", which wins over a matching rule. A rule can be remembered along with it, so later bookings follow it. Bookings that are not expenses of the year are skipped, not written. Returns the bookings that changed, stayed, followed the rule and were skipped.',
         schemaVersion: 1,
         input: s.assignProjectFullInput,
-        effects: 'local',
+        effects: 'external',
+        idempotent: true,
         run: async (input, context) => {
             const session = sessionOf(context);
             const entity = entityOfId(session, input.entityId);
@@ -1867,12 +1941,14 @@ define(
     'record_zve',
     defineCatalogAction({
         name: 'record_zve',
-        group: 'workspace',
+        group: 'filing',
         description:
             "Record (or replace) one year's assessed income tax (zvE) as read off a Bescheid. The value is written to the ledger and shows up in the zvE list from then on. Returns the recorded row.",
         schemaVersion: 1,
         input: s.recordZvEInput,
         effects: 'local',
+        requiresCapability: 'incomeTax',
+        defaultEntityKind: 'privat',
         run: (input) =>
             recordZvE({
                 jahr: input.jahr,
@@ -1888,12 +1964,14 @@ define(
     'remove_zve',
     defineCatalogAction({
         name: 'remove_zve',
-        group: 'workspace',
+        group: 'filing',
         description:
             "Remove one year's recorded assessed income tax (zvE) — the row a wrong Bescheid left behind. Returns whether a row was removed.",
         schemaVersion: 1,
         input: s.removeZvEInput,
         effects: 'local',
+        requiresCapability: 'incomeTax',
+        defaultEntityKind: 'privat',
         run: (input) => removeZvE(input.jahr, { entityId: input.entityId }),
     }),
 );
@@ -1902,12 +1980,14 @@ define(
     'suggest_zve',
     defineCatalogAction({
         name: 'suggest_zve',
-        group: 'financing',
+        group: 'filing',
         description:
             'Propose an assessed income tax (zvE) from the OCR text of a Paperless Bescheid: the proposed amount, the tax year and the matching lines verbatim. Reads only — nothing is written, and a person confirms the figure before it is recorded.',
         schemaVersion: 1,
         input: s.suggestZvEInput,
         effects: 'read',
+        requiresCapability: 'incomeTax',
+        defaultEntityKind: 'privat',
         network: true,
         run: (input) => suggestZvEFromDocument(input.belegId),
     }),

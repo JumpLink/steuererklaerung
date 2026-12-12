@@ -14,7 +14,7 @@ import {
     type McpSettings,
 } from '../../config/schema/app-settings.ts';
 import { ASSISTANT_AUTONOMY_ENV, isAssistantServer } from './change-log.ts';
-import { SELF_QUEUEING_TOOLS, writeTierOf } from './write-tiers.ts';
+import { isSelfQueueing, writeTierOf } from './write-tiers.ts';
 
 type Env = Record<string, string | undefined>;
 
@@ -50,7 +50,7 @@ export function writesExposed(mcp: McpSettings, env: Env = process.env): boolean
  * exactly like a hand-written one — there is no second path around ADR 0008.
  */
 export function needsApproval(tool: string, autonomy: AssistantAutonomy): boolean {
-    if ((SELF_QUEUEING_TOOLS as readonly string[]).includes(tool)) return false;
+    if (isSelfQueueing(tool)) return false;
     if (autonomy === 'confirm-writes') return writeTierOf(tool) !== null;
     if (autonomy === 'autonomous') return writeTierOf(tool) === 'approval';
     return false;

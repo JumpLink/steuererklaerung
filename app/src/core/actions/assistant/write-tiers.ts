@@ -25,11 +25,14 @@ import { MCP_SERVER_NAME } from '../mcp-clients.ts';
 export const APPROVAL_TOOLS = ['elster_lock_period', 'invoices_cancel', 'request_submission'] as const;
 
 /**
- * Tools that queue themselves: `request_submission` checks readiness first and stores a structured
- * summary for the app's own dialog; `request_bank_fetch` stores the operation for the app, which
- * makes the call and answers the TAN. The server must not wrap either in the generic queue.
+ * Hand-written tools that queue themselves: `request_submission` checks readiness first and stores
+ * a structured summary for the app's own dialog. The server must not wrap it in the generic queue.
+ *
+ * A catalog action says the same through its own `selfQueueing` flag (`request_bank_fetch` stores
+ * the operation for the app, which makes the call and answers the TAN) — see {@link isSelfQueueing}.
+ * The name is listed here only because the hand-written tool has no action to carry the flag.
  */
-export const SELF_QUEUEING_TOOLS = ['request_submission', 'request_bank_fetch'] as const;
+export const SELF_QUEUEING_TOOLS = ['request_submission'] as const;
 
 /**
  * Withheld — never registered for the assistant, so it does not appear in `tools/list` at all.
@@ -121,10 +124,16 @@ const CATALOG_TOOL_TIERS = new Map<string, WriteTier>();
  * schemas and names cannot be read here. The MCP layer reads them (it already has the catalog)
  * and passes the results in.
  */
-const CATALOG_FACTS = new Map<
-    string,
-    { secretFields: readonly string[]; twinOfGated: boolean; isRead: boolean; needsApproval?: boolean }
->();
+export interface CatalogToolFacts {
+    secretFields: readonly string[];
+    twinOfGated: boolean;
+    isRead: boolean;
+    needsApproval?: boolean;
+    /** The action's own `selfQueueing` flag. */
+    selfQueueing?: boolean;
+}
+
+const CATALOG_FACTS = new Map<string, CatalogToolFacts>();
 
 /**
  * The tier of a generated catalog tool — derived, never written by hand.
@@ -164,10 +173,7 @@ export function catalogToolTier(actionName: string): WriteTier | null {
  */
 export function registerCatalogToolTiers(
     names: readonly string[],
-    facts: ReadonlyMap<
-        string,
-        { secretFields: readonly string[]; twinOfGated: boolean; isRead: boolean; needsApproval?: boolean }
-    > = new Map(),
+    facts: ReadonlyMap<string, CatalogToolFacts> = new Map(),
 ): void {
     CATALOG_FACTS.clear();
     for (const [name, fact] of facts) CATALOG_FACTS.set(name, fact);
@@ -193,10 +199,7 @@ export function registerCatalogToolTiers(
  */
 export function addCatalogToolTiers(
     names: readonly string[],
-    facts: ReadonlyMap<
-        string,
-        { secretFields: readonly string[]; twinOfGated: boolean; isRead: boolean; needsApproval?: boolean }
-    > = new Map(),
+    facts: ReadonlyMap<string, CatalogToolFacts> = new Map(),
 ): void {
     for (const [name, fact] of facts) CATALOG_FACTS.set(name, fact);
     for (const name of names) {
@@ -214,12 +217,7 @@ export function clearCatalogToolTiers(): void {
 /** Prefixes an agent may put in front of a tool name: `steuererklaerung.x` (ACP) or `steuererklaerung_x` (opencode). */
 const SERVER_PREFIXES = [`${MCP_SERVER_NAME}.`, `${MCP_SERVER_NAME}_`];
 
-/**
- * The tier of a tool, or `null` when the name is not a write tool of this app (a read, or something
- * that is not ours at all). The name arrives from the agent, so case, padding and the server prefix
- * must not decide the answer.
- */
-export function writeTierOf(name: string): WriteTier | null {
+function toolKey(name: string): string {
     let key = name.trim().toLowerCase();
     for (const prefix of SERVER_PREFIXES) {
         if (key.startsWith(prefix)) {
@@ -227,6 +225,25 @@ export function writeTierOf(name: string): WriteTier | null {
             break;
         }
     }
+    return key;
+}
+
+/**
+ * Whether a tool queues its own approval request: a hand-written one named in
+ * {@link SELF_QUEUEING_TOOLS}, or a catalog tool whose action carries `selfQueueing`.
+ */
+export function isSelfQueueing(name: string): boolean {
+    const key = toolKey(name);
+    return (SELF_QUEUEING_TOOLS as readonly string[]).includes(key) || CATALOG_FACTS.get(key)?.selfQueueing === true;
+}
+
+/**
+ * The tier of a tool, or `null` when the name is not a write tool of this app (a read, or something
+ * that is not ours at all). The name arrives from the agent, so case, padding and the server prefix
+ * must not decide the answer.
+ */
+export function writeTierOf(name: string): WriteTier | null {
+    const key = toolKey(name);
     return TIER_OF.get(key) ?? CATALOG_TOOL_TIERS.get(key) ?? null;
 }
 
