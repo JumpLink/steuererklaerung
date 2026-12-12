@@ -56,8 +56,8 @@ assert(tools.length >= 60, `expected >= 60 tools, got ${tools.length}`);
 // its own smoke test.
 const toolNames = new Set(tools.map((t) => t.name));
 for (const name of [
-    'paperless_search_documents',
-    'qonto_search_transactions',
+    'search_paperless_documents',
+    'search_qonto_transactions',
     'search_transactions',
     'elster_euer_report',
     'invoices_list',
@@ -70,16 +70,16 @@ console.log(`OK: MCP stdio server on GJS — ${tools.length} tools (server ${inf
 
 // A real tools/call. Tolerate an environment without the backing store or credentials (e.g.
 // headless CI): we assert the server answers with a well-formed result, not that it succeeds.
-// paperless_list_tags takes no arguments, so this exercises a real round trip rather than
+// list_paperless_tags takes no arguments, so this exercises a real round trip rather than
 // bouncing off input validation.
-const res = await client.callTool({ name: 'paperless_list_tags', arguments: {} });
-assert(Array.isArray(res.content) && res.content.length > 0, 'paperless_list_tags returned no content');
+const res = await client.callTool({ name: 'list_paperless_tags', arguments: {} });
+assert(Array.isArray(res.content) && res.content.length > 0, 'list_paperless_tags returned no content');
 if (res.isError) {
-    console.log(`OK: paperless_list_tags callable (unreachable here: ${String(res.content[0].text).slice(0, 80)})`);
+    console.log(`OK: list_paperless_tags callable (unreachable here: ${String(res.content[0].text).slice(0, 80)})`);
 } else {
     const tags = JSON.parse(res.content[0].text);
     assert(Array.isArray(tags), 'expected an array of tags');
-    console.log(`OK: paperless_list_tags → ${tags.length} tag(s)`);
+    console.log(`OK: list_paperless_tags → ${tags.length} tag(s)`);
 }
 
 await client.close();

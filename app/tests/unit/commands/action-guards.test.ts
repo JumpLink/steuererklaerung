@@ -355,6 +355,21 @@ export default async () => {
             expect(CATALOG['cancel_outgoing_invoice'].approval).toBe(true);
         });
 
+        await it('queues the finalizing of a Qonto invoice instead of issuing it', async () => {
+            // A finalized invoice has its number and is legally issued: the person decides.
+            expect(CATALOG['finalize_qonto_invoice'].approval).toBe(true);
+            const { server, handlers } = stubServer();
+            routeWritesThroughApprovals(server, { session: 'ses_t', autonomy: 'autonomous' });
+            routeWritesThroughCommands(server, { dbPath, device: 'device-test', origin: 'mcp' });
+            registerAllCatalogTools(server);
+
+            expect(needsApproval('finalize_qonto_invoice', 'autonomous')).toBe(true);
+            const result = (await handlers.finalize_qonto_invoice({ invoiceId: 'inv_1', confirm: true })) as ToolResult;
+            expect((JSON.parse(result.content[0].text) as { status?: string }).status).toBe('approval_pending');
+            // Queued, not run: no call to Qonto, nothing journalled.
+            expect(journalRows(dbPath).length).toBe(0);
+        });
+
         await it('does not wrap a self-queueing action in the generic queue', async () => {
             const { server, handlers } = stubServer();
             const router = routeWritesThroughApprovals(server, { session: 'ses_t', autonomy: 'confirm-writes' });

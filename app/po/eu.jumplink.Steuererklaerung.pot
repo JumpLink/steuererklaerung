@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eu.jumplink.Steuererklaerung\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/steuererklaerung/issues\n"
-"POT-Creation-Date: 2026-12-12 09:54+0100\n"
+"POT-Creation-Date: 2026-12-12 10:11+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1871,6 +1871,10 @@ msgstr[1] ""
 msgid "Error: {message}"
 msgstr ""
 
+#: src/core/actions/paperless/view.ts:170
+msgid "The name is required."
+msgstr ""
+
 #: src/core/actions/projects.ts:164
 msgid "There is no contact “{id}” for {entity} (see `contacts list`)."
 msgstr ""
@@ -1916,6 +1920,10 @@ msgid ""
 "project."
 msgstr ""
 
+#: src/core/actions/qonto.ts:71
+msgid "No bankAccountId given and QONTO_DEFAULT_BANK_ACCOUNT_ID is not set."
+msgstr ""
+
 #: src/core/actions/recurring-invoice-mail.ts:82
 #: src/core/actions/recurring-invoices.ts:371
 msgid ""
@@ -1942,6 +1950,12 @@ msgstr ""
 
 #: src/core/actions/recurring-schedules.ts:40
 msgid "No free id found for “{base}”."
+msgstr ""
+
+#: src/core/actions/sync/cross-system.ts:94
+msgid ""
+"Document {id} has no qonto_transaction_id. Provide qontoTransactionId "
+"manually or match the transaction first."
 msgstr ""
 
 #: src/core/actions/time.ts:351 src/core/actions/time.ts:397

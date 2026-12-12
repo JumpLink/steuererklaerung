@@ -93,24 +93,13 @@ export const TOOL_EFFECTS: Record<string, ActionEffects> = {
     elster_lock_period: 'local',
 
     // ── Paperless: a remote DMS ─────────────────────────────────────────────────────────────
-    paperless_update_document: 'external',
-    paperless_upload_document: 'external',
-    paperless_create_correspondent: 'external',
     link_documents: 'external',
-
-    // ── Qonto: a remote accounting back-end ─────────────────────────────────────────────────
-    create_outgoing_invoice_draft: 'external',
-    qonto_finalize_invoice: 'external',
 
     // ── The DMS workflow: the back-end may BE Paperless, and the match reads a document ─────
     dms_apply_metadata: 'external',
     dms_set_payment_status: 'external',
     dms_apply_reconcile_open_items: 'external',
     dms_apply_fints_statements: 'external',
-
-    // ── Across the systems ──────────────────────────────────────────────────────────────────
-    match_transaction_to_document: 'external',
-    push_document_to_qonto: 'external',
 
     // ── Mail: IMAP/SMTP ─────────────────────────────────────────────────────────────────────
     belege_mail_abrufen: 'external',

@@ -44,6 +44,12 @@ export async function paperlessDocumentTypes(params: ListDocumentTypesParams = {
     return listDocumentTypes(params);
 }
 
+/** Every document type across all pages, in the paginated shape. */
+export async function paperlessDocumentTypesAll() {
+    const results = await fetchAllPages((page, pageSize) => listDocumentTypes({ page_size: pageSize, page }));
+    return { count: results.length, next: null, previous: null, results };
+}
+
 export async function paperlessDocumentType(id: number) {
     return getDocumentType(id);
 }

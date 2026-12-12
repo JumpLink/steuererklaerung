@@ -51,8 +51,6 @@ export const WITHHELD_TOOLS = ['submit_filing', 'sign_off_filing'] as const;
 export const AUTONOMOUS_TOOLS = [
     'revoke_signoff',
     'invoices_delete_draft',
-    'match_transaction_to_document',
-    'push_document_to_qonto',
     'dms_apply_metadata',
     'dms_set_payment_status',
     'dms_apply_reconcile_open_items',
@@ -76,11 +74,6 @@ export const AUTONOMOUS_TOOLS = [
     'invoices_mark_paid',
     'invoices_doppelzahlung_decide',
     'forderungen_mahnung_versandt',
-    'paperless_update_document',
-    'paperless_upload_document',
-    'paperless_create_correspondent',
-    'create_outgoing_invoice_draft',
-    'qonto_finalize_invoice',
 ] as const;
 
 export type WriteTier = 'autonomous' | 'approval' | 'withheld';

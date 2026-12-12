@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eu.jumplink.Steuererklaerung\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/steuererklaerung/issues\n"
-"POT-Creation-Date: 2026-12-12 09:54+0100\n"
+"POT-Creation-Date: 2026-12-12 10:11+0100\n"
 "PO-Revision-Date: 2026-10-09 19:00+0200\n"
 "Last-Translator: Steuererklärung contributors\n"
 "Language-Team: German\n"
@@ -2147,6 +2147,10 @@ msgstr[1] "{count} Fehler"
 msgid "Error: {message}"
 msgstr "Fehler: {message}"
 
+#: src/core/actions/paperless/view.ts:170
+msgid "The name is required."
+msgstr "Der Name ist erforderlich."
+
 #: src/core/actions/projects.ts:164
 msgid "There is no contact “{id}” for {entity} (see `contacts list`)."
 msgstr "Kontakt „{id}“ gibt es für {entity} nicht (siehe `contacts list`)."
@@ -2195,6 +2199,10 @@ msgstr ""
 "Das Muster „{pattern}“ gibt es für mehrere Projekte ({projects}) — Projekt "
 "angeben."
 
+#: src/core/actions/qonto.ts:71
+msgid "No bankAccountId given and QONTO_DEFAULT_BANK_ACCOUNT_ID is not set."
+msgstr "Es wurde keine bankAccountId angegeben und QONTO_DEFAULT_BANK_ACCOUNT_ID ist nicht gesetzt."
+
 #: src/core/actions/recurring-invoice-mail.ts:82
 #: src/core/actions/recurring-invoices.ts:371
 msgid ""
@@ -2225,6 +2233,14 @@ msgstr "Für das Versandkonto liegt kein Passwort im Schlüsselbund."
 #: src/core/actions/recurring-schedules.ts:40
 msgid "No free id found for “{base}”."
 msgstr "Keine freie Id für „{base}“ gefunden."
+
+#: src/core/actions/sync/cross-system.ts:94
+msgid ""
+"Document {id} has no qonto_transaction_id. Provide qontoTransactionId "
+"manually or match the transaction first."
+msgstr ""
+"Dokument {id} hat keine qonto_transaction_id. Gib qontoTransactionId von "
+"Hand an oder ordne die Transaktion zuerst zu."
 
 #: src/core/actions/time.ts:351 src/core/actions/time.ts:397
 msgid "Project “{project}” belongs to contact {owner}, not to {contact}."

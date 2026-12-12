@@ -16,7 +16,7 @@ source and every AI metadata decision records **why** it was made.
   post-step in `src/core/actions/paperless/review-metadata.ts` —
   `buildAiNoteRationale` + `applyAiNoteToPayload`, gated by `--dry-run`); external
   agents must set the same field via `dms_apply_metadata` (any DMS back-end) or
-  `paperless_update_document` (Paperless only).
+  `update_paperless_document` (Paperless only).
 - **Backend-agnostic inbox tools (`dms_*`, ADR 0003).** `dms_list_inbox`,
   `dms_get_document`, `dms_propose_metadata` (dry run), `dms_apply_metadata`,
   `dms_set_payment_status`, `dms_match_payment`, and the vocabulary reads
