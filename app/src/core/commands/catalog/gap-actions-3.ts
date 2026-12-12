@@ -481,7 +481,7 @@ const GAP_ACTIONS_3 = {
      * `buildTaxReturnPlan`.
      */
     tax_return_plan: defineCatalogAction({
-        group: 'elster',
+        group: 'filing',
         name: 'tax_return_plan',
         description:
             'Build the step-by-step readiness plan for a tax year: which forms are complete, which are missing and which blocks the filing. Read-only: nothing is written and nothing is journaled. Returns the plan as data.',
@@ -497,6 +497,7 @@ const GAP_ACTIONS_3 = {
                 .describe('The store account keys to sum. Omit for the entity’s own accounts.'),
         }),
         effects: 'read',
+        requiresCapability: 'electronicFiling',
         network: true,
         run: async (input) => {
             const entity = entityFor(input.entityId);

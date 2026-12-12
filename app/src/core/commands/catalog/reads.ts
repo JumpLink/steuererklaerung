@@ -298,6 +298,7 @@ export const READ_ACTIONS = {
             path: manifestPathSchema,
         }),
         effects: 'read',
+        requiresCapability: 'vatReturn',
         network: true,
         run: async (input) => {
             const elster = reportElsterConfig(input.entityId, input.path);
@@ -327,6 +328,7 @@ export const READ_ACTIONS = {
             path: manifestPathSchema,
         }),
         effects: 'read',
+        requiresCapability: 'tradeTax',
         network: true,
         run: async (input) => {
             const elster = reportElsterConfig(input.entityId, input.path);
@@ -357,6 +359,7 @@ export const READ_ACTIONS = {
             path: manifestPathSchema,
         }),
         effects: 'read',
+        requiresCapability: 'taxFiling',
         network: true,
         run: async (input) => {
             const elster = reportElsterConfig(input.entityId, input.path);

@@ -174,6 +174,9 @@ export const CATALOG_COVERAGE: Record<string, CatalogCoverage> = {
     // ── The filings ─────────────────────────────────────────────────────────────────────────
     // `create_filing_snapshot` calls the same createFilingSnapshot.
     create_filing_snapshot: { state: 'covered', tool: 'create_filing_snapshot' },
+    // `elster_lock_period` calls the same lockLedgerPeriod. The action carries the APPROVAL flag
+    // itself, so it keeps the person's decision whichever name it is exposed under.
+    lock_period: { state: 'covered', tool: 'elster_lock_period' },
     // A twin of the WITHHELD tool `sign_off_filing`: it would be a second, ungated door to the
     // person's own confirmation of a return. Exempt — the withheld tool is the only way.
     // Person-only (d) besides: the sign-off is the person's declaration.
@@ -640,6 +643,47 @@ export function coveredActions(): string[] {
         .filter(([, coverage]) => coverage.state === 'covered')
         .map(([name]) => name)
         .sort();
+}
+
+/**
+ * The actions whose hand-written tool does the SAME write only in part, or that the coverage table
+ * does not name because the action is `generated` (or exempt) and the tool still exists — action →
+ * the hand-written tool it stands in for.
+ *
+ * Together with the `covered` entries these are the PAIRS the guard tests compare: whatever a
+ * hand-written tool guards (tax capability, row hash, approval, effects, group), its counterpart
+ * action must guard the same, so deleting the tool loses nothing. An entry leaves this table with
+ * the tool it names (issue #304, step 2c).
+ */
+export const PARTIAL_COUNTERPARTS: Readonly<Record<string, string>> = {
+    // The catalog action only unlinks; the tool's ja/nein branch has no action yet.
+    resolve_refund: 'erstattung_entscheiden',
+    // The tool adds the model stamp and the review flag.
+    update_receipt_metadata: 'dms_apply_metadata',
+    // The catalog saves the whole list / from a document; the tool adds or drops one rule.
+    save_dokument_regeln: 'dokumentregel_merken',
+    nimm_dokument_regel_zurueck: 'dokumentregel_entfernen',
+    // The tool's readiness adds the snapshot.
+    tax_return_plan: 'elster_submit_readiness',
+    // `elster_zve` is the READ of the recorded years; its three writes are catalog actions.
+    record_zve: 'elster_zve',
+    remove_zve: 'elster_zve',
+    suggest_zve: 'elster_zve',
+    // The twins of the withheld tools (exempt: the tool is the only door).
+    sign_off_filing: 'sign_off_filing',
+    submit_filing: 'submit_filing',
+    // The un-assign branch of `projekt_zuordnen`.
+    unassign_project: 'projekt_zuordnen',
+};
+
+/**
+ * The hand-written tool that stands for this catalog action — a `covered` tool or a
+ * {@link PARTIAL_COUNTERPARTS} entry — or `null` when no hand-written tool does.
+ */
+export function handCounterpartOf(actionName: string): string | null {
+    const coverage = CATALOG_COVERAGE[actionName];
+    if (coverage?.state === 'covered') return coverage.tool;
+    return PARTIAL_COUNTERPARTS[actionName] ?? null;
 }
 
 /** The catalog actions that are deliberately not exposed, by name. */

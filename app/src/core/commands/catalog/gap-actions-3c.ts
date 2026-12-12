@@ -90,6 +90,7 @@ const GAP_ACTIONS_3C = {
             to: z.string().optional().describe('transactions only: last day of the period (YYYY-MM-DD).'),
         }),
         effects: 'local',
+        selfQueueing: true,
         run: (input) => {
             const record = requestBankFetch(input, assistantSessionId() ?? 'assistant');
             return {

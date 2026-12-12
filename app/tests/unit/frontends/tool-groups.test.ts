@@ -123,7 +123,6 @@ export default async () => {
                 'financing_loan_plan',
                 'financing_max_loan',
                 'financing_mix',
-                'suggest_zve',
             ]);
         });
 
