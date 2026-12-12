@@ -15,12 +15,12 @@ source and every AI metadata decision records **why** it was made.
   `paperless review-metadata` action writes it automatically (deterministic
   post-step in `src/core/actions/paperless/review-metadata.ts` —
   `buildAiNoteRationale` + `applyAiNoteToPayload`, gated by `--dry-run`); external
-  agents must set the same field via `dms_apply_metadata` (any DMS back-end) or
+  agents must set the same field via `apply_document_metadata` (any DMS back-end) or
   `update_paperless_document` (Paperless only).
-- **Backend-agnostic inbox tools (`dms_*`, ADR 0003).** `dms_list_inbox`,
-  `dms_get_document`, `dms_propose_metadata` (dry run), `dms_apply_metadata`,
-  `dms_set_payment_status`, `dms_match_payment`, and the vocabulary reads
-  `dms_list_document_types` / `dms_list_correspondents` / `dms_list_tags`; apply writes
+- **Backend-agnostic inbox tools (ADR 0003).** `list_dms_inbox`,
+  `get_dms_document`, `propose_document_metadata` (dry run), `apply_document_metadata`,
+  `set_payment_status`, `match_payment`, and the vocabulary reads
+  `list_dms_document_types` / `list_dms_correspondents` / `list_dms_tags`; apply writes
   correspondent, type, tags (`tags_add`/`tags_remove`) and direction by id or exact name,
   creating unknown ones only with `create: true` (`src/frontends/mcp/tools/dms.ts`,
   logic in `src/core/actions/dms/inbox.ts`). The write tools sit behind

@@ -96,8 +96,6 @@ function journalRows(dbPath: string) {
  */
 const EFFECTS_EXCEPTIONS: Record<string, string> = {
     set_project_assignment: 'entscheideProjekt writes the ledger only — the session-building branch is assign_project.',
-    nimm_dokument_regel_zurueck:
-        'The action fetches the document through the provider (external); the tool only drops one rule from the local list.',
     unassign_project:
         'nimmProjektEntscheidungZurueck writes the ledger only — the session-building branch is assign_project.',
 };

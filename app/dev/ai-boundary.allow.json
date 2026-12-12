@@ -14,7 +14,7 @@
             "ohneKi": "Eingangsrechnungen, die E-Rechnungen sind, liest der Handler direkt aus dem Datensatz, ohne KI-Aufruf; Scans und PDFs ohne Datensatz lassen sich in der Eingabemaske von Hand pflegen."
         },
         "src/core/actions/paperless/classify-documents.ts": {
-            "ohneKi": "Paperless ordnet Korrespondent, Dokumenttyp und Schlagwörter nach eigenen Regeln (Muster + Verfahren) selbst zu; die App zeigt nur, welche Regel gegriffen hat (`paperless/zuordnung.ts`, CLI `paperless zuordnung`, Beleg-Eingang, MCP `dokument_herkunft`). Für das eingebaute DMS legen die Dokumentregeln (`actions/dokumentregeln.ts`, „Als Regel merken“ im Beleg-Dialog, CLI `belege`) Dokumenttyp, Kategorie und Richtung beim Hinzufügen fest, vor jeder KI."
+            "ohneKi": "Paperless ordnet Korrespondent, Dokumenttyp und Schlagwörter nach eigenen Regeln (Muster + Verfahren) selbst zu; die App zeigt nur, welche Regel gegriffen hat (`paperless/zuordnung.ts`, CLI `paperless zuordnung`, Beleg-Eingang, MCP `get_document_origin`). Für das eingebaute DMS legen die Dokumentregeln (`actions/dokumentregeln.ts`, „Als Regel merken“ im Beleg-Dialog, CLI `belege`) Dokumenttyp, Kategorie und Richtung beim Hinzufügen fest, vor jeder KI."
         },
         "src/core/actions/paperless/review-metadata.ts": {
             "ohneKi": "Paperless ordnet Korrespondent, Dokumenttyp und Schlagwörter nach eigenen Regeln selbst zu; die App zeigt nur, welche Regel gegriffen hat (`paperless/zuordnung.ts`). Für das eingebaute DMS füllen die Dokumentregeln (`actions/dokumentregeln.ts`) die Felder beim Hinzufügen vor jeder KI, und der Beleg-Dialog lässt jedes Feld von Hand ändern; die KI ergänzt nur, was keine Regel gesetzt hat."
@@ -30,6 +30,9 @@
         },
         "src/core/commands/catalog/reads-contacts-contracts.ts": {
             "ohneKi": "Nur `suggest_contract_from_document` berührt die KI, und das nur über `contracts-extract.ts` (Vorbelegung, siehe dort); jeder Vertrag lässt sich im Vertrags-Dialog bzw. mit `contracts speichern` von Hand eintragen, und die Aktion prüft `contractExtractionAvailable()` — bei ausgeschalteter KI liest sie nichts."
+        },
+        "src/core/commands/catalog/dms-document-actions.ts": {
+            "ohneKi": "Die Aktionen rufen selbst keine KI auf (der Aufrufer liefert die Werte); sie berühren sie nur indirekt über `dms/inbox.ts`. Von Hand pflegt man Metadaten und Zahlstatus im Beleg-Dialog der Oberfläche bzw. mit der CLI."
         },
         "src/core/actions/assistant/chat.ts": {
             "ohneKi": "Die Oberfläche bietet dieselben Antworten als Filter, Hinweise und Auswertungen; der Assistent ist nur eine zweite Tür."

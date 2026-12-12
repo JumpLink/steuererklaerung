@@ -9,6 +9,10 @@
 > `match_contract`, `suggest_contract_from_document`, `list_contract_deadlines`, `save_contract`,
 > `archive_contract`, `decide_contract_transaction` and `link_contract_document`. The text below
 > keeps the names of its day.
+>
+> The `dms_*` plan/apply tools named here are now `plan_reconcile_open_items` /
+> `apply_reconcile_open_items`, `plan_fints_statements` / `apply_fints_statements` and
+> `propose_document_metadata` / `apply_document_metadata`.
 
 - Status: **Accepted** — superseded in part by [ADR 0008](0008-assistant-autonomy-and-approvals.md)
 - Date: 2026-11-11

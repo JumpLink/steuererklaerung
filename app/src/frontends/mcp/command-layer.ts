@@ -73,10 +73,6 @@ type Handler = (...a: unknown[]) => unknown;
  * filled in.
  */
 export const TOOL_EFFECTS: Record<string, ActionEffects> = {
-    // ── Document rules: a local rules file, no ledger, no network ───────────────────────────
-    dokumentregel_merken: 'local',
-    dokumentregel_entfernen: 'local',
-
     // ── ELSTER decisions: the ledger only ─────────────────────────────────────────────────
     // These read the enriched booking list, which the presenter session builds from the EÜR
     // aggregate AND the document list. With Paperless as the DMS, BOTH are HTTP calls — so the
@@ -91,18 +87,6 @@ export const TOOL_EFFECTS: Record<string, ActionEffects> = {
     // A manual classification decision is a pure ledger write — no read of the session at all.
     record_classification: 'local',
     elster_lock_period: 'local',
-
-    // ── Paperless: a remote DMS ─────────────────────────────────────────────────────────────
-    link_documents: 'external',
-
-    // ── The DMS workflow: the back-end may BE Paperless, and the match reads a document ─────
-    dms_apply_metadata: 'external',
-    dms_set_payment_status: 'external',
-    dms_apply_reconcile_open_items: 'external',
-    dms_apply_fints_statements: 'external',
-
-    // ── Mail: IMAP/SMTP ─────────────────────────────────────────────────────────────────────
-    belege_mail_abrufen: 'external',
 
     // ── Filings: a snapshot may read Paperless, a submission talks to ERiC ──────────────────
     create_filing_snapshot: 'external',

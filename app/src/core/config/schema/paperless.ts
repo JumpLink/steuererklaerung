@@ -103,7 +103,7 @@ const TagIdsSchema = z.object({
     wastewater: nonNegativeInt,
     /** AI found a discrepancy needing human review ("KI-Konflikt"). */
     ai_conflict: nonNegativeInt,
-    /** Inbox: documents waiting for review ("Neu"). Read by the backend-agnostic dms_list_inbox tool. */
+    /** Inbox: documents waiting for review ("Neu"). Read by the backend-agnostic list_dms_inbox tool. */
     inbox: nonNegativeInt,
 });
 

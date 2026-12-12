@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eu.jumplink.Steuererklaerung\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/steuererklaerung/issues\n"
-"POT-Creation-Date: 2026-12-12 10:11+0100\n"
+"POT-Creation-Date: 2026-12-12 10:27+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -68,7 +68,7 @@ msgstr ""
 
 #: ../app-android/app/ui/beleg-detail-view.ts:21
 #: src/frontends/desktop/views/beleg-metadaten-dialog.ts:85
-#: src/frontends/desktop/views/einstellungen/klassifizierung.ts:378
+#: src/frontends/desktop/views/einstellungen/klassifizierung.ts:377
 msgid "Correspondent"
 msgstr ""
 
@@ -152,9 +152,9 @@ msgstr ""
 #: src/frontends/desktop/views/aufteilen-dialog.ts:121
 #: src/frontends/desktop/views/beleg-metadaten-dialog.ts:218
 #: src/frontends/desktop/views/einstellungen/kinder.ts:174
-#: src/frontends/desktop/views/einstellungen/klassifizierung.ts:224
-#: src/frontends/desktop/views/einstellungen/klassifizierung.ts:318
-#: src/frontends/desktop/views/einstellungen/klassifizierung.ts:423
+#: src/frontends/desktop/views/einstellungen/klassifizierung.ts:223
+#: src/frontends/desktop/views/einstellungen/klassifizierung.ts:317
+#: src/frontends/desktop/views/einstellungen/klassifizierung.ts:422
 #: src/frontends/desktop/views/kontakt-form-dialog.ts:84
 #: src/frontends/desktop/views/kontakt-form-dialog.ts:118
 #: src/frontends/desktop/views/konten-view.ts:991
@@ -298,6 +298,18 @@ msgstr ""
 
 #: src/core/actions/contracts.ts:111
 msgid "Unknown contract {id}."
+msgstr ""
+
+#: src/core/actions/dms/payment-match.ts:15
+msgid "Document {id} was not found."
+msgstr ""
+
+#: src/core/actions/dokumentregeln-view.ts:18
+msgid "Unknown entity “{id}”."
+msgstr ""
+
+#: src/core/actions/dokumentregeln-view.ts:47
+msgid "Receipt {id} was not found."
 msgstr ""
 
 #: src/core/actions/elster/cross-checks.ts:121
@@ -1869,6 +1881,16 @@ msgstr[1] ""
 
 #: src/core/actions/mail-eingang.ts:288
 msgid "Error: {message}"
+msgstr ""
+
+#: src/core/actions/paperless/link-documents.ts:47
+msgid "sourceDocumentId and targetDocumentId must differ."
+msgstr ""
+
+#: src/core/actions/paperless/link-documents.ts:52
+msgid ""
+"Required documentlink custom field(s) not set up yet. Run \"paperless setup-"
+"fields\" first."
 msgstr ""
 
 #: src/core/actions/paperless/view.ts:170
@@ -6388,7 +6410,7 @@ msgid "Linking failed"
 msgstr ""
 
 #: src/frontends/desktop/views/beleg-metadaten-dialog.ts:55
-#: src/frontends/desktop/views/einstellungen/klassifizierung.ts:339
+#: src/frontends/desktop/views/einstellungen/klassifizierung.ts:338
 msgid "Incoming (expense)"
 msgstr ""
 
@@ -6408,7 +6430,7 @@ msgid "Date (YYYY-MM-DD)"
 msgstr ""
 
 #: src/frontends/desktop/views/beleg-metadaten-dialog.ts:89
-#: src/frontends/desktop/views/einstellungen/klassifizierung.ts:380
+#: src/frontends/desktop/views/einstellungen/klassifizierung.ts:379
 msgid "Document type"
 msgstr ""
 
@@ -6428,7 +6450,7 @@ msgid "Gross"
 msgstr ""
 
 #: src/frontends/desktop/views/beleg-metadaten-dialog.ts:122
-#: src/frontends/desktop/views/einstellungen/klassifizierung.ts:385
+#: src/frontends/desktop/views/einstellungen/klassifizierung.ts:384
 msgid "Direction"
 msgstr ""
 
@@ -7706,7 +7728,7 @@ msgid "Edit"
 msgstr ""
 
 #: src/frontends/desktop/views/einstellungen/klassifizierung.ts:102
-#: src/frontends/desktop/views/einstellungen/klassifizierung.ts:244
+#: src/frontends/desktop/views/einstellungen/klassifizierung.ts:243
 msgid "Supplier → category"
 msgstr ""
 
@@ -7719,7 +7741,7 @@ msgid "Could not read the document rules: {error}"
 msgstr ""
 
 #: src/frontends/desktop/views/einstellungen/klassifizierung.ts:139
-#: src/frontends/desktop/views/einstellungen/klassifizierung.ts:354
+#: src/frontends/desktop/views/einstellungen/klassifizierung.ts:353
 msgid "Receipt → document type, category"
 msgstr ""
 
@@ -7729,74 +7751,74 @@ msgid ""
 "when a receipt is added, before any AI."
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/klassifizierung.ts:193
-#: src/frontends/desktop/views/einstellungen/klassifizierung.ts:259
+#: src/frontends/desktop/views/einstellungen/klassifizierung.ts:192
+#: src/frontends/desktop/views/einstellungen/klassifizierung.ts:258
 msgid "Text in the payment reference"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/klassifizierung.ts:197
+#: src/frontends/desktop/views/einstellungen/klassifizierung.ts:196
 msgid "Remove entry — changes the classification of years already booked"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/klassifizierung.ts:222
+#: src/frontends/desktop/views/einstellungen/klassifizierung.ts:221
 msgid "Add line"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/klassifizierung.ts:251
+#: src/frontends/desktop/views/einstellungen/klassifizierung.ts:250
 msgid ""
 "These rules take effect BEFORE the built-in keyword list — so your own rule "
 "wins over a general keyword that would catch the same text."
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/klassifizierung.ts:261
-#: src/frontends/desktop/views/einstellungen/klassifizierung.ts:382
+#: src/frontends/desktop/views/einstellungen/klassifizierung.ts:260
+#: src/frontends/desktop/views/einstellungen/klassifizierung.ts:381
 msgid "Category (SKR03, as in the EÜR)"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/klassifizierung.ts:265
+#: src/frontends/desktop/views/einstellungen/klassifizierung.ts:264
 msgid "Remove rule — changes the classification of years already booked"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/klassifizierung.ts:281
+#: src/frontends/desktop/views/einstellungen/klassifizierung.ts:280
 msgid "{count} exception"
 msgid_plural "{count} exceptions"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/frontends/desktop/views/einstellungen/klassifizierung.ts:284
+#: src/frontends/desktop/views/einstellungen/klassifizierung.ts:283
 msgid ""
 "Bookings deselected when the rule was created — the rule leaves them out."
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/klassifizierung.ts:287
+#: src/frontends/desktop/views/einstellungen/klassifizierung.ts:286
 msgctxt "exceptions"
 msgid "Clear"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/klassifizierung.ts:291
+#: src/frontends/desktop/views/einstellungen/klassifizierung.ts:290
 msgid "Clear exceptions — the rule then catches these bookings again"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/klassifizierung.ts:316
-#: src/frontends/desktop/views/einstellungen/klassifizierung.ts:421
+#: src/frontends/desktop/views/einstellungen/klassifizierung.ts:315
+#: src/frontends/desktop/views/einstellungen/klassifizierung.ts:420
 msgid "Add rule"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/klassifizierung.ts:340
+#: src/frontends/desktop/views/einstellungen/klassifizierung.ts:339
 msgid "Outgoing (revenue)"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/klassifizierung.ts:361
+#: src/frontends/desktop/views/einstellungen/klassifizierung.ts:360
 msgid ""
 "When a receipt is added, the first matching rule fills what is still empty — "
 "before the AI. Removing a rule changes no existing receipt."
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/klassifizierung.ts:376
+#: src/frontends/desktop/views/einstellungen/klassifizierung.ts:375
 msgid "Text in the receipt (sender, title, file name)"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/klassifizierung.ts:397
+#: src/frontends/desktop/views/einstellungen/klassifizierung.ts:396
 msgid "Remove rule — existing receipts keep their values"
 msgstr ""
 

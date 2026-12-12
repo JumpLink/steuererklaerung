@@ -137,7 +137,7 @@ states it is in:
 The table has **190 entries** — one per catalog action (114 writes and 76 reads), and a test fails if
 an action is missing from it or an entry points at nothing. The current split:
 
-- **28 `covered`** — `mail_fetch` → `belege_mail_abrufen`, `save_contact` → `save_contact`,
+- **28 `covered`** — `save_contact` → `save_contact`,
   `cancel_outgoing_invoice` → `invoices_cancel`, … (the tool names live in the table).
 - **146 `generated`** — the rest, including the read actions.
 - **16 `exempt`** — `sign_off_filing`, `submit_filing`, `save_entity_dms`, `connect_qonto`,
@@ -609,7 +609,7 @@ tools the MCP server offers?*
   archive in their own data directory.
 
 A **TAN** is not an exemption either: the MCP server already exposes the TAN-requiring FinTS calls
-(`dms_plan_fints_statements`), because the agent triggers the call and the **person** approves the
+(`plan_fints_statements`), because the agent triggers the call and the **person** approves the
 TAN on their phone — out of band. So the FinTS and the account sync are gaps, not exemptions.
 
 The reasons are written in **English**: the code is English, and a reason is read by whoever
@@ -768,6 +768,20 @@ The catalog holds **213 actions** now: **132 writes** (82 `local`, 50 `external`
   answers keep their snake_case keys. `finalize_qonto_invoice` now carries `approval` (it was
   an autonomous hand-written tool): a finalized invoice has its number and is legally issued, so
   the person decides, as for `send_qonto_invoice` and `cancel_outgoing_invoice`.
+
+  PR 4 is done. Renames: `dms_list_inbox` → `list_dms_inbox`, `dms_get_document` → `get_dms_document`,
+  `dms_list_{document_types,correspondents,tags}` → `list_dms_{…}`, `dms_propose_metadata` →
+  `propose_document_metadata`, `dms_apply_metadata` → `apply_document_metadata`,
+  `dms_set_payment_status` → `set_payment_status`, `dms_match_payment` → `match_payment`,
+  `dms_{plan,apply}_reconcile_open_items` → `{plan,apply}_reconcile_open_items`,
+  `dms_{plan,apply}_fints_statements` → `{plan,apply}_fints_statements`, `dokumentregeln_list` →
+  `list_document_rules`, `dokument_herkunft` → `get_document_origin`, `dokumentregel_merken` →
+  `add_document_rule`, `dokumentregel_entfernen` → `remove_document_rule`. Reused:
+  `belege_mail_abrufen` → `mail_fetch` (gained `dryRun`), `belege_mail_status` → `show_mail_config`.
+  German catalog actions renamed: `save_dokument_regeln` → `save_document_rules`,
+  `remember_dokument_regel_from_document` → `remember_document_rule_from_document`,
+  `nimm_dokument_regel_zurueck` → `undo_document_rule`. Plan and apply stay two actions: a plan is a
+  read, an apply a write.
 
   Each PR moves logic to the core, extends the catalog, deletes the tools and updates the name
   tables, the CLI parity rows, the prompts and the tests.

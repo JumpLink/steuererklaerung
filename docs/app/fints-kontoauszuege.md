@@ -42,5 +42,5 @@ klaren Meldung ab; andere Konten laufen weiter.
 
 ## MCP
 
-`dms_plan_fints_statements` (Plan, schreibt nichts, löst aber eine TAN aus; Parameter `gaps`)
-und `dms_apply_fints_statements` (schreibt; hinter dem Read-only-Gate gesperrt).
+`plan_fints_statements` (Plan, schreibt nichts, löst aber eine TAN aus; Parameter `gaps`)
+und `apply_fints_statements` (schreibt; hinter dem Read-only-Gate gesperrt).

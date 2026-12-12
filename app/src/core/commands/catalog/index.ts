@@ -142,6 +142,7 @@ import { listGapActions3c } from './gap-actions-3c.ts';
 import { listContactContractReadActions } from './reads-contacts-contracts.ts';
 import { listFilingStoreReadActions } from './reads-filings-store.ts';
 import { listPaperlessQontoActions } from './paperless-qonto-actions.ts';
+import { listDmsDocumentActions } from './dms-document-actions.ts';
 import { confirmClassification } from '../../actions/classifications.ts';
 import { removeErstattungLink } from '../../actions/erstattungen.ts';
 import { markHinweisOk } from '../../actions/elster/hinweise.ts';
@@ -253,11 +254,11 @@ define(
         name: 'mail_fetch',
         group: 'documentWorkflow',
         description:
-            "Fetch receipts from the entity's mailbox (IMAP) and file each attachment as a receipt in the entity's DMS. Returns the documents that were found; nothing is filed when the mailbox holds no new mail.",
+            "Fetch receipts from the entity's mailbox (IMAP) and file each attachment as a receipt in the entity's DMS. Read-only on the server: nothing is marked, moved or deleted. Each message is fetched once; identical files are stored once. With dryRun nothing is stored and no cursor moves. Returns counts and file names, never mail text.",
         schemaVersion: 1,
         input: s.mailFetchInput,
         effects: 'external',
-        run: (input) => belegeAusMailAbrufenFuer(input.entityId, gioMailConnector),
+        run: (input) => belegeAusMailAbrufenFuer(input.entityId, gioMailConnector, { dryRun: input.dryRun === true }),
     }),
 );
 
@@ -546,9 +547,9 @@ define(
 // in the DMS, which may BE Paperless: `external`.
 
 define(
-    'save_dokument_regeln',
+    'save_document_rules',
     defineCatalogAction({
-        name: 'save_dokument_regeln',
+        name: 'save_document_rules',
         group: 'documentWorkflow',
         description:
             "Replace an entity's document rules (the patterns that classify an incoming document by its content). The whole list is written as given; rules you leave out are gone.",
@@ -560,9 +561,9 @@ define(
 );
 
 define(
-    'remember_dokument_regel_from_document',
+    'remember_document_rule_from_document',
     defineCatalogAction({
-        name: 'remember_dokument_regel_from_document',
+        name: 'remember_document_rule_from_document',
         group: 'documentWorkflow',
         description:
             "Derive a document rule from one document's own text and remember it for the entity, so similar documents are classified the same way next time. Returns the stored rule.",
@@ -574,9 +575,9 @@ define(
 );
 
 define(
-    'nimm_dokument_regel_zurueck',
+    'undo_document_rule',
     defineCatalogAction({
-        name: 'nimm_dokument_regel_zurueck',
+        name: 'undo_document_rule',
         group: 'documentWorkflow',
         description:
             "Undo one document rule: the rule is removed and the document's own classification in the DMS is reverted to what the rule had changed. Writes to the DMS, which may be Paperless.",
@@ -2278,6 +2279,12 @@ for (const action of listFilingStoreReadActions()) {
 // The Paperless, Qonto and cross-system tools of an agent (issue #304, step 2c, PR 3).
 
 for (const action of listPaperlessQontoActions()) {
+    define(action.name, action);
+}
+
+// The DMS inbox and the document workflow of an agent (issue #304, step 2c, PR 4).
+
+for (const action of listDmsDocumentActions()) {
     define(action.name, action);
 }
 

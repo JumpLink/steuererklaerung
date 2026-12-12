@@ -304,7 +304,7 @@ export function getReviewMetadataOwnBlock(lang: PromptLanguage, ownCorrespondent
  * runs internally — read/map/write via the paperless_* tools and record the
  * rationale into the `ai_note` (KI-Hinweis) custom field.
  */
-export const REVIEW_METADATA_MCP_USAGE_NOTE = `Bevorzugt, weil unabhängig vom DMS (Paperless oder eingebautes DMS): dms_list_inbox → dms_get_document → dms_list_document_types / dms_list_correspondents / dms_list_tags (die Werte des DMS; Namen oder IDs, unbekannte nur mit create: true) → dms_propose_metadata (Trockenlauf, schreibt nichts) → nach Zustimmung dms_apply_metadata (schreibt Metadaten + KI-Hinweis und nimmt das Dokument aus dem Eingang) → dms_match_payment / dms_set_payment_status für den Zahlungsstatus. Die paperless_*-Werkzeuge unten sind Paperless-spezifisch.
+export const REVIEW_METADATA_MCP_USAGE_NOTE = `Bevorzugt, weil unabhängig vom DMS (Paperless oder eingebautes DMS): list_dms_inbox → get_dms_document → list_dms_document_types / list_dms_correspondents / list_dms_tags (die Werte des DMS; Namen oder IDs, unbekannte nur mit create: true) → propose_document_metadata (Trockenlauf, schreibt nichts) → nach Zustimmung apply_document_metadata (schreibt Metadaten + KI-Hinweis und nimmt das Dokument aus dem Eingang) → match_payment / set_payment_status für den Zahlungsstatus. Die paperless_*-Werkzeuge unten sind Paperless-spezifisch.
 
 So wendest du diese Regeln über den steuererklaerung-MCP an (pro Dokument, Paperless-Weg):
 1. Lesen: get_paperless_document → OCR-Inhalt + aktuelle Metadaten/Custom-Fields.
@@ -332,7 +332,7 @@ export function getReviewDocumentMetadataPromptText(lang: PromptLanguage = 'de')
 export const ENRICH_PAPERLESS_DOCUMENTS_PROMPT = `Arbeite eine Menge Paperless-Dokumente durch und reichere sie an. Paperless ist das gemeinsame Gedächtnis: schreibe dauerhafte Schlüsse als Metadaten zurück, damit der nächste Lauf darauf aufbaut. Generischer Ablauf, keine Einzelfall-Skripte — wende Urteilsvermögen an.
 
 Auswahl der Dokumente:
-- Bevorzugt DMS-unabhängig: dms_list_inbox (Eingang), dms_get_document, dms_propose_metadata → nach Zustimmung dms_apply_metadata, danach dms_match_payment / dms_set_payment_status. Die paperless_*-Werkzeuge unten sind Paperless-spezifisch.
+- Bevorzugt DMS-unabhängig: list_dms_inbox (Eingang), get_dms_document, propose_document_metadata → nach Zustimmung apply_document_metadata, danach match_payment / set_payment_status. Die paperless_*-Werkzeuge unten sind Paperless-spezifisch.
 - tag:Neu (oder ein anderer Tag) → search_paperless_documents nach dem Tag.
 - Korrespondentenname → list_paperless_correspondents auflösen, dann suchen.
 - explizite IDs / ein Bereich (z. B. 2791-2797) → direkt darauf arbeiten.
