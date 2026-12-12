@@ -273,7 +273,7 @@ const ACTIONS = {
         group: 'qonto',
         name: 'finalize_qonto_invoice',
         description:
-            'Finalize a DRAFT Qonto client invoice (draft -> unpaid): Qonto assigns the final number and freezes the invoice. IRREVERSIBLE. Previews by default; pass confirm=true only after the person approved. Afterwards the recurring schedule that recorded the invoice is reconciled, so the PROFORMA number is replaced. Does not send anything. Writes the Qonto instance.',
+            "Finalize a DRAFT Qonto client invoice (draft -> unpaid): Qonto assigns the final number and freezes the invoice. IRREVERSIBLE: a finalized invoice is legally issued, so the call waits for the person's approval before it runs. Previews by default; pass confirm=true to finalize. Afterwards the recurring schedule that recorded the invoice is reconciled, so the PROFORMA number is replaced. Does not send anything. Writes the Qonto instance.",
         schemaVersion: 1,
         input: z.object({
             invoiceId: z.string().min(1).describe('The id of the draft client invoice.'),
@@ -285,6 +285,9 @@ const ACTIONS = {
         }),
         effects: 'external',
         destructive: true,
+        approval: true,
+        approvalReason:
+            'Finalizing gives the invoice its number and issues it legally; it cannot be undone — the person decides.',
         run: (input) =>
             qontoFinalizeInvoice(input.invoiceId, { confirm: input.confirm === true, entityId: input.entityId }),
     }),

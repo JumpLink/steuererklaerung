@@ -765,8 +765,9 @@ The catalog holds **213 actions** now: **132 writes** (82 `local`, 50 `external`
   `create_outgoing_invoice_draft`. `qonto_get_account_summary` is dropped: `get_qonto_organisation`
   returns the same organisation with its `bank_accounts` (balances included) and
   `list_qonto_bank_accounts` lists them. Inputs are camelCase now (`documentId`, `pageSize`, …);
-  answers keep their snake_case keys. `finalize_qonto_invoice` stays an autonomous write (it
-  previews unless `confirm=true`).
+  answers keep their snake_case keys. `finalize_qonto_invoice` now carries `approval` (it was
+  an autonomous hand-written tool): a finalized invoice has its number and is legally issued, so
+  the person decides, as for `send_qonto_invoice` and `cancel_outgoing_invoice`.
 
   Each PR moves logic to the core, extends the catalog, deletes the tools and updates the name
   tables, the CLI parity rows, the prompts and the tests.
