@@ -26,9 +26,9 @@ export interface TagsProposal {
 /** What an agent may change about a document. Absent = leave as is. */
 export interface MetadataProposal {
     title?: string;
-    /** Exact name or id from the DMS's own list (dms_list_correspondents). `null` clears it. */
+    /** Exact name or id from the DMS's own list (list_dms_correspondents). `null` clears it. */
     correspondent?: string | null;
-    /** Exact name or id from the DMS's own list (dms_list_document_types). */
+    /** Exact name or id from the DMS's own list (list_dms_document_types). */
     documentType?: string;
     direction?: 'incoming' | 'outgoing';
     tags?: TagsProposal;
@@ -139,9 +139,9 @@ function validateProposal(p: MetadataProposal): void {
 }
 
 const KIND_TOOL: Record<DmsVocabularyKind, string> = {
-    correspondent: 'dms_list_correspondents',
-    documentType: 'dms_list_document_types',
-    tag: 'dms_list_tags',
+    correspondent: 'list_dms_correspondents',
+    documentType: 'list_dms_document_types',
+    tag: 'list_dms_tags',
 };
 
 /** The vocabulary of one provider, fetched once per call. */
