@@ -80,6 +80,7 @@ import commandPreconditions from './unit/commands/preconditions.test.ts';
 import mcpPreconditions from './unit/commands/mcp-preconditions.test.ts';
 import commandCatalog from './unit/commands/catalog.test.ts';
 import catalogToolsSuite from './unit/commands/catalog-tools.test.ts';
+import actionGuardsSuite from './unit/commands/action-guards.test.ts';
 import catalogReadsSuite from './unit/commands/catalog-reads.test.ts';
 import catalogReads2Suite from './unit/commands/catalog-reads-2.test.ts';
 import catalogXmlReadsSuite from './unit/commands/catalog-xml-reads.test.ts';
@@ -334,6 +335,7 @@ run({
     mcpPreconditions,
     commandCatalog,
     catalogToolsSuite,
+    actionGuardsSuite,
     catalogReadsSuite,
     catalogReads2Suite,
     catalogXmlReadsSuite,
