@@ -184,7 +184,9 @@ export const CLI_PARITY: Readonly<Record<string, ParityEntry>> = {
     'elster datenschutz': {
         exempt: 'person-only: acknowledge_privacy - the privacy acknowledgement is the person’s own',
     },
-    'elster eric': { gap: 'sets up the ERiC installation - a write the next slice adds' },
+    'elster eric': {
+        exempt: 'person-only: save_eric_home - the ERiC installation decides which foreign code signs with the person’s certificate (d)',
+    },
     'elster est generate-xml': { catalog: 'generate_est_xml' },
     'elster est intake-entlastung': { catalog: 'save_est_jahr', writes: true },
     'elster est intake-haushalt': { catalog: 'est_intake_haushalt', writes: true },
@@ -208,7 +210,9 @@ export const CLI_PARITY: Readonly<Record<string, ParityEntry>> = {
     'elster lock': { tool: 'elster_lock_period', writes: true },
     'elster pin': { exempt: 'secret: stores the ELSTER PIN in the keyring' },
     'elster reclassify': { catalog: 'record_classification_decision_with_log', writes: true },
-    'elster setup': { gap: 'sets up the ERiC installation - a write the next slice adds' },
+    'elster setup': {
+        exempt: 'person-only: none - it unpacks and runs the ERiC that will sign with the person’s certificate (d)',
+    },
     'elster signoff revoke': { tool: 'revoke_signoff', writes: true },
     'elster signoff sign': {
         exempt: 'person-only: sign_off_filing - the sign-off is the person’s own declaration',
@@ -241,12 +245,12 @@ export const CLI_PARITY: Readonly<Record<string, ParityEntry>> = {
     'finanzierung szenario': { catalog: 'compute_financing_scenarios' },
     'finanzierung tragbar': { catalog: 'financing_max_loan' },
     'finanzierung unterlagen': { catalog: 'compute_financing_documents' },
-    'fints accounts': { gap: 'lists the bank accounts - the bank may ask for a TAN' },
-    'fints balance': { gap: 'asks the bank for the balance - the bank may ask for a TAN' },
+    'fints accounts': { catalog: 'list_fints_accounts' },
+    'fints balance': { catalog: 'request_bank_fetch', writes: true },
     'fints statements': { tool: 'dms_apply_fints_statements', writes: true },
-    'fints sync': { gap: 'synchronizes the TAN methods, the accounts and the BPD/UPD with the bank - a write' },
-    'fints tan-methods': { gap: 'lists the TAN methods - the bank may ask for a TAN' },
-    'fints transactions': { gap: 'asks the bank for the transactions of an account - the bank may ask for a TAN' },
+    'fints sync': { catalog: 'request_bank_fetch', writes: true },
+    'fints tan-methods': { catalog: 'list_fints_tan_methods' },
+    'fints transactions': { catalog: 'request_bank_fetch', writes: true },
     'frei-verfuegbar': { tool: 'frei_verfuegbar' },
     'fristen ics': {
         exempt: 'local-file: writes the calendar file the person subscribes to; the deadlines themselves are readable via list_open_items and list_upcoming_deadlines',
@@ -410,16 +414,21 @@ export const CLI_PARITY: Readonly<Record<string, ParityEntry>> = {
  * and the Qonto⇄Paperless match. Two rows became EXEMPT rather than a catalog action: the stored
  * mailbox password and the privacy acknowledgement are the person's own.
  *
- * What is left are the gaps that need the PERSON at the keyboard: the FinTS commands (the bank
- * may ask for a TAN) and the ERiC installation (`elster eric` / `elster setup`). The update of a
- * Qonto draft invoice closed in the same slice: the spec file became the input itself.
+ * Slice 3c closed the last seven. The FinTS reads (`fints accounts`, `fints tan-methods`) are
+ * catalog reads of the last sync's data. The calls that reach the bank (`fints balance`,
+ * `fints transactions`, `fints sync`) point at `request_bank_fetch`, which QUEUES a request the
+ * desktop app runs: the bank's TAN is answered inside one call and cannot be resumed, so the app
+ * owns the interaction and the agent reads the outcome with `assistant_await_approval`. The two
+ * ERiC commands are exempt: the ERiC installation decides which foreign code signs with the
+ * person's certificate (person-only, criterion (d)). `elster eric` names `save_eric_home`, its person-only
+ * action; `elster setup` has no catalog action, so its exemption names `none`.
  *
  * The one exception is a gap that was HIDDEN behind a wrong row: `sync match-qonto-paperless`
  * pointed at a read-only tool that never did what the command does. The write check (see the
  * `writes` flag above) found it; the honest row was a gap, and now it points at the catalog action
  * that does the write.
  */
-export const MAX_PARITY_GAPS = 7;
+export const MAX_PARITY_GAPS = 0;
 
 /**
  * The exemption category of a row, or `null` when the row is not an exemption.
