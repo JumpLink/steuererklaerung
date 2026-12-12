@@ -607,6 +607,15 @@ export const CATALOG_COVERAGE: Record<string, CatalogCoverage> = {
     // The Qonto⇄Paperless match. The CLI's `sync match-qonto-paperless --auto` calls the same
     // `matchQontoPaperless` and `runAutoMatch`.
     match_qonto_paperless: { state: 'generated' },
+
+    // ── The parity gaps, slice 3c: the FinTS calls ────────────────────────────────────────
+    // The CLI's `fints accounts` / `tan-methods` read the same persisted banking data; the actions
+    // answer "sync first" when there is none. The bank is not contacted.
+    list_fints_accounts: { state: 'generated' },
+    list_fints_tan_methods: { state: 'generated' },
+    // The CLI's `fints balance` / `transactions` / `sync` make the call in the terminal. The agent
+    // cannot answer the bank's TAN, so the action QUEUES a `bank` request the desktop app runs.
+    request_bank_fetch: { state: 'generated' },
 };
 
 /** The catalog actions whose input carries a secret. */

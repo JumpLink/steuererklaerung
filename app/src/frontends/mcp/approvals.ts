@@ -179,7 +179,7 @@ export function registerAwaitApprovalTool(server: McpServer, router: ApprovalRou
         AWAIT_APPROVAL_TOOL,
         {
             title: 'Wait for an approval',
-            description: `Wait for the person's decision on a request you made (a write that needs approval, or request_submission). Returns the outcome: executed with the result, rejected, expired, or still pending after the timeout (then call again). An approved call is executed here, once. Waits at most ${AWAIT_MAX_SECONDS} seconds; requests expire after 24 hours.`,
+            description: `Wait for the person's decision on a request you made (a write that needs approval, request_submission or request_bank_fetch). Returns the outcome: executed with the result, rejected, expired, or still pending after the timeout (then call again). An approved call is executed here, once; a submission or a bank fetch is run by the app, and this returns its outcome. Waits at most ${AWAIT_MAX_SECONDS} seconds; requests expire after 24 hours.`,
             inputSchema: {
                 id: z.string().describe('The id the request returned, e.g. apr_1a2b3c4d5e6f'),
                 timeout_s: z

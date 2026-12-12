@@ -136,6 +136,7 @@ import { listReadActions2 } from './reads-2.ts';
 import { listElsterXmlReadActions } from './elster-xml-reads.ts';
 import { listGapActions3 } from './gap-actions-3.ts';
 import { listGapActions3b } from './gap-actions-3b.ts';
+import { listGapActions3c } from './gap-actions-3c.ts';
 import { confirmClassification } from '../../actions/classifications.ts';
 import { removeErstattungLink } from '../../actions/erstattungen.ts';
 import { markHinweisOk } from '../../actions/elster/hinweise.ts';
@@ -2110,6 +2111,15 @@ for (const action of listGapActions3()) {
 // (a FinTS TAN) is reported, never waited for. See `docs/agents/command-layer.md`.
 
 for (const action of listGapActions3b()) {
+    define(action.name, action);
+}
+
+// ── The parity gaps, slice 3c ─────────────────────────────────────────────────────────────────────
+// The FinTS calls. The two reads answer from the last sync's data on disk; the balance, the
+// transactions and the sync are a REQUEST the app executes — the TAN is answered inside one call
+// and cannot be resumed, so the desktop owns it. See `docs/agents/command-layer.md`.
+
+for (const action of listGapActions3c()) {
     define(action.name, action);
 }
 
