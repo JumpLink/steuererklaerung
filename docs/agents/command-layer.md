@@ -97,7 +97,8 @@ Three desktop writes stay out, each for a reason:
 1. **The FinTS sync** (`syncTransactions`) — the action **prompts the person mid-run** for the TAN
    (`src/frontends/desktop/fints-interaction.ts`, reached through `syncFints` → `synchronize`). A
    command must not block on a dialog inside its transaction. The person confirms the TAN in the
-   dialog, and only then does the write happen.
+   dialog, and only then does the write happen. An agent reaches the same calls through
+   `request_bank_fetch` — see "The bank fetch through the app".
 2. **The backups** — the child process `--internal-backup` and the sync's startup backup in
    `main.ts`. A backup is not a state edit; it is a copy of the state. It must not journal itself.
 3. **`setupPaperlessFields`** (`views/einstellungen/dms-invoicing.ts`) — the one-time setup of the
@@ -584,10 +585,10 @@ the one mistake that matters — a command that writes must not point at a **rea
 
 The table has **246 rows** — one per CLI leaf command. The current split:
 
-- **135 `catalog`** — the command writes through a catalog action.
+- **141 `catalog`** — the command goes through a catalog action.
 - **85 `tool`** — a hand-written tool already covers it.
-- **18 `exempt`** — 5 `secret`, 8 `person-only`, 5 `local-file`.
-- **8 `gap`** — the rest.
+- **20 `exempt`** — 5 `secret`, 10 `person-only`, 5 `local-file`.
+- **0 `gap`** — none left.
 
 **What an exemption has to survive.** An exemption is a **claim** that an agent cannot meaningfully
 do the command, so the claim has to survive one question: *could an agent do this, somehow, with the
@@ -627,7 +628,7 @@ it has no subcommand of its own — a group (`elster`) only dispatches, so the l
 one `.command(CLI_COMMAND_MODULES)` — the same 34 modules in the same order as before, but now the
 tree can be walked by the test.
 
-**The ratchet.** `MAX_PARITY_GAPS` is the number of `gap` rows at the end of this slice: **8**. A
+**The ratchet.** `MAX_PARITY_GAPS` is the number of `gap` rows at the end of this slice: **0**. A
 later slice may **lower** it, never raise it. The test fails if the gap count rises above it — so
 a new CLI command without an MCP counterpart is caught the moment it is added, and the number only
 ever goes down. The one move that raises it is a gap that was **hidden** behind a wrong row: the
@@ -700,7 +701,7 @@ loses that domain's tools, whichever of the two kinds they are.
 | `dms` | 13 | 12 | **25** | the document management system: the inbox, the classification, the link to a transaction |
 | `paperless` | 9 | 20 | **29** | Paperless: the correspondents, the tags, the document types, the mail rules |
 | `qonto` | 5 | 9 | **14** | Qonto: the organisation, the bank accounts, the clients, the invoices, the statements |
-| `transactions` | 2 | 11 | **13** | the transactions: the CAMT/Qonto import, the exports, the FinTS connection |
+| `transactions` | 2 | 14 | **16** | the transactions: the CAMT/Qonto import, the exports, the FinTS connection |
 | `reconcile` | 12 | 2 | **14** | the reconciliation: the store-side matching, the filing record |
 | `documentWorkflow` | 8 | 3 | **11** | the document rules: the mail fetch, the rules a document follows |
 | `crossSystem` | 3 | 3 | **6** | the rules that cross the systems: the needle lists, the expense rules |
@@ -712,7 +713,7 @@ loses that domain's tools, whichever of the two kinds they are.
 | `projects` | 0 | 21 | **21** | the projects, the project rules and the time tracking — **new** |
 | `filing` | 11 | 13 | **24** | the ELSTER filing: the XML, the ERiC validation, the sign-off, the submission — **new** |
 | `financing` | 0 | 8 | **8** | the financing and the household budget — **new** |
-| **Total** | **114** | **164** | **278** | |
+| **Total** | **114** | **167** | **281** | |
 
 The largest group holds **35** tools — well below the limit of **45** a group may reach before it
 has to be split. One split was made to get there:
@@ -740,20 +741,43 @@ The catalog holds **209 actions** now: **130 writes** (89 `local`, 41 `external`
   (`invoices_cancel`, `save_contact`, …); the catalog's names are canonical. Step 2c renames the
   tools onto the canonical names and leaves an **alias** for the old name, so an agent that learned
   the old name keeps working.
-- **Step 2d — the remaining gaps.** The parity table's **7 `gap` rows** are the CLI commands that
-  have no MCP counterpart yet. Step 2d closes them, category by category (the FinTS calls and the
-  ERiC installation), and **lowers** `MAX_PARITY_GAPS` with every slice that does.
+- **Step 2d — the remaining gaps.** Closed in slices; slice 3c closed the last seven, so
+  `MAX_PARITY_GAPS` is **0**.
 
-### What the 7 remaining gaps are
+### How the last gaps closed (slice 3c)
 
-The fourth slice closed the **external** gaps: the mailbox, the Paperless fetches, the INWX
-provider, the Qonto draft update and invoice mail, the transaction sync, the filing protocol and the cross-system
-match. What is left needs the **person at the bank** or installs something on the machine:
-
-| Group | Gaps | Why they are still gaps |
+| Group | Rows | How |
 |---|---|---|
-| **The FinTS calls** | 5 — `fints accounts`, `fints balance`, `fints tan-methods`, `fints transactions`, `fints sync` | the bank asks the person for a TAN on their phone, out of band; a read that may trigger a prompt is **not** a read, and `fints sync` reaches the bank outright. The core does not yet prove that it never prompts, so they stay gaps rather than become guesses. |
-| **The ERiC installation** | 2 — `elster eric`, `elster setup` | they install the ERiC runtime on the machine — a process outside the app, and the setup writes the certificate path. |
+| **The FinTS reads** | `fints accounts`, `fints tan-methods` | catalog reads `list_fints_accounts` / `list_fints_tan_methods` (`effects: 'read'`, `network: false`, group `transactions`). They read the data the last sync stored; with nothing stored they answer `synced: false` and say a sync has to run first. No secret is ever in the answer. |
+| **The FinTS calls** | `fints balance`, `fints transactions`, `fints sync` | the action `request_bank_fetch` (`operation: balance \| transactions \| sync`), which **queues** a `bank` approval — see below. |
+| **The ERiC installation** | `elster eric`, `elster setup` | exempt, `person-only` (d): the ERiC installation decides which foreign code signs with the person's certificate. `elster eric` names `save_eric_home`; `elster setup` has no catalog action. |
+
+### The bank fetch through the app
+
+A FinTS call is interactive: the bank's TAN is answered **inside one awaited call**
+(`FinTSInteraction.requestTan`) and the call cannot be resumed later. An agent can neither answer
+that prompt nor wait for it in a way that survives the call — so the **desktop owns the
+interaction**, and the agent only asks.
+
+1. The agent calls `request_bank_fetch`. It writes an `assistant_approvals` row of the new kind
+   `bank` (operation, account, account number, period) and wakes the desktop via the signal file.
+   The bank is **not** contacted.
+2. The desktop's approvals view (`views/assistant-approvals.ts`, `askBank`) shows the operation,
+   the account and the period in German. The person either rejects, leaves it (it stays pending
+   until the 24 h expiry), or confirms.
+3. On confirm the app runs `executeBankRequest` (`core/actions/assistant/bank-request.ts`, no GTK):
+   it claims the row (`pending` → `running`, once, ever — a second claim loses), makes the call
+   through the registered `FinTSInteraction` (the app's TAN dialog), and completes the row as
+   `executed` with the result, or `failed`.
+4. The agent reads the outcome with `assistant_await_approval`. The result is what the CLI prints,
+   minus anything secret (`stripSecrets`), plus a note that the bank parameters were saved locally
+   (balance/transactions/sync save the banking data exactly like the CLI).
+
+There is **no bare approve** for this kind: `decideApprovalRequest` refuses it, and so does
+`steuer approvals approve` ("the app must run it"); `reject` works everywhere. A cancelled TAN
+dialog or a bank error completes the row as `failed` with a one-line, bank-safe message (the PIN
+and anything `pin=…` blanked, no protocol dump). `request_bank_fetch` is a self-queueing tool
+(`SELF_QUEUEING_TOOLS`), not an approval tool: the request **is** the approval.
 
 ## One transaction for the change and the row (step 1b)
 
