@@ -92,12 +92,6 @@ export const TOOL_EFFECTS: Record<string, ActionEffects> = {
     record_classification: 'local',
     elster_lock_period: 'local',
 
-    // ── The filing register ────────────────────────────────────────────────────────────────
-    record_filing: 'local',
-    remove_filing: 'local',
-    attach_filing_document: 'local',
-    detach_filing_document: 'local',
-
     // ── Paperless: a remote DMS ─────────────────────────────────────────────────────────────
     paperless_update_document: 'external',
     paperless_upload_document: 'external',
@@ -117,7 +111,6 @@ export const TOOL_EFFECTS: Record<string, ActionEffects> = {
     // ── Across the systems ──────────────────────────────────────────────────────────────────
     match_transaction_to_document: 'external',
     push_document_to_qonto: 'external',
-    match_document_to_store_transaction: 'external',
 
     // ── Mail: IMAP/SMTP ─────────────────────────────────────────────────────────────────────
     belege_mail_abrufen: 'external',

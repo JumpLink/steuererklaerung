@@ -21,11 +21,10 @@
  *
  * ## The mapping
  *
- * Which row a hand-written tool's precondition names is decided by the tool's NAME, in
- * {@link TOOL_PRECONDITION_TABLES}. A GENERATED tool declares it on its catalog action
- * (`precondition`), so the action is the one declaration and the generated tool's field is
- * `expectedRowHash`. A tool with neither simply has no precondition: the field is then not part of
- * its schema at all.
+ * Which row a precondition names is declared on the catalog action (`precondition`), so the action
+ * is the one declaration and the generated tool's field is `expectedRowHash`. A tool without it has
+ * no precondition: the field is then not part of its schema at all. No hand-written tool carries
+ * one any more.
  */
 
 import type { CommandPrecondition } from '../../core/commands/envelope.ts';
@@ -45,41 +44,10 @@ export const EXPECTED_ROW_HASH_DESCRIPTION =
     'The rowHash you read for this row; null = the row must not exist yet; omit to write unconditionally. ' +
     'When the row changed since you read it, the call fails with the current rowHash and the row.';
 
-/**
- * The write tools that take a precondition, and the row each of them names.
- *
- * `key` names the row by the columns of its PRIMARY KEY — the store's column names. `input` says
- * where the tool's own input carries each of them, because a tool spells them its own way: the
- * filing tools say `entity`, the store says `entity_id`.
- */
-export const TOOL_PRECONDITION_TABLES: Readonly<
-    Record<string, { table: string; key: { column: string; input: string }[] }>
-> = {
-    record_filing: {
-        table: 'filings',
-        key: [
-            { column: 'entity_id', input: 'entity' },
-            { column: 'kind', input: 'kind' },
-            { column: 'period', input: 'period' },
-        ],
-    },
-    remove_filing: {
-        table: 'filings',
-        key: [
-            { column: 'entity_id', input: 'entity' },
-            { column: 'kind', input: 'kind' },
-            { column: 'period', input: 'period' },
-        ],
-    },
-};
-
 /** The table and key of a tool's precondition, or `null` when the tool has none. */
 export function preconditionOf(tool: string): ActionPrecondition | null {
-    // A generated tool's own action wins: it is the declaration, and the name table only knows the
-    // hand-written tool that may still carry the same name until it is deleted.
-    const action = generatedCatalogAction(tool);
-    if (action) return action.precondition ?? null;
-    return TOOL_PRECONDITION_TABLES[tool] ?? null;
+    // The catalog action is the declaration; a hand-written tool has none.
+    return generatedCatalogAction(tool)?.precondition ?? null;
 }
 
 /**

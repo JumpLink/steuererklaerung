@@ -47,7 +47,6 @@ import { GROUP_REGISTRARS } from '../../../src/frontends/mcp/server.ts';
 import { routeWritesThroughCommands, TOOL_EFFECTS } from '../../../src/frontends/mcp/command-layer.ts';
 import { routeWritesThroughApprovals } from '../../../src/frontends/mcp/approvals.ts';
 import { guardTaxOnlyTools, TAX_ONLY_TOOLS } from '../../../src/frontends/mcp/tax-guard.ts';
-import { TOOL_PRECONDITION_TABLES } from '../../../src/frontends/mcp/preconditions.ts';
 
 type Handler = (...a: unknown[]) => unknown;
 type ToolResult = { isError?: boolean; content: { text: string }[] };
@@ -129,13 +128,8 @@ export default async () => {
 
         await it('has the row-hash precondition on the counterpart of every guarded write', async () => {
             for (const [action, tool] of pairs()) {
-                const hand = TOOL_PRECONDITION_TABLES[tool];
-                const declared = CATALOG[action].precondition;
-                expect([action, declared?.table]).toStrictEqual([action, hand?.table]);
-                expect([action, declared?.key.map((k) => k.column)]).toStrictEqual([
-                    action,
-                    hand?.key.map((k) => k.column),
-                ]);
+                // No hand-written tool carries a precondition any more, so no counterpart may either.
+                expect([action, tool, CATALOG[action].precondition]).toStrictEqual([action, tool, undefined]);
             }
         });
 

@@ -767,12 +767,12 @@ frontend keeps a second list keyed by a tool name for a generated tool.
 | Field | What it does on a generated tool |
 |---|---|
 | `requiresCapability` (+ `defaultEntityKind: 'privat'`) | the tax guard refuses a call whose entity (`entityId`, else the default business entity — the privat one for the zvE) lacks the capability |
-| `precondition: { table, key }` | the tool's input gains the optional `expectedRowHash` (camelCase; the hand-written tools keep `expected_row_hash`); a stale hash is a conflict and writes nothing |
+| `precondition: { table, key }` | the tool's input gains the optional `expectedRowHash` (camelCase); a stale hash is a conflict and writes nothing |
 | `selfQueueing` | the generic approval queue does not wrap the action (it queues its own request) |
 | `approval` / `approvalReason` | the call queues for the person under `autonomous` too (unchanged field, now set on `cancel_outgoing_invoice` and the new `lock_period`) |
 | `destructive` / `idempotent` | the MCP `destructiveHint` / `idempotentHint`; false unless the action says so |
 
-The name tables (`TAX_ONLY_TOOLS`, `TOOL_PRECONDITION_TABLES`, `SELF_QUEUEING_TOOLS`) hold only
+The name tables (`TAX_ONLY_TOOLS`, `SELF_QUEUEING_TOOLS`) hold only
 HAND-WRITTEN names now and shrink with the tools. `twinsOf` still finds the twins of an approval
 or withheld tool by name; a test checks that every twin ALSO carries the flag itself, and
 `PARTIAL_COUNTERPARTS` (next to `CATALOG_COVERAGE`) lists the pairs the parity tests compare:
@@ -922,7 +922,7 @@ that.
   `list_filings` each row carries a `rowHash`.
 - **The write tools take the hash** (`src/frontends/mcp/preconditions.ts`): the six tools
   `save_contact`, `remove_contact`, `save_contract`, `archive_contract`, `record_filing` and
-  `remove_filing` take an optional `expectedRowHash` (generated tools) or `expected_row_hash` (the hand-written filing tools) — the hash the caller read, `null` for
+  `remove_filing` take an optional `expectedRowHash` — the hash the caller read, `null` for
   "the row must not exist yet", and omitted for "write unconditionally". The field belongs to the
   tool's contract with the caller, not to the action's own data: it is **stripped before the
   handler sees it** and becomes the envelope's precondition.

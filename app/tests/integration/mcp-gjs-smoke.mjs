@@ -58,7 +58,7 @@ const toolNames = new Set(tools.map((t) => t.name));
 for (const name of [
     'paperless_search_documents',
     'qonto_search_transactions',
-    'transactions_search',
+    'search_transactions',
     'elster_euer_report',
     'invoices_list',
     'list_contacts',

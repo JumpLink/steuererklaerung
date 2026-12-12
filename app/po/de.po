@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eu.jumplink.Steuererklaerung\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/steuererklaerung/issues\n"
-"POT-Creation-Date: 2026-12-12 01:13+0100\n"
+"POT-Creation-Date: 2026-12-12 09:54+0100\n"
 "PO-Revision-Date: 2026-10-09 19:00+0200\n"
 "Last-Translator: Steuererklärung contributors\n"
 "Language-Team: German\n"
@@ -2069,6 +2069,10 @@ msgstr "… und {n} weitere"
 msgid "[Open]"
 msgstr "[Offen]"
 
+#: src/core/actions/link-candidates.ts:109
+msgid "Pass transactionId or documentId."
+msgstr "transactionId oder documentId angeben."
+
 #: src/core/actions/mail-eingang.ts:60
 msgid ""
 "With Paperless-ngx, Paperless fetches the receipts from the mailbox itself: "
@@ -2330,7 +2334,9 @@ msgstr ""
 
 #: src/core/commands/catalog/reads-contacts-contracts.ts:108
 msgid "The AI engine is switched off or not configured — nothing was read."
-msgstr "Die KI-Engine ist ausgeschaltet oder nicht eingerichtet — es wurde nichts gelesen."
+msgstr ""
+"Die KI-Engine ist ausgeschaltet oder nicht eingerichtet — es wurde nichts "
+"gelesen."
 
 #: src/core/config/assistant-offered.ts:37
 msgid "This version has no built-in AI assistant."

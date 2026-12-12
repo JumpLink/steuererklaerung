@@ -596,7 +596,7 @@ geschrieben.
 | `reconcile document <id>` | Ein Dokument abgleichen (Auto-Match oder explizit `--store-transaction-id`). Optionen wie oben plus `--store-transaction-id`. |
 | `reconcile status` | **Lückenreport** für einen Zeitraum: verknüpfte/unverknüpfte Store-Buchungen und Rechnungen, plus Buchungen, die belegfrei sein dürfen (Übertrag, Gebühren, Privatentnahme). Optionen: `--year` (Pflicht), `--month`, `--account-key`. |
 
-**MCP:** `match_document_to_store_transaction`, `get_store_reconciliation_status` (gleiche Logik für den Agenten).
+**MCP:** `match_document_to_store_transaction`, `get_store_reconciliation_status`, `suggest_link_candidates` (gleiche Logik für den Agenten).
 
 #### Steuer-Workflow für ein geschlossenes Konto (z. B. EÜR 2025)
 
@@ -679,7 +679,7 @@ also nur dort, wo du sie bestätigen kannst (oder seltener, manuell):
 FinTS: `gjsify run start transactions sync --account musterbank-privat` interaktiv ausführen
 (SecureGo-Push in der App bestätigen). Der Store wächst inkrementell; ältere Daten bleiben erhalten.
 
-**MCP:** Die Tools `transactions_search` und `transactions_summary` durchsuchen denselben Store
+**MCP:** Die Tools `search_transactions` und `summarize_transactions` durchsuchen denselben Store
 read-only (keine Bank-Calls, keine TAN) — so kann der Agent alle Konten in *einem* Aufruf prüfen.
 
 **Logging:** The CLI can append log lines to files for debugging. Use `getLogger(name?)` from `src/core/lib/logger.ts`: with a name (e.g. `getLogger('sync-import')`) it writes to `<name>.log` in the current directory; without a name, to `app.log`. Override path: `LOG_FILE` for the default logger, or `LOG_FILE_<NAME>` for a named one (e.g. `LOG_FILE_SYNC_IMPORT` for sync-import.log).

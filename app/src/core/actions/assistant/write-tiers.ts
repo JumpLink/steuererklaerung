@@ -50,9 +50,7 @@ export const WITHHELD_TOOLS = ['submit_filing', 'sign_off_filing'] as const;
  */
 export const AUTONOMOUS_TOOLS = [
     'revoke_signoff',
-    'remove_filing',
     'invoices_delete_draft',
-    'detach_filing_document',
     'match_transaction_to_document',
     'push_document_to_qonto',
     'dms_apply_metadata',
@@ -83,9 +81,6 @@ export const AUTONOMOUS_TOOLS = [
     'paperless_create_correspondent',
     'create_outgoing_invoice_draft',
     'qonto_finalize_invoice',
-    'match_document_to_store_transaction',
-    'record_filing',
-    'attach_filing_document',
 ] as const;
 
 export type WriteTier = 'autonomous' | 'approval' | 'withheld';

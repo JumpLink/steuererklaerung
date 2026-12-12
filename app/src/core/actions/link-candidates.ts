@@ -96,6 +96,20 @@ export async function suggestTransactionLinksForDocument(
 }
 
 /**
+ * Rank the OTHER side of a document↔transaction link: receipts for a transaction, or payments for
+ * a document. Exactly one of `transactionId` / `documentId` must be given.
+ */
+export async function suggestLinkCandidates(
+    entityId: string,
+    which: { transactionId?: string; documentId?: string },
+    options: LinkCandidateOptions & { path?: string } = {},
+): Promise<LinkCandidate[]> {
+    if (which.transactionId) return suggestDocumentLinksForTransaction(entityId, which.transactionId, options);
+    if (which.documentId) return suggestTransactionLinksForDocument(entityId, which.documentId, options);
+    throw new Error(_('Pass transactionId or documentId.'));
+}
+
+/**
  * Find documents to link BY SEARCH, ignoring the ±92-day window.
  *
  * `suggestDocumentLinksForTransaction` only ever looks inside that window, and only ever ranks by

@@ -66,26 +66,76 @@ export const kindInput = z.object({
     kind: EstKindSchema.describe("The child's data."),
 });
 
+const FILING_KINDS = 'ustva | ust-jahr | euer | feststellung | gewst | est | dauerfrist | sonstige';
+const filingKindSchema = z.string().min(1).describe(`The kind of obligation: ${FILING_KINDS}.`);
+const filingPeriodSchema = z.string().min(1).describe('The period: "2026-Q2" | "2026-03" | "2025".');
+
 /** One filing register entry. */
 export const filingInput = z.object({
-    entityId: entityIdSchema.describe('The entity (workspace) this write belongs to, by its id in the manifest.'),
-    kind: z.string().min(1).describe("The child's data."),
-    period: z
-        .string()
-        .min(1)
-        .describe("The filing period, as the ELSTER form names it (for example '2025-01' for a quarter)."),
-    filedAt: z
-        .string()
+    entityId: entityIdSchema.describe('The workspace entity (gbr|jumplink|privat), by its id in the manifest.'),
+    kind: filingKindSchema,
+    period: filingPeriodSchema,
+    filedAt: z.string().nullable().optional().describe('Submission date YYYY-MM-DD. Omit to keep the recorded one.'),
+    paidAt: z.string().nullable().optional().describe('Payment date YYYY-MM-DD. Omit to keep the recorded one.'),
+    amount: z
+        .number()
         .nullable()
         .optional()
-        .describe('When the return was filed (ISO date). Omit if it is not known.'),
-    paidAt: z.string().nullable().optional().describe('When the return was paid (ISO date). Omit if it is not known.'),
-    amount: z.number().nullable().optional().describe('The amount in cents.'),
-    declaredAmount: z.number().nullable().optional().describe('The declared amount in cents.'),
-    surcharge: z.number().nullable().optional().describe('The surcharge (Säumniszuschlag) in cents.'),
-    assessedAmount: z.number().nullable().optional().describe('The assessed amount in cents.'),
-    assessedAt: z.string().nullable().optional().describe('When the assessment arrived (ISO date).'),
+        .describe('The amount actually paid in EUR (signed; may include a Säumniszuschlag; paid/legacy value).'),
+    declaredAmount: z
+        .number()
+        .nullable()
+        .optional()
+        .describe(
+            'Anmeldungssoll (declared Zahllast, Kz 83) in EUR (signed) — drives the annual Vorauszahlungssoll (Z119).',
+        ),
+    surcharge: z
+        .number()
+        .nullable()
+        .optional()
+        .describe('Säumniszuschlag / steuerliche Nebenleistung (§240 AO) in EUR (signed) — NOT USt, never in Z119.'),
+    assessedAmount: z.number().nullable().optional().describe('The assessed amount in EUR (signed).'),
+    assessedAt: z.string().nullable().optional().describe('When the assessment arrived (YYYY-MM-DD).'),
     note: z.string().nullable().optional().describe('A free-text note.'),
+});
+
+/** The key of one filing register entry. */
+export const filingKeyInput = z.object({
+    entityId: entityIdSchema.describe('The workspace entity (gbr|jumplink|privat), by its id in the manifest.'),
+    kind: filingKindSchema,
+    period: filingPeriodSchema,
+});
+
+/** One document attached to a filing. */
+export const attachFilingDocumentInput = filingKeyInput.extend({
+    documentRef: z.string().min(1).describe('The document reference, for example "paperless:2777".'),
+    role: z
+        .enum(['bescheid', 'mahnung', 'uebertragungsprotokoll', 'zahlungsbeleg', 'schreiben', 'sonstiges'])
+        .optional()
+        .describe('Role of the document (default: sonstiges).'),
+    note: z.string().nullable().optional().describe('A free-text note.'),
+});
+
+/** One document↔filing link to take away. */
+export const detachFilingDocumentInput = filingKeyInput.extend({
+    documentRef: z.string().min(1).describe('The document reference to detach.'),
+});
+
+/** A Paperless invoice document to link to a transaction of the local store. */
+export const matchDocumentToStoreInput = z.object({
+    documentId: z.number().int().describe('The Paperless document id.'),
+    storeTransactionId: z
+        .string()
+        .optional()
+        .describe('Exact unified-store transaction id to link (skips the auto-match).'),
+    accountKey: z
+        .string()
+        .optional()
+        .describe('Restrict the store search to one accountKey (from summarize_transactions).'),
+    maxDayGap: z.number().optional().describe('Max |days| between booking and document date (default 60).'),
+    amountTolerance: z.number().optional().describe('Max absolute amount difference in EUR (default 0.01).'),
+    force: z.boolean().optional().describe('Re-match even if the document already has a qonto_transaction_id.'),
+    dryRun: z.boolean().optional().describe('Report the chosen match without writing.'),
 });
 
 /** The receipt ⇄ booking decision. */
