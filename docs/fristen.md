@@ -84,8 +84,8 @@ steuer reconcile open-items [--entity <id>] [--min-score <n>]           # zeigt 
 steuer reconcile open-items [--entity <id>] [--min-score <n>] --apply   # schreibt Verknüpfung und Status
 ```
 
-Für externe Agenten gibt es zwei MCP-Werkzeuge: `dms_plan_reconcile_open_items` (lesend, Plan) und
-`dms_apply_reconcile_open_items` (schreibend, nur mit „Schreibende Werkzeuge erlauben"); beide nehmen
+Für externe Agenten gibt es zwei MCP-Werkzeuge: `plan_reconcile_open_items` (lesend, Plan) und
+`apply_reconcile_open_items` (schreibend, nur mit „Schreibende Werkzeuge erlauben"); beide nehmen
 optional `min_score` (Standard 60).
 Je Beleg steht im Ergebnis die Entscheidung: `link`, `ambiguous`, `below-threshold`, `no-candidate`,
 `already-paid` oder `not-found`.

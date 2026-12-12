@@ -80,8 +80,7 @@ export const CATALOG_COVERAGE: Record<string, CatalogCoverage> = {
     remove_connection: { state: 'generated' },
 
     // ── The receipts from mail ──────────────────────────────────────────────────────────────
-    // `belege_mail_abrufen` calls the same belegeAusMailAbrufenFuer and takes the same `dry_run`.
-    mail_fetch: { state: 'covered', tool: 'belege_mail_abrufen' },
+    mail_fetch: { state: 'generated' },
 
     // ── The projects ────────────────────────────────────────────────────────────────────────
     add_project: { state: 'generated' },
@@ -114,9 +113,9 @@ export const CATALOG_COVERAGE: Record<string, CatalogCoverage> = {
     save_aufwand_regeln: { state: 'generated' },
 
     // ── The document rules (Dokumentregeln) ─────────────────────────────────────────────────
-    save_dokument_regeln: { state: 'generated' },
-    remember_dokument_regel_from_document: { state: 'generated' },
-    nimm_dokument_regel_zurueck: { state: 'generated' },
+    save_document_rules: { state: 'generated' },
+    remember_document_rule_from_document: { state: 'generated' },
+    undo_document_rule: { state: 'generated' },
 
     // ── The filing register ─────────────────────────────────────────────────────────────────
     record_filing: { state: 'generated' },
@@ -137,6 +136,27 @@ export const CATALOG_COVERAGE: Record<string, CatalogCoverage> = {
     search_transactions: { state: 'generated' },
     summarize_transactions: { state: 'generated' },
 
+    // ── The DMS inbox and the document workflow ─────────────────────────────────────────────
+    list_dms_inbox: { state: 'generated' },
+    list_dms_document_types: { state: 'generated' },
+    list_dms_correspondents: { state: 'generated' },
+    list_dms_tags: { state: 'generated' },
+    get_dms_document: { state: 'generated' },
+    propose_document_metadata: { state: 'generated' },
+    apply_document_metadata: { state: 'generated' },
+    set_payment_status: { state: 'generated' },
+    match_payment: { state: 'generated' },
+    plan_reconcile_open_items: { state: 'generated' },
+    apply_reconcile_open_items: { state: 'generated' },
+    plan_fints_statements: { state: 'generated' },
+    apply_fints_statements: { state: 'generated' },
+    link_documents: { state: 'generated' },
+    generate_sepa_qr: { state: 'generated' },
+    list_document_rules: { state: 'generated' },
+    get_document_origin: { state: 'generated' },
+    add_document_rule: { state: 'generated' },
+    remove_document_rule: { state: 'generated' },
+
     // ── Paperless, Qonto and across the two ─────────────────────────────────────────────────
     search_paperless_documents: { state: 'generated' },
     get_paperless_document: { state: 'generated' },
@@ -156,9 +176,9 @@ export const CATALOG_COVERAGE: Record<string, CatalogCoverage> = {
     // `record_classification` calls the same recordClassificationDecision.
     record_classification_decision: { state: 'covered', tool: 'record_classification' },
     remove_classification_decision: { state: 'generated' },
-    // The tool `dms_match_payment` confirms the receipt's payment — a different core function
-    // than confirmBelegDecision (which also updates the transaction's category). Not the same
-    // write, so the catalog action is generated.
+    // `match_payment` only READS the candidates and `set_payment_status` writes the status — a
+    // different core function than confirmBelegDecision (which also updates the transaction's
+    // category). Not the same write.
     confirm_beleg_decision: { state: 'generated' },
     undo_beleg_confirmation: { state: 'generated' },
     auto_link_offene_belege: { state: 'generated' },
@@ -175,8 +195,9 @@ export const CATALOG_COVERAGE: Record<string, CatalogCoverage> = {
     // receipt in the entity's DMS (which may be the built-in store) and can link it to a
     // transaction — a different write.
     store_receipt: { state: 'generated' },
-    // `update_paperless_document` writes Paperless' custom fields; this action updates the
-    // DMS-agnostic metadata (title, date, tags, values). Not the same write.
+    // `update_paperless_document` writes Paperless' custom fields and `apply_document_metadata`
+    // writes a reviewed proposal with the KI-Hinweis; this action patches the DMS-agnostic
+    // metadata (title, date, tags, values) as given. Not the same write.
     update_receipt_metadata: { state: 'generated' },
 
     // ── The invoices ────────────────────────────────────────────────────────────────────────
@@ -688,11 +709,6 @@ export function coveredActions(): string[] {
 export const PARTIAL_COUNTERPARTS: Readonly<Record<string, string>> = {
     // The catalog action only unlinks; the tool's ja/nein branch has no action yet.
     resolve_refund: 'erstattung_entscheiden',
-    // The tool adds the model stamp and the review flag.
-    update_receipt_metadata: 'dms_apply_metadata',
-    // The catalog saves the whole list / from a document; the tool adds or drops one rule.
-    save_dokument_regeln: 'dokumentregel_merken',
-    nimm_dokument_regel_zurueck: 'dokumentregel_entfernen',
     // The tool's readiness adds the snapshot.
     tax_return_plan: 'elster_submit_readiness',
     // `elster_zve` is the READ of the recorded years; its three writes are catalog actions.

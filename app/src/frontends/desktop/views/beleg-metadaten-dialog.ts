@@ -394,7 +394,7 @@ export class BhBelegMetadatenDialog extends Adw.Dialog {
         if (!muster) return _('Receipt saved — a rule needs a correspondent');
         try {
             const { added, changed } = (await runAction(
-                'remember_dokument_regel_from_document',
+                'remember_document_rule_from_document',
                 { entityId: this.entity.id, doc: values, pattern: muster },
                 { origin: 'desktop' },
             )) as { added: boolean; changed: boolean };
@@ -413,7 +413,7 @@ export class BhBelegMetadatenDialog extends Adw.Dialog {
     private async onUndoRule(): Promise<void> {
         try {
             const { satz } = (await runAction(
-                'nimm_dokument_regel_zurueck',
+                'undo_document_rule',
                 { entityId: this.entity.id, documentId: this.doc.id },
                 { origin: 'desktop' },
             )) as { satz: string };

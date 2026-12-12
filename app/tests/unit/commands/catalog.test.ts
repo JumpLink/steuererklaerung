@@ -74,7 +74,7 @@ export default async () => {
                 'upsert_kind',
                 'remove_kind',
                 'remember_rule',
-                'save_dokument_regeln',
+                'save_document_rules',
                 'record_filing',
                 'confirm_beleg_decision',
                 'link_document_to_transaction',

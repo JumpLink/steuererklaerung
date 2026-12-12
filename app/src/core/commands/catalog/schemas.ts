@@ -364,6 +364,7 @@ export const reviewMetadataInput = z.object({
 /** The mail fetch for one entity. */
 export const mailFetchInput = z.object({
     entityId: entityIdSchema.describe('The entity (workspace) this write belongs to, by its id in the manifest.'),
+    dryRun: z.boolean().optional().describe('Only count what would be imported; nothing is stored, no cursor moves.'),
 });
 
 /** The account sync. */

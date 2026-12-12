@@ -9,6 +9,13 @@
 > catalog actions `update_paperless_document`, `get_paperless_document`, `list_paperless_tags`, …
 > (verb first, no aliases). The text below keeps the names it was written with.
 
+> **Superseded naming (issue #304, step 2c):** the `dms_*` MCP tools named here are now the catalog
+> actions `list_dms_inbox`, `get_dms_document`, `propose_document_metadata`,
+> `apply_document_metadata`, `set_payment_status`, `match_payment`, `list_dms_document_types`,
+> `list_dms_correspondents`, `list_dms_tags`, `plan_reconcile_open_items`,
+> `apply_reconcile_open_items`, `plan_fints_statements` and `apply_fints_statements` (verb first, no
+> aliases). The text below keeps the names it was written with.
+
 ## Context
 
 A scheduled agent should run the accounting inbox workflow (list the inbox, propose metadata,

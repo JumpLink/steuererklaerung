@@ -152,8 +152,7 @@ export function buildKlassifizierungGroup(
         belegButton.connect('clicked', () => {
             presentBelegRegelEditor(parent, belegRegeln, (next) => {
                 host.saveWith(
-                    () =>
-                        runAction('save_dokument_regeln', { entityId: entity.id, rules: next }, { origin: 'desktop' }),
+                    () => runAction('save_document_rules', { entityId: entity.id, rules: next }, { origin: 'desktop' }),
                     { clearCache: false },
                 );
                 rebuild();
