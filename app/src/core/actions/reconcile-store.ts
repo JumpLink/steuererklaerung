@@ -33,7 +33,7 @@ import {
 } from '../lib/transactions/reconcile.ts';
 import { fetchInvoiceDocsInPeriod, isNoReceiptNeeded, type StoreReconciliationStatus } from '@steuererklaerung/dms';
 import { getLogger } from '../lib/logger.ts';
-import { shiftDate } from '@steuererklaerung/shared';
+import { fiscalYearRange, shiftDate } from '@steuererklaerung/shared';
 import type { SyncConfig } from '../config/index.ts';
 
 const log = getLogger('reconcile-store');
@@ -139,7 +139,7 @@ export function periodRange(year: number, month?: number): { from: string; to: s
         const lastDay = new Date(year, month, 0).getDate();
         return { from: `${year}-${mm}-01`, to: `${year}-${mm}-${String(lastDay).padStart(2, '0')}` };
     }
-    return { from: `${year}-01-01`, to: `${year}-12-31` };
+    return fiscalYearRange(year);
 }
 
 // ---------------------------------------------------------------------------
