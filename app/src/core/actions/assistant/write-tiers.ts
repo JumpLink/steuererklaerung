@@ -25,10 +25,11 @@ import { MCP_SERVER_NAME } from '../mcp-clients.ts';
 export const APPROVAL_TOOLS = ['elster_lock_period', 'invoices_cancel', 'request_submission'] as const;
 
 /**
- * Approval tools that queue themselves: `request_submission` checks readiness first and stores a
- * structured summary for the app's own dialog, so the server must not wrap it in the generic queue.
+ * Tools that queue themselves: `request_submission` checks readiness first and stores a structured
+ * summary for the app's own dialog; `request_bank_fetch` stores the operation for the app, which
+ * makes the call and answers the TAN. The server must not wrap either in the generic queue.
  */
-export const SELF_QUEUEING_TOOLS = ['request_submission'] as const;
+export const SELF_QUEUEING_TOOLS = ['request_submission', 'request_bank_fetch'] as const;
 
 /**
  * Withheld — never registered for the assistant, so it does not appear in `tools/list` at all.

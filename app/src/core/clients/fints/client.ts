@@ -199,26 +199,44 @@ export async function synchronize(account: FinTSAccountConfig): Promise<SyncResu
 }
 
 /**
+ * The bank accounts from persisted banking information (no network call), or `undefined` when
+ * nothing was synchronized yet.
+ */
+export function savedAccounts(account: FinTSAccountConfig): BankAccount[] | undefined {
+    return loadBankingInfo(account.name)?.upd?.bankAccounts;
+}
+
+/**
+ * The TAN methods from persisted banking information (no network call), or `undefined` when
+ * nothing was synchronized yet.
+ */
+export function savedTanMethods(account: FinTSAccountConfig): TanMethod[] | undefined {
+    const bpd = loadBankingInfo(account.name)?.bpd;
+    if (!bpd) return undefined;
+    const availableIds = bpd.availableTanMethodIds ?? [];
+    return (bpd.supportedTanMethods ?? []).filter((m) => availableIds.includes(m.id));
+}
+
+/**
  * Get bank accounts from persisted banking information (no network call).
  */
 export function getAccounts(account: FinTSAccountConfig): BankAccount[] {
-    const info = loadBankingInfo(account.name);
-    if (!info?.upd?.bankAccounts) {
+    const accounts = savedAccounts(account);
+    if (!accounts) {
         throw new Error(`No saved banking data for "${account.name}". Run "fints sync" first.`);
     }
-    return info.upd.bankAccounts;
+    return accounts;
 }
 
 /**
  * Get available TAN methods from persisted banking information (no network call).
  */
 export function getTanMethods(account: FinTSAccountConfig): TanMethod[] {
-    const info = loadBankingInfo(account.name);
-    if (!info?.bpd) {
+    const methods = savedTanMethods(account);
+    if (!methods) {
         throw new Error(`No saved banking data for "${account.name}". Run "fints sync" first.`);
     }
-    const availableIds = info.bpd.availableTanMethodIds ?? [];
-    return (info.bpd.supportedTanMethods ?? []).filter((m) => availableIds.includes(m.id));
+    return methods;
 }
 
 /**
