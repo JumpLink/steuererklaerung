@@ -56,7 +56,7 @@ import { mcpError } from './types.ts';
 import { generatedCatalogAction } from './catalog-tools.ts';
 import {
     EXPECTED_ROW_HASH_DESCRIPTION,
-    EXPECTED_ROW_HASH_FIELD,
+    preconditionFieldOf,
     preconditionOf,
     preconditionsOf,
     stripPreconditionField,
@@ -260,7 +260,7 @@ export function routeWritesThroughCommands(server: McpServer, opts: CommandLayer
 
         // The action: the tool's own name, its own input schema, version 1. The schema is the
         // tool's `inputSchema` — a raw zod shape — wrapped in the object the registry wants.
-        // A tool with a precondition ALSO takes the `expected_row_hash` field: it is part of the
+        // A tool with a precondition ALSO takes the `expected_row_hash` field (`expectedRowHash` on a generated tool): it is part of the
         // tool's contract with the caller, but not of the action's own data — it is stripped
         // before the handler sees it and becomes the envelope's precondition.
         //
@@ -271,7 +271,7 @@ export function routeWritesThroughCommands(server: McpServer, opts: CommandLayer
         const guarded = preconditionOf(name) !== null;
         const shape = { ...((config.inputSchema ?? {}) as z.ZodRawShape) };
         if (guarded) {
-            shape[EXPECTED_ROW_HASH_FIELD] = z.string().nullable().optional().describe(EXPECTED_ROW_HASH_DESCRIPTION);
+            shape[preconditionFieldOf(name)] = z.string().nullable().optional().describe(EXPECTED_ROW_HASH_DESCRIPTION);
         }
         const registered: typeof config = guarded ? { ...config, inputSchema: shape } : config;
         // A GENERATED catalog tool runs a catalog action, so its command IS the catalog action:
@@ -288,7 +288,7 @@ export function routeWritesThroughCommands(server: McpServer, opts: CommandLayer
                   ...catalog,
                   input: z.object(shape),
                   run: async (input: unknown, context?: CommandContext) =>
-                      cb(guarded ? stripPreconditionField(input) : input, context?.extra ?? {}),
+                      cb(guarded ? stripPreconditionField(input, name) : input, context?.extra ?? {}),
                   // A generated tool answers like every other tool: a failure it REPORTED (an MCP
                   // error) keeps its writes and is journalled as `rejected`. The catalog's own
                   // action has no `rejection`, so the tool's shape decides — the same rule the
@@ -309,7 +309,7 @@ export function routeWritesThroughCommands(server: McpServer, opts: CommandLayer
                   // The tool's own handler is the action's work: the command runs exactly what the
                   // tool would have run, and the tool's result is the command's answer.
                   run: async (input: unknown, context?: CommandContext) =>
-                      cb(guarded ? stripPreconditionField(input) : input, context?.extra ?? {}),
+                      cb(guarded ? stripPreconditionField(input, name) : input, context?.extra ?? {}),
                   rejection: toolRejection,
               });
         // A tool registered twice under one name would mean two commands with one name.

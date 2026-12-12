@@ -46,7 +46,11 @@ import { z } from 'zod';
 
 import { CATALOG, listCatalogActions } from '../../core/commands/catalog/index.ts';
 import { binaryFieldsOf, secretFieldsOf } from '../../core/commands/catalog/risks.ts';
-import { registerCatalogToolTiers, addCatalogToolTiers } from '../../core/actions/assistant/write-tiers.ts';
+import {
+    registerCatalogToolTiers,
+    addCatalogToolTiers,
+    type CatalogToolFacts,
+} from '../../core/actions/assistant/write-tiers.ts';
 import { mcpErrorFrom, mcpSuccess } from './types.ts';
 import { CATALOG_COVERAGE, mayBeGenerated, twinsOf } from './catalog-tools.ts';
 import type { McpGroup } from '../../core/config/index.ts';
@@ -120,12 +124,7 @@ function decodeBase64(encoded: string): Uint8Array {
  * The shape is the core's — the core decides what a tier is — so the MCP layer only supplies
  * what it read from the catalog.
  */
-type TierFacts = {
-    secretFields: readonly string[];
-    twinOfGated: boolean;
-    isRead: boolean;
-    needsApproval?: boolean;
-};
+type TierFacts = CatalogToolFacts;
 
 /**
  * The tier facts of these catalog actions — what the core needs to derive a tier.
@@ -148,6 +147,8 @@ function tierFactsOf(names: string[]): Map<string, TierFacts> {
                 // The action's OWN flag: an action that asks for the person's approval keeps
                 // that gate, whichever name it is exposed under.
                 needsApproval: CATALOG[name]?.approval === true,
+                // The action's OWN flag: it queues its own request, so the generic queue must not.
+                selfQueueing: CATALOG[name]?.selfQueueing === true,
             },
         ]),
     );
@@ -210,8 +211,12 @@ export function allGeneratedToolNames(): string[] {
  *
  * The annotations follow the action's `effects`: a `local` action touches nothing but the ledger
  * (`openWorldHint: false`), an `external` one can reach the network (`openWorldHint: true`).
- * `readOnlyHint: false` — every catalog action is a write. `idempotentHint: false` — the catalog
- * does not promise that a repeated call does nothing twice.
+ * `readOnlyHint: false` — every catalog action is a write. `destructiveHint` and `idempotentHint`
+ * are the action's own `destructive` / `idempotent` flags, both false unless the action says so.
+ *
+ * The guards are the action's too (`requiresCapability`, `precondition`, `selfQueueing`,
+ * `approval`): the tax guard, the command layer and the tier derivation read them off the action,
+ * so this registration carries no guard of its own.
  *
  * ## A READ is not routed through the command layer
  *
@@ -248,8 +253,9 @@ export function registerCatalogTools(server: McpServer, group: McpGroup): void {
                     // A read changes nothing, so it says so — and the command layer, the write
                     // guard and the approval router all read this annotation.
                     readOnlyHint: action.effects === 'read',
-                    destructiveHint: false,
-                    idempotentHint: false,
+                    // The action's own hints; an action that says nothing promises nothing.
+                    destructiveHint: action.destructive === true,
+                    idempotentHint: action.idempotent === true,
                     // A write that reaches the network says so through its `effects`. A read says
                     // it through its own `network` flag — so a local read is honestly annotated
                     // as local, and a network read as one that leaves the machine.
