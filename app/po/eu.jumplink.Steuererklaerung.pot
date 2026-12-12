@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eu.jumplink.Steuererklaerung\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/steuererklaerung/issues\n"
-"POT-Creation-Date: 2026-12-11 13:47+0100\n"
+"POT-Creation-Date: 2026-12-11 14:43+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1968,13 +1968,13 @@ msgstr ""
 msgid "The passphrase is a common password."
 msgstr ""
 
-#: src/core/clients/fints/client.ts:290
+#: src/core/clients/fints/client.ts:308
 msgid ""
 "The bank does not offer electronic account statements (no HIEKAS in its bank "
 "parameters) for this account."
 msgstr ""
 
-#: src/core/clients/fints/client.ts:296
+#: src/core/clients/fints/client.ts:314
 #, javascript-format
 msgid ""
 "The bank offers electronic account statements, but not as PDF (formats: %s)."
@@ -5764,28 +5764,60 @@ msgstr ""
 msgid "Recording failed"
 msgstr ""
 
-#: src/frontends/desktop/views/assistant-approvals.ts:40
+#: src/frontends/desktop/views/assistant-approvals.ts:44
 msgid "{form} {year} for {entity}"
 msgstr ""
 
-#: src/frontends/desktop/views/assistant-approvals.ts:41
+#: src/frontends/desktop/views/assistant-approvals.ts:45
 msgid "Binding transmission."
 msgstr ""
 
-#: src/frontends/desktop/views/assistant-approvals.ts:41
+#: src/frontends/desktop/views/assistant-approvals.ts:45
 msgid "Test transmission, discarded by ELSTER."
 msgstr ""
 
-#: src/frontends/desktop/views/assistant-approvals.ts:79
-#: src/frontends/desktop/views/assistant-approvals.ts:121
+#: src/frontends/desktop/views/assistant-approvals.ts:56
+msgid "Fetch the balance"
+msgstr ""
+
+#: src/frontends/desktop/views/assistant-approvals.ts:59
+msgid "Fetch the transactions"
+msgstr ""
+
+#: src/frontends/desktop/views/assistant-approvals.ts:62
+msgid "Synchronize with the bank"
+msgstr ""
+
+#: src/frontends/desktop/views/assistant-approvals.ts:65
+msgid "Bank connection: {account}"
+msgstr ""
+
+#: src/frontends/desktop/views/assistant-approvals.ts:66
+msgid "Account: {number}"
+msgstr ""
+
+#: src/frontends/desktop/views/assistant-approvals.ts:70
+msgid "Period: {from} to {to}"
+msgstr ""
+
+#: src/frontends/desktop/views/assistant-approvals.ts:71
+msgid "Period: everything the bank offers"
+msgstr ""
+
+#: src/frontends/desktop/views/assistant-approvals.ts:74
+msgid "The bank may ask for a TAN."
+msgstr ""
+
+#: src/frontends/desktop/views/assistant-approvals.ts:110
+#: src/frontends/desktop/views/assistant-approvals.ts:156
 msgid "The assistant asks for approval"
 msgstr ""
 
-#: src/frontends/desktop/views/assistant-approvals.ts:79
+#: src/frontends/desktop/views/assistant-approvals.ts:110
 msgid "Review"
 msgstr ""
 
-#: src/frontends/desktop/views/assistant-approvals.ts:99
+#: src/frontends/desktop/views/assistant-approvals.ts:134
 #: src/frontends/desktop/views/konto-hinzufuegen-dialog.ts:539
 #: src/frontends/desktop/views/setup-assistant.ts:79
 #: src/frontends/desktop/views/setup-assistant.ts:205
@@ -5794,28 +5826,48 @@ msgstr ""
 msgid "Later"
 msgstr ""
 
-#: src/frontends/desktop/views/assistant-approvals.ts:100
+#: src/frontends/desktop/views/assistant-approvals.ts:135
 msgid "Reject"
 msgstr ""
 
-#: src/frontends/desktop/views/assistant-approvals.ts:122
+#: src/frontends/desktop/views/assistant-approvals.ts:157
 msgid "Approve"
 msgstr ""
 
-#: src/frontends/desktop/views/assistant-approvals.ts:136
+#: src/frontends/desktop/views/assistant-approvals.ts:171
 msgid "The assistant asks to submit to ELSTER"
 msgstr ""
 
-#: src/frontends/desktop/views/assistant-approvals.ts:137
+#: src/frontends/desktop/views/assistant-approvals.ts:172
 msgid "Continue…"
 msgstr ""
 
-#: src/frontends/desktop/views/assistant-approvals.ts:155
+#: src/frontends/desktop/views/assistant-approvals.ts:190
 msgid "Sent to ELSTER."
 msgstr ""
 
-#: src/frontends/desktop/views/assistant-approvals.ts:155
+#: src/frontends/desktop/views/assistant-approvals.ts:190
 msgid "Not sent: {reason}"
+msgstr ""
+
+#: src/frontends/desktop/views/assistant-approvals.ts:196
+msgid "The assistant asks to call the bank"
+msgstr ""
+
+#: src/frontends/desktop/views/assistant-approvals.ts:197
+msgid "Call the bank"
+msgstr ""
+
+#: src/frontends/desktop/views/assistant-approvals.ts:205
+msgid "Calling the bank …"
+msgstr ""
+
+#: src/frontends/desktop/views/assistant-approvals.ts:208
+msgid "The bank answered."
+msgstr ""
+
+#: src/frontends/desktop/views/assistant-approvals.ts:208
+msgid "Bank call failed: {reason}"
 msgstr ""
 
 #: src/frontends/desktop/views/aufteilen-dialog.ts:59

@@ -5,7 +5,10 @@
  *
  *   - a generic request shows the tool and its arguments, with Reject as the default answer;
  *   - a submission shows the summary the assistant's request stored, then asks the keystore PIN
- *     ITSELF and sends. The PIN goes from the entry row into one call and nowhere else.
+ *     ITSELF and sends. The PIN goes from the entry row into one call and nowhere else;
+ *   - a bank fetch shows the operation, the account and the period, and on confirmation RUNS the
+ *     call here: the bank's TAN is answered inside that one call (the TAN dialog of
+ *     `fints-interaction.ts`), so this app, not the agent, has to make it.
  *
  * GJS-GUI → headless not verifiable; build-verified. The queue, the completion and the refusals
  * are covered by `tests/unit/assistant/approvals*.test.ts`.
@@ -23,6 +26,7 @@ import {
     completeSubmissionApproval,
     type SubmissionDetails,
 } from '../../../core/actions/assistant/submission-request.ts';
+import { executeBankRequest, type BankDetails } from '../../../core/actions/assistant/bank-request.ts';
 import { resolveEntityElster } from '../../../core/config/accessors.ts';
 import { _, fmt } from '../i18n.ts';
 import { showActionToast, showToast } from '../toast.ts';
@@ -41,6 +45,33 @@ export function submissionSummary(d: SubmissionDetails): string {
     lines.push(d.mode === 'live' ? _('Binding transmission.') : _('Test transmission, discarded by ELSTER.'));
     for (const [key, value] of Object.entries(d.headline)) lines.push(`${key}: ${value}`);
     for (const w of d.ericWarnings) lines.push(w);
+    return lines.join('\n');
+}
+
+/** What the person reads before the app calls the bank. */
+export function bankSummary(d: BankDetails): string {
+    const lines: string[] = [];
+    switch (d.operation) {
+        case 'balance':
+            lines.push(_('Fetch the balance'));
+            break;
+        case 'transactions':
+            lines.push(_('Fetch the transactions'));
+            break;
+        case 'sync':
+            lines.push(_('Synchronize with the bank'));
+            break;
+    }
+    lines.push(fmt(_('Bank connection: {account}'), { account: d.account }));
+    if (d.accountNumber) lines.push(fmt(_('Account: {number}'), { number: d.accountNumber }));
+    if (d.operation === 'transactions') {
+        lines.push(
+            d.from || d.to
+                ? fmt(_('Period: {from} to {to}'), { from: d.from ?? '…', to: d.to ?? '…' })
+                : _('Period: everything the bank offers'),
+        );
+    }
+    lines.push(_('The bank may ask for a TAN.'));
     return lines.join('\n');
 }
 
@@ -86,7 +117,11 @@ export class AssistantApprovals {
         try {
             for (const record of pendingApprovals()) {
                 const done =
-                    record.kind === 'submission' ? await this.askSubmission(record) : await this.askGeneric(record);
+                    record.kind === 'submission'
+                        ? await this.askSubmission(record)
+                        : record.kind === 'bank'
+                          ? await this.askBank(record)
+                          : await this.askGeneric(record);
                 if (!done) break;
             }
         } finally {
@@ -153,6 +188,26 @@ export class AssistantApprovals {
             pin: creds.pin,
         });
         showToast(result.ok ? _('Sent to ELSTER.') : fmt(_('Not sent: {reason}'), { reason: result.message }), 6);
+        return true;
+    }
+
+    private async askBank(record: ApprovalRecord): Promise<boolean> {
+        const d = record.details as BankDetails;
+        const answer = await this.choose(_('The assistant asks to call the bank'), bankSummary(d), {
+            label: _('Call the bank'),
+            destructive: false,
+        });
+        if (answer === 'later') return false;
+        if (answer === 'reject') {
+            await runAction('decide_approval_request', { id: record.id, decision: 'rejected' }, { origin: 'desktop' });
+            return true;
+        }
+        showToast(_('Calling the bank …'), 4);
+        const outcome = await executeBankRequest(record.id);
+        showToast(
+            outcome.ok ? _('The bank answered.') : fmt(_('Bank call failed: {reason}'), { reason: outcome.message }),
+            6,
+        );
         return true;
     }
 }
