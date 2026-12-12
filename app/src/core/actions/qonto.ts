@@ -21,9 +21,12 @@ import {
     assertFinalizable,
     buildClientInvoiceBody,
     buildSendInvoiceBody,
+    getDefaultBankAccountId,
+    listTransactionAttachments,
 } from '../clients/qonto/index.ts';
 import { reconcileAfterFinalize } from './recurring-invoices.ts';
 import { checkTimeBeforeFinalize, settleTimeOnFinalize } from './time-invoice.ts';
+import { _ } from '../lib/i18n.ts';
 import type {
     ListTransactionsParams,
     ListStatementsParams,
@@ -51,6 +54,78 @@ export async function qontoTransactions(params: ListTransactionsParams) {
 
 export async function qontoTransaction(transactionId: string) {
     return getTransaction(transactionId);
+}
+
+export interface SearchQontoTransactionsInput {
+    settledAtFrom?: string;
+    settledAtTo?: string;
+    side?: 'credit' | 'debit';
+    withAttachments?: boolean;
+    /** Default: the configured default bank account. */
+    bankAccountId?: string;
+}
+
+/** The transactions of a bank account in the compact shape an agent reads (amounts in whole currency units). */
+export async function qontoSearchTransactions(input: SearchQontoTransactionsInput) {
+    const bankAccountId = input.bankAccountId || getDefaultBankAccountId() || undefined;
+    if (!bankAccountId) throw new Error(_('No bankAccountId given and QONTO_DEFAULT_BANK_ACCOUNT_ID is not set.'));
+    const transactions = await listTransactions({
+        bankAccountId,
+        settled_at_from: input.settledAtFrom,
+        settled_at_to: input.settledAtTo,
+        side: input.side,
+        with_attachments: input.withAttachments,
+    });
+    return {
+        count: transactions.length,
+        transactions: transactions.map((t) => ({
+            id: t.id,
+            amount: t.amount_cents / 100,
+            currency: t.currency,
+            side: t.side,
+            label: t.label,
+            reference: t.reference,
+            settled_at: t.settled_at,
+            emitted_at: t.emitted_at,
+            status: t.status,
+            category: t.category,
+            vat_rate: t.vat_rate,
+            has_attachments: (t.attachment_ids?.length ?? 0) > 0,
+            attachment_count: t.attachment_ids?.length ?? 0,
+        })),
+    };
+}
+
+/** One transaction in full, with its attachment metadata (a failing attachment listing leaves it empty). */
+export async function qontoTransactionDetail(transactionId: string) {
+    const t = await getTransaction(transactionId);
+    let attachments: unknown[] = [];
+    if (t.attachment_ids?.length) {
+        try {
+            attachments = await listTransactionAttachments(transactionId);
+        } catch {
+            // The attachment listing may fail — the transaction is still worth answering.
+        }
+    }
+    return {
+        id: t.id,
+        amount: t.amount_cents / 100,
+        currency: t.currency,
+        side: t.side,
+        operation_type: t.operation_type,
+        label: t.label,
+        note: t.note,
+        reference: t.reference,
+        settled_at: t.settled_at,
+        emitted_at: t.emitted_at,
+        updated_at: t.updated_at,
+        status: t.status,
+        category: t.category,
+        vat_amount: t.vat_amount,
+        vat_rate: t.vat_rate,
+        attachment_ids: t.attachment_ids ?? [],
+        attachments,
+    };
 }
 
 export async function qontoStatements(params: ListStatementsParams = {}) {

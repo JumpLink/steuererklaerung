@@ -141,6 +141,7 @@ import { listGapActions3b } from './gap-actions-3b.ts';
 import { listGapActions3c } from './gap-actions-3c.ts';
 import { listContactContractReadActions } from './reads-contacts-contracts.ts';
 import { listFilingStoreReadActions } from './reads-filings-store.ts';
+import { listPaperlessQontoActions } from './paperless-qonto-actions.ts';
 import { confirmClassification } from '../../actions/classifications.ts';
 import { removeErstattungLink } from '../../actions/erstattungen.ts';
 import { markHinweisOk } from '../../actions/elster/hinweise.ts';
@@ -2271,6 +2272,12 @@ for (const action of listContactContractReadActions()) {
 // The reads of the filing register, the deadlines and the local transaction store.
 
 for (const action of listFilingStoreReadActions()) {
+    define(action.name, action);
+}
+
+// The Paperless, Qonto and cross-system tools of an agent (issue #304, step 2c, PR 3).
+
+for (const action of listPaperlessQontoActions()) {
     define(action.name, action);
 }
 

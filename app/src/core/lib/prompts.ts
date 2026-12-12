@@ -307,10 +307,10 @@ export function getReviewMetadataOwnBlock(lang: PromptLanguage, ownCorrespondent
 export const REVIEW_METADATA_MCP_USAGE_NOTE = `Bevorzugt, weil unabhängig vom DMS (Paperless oder eingebautes DMS): dms_list_inbox → dms_get_document → dms_list_document_types / dms_list_correspondents / dms_list_tags (die Werte des DMS; Namen oder IDs, unbekannte nur mit create: true) → dms_propose_metadata (Trockenlauf, schreibt nichts) → nach Zustimmung dms_apply_metadata (schreibt Metadaten + KI-Hinweis und nimmt das Dokument aus dem Eingang) → dms_match_payment / dms_set_payment_status für den Zahlungsstatus. Die paperless_*-Werkzeuge unten sind Paperless-spezifisch.
 
 So wendest du diese Regeln über den steuererklaerung-MCP an (pro Dokument, Paperless-Weg):
-1. Lesen: paperless_get_document → OCR-Inhalt + aktuelle Metadaten/Custom-Fields.
-2. Namen → IDs auflösen: paperless_list_correspondents / paperless_list_document_types / paperless_list_tags.
+1. Lesen: get_paperless_document → OCR-Inhalt + aktuelle Metadaten/Custom-Fields.
+2. Namen → IDs auflösen: list_paperless_correspondents / list_paperless_document_types / list_paperless_tags.
 3. Empfehlung nach obigen Regeln bilden (Titel, correspondent_id, document_type_id, created, add_tag_ids).
-4. Schreiben: paperless_update_document mit sprechenden Feldnamen.
+4. Schreiben: update_paperless_document mit sprechenden Feldnamen.
 5. Begründung festhalten: Setze das Feld "ai_note" (KI-Hinweis) auf EINE knappe deutsche Zeile (< 200 Zeichen), die sagt, WAS geändert wurde und woher es stammt, z. B. «KI-Review <Datum>: Korrespondent «X», Typ «Eingangsrechnung», Rechnungsnr. erkannt. Modell «claude-…».». Bei jedem Review frisch überschreiben.
 Dieselben Regeln laufen headless über die CLI: paperless review-metadata (schreibt ai_note automatisch).`;
 
@@ -333,17 +333,17 @@ export const ENRICH_PAPERLESS_DOCUMENTS_PROMPT = `Arbeite eine Menge Paperless-D
 
 Auswahl der Dokumente:
 - Bevorzugt DMS-unabhängig: dms_list_inbox (Eingang), dms_get_document, dms_propose_metadata → nach Zustimmung dms_apply_metadata, danach dms_match_payment / dms_set_payment_status. Die paperless_*-Werkzeuge unten sind Paperless-spezifisch.
-- tag:Neu (oder ein anderer Tag) → paperless_search_documents nach dem Tag.
-- Korrespondentenname → paperless_list_correspondents auflösen, dann suchen.
+- tag:Neu (oder ein anderer Tag) → search_paperless_documents nach dem Tag.
+- Korrespondentenname → list_paperless_correspondents auflösen, dann suchen.
 - explizite IDs / ein Bereich (z. B. 2791-2797) → direkt darauf arbeiten.
 - ohne Argument: standardmäßig der "Neu"-Eingang.
 
 Schritte pro Dokument:
-1. Analysieren: paperless_get_document (OCR + aktuelle Custom-Fields). Einmalig paperless_list_tags / _document_types / _correspondents für Namen→IDs.
+1. Analysieren: get_paperless_document (OCR + aktuelle Custom-Fields). Einmalig list_paperless_tags / list_paperless_document_types / list_paperless_correspondents für Namen→IDs.
 2. Klassifizieren & routen: Dokumenttyp und data_scope (privat | geschäftlich | gemischt) bestimmen — das entscheidet den Abschluss-Schritt.
-3. Verwandtes finden: paperless_search_documents nach Kundennummer, Korrespondent, Beträgen oder Zeitraum. Besonders Rechnung ↔ Storno und Bescheid ↔ Aufhebungsbescheid.
+3. Verwandtes finden: search_paperless_documents nach Kundennummer, Korrespondent, Beträgen oder Zeitraum. Besonders Rechnung ↔ Storno und Bescheid ↔ Aufhebungsbescheid.
 4. Validieren: Liegt ein früherer Schluss vor (menschliche Notiz oder eine andere KI), leite die Kernzahlen selbst aus dem OCR neu her (Verbrauch/Zähler, Salden, tatsächlich fälliger Betrag, Fristen) und bestätige oder widerlege. Nie Zahlen ungeprüft durchreichen.
-5. Anreichern (nach Bestätigung schreiben): paperless_update_document mit sprechenden Feldnamen — data_scope, payment_status, amount_to_pay, ai_note (knappe deutsche Begründung, < 200 Zeichen), ai_confidence, ai_reviewed_at (heute), plus Tags (tags komplett ersetzen: read-modify-write). link_documents für Beziehungen (relation:"cancels" auf dem Storno; relation:"related" für Verweise). Widerspricht deine Neuberechnung einer früheren Aussage, Tag "KI-Konflikt" setzen und in ai_note erklären — Zahlen nicht still "korrigieren".
+5. Anreichern (nach Bestätigung schreiben): update_paperless_document mit sprechenden Feldnamen — data_scope, payment_status, amount_to_pay, ai_note (knappe deutsche Begründung, < 200 Zeichen), ai_confidence, ai_reviewed_at (heute), plus Tags (tags komplett ersetzen: read-modify-write). link_documents für Beziehungen (relation:"cancels" auf dem Storno; relation:"related" für Verweise). Widerspricht deine Neuberechnung einer früheren Aussage, Tag "KI-Konflikt" setzen und in ai_note erklären — Zahlen nicht still "korrigieren".
 6. Abschluss nach Domäne:
    - Privat: Aktionsliste (wer, wie viel, bis wann); pro offenem Betrag generate_sepa_qr (Scan-to-Pay). NIE an Qonto pushen.
    - Geschäftlich: an die bestehende Pipeline übergeben — match_transaction_to_document, get_reconciliation_status, USt/ELSTER-Fluss.

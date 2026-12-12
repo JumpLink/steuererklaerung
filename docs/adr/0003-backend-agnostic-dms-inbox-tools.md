@@ -5,6 +5,10 @@
 - Deciders: Pascal Garber
 - Related: [ADR 0002](0002-all-ai-through-lotsman-and-opencode.md)
 
+> **Superseded naming (issue #304, step 2c):** the `paperless_*` MCP tools named here are now the
+> catalog actions `update_paperless_document`, `get_paperless_document`, `list_paperless_tags`, …
+> (verb first, no aliases). The text below keeps the names it was written with.
+
 ## Context
 
 A scheduled agent should run the accounting inbox workflow (list the inbox, propose metadata,
@@ -35,7 +39,7 @@ inbox, no payment fields and no KI-Hinweis column.
   nothing is created unless the call sets `create: true` (behind the write gate). On Paperless,
   direction is the invoice document type (`document_type_ids`), as everywhere else; a
   contradicting explicit type is an error. A provider without lists reports those fields as
-  `notWritable` and the document stays in the inbox. `paperless_update_document` stays.
+  `notWritable` and the document stays in the inbox. `update_paperless_document` stays.
 - `paperless_*` tools are unchanged and documented as Paperless-specific.
 
 ## Order of work

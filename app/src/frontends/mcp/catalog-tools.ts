@@ -137,6 +137,21 @@ export const CATALOG_COVERAGE: Record<string, CatalogCoverage> = {
     search_transactions: { state: 'generated' },
     summarize_transactions: { state: 'generated' },
 
+    // ── Paperless, Qonto and across the two ─────────────────────────────────────────────────
+    search_paperless_documents: { state: 'generated' },
+    get_paperless_document: { state: 'generated' },
+    get_paperless_processing_status: { state: 'generated' },
+    update_paperless_document: { state: 'generated' },
+    upload_paperless_document: { state: 'generated' },
+    create_paperless_correspondent: { state: 'generated' },
+    search_qonto_transactions: { state: 'generated' },
+    get_qonto_transaction: { state: 'generated' },
+    create_outgoing_invoice_draft: { state: 'generated' },
+    finalize_qonto_invoice: { state: 'generated' },
+    match_transaction_to_document: { state: 'generated' },
+    push_document_to_qonto: { state: 'generated' },
+    get_reconciliation_status: { state: 'generated' },
+
     // ── The booking decisions ───────────────────────────────────────────────────────────────
     // `record_classification` calls the same recordClassificationDecision.
     record_classification_decision: { state: 'covered', tool: 'record_classification' },
@@ -156,11 +171,11 @@ export const CATALOG_COVERAGE: Record<string, CatalogCoverage> = {
     apply_proposal: { state: 'generated' },
 
     // ── The receipts themselves ─────────────────────────────────────────────────────────────
-    // `paperless_upload_document` uploads a file to Paperless only; the catalog action stores a
+    // `upload_paperless_document` uploads a file to Paperless only; this action stores a
     // receipt in the entity's DMS (which may be the built-in store) and can link it to a
-    // transaction. The tool does NOT do that — so the catalog action is generated.
+    // transaction — a different write.
     store_receipt: { state: 'generated' },
-    // `paperless_update_document` writes Paperless' custom fields; the catalog action updates the
+    // `update_paperless_document` writes Paperless' custom fields; this action updates the
     // DMS-agnostic metadata (title, date, tags, values). Not the same write.
     update_receipt_metadata: { state: 'generated' },
 

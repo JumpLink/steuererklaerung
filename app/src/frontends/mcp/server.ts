@@ -15,9 +15,6 @@ import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { createAppContext } from '../../core/context.ts';
 import type { AppContext } from '../../core/context.ts';
 import { registerDmsTools } from './tools/dms.ts';
-import { registerPaperlessTools } from './tools/paperless.ts';
-import { registerQontoTools } from './tools/qonto.ts';
-import { registerCrossSystemTools } from './tools/cross-system.ts';
 import { registerDocumentWorkflowTools } from './tools/document-workflow.ts';
 import { registerElsterTools } from './tools/elster.ts';
 import { registerFilingTools } from './tools/filing.ts';
@@ -68,12 +65,12 @@ function noHandWrittenTools(server: McpServer, ctx: AppContext): void {
  */
 export const GROUP_REGISTRARS: Record<McpGroup, (server: McpServer, ctx: AppContext) => void> = {
     dms: registerDmsTools,
-    paperless: registerPaperlessTools,
-    qonto: registerQontoTools,
+    paperless: noHandWrittenTools,
+    qonto: noHandWrittenTools,
     transactions: noHandWrittenTools,
     reconcile: noHandWrittenTools,
     documentWorkflow: registerDocumentWorkflowTools,
-    crossSystem: registerCrossSystemTools,
+    crossSystem: noHandWrittenTools,
     elster: registerElsterTools,
     invoices: registerInvoicesTools,
     contacts: noHandWrittenTools,

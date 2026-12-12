@@ -2,6 +2,7 @@ import type { CommandModule } from 'yargs';
 
 import {
     paperlessDocumentTypes,
+    paperlessDocumentTypesAll,
     paperlessDocumentType,
     paperlessCorrespondents,
     paperlessCorrespondentsAll,
@@ -26,7 +27,11 @@ export const documentTypesSubcommand: CommandModule = {
         const raw = argv as Record<string, unknown>;
         const pageSize = pickArgv<number>(raw, 'pageSize', 'page-size');
         const page = pickArgv<number>(raw, 'page');
-        runAndExit(() => paperlessDocumentTypes(pageSize != null || page != null ? { page_size: pageSize, page } : {}));
+        runAndExit(() =>
+            pageSize != null || page != null
+                ? paperlessDocumentTypes({ page_size: pageSize, page })
+                : paperlessDocumentTypesAll(),
+        );
     },
 };
 

@@ -426,7 +426,7 @@ export default async () => {
                 expect(writeTierOf(name)).toBe('autonomous');
             }
             expect(writeTierOf('elster_lock_period')).toBe('approval');
-            expect(writeTierOf('paperless_list_tags')).toBe(null);
+            expect(writeTierOf('list_paperless_tags')).toBe(null);
         });
 
         await it('routes withheld tools to the app and declines them at the gate', async () => {

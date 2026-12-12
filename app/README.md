@@ -690,7 +690,7 @@ GNOME Online Accounts, contacts, calendar and mail (IMAP) are no longer part of 
 They moved to **[Curlew](https://github.com/JumpLink/curlew)**, which does the same job
 properly: structured search, folders, real attachment downloads and a local full-text index.
 It registers as its own MCP server alongside this one, so an assistant can search mail there
-and file the result here — `mail_save_attachment` then `paperless_upload_document`.
+and file the result here — `mail_save_attachment` then `upload_paperless_document`.
 
 ## Credentials
 

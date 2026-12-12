@@ -494,11 +494,11 @@ each one the **same core function the CLI calls**:
 | `import_filing_protocols` | `filing import-protokoll` | `filing` | `local` | — |
 | `match_qonto_paperless` | `sync match-qonto-paperless` | `reconcile` | `external` | — |
 
-† The two Paperless **lookups** were already covered by hand-written MCP tools
-(`paperless_list_document_types`, `paperless_list_tags`), so their parity rows point at those and
-stay `tool` rows. The catalog actions call the **same core functions** the CLI calls and give the
-agent the canonical names; step 2c deletes the hand-written tools, so only the canonical names
-remain (no aliases).
+† The two Paperless **lookups** were once covered by hand-written MCP tools
+(`paperless_list_document_types`, `paperless_list_tags`). Step 2c PR 3 deleted them; the catalog
+actions `list_paperless_document_types` and `list_paperless_tags` call the **same core functions**
+the CLI calls, and without a page they return the whole list, as the hand tools did (so did
+`list_paperless_correspondents`, which replaces `paperless_list_correspondents`). No aliases.
 
 Seven decisions worth spelling out:
 
@@ -753,6 +753,20 @@ The catalog holds **213 actions** now: **132 writes** (82 `local`, 50 `external`
   | 5 | invoices: reads, e-invoice, `doppelzahlung_decide`, delete 16 |
   | 6 | elster: the decision/list pairs, delete 23 |
   | 7 | filing and meta: decide `request_submission` / `assistant_await_approval` (a `selfQueueing` action or one small `approvals.ts`), then delete `tools/`, `GROUP_REGISTRARS`, `TOOL_EFFECTS` and `CATALOG_COVERAGE.covered` |
+
+  PR 3 is done. Renames: `paperless_search_documents` → `search_paperless_documents`,
+  `paperless_get_document` → `get_paperless_document`, `paperless_update_document` →
+  `update_paperless_document`, `paperless_upload_document` → `upload_paperless_document`,
+  `paperless_create_correspondent` → `create_paperless_correspondent`,
+  `paperless_get_processing_status` → `get_paperless_processing_status`,
+  `qonto_search_transactions` → `search_qonto_transactions`, `qonto_get_transaction` →
+  `get_qonto_transaction`, `qonto_finalize_invoice` → `finalize_qonto_invoice`. Unchanged:
+  `match_transaction_to_document`, `push_document_to_qonto`, `get_reconciliation_status`,
+  `create_outgoing_invoice_draft`. `qonto_get_account_summary` is dropped: `get_qonto_organisation`
+  returns the same organisation with its `bank_accounts` (balances included) and
+  `list_qonto_bank_accounts` lists them. Inputs are camelCase now (`documentId`, `pageSize`, …);
+  answers keep their snake_case keys. `finalize_qonto_invoice` stays an autonomous write (it
+  previews unless `confirm=true`).
 
   Each PR moves logic to the core, extends the catalog, deletes the tools and updates the name
   tables, the CLI parity rows, the prompts and the tests.

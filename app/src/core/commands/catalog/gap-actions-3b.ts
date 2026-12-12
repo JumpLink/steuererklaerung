@@ -56,7 +56,12 @@ import {
     lookupMailEingangPassword,
 } from '../../mail/mail-eingang-secret.ts';
 import { mailEingangStatus } from '../../actions/mail-eingang.ts';
-import { paperlessDocumentTypes, paperlessTags, paperlessTagsAll } from '../../actions/paperless/read.ts';
+import {
+    paperlessDocumentTypes,
+    paperlessDocumentTypesAll,
+    paperlessTags,
+    paperlessTagsAll,
+} from '../../actions/paperless/read.ts';
 import { setupPaperlessFields } from '../../actions/paperless/setup.ts';
 import { extractInvoiceFields } from '../../actions/paperless/extract-invoice.ts';
 import { findAndMergeDuplicates } from '../../actions/paperless/find-duplicates.ts';
@@ -302,7 +307,7 @@ const GAP_ACTIONS_3B = {
         group: 'paperless',
         name: 'list_paperless_document_types',
         description:
-            'List the document types of the Paperless instance: their id and their name. The sync config names the incoming and outgoing invoice types by id, so this is the lookup for them. Read-only: nothing is written and nothing is journaled.',
+            'List the document types of the Paperless instance: their id and their name. Without a page the whole list comes back, across all pages. The sync config names the incoming and outgoing invoice types by id, so this is the lookup for them. Read-only: nothing is written and nothing is journaled.',
         schemaVersion: 1,
         input: z.object({
             pageSize: z.number().int().optional().describe('How many entries per page.'),
@@ -311,9 +316,9 @@ const GAP_ACTIONS_3B = {
         effects: 'read',
         network: true,
         run: (input) =>
-            paperlessDocumentTypes(
-                input.pageSize != null || input.page != null ? { page_size: input.pageSize, page: input.page } : {},
-            ),
+            input.pageSize != null || input.page != null
+                ? paperlessDocumentTypes({ page_size: input.pageSize, page: input.page })
+                : paperlessDocumentTypesAll(),
     }),
 
     /**

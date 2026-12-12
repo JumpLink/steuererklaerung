@@ -51,6 +51,7 @@ import { hasStoredMailEingangPassword } from '../../mail/mail-eingang-secret.ts'
 import {
     paperlessCorrespondent,
     paperlessCorrespondents,
+    paperlessCorrespondentsAll,
     paperlessCustomField,
     paperlessCustomFields,
     paperlessDocumentType,
@@ -757,12 +758,15 @@ export const READ_ACTIONS_2 = {
         group: 'paperless',
         name: 'list_paperless_correspondents',
         description:
-            'List the correspondents of Paperless: the senders the documents are filed under, with their id and their name. Read-only: nothing is written and nothing is journaled. Returns the correspondents as data.',
+            'List the correspondents of Paperless: the senders the documents are filed under, with their id and their name. Without a page the whole list comes back, across all pages. Read-only: nothing is written and nothing is journaled. Returns the correspondents as data.',
         schemaVersion: 1,
         input: paperlessListInput,
         effects: 'read',
         network: true,
-        run: (input) => paperlessCorrespondents({ page: input.page, page_size: input.pageSize }),
+        run: (input) =>
+            input.page != null || input.pageSize != null
+                ? paperlessCorrespondents({ page: input.page, page_size: input.pageSize })
+                : paperlessCorrespondentsAll(),
     }),
 
     /**
