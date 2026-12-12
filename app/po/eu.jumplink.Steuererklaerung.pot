@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eu.jumplink.Steuererklaerung\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/steuererklaerung/issues\n"
-"POT-Creation-Date: 2026-12-12 01:13+0100\n"
+"POT-Creation-Date: 2026-12-12 09:54+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1796,6 +1796,10 @@ msgstr ""
 
 #: src/core/actions/fristen-reminder.ts:85
 msgid "[Open]"
+msgstr ""
+
+#: src/core/actions/link-candidates.ts:109
+msgid "Pass transactionId or documentId."
 msgstr ""
 
 #: src/core/actions/mail-eingang.ts:60

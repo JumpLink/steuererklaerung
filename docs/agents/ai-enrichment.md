@@ -38,7 +38,7 @@ source and every AI metadata decision records **why** it was made.
   - **The row-hash preconditions (ADR 0006 point 7).** The read tools `list_contacts`,
     `list_contracts`, `get_contract` and `list_filings` give every row a `rowHash`; the write
     tools `save_contact`, `remove_contact`, `save_contract`, `archive_contract`,
-    `record_filing` and `remove_filing` take an optional `expected_row_hash` — the hash the
+    `record_filing` and `remove_filing` take an optional `expectedRowHash` — the hash the
     agent read, `null` for "the row must not exist yet", omitted for "write unconditionally". A
     write whose row changed is refused with an MCP error that carries the current hash and row,
     so the agent re-reads and sends it again. See

@@ -39,7 +39,7 @@ export default async () => {
             // A context too bare would make a group throw while registering, and `describeMcpTools`
             // swallows that — so the ends are checked, not just the middle.
             expect(handWrittenWrites.length).toBeGreaterThan(0);
-            expect(handWrittenWrites.includes('record_filing')).toBe(true);
+            expect(handWrittenWrites.includes('create_filing_snapshot')).toBe(true);
             expect(handWrittenWrites.includes('submit_filing')).toBe(true);
         });
 

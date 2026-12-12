@@ -119,9 +119,23 @@ export const CATALOG_COVERAGE: Record<string, CatalogCoverage> = {
     nimm_dokument_regel_zurueck: { state: 'generated' },
 
     // ── The filing register ─────────────────────────────────────────────────────────────────
-    // `record_filing` calls the same recordFiling — the catalog adds the schema version and the
-    // same fields.
-    record_filing: { state: 'covered', tool: 'record_filing' },
+    record_filing: { state: 'generated' },
+    remove_filing: { state: 'generated' },
+    attach_filing_document: { state: 'generated' },
+    detach_filing_document: { state: 'generated' },
+    // The reads: the same core functions the CLI's `filing`, `fristen`, `reconcile` and
+    // `transactions` commands call.
+    list_filings: { state: 'generated' },
+    list_filing_documents: { state: 'generated' },
+    list_open_items: { state: 'generated' },
+    list_upcoming_deadlines: { state: 'generated' },
+    list_open_tax_payments: { state: 'generated' },
+    // ── The local transaction store ─────────────────────────────────────────────────────────
+    match_document_to_store_transaction: { state: 'generated' },
+    get_store_reconciliation_status: { state: 'generated' },
+    suggest_link_candidates: { state: 'generated' },
+    search_transactions: { state: 'generated' },
+    summarize_transactions: { state: 'generated' },
 
     // ── The booking decisions ───────────────────────────────────────────────────────────────
     // `record_classification` calls the same recordClassificationDecision.

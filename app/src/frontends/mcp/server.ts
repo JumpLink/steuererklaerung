@@ -18,9 +18,7 @@ import { registerDmsTools } from './tools/dms.ts';
 import { registerPaperlessTools } from './tools/paperless.ts';
 import { registerQontoTools } from './tools/qonto.ts';
 import { registerCrossSystemTools } from './tools/cross-system.ts';
-import { registerReconcileStoreTools } from './tools/reconcile-store.ts';
 import { registerDocumentWorkflowTools } from './tools/document-workflow.ts';
-import { registerTransactionsTools } from './tools/transactions.ts';
 import { registerElsterTools } from './tools/elster.ts';
 import { registerFilingTools } from './tools/filing.ts';
 import { registerInvoicesTools } from './tools/invoices.ts';
@@ -72,8 +70,8 @@ export const GROUP_REGISTRARS: Record<McpGroup, (server: McpServer, ctx: AppCont
     dms: registerDmsTools,
     paperless: registerPaperlessTools,
     qonto: registerQontoTools,
-    transactions: registerTransactionsTools,
-    reconcile: registerReconcileStoreTools,
+    transactions: noHandWrittenTools,
+    reconcile: noHandWrittenTools,
     documentWorkflow: registerDocumentWorkflowTools,
     crossSystem: registerCrossSystemTools,
     elster: registerElsterTools,

@@ -60,7 +60,8 @@ import {
     saveDokumentRegeln,
     nimmDokumentRegelZurueck,
 } from '../../actions/dokumentregeln.ts';
-import { recordFiling } from '../../actions/filings.ts';
+import { attachFilingDocument, detachFilingDocument, recordFiling, removeFiling } from '../../actions/filings.ts';
+import { reconcileDocumentToStore } from '../../actions/reconcile-store.ts';
 import { recordClassificationDecision, removeClassificationDecision } from '../../actions/classifications.ts';
 import { confirmBelegDecision, undoBelegConfirmation } from '../../actions/beleg-review.ts';
 import { autoLinkOffeneBelege } from '../../actions/auto-link-belege.ts';
@@ -139,6 +140,7 @@ import { listGapActions3 } from './gap-actions-3.ts';
 import { listGapActions3b } from './gap-actions-3b.ts';
 import { listGapActions3c } from './gap-actions-3c.ts';
 import { listContactContractReadActions } from './reads-contacts-contracts.ts';
+import { listFilingStoreReadActions } from './reads-filings-store.ts';
 import { confirmClassification } from '../../actions/classifications.ts';
 import { removeErstattungLink } from '../../actions/erstattungen.ts';
 import { markHinweisOk } from '../../actions/elster/hinweise.ts';
@@ -596,7 +598,7 @@ define(
         name: 'record_filing',
         group: 'reconcile',
         description:
-            'Record a filed tax return in the filing register (the ledger): which return, for which year and period, was filed, when and by whom. Returns the filing row.',
+            'Record that a statutory declaration/payment has been submitted and/or paid — the "erledigt" side of the Fristen system. Keyed by (entityId, kind, period); an existing entry is MERGE-updated (omitted fields preserved). Once recorded, list_upcoming_deadlines marks that Steuertermin eingereicht/bezahlt instead of nagging. A USt-VA Zahllast is three distinct numbers: declaredAmount (Anmeldungssoll, Kz 83), amount (actually paid) and surcharge (Säumniszuschlag, never USt). Returns the filing row.',
         schemaVersion: 1,
         input: s.filingInput,
         effects: 'local',
@@ -611,6 +613,86 @@ define(
         },
         idempotent: true,
         run: (input) => recordFiling(input),
+    }),
+);
+
+define(
+    'remove_filing',
+    defineCatalogAction({
+        name: 'remove_filing',
+        group: 'reconcile',
+        description:
+            'Delete a filing register entry (entityId, kind, period). Use to undo a mistaken record_filing. Returns { removed }.',
+        schemaVersion: 1,
+        input: s.filingKeyInput,
+        effects: 'local',
+        precondition: {
+            table: 'filings',
+            key: [
+                { column: 'entity_id', input: 'entityId' },
+                { column: 'kind', input: 'kind' },
+                { column: 'period', input: 'period' },
+            ],
+        },
+        destructive: true,
+        idempotent: true,
+        run: (input) => ({ removed: removeFiling(input.entityId, input.kind, input.period) }),
+    }),
+);
+
+define(
+    'attach_filing_document',
+    defineCatalogAction({
+        name: 'attach_filing_document',
+        group: 'reconcile',
+        description:
+            'Link a DMS document to a filing-register entry — the Finanzamt response (Bescheid, Mahnung, Schreiben) or supporting proof (Übertragungsprotokoll, Zahlungsbeleg) for a submitted declaration. documentRef is DMS-agnostic: "paperless:<id>" for a Paperless-ngx document, a plain store document id for the built-in DMS. The filing must already exist (record_filing first); re-attaching the same documentRef merge-updates role/note.',
+        schemaVersion: 1,
+        input: s.attachFilingDocumentInput,
+        effects: 'local',
+        idempotent: true,
+        run: (input) => attachFilingDocument(input),
+    }),
+);
+
+define(
+    'detach_filing_document',
+    defineCatalogAction({
+        name: 'detach_filing_document',
+        group: 'reconcile',
+        description:
+            'Remove one document↔filing link (entityId, kind, period, documentRef). The document itself is untouched. Returns { removed }.',
+        schemaVersion: 1,
+        input: s.detachFilingDocumentInput,
+        effects: 'local',
+        destructive: true,
+        idempotent: true,
+        run: (input) => ({
+            removed: detachFilingDocument(input.entityId, input.kind, input.period, input.documentRef),
+        }),
+    }),
+);
+
+define(
+    'match_document_to_store_transaction',
+    defineCatalogAction({
+        name: 'match_document_to_store_transaction',
+        group: 'reconcile',
+        description:
+            'Link a Paperless invoice document to a bank transaction in the LOCAL unified store (camt:/fints:/qonto:), for closed accounts not reachable via the Qonto API. Auto-matches on amount + direction + date (or pass storeTransactionId). Writes qonto_* bank-match fields so USt-VA/EÜR aggregation works unchanged. Writes to the DMS, which is Paperless.',
+        schemaVersion: 1,
+        input: s.matchDocumentToStoreInput,
+        effects: 'external',
+        idempotent: true,
+        run: (input) =>
+            reconcileDocumentToStore(loadPaperlessConfig(), input.documentId, {
+                storeTransactionId: input.storeTransactionId,
+                accountKey: input.accountKey,
+                maxDayGap: input.maxDayGap,
+                amountTolerance: input.amountTolerance,
+                force: input.force === true,
+                dryRun: input.dryRun === true,
+            }),
     }),
 );
 
@@ -2183,6 +2265,12 @@ for (const action of listElsterXmlReadActions()) {
 // The reads of the contact master and the contract ledger.
 
 for (const action of listContactContractReadActions()) {
+    define(action.name, action);
+}
+
+// The reads of the filing register, the deadlines and the local transaction store.
+
+for (const action of listFilingStoreReadActions()) {
     define(action.name, action);
 }
 

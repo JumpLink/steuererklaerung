@@ -65,7 +65,7 @@ import {
 import { buildTaxReturnPlan } from '../../actions/elster/wizard.ts';
 import { listProjects, matchProjectByName, suggestProjects } from '../../actions/projects.ts';
 import { listSchedules } from '../../actions/recurring-schedules.ts';
-import { reconcileStoreBatch } from '../../actions/reconcile-store.ts';
+import { periodRange, reconcileStoreBatch } from '../../actions/reconcile-store.ts';
 import { customerContacts, importTimeRows, matchProjectToContact, parseLegacyTimeCsv } from '../../actions/time.ts';
 import { getOutgoingInvoicePdfBytes, getOutgoingInvoiceXml } from '../../actions/outgoing-invoices.ts';
 import { estToSteuerblatt, writeSteuerblattPdf } from '../../actions/elster/steuerblatt-pdf.ts';
@@ -142,19 +142,6 @@ function accountScopeFor(entityId: string | undefined, accountKeys: string[] | u
         );
     }
     return resolved;
-}
-
-/** The [from, to] date range of a year or a single month — the CLI's `periodRange`. */
-function periodRange(year: number, month?: number): { from: string; to: string } {
-    if (month) {
-        const mm = String(month).padStart(2, '0');
-        const lastDay = new Date(year, month, 0).getDate();
-        return {
-            from: `${year}-${mm}-01`,
-            to: `${year}-${mm}-${String(lastDay).padStart(2, '0')}`,
-        };
-    }
-    return { from: `${year}-01-01`, to: `${year}-12-31` };
 }
 
 /** Filename-safe timestamp for the backup file — the CLI's `formatNow`. */

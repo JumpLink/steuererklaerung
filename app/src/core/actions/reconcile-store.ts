@@ -132,6 +132,16 @@ export function bankMatchEntries(tx: UnifiedTransaction, config: SyncConfig): Ar
     return entries;
 }
 
+/** The [from, to] date range of a year or a single month — shared by the CLI and the catalog. */
+export function periodRange(year: number, month?: number): { from: string; to: string } {
+    if (month) {
+        const mm = String(month).padStart(2, '0');
+        const lastDay = new Date(year, month, 0).getDate();
+        return { from: `${year}-${mm}-01`, to: `${year}-${mm}-${String(lastDay).padStart(2, '0')}` };
+    }
+    return { from: `${year}-01-01`, to: `${year}-12-31` };
+}
+
 // ---------------------------------------------------------------------------
 // Public types
 // ---------------------------------------------------------------------------
@@ -139,7 +149,7 @@ export function bankMatchEntries(tx: UnifiedTransaction, config: SyncConfig): Ar
 export interface ReconcileDocOptions {
     /** Use this exact store transaction id instead of auto-matching. */
     storeTransactionId?: string;
-    /** Restrict the store search to one account (accountKey from transactions_summary). */
+    /** Restrict the store search to one account (accountKey from summarize_transactions). */
     accountKey?: string;
     maxDayGap?: number;
     amountTolerance?: number;

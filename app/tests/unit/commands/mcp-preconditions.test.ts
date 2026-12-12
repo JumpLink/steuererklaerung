@@ -28,11 +28,7 @@ import { clearActions } from '../../../src/core/commands/registry.ts';
 import { resetDeviceIdCache } from '../../../src/core/commands/device.ts';
 import { withLedger } from '../../../src/core/actions/ledger-scope.ts';
 import { routeWritesThroughCommands } from '../../../src/frontends/mcp/command-layer.ts';
-import {
-    TOOL_PRECONDITION_TABLES,
-    preconditionKey,
-    preconditionsOf,
-} from '../../../src/frontends/mcp/preconditions.ts';
+import { preconditionKey, preconditionsOf } from '../../../src/frontends/mcp/preconditions.ts';
 
 const AT = '2026-12-10T10:00:00.000Z';
 
@@ -261,32 +257,26 @@ export default async () => {
         });
 
         await it('names the row of a filing by the columns its key has', () => {
-            // The filing tools say `entity`, the store says `entity_id`. A precondition that
-            // looked for `entity_id` in the input would name NO row at all — and a precondition
-            // that names no row guards nothing.
-            expect(preconditionKey('record_filing', { entity: 'gbr', kind: 'ustva', period: '2026-Q2' })).toStrictEqual(
-                { entity_id: 'gbr', kind: 'ustva', period: '2026-Q2' },
-            );
-            expect(preconditionKey('remove_filing', { entity: 'gbr', kind: 'ustva', period: '2026-Q2' })).toStrictEqual(
-                { entity_id: 'gbr', kind: 'ustva', period: '2026-Q2' },
-            );
+            // The action says `entityId`, the store says `entity_id`. A precondition that looked for
+            // `entity_id` in the input would name NO row at all — and a precondition that names no
+            // row guards nothing.
+            const key = { entity_id: 'gbr', kind: 'ustva', period: '2026-Q2' };
+            const input = { entityId: 'gbr', kind: 'ustva', period: '2026-Q2' };
+            expect(preconditionKey('record_filing', input)).toStrictEqual(key);
+            expect(preconditionKey('remove_filing', input)).toStrictEqual(key);
         });
 
         await it('names no row when the input does not carry the whole key', () => {
-            expect(preconditionKey('record_filing', { entity: 'gbr', kind: 'ustva' })).toBeNull();
-        });
-
-        await it('guards exactly the two hand-written write tools', () => {
-            expect(Object.keys(TOOL_PRECONDITION_TABLES).sort()).toStrictEqual(['record_filing', 'remove_filing']);
+            expect(preconditionKey('record_filing', { entityId: 'gbr', kind: 'ustva' })).toBeNull();
         });
 
         await it('makes a precondition of a filing out of its own input fields', () => {
             expect(
                 preconditionsOf('record_filing', {
-                    entity: 'gbr',
+                    entityId: 'gbr',
                     kind: 'ustva',
                     period: '2026-Q2',
-                    expected_row_hash: 'ein-hash',
+                    expectedRowHash: 'ein-hash',
                 }),
             ).toStrictEqual([
                 { table: 'filings', key: { entity_id: 'gbr', kind: 'ustva', period: '2026-Q2' }, hash: 'ein-hash' },

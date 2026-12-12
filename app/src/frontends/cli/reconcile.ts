@@ -3,6 +3,7 @@ import type { CommandModule } from 'yargs';
 import { loadPaperlessConfig } from '../../core/config/index.ts';
 import {
     reconcileDocumentToStore,
+    periodRange,
     reconcileStoreBatch,
     storeReconciliationStatus,
 } from '../../core/actions/reconcile-store.ts';
@@ -14,20 +15,6 @@ import { reconcileOpenItems, RECONCILE_MIN_SCORE } from '../../core/actions/dms/
 import { defaultEntityFor, requireEntity } from '../../core/config/entities.ts';
 import { loadManifest } from '../../core/config/index.ts';
 import { pickArgv, runAndExit } from './output.ts';
-import { fiscalYearRange } from '@steuererklaerung/shared';
-
-/** Derive a [from, to] date range from --year (+ optional --month). */
-function periodRange(year: number, month?: number): { from: string; to: string } {
-    if (month) {
-        const mm = String(month).padStart(2, '0');
-        const lastDay = new Date(year, month, 0).getDate();
-        return {
-            from: `${year}-${mm}-01`,
-            to: `${year}-${mm}-${String(lastDay).padStart(2, '0')}`,
-        };
-    }
-    return fiscalYearRange(year);
-}
 
 export const reconcileCommand: CommandModule = {
     command: 'reconcile',

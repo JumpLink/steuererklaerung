@@ -40,7 +40,6 @@ export const TAX_ONLY_TOOLS: Readonly<Record<string, Capability>> = {
     submit_filing: 'electronicFiling',
     elster_lock_period: 'taxFiling',
     elster_zve: 'incomeTax',
-    record_filing: 'taxFiling',
 };
 
 /** What a tool needs: the capability, and the entity kind an omitted entity falls back to. */
