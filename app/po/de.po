@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eu.jumplink.Steuererklaerung\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/steuererklaerung/issues\n"
-"POT-Creation-Date: 2026-12-11 14:43+0100\n"
+"POT-Creation-Date: 2026-12-12 01:13+0100\n"
 "PO-Revision-Date: 2026-10-09 19:00+0200\n"
 "Last-Translator: Steuererklärung contributors\n"
 "Language-Team: German\n"
@@ -247,19 +247,23 @@ msgstr "Kunden (Erlöse)"
 msgid "Customer names that mark an incoming payment as revenue."
 msgstr "Kundennamen, die einen Zahlungseingang als Erlös kennzeichnen."
 
-#: src/core/actions/contacts.ts:70 src/core/actions/contacts.ts:82
+#: src/core/actions/contacts.ts:66
+msgid "Give a name, or a first and last name."
+msgstr "Name oder Vor- und Nachname angeben."
+
+#: src/core/actions/contacts.ts:73 src/core/actions/contacts.ts:85
 msgid "The contact belongs to another company."
 msgstr "Kontakt gehört zu einer anderen Firma."
 
-#: src/core/actions/contacts.ts:138
+#: src/core/actions/contacts.ts:141
 msgid "Contact {id} not found."
 msgstr "Kontakt {id} nicht gefunden."
 
-#: src/core/actions/contacts.ts:281
+#: src/core/actions/contacts.ts:284
 msgid "Paperless: {error}"
 msgstr "Paperless: {error}"
 
-#: src/core/actions/contacts.ts:281
+#: src/core/actions/contacts.ts:284
 msgid "no configuration"
 msgstr "keine Konfiguration"
 
@@ -309,6 +313,10 @@ msgid ""
 msgstr ""
 "Es wurde nur der Anfang des Dokuments gelesen — bitte die Felder gegen das "
 "Original prüfen."
+
+#: src/core/actions/contracts.ts:111
+msgid "Unknown contract {id}."
+msgstr "Unbekannter Vertrag ({id})."
 
 #: src/core/actions/elster/cross-checks.ts:121
 msgid "USt-VA (Σ quarters) vs. USt-Jahreserklärung"
@@ -2319,6 +2327,10 @@ msgid "No AI agent is installed. Install opencode or choose another AI engine."
 msgstr ""
 "Es ist kein KI-Agent installiert. Installiere opencode oder wähle eine "
 "andere KI-Engine."
+
+#: src/core/commands/catalog/reads-contacts-contracts.ts:108
+msgid "The AI engine is switched off or not configured — nothing was read."
+msgstr "Die KI-Engine ist ausgeschaltet oder nicht eingerichtet — es wurde nichts gelesen."
 
 #: src/core/config/assistant-offered.ts:37
 msgid "This version has no built-in AI assistant."

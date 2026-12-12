@@ -51,18 +51,10 @@ export const EXPECTED_ROW_HASH_DESCRIPTION =
  * `key` names the row by the columns of its PRIMARY KEY — the store's column names. `input` says
  * where the tool's own input carries each of them, because a tool spells them its own way: the
  * filing tools say `entity`, the store says `entity_id`.
- *
- * `save_contact` and `contracts_save` name the row by its id — which the caller only knows when
- * it UPDATES an existing row. A CREATE has no id yet, so the precondition there is "the row must
- * not exist", and the caller passes `expected_row_hash: null`.
  */
 export const TOOL_PRECONDITION_TABLES: Readonly<
     Record<string, { table: string; key: { column: string; input: string }[] }>
 > = {
-    save_contact: { table: 'contacts', key: [{ column: 'id', input: 'id' }] },
-    remove_contact: { table: 'contacts', key: [{ column: 'id', input: 'id' }] },
-    contracts_save: { table: 'contracts', key: [{ column: 'id', input: 'id' }] },
-    contracts_archive: { table: 'contracts', key: [{ column: 'id', input: 'id' }] },
     record_filing: {
         table: 'filings',
         key: [

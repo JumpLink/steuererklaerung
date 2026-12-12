@@ -147,6 +147,21 @@ export default async () => {
             expect(claimApprovalRequest(id, 'approved', store)).toBe(false);
         });
 
+        await it('fails a request stored under a tool name that no longer exists', async () => {
+            const old = routed('autonomous');
+            old.w('invoices_cancel');
+            const id = body(await old.handlers.invoices_cancel({ id: 'x' }, {})).id as string;
+            // A release deleted the tool: the new server's router does not know the name.
+            const next = routed('autonomous');
+            next.w('remove_filing');
+            expect(decideApprovalRequest(id, 'approved', store)).toBe(true);
+            const out = body((await awaitApproval(id, 5, next.router, noSleep)) as never);
+            expect(out.status).toBe('failed');
+            expect(next.ran.length).toBe(0);
+            expect(JSON.stringify(out.result)).toContain('invoices_cancel');
+            expect(JSON.stringify(out.result)).toContain('not available');
+        });
+
         await it('does not run a rejected call and reports it', async () => {
             const r = routed('autonomous');
             r.w('invoices_cancel');

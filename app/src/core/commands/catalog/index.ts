@@ -81,7 +81,7 @@ import { restoreEncryptedBackup, runConfiguredBackup } from '../../actions/backu
 import { classifyDocuments } from '../../actions/paperless/classify-documents.ts';
 import { reviewMetadata } from '../../actions/paperless/review-metadata.ts';
 import {
-    archiveContractRecord,
+    archiveContractOrThrow,
     decideContractTransaction,
     linkContractDocument,
     saveContractRecord,
@@ -138,6 +138,7 @@ import { listElsterXmlReadActions } from './elster-xml-reads.ts';
 import { listGapActions3 } from './gap-actions-3.ts';
 import { listGapActions3b } from './gap-actions-3b.ts';
 import { listGapActions3c } from './gap-actions-3c.ts';
+import { listContactContractReadActions } from './reads-contacts-contracts.ts';
 import { confirmClassification } from '../../actions/classifications.ts';
 import { removeErstattungLink } from '../../actions/erstattungen.ts';
 import { markHinweisOk } from '../../actions/elster/hinweise.ts';
@@ -895,7 +896,7 @@ define(
         name: 'archive_contract',
         group: 'contracts',
         description:
-            'Archive a contract — it is hidden from the lists but keeps its data. Returns whether the contract was found.',
+            'Archive a contract — it is hidden from the lists but keeps its data. Fails when the id is unknown. Returns { archived: id }.',
         schemaVersion: 1,
         input: z.object({
             id: z.string().min(1).describe('The id of the contract to archive.'),
@@ -906,7 +907,10 @@ define(
             key: [{ column: 'id', input: 'id' }],
         },
         idempotent: true,
-        run: (input) => archiveContractRecord(input.id),
+        run: (input) => {
+            archiveContractOrThrow(input.id);
+            return { archived: input.id };
+        },
     }),
 );
 
@@ -916,13 +920,15 @@ define(
         name: 'decide_contract_transaction',
         group: 'contracts',
         description:
-            "Decide whether a booking belongs to a contract: 'linked' (it does) or 'rejected' (it does not, and is not offered again). A null status takes the decision back.",
+            "Decide whether a booking belongs to a contract: 'linked' (it does; a booking belongs to at most one contract) or 'rejected' (it does not, and is not offered again). A null status takes the decision back. Decide only on the user's say-so. Returns { id, txId, status }.",
         schemaVersion: 1,
         input: s.contractTransactionInput,
         effects: 'local',
         idempotent: true,
         run: (input) => {
-            decideContractTransaction(input.contractId, input.transactionId, input.status, input.decidedBy);
+            // The call comes from an agent when nobody names a decider (the desktop always does).
+            decideContractTransaction(input.contractId, input.transactionId, input.status, input.decidedBy ?? 'mcp');
+            return { id: input.contractId, txId: input.transactionId, status: input.status };
         },
     }),
 );
@@ -933,13 +939,14 @@ define(
         name: 'link_contract_document',
         group: 'contracts',
         description:
-            'Attach a document to a contract with a role (contract, invoice, notice, confirmation or other), or detach it again with a null role.',
+            'Attach a document to a contract with a role (contract, invoice, notice = Kündigung, confirmation = Kündigungsbestätigung or other), or detach it again with a null role. The documentRef is DMS-agnostic, for example "paperless:123". Returns { id, documentRef, role }.',
         schemaVersion: 1,
         input: s.contractDocumentInput,
         effects: 'local',
         idempotent: true,
         run: (input) => {
             linkContractDocument(input.contractId, input.documentRef, input.role as never);
+            return { id: input.contractId, documentRef: input.documentRef, role: input.role };
         },
     }),
 );
@@ -1260,15 +1267,15 @@ define(
         name: 'save_contact',
         group: 'contacts',
         description:
-            'Create or update a contact (a customer, a supplier or a correspondent) in the contact master. Merges — fields you leave out are preserved. Returns the saved contact.',
+            'Create a new contact in the contact master, or update one by id (merge — fields you leave out are preserved). Without an id this always INSERTS a new row; there is no name-based dedup here (that only happens on import from Qonto or Paperless), so call list_contacts first to check for an existing entry. Needs a name, or a first and last name, unless an id is given. For the one-off case, for example a new point-of-contact at a customer; the bulk sync is import_contacts. Returns the saved contact.',
         schemaVersion: 1,
         input: s.saveContactInput,
         effects: 'local',
         precondition: {
             table: 'contacts',
-            key: [{ column: 'id', input: 'input.id' }],
+            key: [{ column: 'id', input: 'id' }],
         },
-        run: (input) => saveContact(input.input as never),
+        run: (input) => saveContact(input),
     }),
 );
 
@@ -1278,7 +1285,7 @@ define(
         name: 'remove_contact',
         group: 'contacts',
         description:
-            'Remove a contact from the contact master, together with its links to invoices and receipts. Irreversible.',
+            'Remove a contact from the contact master, together with its external-system links, scoped to its entity. Irreversible. Returns { removed: true }.',
         schemaVersion: 1,
         input: s.removeContactInput,
         effects: 'local',
@@ -1288,7 +1295,10 @@ define(
         },
         destructive: true,
         idempotent: true,
-        run: (input) => removeContact(input.entityId, input.id),
+        run: (input) => {
+            removeContact(input.entityId, input.id);
+            return { removed: true };
+        },
     }),
 );
 
@@ -2167,6 +2177,12 @@ for (const action of listReadActions2()) {
 }
 
 for (const action of listElsterXmlReadActions()) {
+    define(action.name, action);
+}
+
+// The reads of the contact master and the contract ledger.
+
+for (const action of listContactContractReadActions()) {
     define(action.name, action);
 }
 

@@ -24,8 +24,6 @@ import { registerTransactionsTools } from './tools/transactions.ts';
 import { registerElsterTools } from './tools/elster.ts';
 import { registerFilingTools } from './tools/filing.ts';
 import { registerInvoicesTools } from './tools/invoices.ts';
-import { registerContactsTools } from './tools/contacts.ts';
-import { registerContractsTools } from './tools/contracts.ts';
 import { registerMcpPrompts } from './prompts.ts';
 import { guardTaxOnlyTools } from './tax-guard.ts';
 import { guardAssistantWrites, withholdFromAssistant } from './write-guard.ts';
@@ -80,8 +78,8 @@ export const GROUP_REGISTRARS: Record<McpGroup, (server: McpServer, ctx: AppCont
     crossSystem: registerCrossSystemTools,
     elster: registerElsterTools,
     invoices: registerInvoicesTools,
-    contacts: registerContactsTools,
-    contracts: registerContractsTools,
+    contacts: noHandWrittenTools,
+    contracts: noHandWrittenTools,
     filing: registerFilingTools,
     // The three groups that exist only for the catalog: they have no hand-written tool file.
     workspace: noHandWrittenTools,

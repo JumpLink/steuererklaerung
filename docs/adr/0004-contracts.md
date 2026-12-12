@@ -1,5 +1,11 @@
 # 4. Contracts (Verträge)
 
+> **Superseded naming (issue #304, step 2c):** the MCP tools named here as `contracts_*` and the
+> hand-written contact tools are now the catalog actions `list_contracts`, `get_contract`,
+> `match_contract`, `suggest_contract_from_document`, `list_contract_deadlines`, `save_contract`,
+> `archive_contract`, `decide_contract_transaction` and `link_contract_document`. The text below
+> keeps the names of its day.
+
 - Status: **Accepted** (steps 1–4, step 5 in part); the rest of step 5 and step 6 planned
 - Date: 2026-10-11
 - Deciders: Pascal Garber
@@ -70,7 +76,7 @@ Found with a real contract; prior art from the public Aboalarm / Volders feature
 - **A moved debit stays with its contract.** Creditor ID, mandate reference and contract number
   (in purpose/reference, at least 5 characters) are strong keys: they match on any account of the
   entity. The account only narrows the weak matches (IBAN, name, match text). Candidates carry the
-  `accountKey` they were paid from and `contracts_match` returns `accounts` (per account: payments,
+  `accountKey` they were paid from and `contracts_match` (now `match_contract`) returns `accounts` (per account: payments,
   first, last), so a later "mandate moved" is visible; nothing is stored. Bookings are now read from
   all accounts of the entity, not only the contract's. The weak matches are also trusted on any
   account where the contract has a strong match or a linked booking, so older payments with an
@@ -79,7 +85,7 @@ Found with a real contract; prior art from the public Aboalarm / Volders feature
   involved accounts (the contract's, plus any a payment came from) has bookings at least the
   tolerance before and after it. A new finding `no_data { since }` replaces the run of monthly
   `missing` findings when the newest such booking is older than 35 days against today.
-- **Notice reminders are staggered.** `contracts fristen --ics` and `contracts_deadlines` write one
+- **Notice reminders are staggered.** `contracts fristen --ics` and `contracts_deadlines` (now `list_contract_deadlines`) write one
   event per deadline with one alarm per offset: 3 months, 2 months and 14 days before the latest
   notice date by default (`--erinnerung 3m,2m,14d` / `reminders`); months are counted back like the
   notice itself, alarms already in the past are dropped. The offsets are a global option; a
@@ -106,7 +112,7 @@ Found with a real contract; prior art from the public Aboalarm / Volders feature
    PROPOSAL: the action writes nothing, the person accepts field by field and the write stays
    `saveContractRecord`. Surfaces: "Auslesen" per document in the detail dialog, a document
    reference in the create dialog, `contracts vorschlag <ref>` on the CLI and
-   `contracts_suggest_from_document` in MCP (read-only, independent of `mcp.allowWrite`). The
+   `contracts_suggest_from_document` (now `suggest_contract_from_document`) in MCP (read-only, independent of `mcp.allowWrite`). The
    Laufende-Kosten half — turning a confirmed series into a contract — is still planned.
 6. Cancellation letters with sent / proof / confirmation states. Planned, not implemented.
 

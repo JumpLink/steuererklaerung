@@ -54,7 +54,7 @@ export async function loadOpenReceivables(entity: AppEntity, contacts: Contact[]
 
 /** Create or update a contact (store write; fields omitted from `input` are preserved on update). */
 export async function saveContact(input: ContactInput): Promise<Contact> {
-    return (await runAction('save_contact', { input }, { origin: 'desktop' })) as Contact;
+    return (await runAction('save_contact', input, { origin: 'desktop' })) as Contact;
 }
 
 /** Delete a contact and its links, scoped to its owning entity. */

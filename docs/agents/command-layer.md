@@ -918,11 +918,11 @@ that.
   sync's three-way merge, not a hash compare. Until then a conflict is a conflict: the caller
   re-reads the row and sends the command again.
 - **The read tools expose the hash**, computed in the store (`rowHash` on every row the store
-  reads) and not in the presenter: `list_contacts`, `contracts_list`, `contracts_get` and
+  reads) and not in the presenter: `list_contacts`, `list_contracts`, `get_contract` and
   `list_filings` each row carries a `rowHash`.
 - **The write tools take the hash** (`src/frontends/mcp/preconditions.ts`): the six tools
-  `save_contact`, `remove_contact`, `contracts_save`, `contracts_archive`, `record_filing` and
-  `remove_filing` take an optional `expected_row_hash` — the hash the caller read, `null` for
+  `save_contact`, `remove_contact`, `save_contract`, `archive_contract`, `record_filing` and
+  `remove_filing` take an optional `expectedRowHash` (generated tools) or `expected_row_hash` (the hand-written filing tools) — the hash the caller read, `null` for
   "the row must not exist yet", and omitted for "write unconditionally". The field belongs to the
   tool's contract with the caller, not to the action's own data: it is **stripped before the
   handler sees it** and becomes the envelope's precondition.

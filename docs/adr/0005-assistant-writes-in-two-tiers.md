@@ -3,6 +3,12 @@
 > **Superseded in part by [ADR 0008](0008-assistant-autonomy-and-approvals.md):** the tier split
 > (A/B) is replaced by autonomous / approval / withheld and an autonomy setting. The write guard,
 > session backup and change log described here still apply.
+>
+> **Superseded naming (issue #304, step 2c):** the MCP tools named here as `contracts_*` and the
+> hand-written contact tools are now the catalog actions `list_contracts`, `get_contract`,
+> `match_contract`, `suggest_contract_from_document`, `list_contract_deadlines`, `save_contract`,
+> `archive_contract`, `decide_contract_transaction` and `link_contract_document`. The text below
+> keeps the names of its day.
 
 - Status: **Accepted** — superseded in part by [ADR 0008](0008-assistant-autonomy-and-approvals.md)
 - Date: 2026-11-11
@@ -82,7 +88,7 @@ refuses German-tax tools for an entity whose module is off. And the read-only `*
   Adding a write tool therefore forces the decision at the commit that adds it.
 - **A preview is a tool, not a flag.** Every write that changes more than one row keeps a
   read-only counterpart (`dms_plan_reconcile_open_items`, `dms_propose_metadata`,
-  `contracts_match`, `invoices_suggest_paid`), and the approval dialog shows that plan's diff
+  `contracts_match` (now `match_contract`), `invoices_suggest_paid`), and the approval dialog shows that plan's diff
   through the `toolPresenter` of issue #22. A `dryRun` parameter on a write tool is rejected: it is
   a second, rarely exercised code path inside every tool, and the one path that matters is the one
   nobody tested.
