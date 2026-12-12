@@ -497,8 +497,8 @@ each one the **same core function the CLI calls**:
 † The two Paperless **lookups** were already covered by hand-written MCP tools
 (`paperless_list_document_types`, `paperless_list_tags`), so their parity rows point at those and
 stay `tool` rows. The catalog actions call the **same core functions** the CLI calls and give the
-agent the canonical names; step 2c renames the tools onto them and leaves the old names as
-aliases.
+agent the canonical names; step 2c deletes the hand-written tools, so only the canonical names
+remain (no aliases).
 
 Seven decisions worth spelling out:
 
