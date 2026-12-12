@@ -142,6 +142,13 @@ NDJSON rewritten whole without a lock, and gjsify has no `flock`.
     before WebRTC. Object names in the mailbox are keyed hashes, so the storage operator learns
     sizes and timing, not content or which documents repeat.
 
+18. **The device layer comes from `@gjsify/peer`** (gjsify ADR 0156, recorded 2026-12-12): device
+    keys, the certificate, the QR pairing with the MAC over both fingerprints, the device list with
+    revocation, the signed beacon, the WebSocket channel over mutual TLS and the path race. Lotsman
+    uses the same package. This app keeps what is its own on top: the star, the roles, the journal,
+    snapshots and the mailbox. Where ADR 0156 differs in a detail (the beacon carries no device id
+    in the clear; pairing itself grants no right), ADR 0156 wins.
+
 ### Frontends and platforms (recorded 2026-12-10, not a priority now)
 
 18. **All frontends share one core.** The owner plans an **Android** version and a **web** version
