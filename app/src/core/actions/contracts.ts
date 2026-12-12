@@ -40,6 +40,7 @@ import {
     type ReminderOffset,
     upcomingDeadlines,
 } from '../contracts/contracts.ts';
+import { _, fmt } from '../lib/i18n.ts';
 import { buildIcs } from './ics.ts';
 import { entityAccountKeys } from './invoice-payments.ts';
 import { todayIso } from './recurring-invoices.ts';
@@ -105,6 +106,18 @@ export function loadContract(id: string, today = todayIso()): ContractDetail | u
     });
 }
 
+/** The one error for a contract id nobody knows — the reads and the archive action share it. */
+export function unknownContractError(id: string): Error {
+    return new Error(fmt(_('Unknown contract {id}.'), { id }));
+}
+
+/** {@link loadContract}, or the unknown-contract error. */
+export function requireContract(id: string, today = todayIso()): ContractDetail {
+    const detail = loadContract(id, today);
+    if (!detail) throw unknownContractError(id);
+    return detail;
+}
+
 export function saveContractRecord(input: ContractInput): ContractRecord {
     validate(input);
     return withLedger((db) => saveContract(db, input, nowIso()));
@@ -113,6 +126,18 @@ export function saveContractRecord(input: ContractInput): ContractRecord {
 /** False if the contract is unknown. */
 export function archiveContractRecord(id: string): boolean {
     return withLedger((db) => archiveContract(db, id, nowIso()));
+}
+
+/** {@link archiveContractRecord}, or the unknown-contract error. */
+export function archiveContractOrThrow(id: string): void {
+    if (!archiveContractRecord(id)) throw unknownContractError(id);
+}
+
+/** {@link matchContract}, or the unknown-contract error. */
+export function requireContractMatch(id: string): ContractMatch {
+    const match = matchContract(id);
+    if (!match) throw unknownContractError(id);
+    return match;
 }
 
 /** `linked`, `rejected`, or `null` to drop the decision. */

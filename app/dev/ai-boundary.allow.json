@@ -28,6 +28,9 @@
         "src/core/actions/contracts-extract.ts": {
             "ohneKi": "Jedes Feld, das hier ausgelesen wird, lässt sich im Vertrags-Dialog (Desktop) bzw. mit `vertraege speichern` von Hand eintragen — das ist der normale Weg, das Auslesen nur eine Vorbelegung. Steht der KI-Schalter aus, liefert `contractExtractionAvailable()` false: die Aktion „Aus Dokument übernehmen“ erscheint nicht, und geschrieben wird ohnehin nie hier, sondern erst nach Bestätigung durch `saveContractRecord`."
         },
+        "src/core/commands/catalog/reads-contacts-contracts.ts": {
+            "ohneKi": "Nur `suggest_contract_from_document` berührt die KI, und das nur über `contracts-extract.ts` (Vorbelegung, siehe dort); jeder Vertrag lässt sich im Vertrags-Dialog bzw. mit `contracts speichern` von Hand eintragen, und die Aktion prüft `contractExtractionAvailable()` — bei ausgeschalteter KI liest sie nichts."
+        },
         "src/core/actions/assistant/chat.ts": {
             "ohneKi": "Die Oberfläche bietet dieselben Antworten als Filter, Hinweise und Auswertungen; der Assistent ist nur eine zweite Tür."
         },

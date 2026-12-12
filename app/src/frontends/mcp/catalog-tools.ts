@@ -159,14 +159,16 @@ export const CATALOG_COVERAGE: Record<string, CatalogCoverage> = {
     classify_documents: { state: 'generated' },
 
     // ── The contracts ───────────────────────────────────────────────────────────────────────
-    // `contracts_save` calls the same saveContractRecord.
-    save_contract: { state: 'covered', tool: 'contracts_save' },
-    // `contracts_archive` calls the same archiveContractRecord.
-    archive_contract: { state: 'covered', tool: 'contracts_archive' },
-    // `contracts_link_transaction` calls the same decideContractTransaction.
-    decide_contract_transaction: { state: 'covered', tool: 'contracts_link_transaction' },
-    // `contracts_link_document` calls the same linkContractDocument.
-    link_contract_document: { state: 'covered', tool: 'contracts_link_document' },
+    save_contract: { state: 'generated' },
+    archive_contract: { state: 'generated' },
+    decide_contract_transaction: { state: 'generated' },
+    link_contract_document: { state: 'generated' },
+    // The reads of the ledger: the same core functions the CLI's `contracts` command calls.
+    list_contracts: { state: 'generated' },
+    get_contract: { state: 'generated' },
+    match_contract: { state: 'generated' },
+    suggest_contract_from_document: { state: 'generated' },
+    list_contract_deadlines: { state: 'generated' },
 
     // ── The document metadata review ────────────────────────────────────────────────────────
     review_document_metadata: { state: 'generated' },
@@ -225,10 +227,9 @@ export const CATALOG_COVERAGE: Record<string, CatalogCoverage> = {
     save_est_jahr: { state: 'generated' },
 
     // ── The contacts ────────────────────────────────────────────────────────────────────────
-    // `save_contact` calls the same saveContact.
-    save_contact: { state: 'covered', tool: 'save_contact' },
-    // `remove_contact` calls the same removeContact.
-    remove_contact: { state: 'covered', tool: 'remove_contact' },
+    save_contact: { state: 'generated' },
+    remove_contact: { state: 'generated' },
+    list_contacts: { state: 'generated' },
     import_contacts: { state: 'generated' },
 
     // ── The outgoing invoices ───────────────────────────────────────────────────────────────

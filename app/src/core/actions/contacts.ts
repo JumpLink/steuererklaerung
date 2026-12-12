@@ -62,6 +62,9 @@ export function listEntityContacts(entityId: string): Contact[] {
 
 /** Create or update a contact (full or partial input; omitted fields are preserved on update). */
 export function saveContact(input: ContactInput): Contact {
+    if (!input.id && !input.name?.trim() && !input.firstName?.trim() && !input.lastName?.trim()) {
+        throw new Error(_('Give a name, or a first and last name.'));
+    }
     return withLedger((db) => {
         // Guard against updating (and silently re-homing) a contact that belongs to another entity.
         if (input.id) {

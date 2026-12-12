@@ -809,9 +809,29 @@ export const estJahrInput = z.object({
 
 /** One contact (customer, supplier or correspondent) of the entity. */
 export const saveContactInput = z.object({
-    input: z
-        .record(z.string(), z.unknown())
-        .describe('The contact itself: its name, its kind, the domains it is reachable at.'),
+    id: z.string().min(1).optional().describe('Update this existing contact. Omit to create a new one.'),
+    entityId: entityIdSchema.describe('The entity (workspace) the contact belongs to, by its id in the manifest.'),
+    kind: z.enum(['company', 'individual', 'freelancer', 'organization']).optional().describe('Default: company.'),
+    name: z.string().nullable().optional().describe('Company or display name.'),
+    firstName: z.string().nullable().optional().describe('First name of a person.'),
+    lastName: z.string().nullable().optional().describe('Last name of a person.'),
+    email: z.string().nullable().optional().describe('The e-mail address.'),
+    vatNumber: z.string().nullable().optional().describe('The VAT ID (USt-IdNr.).'),
+    taxId: z.string().nullable().optional().describe('The tax ID or tax number.'),
+    iban: z.string().nullable().optional().describe('The IBAN.'),
+    currency: z.string().optional().describe('Default: EUR.'),
+    locale: z.string().optional().describe('Default: de.'),
+    address: z.string().nullable().optional().describe('The street address.'),
+    zip: z.string().nullable().optional().describe('The postal code.'),
+    city: z.string().nullable().optional().describe('The city.'),
+    countryCode: z.string().nullable().optional().describe('The country code, for example DE.'),
+    isCustomer: z.boolean().optional().describe('The contact is a customer.'),
+    isSupplier: z.boolean().optional().describe('The contact is a supplier.'),
+    notes: z
+        .string()
+        .nullable()
+        .optional()
+        .describe('Free text, for example the role or the point-of-contact context.'),
 });
 
 /** The removal of one contact. */

@@ -73,16 +73,6 @@ type Handler = (...a: unknown[]) => unknown;
  * filled in.
  */
 export const TOOL_EFFECTS: Record<string, ActionEffects> = {
-    // ── Contacts: the ledger only ───────────────────────────────────────────────────────────
-    save_contact: 'local',
-    remove_contact: 'local',
-
-    // ── Contracts: the ledger only ─────────────────────────────────────────────────────────
-    contracts_save: 'local',
-    contracts_archive: 'local',
-    contracts_link_transaction: 'local',
-    contracts_link_document: 'local',
-
     // ── Document rules: a local rules file, no ledger, no network ───────────────────────────
     dokumentregel_merken: 'local',
     dokumentregel_entfernen: 'local',

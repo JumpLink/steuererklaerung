@@ -102,7 +102,7 @@ export default async () => {
             }
         }
 
-        /** The server with the command layer and a `save_contact` tool that writes the name. */
+        /** The server with the command layer and a `save_contact` tool that writes the name — generated, so its field is `expectedRowHash`. */
         function setup() {
             const { server, handlers } = stubServer();
             routeWritesThroughCommands(server, { dbPath, device: 'device-test', origin: 'mcp' });
@@ -133,7 +133,7 @@ export default async () => {
             const result = (await handlers.save_contact({
                 id: 'c1',
                 name: 'Neuer Name',
-                expected_row_hash: 'ein-veralteter-hash',
+                expectedRowHash: 'ein-veralteter-hash',
             })) as { isError?: boolean; content: { text: string }[] };
 
             expect(result.isError).toBe(true);
@@ -154,7 +154,7 @@ export default async () => {
             const result = (await handlers.save_contact({
                 id: 'c1',
                 name: 'Neuer Name',
-                expected_row_hash: 'ein-veralteter-hash',
+                expectedRowHash: 'ein-veralteter-hash',
             })) as { isError?: boolean; content: { text: string }[] };
 
             const text = result.content[0].text;
@@ -170,7 +170,7 @@ export default async () => {
             await handlers.save_contact({
                 id: 'c1',
                 name: 'Neuer Name',
-                expected_row_hash: 'ein-veralteter-hash',
+                expectedRowHash: 'ein-veralteter-hash',
             });
 
             const rows = journal();
@@ -207,7 +207,7 @@ export default async () => {
             const result = (await handlers.save_contact({
                 id: 'c1',
                 name: 'Neuer Name',
-                expected_row_hash: current,
+                expectedRowHash: current,
             })) as { isError?: boolean };
 
             expect(result.isError).toBeUndefined();
@@ -229,7 +229,7 @@ export default async () => {
             await handlers.save_contact({
                 id: 'c1',
                 name: 'Neuer Name',
-                expected_row_hash: current,
+                expectedRowHash: current,
             });
 
             expect(seen()).toStrictEqual({ id: 'c1', name: 'Neuer Name' });
@@ -242,7 +242,7 @@ export default async () => {
             const result = (await handlers.save_contact({
                 id: 'c1',
                 name: 'Neuer Name',
-                expected_row_hash: null,
+                expectedRowHash: null,
             })) as { isError?: boolean };
 
             expect(result.isError).toBe(true);
@@ -272,27 +272,12 @@ export default async () => {
             );
         });
 
-        await it('names the row of a contact and a contract by its id', () => {
-            expect(preconditionKey('save_contact', { id: 'c1' })).toStrictEqual({ id: 'c1' });
-            expect(preconditionKey('contracts_save', { id: 'ct1' })).toStrictEqual({ id: 'ct1' });
-            expect(preconditionKey('contracts_archive', { id: 'ct1' })).toStrictEqual({ id: 'ct1' });
-            expect(preconditionKey('remove_contact', { id: 'c1' })).toStrictEqual({ id: 'c1' });
-        });
-
         await it('names no row when the input does not carry the whole key', () => {
             expect(preconditionKey('record_filing', { entity: 'gbr', kind: 'ustva' })).toBeNull();
-            expect(preconditionKey('save_contact', {})).toBeNull();
         });
 
-        await it('guards exactly the six write tools', () => {
-            expect(Object.keys(TOOL_PRECONDITION_TABLES).sort()).toStrictEqual([
-                'contracts_archive',
-                'contracts_save',
-                'record_filing',
-                'remove_contact',
-                'remove_filing',
-                'save_contact',
-            ]);
+        await it('guards exactly the two hand-written write tools', () => {
+            expect(Object.keys(TOOL_PRECONDITION_TABLES).sort()).toStrictEqual(['record_filing', 'remove_filing']);
         });
 
         await it('makes a precondition of a filing out of its own input fields', () => {

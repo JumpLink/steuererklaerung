@@ -27,16 +27,17 @@ source and every AI metadata decision records **why** it was made.
   `mcp.allowWrite`. Inbox = Paperless documents with the `tag_ids.inbox` tag; built-in
   DMS documents never reviewed (`ai_extracted_at IS NULL`). `paperless_*` stays and is
   Paperless-specific.
-- **Contract tools (`contracts_*`, ADR 0004).** Reads: `contracts_list`, `contracts_get`,
-  `contracts_match` (candidate bookings + findings missing/returned/changed),
-  `contracts_deadlines` (upcoming notice deadlines, optionally as .ics). Writes behind
-  `mcp.allowWrite`: `contracts_save`, `contracts_archive`, `contracts_link_transaction`,
-  `contracts_link_document` (`src/frontends/mcp/tools/contracts.ts`, logic in
-  `src/core/actions/contracts.ts` + the pure rules in `src/core/contracts/`; ledger tables
+- **Contract tools (ADR 0004).** Reads: `list_contracts`, `get_contract`,
+  `match_contract` (candidate bookings + findings missing/returned/changed),
+  `list_contract_deadlines` (upcoming notice deadlines, optionally as .ics),
+  `suggest_contract_from_document`. Writes behind
+  `mcp.allowWrite`: `save_contract`, `archive_contract`, `decide_contract_transaction`,
+  `link_contract_document` (generated from the catalog, `src/core/commands/catalog/`; the reads in
+  `reads-contacts-contracts.ts`; logic in `src/core/actions/contracts.ts` + the pure rules in `src/core/contracts/`; ledger tables
   since schema v27). Deadlines and findings are derived on every read, never stored.
   - **The row-hash preconditions (ADR 0006 point 7).** The read tools `list_contacts`,
-    `contracts_list`, `contracts_get` and `list_filings` give every row a `rowHash`; the write
-    tools `save_contact`, `remove_contact`, `contracts_save`, `contracts_archive`,
+    `list_contracts`, `get_contract` and `list_filings` give every row a `rowHash`; the write
+    tools `save_contact`, `remove_contact`, `save_contract`, `archive_contract`,
     `record_filing` and `remove_filing` take an optional `expected_row_hash` — the hash the
     agent read, `null` for "the row must not exist yet", omitted for "write unconditionally". A
     write whose row changed is refused with an MCP error that carries the current hash and row,
