@@ -25,6 +25,7 @@ import {
 } from '@steuererklaerung/store';
 
 import { clearActions } from '../../../src/core/commands/registry.ts';
+import { CATALOG } from '../../../src/core/commands/catalog/index.ts';
 import { resetDeviceIdCache } from '../../../src/core/commands/device.ts';
 import { withLedger } from '../../../src/core/actions/ledger-scope.ts';
 import { routeWritesThroughCommands } from '../../../src/frontends/mcp/command-layer.ts';
@@ -254,6 +255,22 @@ export default async () => {
             } finally {
                 db.close();
             }
+        });
+
+        await it('guards exactly the actions that declare a precondition', () => {
+            // A new precondition — or one lost while a tool moved into the catalog — shows up here.
+            const guarded = Object.values(CATALOG)
+                .filter((action) => action.precondition)
+                .map((action) => action.name)
+                .sort();
+            expect(guarded).toStrictEqual([
+                'archive_contract',
+                'record_filing',
+                'remove_contact',
+                'remove_filing',
+                'save_contact',
+                'save_contract',
+            ]);
         });
 
         await it('names the row of a filing by the columns its key has', () => {
