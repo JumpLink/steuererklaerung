@@ -123,7 +123,8 @@ export default async () => {
                     wrong.push(`${path}: person-only ohne Katalog-Aktion`);
                     continue;
                 }
-                if (!isPersonOnly(action)) {
+                // `none`: the command has no catalog action to carry the flag (`elster setup`).
+                if (action !== NO_ACTION && !isPersonOnly(action)) {
                     wrong.push(`${path}: ${action} ist nicht personOnly`);
                 }
             }
@@ -293,6 +294,9 @@ function CATALOG_TOOL_NAME(action: string): string {
     return action;
 }
 
+/** A person-only row for a command no catalog action backs says so instead of naming one. */
+const NO_ACTION = 'none';
+
 /**
  * The reason of an exemption — the text after the category.
  *
@@ -315,6 +319,7 @@ function personOnlyActionOf(exempt: string): string | null {
     const reason = exempt.split(':').slice(1).join(':').trim();
     const name = reason.split(/\s+-\s+/)[0]?.trim() ?? '';
     if (!name) return null;
+    if (name === NO_ACTION) return name;
     if (!Object.prototype.hasOwnProperty.call(CATALOG, name)) return null;
     return name;
 }

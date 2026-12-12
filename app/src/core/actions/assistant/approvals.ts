@@ -117,8 +117,16 @@ export function decideApprovalRequest(
         expire(db, opts);
         // A submission is approved by sending it, and sending needs the keystore PIN the person
         // types into the app's own dialog — so there is no bare "approve" for one, from anywhere.
-        if (decision === 'approved' && getApproval(db, id)?.kind === 'submission') {
-            throw new Error('A submission is approved by sending it: it needs the keystore PIN, asked by the app.');
+        // A bank fetch is the same: it is approved by RUNNING it in the app, which answers the
+        // bank's TAN inside that one call.
+        if (decision === 'approved') {
+            const kind = getApproval(db, id)?.kind;
+            if (kind === 'submission') {
+                throw new Error('A submission is approved by sending it: it needs the keystore PIN, asked by the app.');
+            }
+            if (kind === 'bank') {
+                throw new Error('A bank fetch is approved by running it: the app asks for the TAN and makes the call.');
+            }
         }
         return decideApproval(db, id, decision, nowOf(opts).toISOString());
     });

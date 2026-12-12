@@ -2,7 +2,7 @@
  * `approvals` — the assistant's approval queue from the terminal (ADR 0008): list, show, approve,
  * reject. A submission to ELSTER is approved by SENDING it, which needs the keystore PIN, so that
  * one asks on a terminal only and refuses anywhere else; the PIN goes straight to the sender and is
- * never stored.
+ * never stored. A bank fetch is run by the app (it answers the TAN) and is refused here.
  */
 
 import type { CommandModule } from 'yargs';
@@ -38,6 +38,13 @@ export async function approveFromCli(id: string, deps: ApproveDeps = realDeps())
     const record = getApprovalRequest(id);
     if (!record) throw new Error(`Keine Anfrage ${id}.`);
     if (record.status !== 'pending') throw new Error(`Die Anfrage ist schon ${record.status}.`);
+    // A bank fetch is run by the app, which answers the bank's TAN inside that one call; the
+    // terminal has no such call, so there is nothing here to approve.
+    if (record.kind === 'bank') {
+        throw new Error(
+            'Ein Bankabruf wird in der App ausgeführt — dort fragt sie die TAN und ruft die Bank ab. Im Terminal lässt er sich nicht freigeben; ablehnen geht mit „reject“.',
+        );
+    }
     // Without this, an agent with a shell could approve its own request; a person sits at a terminal.
     if (!deps.isTTY) {
         throw new Error(
@@ -90,7 +97,7 @@ export const approvalsCommand: CommandModule = {
             })
             .command({
                 command: 'approve <id>',
-                describe: 'Freigeben (eine Übermittlung fragt die PIN im Terminal)',
+                describe: 'Freigeben (eine Übermittlung fragt die PIN im Terminal; ein Bankabruf läuft nur in der App)',
                 builder: (y) => y.positional('id', { type: 'string', demandOption: true }),
                 handler: async (argv) => {
                     console.log(

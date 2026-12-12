@@ -68,6 +68,7 @@ import lotsmanEmbed from './unit/assistant/lotsman-embed.test.ts';
 import writeGuard from './unit/assistant/write-guard.test.ts';
 import assistantApprovals from './unit/assistant/approvals.test.ts';
 import approvalsCli from './unit/assistant/approvals-cli.test.ts';
+import bankRequest from './unit/assistant/bank-request.test.ts';
 import restartCommand from './unit/assistant/restart-command.test.ts';
 import commandJournal from './unit/commands/journal.test.ts';
 import commandLayer from './unit/commands/layer.test.ts';
@@ -322,6 +323,7 @@ run({
     writeGuard,
     assistantApprovals,
     approvalsCli,
+    bankRequest,
     commandJournal,
     commandLayer,
     mcpCommandLayer,

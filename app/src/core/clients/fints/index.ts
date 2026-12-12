@@ -2,6 +2,8 @@ export {
     synchronize,
     getAccounts,
     getTanMethods,
+    savedAccounts,
+    savedTanMethods,
     getBalance,
     getStatements,
     getElectronicStatements,
