@@ -1,5 +1,5 @@
 /**
- * The `expected_row_hash` field of the write tools (ADR 0006 point 7, step 1c).
+ * The `expectedRowHash` field of the write tools (ADR 0006 point 7, step 1c).
  *
  * A write tool that changes a row can ask for that row to be UNCHANGED since the caller read it:
  * the caller passes the `rowHash` it saw, the primary compares it with the row as it is now, and
@@ -31,11 +31,14 @@ import type { CommandPrecondition } from '../../core/commands/envelope.ts';
 import type { ActionPrecondition } from '../../core/commands/registry.ts';
 import { generatedCatalogAction } from './catalog-tools.ts';
 
-/** The input field every precondition-carrying HAND-WRITTEN write tool has (snake_case, like its siblings). */
-export const EXPECTED_ROW_HASH_FIELD = 'expected_row_hash';
-
-/** The same field on a GENERATED tool: the catalog spells its inputs in camelCase. */
-export const EXPECTED_ROW_HASH_FIELD_GENERATED = 'expectedRowHash';
+/**
+ * The input field every precondition-carrying write tool has.
+ *
+ * ONE spelling: the catalog spells its inputs in camelCase, and every tool with a precondition is
+ * a generated catalog tool — a hand-written tool has no precondition at all, so the older
+ * snake_case spelling has no tool left to serve.
+ */
+export const EXPECTED_ROW_HASH_FIELD = 'expectedRowHash';
 
 /**
  * The description the field carries — the same words for every tool, so an agent reads one rule.
@@ -48,14 +51,6 @@ export const EXPECTED_ROW_HASH_DESCRIPTION =
 export function preconditionOf(tool: string): ActionPrecondition | null {
     // The catalog action is the declaration; a hand-written tool has none.
     return generatedCatalogAction(tool)?.precondition ?? null;
-}
-
-/**
- * The name of the precondition field of a tool: `expected_row_hash` for a hand-written tool,
- * `expectedRowHash` for a generated one.
- */
-export function preconditionFieldOf(tool: string): string {
-    return generatedCatalogAction(tool) ? EXPECTED_ROW_HASH_FIELD_GENERATED : EXPECTED_ROW_HASH_FIELD;
 }
 
 /** The value at a dotted path (`input.id`) of a tool's input, or `undefined`. */
@@ -98,9 +93,8 @@ export function preconditionKey(tool: string, input: Record<string, unknown>): R
 export function preconditionsOf(tool: string, input: Record<string, unknown>): CommandPrecondition[] {
     const spec = preconditionOf(tool);
     if (!spec) return [];
-    const field = preconditionFieldOf(tool);
-    if (!(field in input)) return [];
-    const hash = input[field];
+    if (!(EXPECTED_ROW_HASH_FIELD in input)) return [];
+    const hash = input[EXPECTED_ROW_HASH_FIELD];
     if (hash !== null && typeof hash !== 'string') return [];
     const key = preconditionKey(tool, input);
     // No key in the input → no row to name (a create without an id). There is nothing to compare,
@@ -113,11 +107,11 @@ export function preconditionsOf(tool: string, input: Record<string, unknown>): C
  * The tool's input without the precondition field.
  *
  * The action must never see the field: it is not a field of the action's own schema, and the
- * journal's `input` is the action's data. Without a `tool` the hand-written spelling is removed.
+ * journal's `input` is the action's data.
  */
-export function stripPreconditionField(input: unknown, tool?: string): Record<string, unknown> {
+export function stripPreconditionField(input: unknown): Record<string, unknown> {
     if (!input || typeof input !== 'object') return {};
     const copy = { ...(input as Record<string, unknown>) };
-    delete copy[tool ? preconditionFieldOf(tool) : EXPECTED_ROW_HASH_FIELD];
+    delete copy[EXPECTED_ROW_HASH_FIELD];
     return copy;
 }

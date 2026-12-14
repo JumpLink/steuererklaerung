@@ -1,5 +1,5 @@
 /**
- * The MCP layer's `expected_row_hash` (ADR 0006 point 7, step 1c).
+ * The MCP layer's `expectedRowHash` (ADR 0006 point 7, step 1c).
  *
  * The claim under test is not "the tool failed" — a tool fails in many ways. The claim is that a
  * write with a STALE hash writes NOTHING and answers with an error that carries the current hash
