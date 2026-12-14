@@ -25,7 +25,7 @@ import { MCP_SERVER_NAME } from '../mcp-clients.ts';
  * The invoice cancellation is a CATALOG action (`cancel_outgoing_invoice`), and it carries the
  * APPROVAL flag itself — so it keeps the person's decision under whichever name it is exposed.
  */
-export const APPROVAL_TOOLS = ['request_submission'] as const;
+export const APPROVAL_TOOLS = [] as const;
 
 /**
  * Hand-written tools that queue themselves: `request_submission` checks readiness first and stores
@@ -35,7 +35,7 @@ export const APPROVAL_TOOLS = ['request_submission'] as const;
  * the operation for the app, which makes the call and answers the TAN) — see {@link isSelfQueueing}.
  * The name is listed here only because the hand-written tool has no action to carry the flag.
  */
-export const SELF_QUEUEING_TOOLS = ['request_submission'] as const;
+export const SELF_QUEUEING_TOOLS = [] as const;
 
 /**
  * Never unattended — the writes the person confirms at EVERY autonomy level, `full` included
@@ -49,7 +49,7 @@ export const SELF_QUEUEING_TOOLS = ['request_submission'] as const;
  * raise its own level), `selfQueueing` actions keep queueing (the bank's TAN is the person's),
  * and the withheld tools are never registered.
  */
-export const NEVER_UNATTENDED = ['request_submission'] as const;
+export const NEVER_UNATTENDED = [] as const;
 
 /**
  * Withheld — never registered for the assistant, so it does not appear in `tools/list` at all.
@@ -108,6 +108,8 @@ export interface CatalogToolFacts {
     needsApproval?: boolean;
     /** The action's own `selfQueueing` flag. */
     selfQueueing?: boolean;
+    /** The action's own `neverUnattended` flag: the person confirms it at every level. */
+    neverUnattended?: boolean;
 }
 
 const CATALOG_FACTS = new Map<string, CatalogToolFacts>();
@@ -216,7 +218,8 @@ export function isSelfQueueing(name: string): boolean {
 
 /** Whether the person confirms this write at every autonomy level — see {@link NEVER_UNATTENDED}. */
 export function isNeverUnattended(name: string): boolean {
-    return (NEVER_UNATTENDED as readonly string[]).includes(toolKey(name));
+    const key = toolKey(name);
+    return (NEVER_UNATTENDED as readonly string[]).includes(key) || CATALOG_FACTS.get(key)?.neverUnattended === true;
 }
 
 /**

@@ -38,8 +38,8 @@ export default async () => {
         await it('finds the write tools by the real registration code', async () => {
             // A context too bare would make a group throw while registering, and `describeMcpTools`
             // swallows that — so the ends are checked, not just the middle.
-            expect(handWrittenWrites.length).toBeGreaterThan(0);
-            expect(handWrittenWrites.includes('request_submission')).toBe(true);
+            expect(writeTools.length).toBeGreaterThan(0);
+            expect(writeTools.includes('request_submission')).toBe(true);
         });
 
         await it('names every write tool in the table', async () => {

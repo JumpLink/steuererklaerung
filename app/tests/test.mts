@@ -89,6 +89,7 @@ import catalogParityActions from './unit/commands/catalog-parity-actions.test.ts
 import catalogDmsDocumentActions from './unit/commands/catalog-dms-document-actions.test.ts';
 import catalogInvoiceActions from './unit/commands/catalog-invoice-actions.test.ts';
 import catalogElsterActions from './unit/commands/catalog-elster-actions.test.ts';
+import catalogFilingActions from './unit/commands/catalog-filing-actions.test.ts';
 import catalogGapActions3 from './unit/commands/catalog-gap-actions-3.test.ts';
 import catalogGapActions3b from './unit/commands/catalog-gap-actions-3b.test.ts';
 import commandNesting from './unit/commands/nesting.test.ts';
@@ -347,6 +348,7 @@ run({
     catalogDmsDocumentActions,
     catalogInvoiceActions,
     catalogElsterActions,
+    catalogFilingActions,
     catalogGapActions3,
     catalogGapActions3b,
     commandNesting,

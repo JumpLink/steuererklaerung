@@ -72,10 +72,7 @@ type Handler = (...a: unknown[]) => unknown;
  * here runs as `external` and logs once — the safe side — but the test fails, so the table gets
  * filled in.
  */
-export const TOOL_EFFECTS: Record<string, ActionEffects> = {
-    // The submission request talks to ERiC to check readiness.
-    request_submission: 'external',
-};
+export const TOOL_EFFECTS: Record<string, ActionEffects> = {};
 
 export interface CommandLayerOptions {
     /** Where the journal lives. Defaults to the app's ledger. */

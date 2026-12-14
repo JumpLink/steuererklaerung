@@ -17,15 +17,11 @@ import {
     type ApprovalStoreOptions,
 } from '../../../src/core/actions/assistant/approvals.ts';
 import { assistantAutonomy, needsApproval, writesExposed } from '../../../src/core/actions/assistant/autonomy.ts';
+import { CATALOG, listCatalogActions } from '../../../src/core/commands/catalog/index.ts';
 import { requestSubmission } from '../../../src/core/actions/assistant/submission-request.ts';
 import { SessionBackupGate } from '../../../src/core/actions/assistant/session-backup.ts';
 import type { AssistantAutonomy } from '../../../src/core/config/schema/app-settings.ts';
-import {
-    isNeverUnattended,
-    isSelfQueueing,
-    NEVER_UNATTENDED,
-    writeTierOf,
-} from '../../../src/core/actions/assistant/write-tiers.ts';
+import { isNeverUnattended, isSelfQueueing, writeTierOf } from '../../../src/core/actions/assistant/write-tiers.ts';
 import { APPROVAL_TOOLS, AUTONOMOUS_TOOLS, WITHHELD_TOOLS } from '../../../src/core/actions/assistant/write-tiers.ts';
 import { ASSISTANT_AUTONOMY_ENV, ASSISTANT_ENV } from '../../../src/core/actions/assistant/change-log.ts';
 import { registerCatalogToolTiersForAllGroups } from '../../../src/frontends/mcp/catalog-registry.ts';
@@ -68,7 +64,7 @@ export default async () => {
         await it('has complete, disjoint tier tables', async () => {
             const all = [...AUTONOMOUS_TOOLS, ...APPROVAL_TOOLS, ...WITHHELD_TOOLS];
             expect(new Set(all).size).toBe(all.length);
-            expect([...APPROVAL_TOOLS].sort()).toStrictEqual(['request_submission']);
+            expect([...APPROVAL_TOOLS].sort()).toStrictEqual([]);
         });
 
         await it('resolves the autonomy level from the environment, only under the marker', async () => {
@@ -237,15 +233,21 @@ export default async () => {
         });
 
         await it('lists the never-unattended writes as approval-tier facts that queue at every level', async () => {
-            expect([...NEVER_UNATTENDED]).toStrictEqual(['request_submission']);
-            for (const tool of NEVER_UNATTENDED) {
+            // The fact is a field of the action (`neverUnattended`), not a name list.
+            const neverUnattended = ['request_submission'];
+            expect(
+                listCatalogActions()
+                    .filter((a) => a.neverUnattended)
+                    .map((a) => a.name),
+            ).toStrictEqual(neverUnattended);
+            for (const tool of neverUnattended) {
                 expect([tool, writeTierOf(tool)]).toStrictEqual([tool, 'approval']);
                 expect(isNeverUnattended(`steuererklaerung.${tool}`)).toBe(true);
             }
             expect(isNeverUnattended('lock_period')).toBe(false);
             // At every level the tool either queues itself or the generic queue holds it back.
             for (const level of ['autonomous', 'confirm-writes', 'read-only', 'full'] as const) {
-                for (const tool of NEVER_UNATTENDED) {
+                for (const tool of neverUnattended) {
                     expect([level, tool, isSelfQueueing(tool) || needsApproval(tool, level)]).toStrictEqual([
                         level,
                         tool,
@@ -262,7 +264,7 @@ export default async () => {
             const fs = await import('node:fs');
             for (const file of [
                 'src/core/actions/assistant/submission-request.ts',
-                'src/frontends/mcp/tools/filing.ts',
+                'src/core/commands/catalog/filing-actions.ts',
             ]) {
                 expect([file, /autonomy/i.test(fs.readFileSync(file, 'utf-8'))]).toStrictEqual([file, false]);
             }
@@ -375,13 +377,11 @@ export default async () => {
 
         await it('puts no PIN field in the approval tool schemas', async () => {
             const fs = await import('node:fs');
-            // `request_submission` lives in the filing group's tool file (step 2c PR 6 moved the
-            // ELSTER tools into the catalog; PR 7 will move this one too).
-            const filing = fs.readFileSync('src/frontends/mcp/tools/filing.ts', 'utf-8');
-            const at = filing.indexOf("'request_submission',");
-            const from = filing.indexOf('inputSchema', at);
-            const req = filing.slice(from, filing.indexOf('annotations', from));
-            expect(req.length > 50).toBe(true);
+            // `request_submission` is a catalog action of the filing group.
+            const req = Object.keys(
+                (CATALOG['request_submission'].input as unknown as { shape: Record<string, unknown> }).shape,
+            ).join(' ');
+            expect(req.length > 20).toBe(true);
             expect(/\bpin\b/i.test(req)).toBe(false);
             const approvals = fs.readFileSync('src/frontends/mcp/approvals.ts', 'utf-8');
             const aw = approvals.slice(

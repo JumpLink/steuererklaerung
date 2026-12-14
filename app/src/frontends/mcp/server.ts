@@ -14,7 +14,6 @@ import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { createAppContext } from '../../core/context.ts';
 import type { AppContext } from '../../core/context.ts';
-import { registerFilingTools } from './tools/filing.ts';
 import { registerMcpPrompts } from './prompts.ts';
 import { guardTaxOnlyTools } from './tax-guard.ts';
 import { guardAssistantWrites, withholdFromAssistant } from './write-guard.ts';
@@ -71,7 +70,7 @@ export const GROUP_REGISTRARS: Record<McpGroup, (server: McpServer, ctx: AppCont
     invoices: noHandWrittenTools,
     contacts: noHandWrittenTools,
     contracts: noHandWrittenTools,
-    filing: registerFilingTools,
+    filing: () => undefined,
     // The three groups that exist only for the catalog: they have no hand-written tool file.
     workspace: noHandWrittenTools,
     projects: noHandWrittenTools,

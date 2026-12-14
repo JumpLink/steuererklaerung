@@ -149,6 +149,7 @@ function tierFactsOf(names: string[]): Map<string, TierFacts> {
                 needsApproval: CATALOG[name]?.approval === true,
                 // The action's OWN flag: it queues its own request, so the generic queue must not.
                 selfQueueing: CATALOG[name]?.selfQueueing === true,
+                neverUnattended: CATALOG[name]?.neverUnattended === true,
             },
         ]),
     );

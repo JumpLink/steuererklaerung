@@ -1,7 +1,7 @@
 /**
  * The catalog actions of the filing group that were hand-written MCP tools (issue #304, step 2c,
  * PR 7): the snapshot list, the sign-off status and its revocation, the submission readiness, the
- * web-form filing record and the zvE read.
+ * web-form filing record, the zvE read and the request to submit.
  *
  * Each action calls the SAME core function the CLI calls. The tool is generated from the action,
  * so a tool cannot drift away from what the action does — and the guards a tool had (the tax
@@ -17,6 +17,8 @@
 
 import { z } from 'zod';
 
+import { assistantSessionId } from '../../actions/assistant/change-log.ts';
+import { requestSubmission } from '../../actions/assistant/submission-request.ts';
 import { createSnapshotInput } from './schemas.ts';
 import { defineCatalogAction } from './group.ts';
 import { isSnapshotStale, listFilingSnapshots } from '../../actions/elster/snapshots.ts';
@@ -222,6 +224,57 @@ const FILING_ACTIONS = {
                 entityId: input.entityId,
                 fallback: input.includeEstimate ? 'schaetzung' : undefined,
             });
+        },
+    }),
+
+    /**
+     * The agent never transmits. The request checks that the return is ready, then queues ONE
+     * confirmation with a summary (#299); the person types the keystore PIN in the app, which
+     * signs off and sends. It queues itself, so the generic queue must not wrap it, and it is
+     * confirmed at every level, `full` included.
+     */
+    request_submission: defineCatalogAction({
+        group: 'filing',
+        name: 'request_submission',
+        description:
+            'Ask the person to send a finished return to ELSTER. This does NOT send anything: it checks that the return is ready (snapshot, cross-checks, ERiC), refuses with the blockers if not, and otherwise queues a request whose summary the person reads in the app. The person types the keystore PIN themselves and the app signs off and sends. Afterwards call `assistant_await_approval` with the returned id to learn the outcome. Use mode "test" first (ELSTER discards it); "live" is the real transmission.',
+        schemaVersion: 1,
+        input: z.object({
+            entity,
+            formType: formType.describe('Which return.'),
+            year,
+            period: z.string().optional().describe('USt-VA only: YYYY-Qn or YYYY-MM'),
+            mode: z.enum(['test', 'live']).default('test').describe('test = Testmerker, live = real'),
+        }),
+        effects: 'external',
+        approval: true,
+        approvalReason:
+            'It asks the person to send the return to ELSTER. The person confirms in the app and types the PIN.',
+        selfQueueing: true,
+        neverUnattended: true,
+        run: async (input) => {
+            const out = await requestSubmission(
+                {
+                    entity: input.entity,
+                    form: input.formType,
+                    year: input.year,
+                    period: input.period,
+                    mode: input.mode,
+                },
+                assistantSessionId() ?? 'assistant',
+            );
+            if (!out.ok) {
+                return {
+                    status: 'refused',
+                    message: 'The return is not ready to be sent. Nothing was queued.',
+                    blockers: out.blockers,
+                };
+            }
+            return {
+                status: 'approval_pending',
+                id: out.record.id,
+                message: `Waiting for the person. Call assistant_await_approval with id ${out.record.id}.`,
+            };
         },
     }),
 };

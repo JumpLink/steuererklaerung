@@ -406,7 +406,7 @@ export default async () => {
         });
 
         await it('names the approval and withheld tiers as ADR 0008 does, and no read tool is classified', async () => {
-            expect([...APPROVAL_TOOLS].sort()).toStrictEqual(['request_submission']);
+            expect([...APPROVAL_TOOLS].sort()).toStrictEqual([]);
             expect([...WITHHELD_TOOLS].sort()).toStrictEqual(['sign_off_filing', 'submit_filing']);
             for (const name of [
                 'remove_filing',

@@ -236,6 +236,7 @@ export const CATALOG_COVERAGE: Record<string, CatalogCoverage> = {
     revoke_signoff: { state: 'generated' },
     check_submit_readiness: { state: 'generated' },
     record_web_filing: { state: 'generated' },
+    request_submission: { state: 'generated' },
     // A twin of the WITHHELD tool `sign_off_filing`: it would be a second, ungated door to the
     // person's own confirmation of a return. Exempt — the withheld tool is the only way.
     // Person-only (d) besides: the sign-off is the person's declaration.
