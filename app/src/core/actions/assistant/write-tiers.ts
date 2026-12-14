@@ -64,19 +64,12 @@ export const WITHHELD_TOOLS = ['submit_filing', 'sign_off_filing'] as const;
  * Autonomous — the assistant just does it. The server takes a backup before the session's first
  * write and logs every call, which is what makes the deletions here tolerable: the person can undo
  * the session from the backup.
+ *
+ * The ELSTER decisions (the finding, the confirmation, the refund, the split, the project, the
+ * recurring cost, the classification) are CATALOG actions now — they carry no approval flag, so
+ * {@link catalogToolTier} derives `autonomous` for them and this list needs no second entry.
  */
-export const AUTONOMOUS_TOOLS = [
-    'revoke_signoff',
-    'hinweise_ok',
-    'buchung_bestaetigen',
-    'erstattung_entscheiden',
-    'buchung_aufteilen',
-    'projekt_zuordnen',
-    'laufende_kosten_entscheiden',
-    'record_classification',
-    'create_filing_snapshot',
-    'record_web_filing',
-] as const;
+export const AUTONOMOUS_TOOLS = ['revoke_signoff', 'create_filing_snapshot', 'record_web_filing'] as const;
 
 export type WriteTier = 'autonomous' | 'approval' | 'withheld';
 

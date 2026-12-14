@@ -143,6 +143,8 @@ import { listFilingStoreReadActions } from './reads-filings-store.ts';
 import { listPaperlessQontoActions } from './paperless-qonto-actions.ts';
 import { listDmsDocumentActions } from './dms-document-actions.ts';
 import { listInvoiceActions } from './invoice-actions.ts';
+import { listElsterActions } from './elster-actions.ts';
+import { saveSplitFor } from '../../actions/elster/elster-views.ts';
 import { confirmClassification } from '../../actions/classifications.ts';
 import { removeErstattungLink } from '../../actions/erstattungen.ts';
 import { markHinweisOk } from '../../actions/elster/hinweise.ts';
@@ -150,7 +152,7 @@ import { entwerfeMahnung, markiereMahnungVersandt } from '../../actions/forderun
 import { nimmProjektEntscheidungZurueck } from '../../actions/projekt-zuordnung.ts';
 import { loadHinweise } from '../../presenters/hinweise.ts';
 import { loadZuPruefen } from '../../presenters/zu-pruefen.ts';
-import { hebeAufteilungAuf, speichereAufteilung } from '../../presenters/aufteilung.ts';
+import { hebeAufteilungAuf } from '../../presenters/aufteilung.ts';
 import { weiseProjektZu } from '../../presenters/projekt.ts';
 import { entityOfId, sessionOf } from './session.ts';
 
@@ -1834,7 +1836,7 @@ define(
         name: 'save_split',
         group: 'elster',
         description:
-            'Write the split of one booking: its parts, each with an amount, a category and a VAT rate. In a filed period nothing is written unless `despiteFiling` is set — then the answer asks for the confirmation. Returns the saved parts and the hint about double counting.',
+            'Write the split of one booking: its parts, each with an amount, a category and a VAT rate — or the Bewirtung preset (`bewirtung: true`), which splits the booking 70 % into “4654 Bewirtungskosten” and the rest into “4654 Nicht abziehbare Bewirtungskosten”. In a filed period nothing is written unless `despiteFiling` is set — then the answer asks for the confirmation. Returns the saved parts and the hint about double counting.',
         schemaVersion: 1,
         input: s.splitInput,
         effects: 'external',
@@ -1842,7 +1844,10 @@ define(
         run: async (input, context) => {
             const session = sessionOf(context);
             const entity = entityOfId(session, input.entityId);
-            return speichereAufteilung(session, entity, input.year, input.transactionId, input.parts ?? [], {
+            return saveSplitFor(entity.id, input.year, input.transactionId, {
+                parts: input.parts,
+                bewirtung: input.bewirtung,
+                vatRate: input.vatRate,
                 trotzAbgabe: input.despiteFiling,
                 decidedBy: input.decidedBy,
             });
@@ -2280,6 +2285,16 @@ for (const action of listDmsDocumentActions()) {
 // with the project's open hours. The writes that already had a catalog action keep it.
 
 for (const action of listInvoiceActions()) {
+    define(action.name, action);
+}
+
+// The ELSTER group: the reads beside the reports (the findings, the bookings to review, the
+// refunds, the splits, the projects, the recurring costs, the master data, the cross-checks, the
+// decision log, the period status) and the decisions the old one tool kept in its branches (the
+// refund link, the rejected candidate, the recurring-cost decision). The four reports and the
+// decisions that already had an action keep it — the tool is generated from the action.
+
+for (const action of listElsterActions()) {
     define(action.name, action);
 }
 

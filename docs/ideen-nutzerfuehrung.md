@@ -135,7 +135,7 @@ Ausdrücklich eine Rechnung, keine Empfehlung.
 **Stand:** Liquidität je Konto (`core/elster/home.ts`), offene Steuerzahlungen (`steuerzahlungen.ts`),
 Steuertermine, ESt-Berechnung und offene Posten sind da; es fehlt das Zusammenrechnen.
 **Umgesetzt:** `core/elster/frei-verfuegbar.ts` (Rechnung) + `core/presenters/frei-verfuegbar.ts` (Laden je
-Entität); Karten mit Herleitung auf der Übersicht, CLI `frei-verfuegbar`, MCP `frei_verfuegbar`. Fällig =
+Entität); Karten mit Herleitung auf der Übersicht, CLI `frei-verfuegbar`, MCP `calculate_available_funds`. Fällig =
 überfällig oder binnen 30 Tagen (App-Fenster, `FAELLIG_FENSTER_TAGE`).
 *Später (mit Idee 8):* laufende Kosten der nächsten 30/90 Tage abziehen, Kurve, Warnung vor Unterdeckung.
 **Umgesetzt (laufende Kosten):** eigener Posten „Laufende Kosten (nächste 30 Tage)" in `frei-verfuegbar.ts`, abgezogen; nur
@@ -163,7 +163,7 @@ Zeiträume ohne Auszug im Jahr. Eine fehlende CAMT-Datei verfälscht sonst die E
 ihre Buchungen bzw. die Rechnung. Kontoauszug lückenlos? in `core/elster/kontoauszug.ts`: Saldenkette,
 Auszugsnummern und Summe je CAMT-/FinTS-Auszug (Metadaten neu in `statements.json` des Stores), sonst Monate
 ohne Umsätze; ohne Salden „nicht prüfbar". Befunde mit Handlung stehen in Als Nächstes; Karten in den
-Einblicken, CLI `hinweise` / `hinweise ok <key>`, MCP `hinweise_list` / `hinweise_ok`, E2E `app/dev/hinweise-e2e.sh`.
+Einblicken, CLI `hinweise` / `hinweise ok <key>`, MCP `list_findings` / `mark_hint_done`, E2E `app/dev/hinweise-e2e.sh`.
 
 **5. Doppelt erhaltene Zahlungen fallen sofort auf.**
 *Problem:* Zahlt ein Kunde eine Rechnung zweimal, gehört ihm das Geld. Steuerlich ist die zweite Zahlung
@@ -208,7 +208,7 @@ Bestätigen speichert die Kategorie als `source='rule'`-Bestätigung im Ledger �
 gleich, eine spätere Änderung der Kategorie holt die Buchung zurück. **Regel aus Auswahl** (`core/elster/regel-aus-beispielen.ts`)
 zeigt jeden Treffer der echten Regelkette; abgewählte werden `ausnahmen` der Regel. Als Nächstes: eine Aufgabe
 „N Buchungen zu prüfen" ersetzt die des Hinweises Unklassifiziert. CLI `buchungen zu-pruefen` / `buchungen bestaetigen`,
-MCP `buchungen_zu_pruefen` / `buchung_bestaetigen`, E2E `app/dev/zu-pruefen-e2e.sh`.
+MCP `list_bookings_to_review` / `confirm_classification`, E2E `app/dev/zu-pruefen-e2e.sh`.
 
 ### Stufe B
 
@@ -227,7 +227,7 @@ App-Schwelle) und `lieferant-doppelt-bezahlt.ts` (verknüpfte Zahlungen + Rechnu
 Serien erkennt `serie.ts`, das Idee 8 weiterverwendet. Jede Prüfung meldet Befund, „ohne Befund" mit den Ausschlüssen
 oder „nicht prüfbar". Handlungen: Buchung bzw. Beleg öffnen, „Als in Ordnung markieren" (Fingerabdruck mit neuer
 IBAN bzw. allen Belegen/Zahlungen). Keine Neutralisierung der zweiten Lieferantenzahlung (siehe Abschnitt 6). Einblicke,
-Als Nächstes, CLI `hinweise`, MCP `hinweise_list`; Demo-Fälle Serverhaus (neue IBAN), Druckerei Hafenblick, Werbetechnik
+Als Nächstes, CLI `hinweise`, MCP `list_findings`; Demo-Fälle Serverhaus (neue IBAN), Druckerei Hafenblick, Werbetechnik
 Nordwind; E2E `app/dev/geld-pruefungen-e2e.sh`. Die Warnung vor der Abgabe bleibt Idee 10.
 
 **8. Laufende Kosten erkennen.** Abbuchungen im festen Abstand (Miete, Software, Versicherung) werden
@@ -243,7 +243,7 @@ an der Entität (`laufende_kosten`, wie `hinweise_geprueft` — kein EÜR-Wert, 
 verfügbar und fallen aus Doppelte Rechnung (Rechnungen einen Abstand auseinander) und Lieferant doppelt bezahlt; eine
 Preisänderung nach der Bestätigung wird Hinweis „Preisänderung bei …". Tab **Laufende Kosten** im Buchungen-Hub, Als
 Nächstes „N laufende Kosten zu bestätigen", CLI `laufende-kosten` / `laufende-kosten entscheiden`, MCP
-`laufende_kosten_list` / `laufende_kosten_entscheiden`, Glossar `laufende-kosten`; Demo: Pixelkraft (Preisänderung), Hanse
+`list_recurring_costs` / `decide_recurring_cost`, Glossar `laufende-kosten`; Demo: Pixelkraft (Preisänderung), Hanse
 Versicherung (jährlich); E2E `app/dev/laufende-kosten-e2e.sh`.
 
 **9. Erstattungen verknüpfen.** Zu einer Rückzahlung die Ursprungsbuchung vorschlagen („Gehört das zu
@@ -263,7 +263,7 @@ Konfigurations-Anpassung hängt. Steuerlich: Minderung der Kategorie und der Vor
 eingefroren (`references/tax-sources.md`, „Erstattungen"). Herkunft „via Erstattung zu Buchung vom …", Rücknahme mit
 „Danach gilt wieder: …". Buchungsdetail und Zu prüfen fragen „Gehört das zu dieser Zahlung?"; Als Nächstes zeigt
 „N Erstattungen zuordnen", und die Zu-prüfen-Aufgabe zählt diese Eingänge nicht mit. CLI `buchungen erstattungen` /
-`buchungen erstattung`, MCP `erstattungen_list` / `erstattung_entscheiden`, Glossar `erstattung`; Demo Büromöbel
+`buchungen erstattung`, MCP `list_refunds` / `link_refund` / `reject_refund_candidate`, Glossar `erstattung`; Demo Büromöbel
 Kranich (volle Erstattung), Messebau Ostsee (Teilerstattung); E2E `app/dev/erstattungen-e2e.sh`.
 
 **10. Prüfungen vor der Abgabe** (Hinweise beim Erstellen von USt-VA und Jahreserklärung):
@@ -290,7 +290,7 @@ Büroeinrichtung, Bürobedarf, Sonstiges oder unklassifiziert, nicht im Anlageve
 EStG). „Ins Anlageverzeichnis" öffnet „Wirtschaftsgut erfassen" vorbelegt und speichert die Buchungen am Gut
 (`buchung_ids`), dann ist der Hinweis weg. „Vor der Abgabe klären" (`vor-abgabe.ts`) im Abgabe-Schritt und in der
 USt-VA-Ansicht zeigt diese Befunde und die Warnungen der Geld-Prüfungen (Idee 7) mit Buchungen und Handlungen — keine
-Sperre; Einblicke, Als Nächstes, CLI `hinweise --vor-abgabe`, MCP `hinweise_list` (`vorAbgabe`). Grenzen, Kleinunternehmer-
+Sperre; Einblicke, Als Nächstes, CLI `hinweise --vor-abgabe`, MCP `list_findings` (`beforeFiling`). Grenzen, Kleinunternehmer-
 Entscheidung und Schwellen in `references/tax-sources.md`, „Prüfungen vor der Abgabe"; Glossar `gwg`, `anlagegut-kandidat`,
 `reverse-charge`. Demo: Nordlys Analytics (dänische IBAN), Technikhaus Nord (Workstation), Copyshop Möwe und Fotostudio Kranz
 (Belege ohne USt); E2E `app/dev/vor-abgabe-e2e.sh`.
@@ -355,7 +355,7 @@ Erstattung wird erst nach „Verknüpfung lösen" aufgeteilt. Neben dem pauschal
 ist die Aufteilung der Weg je Buchung; mit privatem Teil warnt die App vor doppelter Erfassung, wenn beides eingetragen
 ist. „Aufteilung aufheben" sagt „Danach gilt wieder: …". Oberflächen: „Aufteilen" im Buchungsdetail (Rest live,
 Prüfsatz, Vorlage Bewirtung), Teile in Buchungsdetail und Herleitung, CLI `buchungen aufteilen` / `buchungen aufteilungen`,
-MCP `aufteilungen_list` / `buchung_aufteilen`, Glossar `splitbuchung`; Quellen in `references/tax-sources.md`,
+MCP `list_splits` / `save_split`, Glossar `splitbuchung`; Quellen in `references/tax-sources.md`,
 „Splitbuchung". Demo: Versandhaus Möwenpost (Büro + privat), Gasthaus Leuchtturm (Bewirtung); E2E
 `app/dev/splitbuchung-e2e.sh`.
 
@@ -382,11 +382,11 @@ Kosten; dazu die Stunden des Zeitraums und das Ergebnis je Stunde. Die Ansichten
 Zeitraum. Zuordnen: Mehrfachauswahl („Auswählen" → „Projekt zuordnen" in Buchungen) mit optionalem „Als Regel
 merken" samt Vorschau der Treffer und Ausnahmen für abgewählte, am Buchungsdetail, per CLI; die Rückgängig-Schaltfläche der
 Meldung und „Zuordnung zurücknehmen" sagen „Danach gilt: …". *Mit KI:* **nicht gebaut** — die Regel-Vorschau und die
-MCP-Werkzeuge (`projekt_ergebnis` mit Vorschau, `projekt_zuordnen`) lassen einen externen Agenten dieselben Vorschläge machen,
+MCP-Werkzeuge (`show_project_result` mit Vorschau, `assign_project`) lassen einen externen Agenten dieselben Vorschläge machen,
 die der Nutzer an derselben Stelle bestätigt; im Assistenten der App gibt es dafür keinen eigenen KI-Pfad, darum keine neue
 Stelle in `check:ai`. Oberflächen: Projekt-Detail in der Ansicht Projekte (Ergebnis, Kosten mit Herkunft und „Zurücknehmen",
 Rechnungen, Regeln), „Auswählen" + „Projekt zuordnen" und das Projekt je Zeile in Buchungen, Gruppe „Projekt" im
-Buchungsdetail, CLI `projects result|assign|exclude|unassign|rules|rule`, MCP `projekt_ergebnis` / `projekt_zuordnen`, Glossar
+Buchungsdetail, CLI `projects result|assign|exclude|unassign|rules|rule`, MCP `show_project_result` / `assign_project`, Glossar
 `projektergebnis`. Demo: Projekt „Website-Relaunch Wattküste" (zwei Rechnungen, 16,5 Stunden, drei Ausgaben, eine per Regel);
 E2E `app/dev/projekte-e2e.sh`, Bilder `docs/screenshots/projekt-auswahl.png` und `projekt-ergebnis.png`.
 

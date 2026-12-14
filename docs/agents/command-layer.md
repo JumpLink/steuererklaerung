@@ -804,6 +804,32 @@ The catalog holds **273 actions** now: **151 writes** (87 `local`, 64 `external`
   as well (it was an autonomous tool): a finalized invoice has its number and is legally issued,
   as with `finalize_qonto_invoice`. No German catalog action had to be renamed in this area.
 
+  PR 6 is done. The 23 hand-written tools of `tools/elster.ts` are gone; the ELSTER group is
+  generated. Renames: `elster_euer_report` → `euer_report`, `elster_explain_figure` →
+  `explain_figure`, `elster_feststellung_datenblatt` → `feststellung_report`, `elster_gewst_report`
+  → `gewst_report`, `elster_uste_report` → `uste_report`, `elster_stammdaten` → `read_master_data`,
+  `elster_cross_checks` → `compute_cross_checks`, `elster_decision_log` → `read_decision_log`,
+  `elster_period_status` → `read_period_status`, `frei_verfuegbar` → `calculate_available_funds`,
+  `hinweise_list` → `list_findings`, `hinweise_ok` → `mark_hint_done`, `buchungen_zu_pruefen` →
+  `list_bookings_to_review`, `buchung_bestaetigen` → `confirm_classification`,
+  `erstattungen_list` → `list_refunds`, `aufteilungen_list` → `list_splits`, `projekt_ergebnis` →
+  `show_project_result`, `laufende_kosten_list` → `list_recurring_costs`. Reused (the action
+  already existed): `buchung_aufteilen` → `save_split` / `unassign_split`, `projekt_zuordnen` →
+  `assign_project` / `unassign_project`, `erstattung_entscheiden` → `link_refund` /
+  `reject_refund_candidate` (the „yes" and the „no" branch are two actions now; the take-back is
+  `resolve_refund`), `record_classification` → `record_classification_decision` /
+  `remove_classification_decision`. The logic moved to the core
+  (`core/actions/elster/elster-views.ts` — the entity resolution and the presenter wrappers) and
+  the new actions live in `core/commands/catalog/elster-actions.ts`. The capability guard moved
+  with the tools: `TAX_ONLY_TOOLS` holds no ELSTER entry any more, because the six actions that
+  need one carry `requiresCapability` themselves. The tier is derived from the catalog, so
+  `AUTONOMOUS_TOOLS` holds no ELSTER entry any more either. Inputs are camelCase now
+  (`entityId`, `transactionId`, `originalTransactionId`, `decidedBy`, `figure`, `beforeFiling`,
+  `all`, `interval`, `status`, `key`, …); the answers keep their keys. The English vocabulary of
+  the new actions maps to the German core keys inside the module (`INTERVAL_OF`, `STATUS_OF`). No
+  German catalog action had to be renamed in this area, and no tool was left for PR 7: the ELSTER
+  group never transmitted to ELSTER — the submission lives in the filing group.
+
   Each PR moves logic to the core, extends the catalog, deletes the tools and updates the name
   tables, the CLI parity rows, the prompts and the tests.
 - **Step 2d — the remaining gaps.** Closed in slices; slice 3c closed the last seven, so
@@ -908,8 +934,8 @@ action returned: a crash in between left a change without a journal row. That is
   - The line is not "where does it write" but "**can it reach the network**". A tool whose WRITE
     goes to the ledger can still be `external`, because it READS the enriched booking list — and
     that list is built from the EÜR aggregate and the document list, which are HTTP calls when
-    the entity's DMS is Paperless. So the ELSTER decision tools (`hinweise_ok`,
-    `buchung_bestaetigen`, `erstattung_entscheiden`, `buchung_aufteilen`, `projekt_zuordnen`) are
+    the entity's DMS is Paperless. So the ELSTER decision actions (`mark_hint_done`,
+    `confirm_classification`, `link_refund`, `save_split`, `assign_project`) are
     `external` even though they write nothing but the ledger.
   - A `local` action that writes a **file** (the ELSTER config, the manifest) is still `local` —
     no network — but its file write cannot be part of the SQLite transaction. Only the LEDGER

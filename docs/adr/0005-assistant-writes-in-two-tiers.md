@@ -19,6 +19,11 @@
 > `mark_outgoing_invoice_paid`, `set_invoice_project` / `clear_invoice_project`,
 > `suggest_paid_invoices`, `list_duplicate_payments` and `decide_duplicate_payment`
 > (verb first, no aliases).
+>
+> The ELSTER decision tools named here are now the catalog actions `mark_hint_done`,
+> `confirm_classification`, `link_refund` / `reject_refund_candidate`, `save_split`,
+> `assign_project`, `decide_recurring_cost` and `record_classification_decision`. Their tier is
+> derived from the catalog, so the tier tables hold no second entry for them.
 
 - Status: **Accepted** — superseded in part by [ADR 0008](0008-assistant-autonomy-and-approvals.md)
 - Date: 2026-11-11

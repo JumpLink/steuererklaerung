@@ -2,7 +2,7 @@
  * `buchungen` — the „Zu prüfen" queue without the app: the bookings nothing classified and the ones
  * only an Auffangregel caught, each with the rule that matched. `buchungen bestaetigen <id>` records
  * the current category as checked (the EÜR does not change); umbuchen happens in the app or through the
- * MCP tool `record_classification`. `--json` gives the raw rows (incl. `matchedRule`).
+ * MCP action `record_classification_decision`. `--json` gives the raw rows (incl. `matchedRule`).
  *
  * `buchungen erstattungen` lists the incoming payments that may refund an earlier debit (Idee 9) with
  * their candidates; `buchungen erstattung <id> --ja|--nein <original>` or `--loesen` decides.

@@ -372,10 +372,12 @@ export default async () => {
 
         await it('puts no PIN field in the approval tool schemas', async () => {
             const fs = await import('node:fs');
-            const elster = fs.readFileSync('src/frontends/mcp/tools/elster.ts', 'utf-8');
-            const at = elster.indexOf("'request_submission',");
-            const from = elster.indexOf('inputSchema', at);
-            const req = elster.slice(from, elster.indexOf('annotations', from));
+            // `request_submission` lives in the filing group's tool file (step 2c PR 6 moved the
+            // ELSTER tools into the catalog; PR 7 will move this one too).
+            const filing = fs.readFileSync('src/frontends/mcp/tools/filing.ts', 'utf-8');
+            const at = filing.indexOf("'request_submission',");
+            const from = filing.indexOf('inputSchema', at);
+            const req = filing.slice(from, filing.indexOf('annotations', from));
             expect(req.length > 50).toBe(true);
             expect(/\bpin\b/i.test(req)).toBe(false);
             const approvals = fs.readFileSync('src/frontends/mcp/approvals.ts', 'utf-8');

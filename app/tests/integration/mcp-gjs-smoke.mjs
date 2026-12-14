@@ -59,7 +59,7 @@ for (const name of [
     'search_paperless_documents',
     'search_qonto_transactions',
     'search_transactions',
-    'elster_euer_report',
+    'euer_report',
     'list_outgoing_invoices',
     'list_contacts',
 ]) {

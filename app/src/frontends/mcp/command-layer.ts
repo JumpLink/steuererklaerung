@@ -73,21 +73,6 @@ type Handler = (...a: unknown[]) => unknown;
  * filled in.
  */
 export const TOOL_EFFECTS: Record<string, ActionEffects> = {
-    // ── ELSTER decisions: the ledger only ─────────────────────────────────────────────────
-    // These read the enriched booking list, which the presenter session builds from the EÜR
-    // aggregate AND the document list. With Paperless as the DMS, BOTH are HTTP calls — so the
-    // decision tools are `external` even though their write goes to the ledger.
-    hinweise_ok: 'external',
-    buchung_bestaetigen: 'external',
-    erstattung_entscheiden: 'external',
-    buchung_aufteilen: 'external',
-    projekt_zuordnen: 'external',
-    // The laufende costs read the store directly (`searchAccountKeys`), never the session — local.
-    laufende_kosten_entscheiden: 'local',
-    // A manual classification decision is a pure ledger write — no read of the session at all.
-    record_classification: 'local',
-    elster_lock_period: 'local',
-
     // ── Filings: a snapshot may read Paperless, a submission talks to ERiC ──────────────────
     create_filing_snapshot: 'external',
     record_web_filing: 'external',
@@ -95,6 +80,8 @@ export const TOOL_EFFECTS: Record<string, ActionEffects> = {
     revoke_signoff: 'local',
     submit_filing: 'external',
     request_submission: 'external',
+    // Locking a tax period writes only the ledger's lock — local.
+    elster_lock_period: 'local',
 };
 
 export interface CommandLayerOptions {

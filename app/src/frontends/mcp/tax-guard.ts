@@ -2,7 +2,7 @@
  * Per-call refusal of German-tax-only tools for an entity whose tax module is off (ADR 0001).
  *
  * One server serves a mixed workspace — a German GbR next to a bookkeeping-only entity — so the
- * tools cannot be filtered at registration: `elster_gewst_report` is right for one entity and wrong
+ * tools cannot be filtered at registration: `gewst_report` is right for one entity and wrong
  * for the other. Instead each listed tool checks the entity of THIS call (`entity`, else the same
  * default the tool itself falls back to) and answers with a clear error. Mixed tools (EÜR report,
  * classification, bookings, invoices, the filing register) are not listed and keep working.
@@ -24,12 +24,6 @@ import { mcpErrorFrom } from './types.ts';
  * applies — so an action never needs a second entry by name. The entries go away with the tools.
  */
 export const TAX_ONLY_TOOLS: Readonly<Record<string, Capability>> = {
-    elster_uste_report: 'vatReturn',
-    elster_gewst_report: 'tradeTax',
-    elster_feststellung_datenblatt: 'taxFiling',
-    elster_stammdaten: 'taxFiling',
-    elster_cross_checks: 'taxFiling',
-    elster_period_status: 'taxFiling',
     elster_list_snapshots: 'taxFiling',
     create_filing_snapshot: 'taxFiling',
     record_web_filing: 'taxFiling',

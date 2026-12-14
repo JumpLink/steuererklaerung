@@ -14,7 +14,6 @@ import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { createAppContext } from '../../core/context.ts';
 import type { AppContext } from '../../core/context.ts';
-import { registerElsterTools } from './tools/elster.ts';
 import { registerFilingTools } from './tools/filing.ts';
 import { registerMcpPrompts } from './prompts.ts';
 import { guardTaxOnlyTools } from './tax-guard.ts';
@@ -68,7 +67,7 @@ export const GROUP_REGISTRARS: Record<McpGroup, (server: McpServer, ctx: AppCont
     reconcile: noHandWrittenTools,
     documentWorkflow: noHandWrittenTools,
     crossSystem: noHandWrittenTools,
-    elster: registerElsterTools,
+    elster: noHandWrittenTools,
     invoices: noHandWrittenTools,
     contacts: noHandWrittenTools,
     contracts: noHandWrittenTools,

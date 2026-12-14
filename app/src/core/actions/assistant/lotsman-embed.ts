@@ -158,7 +158,7 @@ export function lotsmanMcpServers(launch: McpLaunch, name: string = MCP_SERVER_N
  * person's bookkeeping through the MCP server, not on the machine, so declining is the honest
  * answer — it is told no straight away instead of making someone dismiss a dialog.
  *
- * The kind is NOT how this app's writes are told apart. ACP says `edit` for `buchung_bestaetigen`
+ * The kind is NOT how this app's writes are told apart. ACP says `edit` for `confirm_classification`
  * and for `submit_filing` alike; the tier tables decide those (see {@link assistantGateAnswer}).
  *
  * `fetch` is deliberately NOT here. It is how an agent looks up a Gesetzestext or a BMF page, which
