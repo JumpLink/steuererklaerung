@@ -9,7 +9,10 @@ All run inside `gjsify run check`.
   Gewerbesteuer, Kinder) dadurch gefunden wurde, dass jemand darüber gestolpert ist.
 - **`check:ai`** listet jede Datei, die die KI erreicht (`getLLMProvider`, Agent-SDK), und verlangt je einen
   Weg ohne KI in `app/dev/ai-boundary.allow.json` (`ohneKi`, ggf. `idee`); veraltete Einträge sind rot.
-- **`check:assistant-tiers`** verlangt für jedes MCP-Schreibwerkzeug (`readOnlyHint: false`) genau eine
-  Stufe in `app/src/core/actions/assistant/write-tiers.ts`: A (eigener Dialog der App, nie vom
-  Assistenten bestätigt) oder B (Dialog von lotsman). Neues Schreibwerkzeug → Stufe im selben Commit
-  eintragen; ein Name ohne Werkzeug dahinter ist rot (ADR 0005).
+- **`check:assistant-tiers`** liest den Katalog (`app/src/core/commands/catalog/`) als Quelltext. Die
+  Stufe eines Schreibwerkzeugs ist ein Feld der Aktion (`approval`, `personOnly`, `selfQueueing`,
+  `neverUnattended`), keine Namensliste. Das Gate legt fest, welche Aktionen Freigabe verlangen und
+  welche dem Agenten nie angeboten werden; wer eine Aktion in eine dieser Mengen schiebt, ändert
+  die Mengen in `app/dev/check-assistant-tiers.js` im selben Commit. Rot außerdem bei `approval` und
+  `personOnly` zugleich, bei `neverUnattended` ohne `approval`/`selfQueueing` und bei einer Aktion,
+  deren Name oder `effects` das Gate nicht lesen kann (ADR 0005, ADR 0008).

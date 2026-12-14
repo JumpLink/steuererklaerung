@@ -150,7 +150,7 @@ tools are the catalog actions `euer_report`, `explain_figure`, `feststellung_rep
 capability guard sits on the action (`requiresCapability`), not in a name table.
 
 The hand-written tools that remain:
-* **DE-tax-only (19):** `elster_list_snapshots`, `create_filing_snapshot`, `record_web_filing`, `elster_signoff_status`, `sign_off_filing`, `revoke_signoff`, `elster_submit_readiness`, `submit_filing`, `elster_lock_period`, `elster_zve`, plus the generated actions named above that carry `requiresCapability`.
+* **DE-tax-only (19):** `list_filing_snapshots`, `create_filing_snapshot`, `record_web_filing`, `read_signoff_status`, `sign_off_filing`, `revoke_signoff`, `check_submit_readiness`, `submit_filing`, `lock_period`, `read_zve`, plus the generated actions named above that carry `requiresCapability`.
 * **Mixed (3):** `calculate_available_funds`, `list_hints`, `mark_hint_done`.
 * **Neutral bookkeeping (11):** `list_bookings_to_review`, `confirm_classification`, `list_refunds`, `link_refund` / `reject_refund_candidate`, `list_splits`, `save_split`, `show_project_result`, `assign_project`, `list_recurring_costs`, `decide_recurring_cost`, `record_classification_decision`.
 Elsewhere (now catalog actions: `catalog/index.ts`, `catalog/reads-filings-store.ts`): `list_upcoming_deadlines`, `list_open_tax_payments`, `record_filing`/`list_filings`/`remove_filing`/`attach_filing_document`/`list_filing_documents`/`detach_filing_document` (generic filing archive — keep neutral), `read_e_invoice` (neutral EN 16931).

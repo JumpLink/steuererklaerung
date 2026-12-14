@@ -420,7 +420,7 @@ Jede Antwort nennt ihre `herkunft`:
 **Bewusst schmal:** geliefert wird nur der Wert *eines* Jahres mit seiner Herkunft. Mittelung über
 mehrere Jahre, Familien-Zuschläge und Förder-Stufenlogik sind Förderrecht und gehören ins
 konsumierende Projekt, nicht hierher. Die Logik liegt komplett in `core/actions/zve.ts`, damit CLI,
-MCP (`elster_zve`, read-only) und später ein D-Bus-Dienst denselben Wert liefern.
+MCP (`read_zve`, read-only) und später ein D-Bus-Dienst denselben Wert liefern.
 
 | Subcommand | Description |
 |------------|-------------|

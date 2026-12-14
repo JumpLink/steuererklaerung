@@ -79,7 +79,7 @@ gibt es gar keine, erscheint die Hinweisseite.
   lesen* oder *Ohne Rückfrage*. `mcp.allowWrite` gilt dafür **nicht** — es betrifft nur extern eingerichtete Clients
   (Claude, Cursor …), deren Konfiguration unverändert bleibt. `mcp.groups` begrenzt weiterhin
   nach Bereich. Vier Stufen ([ADR 0008](../adr/0008-assistant-autonomy-and-approvals.md)):
-  das meiste läuft selbstständig (mit Sicherung und Änderungsprotokoll); `elster_lock_period`,
+  das meiste läuft selbstständig (mit Sicherung und Änderungsprotokoll); `lock_period`,
   `cancel_outgoing_invoice`, `finalize_outgoing_invoice`, `finalize_qonto_invoice`,
   `send_qonto_invoice` und `request_submission` warten auf **Freigabe**; `submit_filing` und
   `sign_off_filing` sieht der Agent nie. Bei *Schreiben bestätigen* wartet jedes Schreiben auf
