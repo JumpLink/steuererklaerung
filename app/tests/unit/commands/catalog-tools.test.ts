@@ -467,9 +467,19 @@ export default async () => {
         });
 
         await it('never generates a person-only action, or one whose input carries a secret', async () => {
+            // The two lists must PARTITION the catalog: every action is in exactly one of them,
+            // and the withheld ones are never generated. The withheld list is derived from the
+            // coverage, so this checks the derivation — not two rules against each other.
             const generated = generatedActions();
-            for (const name of withheldToolNames())
+            const withheld = withheldToolNames();
+            expect(generated.length + withheld.length).toBe(catalogNames().length);
+            for (const name of withheld) {
                 expect([name, generated.includes(name)]).toStrictEqual([name, false]);
+            }
+            // A withheld write is an exempt one, and an exempt one is a withheld write.
+            for (const name of exemptActions()) {
+                expect([name, withheld.includes(name)]).toStrictEqual([name, true]);
+            }
         });
 
         // ── The error shape ────────────────────────────────────────────────────────────────────
