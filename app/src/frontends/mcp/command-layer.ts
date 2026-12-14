@@ -84,7 +84,6 @@ export function toolRejection(answer: unknown): string | null {
     return typeof text === 'string' && text !== '' ? text : 'The tool reported an error.';
 }
 
-/** The write tools that ran as `external` because nobody classified them — reported once each. */
 /**
  * The conflicts a command's answer carries, or `null` when the answer is not a conflict.
  *
@@ -166,12 +165,16 @@ export function routeWritesThroughCommands(server: McpServer, opts: CommandLayer
         //
         // The effects are the catalog's: a `local` action keeps the atomicity of its journal row.
         const catalog = generatedCatalogAction(name);
+        // The tool's handler IS the action's work: the command runs exactly what the tool would
+        // have run, and the tool's result is the command's answer. The precondition field is
+        // stripped first — the action must never see it.
+        const run = async (input: unknown, context?: CommandContext) =>
+            cb(guarded ? stripPreconditionField(input) : input, context?.extra ?? {});
         const action = catalog
             ? {
                   ...catalog,
                   input: z.object(shape),
-                  run: async (input: unknown, context?: CommandContext) =>
-                      cb(guarded ? stripPreconditionField(input) : input, context?.extra ?? {}),
+                  run,
                   // A generated tool answers like every other tool: a failure it REPORTED (an MCP
                   // error) keeps its writes and is journalled as `rejected`. The catalog's own
                   // action has no `rejection`, so the tool's shape decides.
@@ -188,10 +191,7 @@ export function routeWritesThroughCommands(server: McpServer, opts: CommandLayer
                   // A tool that is no catalog action (only a test registers one) is `external`:
                   // the safe side.
                   effects: 'external',
-                  // The tool's own handler is the action's work: the command runs exactly what the
-                  // tool would have run, and the tool's result is the command's answer.
-                  run: async (input: unknown, context?: CommandContext) =>
-                      cb(guarded ? stripPreconditionField(input) : input, context?.extra ?? {}),
+                  run,
                   rejection: toolRejection,
               });
         // A tool registered twice under one name would mean two commands with one name.

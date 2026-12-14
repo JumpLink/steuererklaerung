@@ -132,8 +132,8 @@ type TierFacts = CatalogToolFacts;
  * The tier of a generated tool is derived from the catalog (ADR 0008). The core owns the
  * decision — the tier says what happens to a call — so the MCP layer hands over the names it
  * exposes and the facts it read from the catalog: the secret-bearing fields of each input,
- * whether the action is a twin of a gated write, and whether the action itself asks for the
- * person's approval. Without this a generated tool would have NO tier: it would run unasked
+ * whether the action is a read, and the action's own approval, self-queueing and
+ * never-unattended flags. Without this a generated tool would have NO tier: it would run unasked
  * under `confirm-writes`, which is exactly what ADR 0008 forbids.
  */
 function tierFactsOf(names: string[]): Map<string, TierFacts> {
