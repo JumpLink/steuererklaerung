@@ -1,10 +1,10 @@
 /**
  * The guards of an ACTION (issue #304, step 2c, PR 0).
  *
- * Every MCP tool is going to come from the catalog, so every guard a hand-written tool carries
- * has to be a property of the catalog ACTION first: the tax capability, the row-hash
- * precondition, the approval gate, the self-queueing flag, the effects, the group and the
- * annotations. Two kinds of test make that true:
+ * Every MCP tool comes from the catalog, so every guard a tool carries is a property of the
+ * catalog ACTION: the tax capability, the row-hash precondition, the approval gate, the
+ * self-queueing flag, the effects, the group and the annotations. Two kinds of test make that
+ * true:
  *
  *   - FIELD tests read the guard off the action (the flags a withheld or self-queueing tool carries);
  *   - BEHAVIOUR tests run the guard on a GENERATED tool.
@@ -60,7 +60,7 @@ function journalRows(dbPath: string) {
 }
 
 export default async () => {
-    await describe('action guards (counterparts of the hand-written tools)', async () => {
+    await describe('action guards (the guards of the catalog actions)', async () => {
         // ── The pairs ───────────────────────────────────────────────────────────────────────────
 
         await it('has the person-only flag on every withheld tool', async () => {
@@ -209,7 +209,7 @@ export default async () => {
             expect((JSON.parse(result.content[0].text) as { status?: string }).status).toBe('approval_pending');
             // A queued call is not a command: nothing is journalled, nothing is locked.
             expect(journalRows(dbPath).length).toBe(0);
-            // The gate of a hand-written tool's counterpart does not depend on the tool's name.
+            // The gate is the action's own — it does not depend on the tool's name.
             expect(CATALOG['cancel_outgoing_invoice'].approval).toBe(true);
         });
 

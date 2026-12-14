@@ -1296,7 +1296,7 @@ export const restoreBackupInput = z.object({
         .describe('Where to restore into. Must be empty. Omit for the folder of the manifest.'),
 });
 
-/** A Qonto customer — matched by name, or created. Shared with the hand-written draft tool. */
+/** A Qonto customer — matched by name, or created. Shared by the two Qonto invoice actions. */
 export const qontoClientSchema = z.object({
     kind: z.enum(['company', 'individual', 'freelancer']).optional().describe('Customer kind (default: company)'),
     name: z.string().optional().describe('Company name (or use first_name + last_name)'),
@@ -1307,7 +1307,7 @@ export const qontoClientSchema = z.object({
     locale: z.string().optional().describe('Customer locale (e.g. de)'),
 });
 
-/** The content of a Qonto invoice. Shared with the hand-written draft tool. */
+/** The content of a Qonto invoice. Shared by the two Qonto invoice actions. */
 export const qontoInvoiceSpecSchema = z.object({
     issue_date: z.string().describe('Issue date (YYYY-MM-DD)'),
     due_date: z.string().optional().describe('Due date (YYYY-MM-DD); else issue_date + payment_terms_days'),

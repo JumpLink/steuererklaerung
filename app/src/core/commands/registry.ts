@@ -117,9 +117,8 @@ export interface ActionDefinition extends ActionGuards {
      * The TOOL GROUP the action belongs to — the domain it serves.
      *
      * The MCP server exposes a generated tool under the group of the action it exposes, so a
-     * person who turns a domain off loses that domain's generated tools together with its
-     * hand-written ones. The group is therefore part of the ACTION, not of the MCP layer: it is
-     * read where the action is written.
+     * person who turns a domain off loses that domain's tools together. The group is therefore
+     * part of the ACTION, not of the MCP layer: it is read where the action is written.
      *
      * It is OPTIONAL here, because the registry also holds the actions the command layer and the
      * CLI register — those have no tool group. The catalog actions, which DO become tools, are

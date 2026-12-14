@@ -74,8 +74,8 @@ import { errorText } from '../error-text.ts';
 /**
  * The label of each MCP tool group — what the settings page shows next to the switch.
  *
- * A group is a DOMAIN, and a group holds the hand-written tools of that domain AND the generated
- * tools of the catalog actions that serve it. So the label names the domain, not the file.
+ * A group is a DOMAIN, and a group holds the tools of that domain — the generated tools of the
+ * catalog actions that serve it. So the label names the domain, not the file.
  */
 const GROUP_LABEL: Record<McpGroup, string> = {
     dms: _('Documents (DMS)'),
