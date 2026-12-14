@@ -7,8 +7,7 @@
  * annotations. Two kinds of test make that true:
  *
  *   - FIELD tests read the guard off the action (the flags a withheld or self-queueing tool carries);
- *   - BEHAVIOUR tests run the guard on a GENERATED tool. Some actions are not generated (a person-only
- *     one), so the tests flip their coverage to `generated` for the length of one test and restore it.
+ *   - BEHAVIOUR tests run the guard on a GENERATED tool.
  *
  * A temp ledger and a temp manifest throughout — nothing writes real data.
  */
@@ -26,7 +25,7 @@ import { clearActions } from '../../../src/core/commands/registry.ts';
 import { resetDeviceIdCache } from '../../../src/core/commands/device.ts';
 import { clearCatalogToolTiers } from '../../../src/core/actions/assistant/write-tiers.ts';
 import { needsApproval } from '../../../src/core/actions/assistant/autonomy.ts';
-import { CATALOG_COVERAGE, type CatalogCoverage } from '../../../src/frontends/mcp/catalog-tools.ts';
+import { CATALOG_COVERAGE } from '../../../src/frontends/mcp/catalog-tools.ts';
 import { registerAllCatalogTools, withheldToolNames } from '../../../src/frontends/mcp/catalog-registry.ts';
 import { routeWritesThroughCommands } from '../../../src/frontends/mcp/command-layer.ts';
 import { routeWritesThroughApprovals } from '../../../src/frontends/mcp/approvals.ts';
@@ -48,20 +47,6 @@ function stubServer() {
         },
     } as unknown as McpServer;
     return { server, handlers, configs };
-}
-
-/** Run `fn` with these actions exposed as generated tools, then put the coverage back. */
-async function asGenerated<T>(names: string[], fn: () => Promise<T> | T): Promise<T> {
-    const saved: Record<string, CatalogCoverage> = {};
-    for (const name of names) {
-        saved[name] = CATALOG_COVERAGE[name];
-        CATALOG_COVERAGE[name] = { state: 'generated' };
-    }
-    try {
-        return await fn();
-    } finally {
-        for (const name of names) CATALOG_COVERAGE[name] = saved[name];
-    }
 }
 
 function journalRows(dbPath: string) {
@@ -134,102 +119,96 @@ export default async () => {
         });
 
         await it('refuses a generated tax tool for an entity without the capability', async () => {
-            await asGenerated(['record_filing', 'record_zve'], async () => {
-                const { server, handlers } = stubServer();
-                guardTaxOnlyTools(server);
-                routeWritesThroughCommands(server, { dbPath, device: 'device-test', origin: 'mcp' });
-                registerAllCatalogTools(server);
+            const { server, handlers } = stubServer();
+            guardTaxOnlyTools(server);
+            routeWritesThroughCommands(server, { dbPath, device: 'device-test', origin: 'mcp' });
+            registerAllCatalogTools(server);
 
-                // `entityId` names an entity whose tax module is off.
-                const refused = (await handlers.record_filing({
-                    entityId: 'frei',
-                    kind: 'ustva',
-                    period: '2025-01',
-                })) as ToolResult;
-                expect(refused.isError).toBe(true);
-                // The entity with the module (the business default) is let through.
-                const allowed = (await handlers.record_filing({
-                    entityId: 'gbr',
-                    kind: 'ustva',
-                    period: '2025-01',
-                })) as ToolResult;
-                expect(allowed.isError === true).toBe(false);
-                // Only the allowed call reached the journal.
-                expect(journalRows(dbPath).length).toBe(1);
+            // `entityId` names an entity whose tax module is off.
+            const refused = (await handlers.record_filing({
+                entityId: 'frei',
+                kind: 'ustva',
+                period: '2025-01',
+            })) as ToolResult;
+            expect(refused.isError).toBe(true);
+            // The entity with the module (the business default) is let through.
+            const allowed = (await handlers.record_filing({
+                entityId: 'gbr',
+                kind: 'ustva',
+                period: '2025-01',
+            })) as ToolResult;
+            expect(allowed.isError === true).toBe(false);
+            // Only the allowed call reached the journal.
+            expect(journalRows(dbPath).length).toBe(1);
 
-                // The zvE falls back to the PRIVAT entity, whose module is off — not to the business.
-                const zve = (await handlers.record_zve({ jahr: 2025, betrag: 1000 })) as ToolResult;
-                expect(zve.isError).toBe(true);
-                expect(journalRows(dbPath).length).toBe(1);
-            });
+            // The zvE falls back to the PRIVAT entity, whose module is off — not to the business.
+            const zve = (await handlers.record_zve({ jahr: 2025, betrag: 1000 })) as ToolResult;
+            expect(zve.isError).toBe(true);
+            expect(journalRows(dbPath).length).toBe(1);
         });
 
         await it('rejects a stale expectedRowHash on a generated tool and writes nothing', async () => {
-            await asGenerated(['remove_contact'], async () => {
-                const db = openLedger(dbPath);
-                let current = '';
-                try {
-                    migrate(db);
-                    upsertContact(
-                        db,
-                        { id: 'c1', entityId: 'gbr', kind: 'company', name: 'Muster GmbH' },
-                        '2026-12-10T10:00:00.000Z',
-                    );
-                    current = rowHash(db, 'contacts', 'c1') ?? '';
-                } finally {
-                    db.close();
-                }
-                const { server, handlers, configs } = stubServer();
-                routeWritesThroughCommands(server, { dbPath, device: 'device-test', origin: 'mcp' });
-                registerAllCatalogTools(server);
+            const db = openLedger(dbPath);
+            let current = '';
+            try {
+                migrate(db);
+                upsertContact(
+                    db,
+                    { id: 'c1', entityId: 'gbr', kind: 'company', name: 'Muster GmbH' },
+                    '2026-12-10T10:00:00.000Z',
+                );
+                current = rowHash(db, 'contacts', 'c1') ?? '';
+            } finally {
+                db.close();
+            }
+            const { server, handlers, configs } = stubServer();
+            routeWritesThroughCommands(server, { dbPath, device: 'device-test', origin: 'mcp' });
+            registerAllCatalogTools(server);
 
-                // The tool's input gained the field, in the catalog's spelling.
-                expect(Object.keys(configs.remove_contact.inputSchema ?? {}).includes('expectedRowHash')).toBe(true);
+            // The tool's input gained the field, in the catalog's spelling.
+            expect(Object.keys(configs.remove_contact.inputSchema ?? {}).includes('expectedRowHash')).toBe(true);
 
-                const stale = (await handlers.remove_contact({
-                    entityId: 'gbr',
-                    id: 'c1',
-                    expectedRowHash: 'ein-veralteter-hash',
-                })) as ToolResult;
-                expect(stale.isError).toBe(true);
-                expect(stale.content[0].text.includes(current)).toBe(true);
-                const still = openLedger(dbPath);
-                try {
-                    expect(rowHash(still, 'contacts', 'c1')).toBe(current);
-                } finally {
-                    still.close();
-                }
+            const stale = (await handlers.remove_contact({
+                entityId: 'gbr',
+                id: 'c1',
+                expectedRowHash: 'ein-veralteter-hash',
+            })) as ToolResult;
+            expect(stale.isError).toBe(true);
+            expect(stale.content[0].text.includes(current)).toBe(true);
+            const still = openLedger(dbPath);
+            try {
+                expect(rowHash(still, 'contacts', 'c1')).toBe(current);
+            } finally {
+                still.close();
+            }
 
-                // With the current hash the write goes through.
-                const fresh = (await handlers.remove_contact({
-                    entityId: 'gbr',
-                    id: 'c1',
-                    expectedRowHash: current,
-                })) as ToolResult;
-                expect(fresh.isError === true).toBe(false);
-                const gone = openLedger(dbPath);
-                try {
-                    expect(rowHash(gone, 'contacts', 'c1')).toBe(null);
-                } finally {
-                    gone.close();
-                }
-            });
+            // With the current hash the write goes through.
+            const fresh = (await handlers.remove_contact({
+                entityId: 'gbr',
+                id: 'c1',
+                expectedRowHash: current,
+            })) as ToolResult;
+            expect(fresh.isError === true).toBe(false);
+            const gone = openLedger(dbPath);
+            try {
+                expect(rowHash(gone, 'contacts', 'c1')).toBe(null);
+            } finally {
+                gone.close();
+            }
         });
 
         await it('queues an approval-flagged action under the autonomous level', async () => {
-            await asGenerated(['lock_period'], async () => {
-                expect(CATALOG['lock_period'].approval).toBe(true);
-                const { server, handlers } = stubServer();
-                routeWritesThroughApprovals(server, { session: 'ses_t', autonomy: 'autonomous' });
-                routeWritesThroughCommands(server, { dbPath, device: 'device-test', origin: 'mcp' });
-                registerAllCatalogTools(server);
+            expect(CATALOG['lock_period'].approval).toBe(true);
+            const { server, handlers } = stubServer();
+            routeWritesThroughApprovals(server, { session: 'ses_t', autonomy: 'autonomous' });
+            routeWritesThroughCommands(server, { dbPath, device: 'device-test', origin: 'mcp' });
+            registerAllCatalogTools(server);
 
-                expect(needsApproval('lock_period', 'autonomous')).toBe(true);
-                const result = (await handlers.lock_period({ entityId: 'gbr', year: 2025 })) as ToolResult;
-                expect((JSON.parse(result.content[0].text) as { status?: string }).status).toBe('approval_pending');
-                // A queued call is not a command: nothing is journalled, nothing is locked.
-                expect(journalRows(dbPath).length).toBe(0);
-            });
+            expect(needsApproval('lock_period', 'autonomous')).toBe(true);
+            const result = (await handlers.lock_period({ entityId: 'gbr', year: 2025 })) as ToolResult;
+            expect((JSON.parse(result.content[0].text) as { status?: string }).status).toBe('approval_pending');
+            // A queued call is not a command: nothing is journalled, nothing is locked.
+            expect(journalRows(dbPath).length).toBe(0);
             // The gate of a hand-written tool's counterpart does not depend on the tool's name.
             expect(CATALOG['cancel_outgoing_invoice'].approval).toBe(true);
         });
@@ -250,35 +229,29 @@ export default async () => {
         });
 
         await it('runs the approval-flagged actions directly under the full level, journalled', async () => {
-            await asGenerated(['lock_period'], async () => {
-                const { server, handlers } = stubServer();
-                const router = routeWritesThroughApprovals(server, { session: 'ses_t', autonomy: 'full' });
-                routeWritesThroughCommands(server, { dbPath, device: 'device-test', origin: 'mcp' });
-                registerAllCatalogTools(server);
+            const { server, handlers } = stubServer();
+            const router = routeWritesThroughApprovals(server, { session: 'ses_t', autonomy: 'full' });
+            routeWritesThroughCommands(server, { dbPath, device: 'device-test', origin: 'mcp' });
+            registerAllCatalogTools(server);
 
-                for (const name of [
-                    'lock_period',
-                    'finalize_outgoing_invoice',
-                    'cancel_outgoing_invoice',
-                    'finalize_qonto_invoice',
-                    'send_qonto_invoice',
-                    'merge_duplicate_invoices',
-                    'send_recurring_invoice_email',
-                ]) {
-                    expect([name, CATALOG[name].approval, needsApproval(name, 'full')]).toStrictEqual([
-                        name,
-                        true,
-                        false,
-                    ]);
-                    expect([name, needsApproval(name, 'autonomous')]).toStrictEqual([name, true]);
-                }
-                expect(router.has('lock_period')).toBe(false);
-                const result = (await handlers.lock_period({ entityId: 'gbr', year: 2025 })) as ToolResult;
-                const status = (JSON.parse(result.content[0].text) as { status?: string }).status;
-                expect(status === 'approval_pending').toBe(false);
-                // Not queued: the call reached the command layer and left its journal row.
-                expect(journalRows(dbPath).length).toBe(1);
-            });
+            for (const name of [
+                'lock_period',
+                'finalize_outgoing_invoice',
+                'cancel_outgoing_invoice',
+                'finalize_qonto_invoice',
+                'send_qonto_invoice',
+                'merge_duplicate_invoices',
+                'send_recurring_invoice_email',
+            ]) {
+                expect([name, CATALOG[name].approval, needsApproval(name, 'full')]).toStrictEqual([name, true, false]);
+                expect([name, needsApproval(name, 'autonomous')]).toStrictEqual([name, true]);
+            }
+            expect(router.has('lock_period')).toBe(false);
+            const result = (await handlers.lock_period({ entityId: 'gbr', year: 2025 })) as ToolResult;
+            const status = (JSON.parse(result.content[0].text) as { status?: string }).status;
+            expect(status === 'approval_pending').toBe(false);
+            // Not queued: the call reached the command layer and left its journal row.
+            expect(journalRows(dbPath).length).toBe(1);
         });
 
         await it('keeps a self-queueing action queueing under the full level', async () => {
@@ -329,18 +302,16 @@ export default async () => {
         });
 
         await it('reflects destructive and idempotent in the annotations of a generated tool', async () => {
-            await asGenerated(['remove_contact', 'record_filing'], async () => {
-                const { server, configs } = stubServer();
-                registerAllCatalogTools(server);
+            const { server, configs } = stubServer();
+            registerAllCatalogTools(server);
 
-                expect(configs.remove_contact.annotations?.destructiveHint).toBe(true);
-                expect(configs.remove_contact.annotations?.idempotentHint).toBe(true);
-                expect(configs.record_filing.annotations?.destructiveHint).toBe(false);
-                expect(configs.record_filing.annotations?.idempotentHint).toBe(true);
-                // An action that says nothing promises nothing.
-                expect(configs.add_time_entry.annotations?.destructiveHint).toBe(false);
-                expect(configs.add_time_entry.annotations?.idempotentHint).toBe(false);
-            });
+            expect(configs.remove_contact.annotations?.destructiveHint).toBe(true);
+            expect(configs.remove_contact.annotations?.idempotentHint).toBe(true);
+            expect(configs.record_filing.annotations?.destructiveHint).toBe(false);
+            expect(configs.record_filing.annotations?.idempotentHint).toBe(true);
+            // An action that says nothing promises nothing.
+            expect(configs.add_time_entry.annotations?.destructiveHint).toBe(false);
+            expect(configs.add_time_entry.annotations?.idempotentHint).toBe(false);
         });
     });
 };

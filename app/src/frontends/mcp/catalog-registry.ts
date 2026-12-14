@@ -2,7 +2,7 @@
  * The catalog actions as MCP tools (ADR 0006 step 1d-mcp).
  *
  * Every MCP tool is a catalog action, named exactly like the action (see
- * {@link CATALOG_COVERAGE}). The one other tool of the server, `assistant_await_approval`, is a
+ * {@link mayBeGenerated}). The one other tool of the server, `assistant_await_approval`, is a
  * protocol tool of this frontend (`approvals.ts`), not a core write.
  *
  * ## Where the generated tools are registered
@@ -51,7 +51,7 @@ import {
     type CatalogToolFacts,
 } from '../../core/actions/assistant/write-tiers.ts';
 import { mcpErrorFrom, mcpSuccess } from './types.ts';
-import { CATALOG_COVERAGE, mayBeGenerated } from './catalog-tools.ts';
+import { mayBeGenerated } from './catalog-tools.ts';
 import type { McpGroup } from '../../core/config/index.ts';
 import { MCP_GROUPS } from '../../core/config/index.ts';
 
@@ -203,8 +203,6 @@ function generatedNamesOf(group?: McpGroup): string[] {
         const name = action.name;
         if (!action.group) continue;
         if (group && action.group !== group) continue;
-        const coverage = CATALOG_COVERAGE[name];
-        if (!coverage || coverage.state !== 'generated') continue;
         if (!mayBeGenerated(name)) continue;
         names.push(name);
     }
