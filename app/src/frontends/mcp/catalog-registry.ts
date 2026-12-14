@@ -188,17 +188,21 @@ export function registerWithheldCatalogTools(): void {
 }
 
 /**
- * The names of the generated tools of one group.
+ * The names of the generated tools — of one group, or of all of them.
  *
  * A catalog action is a generated tool when the coverage table says so AND the action may be
  * generated at all: a secret in the input, a twin of an approval-gated tool, or a person-only
  * action is exempt — and the check refuses it even if the table were wrong.
+ *
+ * Without a group the answer is every generated tool, which is what the tier registration wants:
+ * a tier is a property of the action, not of the group it is exposed in.
  */
-function generatedNamesOf(group: McpGroup): string[] {
+function generatedNamesOf(group?: McpGroup): string[] {
     const names: string[] = [];
     for (const action of listCatalogActions()) {
         const name = action.name;
-        if (action.group !== group) continue;
+        if (!action.group) continue;
+        if (group && action.group !== group) continue;
         const coverage = CATALOG_COVERAGE[name];
         if (!coverage || coverage.state !== 'generated') continue;
         if (!mayBeGenerated(name)) continue;
@@ -213,16 +217,7 @@ function generatedNamesOf(group: McpGroup): string[] {
  * Used for the tier registration, which is about the action and not about the group.
  */
 export function allGeneratedToolNames(): string[] {
-    const names: string[] = [];
-    for (const action of listCatalogActions()) {
-        const name = action.name;
-        if (!action.group) continue;
-        const coverage = CATALOG_COVERAGE[name];
-        if (!coverage || coverage.state !== 'generated') continue;
-        if (!mayBeGenerated(name)) continue;
-        names.push(name);
-    }
-    return names;
+    return generatedNamesOf();
 }
 
 /**
