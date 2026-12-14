@@ -37,7 +37,7 @@ export default async () => {
                 unassign_split: { effects: 'external', idempotent: true, destructive: false },
                 // `projekt_zuordnen` → external
                 assign_project: { effects: 'external', idempotent: true, destructive: false },
-                // `projekt_zuordnen` → external (the take-back)
+                // `projekt_zuordnen`'s take-back: the existing action only writes the ledger → local
                 unassign_project: { effects: 'local', idempotent: true, destructive: false },
                 // `laufende_kosten_entscheiden` → local
                 decide_recurring_cost: { effects: 'local', idempotent: true, destructive: false },
@@ -58,7 +58,7 @@ export default async () => {
             for (const name of [
                 'explain_figure',
                 'calculate_available_funds',
-                'list_findings',
+                'list_hints',
                 'list_bookings_to_review',
                 'list_refunds',
                 'list_splits',
@@ -88,7 +88,7 @@ export default async () => {
             expect(CATALOG['feststellung_report'].requiresCapability).toBe('taxFiling');
             // The mixed ones keep no capability — they work for a bookkeeping-only entity.
             expect(CATALOG['euer_report'].requiresCapability).toBeUndefined();
-            expect(CATALOG['list_findings'].requiresCapability).toBeUndefined();
+            expect(CATALOG['list_hints'].requiresCapability).toBeUndefined();
             expect(CATALOG['list_refunds'].requiresCapability).toBeUndefined();
         });
 
@@ -132,7 +132,7 @@ export default async () => {
                 'remove_classification_decision',
                 'explain_figure',
                 'calculate_available_funds',
-                'list_findings',
+                'list_hints',
                 'list_bookings_to_review',
                 'list_refunds',
                 'list_splits',

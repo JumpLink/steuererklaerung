@@ -256,7 +256,7 @@ export const CLI_PARITY: Readonly<Record<string, ParityEntry>> = {
         exempt: 'local-file: writes the calendar file the person subscribes to; the deadlines themselves are readable via list_open_items and list_upcoming_deadlines',
     },
     'fristen notify': { catalog: 'notify_deadlines', writes: true },
-    'hinweise liste': { catalog: 'list_findings' },
+    'hinweise liste': { catalog: 'list_hints' },
     'hinweise ok': { catalog: 'mark_hint_done', writes: true },
     'invoices e-rechnung lesen': { catalog: 'read_e_invoice' },
     'invoices inwx download': { catalog: 'download_inwx_invoices', writes: true },

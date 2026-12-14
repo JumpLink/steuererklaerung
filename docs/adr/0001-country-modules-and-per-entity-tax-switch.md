@@ -5,7 +5,7 @@
 > `erstattungen_list` / `erstattung_entscheiden`, `aufteilungen_list` / `buchung_aufteilen`,
 > `projekt_ergebnis` / `projekt_zuordnen`, `laufende_kosten_list` /
 > `laufende_kosten_entscheiden` and `record_classification` are now the catalog actions
-> `calculate_available_funds`, `list_findings` / `mark_hint_done`,
+> `calculate_available_funds`, `list_hints` / `mark_hint_done`,
 > `list_bookings_to_review` / `confirm_classification`, `list_refunds` / `link_refund` /
 > `reject_refund_candidate`, `list_splits` / `save_split`, `show_project_result` /
 > `assign_project`, `list_recurring_costs` / `decide_recurring_cost` and

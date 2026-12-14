@@ -340,7 +340,7 @@ lückenlos?** (Anfangssaldo + Umsätze = Endsaldo, fortlaufende Auszugsnummern, 
 Befund erscheint wieder). Optionen: `--entity`, `--year`, `--today YYYY-MM-DD`, `--alle`, `--json`,
 `--vor-abgabe` (nur, was vor USt-VA und Jahreserklärung zu klären ist: **USt-Abweichung**, **Buchungen ohne
 USt-Angabe**, **§ 13b nicht erkannt?**, **Anlagegut?** und die Warnungen der Geld-Prüfungen). MCP:
-`list_findings` (read-only, Parameter `beforeFiling`), `mark_hint_done` (schreibend). Oberflächen-Tests:
+`list_hints` (read-only, Parameter `beforeFiling`), `mark_hint_done` (schreibend). Oberflächen-Tests:
 `app/dev/hinweise-e2e.sh [shots-dir]`, `app/dev/vor-abgabe-e2e.sh [shots-dir]`.
 
 **`buchungen zu-pruefen`** — die Buchungen „Zu prüfen": unklassifiziert oder nur von einer **Auffangregel**

@@ -143,7 +143,7 @@ Neutral: `qonto`, `fints`, `paperless`, `belege`, `buchungen`, `transactions`, `
 The ELSTER group is generated from the catalog now (issue #304, step 2c, PR 6): its 23 hand-written
 tools are the catalog actions `euer_report`, `explain_figure`, `feststellung_report`,
 `gewst_report`, `uste_report`, `read_master_data`, `compute_cross_checks`, `read_decision_log`,
-`read_period_status`, `calculate_available_funds`, `list_findings`, `mark_hint_done`,
+`read_period_status`, `calculate_available_funds`, `list_hints`, `mark_hint_done`,
 `list_bookings_to_review`, `confirm_classification`, `list_refunds`, `link_refund`,
 `reject_refund_candidate`, `list_splits`, `save_split`, `show_project_result`, `assign_project`,
 `list_recurring_costs`, `decide_recurring_cost` and `record_classification_decision`. Their
@@ -151,7 +151,7 @@ capability guard sits on the action (`requiresCapability`), not in a name table.
 
 The hand-written tools that remain:
 * **DE-tax-only (19):** `elster_list_snapshots`, `create_filing_snapshot`, `record_web_filing`, `elster_signoff_status`, `sign_off_filing`, `revoke_signoff`, `elster_submit_readiness`, `submit_filing`, `elster_lock_period`, `elster_zve`, plus the generated actions named above that carry `requiresCapability`.
-* **Mixed (3):** `calculate_available_funds`, `list_findings`, `mark_hint_done`.
+* **Mixed (3):** `calculate_available_funds`, `list_hints`, `mark_hint_done`.
 * **Neutral bookkeeping (11):** `list_bookings_to_review`, `confirm_classification`, `list_refunds`, `link_refund` / `reject_refund_candidate`, `list_splits`, `save_split`, `show_project_result`, `assign_project`, `list_recurring_costs`, `decide_recurring_cost`, `record_classification_decision`.
 Elsewhere (now catalog actions: `catalog/index.ts`, `catalog/reads-filings-store.ts`): `list_upcoming_deadlines`, `list_open_tax_payments`, `record_filing`/`list_filings`/`remove_filing`/`attach_filing_document`/`list_filing_documents`/`detach_filing_document` (generic filing archive — keep neutral), `read_e_invoice` (neutral EN 16931).
 Registration is read-only gated by `mcp.allowWrite`; a capability gate would be a second filter at registration time (`frontends/mcp/server.ts`). The prompts in `core/lib/prompts.ts` + `frontends/mcp/prompts.ts` reference ELSTER/§13b/SKR03 text.

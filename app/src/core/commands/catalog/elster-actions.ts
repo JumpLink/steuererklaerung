@@ -240,9 +240,9 @@ export const ELSTER_ACTIONS = {
     /**
      * The findings of one entity-year — the same core function the CLI's `hinweise liste` calls.
      */
-    list_findings: defineCatalogAction({
+    list_hints: defineCatalogAction({
         group: 'elster',
-        name: 'list_findings',
+        name: 'list_hints',
         description:
             'The findings of one entity-year: each with its key, its level, its title and its text, and — where a check can find something — its status, the bookings it affects, the actions it offers and a fingerprint of the finding. Also the checks before a return goes out and the money checks. With `beforeFiling` only the findings to clear before a return goes out; with `all` also the ones already marked as checked. The wording is advisory and a finding changes nothing. Read-only.',
         schemaVersion: 1,

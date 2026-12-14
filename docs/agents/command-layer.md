@@ -810,7 +810,7 @@ The catalog holds **273 actions** now: **151 writes** (87 `local`, 64 `external`
   → `gewst_report`, `elster_uste_report` → `uste_report`, `elster_stammdaten` → `read_master_data`,
   `elster_cross_checks` → `compute_cross_checks`, `elster_decision_log` → `read_decision_log`,
   `elster_period_status` → `read_period_status`, `frei_verfuegbar` → `calculate_available_funds`,
-  `hinweise_list` → `list_findings`, `hinweise_ok` → `mark_hint_done`, `buchungen_zu_pruefen` →
+  `hinweise_list` → `list_hints`, `hinweise_ok` → `mark_hint_done`, `buchungen_zu_pruefen` →
   `list_bookings_to_review`, `buchung_bestaetigen` → `confirm_classification`,
   `erstattungen_list` → `list_refunds`, `aufteilungen_list` → `list_splits`, `projekt_ergebnis` →
   `show_project_result`, `laufende_kosten_list` → `list_recurring_costs`. Reused (the action

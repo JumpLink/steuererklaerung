@@ -163,7 +163,7 @@ Zeiträume ohne Auszug im Jahr. Eine fehlende CAMT-Datei verfälscht sonst die E
 ihre Buchungen bzw. die Rechnung. Kontoauszug lückenlos? in `core/elster/kontoauszug.ts`: Saldenkette,
 Auszugsnummern und Summe je CAMT-/FinTS-Auszug (Metadaten neu in `statements.json` des Stores), sonst Monate
 ohne Umsätze; ohne Salden „nicht prüfbar". Befunde mit Handlung stehen in Als Nächstes; Karten in den
-Einblicken, CLI `hinweise` / `hinweise ok <key>`, MCP `list_findings` / `mark_hint_done`, E2E `app/dev/hinweise-e2e.sh`.
+Einblicken, CLI `hinweise` / `hinweise ok <key>`, MCP `list_hints` / `mark_hint_done`, E2E `app/dev/hinweise-e2e.sh`.
 
 **5. Doppelt erhaltene Zahlungen fallen sofort auf.**
 *Problem:* Zahlt ein Kunde eine Rechnung zweimal, gehört ihm das Geld. Steuerlich ist die zweite Zahlung
@@ -227,7 +227,7 @@ App-Schwelle) und `lieferant-doppelt-bezahlt.ts` (verknüpfte Zahlungen + Rechnu
 Serien erkennt `serie.ts`, das Idee 8 weiterverwendet. Jede Prüfung meldet Befund, „ohne Befund" mit den Ausschlüssen
 oder „nicht prüfbar". Handlungen: Buchung bzw. Beleg öffnen, „Als in Ordnung markieren" (Fingerabdruck mit neuer
 IBAN bzw. allen Belegen/Zahlungen). Keine Neutralisierung der zweiten Lieferantenzahlung (siehe Abschnitt 6). Einblicke,
-Als Nächstes, CLI `hinweise`, MCP `list_findings`; Demo-Fälle Serverhaus (neue IBAN), Druckerei Hafenblick, Werbetechnik
+Als Nächstes, CLI `hinweise`, MCP `list_hints`; Demo-Fälle Serverhaus (neue IBAN), Druckerei Hafenblick, Werbetechnik
 Nordwind; E2E `app/dev/geld-pruefungen-e2e.sh`. Die Warnung vor der Abgabe bleibt Idee 10.
 
 **8. Laufende Kosten erkennen.** Abbuchungen im festen Abstand (Miete, Software, Versicherung) werden
@@ -290,7 +290,7 @@ Büroeinrichtung, Bürobedarf, Sonstiges oder unklassifiziert, nicht im Anlageve
 EStG). „Ins Anlageverzeichnis" öffnet „Wirtschaftsgut erfassen" vorbelegt und speichert die Buchungen am Gut
 (`buchung_ids`), dann ist der Hinweis weg. „Vor der Abgabe klären" (`vor-abgabe.ts`) im Abgabe-Schritt und in der
 USt-VA-Ansicht zeigt diese Befunde und die Warnungen der Geld-Prüfungen (Idee 7) mit Buchungen und Handlungen — keine
-Sperre; Einblicke, Als Nächstes, CLI `hinweise --vor-abgabe`, MCP `list_findings` (`beforeFiling`). Grenzen, Kleinunternehmer-
+Sperre; Einblicke, Als Nächstes, CLI `hinweise --vor-abgabe`, MCP `list_hints` (`beforeFiling`). Grenzen, Kleinunternehmer-
 Entscheidung und Schwellen in `references/tax-sources.md`, „Prüfungen vor der Abgabe"; Glossar `gwg`, `anlagegut-kandidat`,
 `reverse-charge`. Demo: Nordlys Analytics (dänische IBAN), Technikhaus Nord (Workstation), Copyshop Möwe und Fotostudio Kranz
 (Belege ohne USt); E2E `app/dev/vor-abgabe-e2e.sh`.

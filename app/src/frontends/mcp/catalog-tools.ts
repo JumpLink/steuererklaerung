@@ -455,7 +455,7 @@ export const CATALOG_COVERAGE: Record<string, CatalogCoverage> = {
     // its branches. Each one calls the same core function the CLI calls.
     explain_figure: { state: 'generated' },
     calculate_available_funds: { state: 'generated' },
-    list_findings: { state: 'generated' },
+    list_hints: { state: 'generated' },
     list_bookings_to_review: { state: 'generated' },
     list_refunds: { state: 'generated' },
     list_splits: { state: 'generated' },
