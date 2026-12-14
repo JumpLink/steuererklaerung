@@ -75,15 +75,18 @@ gibt es gar keine, erscheint die Hinweisseite.
   Hinweisseite mit dem fehlenden Schritt, statt einen Chat vorzutäuschen.
 - **Autonomie statt Nur-Lesen.** Der Agent erreicht die App über **ihren eigenen MCP-Server**. Wie
   viel er schreiben darf, bestimmt die Einstellung **Autonomie des Assistenten**
-  (`assistant.autonomy`): *selbstständig* (Voreinstellung), *Schreiben bestätigen* oder *nur
-  lesen*. `mcp.allowWrite` gilt dafür **nicht** — es betrifft nur extern eingerichtete Clients
+  (`assistant.autonomy`): *selbstständig* (Voreinstellung), *Schreiben bestätigen*, *nur
+  lesen* oder *Ohne Rückfrage*. `mcp.allowWrite` gilt dafür **nicht** — es betrifft nur extern eingerichtete Clients
   (Claude, Cursor …), deren Konfiguration unverändert bleibt. `mcp.groups` begrenzt weiterhin
-  nach Bereich. Drei Stufen ([ADR 0008](../adr/0008-assistant-autonomy-and-approvals.md)):
+  nach Bereich. Vier Stufen ([ADR 0008](../adr/0008-assistant-autonomy-and-approvals.md)):
   das meiste läuft selbstständig (mit Sicherung und Änderungsprotokoll); `elster_lock_period`,
   `cancel_outgoing_invoice`, `finalize_outgoing_invoice`, `finalize_qonto_invoice`,
   `send_qonto_invoice` und `request_submission` warten auf **Freigabe**; `submit_filing` und
   `sign_off_filing` sieht der Agent nie. Bei *Schreiben bestätigen* wartet jedes Schreiben auf
-  Freigabe.
+  Freigabe. Bei *Ohne Rückfrage* laufen auch die Schritte der Freigabe-Stufe sofort (mit Sicherung
+  und Änderungsprotokoll); **bei dir bleiben auf jeder Stufe** die Übermittlung an ELSTER
+  (`request_submission`, die App fragt die PIN), deine Passwörter, PINs und Schlüssel, die
+  Einstellung der Autonomie selbst und die Bankabfrage mit ihrer TAN.
 - **Freigaben.** Eine Anfrage erscheint in der App (Hinweis „Der Assistent bittet um Freigabe“)
   oder im Terminal: `steuer approvals list | show | approve | reject`. Sie verfällt nach 24
   Stunden. Eine **Übermittlung an ELSTER** löst der Agent nur aus (`request_submission`); die

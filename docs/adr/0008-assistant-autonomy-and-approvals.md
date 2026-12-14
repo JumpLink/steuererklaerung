@@ -70,3 +70,34 @@ request, not only submissions, so an agent's own shell tool cannot approve what 
 - The queue binds the MCP tools only. An agent that also has an unrestricted shell in the same
   user account could still reach the ledger another way; whether the bundled agent gets a shell
   is the agent configuration's question, not this ADR's.
+
+## Addendum 2026-12-14: a fourth level, `full`
+
+`assistant.autonomy` gains `full` (label "Never ask"; German "Ohne Rückfrage"). The owner wants an
+assistant that never interrupts and still never transmits to ELSTER. The default stays
+`autonomous`, no migration touches an existing setting, and an unknown value is still rejected
+(`read-only` in the child).
+
+At `full` a write in the approval tier runs directly, journaled and backed up like any autonomous
+write: `finalize_outgoing_invoice`, `cancel_outgoing_invoice`, `finalize_qonto_invoice`,
+`send_qonto_invoice`, `merge_duplicate_invoices`, `lock_period` / `elster_lock_period`,
+`send_recurring_invoice_email`.
+
+What stays with the person at EVERY level, `full` included:
+
+1. **The ELSTER submission.** `request_submission` still queues its `submission` approval (the
+   agent never transmits, #299). It is listed in `NEVER_UNATTENDED` (`write-tiers.ts`), the one
+   named place for this exception; step 2c PR 7 turns the list into an action field once
+   `request_submission` is a catalog action. `submit_filing` and `sign_off_filing` stay withheld.
+2. **Person-only actions** (`personOnly`): secrets, the keystore PIN, ERiC setup and the autonomy
+   setting itself. They are never generated as tools, so the agent cannot raise its own level.
+3. **Self-queueing actions** (`selfQueueing`, e.g. `request_bank_fetch`): they keep queueing their
+   `bank` request; the bank's TAN is the person's anyway.
+
+The exceptions are facts of the tool or the action, not name checks in the decision.
+`needsApproval` (`core/actions/assistant/autonomy.ts`) returns `false` for a self-queueing tool,
+then `isNeverUnattended(tool)` at `full`. The second function named `needsApproval`
+(`core/commands/catalog/risks.ts`) only reads the action's `approval` flag for the tier derivation
+and decides nothing by level. Every agent path ends in the MCP child: generated and hand-written
+tools through `routeWritesThroughApprovals`, the built-in assistant through lotsman's launch
+(`STEUER_ASSISTANT_AUTONOMY`), and `assistant_await_approval` only executes what was queued.
