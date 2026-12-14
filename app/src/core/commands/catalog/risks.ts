@@ -1,24 +1,20 @@
 /**
  * What the catalog says about a write's own risks — derived, not written by hand.
  *
- * Three facts decide whether a catalog action may be exposed to an agent (ADR 0008):
+ * Two facts decide whether a catalog action may be exposed to an agent (ADR 0008):
  *
  *   1. **A secret in the input.** The action's schema names a field whose value is a credential
  *      (`pin`, `password`, `passwort`, `secret`, `token`, `apiKey`/`api_key`,
  *      `secretKey`/`secret_key`). Such a field would travel through the model provider on its way
  *      to the tool, so the action must not be offered to an agent at all.
- *   2. **A twin of a gated write.** The gated writes (a Festschreibung, a cancellation, a
- *      submission) are reserved for the person. An action that says the same thing under another
- *      name is a second, ungated door to the same write — so it must not be offered either.
- *   3. **A person-only write.** The action changes what the assistant may do, records the person's
+ *   2. **A person-only write.** The action changes what the assistant may do, records the person's
  *      own consent, changes where the data or the backups go, or signs and submits. Only the
  *      person may run it — an agent that may change the gate governs itself, and an agent that may
  *      move the backup recipient holds the key to the data.
  *
- * The first two facts are DERIVED from the catalog itself — the schemas for the first, the names
- * for the second — so a new action that carries a secret is caught when it appears, not when
- * somebody remembers to list it. The third comes from the action's own `personOnly` flag, which the
- * catalog sets next to the action and explains with `personOnlyReason`.
+ * Both are DERIVED from the catalog itself — the schemas for the first, the action's own flag for
+ * the second — so a new action that carries a secret is caught when it appears, not when
+ * somebody remembers to list it.
  *
  * The module lives in `core` because the tier of a write is a core decision (ADR 0008): the
  * MCP layer asks the core, never the other way round.
@@ -36,15 +32,11 @@ import { CATALOG } from './index.ts';
  * The rule comes from `commands/secret-fields.ts`, so the journal's redaction and the agent gate
  * cannot drift apart: a field the journal redacts is a field no agent may pass.
  */
-export { SECRET_FIELD };
 
 /**
  * Every field of a zod schema, at every depth — by NAME.
  *
- * The walk is over the schema's own structure, not over an example value: `z.object` contributes
- * its keys, `z.array` and `z.union` contribute their members', and a record's value schema
- * contributes its own fields. A field the schema does not name cannot be sent, so the walk finds
- * every field a caller can actually pass.
+ * The walk itself is {@link schemaFields}; this says what the collected field is called.
  */
 function fieldNames(schema: z.ZodType, into: Set<string> = new Set()): Set<string> {
     return schemaFields(schema, '', into, { label: (name) => name });
@@ -171,7 +163,7 @@ export function secretFieldsOfAction(action: { input: z.ZodType }): string[] {
  * however deep it sits. The walk is the same one {@link fieldNames} makes, but it keeps the
  * prefix.
  */
-export function fieldPaths(schema: z.ZodType, prefix: string = '', into: Set<string> = new Set()): Set<string> {
+function fieldPaths(schema: z.ZodType, prefix: string = '', into: Set<string> = new Set()): Set<string> {
     return schemaFields(schema, prefix, into, { label: (_name, path) => path });
 }
 
