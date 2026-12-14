@@ -206,6 +206,12 @@ export interface ActionDefinition extends ActionGuards {
      */
     rejection?: (answer: unknown) => string | null;
     /**
+     * What the journal stores of the answer, when the answer carries a secret the caller must see
+     * once and the ledger must never keep (the archive key's recovery sheet). The caller still
+     * gets the whole answer; only the journal row — and so a replay — gets this reduced one.
+     */
+    journalAnswer?: (answer: unknown) => unknown;
+    /**
      * The work itself. Its result is the command's answer.
      *
      * The input is `any` here on purpose: the registry looks an action up by NAME and does not
@@ -264,6 +270,7 @@ export function defineAction<Shape extends z.ZodRawShape>(
         /** Why the person's approval is required. REQUIRED when `approval` is set. */
         approvalReason?: string;
         rejection?: (answer: unknown) => string | null;
+        journalAnswer?: (answer: unknown) => unknown;
         run(input: z.infer<z.ZodObject<Shape>>, context?: CommandContext): Promise<unknown> | unknown;
     } & ActionGuards,
 ): TypedActionDefinition<z.infer<z.ZodObject<Shape>>> {
@@ -335,6 +342,7 @@ export function defineAction<Shape extends z.ZodRawShape>(
         approval: definition.approval,
         approvalReason: definition.approvalReason,
         rejection: definition.rejection,
+        journalAnswer: definition.journalAnswer,
         requiresCapability: definition.requiresCapability,
         defaultEntityKind: definition.defaultEntityKind,
         precondition: definition.precondition,
