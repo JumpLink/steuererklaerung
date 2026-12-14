@@ -415,7 +415,11 @@ export const submitFilingInput = z.object({
         .nullable()
         .optional()
         .describe("The filing period, as the ELSTER form names it (for example '2025-01' for a quarter)."),
-    mode: z.enum(['test', 'live']).describe("What to do with the account's data."),
+    mode: z
+        .enum(['test', 'live'])
+        .describe(
+            "'test' sends with the test flag, and ELSTER discards it. 'live' is the real transmission and also needs allowLive.",
+        ),
     keystorePath: z.string().optional().describe('The path of the ELSTER keystore (the .pfx file).'),
     /** The keystore PIN — used for this call only, never stored. */
     pin: z.string().describe('The keystore PIN — used for this call only, never stored.'),
