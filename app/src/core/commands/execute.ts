@@ -67,6 +67,7 @@ import type { CommandEnvelope, CommandOrigin } from './envelope.ts';
 import { deviceId } from './device.ts';
 import { checkPreconditions, type PreconditionConflict, type PreconditionConflictAnswer } from './preconditions.ts';
 import { getAction, type ActionDefinition, type CommandContext } from './registry.ts';
+import { SECRET_FIELD } from './secret-fields.ts';
 
 export interface CommandDeps {
     /** Where the ledger lives. Defaults to the app's ledger. */
@@ -413,12 +414,6 @@ async function runExternal(
         return { answer, entry: { seq: 0, id: envelope.id, status }, replayed: false };
     }
 }
-
-/**
- * Field names whose value is a secret: a PIN, password, token or key. Matched at any depth, in
- * camelCase and snake_case alike.
- */
-const SECRET_FIELD = /(pin|password|passwort|secret|token|api_?key|secret_?key)$/i;
 
 /** What the journal stores instead of a secret. */
 export const REDACTED = '[redacted]';

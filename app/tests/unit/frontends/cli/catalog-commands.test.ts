@@ -14,7 +14,7 @@ import { z } from 'zod';
 import { listCommands, migrate, openLedger } from '@steuererklaerung/store';
 
 import { listCatalogActions } from '../../../../src/core/commands/catalog/index.ts';
-import { personOnlyActions } from '../../../../src/core/commands/catalog/risks.ts';
+import { isPersonOnly } from '../../../../src/core/commands/catalog/risks.ts';
 import { resetDeviceIdCache } from '../../../../src/core/commands/device.ts';
 import { defineAction, type ActionDefinition } from '../../../../src/core/commands/registry.ts';
 import { decidedByOf } from '../../../../src/core/commands/decided-by.ts';
@@ -321,7 +321,9 @@ export default async () => {
             expect(catalogNameClashes(names)).toStrictEqual([]);
             const offered = new Set(catalogCommands(names).map((c) => String(c.command)));
             expect(offered.size).toBe(listCatalogActions().length);
-            const personOnly = personOnlyActions();
+            const personOnly = listCatalogActions()
+                .map((a) => a.name)
+                .filter((name) => isPersonOnly(name));
             expect(personOnly.length > 0).toBe(true);
             for (const name of personOnly) expect(offered.has(name)).toBe(true);
         });

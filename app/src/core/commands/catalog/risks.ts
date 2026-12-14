@@ -1,24 +1,20 @@
 /**
  * What the catalog says about a write's own risks — derived, not written by hand.
  *
- * Three facts decide whether a catalog action may be exposed to an agent (ADR 0008):
+ * Two facts decide whether a catalog action may be exposed to an agent (ADR 0008):
  *
  *   1. **A secret in the input.** The action's schema names a field whose value is a credential
  *      (`pin`, `password`, `passwort`, `secret`, `token`, `apiKey`/`api_key`,
  *      `secretKey`/`secret_key`). Such a field would travel through the model provider on its way
  *      to the tool, so the action must not be offered to an agent at all.
- *   2. **A twin of a gated write.** The gated writes (a Festschreibung, a cancellation, a
- *      submission) are reserved for the person. An action that says the same thing under another
- *      name is a second, ungated door to the same write — so it must not be offered either.
- *   3. **A person-only write.** The action changes what the assistant may do, records the person's
+ *   2. **A person-only write.** The action changes what the assistant may do, records the person's
  *      own consent, changes where the data or the backups go, or signs and submits. Only the
  *      person may run it — an agent that may change the gate governs itself, and an agent that may
  *      move the backup recipient holds the key to the data.
  *
- * The first two facts are DERIVED from the catalog itself — the schemas for the first, the names
- * for the second — so a new action that carries a secret is caught when it appears, not when
- * somebody remembers to list it. The third comes from the action's own `personOnly` flag, which the
- * catalog sets next to the action and explains with `personOnlyReason`.
+ * Both are DERIVED from the catalog itself — the schemas for the first, the action's own flag for
+ * the second — so a new action that carries a secret is caught when it appears, not when
+ * somebody remembers to list it.
  *
  * The module lives in `core` because the tier of a write is a core decision (ADR 0008): the
  * MCP layer asks the core, never the other way round.
@@ -26,34 +22,63 @@
 
 import type { z } from 'zod';
 
+import { SECRET_FIELD } from '../secret-fields.ts';
 import { CATALOG } from './index.ts';
 
 /**
- * The field names whose value is a secret — the same rule `redactSecrets` applies to the
- * journal's input. Matched at any depth, in camelCase and snake_case alike.
+ * Every field of a zod schema, at every depth — by NAME.
+ *
+ * The walk itself is {@link schemaFields}; this says what the collected field is called.
  */
-export const SECRET_FIELD = /(pin|password|passwort|secret|token|api_?key|secret_?key)$/i;
+function fieldNames(schema: z.ZodType, into: Set<string> = new Set()): Set<string> {
+    return schemaFields(schema, '', into, { label: (name) => name });
+}
 
 /**
- * Every field name of a zod schema, at every depth.
+ * The ONE walk over a zod schema that every rule in this module is built on.
+ *
+ * The rules differ in what they collect — a name, a path, or the fields that hold bytes — so the
+ * walk takes what to do with a field as an argument: `keep` decides whether the field is
+ * collected, and `label` says what the collected field is called. One walk, three rules — instead
+ * of three copies of the same switch that drift apart the first time zod renames a kind.
  *
  * The walk is over the schema's own structure, not over an example value: `z.object` contributes
  * its keys, `z.array` and `z.union` contribute their members', and a record's value schema
  * contributes its own fields. A field the schema does not name cannot be sent, so the walk finds
  * every field a caller can actually pass.
+ *
+ * @param schema the schema to walk
+ * @param prefix the path of the field the schema sits at
+ * @param into the set the fields are collected in
+ * @param options `keep` decides whether a field is collected (by its name, its path or its own
+ *   schema); `label` says what the collected field is called — its bare name or its path
  */
-export function fieldNames(schema: z.ZodType, into: Set<string> = new Set()): Set<string> {
+function schemaFields(
+    schema: z.ZodType,
+    prefix: string,
+    into: Set<string>,
+    options: {
+        keep?: boolean | ((name: string, path: string, field: z.ZodType) => boolean);
+        label?: (name: string, path: string) => string;
+    },
+): Set<string> {
+    const keep = options.keep ?? true;
+    const label = options.label ?? ((_name: string, path: string) => path);
     const def = (schema as unknown as { _def?: Record<string, unknown> })._def;
     if (!def) return into;
     // zod v4 names its kinds in lower case (`object`, `array`), v3 in camel case (`ZodObject`).
     const type = String(def.typeName ?? def.type ?? '').toLowerCase();
     const shape = def.shape as z.ZodRawShape | undefined;
+    const collect = (name: string, path: string, value: z.ZodType) => {
+        const wanted = typeof keep === 'function' ? keep(name, path, value) : keep;
+        if (wanted) into.add(label(name, path));
+        schemaFields(value, path, into, options);
+    };
     switch (type) {
         case 'zodobject':
         case 'object': {
             for (const [key, value] of Object.entries(shape ?? {})) {
-                into.add(key);
-                fieldNames(value as z.ZodType, into);
+                collect(key, prefix ? `${prefix}.${key}` : key, value as z.ZodType);
             }
             break;
         }
@@ -61,13 +86,13 @@ export function fieldNames(schema: z.ZodType, into: Set<string> = new Set()): Se
         case 'record': {
             // A record's value type is a schema, not a shape — walk it as one. The KEYS of a record
             // are the caller's own, so they cannot be named by the schema and cannot be checked.
-            fieldNames(def.valueType as z.ZodType, into);
+            schemaFields(def.valueType as z.ZodType, prefix, into, options);
             break;
         }
         case 'zodarray':
         case 'array':
             // v4 calls the member `element`, v3 `innerType`/`type`.
-            fieldNames((def.element ?? def.innerType) as z.ZodType, into);
+            schemaFields((def.element ?? def.innerType) as z.ZodType, prefix, into, options);
             break;
         case 'zodoptional':
         case 'optional':
@@ -85,19 +110,21 @@ export function fieldNames(schema: z.ZodType, into: Set<string> = new Set()): Se
         case 'pipe':
         case 'zodlazy':
         case 'lazy':
-            fieldNames(def.innerType as z.ZodType, into);
+            schemaFields(def.innerType as z.ZodType, prefix, into, options);
             break;
         case 'zodunion':
         case 'union':
         case 'zoddiscriminatedunion':
         case 'discriminatedunion': {
-            for (const option of (def.options as z.ZodType[]) ?? []) fieldNames(option, into);
+            for (const option of (def.options as z.ZodType[]) ?? []) {
+                schemaFields(option, prefix, into, options);
+            }
             break;
         }
         case 'zodintersection':
         case 'intersection':
-            fieldNames(def.left as z.ZodType, into);
-            fieldNames(def.right as z.ZodType, into);
+            schemaFields(def.left as z.ZodType, prefix, into, options);
+            schemaFields(def.right as z.ZodType, prefix, into, options);
             break;
         default:
             break;
@@ -128,63 +155,8 @@ export function secretFieldsOfAction(action: { input: z.ZodType }): string[] {
  * however deep it sits. The walk is the same one {@link fieldNames} makes, but it keeps the
  * prefix.
  */
-export function fieldPaths(schema: z.ZodType, prefix: string = '', into: Set<string> = new Set()): Set<string> {
-    const def = (schema as unknown as { _def?: Record<string, unknown> })._def;
-    if (!def) return into;
-    const type = String(def.typeName ?? def.type ?? '').toLowerCase();
-    const shape = def.shape as z.ZodRawShape | undefined;
-    switch (type) {
-        case 'zodobject':
-        case 'object': {
-            for (const [key, value] of Object.entries(shape ?? {})) {
-                const path = prefix ? `${prefix}.${key}` : key;
-                into.add(path);
-                fieldPaths(value as z.ZodType, path, into);
-            }
-            break;
-        }
-        case 'zodrecord':
-        case 'record':
-            fieldPaths(def.valueType as z.ZodType, prefix, into);
-            break;
-        case 'zodarray':
-        case 'array':
-            fieldPaths((def.element ?? def.innerType) as z.ZodType, prefix, into);
-            break;
-        case 'zodoptional':
-        case 'optional':
-        case 'zodnullable':
-        case 'nullable':
-        case 'zoddefault':
-        case 'default':
-        case 'zodreadonly':
-        case 'readonly':
-        case 'zodnonoptional':
-        case 'nonoptional':
-        case 'zodcatch':
-        case 'catch':
-        case 'zodpipe':
-        case 'pipe':
-        case 'zodlazy':
-        case 'lazy':
-            fieldPaths(def.innerType as z.ZodType, prefix, into);
-            break;
-        case 'zodunion':
-        case 'union':
-        case 'zoddiscriminatedunion':
-        case 'discriminatedunion': {
-            for (const option of (def.options as z.ZodType[]) ?? []) fieldPaths(option, prefix, into);
-            break;
-        }
-        case 'zodintersection':
-        case 'intersection':
-            fieldPaths(def.left as z.ZodType, prefix, into);
-            fieldPaths(def.right as z.ZodType, prefix, into);
-            break;
-        default:
-            break;
-    }
-    return into;
+function fieldPaths(schema: z.ZodType, prefix: string = '', into: Set<string> = new Set()): Set<string> {
+    return schemaFields(schema, prefix, into, { label: (_name, path) => path });
 }
 
 /**
@@ -232,34 +204,6 @@ export function personOnlyReasonOf(actionName: string): string | null {
     return CATALOG[actionName]?.personOnlyReason ?? null;
 }
 
-/** Every catalog action that is person-only, by name. */
-export function personOnlyActions(): string[] {
-    return Object.keys(CATALOG)
-        .filter((name) => isPersonOnly(name))
-        .sort();
-}
-
-/**
- * Whether a catalog action needs the PERSON's approval before it runs — ADR 0008's middle tier.
- *
- * The flag is the action's own (`approval`), with the reason next to it (`approvalReason`), so the
- * rule is read where the action is written — and a test checks that the two belong together.
- *
- * An approval-gated action IS offered to an agent; its call queues until the person decides. That
- * is the difference to a person-only action, which is never offered at all.
- */
-export function needsApproval(actionName: string): boolean {
-    return CATALOG[actionName]?.approval === true;
-}
-
-/**
- * Why a catalog action needs the person's approval — the reason the catalog wrote down, or `null`
- * when the action is not approval-gated.
- */
-export function approvalReasonOf(actionName: string): string | null {
-    return CATALOG[actionName]?.approvalReason ?? null;
-}
-
 /**
  * The fields of a catalog action's input that carry BINARY data — bytes that cannot be written
  * in JSON.
@@ -283,56 +227,7 @@ export function binaryFieldsOfAction(action: { input: z.ZodType }): string[] {
 
 /** The binary fields of a schema, at every depth. */
 function binaryFieldNames(schema: z.ZodType, into: Set<string> = new Set()): Set<string> {
-    const def = (schema as unknown as { _def?: Record<string, unknown> })._def;
-    if (!def) return into;
-    const type = String(def.typeName ?? def.type ?? '').toLowerCase();
-    const shape = def.shape as z.ZodRawShape | undefined;
-    switch (type) {
-        case 'zodobject':
-        case 'object': {
-            for (const [key, value] of Object.entries(shape ?? {})) {
-                if (isBinarySchema(value as z.ZodType)) into.add(key);
-                binaryFieldNames(value as z.ZodType, into);
-            }
-            break;
-        }
-        case 'zodrecord':
-        case 'record':
-            binaryFieldNames(def.valueType as z.ZodType, into);
-            break;
-        case 'zodarray':
-        case 'array':
-            binaryFieldNames((def.element ?? def.innerType) as z.ZodType, into);
-            break;
-        case 'zodoptional':
-        case 'optional':
-        case 'zodnullable':
-        case 'nullable':
-        case 'zoddefault':
-        case 'default':
-        case 'zodreadonly':
-        case 'readonly':
-        case 'zodnonoptional':
-        case 'nonoptional':
-        case 'zodcatch':
-        case 'catch':
-        case 'zodpipe':
-        case 'pipe':
-        case 'zodlazy':
-        case 'lazy':
-            binaryFieldNames(def.innerType as z.ZodType, into);
-            break;
-        case 'zodunion':
-        case 'union':
-        case 'zoddiscriminatedunion':
-        case 'discriminatedunion': {
-            for (const option of (def.options as z.ZodType[]) ?? []) binaryFieldNames(option, into);
-            break;
-        }
-        default:
-            break;
-    }
-    return into;
+    return schemaFields(schema, '', into, { keep: (_name, _path, field) => isBinarySchema(field) });
 }
 
 /**

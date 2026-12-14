@@ -11,13 +11,12 @@ import { z } from 'zod';
 /**
  * The MCP tool groups — match the registerXTools(...) functions in mcp/server.ts.
  *
- * A group is a DOMAIN, not a file: it holds the hand-written tools of that domain AND the
- * generated tools of the catalog actions that serve it (the catalog action carries its own
- * `group`). So a person who turns a domain off loses that domain's tools, whichever of the two
- * kinds they are.
+ * A group is a DOMAIN, not a file: it holds the tools of that domain — the generated tools of
+ * the catalog actions that serve it (the catalog action carries its own `group`). So a person who
+ * turns a domain off loses that domain's tools.
  *
  * The list grew with the catalog: four groups exist only for the generated tools, because their
- * clusters had no home among the hand-written ones — `workspace` (the manifest, the settings,
+ * clusters had no home among the others — `workspace` (the manifest, the settings,
  * the journal, the backups), `projects` (projects, rules, time tracking), `filing` (the ELSTER
  * filing: XML, ERiC, sign-off, submission) and `financing` (the financing and budget
  * calculations).

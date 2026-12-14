@@ -49,7 +49,7 @@ import { mcpError } from './types.ts';
 import { generatedCatalogAction } from './catalog-tools.ts';
 import {
     EXPECTED_ROW_HASH_DESCRIPTION,
-    preconditionFieldOf,
+    EXPECTED_ROW_HASH_FIELD,
     preconditionOf,
     preconditionsOf,
     stripPreconditionField,
@@ -84,7 +84,6 @@ export function toolRejection(answer: unknown): string | null {
     return typeof text === 'string' && text !== '' ? text : 'The tool reported an error.';
 }
 
-/** The write tools that ran as `external` because nobody classified them — reported once each. */
 /**
  * The conflicts a command's answer carries, or `null` when the answer is not a conflict.
  *
@@ -145,7 +144,7 @@ export function routeWritesThroughCommands(server: McpServer, opts: CommandLayer
 
         // The action: the tool's own name, its own input schema, version 1. The schema is the
         // tool's `inputSchema` — a raw zod shape — wrapped in the object the registry wants.
-        // A tool with a precondition ALSO takes the `expected_row_hash` field (`expectedRowHash` on a generated tool): it is part of the
+        // A tool with a precondition ALSO takes the `expectedRowHash` field: it is part of the
         // tool's contract with the caller, but not of the action's own data — it is stripped
         // before the handler sees it and becomes the envelope's precondition.
         //
@@ -156,7 +155,7 @@ export function routeWritesThroughCommands(server: McpServer, opts: CommandLayer
         const guarded = preconditionOf(name) !== null;
         const shape = { ...((config.inputSchema ?? {}) as z.ZodRawShape) };
         if (guarded) {
-            shape[preconditionFieldOf(name)] = z.string().nullable().optional().describe(EXPECTED_ROW_HASH_DESCRIPTION);
+            shape[EXPECTED_ROW_HASH_FIELD] = z.string().nullable().optional().describe(EXPECTED_ROW_HASH_DESCRIPTION);
         }
         const registered: typeof config = guarded ? { ...config, inputSchema: shape } : config;
         // A GENERATED catalog tool runs a catalog action, so its command IS the catalog action:
@@ -166,12 +165,16 @@ export function routeWritesThroughCommands(server: McpServer, opts: CommandLayer
         //
         // The effects are the catalog's: a `local` action keeps the atomicity of its journal row.
         const catalog = generatedCatalogAction(name);
+        // The tool's handler IS the action's work: the command runs exactly what the tool would
+        // have run, and the tool's result is the command's answer. The precondition field is
+        // stripped first — the action must never see it.
+        const run = async (input: unknown, context?: CommandContext) =>
+            cb(guarded ? stripPreconditionField(input) : input, context?.extra ?? {});
         const action = catalog
             ? {
                   ...catalog,
                   input: z.object(shape),
-                  run: async (input: unknown, context?: CommandContext) =>
-                      cb(guarded ? stripPreconditionField(input, name) : input, context?.extra ?? {}),
+                  run,
                   // A generated tool answers like every other tool: a failure it REPORTED (an MCP
                   // error) keeps its writes and is journalled as `rejected`. The catalog's own
                   // action has no `rejection`, so the tool's shape decides.
@@ -188,10 +191,7 @@ export function routeWritesThroughCommands(server: McpServer, opts: CommandLayer
                   // A tool that is no catalog action (only a test registers one) is `external`:
                   // the safe side.
                   effects: 'external',
-                  // The tool's own handler is the action's work: the command runs exactly what the
-                  // tool would have run, and the tool's result is the command's answer.
-                  run: async (input: unknown, context?: CommandContext) =>
-                      cb(guarded ? stripPreconditionField(input, name) : input, context?.extra ?? {}),
+                  run,
                   rejection: toolRejection,
               });
         // A tool registered twice under one name would mean two commands with one name.

@@ -19,8 +19,8 @@ import { q } from '../lib/dom.ts';
 /**
  * The label of each MCP tool group — what the settings page shows next to the switch.
  *
- * A group is a DOMAIN: it holds the hand-written tools of that domain AND the generated tools of
- * the catalog actions that serve it. So there is no separate "Katalog" row any more — every tool
+ * A group is a DOMAIN: it holds the tools of that domain — the generated tools of the catalog
+ * actions that serve it. So there is no separate "Katalog" row any more — every tool
  * belongs to a domain, and every domain has its switch.
  */
 const GROUP_LABELS: Record<string, string> = {
