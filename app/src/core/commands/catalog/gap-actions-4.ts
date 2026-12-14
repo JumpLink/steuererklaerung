@@ -136,7 +136,13 @@ export async function queryTaxAccount(input: KontoabfrageInput, eric?: Kontoabfr
         resolved = undefined;
     }
     if (input.check === true || !resolved) {
-        return { sent: false, valid: true, query: query.art, pinFound: !!resolved, pinSource: resolved?.source ?? null };
+        return {
+            sent: false,
+            valid: true,
+            query: query.art,
+            pinFound: !!resolved,
+            pinSource: resolved?.source ?? null,
+        };
     }
     if (!keystore) throw new Error('No certificate: pass keystorePath or set keystore_path in the config.');
 
@@ -335,14 +341,12 @@ const GAP_ACTIONS_4 = {
         schemaVersion: 1,
         input: z.object({
             entity: z.string().min(1).describe('The entity (workspace) whose certificate the PIN belongs to.'),
-            operation: z
-                .enum(['store', 'clear', 'status'])
-                .optional()
-                .describe('store (default), clear or status.'),
+            operation: z.enum(['store', 'clear', 'status']).optional().describe('store (default), clear or status.'),
             pin: z.string().optional().describe('The certificate PIN. Needed for store only.'),
         }),
         personOnly: true,
-        personOnlyReason: "The certificate PIN is the person's own secret — only they put it into, or take it out of, their keyring.",
+        personOnlyReason:
+            "The certificate PIN is the person's own secret — only they put it into, or take it out of, their keyring.",
         effects: 'local',
         run: (input) => {
             const keystore = keystoreFor(input.entity);
@@ -457,7 +461,12 @@ const GAP_ACTIONS_4 = {
         input: z.object({
             entityId: z.string().min(1).optional().describe('Restrict to one entity. Omit for all.'),
             today: dateField.optional().describe('The reference date, YYYY-MM-DD. Default: today.'),
-            leadDays: z.number().int().min(0).optional().describe('The due-soon window in days (overrides per schedule).'),
+            leadDays: z
+                .number()
+                .int()
+                .min(0)
+                .optional()
+                .describe('The due-soon window in days (overrides per schedule).'),
             printOnly: z.boolean().optional().describe('Build the reminder but notify nobody — return its text.'),
         }),
         // Like notify_deadlines: the notification stays on this machine.
