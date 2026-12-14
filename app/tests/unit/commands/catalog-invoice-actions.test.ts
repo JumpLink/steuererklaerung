@@ -99,7 +99,6 @@ export default async () => {
         await it('lets the writes run on their own, as the tools did (reported in the PR)', async () => {
             for (const name of [
                 'save_outgoing_invoice_draft',
-                'finalize_outgoing_invoice',
                 'delete_outgoing_invoice_draft',
                 'mark_outgoing_invoice_paid',
                 'set_invoice_project',
@@ -116,6 +115,14 @@ export default async () => {
             // the APPROVAL tier; the action carries the flag itself, so the tier is the same.
             expect(CATALOG['cancel_outgoing_invoice'].approval).toBe(true);
             expect(catalogToolTier('cancel_outgoing_invoice')).toBe('approval');
+        });
+
+        await it("keeps the finalizing behind the person's decision", async () => {
+            // Owner decision in step 2c: a finalized invoice has its number and is legally issued,
+            // like `finalize_qonto_invoice`.
+            expect(CATALOG['finalize_outgoing_invoice'].approval).toBe(true);
+            expect(CATALOG['finalize_outgoing_invoice'].approvalReason?.length ?? 0).toBeGreaterThan(0);
+            expect(catalogToolTier('finalize_outgoing_invoice')).toBe('approval');
         });
 
         await it('cuts the e-invoice at 50 lines and says so', async () => {

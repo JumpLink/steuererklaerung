@@ -1391,10 +1391,13 @@ define(
         name: 'finalize_outgoing_invoice',
         group: 'invoices',
         description:
-            'Festschreiben: assign the final invoice number, freeze the invoice, render and archive it. Irreversible — the time entries the draft reserved become billed here. Returns the finalized invoice.',
+            "Festschreiben: assign the final invoice number, freeze the invoice, render and archive it. Irreversible — the time entries the draft reserved become billed here, and the invoice is legally issued, so the call waits for the person's approval before it runs. Returns the finalized invoice.",
         schemaVersion: 1,
         input: s.invoiceRefInput,
         effects: 'external',
+        approval: true,
+        approvalReason:
+            'Finalizing gives the invoice its number and issues it legally; it cannot be undone — the person decides.',
         run: (input) => finalizeOutgoingInvoice(input.entityId, input.id, input.path),
     }),
 );

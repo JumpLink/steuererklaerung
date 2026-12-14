@@ -798,8 +798,9 @@ The catalog holds **273 actions** now: **151 writes** (87 `local`, 64 `external`
   `forderungen_mahnung_versandt` → `mark_reminder_sent`. The logic moved to the core
   (`core/actions/invoices/{e-invoice-read,doppelzahlung-view,project-assignment,draft-create}.ts`).
   `cancel_outgoing_invoice` keeps the APPROVAL tier through the action's own `approval` flag — it
-  is no longer a twin of a hand-written tool. No German catalog action had to be renamed in this
-  area.
+  is no longer a twin of a hand-written tool. `finalize_outgoing_invoice` now carries `approval`
+  as well (it was an autonomous tool): a finalized invoice has its number and is legally issued,
+  as with `finalize_qonto_invoice`. No German catalog action had to be renamed in this area.
 
   Each PR moves logic to the core, extends the catalog, deletes the tools and updates the name
   tables, the CLI parity rows, the prompts and the tests.
