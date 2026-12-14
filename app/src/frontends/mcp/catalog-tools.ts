@@ -110,8 +110,8 @@ export function exemptActions(): string[] {
  * The catalog actions only the PERSON may run — with the reason the catalog wrote down.
  *
  * The list is DERIVED from the actions' own `personOnly` flag, not written by hand: an action
- * that is flagged person-only is exempt whatever the coverage table says, and one that is not
- * flagged is never exempt for that reason.
+ * that is flagged person-only is exempt, and one that is not flagged is never exempt for that
+ * reason.
  */
 export function personOnlyExemptions(): { name: string; reason: string }[] {
     return listCatalogActions()

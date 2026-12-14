@@ -142,14 +142,14 @@ export default async () => {
             clearCatalogToolTiers();
         });
 
-        // ── The coverage table ─────────────────────────────────────────────────────────────────
+        // ── The coverage ───────────────────────────────────────────────────────────────────────
 
         await it('puts every catalog action in exactly one state', async () => {
             const names = catalogNames();
             const table = Object.keys(CATALOG_COVERAGE).sort();
-            // No action may be forgotten, and the table may not name something that is not there.
+            // No action may be forgotten, and the coverage may not name something that is not there.
             expect(table).toStrictEqual(names);
-            // Exactly one state each: the table is keyed by name, so a name can only be one entry.
+            // Exactly one state each: the coverage is keyed by name, so a name can only be one entry.
             for (const name of names) {
                 expect(['generated', 'exempt']).toContain(CATALOG_COVERAGE[name].state);
             }
@@ -200,7 +200,7 @@ export default async () => {
         });
 
         await it('keeps the person-only tools out of the real server', async () => {
-            // The real server's own list — not the coverage table. A person-only action must not
+            // The real server's own list — not the derived coverage. A person-only action must not
             // reach the agent, however it is reached.
             const server = createMcpServerWithTools({
                 config: DEFAULT_SYNC_CONFIG,

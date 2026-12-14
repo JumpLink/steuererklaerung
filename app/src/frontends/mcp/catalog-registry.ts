@@ -43,7 +43,8 @@ import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 
 import { CATALOG, listCatalogActions } from '../../core/commands/catalog/index.ts';
-import { binaryFieldsOf, isPersonOnly, secretFieldsOf } from '../../core/commands/catalog/risks.ts';
+import type { ActionDefinition } from '../../core/commands/registry.ts';
+import { binaryFieldsOf, secretFieldsOf } from '../../core/commands/catalog/risks.ts';
 import {
     registerCatalogToolTiers,
     registerWithheldTools,
@@ -51,7 +52,7 @@ import {
     type CatalogToolFacts,
 } from '../../core/actions/assistant/write-tiers.ts';
 import { mcpErrorFrom, mcpSuccess } from './types.ts';
-import { mayBeGenerated } from './catalog-tools.ts';
+import { coverageOf, mayBeGenerated } from './catalog-tools.ts';
 import type { McpGroup } from '../../core/config/index.ts';
 import { MCP_GROUPS } from '../../core/config/index.ts';
 
@@ -160,7 +161,7 @@ function tierFactsOf(names: string[]): Map<string, TierFacts> {
  * once, for all groups, and a group that is switched off simply exposes no tool with that tier.
  */
 export function registerCatalogToolTiersForAllGroups(): void {
-    const names = allGeneratedToolNames();
+    const names = generatedActionsOf().map((action) => action.name);
     registerCatalogToolTiers(names, tierFactsOf(names));
     registerWithheldCatalogTools();
 }
@@ -168,14 +169,15 @@ export function registerCatalogToolTiersForAllGroups(): void {
 /**
  * The writes that are NEVER offered to an agent, at any autonomy level: the actions flagged
  * `personOnly` and the ones whose input carries a secret (`submit_filing` takes the keystore PIN).
- * Derived from the action fields — there is no list.
+ *
+ * The same exemptions the coverage knows — a withheld write IS an exempt action, so the list is
+ * the coverage's and not a second rule that could disagree with it.
  */
 export function withheldToolNames(): string[] {
     return listCatalogActions()
         .filter((action) => action.effects !== 'read')
         .map((action) => action.name)
-        .filter((name) => isPersonOnly(name) || secretFieldsOf(name).length > 0)
-        .sort();
+        .filter((name) => coverageOf(name).state === 'exempt');
 }
 
 /**
@@ -188,34 +190,23 @@ export function registerWithheldCatalogTools(): void {
 }
 
 /**
- * The names of the generated tools — of one group, or of all of them.
+ * The generated tools — of one group, or of all of them.
  *
- * A catalog action is a generated tool when the coverage table says so AND the action may be
- * generated at all: a secret in the input, a twin of an approval-gated tool, or a person-only
- * action is exempt — and the check refuses it even if the table were wrong.
+ * A catalog action is a generated tool when it may be generated at all: a secret in the input or
+ * a person-only action is exempt, and the check refuses it.
  *
  * Without a group the answer is every generated tool, which is what the tier registration wants:
  * a tier is a property of the action, not of the group it is exposed in.
  */
-function generatedNamesOf(group?: McpGroup): string[] {
-    const names: string[] = [];
+function generatedActionsOf(group?: McpGroup): ActionDefinition[] {
+    const actions: ActionDefinition[] = [];
     for (const action of listCatalogActions()) {
-        const name = action.name;
         if (!action.group) continue;
         if (group && action.group !== group) continue;
-        if (!mayBeGenerated(name)) continue;
-        names.push(name);
+        if (!mayBeGenerated(action.name)) continue;
+        actions.push(action);
     }
-    return names;
-}
-
-/**
- * The names of ALL generated tools — every group together.
- *
- * Used for the tier registration, which is about the action and not about the group.
- */
-export function allGeneratedToolNames(): string[] {
-    return generatedNamesOf();
+    return actions;
 }
 
 /**
@@ -249,15 +240,15 @@ export function allGeneratedToolNames(): string[] {
  * leaves the machine.
  */
 export function registerCatalogTools(server: McpServer, group: McpGroup): void {
-    const names = generatedNamesOf(group);
+    const actions = generatedActionsOf(group);
+    const names = actions.map((action) => action.name);
 
     // The tier of THIS group's generated tools, added to the ones already registered: the tier
     // belongs to the action, so each group brings its own and the groups accumulate.
     addCatalogToolTiers(names, tierFactsOf(names));
 
-    for (const action of listCatalogActions()) {
+    for (const action of actions) {
         const name = action.name;
-        if (!names.includes(name)) continue;
         server.registerTool(
             name,
             {

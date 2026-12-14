@@ -23,8 +23,7 @@
  *
  * Which row a precondition names is declared on the catalog action (`precondition`), so the action
  * is the one declaration and the generated tool's field is `expectedRowHash`. A tool without it has
- * no precondition: the field is then not part of its schema at all. No hand-written tool carries
- * one any more.
+ * no precondition: the field is then not part of its schema at all.
  */
 
 import type { CommandPrecondition } from '../../core/commands/envelope.ts';
@@ -35,8 +34,8 @@ import { generatedCatalogAction } from './catalog-tools.ts';
  * The input field every precondition-carrying write tool has.
  *
  * ONE spelling: the catalog spells its inputs in camelCase, and every tool with a precondition is
- * a generated catalog tool — a hand-written tool has no precondition at all, so the older
- * snake_case spelling has no tool left to serve.
+ * a generated catalog tool — a tool that is not a catalog action has no precondition at all, so
+ * the older snake_case spelling had no tool left to serve.
  */
 export const EXPECTED_ROW_HASH_FIELD = 'expectedRowHash';
 
@@ -49,7 +48,7 @@ export const EXPECTED_ROW_HASH_DESCRIPTION =
 
 /** The table and key of a tool's precondition, or `null` when the tool has none. */
 export function preconditionOf(tool: string): ActionPrecondition | null {
-    // The catalog action is the declaration; a hand-written tool has none.
+    // The catalog action is the declaration; a tool that is not one has none.
     return generatedCatalogAction(tool)?.precondition ?? null;
 }
 
@@ -66,10 +65,10 @@ function valueAt(input: Record<string, unknown>, path: string): unknown {
 /**
  * The key of the row a tool's precondition names, read from the tool's input.
  *
- * The input names the key columns in the tool's OWN spelling (`entity`/`kind`/`period` for a
- * hand-written filing tool, `entityId`/`kind`/`period` for the action, `id` for a contact or a
- * contract); the key itself uses the store's column names. Returns `null` when the input does not
- * carry the whole key — there is no row to name yet, so there is nothing to compare.
+ * The input names the key columns in the tool's OWN spelling (`entityId`/`kind`/`period` for a
+ * filing, `id` for a contact or a contract); the key itself uses the store's column names.
+ * Returns `null` when the input does not carry the whole key — there is no row to name yet, so
+ * there is nothing to compare.
  */
 export function preconditionKey(tool: string, input: Record<string, unknown>): Record<string, string | number> | null {
     const spec = preconditionOf(tool);
