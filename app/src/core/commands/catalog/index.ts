@@ -139,6 +139,7 @@ import { listElsterXmlReadActions } from './elster-xml-reads.ts';
 import { listGapActions3 } from './gap-actions-3.ts';
 import { listGapActions3b } from './gap-actions-3b.ts';
 import { listGapActions3c } from './gap-actions-3c.ts';
+import { listGapActions4 } from './gap-actions-4.ts';
 import { listContactContractReadActions } from './reads-contacts-contracts.ts';
 import { listFilingStoreReadActions } from './reads-filings-store.ts';
 import { listPaperlessQontoActions } from './paperless-qonto-actions.ts';
@@ -2343,6 +2344,15 @@ for (const action of listGapActions3b()) {
 // and cannot be resumed, so the desktop owns it. See `docs/agents/command-layer.md`.
 
 for (const action of listGapActions3c()) {
+    define(action.name, action);
+}
+
+// ── The parity gaps, slice 4 ──────────────────────────────────────────────────────────────────────
+// The last exempt CLI rows: the archive key, the keyring entries, the ERiC setup, the Kontoabfrage,
+// the two calendar feeds and the recurring reminder. A secret is a field the frontend fills, never a
+// prompt in the action. See `docs/agents/cli-from-catalog.md`.
+
+for (const action of listGapActions4()) {
     define(action.name, action);
 }
 

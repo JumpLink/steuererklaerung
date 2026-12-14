@@ -83,6 +83,8 @@ export default async () => {
                 'request_submission',
                 'send_qonto_invoice',
                 'send_recurring_invoice_email',
+                'write_deadlines_ics',
+                'write_recurring_invoices_ics',
             ]);
             expect(writes.filter((a) => a.approval && never.has(a.name)).map((a) => a.name)).toStrictEqual([]);
             expect([...never].includes('submit_filing') && [...never].includes('sign_off_filing')).toBe(true);
