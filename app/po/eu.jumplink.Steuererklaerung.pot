@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eu.jumplink.Steuererklaerung\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/steuererklaerung/issues\n"
-"POT-Creation-Date: 2026-12-12 10:27+0100\n"
+"POT-Creation-Date: 2026-12-12 10:53+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -7694,8 +7694,8 @@ msgid "The Kindergeld claim is not a number."
 msgstr ""
 
 #: src/frontends/desktop/views/einstellungen/kinder.ts:221
-#: src/frontends/desktop/views/einstellungen-view.ts:366
-#: src/frontends/desktop/views/einstellungen-view.ts:491
+#: src/frontends/desktop/views/einstellungen-view.ts:369
+#: src/frontends/desktop/views/einstellungen-view.ts:494
 #: src/frontends/desktop/views/projekt-zuordnen-dialog.ts:238
 #: src/frontends/desktop/views/regel-aus-auswahl-dialog.ts:265
 #: src/frontends/desktop/views/umbuchen-dialog.ts:273
@@ -8563,35 +8563,41 @@ msgstr ""
 msgid "Read only — no changes at all"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:318
-msgid "Assistant autonomy"
+#: src/frontends/desktop/views/einstellungen-view.ts:316
+msgid "Never ask"
 msgstr ""
 
 #: src/frontends/desktop/views/einstellungen-view.ts:319
-msgid ""
-"What the assistant may change without asking. Takes effect when the "
-"assistant restarts."
+msgid "Assistant autonomy"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:394
+#: src/frontends/desktop/views/einstellungen-view.ts:321
+msgid ""
+"What the assistant may change without asking. “Never ask” also finalizes and "
+"cancels invoices and locks periods on its own; only the ELSTER submission, "
+"your passwords and PINs, and these settings stay with you. Takes effect when "
+"the assistant restarts."
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen-view.ts:397
 msgid "Could not read connections: {error}"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:417
+#: src/frontends/desktop/views/einstellungen-view.ts:420
 msgid "Could not read the ELSTER configuration: {error}"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:441
+#: src/frontends/desktop/views/einstellungen-view.ts:444
 msgid "Could not read the ESt (income tax) configuration: {error}"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:472
+#: src/frontends/desktop/views/einstellungen-view.ts:475
 msgid ""
 "The configuration was changed from outside in the meantime (CLI, MCP or a "
 "second window). The view is reloaded — please repeat the input."
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:488
+#: src/frontends/desktop/views/einstellungen-view.ts:491
 msgid "Saved"
 msgstr ""
 

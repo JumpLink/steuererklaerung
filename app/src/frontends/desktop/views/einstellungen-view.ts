@@ -313,10 +313,13 @@ export class BhEinstellungenView extends Adw.Bin {
             autonomous: _('Autonomous — asks only before locking a period, cancelling an invoice or submitting'),
             'confirm-writes': _('Ask before every change'),
             'read-only': _('Read only — no changes at all'),
+            full: _('Never ask'),
         };
         const row = new Adw.ComboRow({
             title: _('Assistant autonomy'),
-            subtitle: _('What the assistant may change without asking. Takes effect when the assistant restarts.'),
+            subtitle: _(
+                'What the assistant may change without asking. “Never ask” also finalizes and cancels invoices and locks periods on its own; only the ELSTER submission, your passwords and PINs, and these settings stay with you. Takes effect when the assistant restarts.',
+            ),
             model: Gtk.StringList.new(levels.map((l) => labels[l])),
         });
         row.set_selected(Math.max(0, levels.indexOf(s.assistant.autonomy)));

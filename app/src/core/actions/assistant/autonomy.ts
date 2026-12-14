@@ -14,7 +14,7 @@ import {
     type McpSettings,
 } from '../../config/schema/app-settings.ts';
 import { ASSISTANT_AUTONOMY_ENV, isAssistantServer } from './change-log.ts';
-import { isSelfQueueing, writeTierOf } from './write-tiers.ts';
+import { isNeverUnattended, isSelfQueueing, writeTierOf } from './write-tiers.ts';
 
 type Env = Record<string, string | undefined>;
 
@@ -48,10 +48,15 @@ export function writesExposed(mcp: McpSettings, env: Env = process.env): boolean
  * tools' tiers AND the tiers of the generated catalog tools (a catalog action that carries the
  * approval flag keeps its gate, whichever name it is exposed under). So a generated tool queues
  * exactly like a hand-written one — there is no second path around ADR 0008.
+ *
+ * `full` asks for nothing except what {@link isNeverUnattended} names. A self-queueing tool answers
+ * `false` at every level because it queues itself; the check after it keeps a NEVER_UNATTENDED tool
+ * in the generic queue should it ever stop doing so.
  */
 export function needsApproval(tool: string, autonomy: AssistantAutonomy): boolean {
     if (isSelfQueueing(tool)) return false;
     if (autonomy === 'confirm-writes') return writeTierOf(tool) !== null;
     if (autonomy === 'autonomous') return writeTierOf(tool) === 'approval';
+    if (autonomy === 'full') return isNeverUnattended(tool);
     return false;
 }

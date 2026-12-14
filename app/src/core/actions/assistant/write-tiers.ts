@@ -38,6 +38,20 @@ export const APPROVAL_TOOLS = ['elster_lock_period', 'request_submission'] as co
 export const SELF_QUEUEING_TOOLS = ['request_submission'] as const;
 
 /**
+ * Never unattended — the writes the person confirms at EVERY autonomy level, `full` included
+ * ("Never ask" still never transmits to ELSTER, #299). Today that is `request_submission`, which
+ * queues itself (see {@link SELF_QUEUEING_TOOLS}) and whose dialog the keystore PIN completes.
+ *
+ * One named place instead of name checks scattered over the approval decision. Step 2c PR 7
+ * turns this into an action field once `request_submission` is a catalog action; until then
+ * the hand-written tool cannot carry the fact itself. The other things the person keeps at `full`
+ * are already facts of the catalog: `personOnly` actions are never offered (so the agent cannot
+ * raise its own level), `selfQueueing` actions keep queueing (the bank's TAN is the person's),
+ * and the withheld tools are never registered.
+ */
+export const NEVER_UNATTENDED = ['request_submission'] as const;
+
+/**
  * Withheld — never registered for the assistant, so it does not appear in `tools/list` at all.
  * `submit_filing` takes the keystore PIN as an argument: an agent that sees the field asks the
  * person for the PIN in the chat, and the PIN then goes to the model provider before any refusal
@@ -205,6 +219,11 @@ function toolKey(name: string): string {
 export function isSelfQueueing(name: string): boolean {
     const key = toolKey(name);
     return (SELF_QUEUEING_TOOLS as readonly string[]).includes(key) || CATALOG_FACTS.get(key)?.selfQueueing === true;
+}
+
+/** Whether the person confirms this write at every autonomy level — see {@link NEVER_UNATTENDED}. */
+export function isNeverUnattended(name: string): boolean {
+    return (NEVER_UNATTENDED as readonly string[]).includes(toolKey(name));
 }
 
 /**

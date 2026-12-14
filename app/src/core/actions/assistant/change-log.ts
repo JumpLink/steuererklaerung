@@ -32,7 +32,7 @@ export const ASSISTANT_ENV = 'STEUER_ASSISTANT';
 
 /**
  * The autonomy level the app hands the assistant's MCP child (`assistant.autonomy`, ADR 0008):
- * `autonomous` | `confirm-writes` | `read-only`. Only read under {@link ASSISTANT_ENV}.
+ * `autonomous` | `confirm-writes` | `read-only` | `full`. Only read under {@link ASSISTANT_ENV}.
  */
 export const ASSISTANT_AUTONOMY_ENV = 'STEUER_ASSISTANT_AUTONOMY';
 

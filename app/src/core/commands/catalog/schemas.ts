@@ -719,7 +719,7 @@ export const appSettingsInput = z.object({
                 .object({
                     enabled: z.boolean().describe('True when the assistant is on.'),
                     autonomy: z
-                        .enum(['autonomous', 'confirm-writes', 'read-only'])
+                        .enum(['autonomous', 'confirm-writes', 'read-only', 'full'])
                         .describe('How far the assistant may act on its own.'),
                 })
                 .describe("The assistant's settings."),
