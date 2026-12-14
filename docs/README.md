@@ -39,6 +39,7 @@ Aus [`AGENTS.md`](../AGENTS.md) ausgelagerte Details — dort bleiben nur die ha
 | [agents/ai-enrichment.md](agents/ai-enrichment.md) | Ein Prompt-Quelle, `ai_note`, `dms_*`- und `contracts_*`-Tools, registrierte MCP-Prompts |
 | [agents/check-gates.md](agents/check-gates.md) | `check:fields`, `check:ai` und `check:assistant-tiers`: was sie prüfen und wie man Ausnahmen einträgt |
 | [agents/command-layer.md](agents/command-layer.md) | Die Kommando-Schicht: jede Schreiboperation ist ein Kommando — Aktionen, Envelope, Journal, Idempotenz und die offene Lücke (Transaktion) |
+| [agents/cli-from-catalog.md](agents/cli-from-catalog.md) | Die CLI aus dem Aktionskatalog (Schritt 1d-cli): ein Befehl je Aktion, Flags aus dem Schema, Herkunft `cli`, Bestätigung statt Freigabe |
 
 ## Referenzen
 

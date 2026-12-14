@@ -37,6 +37,7 @@ import { z } from 'zod';
 
 import type { DmsProvider } from '@steuererklaerung/dms';
 
+import { decidedByOf } from '../decided-by.ts';
 import { assignAccount, removeEntity, updateEntity } from '../../actions/entities.ts';
 import { removeConnection } from '../../actions/accounts.ts';
 import { addProject, removeProject, updateProject } from '../../actions/projects.ts';
@@ -321,10 +322,10 @@ define(
         schemaVersion: 1,
         input: s.assignProjectInput,
         effects: 'local',
-        run: (input) =>
+        run: (input, context) =>
             entscheideProjekt(input.transactionIds, input.projectId, {
                 teilNr: input.partNumber,
-                decidedBy: input.decidedBy,
+                decidedBy: decidedByOf(context, input.decidedBy),
             }),
     }),
 );
@@ -994,9 +995,14 @@ define(
         input: s.contractTransactionInput,
         effects: 'local',
         idempotent: true,
-        run: (input) => {
-            // The call comes from an agent when nobody names a decider (the desktop always does).
-            decideContractTransaction(input.contractId, input.transactionId, input.status, input.decidedBy ?? 'mcp');
+        run: (input, context) => {
+            // Nobody named a decider: the call's origin says who it was.
+            decideContractTransaction(
+                input.contractId,
+                input.transactionId,
+                input.status,
+                decidedByOf(context, input.decidedBy),
+            );
             return { id: input.contractId, txId: input.transactionId, status: input.status };
         },
     }),
@@ -1749,7 +1755,7 @@ define(
             const record = confirmClassification({
                 transactionId: input.transactionId,
                 category: row.category,
-                decidedBy: input.decidedBy,
+                decidedBy: decidedByOf(context, input.decidedBy),
             });
             session.invalidate(entity.id);
             return { ok: true, id: record.transactionId, category: record.category };
@@ -1794,7 +1800,7 @@ define(
             const entity = entityOfId(session, input.entityId);
             const removed = nimmProjektEntscheidungZurueck(input.transactionIds, {
                 teilNr: input.partNumber,
-                decidedBy: input.decidedBy,
+                decidedBy: decidedByOf(context, input.decidedBy),
             });
             session.invalidate(entity.id);
             return { ok: removed.length > 0, zurueckgenommen: removed };
@@ -1850,7 +1856,7 @@ define(
                 bewirtung: input.bewirtung,
                 vatRate: input.vatRate,
                 trotzAbgabe: input.despiteFiling,
-                decidedBy: input.decidedBy,
+                decidedBy: decidedByOf(context, input.decidedBy),
             });
         },
     }),
@@ -1872,7 +1878,7 @@ define(
             const entity = entityOfId(session, input.entityId);
             return hebeAufteilungAuf(session, entity, input.year, input.transactionId, {
                 trotzAbgabe: input.despiteFiling,
-                decidedBy: input.decidedBy,
+                decidedBy: decidedByOf(context, input.decidedBy),
             });
         },
     }),
@@ -1894,7 +1900,7 @@ define(
             const entity = entityOfId(session, input.entityId);
             return weiseProjektZu(session, entity, input.year, input.transactionIds, input.projectId, {
                 teilNr: input.partNumber,
-                decidedBy: input.decidedBy,
+                decidedBy: decidedByOf(context, input.decidedBy),
                 regel: input.rule ? { muster: input.rule.pattern, ausnahmen: input.rule.exceptions } : undefined,
             });
         },

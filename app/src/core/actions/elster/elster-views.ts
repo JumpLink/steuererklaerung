@@ -145,7 +145,7 @@ export async function erstattungVerknuepfenFor(
     year: number,
     transactionId: string,
     originalId: string,
-    decidedBy = 'mcp',
+    decidedBy?: string,
 ) {
     const { session, entity } = entityFor(freshSession(), entityId);
     return verknuepfeErstattung(session, entity, year, transactionId, originalId, decidedBy);
@@ -161,7 +161,7 @@ export async function erstattungAblehnenFor(
     year: number,
     transactionId: string,
     originalId: string,
-    decidedBy = 'mcp',
+    decidedBy?: string,
 ) {
     const { session, entity } = entityFor(freshSession(), entityId);
     return lehneErstattungAb(session, entity, year, transactionId, originalId, decidedBy);

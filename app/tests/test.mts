@@ -72,6 +72,8 @@ import approvalsCli from './unit/assistant/approvals-cli.test.ts';
 import bankRequest from './unit/assistant/bank-request.test.ts';
 import restartCommand from './unit/assistant/restart-command.test.ts';
 import commandJournal from './unit/commands/journal.test.ts';
+import decidedByTest from './unit/commands/decided-by.test.ts';
+import cliCatalogCommands from './unit/frontends/cli/catalog-commands.test.ts';
 import commandLayer from './unit/commands/layer.test.ts';
 import mcpCommandLayer from './unit/commands/mcp.test.ts';
 import commandTransaction from './unit/commands/transaction.test.ts';
@@ -332,6 +334,8 @@ run({
     bankRequest,
     commandJournal,
     commandLayer,
+    decidedByTest,
+    cliCatalogCommands,
     mcpCommandLayer,
     commandTransaction,
     toolEffectsSuite,

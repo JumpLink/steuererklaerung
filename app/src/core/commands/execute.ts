@@ -204,7 +204,7 @@ async function runCommand(envelope: CommandEnvelope, deps: CommandDeps): Promise
             const reason = `The input does not fit the schema of ${action.name}: ${readParsed.error.message}`;
             return { answer: reason, entry: { seq: 0, id: envelope.id, status: 'rejected' }, replayed: false };
         }
-        const readAnswer = await action.run(readParsed.data, { extra: deps.context?.extra });
+        const readAnswer = await action.run(readParsed.data, { ...deps.context, origin });
         return { answer: readAnswer, entry: { seq: 0, id: envelope.id, status: 'accepted' }, replayed: false };
     }
 
@@ -291,7 +291,7 @@ async function runLocal(
         }
         let answer: unknown;
         try {
-            answer = await withLedgerScope(db, () => action.run(input, deps.context));
+            answer = await withLedgerScope(db, () => action.run(input, { ...deps.context, origin }));
         } catch (err) {
             // The action threw: its writes are discarded. The failure travels to the caller
             // unchanged — the caller knows the call failed. The trail says "tried and failed",
@@ -389,7 +389,7 @@ async function runExternal(
 
     let answer: unknown;
     try {
-        answer = await action.run(input, deps.context);
+        answer = await action.run(input, { ...deps.context, origin });
     } catch (err) {
         // A throwing action is journalled as rejected, with the reason. The error itself goes
         //    to the caller unchanged — the caller knows the call failed.
