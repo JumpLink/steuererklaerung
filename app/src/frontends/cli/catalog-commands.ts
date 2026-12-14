@@ -215,7 +215,10 @@ async function runChecked(action: ActionDefinition, argv: Record<string, unknown
     }
 
     // The secrets: stdin lines in the order of `--stdin`, else the terminal prompt.
-    if (stdinFields.length > 0) {
+    if (stdinFields.length > 0 && deps.isTTY) {
+        // Standard input is a terminal: reading it as text would echo the secret while it is typed.
+        for (const field of stdinFields) input[field] = await deps.readSecret(`${field}: `);
+    } else if (stdinFields.length > 0) {
         const lines = (await deps.readStdin()).split(/\r?\n/);
         stdinFields.forEach((field, i) => {
             if (lines[i] === undefined) throw invalid(`Standard input has no line for --stdin ${field}.`);
