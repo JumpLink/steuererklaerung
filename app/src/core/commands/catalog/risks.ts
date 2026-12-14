@@ -26,13 +26,17 @@
 
 import type { z } from 'zod';
 
+import { SECRET_FIELD } from '../secret-fields.ts';
 import { CATALOG } from './index.ts';
 
 /**
  * The field names whose value is a secret — the same rule `redactSecrets` applies to the
  * journal's input. Matched at any depth, in camelCase and snake_case alike.
+ *
+ * The rule comes from `commands/secret-fields.ts`, so the journal's redaction and the agent gate
+ * cannot drift apart: a field the journal redacts is a field no agent may pass.
  */
-export const SECRET_FIELD = /(pin|password|passwort|secret|token|api_?key|secret_?key)$/i;
+export { SECRET_FIELD };
 
 /**
  * Every field of a zod schema, at every depth — by NAME.
@@ -214,34 +218,6 @@ export function isPersonOnly(actionName: string): boolean {
  */
 export function personOnlyReasonOf(actionName: string): string | null {
     return CATALOG[actionName]?.personOnlyReason ?? null;
-}
-
-/** Every catalog action that is person-only, by name. */
-export function personOnlyActions(): string[] {
-    return Object.keys(CATALOG)
-        .filter((name) => isPersonOnly(name))
-        .sort();
-}
-
-/**
- * Whether a catalog action needs the PERSON's approval before it runs — ADR 0008's middle tier.
- *
- * The flag is the action's own (`approval`), with the reason next to it (`approvalReason`), so the
- * rule is read where the action is written — and a test checks that the two belong together.
- *
- * An approval-gated action IS offered to an agent; its call queues until the person decides. That
- * is the difference to a person-only action, which is never offered at all.
- */
-export function needsApproval(actionName: string): boolean {
-    return CATALOG[actionName]?.approval === true;
-}
-
-/**
- * Why a catalog action needs the person's approval — the reason the catalog wrote down, or `null`
- * when the action is not approval-gated.
- */
-export function approvalReasonOf(actionName: string): string | null {
-    return CATALOG[actionName]?.approvalReason ?? null;
 }
 
 /**
