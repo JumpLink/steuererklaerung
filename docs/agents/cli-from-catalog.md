@@ -1,0 +1,89 @@
+# The CLI generated from the catalog (step 1d-cli)
+
+Issue #304. Owner decision (2026-12-14): the CLI is **generated from the action catalog**, like
+the MCP tools in step 2c. The German commands and their German flags go away; there are **no
+aliases**. One name per action, in every frontend: `steuer list_outgoing_invoices` is the MCP tool
+`list_outgoing_invoices` is the desktop's `runAction('list_outgoing_invoices', …)`.
+
+Why: today 246 CLI leaf commands call core functions directly. None goes through `runAction`, so
+no CLI write lands in the command journal, every command translates its own flags (`--beleg` →
+`belegId`, `--als none` → `null`), and a capability added to the catalog reaches MCP and the
+desktop but not the CLI until someone writes a command for it.
+
+## The shape
+
+- **One command per catalog action**, named exactly like the action: `steuer <action_name>`.
+- **Flags are the input fields, camelCase as in the schema** (`--entityId`, `--year`). The field's
+  zod `.describe()` is the flag's help text. Scalars and enums become typed flags; an array of
+  scalars is a repeatable flag; an object or an array of objects takes JSON. `--input <json>` (or
+  `--input -` for stdin, `--input @file`) passes the whole input object; explicit flags win over
+  it. There are no positional arguments — the catalog's fields are named, so the CLI's are too.
+- **The action's zod schema validates**, nothing else. The CLI does not repeat a check.
+- **Output is the action's answer as JSON** on stdout, indented. No per-command tables: a second
+  presentation path is what this step removes. Errors go to stderr.
+- **Exit codes**: `0` done, `1` the action failed, `2` the input did not validate, `3` refused (a
+  capability, a precondition, the confirmation below).
+- **Help**: `steuer --help` lists the actions by `group`, each with the first sentence of its
+  description; `steuer <action> --help` shows the full description and every field.
+- **The frontend commands that are not actions** stay, as a short fixed list: `mcp`, `web`,
+  `help`, `version`, `completion`. Everything else is an action.
+
+## Who is calling, and what that allows
+
+The CLI is **the person at the terminal**. So:
+
+- **`origin: 'cli'`** on every call. Every CLI write now leaves one journal row (new: the CLI
+  wrote none before). Reads leave none, as everywhere.
+- **`decidedBy` comes from the origin**, not from a constant. Today the catalog falls back to
+  `'mcp'` (`catalog/index.ts` `decide_contract_transaction`, `catalog/elster-actions.ts` twice)
+  and the CLI hard-codes `'cli'` beside it. One helper derives it from `context.origin`.
+- **No approval queue.** The queue exists so the person can decide what an agent asked for; at
+  the terminal the person *is* deciding. Instead, an action with `approval: true` or
+  `destructive: true` asks `y/N` on a TTY; `--yes` answers it; without a TTY and without `--yes`
+  the call is refused (exit `3`).
+- **`personOnly` actions are offered** — they exist for exactly this caller.
+- **A secret field is never a flag** (it would land in the shell history). The fields
+  `secretFieldsOf()` names are read from the TTY without echo, or from stdin with `--stdin
+  <field>`. They never reach the journal (see "Secrets never reach the journal").
+
+## The commands without an action today
+
+The parity table's exempt rows each become an action (mostly `personOnly`) or a frontend command:
+
+| Today | Becomes |
+|---|---|
+| `approvals approve` / `reject` | person-only actions on the approval queue |
+| `backup key init` / `rotate`, `backup restore`, `config migrate` | person-only actions |
+| `belege mail-passwort speichern` / `loeschen` | person-only, secret field |
+| `elster setup` / `pin` / `eric` / `datenschutz` / `kontoabfrage` | person-only actions |
+| `elster signoff sign`, `elster submit` | the existing `sign_off_filing`, `submit_filing` (person-only) |
+| `fristen ics`, `invoices recurring ics` | actions that write the calendar feed (`effects: 'local'`) |
+| `invoices recurring notify` (and `fristen notify`) | actions that send the desktop notification |
+| `mcp`, `web` | frontend commands, unchanged |
+
+Where a German command did more than its action (several files at once, a default the action
+lacks), the action grows as a **superset**, as in step 2c — never a second action for one core
+call.
+
+## The cut
+
+Like step 2c, one PR per area, each green on its own:
+
+1. **The generator.** Commands from the catalog, flags from the schemas, `--input`, the exit
+   codes, `origin: 'cli'`, `decidedBy` from the origin, the confirmation, the secret prompt. The
+   generated commands are registered **beside** the German ones for the length of the series (as
+   the generated MCP tools were in 2c), so every consumer can switch before its old command goes.
+   A ratchet in `dev/check-cli-commands.js` counts the hand-written leaf commands (246) and only
+   lets the number fall.
+2. **The exempt rows** become actions (table above), so the generator covers them.
+3. **One PR per area** deletes the German commands of that area and switches every consumer in
+   the repo (`app/dev/*.sh`, `docs/app/`, READMEs, AGENTS.md).
+4. **The tear-down**: the hand-written command modules, `parity.ts` (the CLI *is* the catalog
+   then), the ratchet.
+
+## Consumers outside this repo
+
+Scheduled jobs (systemd units, cron), MCP client configurations and scripts call the CLI by its
+command names. Because the generated commands arrive in PR 1 and the German ones leave only in a
+later PR, every outside consumer can switch in between. `steuer mcp` and `steuer web` keep their
+names.

@@ -49,8 +49,9 @@ the journal. A queued call is not a command yet. The approved call runs later th
 router's own handle, reaches the guard, and from there the command layer — exactly one row. A read
 tool never enters it at all.
 
-The **desktop** does (step 1d-desktop) — see the next section. The **CLI** (step 1d-cli) and the
-**MCP tool names** (step 1d-mcp-names) follow; the **web** has not started. `steuer commands`
+The **desktop** does (step 1d-desktop) — see the next section. The **MCP tool names** are the
+catalog names since step 2c. The **CLI** is next (step 1d-cli): it is generated from the catalog,
+see [cli-from-catalog.md](cli-from-catalog.md). The **web** has not started. `steuer commands`
 already *reads* the journal.
 
 ## The catalog and `runAction` (step 1d-desktop)
