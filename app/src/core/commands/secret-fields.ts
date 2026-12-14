@@ -12,9 +12,4 @@
  * the agent gate cannot drift apart: a field the journal redacts is a field the agent gate
  * refuses.
  */
-
-/**
- * The field names whose value is a secret — the same rule `redactSecrets` applies to the
- * journal's input. Matched at any depth, in camelCase and snake_case alike.
- */
 export const SECRET_FIELD = /(pin|password|passwort|secret|token|api_?key|secret_?key)$/i;

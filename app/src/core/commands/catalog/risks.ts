@@ -26,14 +26,6 @@ import { SECRET_FIELD } from '../secret-fields.ts';
 import { CATALOG } from './index.ts';
 
 /**
- * The field names whose value is a secret — the same rule `redactSecrets` applies to the
- * journal's input. Matched at any depth, in camelCase and snake_case alike.
- *
- * The rule comes from `commands/secret-fields.ts`, so the journal's redaction and the agent gate
- * cannot drift apart: a field the journal redacts is a field no agent may pass.
- */
-
-/**
  * Every field of a zod schema, at every depth — by NAME.
  *
  * The walk itself is {@link schemaFields}; this says what the collected field is called.
