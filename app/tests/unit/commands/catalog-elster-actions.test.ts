@@ -21,7 +21,7 @@ export default async () => {
 
         await it('keeps the effects and annotations of every write the tools had', async () => {
             // The tools' annotations, verbatim: every one of them was `destructiveHint: false` and
-            // `idempotentHint: true`, and their effects come from TOOL_EFFECTS on origin/main.
+            // `idempotentHint: true`, and their effects were a table's on origin/main.
             const writes: Record<string, { effects: string; idempotent: boolean; destructive: boolean }> = {
                 // `hinweise_ok` → external
                 mark_hint_done: { effects: 'external', idempotent: true, destructive: false },

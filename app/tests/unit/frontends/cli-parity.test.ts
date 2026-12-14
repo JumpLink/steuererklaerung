@@ -81,12 +81,6 @@ export default async () => {
                     if (!registered.includes(tool)) {
                         wrong.push(`${path}: Werkzeug ${tool} wird nicht registriert`);
                     }
-                    continue;
-                }
-                if ('tool' in entry) {
-                    if (!registered.includes(entry.tool)) {
-                        wrong.push(`${path}: Werkzeug ${entry.tool} wird nicht registriert`);
-                    }
                 }
             }
             expect(wrong).toStrictEqual([]);
@@ -149,13 +143,6 @@ export default async () => {
         // ── (e) A command that writes must not point at a READ-only target ─────────────────────
 
         await it('never points a writing command at a read-only target', async () => {
-            const readOnlyTools = new Set(
-                describeMcpTools({ config: DEFAULT_SYNC_CONFIG } as unknown as AppContext)
-                    .flatMap((group) => group.tools)
-                    .filter((tool) => tool.readOnly)
-                    .map((tool) => tool.name),
-            );
-
             const wrong: string[] = [];
             for (const [path, entry] of Object.entries(CLI_PARITY)) {
                 if (!('writes' in entry) || entry.writes !== true) continue;
@@ -165,29 +152,16 @@ export default async () => {
                     if (action.effects === 'read') {
                         wrong.push(`${path}: ${entry.catalog} liest nur, der Befehl schreibt`);
                     }
-                    continue;
-                }
-                if ('tool' in entry && readOnlyTools.has(entry.tool)) {
-                    wrong.push(`${path}: ${entry.tool} liest nur, der Befehl schreibt`);
                 }
             }
             expect(wrong).toStrictEqual([]);
         });
 
         await it('points a read-only target only at a command that does not write', async () => {
-            const readOnlyTools = new Set(
-                describeMcpTools({ config: DEFAULT_SYNC_CONFIG } as unknown as AppContext)
-                    .flatMap((group) => group.tools)
-                    .filter((tool) => tool.readOnly)
-                    .map((tool) => tool.name),
-            );
-
             const wrong: string[] = [];
             for (const [path, entry] of Object.entries(CLI_PARITY)) {
-                if (!('catalog' in entry || 'tool' in entry)) continue;
-                const targetReads =
-                    'catalog' in entry ? CATALOG[entry.catalog]?.effects === 'read' : readOnlyTools.has(entry.tool);
-                if (!targetReads) continue;
+                if (!('catalog' in entry)) continue;
+                if (CATALOG[entry.catalog]?.effects !== 'read') continue;
                 // A read-only target must not be reached by a command that writes.
                 if ('writes' in entry && entry.writes === true) {
                     wrong.push(`${path}: schreibt, nennt aber ein lesendes Ziel`);
@@ -205,7 +179,7 @@ export default async () => {
             );
             expect(writing.length).toBeGreaterThan(0);
             // … and every flagged row names a target that exists (the check above proves the rest).
-            const wrong = writing.filter(([, entry]) => !('catalog' in entry || 'tool' in entry)).map(([path]) => path);
+            const wrong = writing.filter(([, entry]) => !('catalog' in entry)).map(([path]) => path);
             expect(wrong).toStrictEqual([]);
         });
 

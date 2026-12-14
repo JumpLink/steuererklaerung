@@ -35,12 +35,7 @@ import type { AppContext } from '../../../src/core/context.ts';
 import { CATALOG, listCatalogActions } from '../../../src/core/commands/catalog/index.ts';
 import { clearActions, getAction } from '../../../src/core/commands/registry.ts';
 import { resetDeviceIdCache } from '../../../src/core/commands/device.ts';
-import {
-    APPROVAL_TOOLS,
-    WITHHELD_TOOLS,
-    clearCatalogToolTiers,
-    writeTierOf,
-} from '../../../src/core/actions/assistant/write-tiers.ts';
+import { clearCatalogToolTiers, writeTierOf } from '../../../src/core/actions/assistant/write-tiers.ts';
 import { needsApproval } from '../../../src/core/actions/assistant/autonomy.ts';
 import { isPersonOnly, personOnlyFieldPaths, personOnlyReasonOf } from '../../../src/core/commands/catalog/risks.ts';
 import {
@@ -50,9 +45,8 @@ import {
     mayBeGenerated,
     personOnlyExemptions,
     secretBearingActions,
-    twinsOf,
 } from '../../../src/frontends/mcp/catalog-tools.ts';
-import { registerAllCatalogTools } from '../../../src/frontends/mcp/catalog-registry.ts';
+import { registerAllCatalogTools, withheldToolNames } from '../../../src/frontends/mcp/catalog-registry.ts';
 import { createMcpServerWithTools, describeMcpTools } from '../../../src/frontends/mcp/server.ts';
 import { routeWritesThroughCommands } from '../../../src/frontends/mcp/command-layer.ts';
 import { routeWritesThroughApprovals } from '../../../src/frontends/mcp/approvals.ts';
@@ -172,27 +166,6 @@ export default async () => {
             }
         });
 
-        await it('generates no twin of an approval-gated or withheld tool', async () => {
-            // ADR 0008: a second, ungated door to the same write would let an agent decide alone
-            // what the person reserved.
-            for (const name of catalogNames()) {
-                const twins = twinsOf(name);
-                if (twins.length === 0) continue;
-                expect(CATALOG_COVERAGE[name].state).not.toBe('generated');
-                expect(mayBeGenerated(name)).toBe(false);
-            }
-            // The two that are actually there — so the rule is not vacuous.
-            // `cancel_outgoing_invoice` is no twin: the hand-written tool is gone (issue #304,
-            // step 2c, PR 5), and the action carries the APPROVAL flag itself.
-            expect(twinsOf('cancel_outgoing_invoice')).toStrictEqual([]);
-            expect(twinsOf('submit_filing')).toStrictEqual(['submit_filing']);
-            expect(twinsOf('sign_off_filing')).toStrictEqual(['sign_off_filing']);
-            // The gated tools the catalog has no action for stay untouched: no action, no twin.
-            for (const tool of APPROVAL_TOOLS) {
-                if (!CATALOG[tool]) expect(twinsOf(tool)).toStrictEqual([]);
-            }
-        });
-
         await it('gives every exempt action a reason an agent could read', async () => {
             for (const name of exemptActions()) {
                 const coverage = CATALOG_COVERAGE[name];
@@ -246,12 +219,8 @@ export default async () => {
             ]) {
                 expect(names.includes(forbidden)).toBe(false);
             }
-            // And no OTHER person-only action slips in either — except the two that a
-            // hand-written tool of the same name already does (`sign_off_filing`,
-            // `submit_filing`): those are WITHHELD from the assistant and are the person's own
-            // confirmation, so the plain server may name them.
+            // And no OTHER person-only action slips in either.
             for (const { name } of personOnlyExemptions()) {
-                if (WITHHELD_TOOLS.includes(name as (typeof WITHHELD_TOOLS)[number])) continue;
                 expect(names.includes(name)).toBe(false);
             }
 
@@ -369,9 +338,8 @@ export default async () => {
         });
 
         await it('takes the effects from the catalog, not from the tool table', async () => {
-            // `add_time_entry` is `local` in the catalog. `TOOL_EFFECTS` knows only the
-            // hand-written tools, so a generated tool that fell back to it would run as
-            // `external` and lose the atomicity of its journal row.
+            // `add_time_entry` is `local` in the catalog. A tool that fell back to the command
+            // layer's default (`external`) would lose the atomicity of its journal row.
             const { server } = stubServer();
             routeWritesThroughCommands(server, { dbPath, device: 'device-test', origin: 'mcp' });
             registerAllCatalogTools(server);
@@ -498,11 +466,10 @@ export default async () => {
             expect(readJournal(dbPath).length).toBe(1);
         });
 
-        await it('never generates a tool that a gated tool already does', async () => {
+        await it('never generates a person-only action, or one whose input carries a secret', async () => {
             const generated = generatedActions();
-            for (const tool of [...APPROVAL_TOOLS, ...WITHHELD_TOOLS]) {
-                expect(generated.includes(tool)).toBe(false);
-            }
+            for (const name of withheldToolNames())
+                expect([name, generated.includes(name)]).toStrictEqual([name, false]);
         });
 
         // ── The error shape ────────────────────────────────────────────────────────────────────

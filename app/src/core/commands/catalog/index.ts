@@ -18,7 +18,7 @@
  *     changes when the INPUT changes meaning, and a new action starts at `1`.
  *   - `input` — a **zod object** of the core function's arguments as named camelCase fields
  *     (never positional — see `schemas.ts`).
- *   - `effects` — `local` or `external`, by the SAME rule the MCP server's `TOOL_EFFECTS` uses:
+ *   - `effects` — `local` or `external`, by one rule, which the MCP command layer reads from here:
  *     `external` when the action can reach the network (Paperless, Qonto, FinTS, ERiC/ELSTER,
  *     mail, an LLM) or spawn a process; `local` when it writes only the SQLite ledger or a local
  *     file. **When in doubt: `external`** — a mislabelled `local` action holds the ledger's write

@@ -10,11 +10,10 @@
  * by the path the user types (`elster est report`) — and the test checks the table against reality
  * (see `app/tests/unit/frontends/cli-parity.test.ts`).
  *
- * ## The four kinds of row
+ * ## The three kinds of row
  *
  * - `catalog: '<action>'` — the command is covered by a catalog action; the MCP server exposes it
  *   as a GENERATED tool.
- * - `tool: '<name>'` — the command is covered by a hand-written MCP tool.
  * - `exempt: '<category>: <reason>'` — the command is deliberately not exposed to an agent. The
  *   category is one of `secret`, `interactive`, `person-only`, `local-file`.
  * - `gap: '<one line>'` — the command has no agent-facing counterpart yet. Every gap is a
@@ -99,8 +98,6 @@ export type ParityExemptCategory = (typeof PARITY_EXEMPT_CATEGORIES)[number];
 export type ParityEntry =
     /** Covered by a catalog action — exposed as a generated MCP tool. */
     | { readonly catalog: string; readonly writes?: boolean }
-    /** Covered by a hand-written MCP tool. */
-    | { readonly tool: string; readonly writes?: boolean }
     /** Deliberately not exposed to an agent, with a category and a reason. */
     | { readonly exempt: string }
     /** No agent-facing counterpart yet. */

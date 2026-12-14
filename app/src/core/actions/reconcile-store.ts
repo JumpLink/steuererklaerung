@@ -2,7 +2,7 @@
  * Store-based reconciliation: link Paperless invoice documents to bank
  * transactions in the local unified store (camt:/fints:/qonto:).
  *
- * This mirrors the live-Qonto reconciliation in mcp/tools/cross-system.ts but
+ * This mirrors the live-Qonto reconciliation in `core/actions/sync/cross-system.ts` but
  * reads the *local* store, so it works for closed accounts (e.g. a dissolved
  * company) whose history was imported from CAMT exports and is no longer
  * reachable via the Qonto API.

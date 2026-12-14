@@ -3,7 +3,7 @@
  *
  * ## Why this module exists
  *
- * The hand-written MCP tools of the ELSTER group (`frontends/mcp/tools/elster.ts`) answered 23
+ * The MCP tools of the ELSTER group (hand-written until step 2c, PR 6) answered 23
  * questions about the books. Each of them resolved the entity, built the presenter session and
  * called a presenter — a decision a tool made for itself, so the CLI and the desktop could not ask
  * the same question.

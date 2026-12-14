@@ -50,23 +50,33 @@ import {
     isAssistantServer,
     submitFilingRefusal,
 } from '../../../src/core/actions/assistant/change-log.ts';
-import {
-    APPROVAL_TOOLS,
-    AUTONOMOUS_TOOLS,
-    HOST_CONFIRMED_TOOLS,
-    WITHHELD_TOOLS,
-    writeTierOf,
-} from '../../../src/core/actions/assistant/write-tiers.ts';
+import { hostConfirmedTools, writeTierOf } from '../../../src/core/actions/assistant/write-tiers.ts';
 import type { AppContext } from '../../../src/core/context.ts';
 import { describeMcpTools } from '../../../src/frontends/mcp/server.ts';
 import { generatedActions } from '../../../src/frontends/mcp/catalog-tools.ts';
-import { withholdFromAssistant } from '../../../src/frontends/mcp/write-guard.ts';
+import {
+    registerAllCatalogTools,
+    registerCatalogToolTiersForAllGroups,
+    registerWithheldCatalogTools,
+    withheldToolNames,
+} from '../../../src/frontends/mcp/catalog-registry.ts';
 import type { McpServer as SdkMcpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { MCP_SERVER_NAME, resolveMcpLaunch, type McpInstallation } from '../../../src/core/actions/mcp-clients.ts';
 import { MCP_READONLY_ENV, readOnlyRequested, restrictMcpToReadOnly } from '../../../src/core/config/mcp-readonly.ts';
 import { defaultAppSettings } from '../../../src/core/config/schema/app-settings.ts';
 import { DEFAULT_SYNC_CONFIG } from '../../../src/core/config/schema/paperless.ts';
 import { UserSettingsSchema, type UserSettings } from '../../../src/core/config/user-settings.ts';
+
+// The never-offered names come from the actions' own flags; the desktop registers them before it
+// builds the pane, and so does the test.
+registerWithheldCatalogTools();
+const WITHHELD_TOOLS = withheldToolNames();
+
+/** The writes the pane's gate asks about: every generated write that is not withheld. */
+const tieredWrites = (): string[] => {
+    registerCatalogToolTiersForAllGroups();
+    return generatedActions().filter((name) => writeTierOf(name) !== null);
+};
 
 const APP_DATA = '/home/someone/.local/share/steuererklaerung';
 
@@ -225,7 +235,7 @@ export default async () => {
             if (!built) return;
             const names = (built.hostTools.hostConfirmed ?? []).map((match) => match.name);
             for (const tool of WITHHELD_TOOLS) expect(names.includes(`${MCP_SERVER_NAME}.${tool}`)).toBe(true);
-            for (const tool of [...APPROVAL_TOOLS, ...AUTONOMOUS_TOOLS]) {
+            for (const tool of ['lock_period', 'request_submission', 'revoke_signoff', 'save_contact']) {
                 expect(names.includes(`${MCP_SERVER_NAME}.${tool}`)).toBe(false);
             }
             expect(names.length).toBe(WITHHELD_TOOLS.length);
@@ -275,6 +285,7 @@ export default async () => {
         await it('withholds submit_filing from the pane, so no agent ever sees a PIN field', async () => {
             expect(WITHHELD_TOOLS.includes('submit_filing')).toBe(true);
             expect(WITHHELD_TOOLS.includes('sign_off_filing')).toBe(true);
+            // The server never registers a person-only action: it is no tool of the pane at all.
             const registered: string[] = [];
             const server = {
                 registerTool: (name: string) => {
@@ -282,13 +293,9 @@ export default async () => {
                     return undefined;
                 },
             } as unknown as SdkMcpServer;
-            withholdFromAssistant(server);
-            const register = server.registerTool as unknown as (name: string, config: object) => unknown;
-            register('submit_filing', {});
-            register('save_contact', {});
-            expect(registered).toStrictEqual(['save_contact']);
-            const source = readFileSync(join(process.cwd(), 'src/frontends/mcp/server.ts'), 'utf-8');
-            expect(source.includes('if (isAssistantServer()) withholdFromAssistant(server);')).toBe(true);
+            registerAllCatalogTools(server);
+            expect(registered.length > 0).toBe(true);
+            for (const name of WITHHELD_TOOLS) expect([name, registered.includes(name)]).toStrictEqual([name, false]);
         });
     });
 
@@ -399,15 +406,14 @@ export default async () => {
             // a plain question to the person.
             const generatedWrites = generatedActions().filter((name) => writeTierOf(name) !== null);
             // A withheld tool is never registered, so it is no write tool of the server.
-            const tiered = [...APPROVAL_TOOLS, ...AUTONOMOUS_TOOLS, ...generatedWrites];
+            const tiered = generatedWrites;
             expect(new Set(tiered).size).toBe(tiered.length);
             for (const name of writeTools) expect(writeTierOf(name) === null).toBe(false);
             expect([...writeTools].sort().join(',')).toBe([...tiered].sort().join(','));
         });
 
         await it('names the approval and withheld tiers as ADR 0008 does, and no read tool is classified', async () => {
-            expect([...APPROVAL_TOOLS].sort()).toStrictEqual([]);
-            expect([...WITHHELD_TOOLS].sort()).toStrictEqual(['sign_off_filing', 'submit_filing']);
+            expect(WITHHELD_TOOLS.includes('sign_off_filing') && WITHHELD_TOOLS.includes('submit_filing')).toBe(true);
             for (const name of [
                 'remove_filing',
                 'remove_contact',
@@ -422,7 +428,7 @@ export default async () => {
         });
 
         await it('routes withheld tools to the app and declines them at the gate', async () => {
-            const policy = { hostConfirmed: HOST_CONFIRMED_TOOLS };
+            const policy = { hostConfirmed: hostConfirmedTools() };
             const refFor = (tool: string): ToolRef => ({
                 title: tool,
                 kind: 'edit',
@@ -436,13 +442,13 @@ export default async () => {
                     }
                 }
             }
-            for (const tool of [...APPROVAL_TOOLS, ...AUTONOMOUS_TOOLS]) {
+            for (const tool of tieredWrites()) {
                 expect(hostConfirmed(policy, refFor(tool))).toBe(false);
             }
         });
 
         await it('asks about every autonomous and approval tool, whatever kind the agent reports', async () => {
-            for (const tool of [...APPROVAL_TOOLS, ...AUTONOMOUS_TOOLS]) {
+            for (const tool of tieredWrites()) {
                 for (const kind of ['edit', 'write', 'execute', 'other']) {
                     expect(assistantGateAnswer({ tool, kind })).toBe('ask');
                     expect(assistantGateAnswer({ tool: `${MCP_SERVER_NAME}_${tool}`, kind })).toBe('ask');
@@ -451,15 +457,7 @@ export default async () => {
         });
 
         await it('answers only ask or decline, for every tool and kind', async () => {
-            const tools = [
-                ...APPROVAL_TOOLS,
-                ...WITHHELD_TOOLS,
-                ...AUTONOMOUS_TOOLS,
-                'bash',
-                'read',
-                '',
-                'unknown-tool',
-            ];
+            const tools = [...tieredWrites(), ...WITHHELD_TOOLS, 'bash', 'read', '', 'unknown-tool'];
             for (const tool of tools) {
                 for (const kind of ['read', 'edit', 'delete', 'move', 'write', 'execute', 'fetch', 'other', '']) {
                     const answer: string = assistantGateAnswer({ tool, kind });

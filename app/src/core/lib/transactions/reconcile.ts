@@ -3,7 +3,7 @@
  * in the local unified store (camt:/fints:/qonto:).
  *
  * This is the store-based counterpart to the live-Qonto reconciliation in
- * mcp/tools/cross-system.ts. It exists for *closed* accounts (e.g. a dissolved
+ * `core/actions/sync/cross-system.ts`. It exists for *closed* accounts (e.g. a dissolved
  * company) whose history was imported from CAMT exports and is therefore no
  * longer reachable via the Qonto API — the camt: store is the only
  * remaining source of the payment (Zufluss/Abfluss) date and amount.

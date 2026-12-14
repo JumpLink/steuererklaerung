@@ -24,14 +24,10 @@ import { writeManifestFixture } from '../../helpers/manifest-fixture.ts';
 import { CATALOG, listCatalogActions } from '../../../src/core/commands/catalog/index.ts';
 import { clearActions } from '../../../src/core/commands/registry.ts';
 import { resetDeviceIdCache } from '../../../src/core/commands/device.ts';
-import {
-    SELF_QUEUEING_TOOLS,
-    WITHHELD_TOOLS,
-    clearCatalogToolTiers,
-} from '../../../src/core/actions/assistant/write-tiers.ts';
+import { clearCatalogToolTiers } from '../../../src/core/actions/assistant/write-tiers.ts';
 import { needsApproval } from '../../../src/core/actions/assistant/autonomy.ts';
-import { CATALOG_COVERAGE, twinsOf, type CatalogCoverage } from '../../../src/frontends/mcp/catalog-tools.ts';
-import { registerAllCatalogTools } from '../../../src/frontends/mcp/catalog-registry.ts';
+import { CATALOG_COVERAGE, type CatalogCoverage } from '../../../src/frontends/mcp/catalog-tools.ts';
+import { registerAllCatalogTools, withheldToolNames } from '../../../src/frontends/mcp/catalog-registry.ts';
 import { routeWritesThroughCommands } from '../../../src/frontends/mcp/command-layer.ts';
 import { routeWritesThroughApprovals } from '../../../src/frontends/mcp/approvals.ts';
 import { guardTaxOnlyTools } from '../../../src/frontends/mcp/tax-guard.ts';
@@ -83,29 +79,14 @@ export default async () => {
         // ── The pairs ───────────────────────────────────────────────────────────────────────────
 
         await it('has the person-only flag on every withheld tool', async () => {
-            for (const tool of WITHHELD_TOOLS) {
+            expect(withheldToolNames().length).toBeGreaterThan(0);
+            for (const tool of ['submit_filing', 'sign_off_filing']) {
                 expect([tool, CATALOG[tool]?.personOnly]).toStrictEqual([tool, true]);
             }
         });
 
         await it('says self-queueing on the action, not in a name list', async () => {
             expect(CATALOG['request_bank_fetch'].selfQueueing).toBe(true);
-            expect((SELF_QUEUEING_TOOLS as readonly string[]).includes('request_bank_fetch')).toBe(false);
-        });
-
-        await it('flags the approval itself on every action that is a twin by name', async () => {
-            // `twinsOf` finds the twins by the NAME of a hand-written tool. Once that tool is gone the
-            // name finds nothing, so the action must carry the gate (or be person-only) on its own.
-            let twins = 0;
-            for (const action of listCatalogActions()) {
-                if (twinsOf(action.name).length === 0) continue;
-                twins += 1;
-                expect([action.name, action.approval === true || action.personOnly === true]).toStrictEqual([
-                    action.name,
-                    true,
-                ]);
-            }
-            expect(twins).toBeGreaterThan(0);
         });
 
         // ── The guards on a GENERATED tool ──────────────────────────────────────────────────────

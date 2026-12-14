@@ -22,11 +22,14 @@ import { requestSubmission } from '../../../src/core/actions/assistant/submissio
 import { SessionBackupGate } from '../../../src/core/actions/assistant/session-backup.ts';
 import type { AssistantAutonomy } from '../../../src/core/config/schema/app-settings.ts';
 import { isNeverUnattended, isSelfQueueing, writeTierOf } from '../../../src/core/actions/assistant/write-tiers.ts';
-import { APPROVAL_TOOLS, AUTONOMOUS_TOOLS, WITHHELD_TOOLS } from '../../../src/core/actions/assistant/write-tiers.ts';
 import { ASSISTANT_AUTONOMY_ENV, ASSISTANT_ENV } from '../../../src/core/actions/assistant/change-log.ts';
-import { registerCatalogToolTiersForAllGroups } from '../../../src/frontends/mcp/catalog-registry.ts';
+import {
+    registerAllCatalogTools,
+    registerCatalogToolTiersForAllGroups,
+    withheldToolNames,
+} from '../../../src/frontends/mcp/catalog-registry.ts';
 import { awaitApproval, routeWritesThroughApprovals } from '../../../src/frontends/mcp/approvals.ts';
-import { guardAssistantWrites, withholdFromAssistant } from '../../../src/frontends/mcp/write-guard.ts';
+import { guardAssistantWrites } from '../../../src/frontends/mcp/write-guard.ts';
 import type { SubmissionOverview } from '../../../src/core/actions/elster/submission-overview.ts';
 
 type Handler = (...a: unknown[]) => Promise<{ isError?: boolean; content: { text: string }[] }>;
@@ -61,10 +64,28 @@ export default async () => {
 
         const noSleep = { sleep: async () => undefined, now: () => clock };
 
-        await it('has complete, disjoint tier tables', async () => {
-            const all = [...AUTONOMOUS_TOOLS, ...APPROVAL_TOOLS, ...WITHHELD_TOOLS];
-            expect(new Set(all).size).toBe(all.length);
-            expect([...APPROVAL_TOOLS].sort()).toStrictEqual([]);
+        await it('derives exactly one tier for every write, from the action’s own fields', async () => {
+            // The tier is a function of the action (`catalogToolTier`), so a write cannot be in two
+            // tiers; what must hold is that the approval set and the never-offered set are the ones
+            // ADR 0008 names.
+            const writes = listCatalogActions().filter((a) => a.effects !== 'read');
+            const never = new Set(withheldToolNames());
+            const approval = writes
+                .filter((a) => a.approval && !never.has(a.name))
+                .map((a) => a.name)
+                .sort();
+            expect(approval).toStrictEqual([
+                'cancel_outgoing_invoice',
+                'finalize_outgoing_invoice',
+                'finalize_qonto_invoice',
+                'lock_period',
+                'merge_duplicate_invoices',
+                'request_submission',
+                'send_qonto_invoice',
+                'send_recurring_invoice_email',
+            ]);
+            expect(writes.filter((a) => a.approval && never.has(a.name)).map((a) => a.name)).toStrictEqual([]);
+            expect([...never].includes('submit_filing') && [...never].includes('sign_off_filing')).toBe(true);
         });
 
         await it('resolves the autonomy level from the environment, only under the marker', async () => {
@@ -89,10 +110,9 @@ export default async () => {
 
         await it('never lists a withheld tool', async () => {
             const { server, handlers } = stubServer();
-            withholdFromAssistant(server);
-            for (const t of WITHHELD_TOOLS)
-                server.registerTool(t, { annotations: { readOnlyHint: false } } as never, (async () => ({})) as never);
-            expect(Object.keys(handlers)).toStrictEqual([]);
+            registerAllCatalogTools(server);
+            for (const t of withheldToolNames()) expect([t, t in handlers]).toStrictEqual([t, false]);
+            expect(Object.keys(handlers).length > 0).toBe(true);
         });
 
         function routed(autonomy: AssistantAutonomy) {
@@ -309,10 +329,9 @@ export default async () => {
         await it('never registers a withheld tool under full', async () => {
             const { server, handlers } = stubServer();
             routeWritesThroughApprovals(server, { session: 'ses_t', autonomy: 'full', store });
-            withholdFromAssistant(server);
-            for (const t of WITHHELD_TOOLS)
-                server.registerTool(t, { annotations: { readOnlyHint: false } } as never, (async () => ({})) as never);
-            expect(Object.keys(handlers)).toStrictEqual([]);
+            registerAllCatalogTools(server);
+            for (const t of withheldToolNames()) expect([t, t in handlers]).toStrictEqual([t, false]);
+            expect(Object.keys(handlers).length > 0).toBe(true);
         });
 
         await it('refuses request_submission when the return is not ready', async () => {

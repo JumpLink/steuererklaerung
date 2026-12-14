@@ -3,9 +3,9 @@
  *
  * One server serves a mixed workspace — a German GbR next to a bookkeeping-only entity — so the
  * tools cannot be filtered at registration: `gewst_report` is right for one entity and wrong
- * for the other. Instead each listed tool checks the entity of THIS call (`entity`, else the same
+ * for the other. Instead each tool whose catalog action declares `requiresCapability` checks the entity of THIS call (`entity`, else the same
  * default the tool itself falls back to) and answers with a clear error. Mixed tools (EÜR report,
- * classification, bookings, invoices, the filing register) are not listed and keep working.
+ * classification, bookings, invoices, the filing register) declare no capability and keep working.
  */
 
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';

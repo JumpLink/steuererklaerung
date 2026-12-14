@@ -63,6 +63,7 @@ import { lastSectionStore, resolveLastSection } from './last-section.ts';
 import { BhAssistentPanel } from './assistent-panel.ts';
 import { BhLotsmanPanel } from './lotsman-panel.ts';
 import { lotsmanEmbedPlan } from '../../core/actions/assistant/lotsman-embed.ts';
+import { registerWithheldCatalogTools } from '../mcp/catalog-registry.ts';
 import { currentMcpInstallation } from './self-launch.ts';
 
 import Template from './window.blp';
@@ -359,6 +360,8 @@ export class MainWindow extends Adw.ApplicationWindow {
      * `null` plan therefore leaves the stack with the one page the template declares.
      */
     private buildLotsmanPane(): void {
+        // The withheld writes come from the catalog's own flags; the gate and the host list need them.
+        registerWithheldCatalogTools();
         const plan = lotsmanEmbedPlan({ installation: currentMcpInstallation() });
         if (!plan) return;
         const panel = new BhLotsmanPanel();
