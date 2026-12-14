@@ -26,8 +26,8 @@ import { CATALOG } from './index.ts';
 /** How a caller runs an action. */
 export interface RunActionOptions {
     /**
-     * Where the command came from. `desktop` for the app; the MCP server has its own path and
-     * does not use this helper.
+     * Where the command came from: `desktop` for the app, `cli` for the terminal. The MCP server
+     * has its own path and does not use this helper.
      */
     origin: CommandOrigin;
     /** Where the journal lives. Defaults to the app's ledger. */
@@ -81,7 +81,7 @@ export async function runAction(name: string, input: unknown, opts: RunActionOpt
         if (!parsed.success) {
             throw new Error(`The input for ${name} does not fit its schema: ${parsed.error.message}`);
         }
-        return action.run(parsed.data, { extra: opts.context?.extra });
+        return action.run(parsed.data, { ...opts.context, origin: opts.origin });
     }
 
     const now = opts.now ?? (() => new Date());

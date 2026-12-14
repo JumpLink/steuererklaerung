@@ -14,6 +14,7 @@
 import type { z } from 'zod';
 import type { McpGroup } from '../config/schema/app-settings.ts';
 import type { Capability } from '../countries/types.ts';
+import type { CommandOrigin } from './envelope.ts';
 
 /** The zod shape an action's input must have. */
 export type ActionInputSchema = z.ZodObject<z.ZodRawShape>;
@@ -26,6 +27,8 @@ export type ActionInputSchema = z.ZodObject<z.ZodRawShape>;
 export interface CommandContext {
     /** The transport's request context (the MCP `extra`). */
     extra?: unknown;
+    /** Where the call came from — set by the command layer, never by the caller. */
+    origin?: CommandOrigin;
 }
 
 /**

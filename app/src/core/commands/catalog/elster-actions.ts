@@ -60,6 +60,7 @@ import {
     zuPruefenFor,
 } from '../../actions/elster/elster-views.ts';
 import type { ElsterConfig } from '../../config/schema/elster.ts';
+import { decidedByOf } from '../decided-by.ts';
 
 /** The year a report is about. */
 const yearSchema = z.number().int().min(1990).max(2100).describe('The tax year the report is about, e.g. 2025.');
@@ -512,13 +513,13 @@ export const ELSTER_ACTIONS = {
         }),
         effects: 'external',
         idempotent: true,
-        run: (input) =>
+        run: (input, context) =>
             erstattungVerknuepfenFor(
                 input.entityId,
                 input.year,
                 input.transactionId,
                 input.originalTransactionId,
-                input.decidedBy ?? 'mcp',
+                decidedByOf(context, input.decidedBy),
             ),
     }),
 
@@ -545,13 +546,13 @@ export const ELSTER_ACTIONS = {
         }),
         effects: 'external',
         idempotent: true,
-        run: (input) =>
+        run: (input, context) =>
             erstattungAblehnenFor(
                 input.entityId,
                 input.year,
                 input.transactionId,
                 input.originalTransactionId,
-                input.decidedBy ?? 'mcp',
+                decidedByOf(context, input.decidedBy),
             ),
     }),
 

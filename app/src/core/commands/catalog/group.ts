@@ -24,7 +24,7 @@
  */
 
 import type { z } from 'zod';
-import { defineAction, type ActionGuards, type TypedActionDefinition } from '../registry.ts';
+import { defineAction, type ActionGuards, type CommandContext, type TypedActionDefinition } from '../registry.ts';
 import { MCP_GROUPS, type McpGroup } from '../../config/schema/app-settings.ts';
 
 /** The group names a catalog action may use. */
@@ -60,7 +60,7 @@ export function defineCatalogAction<Shape extends z.ZodRawShape>(
         approval?: boolean;
         approvalReason?: string;
         rejection?: (answer: unknown) => string | null;
-        run(input: z.infer<z.ZodObject<Shape>>, context?: { extra?: unknown }): Promise<unknown> | unknown;
+        run(input: z.infer<z.ZodObject<Shape>>, context?: CommandContext): Promise<unknown> | unknown;
     } & ActionGuards,
 ): TypedActionDefinition<z.infer<z.ZodObject<Shape>>> {
     if (!isMcpGroup(definition.group)) {
