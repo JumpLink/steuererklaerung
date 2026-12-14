@@ -30,13 +30,7 @@
  */
 
 import { CATALOG, listCatalogActions } from '../../core/commands/catalog/index.ts';
-import { isPersonOnly, personOnlyReasonOf, secretFieldsOf, SECRET_FIELD } from '../../core/commands/catalog/risks.ts';
-
-/**
- * The field names whose value is a secret — the same rule `redactSecrets` applies to the
- * journal's input. Matched at any depth, in camelCase and snake_case alike.
- */
-export { SECRET_FIELD };
+import { isPersonOnly, personOnlyReasonOf, secretFieldsOf } from '../../core/commands/catalog/risks.ts';
 
 /** One catalog action's state. */
 export type CatalogCoverage = { state: 'generated' } | { state: 'exempt'; reason: string };
