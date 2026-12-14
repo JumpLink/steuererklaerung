@@ -4,7 +4,7 @@
  *
  * ## Why this module exists
  *
- * The hand-written MCP tools in `frontends/mcp/tools/elster.ts` resolved the entity, built the
+ * The MCP tools of the ELSTER group (hand-written until step 2c, PR 6) resolved the entity, built the
  * presenter session and called the presenters themselves. That is a frontend decision inside a
  * tool: the CLI and the desktop had no way to ask the same question and get the same answer, and
  * every fix had to be written twice.

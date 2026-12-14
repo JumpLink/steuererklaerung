@@ -352,18 +352,3 @@ function isBinarySchema(schema: z.ZodType): boolean {
         return false;
     }
 }
-
-/**
- * Whether a catalog action is a TWIN of one of the gated writes — the same write under another
- * name.
- *
- * The catalog names a write after the VERB (`cancel_outgoing_invoice`), the MCP tools after the
- * OBJECT (`remove_filing`). So a twin is an action whose name is the gated tool's name, or whose
- * verb is the gated tool's verb.
- *
- * @param gated the gated tool names (approval or withheld) — the caller owns that list.
- */
-export function isTwinOf(actionName: string, gated: readonly string[]): boolean {
-    const verb = actionName.split('_')[0] ?? actionName;
-    return gated.some((tool) => tool === actionName || (tool.split('_').pop() ?? tool) === verb);
-}

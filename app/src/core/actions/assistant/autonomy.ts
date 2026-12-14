@@ -44,10 +44,9 @@ export function writesExposed(mcp: McpSettings, env: Env = process.env): boolean
 /**
  * Whether a write tool's call waits for the person's approval at this autonomy level.
  *
- * The answer comes from the tool's TIER, not from a name list: `writeTierOf` knows the hand-written
- * tools' tiers AND the tiers of the generated catalog tools (a catalog action that carries the
- * approval flag keeps its gate, whichever name it is exposed under). So a generated tool queues
- * exactly like a hand-written one — there is no second path around ADR 0008.
+ * The answer comes from the tool's TIER, not from a name list: `writeTierOf` knows the tier the
+ * catalog action's own fields give it (an action that carries the approval flag keeps its gate,
+ * whichever name it is exposed under). There is no second path around ADR 0008.
  *
  * `full` asks for nothing except what {@link isNeverUnattended} names. A self-queueing tool answers
  * `false` at every level because it queues itself; the check after it keeps a NEVER_UNATTENDED tool

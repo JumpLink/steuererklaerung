@@ -6,11 +6,9 @@
  * precondition, the approval gate, the self-queueing flag, the effects, the group and the
  * annotations. Two kinds of test make that true:
  *
- *   - PAIR tests compare each hand-written tool with the action that stands for it
- *     (`handCounterpartOf`): whatever the tool guards, the action guards the same — so deleting
- *     the tool later loses nothing;
- *   - BEHAVIOUR tests run the guard on a GENERATED tool. The counterparts are `covered` today, so
- *     the tests flip their coverage to `generated` for the length of one test and restore it.
+ *   - FIELD tests read the guard off the action (the flags a withheld or self-queueing tool carries);
+ *   - BEHAVIOUR tests run the guard on a GENERATED tool. Some actions are not generated (a person-only
+ *     one), so the tests flip their coverage to `generated` for the length of one test and restore it.
  *
  * A temp ledger and a temp manifest throughout — nothing writes real data.
  */
@@ -23,30 +21,16 @@ import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { migrate, openLedger, rowHash, upsertContact, listCommands } from '@steuererklaerung/store';
 
 import { writeManifestFixture } from '../../helpers/manifest-fixture.ts';
-import { DEFAULT_SYNC_CONFIG } from '../../../src/core/config/schema/paperless.ts';
-import { MCP_GROUPS } from '../../../src/core/config/index.ts';
-import type { AppContext } from '../../../src/core/context.ts';
 import { CATALOG, listCatalogActions } from '../../../src/core/commands/catalog/index.ts';
 import { clearActions } from '../../../src/core/commands/registry.ts';
 import { resetDeviceIdCache } from '../../../src/core/commands/device.ts';
-import {
-    APPROVAL_TOOLS,
-    SELF_QUEUEING_TOOLS,
-    WITHHELD_TOOLS,
-    clearCatalogToolTiers,
-} from '../../../src/core/actions/assistant/write-tiers.ts';
+import { clearCatalogToolTiers } from '../../../src/core/actions/assistant/write-tiers.ts';
 import { needsApproval } from '../../../src/core/actions/assistant/autonomy.ts';
-import {
-    CATALOG_COVERAGE,
-    handCounterpartOf,
-    twinsOf,
-    type CatalogCoverage,
-} from '../../../src/frontends/mcp/catalog-tools.ts';
-import { registerAllCatalogTools } from '../../../src/frontends/mcp/catalog-registry.ts';
-import { GROUP_REGISTRARS } from '../../../src/frontends/mcp/server.ts';
-import { routeWritesThroughCommands, TOOL_EFFECTS } from '../../../src/frontends/mcp/command-layer.ts';
+import { CATALOG_COVERAGE, type CatalogCoverage } from '../../../src/frontends/mcp/catalog-tools.ts';
+import { registerAllCatalogTools, withheldToolNames } from '../../../src/frontends/mcp/catalog-registry.ts';
+import { routeWritesThroughCommands } from '../../../src/frontends/mcp/command-layer.ts';
 import { routeWritesThroughApprovals } from '../../../src/frontends/mcp/approvals.ts';
-import { guardTaxOnlyTools, TAX_ONLY_TOOLS } from '../../../src/frontends/mcp/tax-guard.ts';
+import { guardTaxOnlyTools } from '../../../src/frontends/mcp/tax-guard.ts';
 
 type Handler = (...a: unknown[]) => unknown;
 type ToolResult = { isError?: boolean; content: { text: string }[] };
@@ -90,122 +74,19 @@ function journalRows(dbPath: string) {
     }
 }
 
-/**
- * Pairs whose effects differ ON PURPOSE: the action is only one branch of the hand-written tool,
- * and that branch never builds the presenter session (no EÜR aggregate, no document list).
- */
-const EFFECTS_EXCEPTIONS: Record<string, string> = {
-    set_project_assignment: 'entscheideProjekt writes the ledger only — the session-building branch is assign_project.',
-    unassign_project:
-        'nimmProjektEntscheidungZurueck writes the ledger only — the session-building branch is assign_project.',
-};
-
-/** Every action with a hand-written counterpart: [action, tool]. */
-function pairs(): [string, string][] {
-    const out: [string, string][] = [];
-    for (const action of listCatalogActions()) {
-        const tool = handCounterpartOf(action.name);
-        if (tool) out.push([action.name, tool]);
-    }
-    return out;
-}
-
 export default async () => {
     await describe('action guards (counterparts of the hand-written tools)', async () => {
         // ── The pairs ───────────────────────────────────────────────────────────────────────────
 
-        await it('has the tax guard on the counterpart of every tax-only tool', async () => {
-            for (const [action, tool] of pairs()) {
-                expect([action, CATALOG[action].requiresCapability]).toStrictEqual([action, TAX_ONLY_TOOLS[tool]]);
-                expect([action, CATALOG[action].defaultEntityKind]).toStrictEqual([
-                    action,
-                    tool === 'elster_zve' ? 'privat' : undefined,
-                ]);
+        await it('has the person-only flag on every withheld tool', async () => {
+            expect(withheldToolNames().length).toBeGreaterThan(0);
+            for (const tool of ['submit_filing', 'sign_off_filing']) {
+                expect([tool, CATALOG[tool]?.personOnly]).toStrictEqual([tool, true]);
             }
         });
 
-        await it('has the row-hash precondition on the counterpart of every guarded write', async () => {
-            for (const [action, tool] of pairs()) {
-                // No hand-written tool carries a precondition any more, so no counterpart may either.
-                expect([action, tool, CATALOG[action].precondition]).toStrictEqual([action, tool, undefined]);
-            }
-        });
-
-        await it('has the approval gate on the counterpart of every approval tool, person-only on a withheld one', async () => {
-            const counterparts = new Map(pairs().map(([action, tool]) => [tool, action]));
-            for (const tool of APPROVAL_TOOLS) {
-                // `request_submission` has no catalog action yet (PR 7 decides how it is exposed).
-                if (tool === 'request_submission') continue;
-                const action = counterparts.get(tool);
-                expect([tool, action === undefined]).toStrictEqual([tool, false]);
-                expect([tool, CATALOG[action!].approval]).toStrictEqual([tool, true]);
-                expect([tool, (CATALOG[action!].approvalReason?.length ?? 0) > 0]).toStrictEqual([tool, true]);
-            }
-            for (const tool of WITHHELD_TOOLS) {
-                const action = counterparts.get(tool);
-                expect([tool, CATALOG[action!]?.personOnly]).toStrictEqual([tool, true]);
-            }
-        });
-
-        await it('has the self-queueing flag on the counterpart of every self-queueing tool', async () => {
-            const counterparts = new Map(pairs().map(([action, tool]) => [tool, action]));
-            for (const tool of SELF_QUEUEING_TOOLS) {
-                const action = counterparts.get(tool);
-                if (!action) continue; // `request_submission`: no action yet.
-                expect([tool, CATALOG[action].selfQueueing]).toStrictEqual([tool, true]);
-            }
-            // The one generated self-queueing tool says it on the action, not in a name list.
+        await it('says self-queueing on the action, not in a name list', async () => {
             expect(CATALOG['request_bank_fetch'].selfQueueing).toBe(true);
-            expect((SELF_QUEUEING_TOOLS as readonly string[]).includes('request_bank_fetch')).toBe(false);
-        });
-
-        await it('flags the approval itself on every action that is a twin by name', async () => {
-            // `twinsOf` finds the twins by the NAME of a hand-written tool. Once that tool is gone the
-            // name finds nothing, so the action must carry the gate (or be person-only) on its own.
-            let twins = 0;
-            for (const action of listCatalogActions()) {
-                if (twinsOf(action.name).length === 0) continue;
-                twins += 1;
-                expect([action.name, action.approval === true || action.personOnly === true]).toStrictEqual([
-                    action.name,
-                    true,
-                ]);
-            }
-            expect(twins).toBeGreaterThan(0);
-        });
-
-        await it('gives the counterpart of every hand-written write the same effects', async () => {
-            const wrong: string[] = [];
-            for (const [action, tool] of pairs()) {
-                const hand = TOOL_EFFECTS[tool];
-                if (!hand || EFFECTS_EXCEPTIONS[action]) continue;
-                if (CATALOG[action].effects !== hand)
-                    wrong.push(`${action}:${CATALOG[action].effects}!=${tool}:${hand}`);
-            }
-            expect(wrong).toStrictEqual([]);
-        });
-
-        await it('puts the counterpart in the group of the hand-written tool', async () => {
-            // The group switch must move the same tools before and after the tool is deleted.
-            const groupOf: Record<string, string> = {};
-            for (const group of MCP_GROUPS) {
-                const { server } = stubServer();
-                const names: string[] = [];
-                const orig = server.registerTool;
-                server.registerTool = ((name: string, ...rest: unknown[]) => {
-                    names.push(name);
-                    return (orig as (...a: unknown[]) => unknown)(name, ...rest);
-                }) as typeof server.registerTool;
-                GROUP_REGISTRARS[group](server, { config: DEFAULT_SYNC_CONFIG } as unknown as AppContext);
-                for (const name of names) groupOf[name] = group;
-            }
-            const wrong: string[] = [];
-            for (const [action, tool] of pairs()) {
-                if (!groupOf[tool]) continue;
-                if (CATALOG[action].group !== groupOf[tool])
-                    wrong.push(`${action}:${CATALOG[action].group}!=${tool}:${groupOf[tool]}`);
-            }
-            expect(wrong).toStrictEqual([]);
         });
 
         // ── The guards on a GENERATED tool ──────────────────────────────────────────────────────

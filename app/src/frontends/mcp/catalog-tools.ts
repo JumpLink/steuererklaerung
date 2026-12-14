@@ -3,16 +3,13 @@
  *
  * The catalog (`src/core/commands/catalog/`) is the ONE list of the core writes: 93 named,
  * versioned actions with a zod input, a description for an agent and an `effects` classification.
- * The MCP server has its own hand-written tools. Until now the two lists knew nothing of each
- * other, and nothing said which core write a tool stood for.
+ * Every MCP tool is a catalog action (issue #304, step 2c): the one protocol tool of the
+ * frontend, `assistant_await_approval` in `approvals.ts`, is not a core write and is not counted
+ * here as a missing action.
  *
  * Every catalog action is in EXACTLY ONE state:
  *
- *   - `covered: '<tool name>'` — a hand-written tool already does this write. The tool stays the
- *     one an agent calls. A tool that does the write with FEWER capabilities is still `covered` —
- *     the comment says what is missing, so the gap is visible and not forgotten.
- *   - `generated` — no tool does this write yet, so the server exposes the catalog action AS a
- *     tool, named exactly like the action. The tool's schema is the action's zod shape, its
+ *   - `generated` — the server exposes the catalog action AS a tool, named exactly like the action. The tool's schema is the action's zod shape, its
  *     description is the action's description, and its handler runs the action.
  *   - `exempt: '<reason>'` — the action is deliberately NOT exposed. Three reasons are mandatory:
  *
@@ -22,29 +19,18 @@
  *        path through an agent: the field would end up in the model provider's request. The check
  *        is DERIVED from the schema, not written by hand, so a new secret field is caught when it
  *        appears.
- *     2. **A way around ADR 0008.** The approval-gated tools and the withheld tools exist because
- *        an agent must not decide them alone. A catalog twin of one of them would be a second,
- *        ungated door to the same write — so it is either `covered` by that very tool or `exempt`.
- *     3. **A person-only write.** The action changes what the assistant or any agent may do,
+ *     2. **A person-only write.** The action changes what the assistant or any agent may do,
  *        records the person's own consent, changes where the data or the backups go, or signs and
  *        submits. Only the person may run it — an agent that may change the gate governs itself,
  *        and an agent that may move the backup recipient holds the key to the data. The flag is
- *        the action's own (`personOnly`), and the check is DERIVED from it, like the two above.
+ *        the action's own (`personOnly`), and the check is DERIVED from it, like the one above.
  *
  * The table is DATA, not logic: one entry per catalog action, nothing derived at runtime. Tests
- * assert that every catalog action appears exactly once, that every `covered` name is a registered
- * tool, and that none of the three mandatory exemptions is violated.
+ * assert that every catalog action appears exactly once and that none of the two mandatory exemptions is violated.
  */
 
 import { CATALOG, listCatalogActions } from '../../core/commands/catalog/index.ts';
-import {
-    isPersonOnly,
-    isTwinOf,
-    personOnlyReasonOf,
-    secretFieldsOf,
-    SECRET_FIELD,
-} from '../../core/commands/catalog/risks.ts';
-import { APPROVAL_TOOLS, WITHHELD_TOOLS } from '../../core/actions/assistant/write-tiers.ts';
+import { isPersonOnly, personOnlyReasonOf, secretFieldsOf, SECRET_FIELD } from '../../core/commands/catalog/risks.ts';
 
 /**
  * The field names whose value is a secret — the same rule `redactSecrets` applies to the
@@ -53,16 +39,7 @@ import { APPROVAL_TOOLS, WITHHELD_TOOLS } from '../../core/actions/assistant/wri
 export { SECRET_FIELD };
 
 /** One catalog action's state. */
-export type CatalogCoverage =
-    | {
-          state: 'covered';
-          /** The hand-written tool that does this write. */
-          tool: string;
-          /** What the tool cannot do, when it cannot do everything. */
-          missing?: string;
-      }
-    | { state: 'generated' }
-    | { state: 'exempt'; reason: string };
+export type CatalogCoverage = { state: 'generated' } | { state: 'exempt'; reason: string };
 
 /**
  * The coverage table: one entry per catalog action.
@@ -240,23 +217,27 @@ export const CATALOG_COVERAGE: Record<string, CatalogCoverage> = {
     review_document_metadata: { state: 'generated' },
 
     // ── The filings ─────────────────────────────────────────────────────────────────────────
-    // `create_filing_snapshot` calls the same createFilingSnapshot.
-    create_filing_snapshot: { state: 'covered', tool: 'create_filing_snapshot' },
-    // `elster_lock_period` calls the same lockLedgerPeriod. The action carries the APPROVAL flag
-    // itself, so it keeps the person's decision whichever name it is exposed under.
-    lock_period: { state: 'covered', tool: 'elster_lock_period' },
-    // A twin of the WITHHELD tool `sign_off_filing`: it would be a second, ungated door to the
-    // person's own confirmation of a return. Exempt — the withheld tool is the only way.
-    // Person-only (d) besides: the sign-off is the person's declaration.
+    create_filing_snapshot: { state: 'generated' },
+    // The action carries the APPROVAL flag itself, so it keeps the person's decision.
+    lock_period: { state: 'generated' },
+    // The reads and the writes that were hand-written tools (step 2c, PR 7). Each calls the same
+    // core function the CLI calls; the snapshot's XML body stays out of every answer.
+    list_filing_snapshots: { state: 'generated' },
+    read_signoff_status: { state: 'generated' },
+    revoke_signoff: { state: 'generated' },
+    check_submit_readiness: { state: 'generated' },
+    record_web_filing: { state: 'generated' },
+    request_submission: { state: 'generated' },
+    // Person-only: the sign-off is the person's declaration. The assistant asks for it through
+    // `request_submission`, whose dialog signs off and sends in one step.
     sign_off_filing: {
         state: 'exempt',
-        reason: 'Twin of the withheld tool `sign_off_filing` (ADR 0008): the assistant must ask for the sign-off through `request_submission`, whose dialog signs off and sends in one step. Person-only (d) besides: the sign-off is the person’s declaration.',
+        reason: 'Person-only (ADR 0008): the sign-off is the person’s declaration. The assistant asks for it through `request_submission`, whose dialog signs off and sends in one step.',
     },
-    // A twin of the WITHHELD tool `submit_filing` — and its input carries the keystore PIN.
-    // Person-only (d) besides: the submission is the person's.
+    // Person-only, and its input carries the keystore PIN.
     submit_filing: {
         state: 'exempt',
-        reason: 'Twin of the withheld tool `submit_filing` (ADR 0008) and its input carries the keystore PIN: an agent that sees the field asks the person for the PIN in the chat, and the PIN goes to the model provider. Person-only (d) besides: the submission is the person’s.',
+        reason: 'Person-only (ADR 0008), and its input carries the keystore PIN: an agent that sees the field asks the person for the PIN in the chat, and the PIN goes to the model provider. The submission is the person’s.',
     },
 
     // ── The manifest (the config file) ──────────────────────────────────────────────────────
@@ -323,8 +304,8 @@ export const CATALOG_COVERAGE: Record<string, CatalogCoverage> = {
     send_recurring_invoice_email: { state: 'generated' },
 
     // ── The zvE (the tax assessment) ────────────────────────────────────────────────────────
-    // `elster_zve` only READS the recorded years — it never writes. So the three writes need
-    // their own actions; the proposal reads a Paperless document and writes nothing.
+    // `read_zve` reads the recorded years; the three actions beside it write them or propose one.
+    read_zve: { state: 'generated' },
     record_zve: { state: 'generated' },
     remove_zve: { state: 'generated' },
     suggest_zve: { state: 'generated' },
@@ -717,46 +698,6 @@ export function generatedActions(): string[] {
         .sort();
 }
 
-/** The catalog actions a hand-written tool already covers, by name. */
-export function coveredActions(): string[] {
-    return Object.entries(CATALOG_COVERAGE)
-        .filter(([, coverage]) => coverage.state === 'covered')
-        .map(([name]) => name)
-        .sort();
-}
-
-/**
- * The actions whose hand-written tool does the SAME write only in part, or that the coverage table
- * does not name because the action is `generated` (or exempt) and the tool still exists — action →
- * the hand-written tool it stands in for.
- *
- * Together with the `covered` entries these are the PAIRS the guard tests compare: whatever a
- * hand-written tool guards (tax capability, row hash, approval, effects, group), its counterpart
- * action must guard the same, so deleting the tool loses nothing. An entry leaves this table with
- * the tool it names (issue #304, step 2c).
- */
-export const PARTIAL_COUNTERPARTS: Readonly<Record<string, string>> = {
-    // The tool's readiness adds the snapshot.
-    tax_return_plan: 'elster_submit_readiness',
-    // `elster_zve` is the READ of the recorded years; its three writes are catalog actions.
-    record_zve: 'elster_zve',
-    remove_zve: 'elster_zve',
-    suggest_zve: 'elster_zve',
-    // The twins of the withheld tools (exempt: the tool is the only door).
-    sign_off_filing: 'sign_off_filing',
-    submit_filing: 'submit_filing',
-};
-
-/**
- * The hand-written tool that stands for this catalog action — a `covered` tool or a
- * {@link PARTIAL_COUNTERPARTS} entry — or `null` when no hand-written tool does.
- */
-export function handCounterpartOf(actionName: string): string | null {
-    const coverage = CATALOG_COVERAGE[actionName];
-    if (coverage?.state === 'covered') return coverage.tool;
-    return PARTIAL_COUNTERPARTS[actionName] ?? null;
-}
-
 /** The catalog actions that are deliberately not exposed, by name. */
 export function exemptActions(): string[] {
     return Object.entries(CATALOG_COVERAGE)
@@ -781,31 +722,11 @@ export function personOnlyExemptions(): { name: string; reason: string }[] {
 }
 
 /**
- * The approval-gated and withheld tools a catalog action is a TWIN of — a second door to the
- * same write, which would let an agent decide alone what ADR 0008 reserves for the person.
- *
- * A twin says the same thing as the gated tool, in the naming style of its own list: the catalog
- * names a write after the VERB (`cancel_outgoing_invoice`), the MCP tools after the OBJECT
- * (`remove_filing`). So a twin is an action whose name is the tool's name, or whose verb is the
- * tool's verb: `submit_filing` is a twin of `submit_filing`.
- *
- * Only a CATALOG action can have a twin — a name that is not in the catalog is not an action at
- * all, so the answer for it is the empty list.
- */
-export function twinsOf(actionName: string): string[] {
-    if (!CATALOG[actionName]) return [];
-    return [...APPROVAL_TOOLS, ...WITHHELD_TOOLS].filter((tool) => isTwinOf(actionName, [tool]));
-}
-
-/**
  * Whether an action may be exposed as a generated tool.
  *
- * Three things forbid it, and all three are DERIVED, so a new catalog action cannot slip past
- * them:
+ * Two things forbid it, and both are DERIVED, so a new catalog action cannot slip past them:
  *
  *   - a **secret** in the input (the field names the core's redaction rule names);
- *   - a **twin** of an approval-gated or withheld tool — a second, ungated door to a write ADR
- *     0008 reserves for the person;
  *   - the action being **person-only** — it changes what the assistant may do, records the
  *     person's own consent, changes where the data or the backups go, or signs and submits.
  */
@@ -814,7 +735,7 @@ export function mayBeGenerated(actionName: string): boolean {
     if (!coverage || coverage.state !== 'generated') return false;
     if (secretFieldsOf(actionName).length > 0) return false;
     if (isPersonOnly(actionName)) return false;
-    return twinsOf(actionName).length === 0;
+    return true;
 }
 
 /**
@@ -822,8 +743,8 @@ export function mayBeGenerated(actionName: string): boolean {
  *
  * The command layer asks this for every write tool it wraps. For a generated tool the answer is
  * the catalog action, so the command the journal records IS the catalog action: its name, its
- * schema version, its input schema, its description and its `effects`. For a hand-written tool
- * the answer is `null` — the command layer builds its own action, as it always did.
+ * schema version, its input schema, its description and its `effects`. For a tool that is no catalog
+ * action (a test's own) the answer is `null` — the command layer builds its own action.
  */
 export function generatedCatalogAction(actionName: string) {
     if (!mayBeGenerated(actionName)) return null;

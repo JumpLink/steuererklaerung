@@ -79,6 +79,12 @@ export interface ActionGuards {
      * runs the call), so the generic approval queue must not wrap it.
      */
     selfQueueing?: boolean;
+    /**
+     * True when the person confirms the call at EVERY autonomy level, `full` included (an
+     * unattended run never transmits to ELSTER, #299). Needs {@link selfQueueing} or `approval`:
+     * something must hold the call back.
+     */
+    neverUnattended?: boolean;
     /** MCP `destructiveHint`: the write deletes or overwrites data. Default false. */
     destructive?: boolean;
     /** MCP `idempotentHint`: calling it again with the same input changes nothing more. Default false. */
@@ -304,7 +310,7 @@ export function defineAction<Shape extends z.ZodRawShape>(
     // about and no row to precondition.
     if (
         definition.effects === 'read' &&
-        (definition.destructive || definition.precondition || definition.selfQueueing)
+        (definition.destructive || definition.precondition || definition.selfQueueing || definition.neverUnattended)
     ) {
         throw new Error(
             `The read ${definition.name} changes nothing, so it cannot be destructive, preconditioned or self-queueing.`,
@@ -331,6 +337,7 @@ export function defineAction<Shape extends z.ZodRawShape>(
         defaultEntityKind: definition.defaultEntityKind,
         precondition: definition.precondition,
         selfQueueing: definition.selfQueueing,
+        neverUnattended: definition.neverUnattended,
         destructive: definition.destructive,
         idempotent: definition.idempotent,
         run: definition.run as (input: unknown, context?: CommandContext) => Promise<unknown> | unknown,

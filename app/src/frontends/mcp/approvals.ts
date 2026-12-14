@@ -23,6 +23,14 @@ import { mcpError, mcpSuccess } from './types.ts';
 
 type Handler = (...a: unknown[]) => unknown;
 
+/**
+ * `assistant_await_approval` is the one tool that is NOT a catalog action, on purpose. It is a
+ * protocol tool of this frontend: it waits for the person's decision and runs the stored call
+ * through the router, and no other frontend has anything like it — the desktop decides in a dialog,
+ * the CLI through `steuer approvals`. A catalog action is a core write every frontend can make;
+ * this is not one, so nothing counts it as a missing catalog action (`CATALOG_COVERAGE`, the
+ * CLI parity table and the tier map leave it out: it is read-only and carries no tier).
+ */
 export const AWAIT_APPROVAL_TOOL = 'assistant_await_approval';
 export const AWAIT_MAX_SECONDS = 600;
 export const AWAIT_DEFAULT_SECONDS = 60;

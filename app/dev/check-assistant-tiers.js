@@ -1,76 +1,123 @@
 #!/usr/bin/env node
-// Every write tool of the MCP server has an approval tier (ADR 0008).
+// Every write tool of the MCP server has exactly one approval tier (ADR 0008), and the tier is a
+// fact of the catalog action, not a name in a list.
 //
-// The assistant calls this app's write tools, and what happens depends on the tool: autonomous (it
-// just runs), approval (queued until the person decides) or withheld (never offered). The tiers are written out in `src/core/actions/assistant/write-tiers.ts`; this gate
-// makes sure that list cannot fall behind the tools. It reads `registerTool(` calls by source text,
-// like the other `check:*` gates, and a write tool is one annotated `readOnlyHint: false`.
+// A tool is a catalog action (`src/core/commands/catalog/`). Its tier is DERIVED from the action's
+// own fields (`catalogToolTier` in `write-tiers.ts`): `effects: 'read'` has none, `approval: true`
+// is approval, a `personOnly` action is never offered, everything else is autonomous. That
+// derivation returns one tier by construction, so what this gate pins is the part a person must
+// decide on purpose: WHICH actions are approval-gated and WHICH are never offered. Adding one to
+// either set, or changing a flag that moves an action between them, fails here until the set
+// below says so in the same commit.
 //
-// Red when:
-//   - a write tool is in no tier (the new tool nobody classified),
-//   - a name is in two tiers, or twice in one,
-//   - a tiered name is no write tool any more (renamed, removed, or made read-only) — so the list
-//     cannot rot,
-//   - a write tool is registered under a name this scan cannot read (a variable), because a tool
-//     it cannot see is a tool it cannot tier.
+// It reads the catalog by source text, like the other `check:*` gates (node cannot load the
+// TypeScript catalog). Red when:
+//   - an action's name or `effects` cannot be read (a tool this scan cannot see is one it cannot tier),
+//   - a write is both `approval` and `personOnly` (two tiers),
+//   - `neverUnattended` is set on an action nothing holds back (no `approval`, no `selfQueueing`),
+//   - the approval set or the never-offered set differs from the one pinned here.
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const ROOT = new URL('..', import.meta.url).pathname;
-const TOOLS_DIR = join(ROOT, 'src/frontends/mcp/tools');
-const TIERS_FILE = join(ROOT, 'src/core/actions/assistant/write-tiers.ts');
+const CATALOG_DIR = join(ROOT, 'src/core/commands/catalog');
 
-/** Names in `export const <const> = [ 'a', 'b', ] as const;`. */
-function tierList(source, constName) {
-    const match = new RegExp(`export const ${constName} = \\[([^\\]]*)\\] as const;`).exec(source);
-    if (!match) {
-        console.error(`check:assistant-tiers: ${constName} not found in ${TIERS_FILE}`);
-        process.exit(1);
-    }
-    // A commented-out name is not a tiered one.
-    const body = match[1].replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
-    return [...body.matchAll(/'([^']+)'/g)].map((m) => m[1]);
-}
+/** The writes the person decides, at every autonomy level above `full`. Keep sorted. */
+const APPROVAL = [
+    'cancel_outgoing_invoice',
+    'finalize_outgoing_invoice',
+    'finalize_qonto_invoice',
+    'lock_period',
+    'merge_duplicate_invoices',
+    'request_submission',
+    'send_qonto_invoice',
+    'send_recurring_invoice_email',
+];
 
-const writes = new Set();
+/** The writes never offered to an agent: only the person runs them. Keep sorted. */
+const NEVER_OFFERED = [
+    'acknowledge_privacy',
+    'apply_entity_setup',
+    'config_migrate',
+    'connect_fints',
+    'decide_approval_request',
+    'delete_mailbox_password',
+    'patch_entity_section',
+    'patch_user_settings',
+    'restore_backup',
+    'save_app_settings',
+    'save_entity_dms',
+    'save_entity_invoicing',
+    'save_eric_home',
+    'save_keystore_path',
+    'sign_off_filing',
+    'submit_filing',
+];
+
+const actions = [];
 const unreadable = [];
-for (const file of readdirSync(TOOLS_DIR).filter((f) => f.endsWith('.ts'))) {
-    const chunks = readFileSync(join(TOOLS_DIR, file), 'utf-8')
-        .split(/\bregisterTool\(/)
+for (const file of readdirSync(CATALOG_DIR).filter((f) => f.endsWith('.ts') && f !== 'group.ts')) {
+    const chunks = readFileSync(join(CATALOG_DIR, file), 'utf-8')
+        .split(/\bdefine(?:Catalog)?Action\(\{/)
         .slice(1);
     for (const chunk of chunks) {
-        // A chunk ends where the next registration starts, so the first hint belongs to this tool.
-        if (/\breadOnlyHint:\s*(true|false)/.exec(chunk)?.[1] !== 'false') continue;
-        const name = /^\s*'([^']+)'/.exec(chunk)?.[1];
-        if (name) writes.add(name);
-        else unreadable.push(`${file}: ${chunk.slice(0, 40).replace(/\s+/g, ' ')}`);
+        const name = /^\s*name:\s*'([^']+)'/m.exec(chunk)?.[1];
+        const effects = /^\s*effects:\s*'(read|local|external)'/m.exec(chunk)?.[1];
+        // A read built by a factory takes its name as a variable; a read has no tier to pin.
+        if (!name && effects === 'read') continue;
+        if (!name || !effects) {
+            unreadable.push(`${file}: ${chunk.slice(0, 50).replace(/\s+/g, ' ')}`);
+            continue;
+        }
+        const flag = (key) => new RegExp(`^\\s*${key}:\\s*true`, 'm').test(chunk);
+        actions.push({
+            name,
+            effects,
+            approval: flag('approval'),
+            personOnly: flag('personOnly'),
+            selfQueueing: flag('selfQueueing'),
+            neverUnattended: flag('neverUnattended'),
+        });
     }
 }
 
-const source = readFileSync(TIERS_FILE, 'utf-8');
-const approval = tierList(source, 'APPROVAL_TOOLS');
-const withheld = tierList(source, 'WITHHELD_TOOLS');
-const autonomous = tierList(source, 'AUTONOMOUS_TOOLS');
-const tiered = [...approval, ...withheld, ...autonomous];
-
 const problems = [];
-for (const name of [...writes].sort()) {
-    if (!tiered.includes(name)) problems.push(`write tool without a tier: ${name}`);
+for (const line of unreadable) problems.push(`action with a name or effects this gate cannot read: ${line}`);
+for (const a of actions) {
+    if (a.effects === 'read') continue;
+    if (a.approval && a.personOnly) problems.push(`in two tiers (approval and person-only): ${a.name}`);
+    if (a.neverUnattended && !a.approval && !a.selfQueueing) {
+        problems.push(`never-unattended but nothing holds it back (no approval, no selfQueueing): ${a.name}`);
+    }
 }
-for (const name of new Set(tiered)) {
-    if (tiered.filter((n) => n === name).length > 1) problems.push(`in more than one place: ${name}`);
-    if (!writes.has(name)) problems.push(`tiered but not a write tool: ${name}`);
+
+const writes = actions.filter((a) => a.effects !== 'read');
+const approval = writes
+    .filter((a) => a.approval)
+    .map((a) => a.name)
+    .sort();
+const neverOffered = writes
+    .filter((a) => a.personOnly)
+    .map((a) => a.name)
+    .sort();
+for (const [label, found, pinned] of [
+    ['approval', approval, APPROVAL],
+    ['never offered', neverOffered, NEVER_OFFERED],
+]) {
+    for (const name of found)
+        if (!pinned.includes(name)) problems.push(`${label}, but not pinned in this gate: ${name}`);
+    for (const name of pinned)
+        if (!found.includes(name)) problems.push(`pinned as ${label}, but no such write: ${name}`);
 }
-for (const line of unreadable) problems.push(`write tool with a name this gate cannot read: ${line}`);
 
 if (problems.length > 0) {
-    console.error('check:assistant-tiers FAILED — write-tiers.ts and the MCP write tools disagree:');
+    console.error('check:assistant-tiers FAILED — the catalog and the pinned tier sets disagree:');
     for (const p of problems) console.error(`  - ${p}`);
     console.error(
-        'Put each write tool in APPROVAL_TOOLS, WITHHELD_TOOLS or AUTONOMOUS_TOOLS (docs/adr/0008-assistant-autonomy-and-approvals.md).',
+        'Decide the tier on the action (approval / personOnly) and pin it in dev/check-assistant-tiers.js (docs/adr/0008-assistant-autonomy-and-approvals.md).',
     );
     process.exit(1);
 }
 console.log(
-    `check:assistant-tiers: ${writes.size} write tools, ${autonomous.length} autonomous, ${approval.length} approval, ${withheld.length} withheld.`,
+    `check:assistant-tiers: ${writes.length} write actions, ${approval.length} approval, ${neverOffered.length} never offered.`,
 );

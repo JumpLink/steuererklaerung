@@ -3,9 +3,9 @@
  *
  * One server serves a mixed workspace — a German GbR next to a bookkeeping-only entity — so the
  * tools cannot be filtered at registration: `gewst_report` is right for one entity and wrong
- * for the other. Instead each listed tool checks the entity of THIS call (`entity`, else the same
+ * for the other. Instead each tool whose catalog action declares `requiresCapability` checks the entity of THIS call (`entity`, else the same
  * default the tool itself falls back to) and answers with a clear error. Mixed tools (EÜR report,
- * classification, bookings, invoices, the filing register) are not listed and keep working.
+ * classification, bookings, invoices, the filing register) declare no capability and keep working.
  */
 
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
@@ -15,40 +15,14 @@ import { requireTaxModule, type Capability } from '../../core/countries/index.ts
 import { generatedCatalogAction } from './catalog-tools.ts';
 import { mcpErrorFrom } from './types.ts';
 
-/**
- * Hand-written tool → the capability it needs. `elster_zve` defaults to the privat entity, the rest
- * to the business one.
- *
- * Only the HAND-WRITTEN names live here. A catalog action declares its own guard
- * (`requiresCapability` / `defaultEntityKind` on the action), and {@link taxRuleOf} reads whichever
- * applies — so an action never needs a second entry by name. The entries go away with the tools.
- */
-export const TAX_ONLY_TOOLS: Readonly<Record<string, Capability>> = {
-    elster_list_snapshots: 'taxFiling',
-    create_filing_snapshot: 'taxFiling',
-    record_web_filing: 'taxFiling',
-    elster_signoff_status: 'taxFiling',
-    sign_off_filing: 'taxFiling',
-    revoke_signoff: 'taxFiling',
-    elster_submit_readiness: 'electronicFiling',
-    submit_filing: 'electronicFiling',
-    elster_lock_period: 'taxFiling',
-    elster_zve: 'incomeTax',
-};
-
 /** What a tool needs: the capability, and the entity kind an omitted entity falls back to. */
 export interface TaxRule {
     capability: Capability;
     defaultKind?: 'privat';
 }
 
-/**
- * The tax rule of a tool: the hand-written table for a hand-written name, else the declaration on
- * the catalog action the tool runs. `null` when the tool is not tax-only.
- */
+/** The tax rule of a tool: the declaration on the catalog action it runs. `null` when it is not tax-only. */
 export function taxRuleOf(tool: string): TaxRule | null {
-    const hand = TAX_ONLY_TOOLS[tool];
-    if (hand) return { capability: hand, defaultKind: tool === 'elster_zve' ? 'privat' : undefined };
     const action = generatedCatalogAction(tool);
     if (!action?.requiresCapability) return null;
     return { capability: action.requiresCapability, defaultKind: action.defaultEntityKind };
@@ -58,7 +32,7 @@ export function taxRuleOf(tool: string): TaxRule | null {
  * Throw a TaxModuleOffError when the tool is tax-only and the call's entity has the module off. An
  * unknown id or an unreadable manifest is left to the tool, which reports it in its own words.
  *
- * The call's entity is `entity` (hand-written tools) or `entityId` (catalog actions).
+ * The call's entity is `entity` or `entityId`, whichever the action's input names it.
  */
 export function refuseTaxOnlyCall(tool: string, args: unknown): void {
     const rule = taxRuleOf(tool);

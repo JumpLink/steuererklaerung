@@ -33,7 +33,7 @@ and `STEUER_MCP_READONLY` still wins. A server without the marker obeys `allowWr
 | Tier | Tools | Behaviour |
 |---|---|---|
 | autonomous | every other write, deletions and `revoke_signoff` included | runs, guarded by the session backup and the change log |
-| approval | `elster_lock_period`, `request_submission`, and the catalog actions that carry the flag themselves (`cancel_outgoing_invoice`, `finalize_outgoing_invoice`, `finalize_qonto_invoice`, `send_qonto_invoice`, …) | queued; runs only after the person approves |
+| approval | `lock_period`, `request_submission`, and the catalog actions that carry the flag themselves (`cancel_outgoing_invoice`, `finalize_outgoing_invoice`, `finalize_qonto_invoice`, `send_qonto_invoice`, …) | queued; runs only after the person approves |
 | withheld | `submit_filing`, `sign_off_filing` | never listed to the assistant; the app does them |
 
 Under `confirm-writes` every write tool goes through approval.
@@ -80,15 +80,14 @@ assistant that never interrupts and still never transmits to ELSTER. The default
 
 At `full` a write in the approval tier runs directly, journaled and backed up like any autonomous
 write: `finalize_outgoing_invoice`, `cancel_outgoing_invoice`, `finalize_qonto_invoice`,
-`send_qonto_invoice`, `merge_duplicate_invoices`, `lock_period` / `elster_lock_period`,
+`send_qonto_invoice`, `merge_duplicate_invoices`, `lock_period`,
 `send_recurring_invoice_email`.
 
 What stays with the person at EVERY level, `full` included:
 
 1. **The ELSTER submission.** `request_submission` still queues its `submission` approval (the
-   agent never transmits, #299). It is listed in `NEVER_UNATTENDED` (`write-tiers.ts`), the one
-   named place for this exception; step 2c PR 7 turns the list into an action field once
-   `request_submission` is a catalog action. `submit_filing` and `sign_off_filing` stay withheld.
+   agent never transmits, #299). It carries the action field `neverUnattended`
+   (`NEVER_UNATTENDED` is gone, step 2c PR 7). `submit_filing` and `sign_off_filing` stay withheld.
 2. **Person-only actions** (`personOnly`): secrets, the keystore PIN, ERiC setup and the autonomy
    setting itself. They are never generated as tools, so the agent cannot raise its own level.
 3. **Self-queueing actions** (`selfQueueing`, e.g. `request_bank_fetch`): they keep queueing their
@@ -101,3 +100,14 @@ then `isNeverUnattended(tool)` at `full`. The second function named `needsApprov
 and decides nothing by level. Every agent path ends in the MCP child: generated and hand-written
 tools through `routeWritesThroughApprovals`, the built-in assistant through lotsman's launch
 (`STEUER_ASSISTANT_AUTONOMY`), and `assistant_await_approval` only executes what was queued.
+
+## Addendum 2026-12-14 (issue #304, step 2c, PR 7)
+
+The tiers are action fields now, not name lists. `APPROVAL_TOOLS`, `AUTONOMOUS_TOOLS`,
+`WITHHELD_TOOLS`, `SELF_QUEUEING_TOOLS`, `NEVER_UNATTENDED` and `HOST_CONFIRMED_TOOLS` are gone from
+`write-tiers.ts`. A write is approval when its action says `approval`, never offered when it is
+`personOnly` or carries a secret field (`submit_filing`, `sign_off_filing` included), self-queueing
+with `selfQueueing`, never unattended with `neverUnattended`; everything else is autonomous. Every
+tool is a catalog action; `assistant_await_approval` stays a protocol tool of the MCP frontend. The
+tier of every tool at every level is pinned in `tests/unit/assistant/tier-map.test.ts`, and
+`check:assistant-tiers` pins the approval set and the never-offered set. No tier changed.

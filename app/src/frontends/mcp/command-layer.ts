@@ -25,7 +25,7 @@
  * transaction open across such a wait would block every other writer on the ledger for the length
  * of the call.
  *
- * So every write tool is classified, EXPLICITLY, in {@link TOOL_EFFECTS}. The rule:
+ * So every write tool is classified, EXPLICITLY, by its catalog action's `effects`. The rule:
  *
  *   - `external` when the handler can reach the network (HTTP, SMTP/IMAP, FinTS, ERiC/ELSTER,
  *     Paperless or another remote DMS, WebDAV/CalDAV, an LLM) or spawn a process.
@@ -33,8 +33,7 @@
  *   - When in doubt: `external`. An `external` action only loses the atomicity of the journal row;
  *     a mislabelled `local` action would hold the ledger's write lock across a network call.
  *
- * A write tool that is NOT in the table runs as `external` and says so once on stderr — the table
- * is the place to fix it, not a silent default.
+ * A write tool that is not a catalog action (a test's own tool) runs as `external`, the safe side.
  */
 
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
@@ -45,13 +44,7 @@ import { CURRENT_EPOCH, executeCommand } from '../../core/commands/execute.ts';
 import { uuidv7 } from '../../core/commands/envelope.ts';
 import { deviceId } from '../../core/commands/device.ts';
 import type { PreconditionConflict } from '../../core/commands/preconditions.ts';
-import {
-    defineAction,
-    registerAction,
-    getAction,
-    type ActionEffects,
-    type CommandContext,
-} from '../../core/commands/registry.ts';
+import { defineAction, registerAction, getAction, type CommandContext } from '../../core/commands/registry.ts';
 import { mcpError } from './types.ts';
 import { generatedCatalogAction } from './catalog-tools.ts';
 import {
@@ -63,26 +56,6 @@ import {
 } from './preconditions.ts';
 
 type Handler = (...a: unknown[]) => unknown;
-
-/**
- * Every write tool and what it touches beyond the ledger.
- *
- * The table is EXPLICIT and COMPLETE: a test asserts that every tool with `readOnlyHint: false`
- * is in here and that every entry names a tool that exists. A new write tool that is not listed
- * here runs as `external` and logs once — the safe side — but the test fails, so the table gets
- * filled in.
- */
-export const TOOL_EFFECTS: Record<string, ActionEffects> = {
-    // ── Filings: a snapshot may read Paperless, a submission talks to ERiC ──────────────────
-    create_filing_snapshot: 'external',
-    record_web_filing: 'external',
-    sign_off_filing: 'external',
-    revoke_signoff: 'local',
-    submit_filing: 'external',
-    request_submission: 'external',
-    // Locking a tax period writes only the ledger's lock — local.
-    elster_lock_period: 'local',
-};
 
 export interface CommandLayerOptions {
     /** Where the journal lives. Defaults to the app's ledger. */
@@ -112,8 +85,6 @@ export function toolRejection(answer: unknown): string | null {
 }
 
 /** The write tools that ran as `external` because nobody classified them — reported once each. */
-const unclassifiedReported = new Set<string>();
-
 /**
  * The conflicts a command's answer carries, or `null` when the answer is not a conflict.
  *
@@ -146,25 +117,6 @@ export function conflictText(conflicts: PreconditionConflict[]): string {
         'command again with the current rowHash. Current state: ' +
         JSON.stringify(rows, null, 2)
     );
-}
-
-/**
- * What a write tool does beyond the ledger.
- *
- * A tool that is not in {@link TOOL_EFFECTS} runs as `external` — the safe side — and says so
- * once on stderr, so a missing entry is noticed instead of silently weakening the journal's
- * atomicity.
- */
-export function toolEffects(name: string): ActionEffects {
-    const known = TOOL_EFFECTS[name];
-    if (known) return known;
-    if (!unclassifiedReported.has(name)) {
-        unclassifiedReported.add(name);
-        console.error(
-            `[commands] the write tool ${name} is not in TOOL_EFFECTS — it runs as 'external' until it is classified.`,
-        );
-    }
-    return 'external';
 }
 
 /**
@@ -212,9 +164,7 @@ export function routeWritesThroughCommands(server: McpServer, opts: CommandLayer
         // the same `effects`. Only the transport's wrapper differs — the tool's handler instead of
         // the catalog's `run`, so the answer comes back in the MCP shape the caller expects.
         //
-        // Without this the effects would come from {@link TOOL_EFFECTS}, which knows only the
-        // hand-written tools, and a `local` catalog action would run as `external`: it would lose
-        // the atomicity of its journal row for no reason.
+        // The effects are the catalog's: a `local` action keeps the atomicity of its journal row.
         const catalog = generatedCatalogAction(name);
         const action = catalog
             ? {
@@ -224,8 +174,7 @@ export function routeWritesThroughCommands(server: McpServer, opts: CommandLayer
                       cb(guarded ? stripPreconditionField(input, name) : input, context?.extra ?? {}),
                   // A generated tool answers like every other tool: a failure it REPORTED (an MCP
                   // error) keeps its writes and is journalled as `rejected`. The catalog's own
-                  // action has no `rejection`, so the tool's shape decides — the same rule the
-                  // hand-written tools follow.
+                  // action has no `rejection`, so the tool's shape decides.
                   rejection: toolRejection,
               }
             : defineAction({
@@ -236,9 +185,9 @@ export function routeWritesThroughCommands(server: McpServer, opts: CommandLayer
                   // write, so a later catalog rename cannot drift away from what the MCP server tells
                   // an agent today.
                   description: config.description ?? config.title ?? name,
-                  // What the tool does beyond the ledger — the table says it; an unlisted tool is
-                  // 'external' and says so once.
-                  effects: toolEffects(name),
+                  // A tool that is no catalog action (only a test registers one) is `external`:
+                  // the safe side.
+                  effects: 'external',
                   // The tool's own handler is the action's work: the command runs exactly what the
                   // tool would have run, and the tool's result is the command's answer.
                   run: async (input: unknown, context?: CommandContext) =>

@@ -24,6 +24,7 @@ import desktopReadQueries from './unit/desktop/read-queries.test.ts';
 import cliCancel from './unit/frontends/cli/cancel.test.ts';
 import cliParity from './unit/frontends/cli-parity.test.ts';
 import toolGroups from './unit/frontends/tool-groups.test.ts';
+import tierMap from './unit/assistant/tier-map.test.ts';
 import paperlessCancel from './unit/core/actions/paperless/cancel.test.ts';
 import launchModeSuite from './unit/desktop/launch-mode.test.ts';
 import breakpointOrder from './unit/desktop/breakpoint-order.test.ts';
@@ -88,6 +89,7 @@ import catalogParityActions from './unit/commands/catalog-parity-actions.test.ts
 import catalogDmsDocumentActions from './unit/commands/catalog-dms-document-actions.test.ts';
 import catalogInvoiceActions from './unit/commands/catalog-invoice-actions.test.ts';
 import catalogElsterActions from './unit/commands/catalog-elster-actions.test.ts';
+import catalogFilingActions from './unit/commands/catalog-filing-actions.test.ts';
 import catalogGapActions3 from './unit/commands/catalog-gap-actions-3.test.ts';
 import catalogGapActions3b from './unit/commands/catalog-gap-actions-3b.test.ts';
 import commandNesting from './unit/commands/nesting.test.ts';
@@ -346,6 +348,7 @@ run({
     catalogDmsDocumentActions,
     catalogInvoiceActions,
     catalogElsterActions,
+    catalogFilingActions,
     catalogGapActions3,
     catalogGapActions3b,
     commandNesting,
@@ -557,6 +560,7 @@ run({
     cliCancel,
     cliParity,
     toolGroups,
+    tierMap,
     paperlessCancel,
     launchModeSuite,
     breakpointOrder,

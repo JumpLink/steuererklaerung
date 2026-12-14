@@ -1,32 +1,30 @@
 /**
  * The catalog actions as MCP tools (ADR 0006 step 1d-mcp).
  *
- * The MCP server has its hand-written tools and the catalog has the core writes. Where a tool
- * already does a write, the tool stays (see {@link CATALOG_COVERAGE}); where no tool does it, the
- * catalog action is exposed AS a tool, named exactly like the action.
+ * Every MCP tool is a catalog action, named exactly like the action (see
+ * {@link CATALOG_COVERAGE}). The one other tool of the server, `assistant_await_approval`, is a
+ * protocol tool of this frontend (`approvals.ts`), not a core write.
  *
  * ## Where the generated tools are registered
  *
- * They are registered AFTER the hand-written ones, and that order matters:
+ * The order of the wrappers matters:
  *
  *   - the **command layer** (`routeWritesThroughCommands`) is installed before any tool is
  *     registered, and it wraps every tool with `readOnlyHint: false`. A generated tool is such a
  *     tool, so the call runs as a command: validated, journalled, one row.
  *   - the **approval router** and the **write guard** are installed before it as well. A generated
  *     tool therefore queues for approval under `confirm-writes` and is blocked under `read-only`,
- *     exactly like a hand-written write tool — there is no second path around ADR 0008.
+ *     there is no second path around ADR 0008.
  *
  * ## Which group a generated tool belongs to
  *
  * The group is the ACTION's own (`group` on the catalog action), so a generated tool lives in the
- * same group as the hand-written tools of its domain. That is what makes the group switch mean
- * one thing: a person who turns the domain off loses that domain's tools, whichever of the two
- * kinds they are. There is no `catalog` group any more — every tool belongs to a domain, and
+ * same group as the other tools of its domain. That is what makes the group switch mean
+ * one thing: a person who turns the domain off loses that domain's tools. There is no `catalog` group any more — every tool belongs to a domain, and
  * every domain can be switched off.
  *
  * The registration is therefore PER GROUP: {@link registerCatalogTools} takes the group and
- * registers only the generated tools of that group, so the caller registers them together with
- * the hand-written tools of the same group.
+ * registers only the tools of that group.
  *
  * ## The journal row
  *
@@ -35,7 +33,7 @@
  * action the command layer registers is the CATALOG ACTION itself, with only the transport's
  * wrapper swapped: the catalog's `effects`, the catalog's `description`, the catalog's
  * `schemaVersion` and the catalog's input schema. One row, under the catalog name, with the
- * catalog's effects — not the command layer's own table, which knows only the hand-written tools.
+ * catalog's effects — not the command layer's default, which is `external`.
  *
  * The catalog action is NOT put into the registry beforehand: the command layer registers the
  * action it runs, and a second registration under one name is refused by the registry.
@@ -45,14 +43,15 @@ import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 
 import { CATALOG, listCatalogActions } from '../../core/commands/catalog/index.ts';
-import { binaryFieldsOf, secretFieldsOf } from '../../core/commands/catalog/risks.ts';
+import { binaryFieldsOf, isPersonOnly, secretFieldsOf } from '../../core/commands/catalog/risks.ts';
 import {
     registerCatalogToolTiers,
+    registerWithheldTools,
     addCatalogToolTiers,
     type CatalogToolFacts,
 } from '../../core/actions/assistant/write-tiers.ts';
 import { mcpErrorFrom, mcpSuccess } from './types.ts';
-import { CATALOG_COVERAGE, mayBeGenerated, twinsOf } from './catalog-tools.ts';
+import { CATALOG_COVERAGE, mayBeGenerated } from './catalog-tools.ts';
 import type { McpGroup } from '../../core/config/index.ts';
 import { MCP_GROUPS } from '../../core/config/index.ts';
 
@@ -142,13 +141,13 @@ function tierFactsOf(names: string[]): Map<string, TierFacts> {
             name,
             {
                 secretFields: secretFieldsOf(name),
-                twinOfGated: twinsOf(name).length > 0,
                 isRead: CATALOG[name]?.effects === 'read',
                 // The action's OWN flag: an action that asks for the person's approval keeps
                 // that gate, whichever name it is exposed under.
                 needsApproval: CATALOG[name]?.approval === true,
                 // The action's OWN flag: it queues its own request, so the generic queue must not.
                 selfQueueing: CATALOG[name]?.selfQueueing === true,
+                neverUnattended: CATALOG[name]?.neverUnattended === true,
             },
         ]),
     );
@@ -163,6 +162,29 @@ function tierFactsOf(names: string[]): Map<string, TierFacts> {
 export function registerCatalogToolTiersForAllGroups(): void {
     const names = allGeneratedToolNames();
     registerCatalogToolTiers(names, tierFactsOf(names));
+    registerWithheldCatalogTools();
+}
+
+/**
+ * The writes that are NEVER offered to an agent, at any autonomy level: the actions flagged
+ * `personOnly` and the ones whose input carries a secret (`submit_filing` takes the keystore PIN).
+ * Derived from the action fields — there is no list.
+ */
+export function withheldToolNames(): string[] {
+    return listCatalogActions()
+        .filter((action) => action.effects !== 'read')
+        .map((action) => action.name)
+        .filter((name) => isPersonOnly(name) || secretFieldsOf(name).length > 0)
+        .sort();
+}
+
+/**
+ * Tell the core which writes are never offered. The assistant pane's gate declines them whatever
+ * kind the agent reports, and lotsman routes them to the app's own dialog. The desktop calls this
+ * before it builds the pane; the MCP server never registers them at all.
+ */
+export function registerWithheldCatalogTools(): void {
+    registerWithheldTools(withheldToolNames());
 }
 
 /**

@@ -71,7 +71,7 @@ import { loadUserSettings, type UserSettings } from '../../config/user-settings.
 import { userDataDir } from '../../paths.ts';
 import { MCP_SERVER_NAME, resolveMcpLaunch, type McpInstallation, type McpLaunch } from '../mcp-clients.ts';
 import { ASSISTANT_ENV } from './change-log.ts';
-import { HOST_CONFIRMED_TOOLS, writeTierOf } from './write-tiers.ts';
+import { hostConfirmedTools, writeTierOf } from './write-tiers.ts';
 
 /** Subdirectory of the app's data directory that is lotsman's alone. */
 export const LOTSMAN_DATA_DIR_NAME = 'assistant-agent';
@@ -134,7 +134,7 @@ export function loadAssistantAutonomy(): AssistantAutonomy {
  * covered by an always-allow; an always-allow for the rest lives only as long as the session.
  */
 export function lotsmanHostTools(): HostToolPolicy {
-    return { hostConfirmed: HOST_CONFIRMED_TOOLS, alwaysAllow: 'session' };
+    return { hostConfirmed: hostConfirmedTools(), alwaysAllow: 'session' };
 }
 
 /** The launch as lotsman wants it: one stdio `McpServer`, its env as name/value pairs. */

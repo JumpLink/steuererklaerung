@@ -62,7 +62,7 @@ named, versioned entry per core write, so every frontend writes through the **sa
   in `catalog/index.ts`. The name is **canonical snake_case**, derived from the core function it
   wraps (`updateEntity` → `update_entity`). `schemaVersion` is `1`. `input` is a **zod object** whose
   fields are **named** (never positional) and **camelCase**. `effects` is `local` or `external`, by
-  the same rule as `TOOL_EFFECTS`: `external` when the action can reach the network, a remote DMS, an
+  one rule for every tool: `external` when the action can reach the network, a remote DMS, an
   LLM or spawn a process — and **when in doubt, `external`**.
 - **Every entry carries a `description`** — one or two English sentences for an **AI agent**: what
   it changes, what it returns, what it does to the world. The catalog is the **one source for every
@@ -159,17 +159,10 @@ the code**, not written down by hand:
   token that travels through an agent ends up at the model provider.
   - `submit_filing` (`pin`), `save_entity_dms` (`paperlessToken`), `connect_qonto` (`secretKey`),
     `connect_fints` (`pin`).
-- **A twin of an approval-gated or withheld tool.** `twinsOf(action)` compares the action's name
-  against the gated and withheld tools (`elster_lock_period`, `request_submission`,
-  `submit_filing`, `sign_off_filing`). A twin is an action whose name **is**
-  the tool's name, or whose **verb** is the tool's verb — the catalog names a write after the verb
-  (`lock_period`), the MCP tools after the object (`elster_lock_period`). A twin would be
-  a **second door** to the same write: the person approves `elster_lock_period`, and the agent takes
-  `lock_period` instead. A twin is therefore **never generated** — it is `covered` or
-  `exempt`.
-  - `submit_filing` (exempt), `sign_off_filing` (exempt). `cancel_outgoing_invoice` is **no**
-    twin any more: the hand-written `invoices_cancel` is gone (PR 5), and the action carries the
-    APPROVAL flag itself — so it keeps the person's decision under its own name.
+- **A twin of an approval-gated or withheld tool** no longer exists: every tool is a catalog
+  action (PR 7), so there is one name per write and the action carries its own flags. The old
+  `twinsOf` name matching is gone.
+  - `submit_filing` and `sign_off_filing` are `personOnly` (with a reason) and so never offered.
 - **A person-only action.** The action's own flag — see the rule below.
 
 ### The person-only rule
@@ -230,13 +223,12 @@ split** yet. Later — as separate tools — these harmless parts could stand on
   (`z.instanceof(Uint8Array)`) has no JSON form, so it is carried as **base64** — the same pattern
   the catalog's own `import_account_file` uses (`bytesBase64` → `bytes`). The core's schema stays
   untouched; only the MCP wire changes.
-- **The effects** come from the **catalog**, not from `TOOL_EFFECTS`: a generated tool is not in
-  the table, and the table would only be a second truth.
+- **The effects** come from the **catalog**; there is no second table (`TOOL_EFFECTS` is gone).
 - **The annotations**: `readOnlyHint: <effects === 'read'>`, `destructiveHint: false`,
   `idempotentHint: false`, `openWorldHint: <effects === 'external' || (effects === 'read' && network
   === true)>`. The `openWorldHint` of a **read** comes from the read's own `network` flag — see the
   network flag below.
-- **The journal**: the generated tools are registered **after** the hand-written ones, so the
+- **The journal**: the generated tools are registered after the wrappers, so the
   approval router, the write guard and the command layer all wrap them. The command layer's action
   is derived **from** the catalog action (same name, same description, same schema version, same
   effects), so a call leaves **exactly one** journal row, under the **catalog's** name, with the
@@ -755,7 +747,7 @@ The catalog holds **273 actions** now: **151 writes** (87 `local`, 64 `external`
   | 4 | dms and document-workflow: one action for plan + apply, the document rules, delete 21 |
   | 5 | invoices: reads, e-invoice, `doppelzahlung_decide`, delete 16 |
   | 6 | elster: the decision/list pairs, delete 23 |
-  | 7 | filing and meta: decide `request_submission` / `assistant_await_approval` (a `selfQueueing` action or one small `approvals.ts`), then delete `tools/`, `GROUP_REGISTRARS`, `TOOL_EFFECTS` and `CATALOG_COVERAGE.covered` |
+  | 7 | filing and meta: `request_submission` becomes an action (`selfQueueing` + `neverUnattended`); `assistant_await_approval` stays a protocol tool of the MCP frontend (`approvals.ts`); then `tools/`, `GROUP_REGISTRARS`, `TOOL_EFFECTS` and the name tables are deleted (done) |
 
   PR 3 is done. Renames: `paperless_search_documents` → `search_paperless_documents`,
   `paperless_get_document` → `get_paperless_document`, `paperless_update_document` →
@@ -848,17 +840,13 @@ frontend keeps a second list keyed by a tool name for a generated tool.
 | `approval` / `approvalReason` | the call queues for the person under `autonomous` too (unchanged field, now set on `cancel_outgoing_invoice` and the new `lock_period`) |
 | `destructive` / `idempotent` | the MCP `destructiveHint` / `idempotentHint`; false unless the action says so |
 
-The name tables (`TAX_ONLY_TOOLS`, `SELF_QUEUEING_TOOLS`) hold only
-HAND-WRITTEN names now and shrink with the tools. `twinsOf` still finds the twins of an approval
-or withheld tool by name; a test checks that every twin ALSO carries the flag itself, and
-`PARTIAL_COUNTERPARTS` (next to `CATALOG_COVERAGE`) lists the pairs the parity tests compare:
-tax capability, row hash, approval, effects and group must match between a hand-written tool and
-its action.
+The name tables (`TAX_ONLY_TOOLS`, `SELF_QUEUEING_TOOLS`, `twinsOf`, `PARTIAL_COUNTERPARTS`) are
+gone after PR 7: every tier, the withheld set and the never-unattended set are action fields.
 
 PR 0 changed:
 
 - **new action** `lock_period` (group `filing`, `approval`, `taxFiling`), `covered` by
-  `elster_lock_period`; the tool count does not change.
+  the hand-written `elster_lock_period` (since `lock_period`); the tool count does not change.
 - **effects → `external`** (their hand-written twin builds the presenter session or calls out):
   `mark_hint_done`, `confirm_classification`, `resolve_refund`, `save_split`, `unassign_split`,
   `assign_project`, `set_invoice_project`, `clear_invoice_project`, `mark_reminder_sent`.
@@ -927,10 +915,9 @@ action returned: a crash in between left a change without a journal row. That is
   - the action **reports** a failure in its answer (an MCP tool's `isError`) → the change **stays**
     (the work was done), the transaction commits, and the row is journalled as `rejected` inside
     that same transaction. Today's semantics: the work was done, the answer says it failed.
-- **The classification of the MCP write tools is explicit** — `TOOL_EFFECTS` in
-  `src/frontends/mcp/command-layer.ts` names **every** write tool `local` or `external`. A tool
-  that is not in the table runs as `external` and says so once on stderr; a test asserts the table
-  is complete, so a new write tool cannot slip through unnoticed.
+- **The classification of the MCP write tools is explicit** — every catalog action names its
+  `effects` (`local` or `external`) and the command layer reads it from there. A tool that is no
+  catalog action (only a test registers one) runs as `external`.
   - The line is not "where does it write" but "**can it reach the network**". A tool whose WRITE
     goes to the ledger can still be `external`, because it READS the enriched booking list — and
     that list is built from the EÜR aggregate and the document list, which are HTTP calls when
@@ -1025,3 +1012,21 @@ command the person enters the secret for again.
 the input**. The inputs carry tax numbers, amounts and document references, and a listing that
 dumps them into a terminal ends up in a screenshot. `steuer commands show <id>` prints **one**
 entry with its input — the deliberate way to see it.
+
+## `assistant_await_approval` is not a catalog action
+
+`assistant_await_approval` stays a protocol tool of the MCP frontend (`app/src/frontends/mcp/approvals.ts`).
+It waits for the person's decision and runs the stored call through the router; the desktop decides in
+a dialog and the CLI through `steuer approvals`, so no other frontend has anything like it. It is
+read-only, carries no tier, and the coverage table, the CLI parity table and the tier map leave it
+out on purpose: it is not a missing catalog action.
+
+## Tool names after step 2c, PR 7
+
+`elster_lock_period` → `lock_period`, `elster_list_snapshots` → `list_filing_snapshots`,
+`elster_signoff_status` → `read_signoff_status`, `elster_submit_readiness` → `check_submit_readiness`,
+`elster_zve` → `read_zve`. `create_filing_snapshot`, `record_web_filing`, `revoke_signoff`,
+`request_submission`, `sign_off_filing` and `submit_filing` keep their names; the last two are
+`personOnly` with a reason and are never offered at any level. `request_submission` is `selfQueueing`
+and `neverUnattended`: even at `full` the person sends. Inputs are camelCase now (`snapshotId`,
+`keystorePath`, `recordedBy`, `includeEstimate`, `formType`).

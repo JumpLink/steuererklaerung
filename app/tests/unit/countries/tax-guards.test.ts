@@ -100,8 +100,7 @@ export default async () => {
         await it('CLI and MCP: an entity without the fields is never refused', async () => {
             write();
             expect(throwsTaxOff(() => refuseWhenTaxOff(['submit'], { entity: 'gbr' }))).toBe(false);
-            expect(throwsTaxOff(() => refuseTaxOnlyCall('submit_filing', { entity: 'gbr' }))).toBe(false);
-            expect(throwsTaxOff(() => refuseTaxOnlyCall('elster_zve', {}))).toBe(false);
+            expect(throwsTaxOff(() => refuseTaxOnlyCall('read_zve', {}))).toBe(false);
         });
 
         await it('MCP: a tax-only tool refuses, a mixed tool does not', async () => {
