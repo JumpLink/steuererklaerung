@@ -33,7 +33,7 @@ and `STEUER_MCP_READONLY` still wins. A server without the marker obeys `allowWr
 | Tier | Tools | Behaviour |
 |---|---|---|
 | autonomous | every other write, deletions and `revoke_signoff` included | runs, guarded by the session backup and the change log |
-| approval | `elster_lock_period`, `invoices_cancel`, `request_submission` | queued; runs only after the person approves |
+| approval | `elster_lock_period`, `request_submission`, and the catalog action `cancel_outgoing_invoice` (it carries the flag itself) | queued; runs only after the person approves |
 | withheld | `submit_filing`, `sign_off_filing` | never listed to the assistant; the app does them |
 
 Under `confirm-writes` every write tool goes through approval.

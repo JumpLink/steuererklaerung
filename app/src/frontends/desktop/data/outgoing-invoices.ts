@@ -29,12 +29,12 @@ export async function clearInvoiceProject(
     invoiceId: string,
     decidedBy?: string | null,
 ): Promise<boolean> {
-    const answer = await runAction(
+    const answer = (await runAction(
         'clear_invoice_project',
         { entityId, invoiceId, decidedBy: decidedBy ?? null },
         { origin: 'desktop' },
-    );
-    return answer === true;
+    )) as { changed?: boolean } | null;
+    return answer?.changed === true;
 }
 
 /** Festschreiben: the number, the freeze, the rendering, the archiving. */

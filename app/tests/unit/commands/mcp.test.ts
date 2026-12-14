@@ -181,7 +181,7 @@ export default async () => {
             routeWritesThroughCommands(server, { dbPath, device: 'device-test', origin: 'assistant' });
 
             // A tool name from the approval tier — the router only queues a tool it knows.
-            const TOOL = 'invoices_cancel';
+            const TOOL = 'elster_lock_period';
             let ran = 0;
             server.registerTool(
                 TOOL,

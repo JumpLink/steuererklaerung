@@ -324,8 +324,8 @@ nicht verfolgt) 180 Tage vorher und danach als „vermutlich verjährt“. Schwe
 (Alter, Rechnungen mit Mahnstufe und Verjährung, „Mahnung entwerfen“ mit Stufenwahl, Kopieren, Textdatei, Mailentwurf,
 „Als versandt markieren“, Zahlungsverhalten); Als Nächstes „N Forderungen überfällig“ (ohne die Rechnungen, die schon der
 Verjährungs-Hinweis trägt) und der Hinweis in Einblicke und Als Nächstes; CLI `invoices self forderungen [--json]` und
-`invoices self mahnung <id> [--stufe] [--versandt]`; MCP `forderungen_list` (lesend, auch mit Entwurfstext) und
-`forderungen_mahnung_versandt` (schreibend); Glossar `mahnstufe`, `verjaehrung`; Demo-Fälle Gasthof Strandperle (zahlt
+`invoices self mahnung <id> [--stufe] [--versandt]`; MCP `list_receivables` (lesend, auch mit Entwurfstext) und
+`mark_reminder_sent` (schreibend); Glossar `mahnstufe`, `verjaehrung`; Demo-Fälle Gasthof Strandperle (zahlt
 zunehmend später), Leuchtfeuer Medien (Forderung von 2023), Hafenkontor Wartung Q1 (über 90 Tage), Seeblick Speisekarte
 (400 € angezahlt) und vier Rechnungen relativ zum Seed-Tag für alle Altersstufen; E2E `app/dev/forderungen-e2e.sh`.
 
@@ -444,7 +444,7 @@ Anhänge landen im Beleg-Eingang. Paperless kann das selbst (Mail-Regeln); dort 
   Steuer-Prognose, klar als Schätzung beschriftet. **Umgesetzt:** so gebaut (`core/elster/frei-verfuegbar.ts`).
 - **Projekte für Ausgaben (14):** **Umgesetzt (Rechnung ↔ Projekt):** eine Rechnung trägt jetzt selbst ein Projekt
   (`invoice_projects`, Schema 25; Zeile „Projekt" im Formular und im Detail, CLI `--projekt`/`projekt`, MCP
-  `invoices_project_get/_set`). Eine direkte Zuordnung zählt den ganzen Nettobetrag für genau dieses Projekt und hat
+  `get_invoice_project`/`set_invoice_project`/`clear_invoice_project`). Eine direkte Zuordnung zählt den ganzen Nettobetrag für genau dieses Projekt und hat
   Vorrang vor der Stunden-Verknüpfung — nichts wird doppelt gezählt. Hat der Kunde genau ein Projekt, wird es
   vorgeschlagen, nie stillschweigend gesetzt. „Zeiten übernehmen" macht aus offenen Stunden Positionen (Stundensatz
   wird abgefragt, keiner erfunden); die Stunden bleiben im Entwurf nur reserviert und gelten erst beim Festschreiben als

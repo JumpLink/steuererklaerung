@@ -124,8 +124,8 @@ export default async () => {
 
         await it('assigns the invoice to a project of the entity', async () => {
             const answer = await setInvoiceProject(ENTITY, 'inv-1', 'p-1');
-            // The core answers what CHANGED: `assigned` on the first write.
-            expect(answer).toBe('assigned');
+            // The core answers what CHANGED: `changed` on the first write.
+            expect(answer).toMatchObject({ id: 'inv-1', projectId: 'p-1', changed: true });
         });
 
         await it('refuses a project the entity does not have', async () => {

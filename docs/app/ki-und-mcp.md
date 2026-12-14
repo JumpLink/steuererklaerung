@@ -80,7 +80,7 @@ gibt es gar keine, erscheint die Hinweisseite.
   (Claude, Cursor …), deren Konfiguration unverändert bleibt. `mcp.groups` begrenzt weiterhin
   nach Bereich. Drei Stufen ([ADR 0008](../adr/0008-assistant-autonomy-and-approvals.md)):
   das meiste läuft selbstständig (mit Sicherung und Änderungsprotokoll); `elster_lock_period`,
-  `invoices_cancel` und `request_submission` warten auf **Freigabe**; `submit_filing` und
+  `cancel_outgoing_invoice` und `request_submission` warten auf **Freigabe**; `submit_filing` und
   `sign_off_filing` sieht der Agent nie. Bei *Schreiben bestätigen* wartet jedes Schreiben auf
   Freigabe.
 - **Freigaben.** Eine Anfrage erscheint in der App (Hinweis „Der Assistent bittet um Freigabe“)

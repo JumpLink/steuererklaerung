@@ -21,8 +21,11 @@ import { MCP_SERVER_NAME } from '../mcp-clients.ts';
  * it. What lands here is hard to undo or in someone's name: a Festschreibung, a cancellation that
  * leaves a Stornorechnung, and a submission to ELSTER (`request_submission`, which the app's own
  * dialog completes with the keystore PIN the assistant never sees).
+ *
+ * The invoice cancellation is a CATALOG action (`cancel_outgoing_invoice`), and it carries the
+ * APPROVAL flag itself — so it keeps the person's decision under whichever name it is exposed.
  */
-export const APPROVAL_TOOLS = ['elster_lock_period', 'invoices_cancel', 'request_submission'] as const;
+export const APPROVAL_TOOLS = ['elster_lock_period', 'request_submission'] as const;
 
 /**
  * Hand-written tools that queue themselves: `request_submission` checks readiness first and stores
@@ -50,7 +53,6 @@ export const WITHHELD_TOOLS = ['submit_filing', 'sign_off_filing'] as const;
  */
 export const AUTONOMOUS_TOOLS = [
     'revoke_signoff',
-    'invoices_delete_draft',
     'hinweise_ok',
     'buchung_bestaetigen',
     'erstattung_entscheiden',
@@ -60,12 +62,6 @@ export const AUTONOMOUS_TOOLS = [
     'record_classification',
     'create_filing_snapshot',
     'record_web_filing',
-    'invoices_create_draft',
-    'invoices_project_set',
-    'invoices_finalize',
-    'invoices_mark_paid',
-    'invoices_doppelzahlung_decide',
-    'forderungen_mahnung_versandt',
 ] as const;
 
 export type WriteTier = 'autonomous' | 'approval' | 'withheld';
@@ -115,7 +111,7 @@ const CATALOG_FACTS = new Map<string, CatalogToolFacts>();
  *   - a READ has NO tier: it changes nothing, so there is nothing to back up, nothing to log and
  *     nothing to approve. A tier would say "this is a write", and under `confirm-writes` that
  *     would put a plain question to the person.
- *   - a TWIN of a gated write (`cancel_outgoing_invoice` beside `invoices_cancel`) keeps the
+ *   - a TWIN of a gated write (`submit_filing` beside `submit_filing`) keeps the
  *     person's decision: `approval`.
  *   - an action that carries the APPROVAL flag keeps the person's decision too: `approval`. The
  *     flag is the action's own (`approval: true`), so the rule is read where the action is

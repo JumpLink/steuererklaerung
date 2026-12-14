@@ -358,7 +358,7 @@ function isBinarySchema(schema: z.ZodType): boolean {
  * name.
  *
  * The catalog names a write after the VERB (`cancel_outgoing_invoice`), the MCP tools after the
- * OBJECT (`invoices_cancel`). So a twin is an action whose name is the gated tool's name, or whose
+ * OBJECT (`remove_filing`). So a twin is an action whose name is the gated tool's name, or whose
  * verb is the gated tool's verb.
  *
  * @param gated the gated tool names (approval or withheld) — the caller owns that list.

@@ -13,6 +13,12 @@
 > The `dms_*` plan/apply tools named here are now `plan_reconcile_open_items` /
 > `apply_reconcile_open_items`, `plan_fints_statements` / `apply_fints_statements` and
 > `propose_document_metadata` / `apply_document_metadata`.
+>
+> The invoice tools named here are now the catalog actions `save_outgoing_invoice_draft`,
+> `delete_outgoing_invoice_draft`, `cancel_outgoing_invoice`, `finalize_outgoing_invoice`,
+> `mark_outgoing_invoice_paid`, `set_invoice_project` / `clear_invoice_project`,
+> `suggest_paid_invoices`, `list_duplicate_payments` and `decide_duplicate_payment`
+> (verb first, no aliases).
 
 - Status: **Accepted** — superseded in part by [ADR 0008](0008-assistant-autonomy-and-approvals.md)
 - Date: 2026-11-11

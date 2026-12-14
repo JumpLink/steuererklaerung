@@ -58,11 +58,7 @@ export default async () => {
         await it('has complete, disjoint tier tables', async () => {
             const all = [...AUTONOMOUS_TOOLS, ...APPROVAL_TOOLS, ...WITHHELD_TOOLS];
             expect(new Set(all).size).toBe(all.length);
-            expect([...APPROVAL_TOOLS].sort()).toStrictEqual([
-                'elster_lock_period',
-                'invoices_cancel',
-                'request_submission',
-            ]);
+            expect([...APPROVAL_TOOLS].sort()).toStrictEqual(['elster_lock_period', 'request_submission']);
         });
 
         await it('resolves the autonomy level from the environment, only under the marker', async () => {
@@ -120,11 +116,11 @@ export default async () => {
 
         await it('runs an autonomous write straight away, queues an approval-tier one without running it', async () => {
             const r = routed('autonomous');
-            r.w('invoices_cancel');
+            r.w('elster_lock_period');
             r.w('remove_filing');
             await r.handlers.remove_filing({ a: 1 }, {});
             expect(r.ran.length).toBe(1);
-            const out = body(await r.handlers.invoices_cancel({ id: 'x' }, {}));
+            const out = body(await r.handlers.elster_lock_period({ id: 'x' }, {}));
             expect(out.status).toBe('approval_pending');
             expect(r.ran.length).toBe(1);
             expect(listApprovalRequests('pending', store).length).toBe(1);
@@ -133,13 +129,13 @@ export default async () => {
 
         await it('executes an approved call once, through the write guard', async () => {
             const r = routed('autonomous');
-            r.w('invoices_cancel');
-            const id = body(await r.handlers.invoices_cancel({ id: 'x' }, {})).id as string;
+            r.w('elster_lock_period');
+            const id = body(await r.handlers.elster_lock_period({ id: 'x' }, {})).id as string;
             expect(r.backups()).toBe(0);
             expect(decideApprovalRequest(id, 'approved', store)).toBe(true);
             const out = body((await awaitApproval(id, 5, r.router, noSleep)) as never);
             expect(out.status).toBe('executed');
-            expect(r.ran).toStrictEqual([['invoices_cancel', { id: 'x' }]]);
+            expect(r.ran).toStrictEqual([['elster_lock_period', { id: 'x' }]]);
             expect(r.backups()).toBe(1);
             const again = body((await awaitApproval(id, 5, r.router, noSleep)) as never);
             expect(again.status).toBe('executed');
@@ -149,8 +145,8 @@ export default async () => {
 
         await it('fails a request stored under a tool name that no longer exists', async () => {
             const old = routed('autonomous');
-            old.w('invoices_cancel');
-            const id = body(await old.handlers.invoices_cancel({ id: 'x' }, {})).id as string;
+            old.w('elster_lock_period');
+            const id = body(await old.handlers.elster_lock_period({ id: 'x' }, {})).id as string;
             // A release deleted the tool: the new server's router does not know the name.
             const next = routed('autonomous');
             next.w('remove_filing');
@@ -158,14 +154,14 @@ export default async () => {
             const out = body((await awaitApproval(id, 5, next.router, noSleep)) as never);
             expect(out.status).toBe('failed');
             expect(next.ran.length).toBe(0);
-            expect(JSON.stringify(out.result)).toContain('invoices_cancel');
+            expect(JSON.stringify(out.result)).toContain('elster_lock_period');
             expect(JSON.stringify(out.result)).toContain('not available');
         });
 
         await it('does not run a rejected call and reports it', async () => {
             const r = routed('autonomous');
-            r.w('invoices_cancel');
-            const id = body(await r.handlers.invoices_cancel({}, {})).id as string;
+            r.w('elster_lock_period');
+            const id = body(await r.handlers.elster_lock_period({}, {})).id as string;
             decideApprovalRequest(id, 'rejected', store);
             expect(body((await awaitApproval(id, 5, r.router, noSleep)) as never).status).toBe('rejected');
             expect(r.ran.length).toBe(0);
@@ -173,8 +169,8 @@ export default async () => {
 
         await it('expires a request nobody decided in time', async () => {
             const r = routed('autonomous');
-            r.w('invoices_cancel');
-            const id = body(await r.handlers.invoices_cancel({}, {})).id as string;
+            r.w('elster_lock_period');
+            const id = body(await r.handlers.elster_lock_period({}, {})).id as string;
             clock += APPROVAL_TTL_MS + 1000;
             expect(body((await awaitApproval(id, 5, r.router, noSleep)) as never).status).toBe('expired');
             expect(decideApprovalRequest(id, 'approved', store)).toBe(false);
@@ -183,8 +179,8 @@ export default async () => {
 
         await it('stays pending after the timeout and says to call again', async () => {
             const r = routed('autonomous');
-            r.w('invoices_cancel');
-            const id = body(await r.handlers.invoices_cancel({}, {})).id as string;
+            r.w('elster_lock_period');
+            const id = body(await r.handlers.elster_lock_period({}, {})).id as string;
             const sleep = async (ms: number) => {
                 clock += ms;
             };
