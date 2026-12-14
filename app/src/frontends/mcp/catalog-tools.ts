@@ -86,9 +86,9 @@ export const CATALOG_COVERAGE: Record<string, CatalogCoverage> = {
     add_project: { state: 'generated' },
     update_project: { state: 'generated' },
     remove_project: { state: 'generated' },
-    // `projekt_zuordnen` calls weiseProjektZu — the same core function the catalog wraps, and it
-    // can also take the assignment back and remember a rule along with it.
-    set_project_assignment: { state: 'covered', tool: 'projekt_zuordnen' },
+    // The project assignment calls weiseProjektZu — the same core function the catalog wraps, and
+    // it can also take the assignment back and remember a rule along with it.
+    set_project_assignment: { state: 'generated' },
     remember_project_rule: { state: 'generated' },
     remove_project_rule: { state: 'generated' },
 
@@ -173,8 +173,8 @@ export const CATALOG_COVERAGE: Record<string, CatalogCoverage> = {
     get_reconciliation_status: { state: 'generated' },
 
     // ── The booking decisions ───────────────────────────────────────────────────────────────
-    // `record_classification` calls the same recordClassificationDecision.
-    record_classification_decision: { state: 'covered', tool: 'record_classification' },
+    // The classification decision calls the same recordClassificationDecision.
+    record_classification_decision: { state: 'generated' },
     remove_classification_decision: { state: 'generated' },
     // `match_payment` only READS the candidates and `set_payment_status` writes the status — a
     // different core function than confirmBelegDecision (which also updates the transaction's
@@ -393,23 +393,20 @@ export const CATALOG_COVERAGE: Record<string, CatalogCoverage> = {
     },
 
     // ── The findings, the reviews and the reminders ─────────────────────────────────────────
-    // `hinweise_ok` marks the CURRENT finding of a Hinweis as checked — the same core write as
-    // markHinweisOk, but the catalog action recomputes the finding first and stores the
+    // Marking a finding as checked: the action recomputes the finding first and stores the
     // fingerprint of the one that was on screen.
-    mark_hint_done: { state: 'covered', tool: 'hinweise_ok' },
-    // `buchung_bestaetigen` confirms a booking's category — the same core write as
-    // confirmClassification, but the catalog action refuses a booking that was rebooked by hand.
-    confirm_classification: { state: 'covered', tool: 'buchung_bestaetigen' },
+    mark_hint_done: { state: 'generated' },
+    // Confirming a booking's category: the action refuses a booking that was rebooked by hand.
+    confirm_classification: { state: 'generated' },
     resolve_refund: { state: 'generated' },
     unassign_project: { state: 'generated' },
     draft_reminder: { state: 'generated' },
     // The action calls the same markiereMahnungVersandt as the CLI.
     mark_reminder_sent: { state: 'generated' },
-    // `buchung_aufteilen` splits a booking — the same core write as speichereAufteilung, but the
-    // catalog action has the `despiteFiling` switch and the decidedBy marker.
-    save_split: { state: 'covered', tool: 'buchung_aufteilen' },
-    unassign_split: { state: 'covered', tool: 'buchung_aufteilen' },
-    assign_project: { state: 'covered', tool: 'projekt_zuordnen' },
+    // Splitting a booking: the action has the `despiteFiling` switch and the decidedBy marker.
+    save_split: { state: 'generated' },
+    unassign_split: { state: 'generated' },
+    assign_project: { state: 'generated' },
 
     // ── The ERiC runtime and the submitter ──────────────────────────────────────────────────
     // Person-only (c): the folder the ERiC runtime is loaded from — which code and which
@@ -445,16 +442,35 @@ export const CATALOG_COVERAGE: Record<string, CatalogCoverage> = {
     // The VAT return of a period: the server had no tool for it either. Its siblings (the EÜR,
     // the USt-Jahreserklärung, the GewSt, the Feststellung) already have one.
     ustva_report: { state: 'generated' },
-    // `elster_euer_report` calls the same euerReportByTransactions.
-    euer_report: { state: 'covered', tool: 'elster_euer_report' },
-    // `elster_uste_report` calls the same usteReport.
-    uste_report: { state: 'covered', tool: 'elster_uste_report' },
-    // `elster_gewst_report` calls the same gewstReport.
-    gewst_report: { state: 'covered', tool: 'elster_gewst_report' },
-    // `elster_feststellung_datenblatt` calls the same feststellungReport.
-    feststellung_report: { state: 'covered', tool: 'elster_feststellung_datenblatt' },
+    // The EÜR, the USt-Jahreserklärung, the GewSt and the Feststellung.
+    euer_report: { state: 'generated' },
+    uste_report: { state: 'generated' },
+    gewst_report: { state: 'generated' },
+    feststellung_report: { state: 'generated' },
     // The final accounts of a business that is being wound up have no tool of their own.
     aufgabebilanz_report: { state: 'generated' },
+
+    // ── The ELSTER group (step 2c, PR 6) ────────────────────────────────────────────────────
+    // The reads the CLI offered as leaf commands and the two decisions the old one tool kept in
+    // its branches. Each one calls the same core function the CLI calls.
+    explain_figure: { state: 'generated' },
+    calculate_available_funds: { state: 'generated' },
+    list_hints: { state: 'generated' },
+    list_bookings_to_review: { state: 'generated' },
+    list_refunds: { state: 'generated' },
+    list_splits: { state: 'generated' },
+    show_project_result: { state: 'generated' },
+    list_recurring_costs: { state: 'generated' },
+    read_master_data: { state: 'generated' },
+    compute_cross_checks: { state: 'generated' },
+    read_decision_log: { state: 'generated' },
+    read_period_status: { state: 'generated' },
+    // Linking a refund CHANGES the EÜR and the VAT figures.
+    link_refund: { state: 'generated' },
+    // Rejecting a candidate: the candidate is refused, the refund stays open.
+    reject_refund_candidate: { state: 'generated' },
+    // The owner's decision on one recurring-cost series.
+    decide_recurring_cost: { state: 'generated' },
 
     // ── The reads beside the reports (ADR 0006 step 2d, slice 2) ───────────────────────────
     // The CLI offered these as leaf commands and the server had no tool for them. Each one is a
@@ -720,8 +736,6 @@ export function coveredActions(): string[] {
  * the tool it names (issue #304, step 2c).
  */
 export const PARTIAL_COUNTERPARTS: Readonly<Record<string, string>> = {
-    // The catalog action only unlinks; the tool's ja/nein branch has no action yet.
-    resolve_refund: 'erstattung_entscheiden',
     // The tool's readiness adds the snapshot.
     tax_return_plan: 'elster_submit_readiness',
     // `elster_zve` is the READ of the recorded years; its three writes are catalog actions.
@@ -731,8 +745,6 @@ export const PARTIAL_COUNTERPARTS: Readonly<Record<string, string>> = {
     // The twins of the withheld tools (exempt: the tool is the only door).
     sign_off_filing: 'sign_off_filing',
     submit_filing: 'submit_filing',
-    // The un-assign branch of `projekt_zuordnen`.
-    unassign_project: 'projekt_zuordnen',
 };
 
 /**

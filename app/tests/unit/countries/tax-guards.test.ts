@@ -106,15 +106,17 @@ export default async () => {
 
         await it('MCP: a tax-only tool refuses, a mixed tool does not', async () => {
             write('none');
-            expect(throwsTaxOff(() => refuseTaxOnlyCall('elster_uste_report', { entity: 'gbr' }))).toBe(true);
-            expect(throwsTaxOff(() => refuseTaxOnlyCall('elster_gewst_report', {}))).toBe(true);
-            expect(throwsTaxOff(() => refuseTaxOnlyCall('elster_euer_report', { entity: 'gbr' }))).toBe(false);
-            expect(throwsTaxOff(() => refuseTaxOnlyCall('record_classification', { entity: 'gbr' }))).toBe(false);
+            expect(throwsTaxOff(() => refuseTaxOnlyCall('uste_report', { entityId: 'gbr' }))).toBe(true);
+            expect(throwsTaxOff(() => refuseTaxOnlyCall('gewst_report', {}))).toBe(true);
+            expect(throwsTaxOff(() => refuseTaxOnlyCall('euer_report', { entityId: 'gbr' }))).toBe(false);
+            expect(throwsTaxOff(() => refuseTaxOnlyCall('record_classification_decision', { entityId: 'gbr' }))).toBe(
+                false,
+            );
         });
 
         await it('MCP: an unknown entity id is left to the tool', async () => {
             write('none');
-            expect(throwsTaxOff(() => refuseTaxOnlyCall('elster_uste_report', { entity: 'nope' }))).toBe(false);
+            expect(throwsTaxOff(() => refuseTaxOnlyCall('uste_report', { entityId: 'nope' }))).toBe(false);
         });
 
         await it('web: tax routes refuse a tax-off entity, bookkeeping routes do not', async () => {

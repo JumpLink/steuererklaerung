@@ -1,6 +1,7 @@
 /**
  * Frei-verfügbar presenter — loads the figures {@link computeFreiVerfuegbar} combines, for ONE entity.
- * Shared by the desktop Übersicht, the CLI (`frei-verfuegbar`) and the MCP tool (`frei_verfuegbar`).
+ * Shared by the desktop Übersicht, the CLI (`frei-verfuegbar`) and the MCP action
+ * (`calculate_available_funds`).
  *
  * Every input is scoped to the entity, so a dissolved GbR and its successor never mix: the balance
  * and the GewSt payments come from the entity's own accounts, the USt from its own EÜR bookings,

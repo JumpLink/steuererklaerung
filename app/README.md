@@ -331,7 +331,7 @@ bestätigte **laufende Kosten**, deren nächste Zahlung in denselben 30 Tagen er
 die Zahl ohne sie, die erste Fassung). Daneben die **Steuerrücklage** des Jahres (dieselbe Schätzung wie die Steuer-Prognose: ESt + GewSt −
 geleistete Vorauszahlungen; negativ = Erstattung). Jeder Posten druckt seine Herleitung; fehlende Daten
 heißen „nicht berechenbar, weil …". Optionen: `--entity`, `--year`, `--today YYYY-MM-DD`, `--json`. MCP:
-`frei_verfuegbar` (read-only); in der App die beiden Karten auf der Übersicht.
+`calculate_available_funds` (read-only); in der App die beiden Karten auf der Übersicht.
 
 **`hinweise`** — die Hinweise eines Jahres: je Prüfung der Befund mit den betroffenen Buchungen/Rechnungen und
 den Handlungen der App, „Geprüft, ohne Befund: …" oder „Nicht prüfbar, weil …". Dazu je Konto **Kontoauszug
@@ -340,7 +340,7 @@ lückenlos?** (Anfangssaldo + Umsätze = Endsaldo, fortlaufende Auszugsnummern, 
 Befund erscheint wieder). Optionen: `--entity`, `--year`, `--today YYYY-MM-DD`, `--alle`, `--json`,
 `--vor-abgabe` (nur, was vor USt-VA und Jahreserklärung zu klären ist: **USt-Abweichung**, **Buchungen ohne
 USt-Angabe**, **§ 13b nicht erkannt?**, **Anlagegut?** und die Warnungen der Geld-Prüfungen). MCP:
-`hinweise_list` (read-only, Parameter `vorAbgabe`), `hinweise_ok` (schreibend). Oberflächen-Tests:
+`list_hints` (read-only, Parameter `beforeFiling`), `mark_hint_done` (schreibend). Oberflächen-Tests:
 `app/dev/hinweise-e2e.sh [shots-dir]`, `app/dev/vor-abgabe-e2e.sh [shots-dir]`.
 
 **`buchungen zu-pruefen`** — die Buchungen „Zu prüfen": unklassifiziert oder nur von einer **Auffangregel**
@@ -348,7 +348,7 @@ erfasst (einer allgemeinen Regel, die nach dem Kategorie-Wort der Bank einordnet
 Gegenseite). Je Buchung Kategorie und die Regel, die gegriffen hat (`--json`: `matchedRule` mit stabiler
 `id`). `buchungen bestaetigen <id>` merkt die aktuelle Kategorie als geprüft — die EÜR ändert sich nicht;
 ändert sich die Kategorie später, ist die Buchung wieder zu prüfen. Optionen: `--entity`, `--year`, `--json`.
-MCP: `buchungen_zu_pruefen` (read-only), `buchung_bestaetigen` (schreibend). In der App: Tab „Zu prüfen" im
+MCP: `list_bookings_to_review` (read-only), `confirm_classification` (schreibend). In der App: Tab „Zu prüfen" im
 Buchungen-Hub mit „Regel aus Auswahl". Oberflächen-Test: `app/dev/zu-pruefen-e2e.sh [shots-dir]`.
 
 **`buchungen erstattungen`** — Zahlungseingänge, die eine frühere Abbuchung erstatten könnten (Rückgabe,
@@ -357,8 +357,8 @@ Tagen, deren noch nicht erstatteter Betrag reicht; gleicher Betrag zuerst, dann 
 Bestellnummer. `buchungen erstattung <id> --ja <kandidat>` verknüpft: die Erstattung erbt Kategorie und
 USt-Satz und mindert Ausgabe und Vorsteuer im Jahr und Voranmeldungszeitraum des Eingangs (Quellen:
 `docs/references/tax-sources.md`, „Erstattungen"). `--nein <kandidat>` blendet den Kandidaten dauerhaft aus,
-`--loesen` nimmt die Verknüpfung zurück. Optionen: `--entity`, `--year`, `--json`. MCP: `erstattungen_list`
-(read-only), `erstattung_entscheiden` (schreibend). In der App: „Gehört das zu dieser Zahlung?" im
+`--loesen` nimmt die Verknüpfung zurück. Optionen: `--entity`, `--year`, `--json`. MCP: `list_refunds`
+(read-only), `link_refund` / `reject_refund_candidate` (schreibend). In der App: „Gehört das zu dieser Zahlung?" im
 Buchungsdetail und in „Zu prüfen". Oberflächen-Test: `app/dev/erstattungen-e2e.sh [shots-dir]`.
 
 **`buchungen aufteilen <id>`** — eine Buchung in Teile mit eigener Kategorie und eigenem USt-Satz aufteilen
@@ -367,7 +367,7 @@ Summe ist auf den Cent die Buchung; `--bewirtung` nimmt die Vorlage 70 % Bewirtu
 (Vorsteuer voll), `--aufheben` hebt die Aufteilung auf und sagt, was danach gilt. Ohne Option zeigt es die Aufteilung.
 Liegt die Buchung in einem schon eingereichten Zeitraum, ändert sich nichts ohne `--trotz-abgabe` (dann ist eine
 berichtigte Erklärung nötig). `buchungen aufteilungen` listet die aufgeteilten Buchungen. Optionen: `--entity`,
-`--year`, `--json`. MCP: `aufteilungen_list` (read-only), `buchung_aufteilen` (schreibend). In der App: „Aufteilen"
+`--year`, `--json`. MCP: `list_splits` (read-only), `save_split` (schreibend). In der App: „Aufteilen"
 im Buchungsdetail. Quellen: `docs/references/tax-sources.md`, „Splitbuchung". Oberflächen-Test:
 `app/dev/splitbuchung-e2e.sh [shots-dir]`.
 
@@ -378,8 +378,8 @@ vierteljährlich ab drei Zahlungen, halb- und jährlich ab zwei; „beendet?" na
 Zahlung vor der neuesten Buchung. Nicht die wiederkehrenden Rechnungen (eigene Ausgangsrechnungen).
 `laufende-kosten entscheiden <key> --als bestaetigt|abgelehnt|beendet|vorschlag [--abstand …] [--betrag …]`
 speichert die Entscheidung an der Entität (`laufende_kosten`); nur bestätigte zählen in `frei-verfuegbar` und
-fallen aus den Geld-Prüfungen. Optionen: `--entity`, `--json`. MCP: `laufende_kosten_list` (read-only),
-`laufende_kosten_entscheiden` (schreibend). In der App: Tab „Laufende Kosten" im Buchungen-Hub.
+fallen aus den Geld-Prüfungen. Optionen: `--entity`, `--json`. MCP: `list_recurring_costs` (read-only),
+`decide_recurring_cost` (schreibend). In der App: Tab „Laufende Kosten" im Buchungen-Hub.
 Oberflächen-Test: `app/dev/laufende-kosten-e2e.sh [shots-dir]`.
 
 **`contracts`** — Verträge (ADR 0004) im Ledger: Anbieter, Vertragsnummer, Konto, Kategorie, Betrag + Zyklus +
@@ -476,8 +476,8 @@ Steuerzahl: Umsatz = Netto der ausgestellten Rechnungen, auf denen die Stunden d
 (mehrere Projekte auf einer Rechnung: nach Stunden geteilt), Kosten = Netto der zugeordneten Ausgaben, wie die EÜR
 sie bucht (private und neutrale Teile einer aufgeteilten Buchung, Einnahmen und Erstattungen zählen nicht),
 Ergebnis = Umsatz − Kosten, dazu Stunden und Ergebnis je Stunde. Eine aufgeteilte Buchung lässt sich je Teil
-zuordnen (`--part`); ein Teil ohne eigene Zuordnung folgt der Buchung. MCP: `projekt_ergebnis` (read-only,
-mit Regel-Vorschau), `projekt_zuordnen` (schreibend). In der App: „Auswählen" → „Projekt zuordnen" in Buchungen,
+zuordnen (`--part`); ein Teil ohne eigene Zuordnung folgt der Buchung. MCP: `show_project_result` (read-only,
+mit Regel-Vorschau), `assign_project` (schreibend). In der App: „Auswählen" → „Projekt zuordnen" in Buchungen,
 „Projekt" im Buchungsdetail, Ergebnis, Kosten und Regeln im Projekt (Ansicht Projekte). Oberflächen-Test:
 `app/dev/projekte-e2e.sh [shots-dir]`.
 

@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eu.jumplink.Steuererklaerung\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/steuererklaerung/issues\n"
-"POT-Creation-Date: 2026-12-12 10:53+0100\n"
+"POT-Creation-Date: 2026-12-14 17:20+0100\n"
 "PO-Revision-Date: 2026-10-09 19:00+0200\n"
 "Last-Translator: Steuererklärung contributors\n"
 "Language-Team: German\n"
@@ -5020,7 +5020,7 @@ msgstr "Buchung {id}"
 msgid "{id} is not a candidate for this refund. Candidates: {known}"
 msgstr "{id} ist für diese Erstattung kein Kandidat. Kandidaten: {known}"
 
-#: src/core/presenters/frei-verfuegbar.ts:47
+#: src/core/presenters/frei-verfuegbar.ts:48
 msgid ""
 "the German tax features are switched off for this entity (Settings → Country "
 "& taxes)."
@@ -5028,19 +5028,19 @@ msgstr ""
 "die deutschen Steuerfunktionen für diese Entität ausgeschaltet sind "
 "(Einstellungen → Land & Steuern)."
 
-#: src/core/presenters/frei-verfuegbar.ts:72
+#: src/core/presenters/frei-verfuegbar.ts:73
 msgid "the deadline register is not readable: {error}"
 msgstr "das Fristen-Register nicht lesbar ist: {error}"
 
-#: src/core/presenters/frei-verfuegbar.ts:85
+#: src/core/presenters/frei-verfuegbar.ts:86
 msgid "no VAT arises here (no ELSTER details)."
 msgstr "hier keine Umsatzsteuer anfällt (keine ELSTER-Angaben)."
 
-#: src/core/presenters/frei-verfuegbar.ts:117
+#: src/core/presenters/frei-verfuegbar.ts:118
 msgid "the transactions could not be loaded: {error}"
 msgstr "die Buchungen nicht geladen werden konnten: {error}"
 
-#: src/core/presenters/frei-verfuegbar.ts:158
+#: src/core/presenters/frei-verfuegbar.ts:159
 msgid ""
 "Paperless: incoming invoices {from}–{to} with payment status “open” (amount: "
 "to pay, else gross)."
@@ -5048,7 +5048,7 @@ msgstr ""
 "Paperless: Eingangsrechnungen {from}–{to} mit Zahlungsstatus „offen“ "
 "(Betrag: zu zahlen, sonst brutto)."
 
-#: src/core/presenters/frei-verfuegbar.ts:176
+#: src/core/presenters/frei-verfuegbar.ts:177
 msgid ""
 "Built-in DMS: incoming invoices {from}–{to} without a linked payment. "
 "Linking the payment in the receipt inbox takes the invoice out of here."
@@ -5056,55 +5056,55 @@ msgstr ""
 "Eingebautes DMS: Eingangsrechnungen {from}–{to} ohne verknüpfte Zahlung. Wer "
 "im Beleg-Eingang die Zahlung verknüpft, nimmt die Rechnung hier heraus."
 
-#: src/core/presenters/frei-verfuegbar.ts:186
+#: src/core/presenters/frei-verfuegbar.ts:187
 msgid "Receipt without a title"
 msgstr "Beleg ohne Titel"
 
-#: src/core/presenters/frei-verfuegbar.ts:195
+#: src/core/presenters/frei-verfuegbar.ts:196
 msgid "the receipts could not be loaded: {error}"
 msgstr "die Belege nicht geladen werden konnten: {error}"
 
-#: src/core/presenters/frei-verfuegbar.ts:211
+#: src/core/presenters/frei-verfuegbar.ts:212
 msgid "the recurring costs could not be loaded: {error}"
 msgstr "die laufenden Kosten nicht geladen werden konnten: {error}"
 
-#: src/core/presenters/frei-verfuegbar.ts:222
+#: src/core/presenters/frei-verfuegbar.ts:223
 msgid "the partners pay their income tax personally — as in the tax forecast."
 msgstr ""
 "die Gesellschafter ihre Einkommensteuer persönlich zahlen — wie in der "
 "Steuer-Prognose."
 
-#: src/core/presenters/frei-verfuegbar.ts:227
+#: src/core/presenters/frei-verfuegbar.ts:228
 msgid "no ESt details are recorded for this entity (Settings → Private)."
 msgstr ""
 "für diese Entität keine ESt-Angaben hinterlegt sind (Einstellungen → Privat)."
 
-#: src/core/presenters/frei-verfuegbar.ts:233
+#: src/core/presenters/frei-verfuegbar.ts:234
 msgid "no ESt details are recorded for {year} (Settings → Private)."
 msgstr "für {year} keine ESt-Angaben hinterlegt sind (Einstellungen → Privat)."
 
-#: src/core/presenters/frei-verfuegbar.ts:251
+#: src/core/presenters/frei-verfuegbar.ts:252
 msgid "the ESt estimate failed: {error}"
 msgstr "die ESt-Schätzung fehlschlug: {error}"
 
-#: src/core/presenters/frei-verfuegbar.ts:259
+#: src/core/presenters/frei-verfuegbar.ts:260
 msgid "no business is recorded (no ELSTER details)."
 msgstr "kein Gewerbebetrieb hinterlegt ist (keine ELSTER-Angaben)."
 
-#: src/core/presenters/frei-verfuegbar.ts:261
+#: src/core/presenters/frei-verfuegbar.ts:262
 msgid "the business was given up before {year}."
 msgstr "der Betrieb vor {year} aufgegeben wurde."
 
-#: src/core/presenters/frei-verfuegbar.ts:264
+#: src/core/presenters/frei-verfuegbar.ts:265
 msgid "the business only started after {year}."
 msgstr "der Betrieb erst nach {year} begann."
 
-#: src/core/presenters/frei-verfuegbar.ts:269
+#: src/core/presenters/frei-verfuegbar.ts:270
 msgid ""
 "the municipality and the Hebesatz are missing (Settings → Gewerbesteuer)."
 msgstr "Gemeinde und Hebesatz fehlen (Einstellungen → Gewerbesteuer)."
 
-#: src/core/presenters/frei-verfuegbar.ts:295
+#: src/core/presenters/frei-verfuegbar.ts:296
 msgid "the Gewerbesteuer estimate failed: {error}"
 msgstr "die Gewerbesteuer-Schätzung fehlschlug: {error}"
 

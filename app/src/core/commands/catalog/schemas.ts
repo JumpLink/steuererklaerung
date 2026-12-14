@@ -1103,7 +1103,9 @@ export const splitInput = z.object({
                 betrag: z
                     .number()
                     .optional()
-                    .describe('The part’s own amount, in cents. The rest part takes what is left.'),
+                    .describe(
+                        'The part’s own gross amount, in EUR and positive. Omit it for the part that takes what is left.',
+                    ),
                 vatRate: z.number().optional().describe('The VAT rate of the part, as a fraction (0.19).'),
                 rest: z.boolean().optional().describe('Mark the part that takes what is left. At most one.'),
                 note: z.string().optional().describe('The part’s own note.'),
@@ -1111,6 +1113,16 @@ export const splitInput = z.object({
         )
         .optional()
         .describe('The parts of the split. Omit to take the split back.'),
+    bewirtung: z
+        .boolean()
+        .optional()
+        .describe(
+            'Take the Bewirtung preset instead of `parts`: 70 % “4654 Bewirtungskosten”, the rest “4654 Nicht abziehbare Bewirtungskosten”, the receipt’s VAT rate, the input VAT fully deductible.',
+        ),
+    vatRate: z
+        .number()
+        .optional()
+        .describe('The VAT rate of the Bewirtung preset, as a fraction (0.19). The receipt’s own rate by default.'),
     despiteFiling: z
         .boolean()
         .optional()

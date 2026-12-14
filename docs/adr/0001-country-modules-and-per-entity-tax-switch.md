@@ -1,5 +1,18 @@
 # 1. Country modules and a per-entity switch for German tax features
 
+> **Superseded naming (issue #304, step 2c):** the MCP tools named here as `frei_verfuegbar`,
+> `hinweise_list` / `hinweise_ok`, `buchungen_zu_pruefen` / `buchung_bestaetigen`,
+> `erstattungen_list` / `erstattung_entscheiden`, `aufteilungen_list` / `buchung_aufteilen`,
+> `projekt_ergebnis` / `projekt_zuordnen`, `laufende_kosten_list` /
+> `laufende_kosten_entscheiden` and `record_classification` are now the catalog actions
+> `calculate_available_funds`, `list_hints` / `mark_hint_done`,
+> `list_bookings_to_review` / `confirm_classification`, `list_refunds` / `link_refund` /
+> `reject_refund_candidate`, `list_splits` / `save_split`, `show_project_result` /
+> `assign_project`, `list_recurring_costs` / `decide_recurring_cost` and
+> `record_classification_decision` (verb first, no aliases). The capability guard itself did not
+> move: it sits on the action (`requiresCapability`), not in a name table. The text below keeps
+> the names of its day.
+
 - Status: **Accepted** for steps 1–3; steps 4–6 planned, not implemented
 - Date: 2026-10-09
 - Deciders: Pascal Garber
