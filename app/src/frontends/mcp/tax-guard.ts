@@ -9,17 +9,9 @@
  */
 
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { loadManifest, resolveEntity } from '../../core/config/index.ts';
-import { defaultEntityFor, findEntity } from '../../core/config/entities.ts';
-import { requireTaxModule, type Capability } from '../../core/countries/index.ts';
+import { refuseTaxRule, type TaxRule } from '../../core/countries/refuse.ts';
 import { generatedCatalogAction } from './catalog-tools.ts';
 import { mcpErrorFrom } from './types.ts';
-
-/** What a tool needs: the capability, and the entity kind an omitted entity falls back to. */
-export interface TaxRule {
-    capability: Capability;
-    defaultKind?: 'privat';
-}
 
 /** The tax rule of a tool: the declaration on the catalog action it runs. `null` when it is not tax-only. */
 export function taxRuleOf(tool: string): TaxRule | null {
@@ -38,24 +30,6 @@ export function refuseTaxOnlyCall(tool: string, args: unknown): void {
     const rule = taxRuleOf(tool);
     if (!rule) return;
     refuseTaxRule(rule, args);
-}
-
-/** The same check for a caller that holds the action's rule itself (the CLI). */
-export function refuseTaxRule(rule: TaxRule, args: unknown): void {
-    const given = args as { entity?: unknown; entityId?: unknown } | undefined;
-    const wanted = given?.entity ?? given?.entityId;
-    let manifest;
-    try {
-        manifest = loadManifest();
-    } catch {
-        return;
-    }
-    const raw =
-        typeof wanted === 'string' && wanted
-            ? findEntity(manifest, wanted)
-            : defaultEntityFor(manifest, rule.defaultKind);
-    if (!raw) return;
-    requireTaxModule(resolveEntity(manifest, raw.id), rule.capability);
 }
 
 /** Wrap `server.registerTool` so every tax-only tool runs {@link refuseTaxOnlyCall} first. */

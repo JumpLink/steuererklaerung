@@ -34,7 +34,7 @@ import { SECRET_FIELD, secretFieldsOfAction } from '../../core/commands/catalog/
 import { redactSecrets } from '../../core/commands/execute.ts';
 import type { ActionDefinition } from '../../core/commands/registry.ts';
 import { TaxModuleOffError } from '../../core/countries/index.ts';
-import { refuseTaxRule } from '../mcp/tax-guard.ts';
+import { refuseTaxRule } from '../../core/countries/refuse.ts';
 import { flagSpecsOf, yargsOptionOf, type FlagSpec } from './catalog-flags.ts';
 
 export const EXIT_DONE = 0;

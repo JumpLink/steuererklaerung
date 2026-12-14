@@ -5,7 +5,7 @@
  * Made-up actions and a temp ledger throughout; the runner gets fake terminal dependencies.
  */
 import { afterEach, beforeEach, describe, expect, it } from '@gjsify/unit';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import yargs from 'yargs';
@@ -37,16 +37,27 @@ interface Harness {
     err: string[];
     codes: number[];
     prompts: string[];
+    stdinReads: number;
 }
 
 function harness(
     dbPath: string,
     opts: { tty?: boolean; stdin?: string; files?: Record<string, string>; answer?: boolean; secret?: string } = {},
 ): Harness {
-    const h: Harness = { out: [], err: [], codes: [], prompts: [], deps: undefined as unknown as CliDeps };
+    const h: Harness = {
+        out: [],
+        err: [],
+        codes: [],
+        prompts: [],
+        stdinReads: 0,
+        deps: undefined as unknown as CliDeps,
+    };
     h.deps = {
         isTTY: opts.tty ?? false,
-        readStdin: async () => opts.stdin ?? '',
+        readStdin: async () => {
+            h.stdinReads += 1;
+            return opts.stdin ?? '';
+        },
         readSecret: async (prompt) => {
             h.prompts.push(prompt);
             return opts.secret ?? '';
@@ -403,6 +414,55 @@ export default async () => {
             expect(await run(secretive, ['--entityId', 'e', '--stdin', 'entityId'], h)).toBe(2);
             h = harness(dbPath, { stdin: '{}' });
             expect(await run(secretive, ['--input', '-', '--stdin', 'pin'], h)).toBe(2);
+        });
+
+        await it('reads a --stdin secret from the terminal without echo when stdin is a terminal', async () => {
+            const h = harness(dbPath, { tty: true, secret: SECRET, stdin: 'never read' });
+            expect(await run(secretive, ['--entityId', 'e', '--stdin', 'pin'], h)).toBe(0);
+            expect(h.stdinReads).toBe(0);
+            expect(h.prompts).toStrictEqual(['pin: ']);
+            expect((ran[0] as { pin: string }).pin).toBe(SECRET);
+        });
+
+        await it('refuses with exit 3 when the entity has the tax module off, and runs nothing', async () => {
+            const taxOnly = defineAction({
+                name: 'probe_tax',
+                description: 'Needs the tax module.',
+                schemaVersion: 1,
+                effects: 'local',
+                requiresCapability: 'taxFiling',
+                input: z.object({ entityId: z.string() }),
+                run: (input) => {
+                    ran.push(input);
+                    return { ok: true };
+                },
+            });
+            const prev = process.env.STEUER_WORKSPACE;
+            process.env.STEUER_WORKSPACE = join(dir, 'steuererklaerung.json');
+            try {
+                writeFileSync(
+                    join(dir, 'steuererklaerung.json'),
+                    JSON.stringify({
+                        version: 1,
+                        entities: [
+                            { id: 'off', name: 'Off', kind: 'gbr', accounts: [], taxModule: 'none' },
+                            { id: 'on', name: 'On', kind: 'gbr', accounts: [] },
+                        ],
+                    }),
+                );
+                const h = harness(dbPath);
+                expect(await run(taxOnly, ['--entityId', 'off'], h)).toBe(3);
+                expect(ran.length).toBe(0);
+                expect(h.out.length).toBe(0);
+                expect(journal(dbPath).length).toBe(0);
+                // The same action for an entity that has the module goes through.
+                const ok = harness(dbPath);
+                expect(await run(taxOnly, ['--entityId', 'on'], ok)).toBe(0);
+                expect(ran.length).toBe(1);
+            } finally {
+                if (prev === undefined) delete process.env.STEUER_WORKSPACE;
+                else process.env.STEUER_WORKSPACE = prev;
+            }
         });
 
         await it('keeps the secret out of the journal', async () => {
