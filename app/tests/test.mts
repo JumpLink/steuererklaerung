@@ -24,6 +24,7 @@ import desktopReadQueries from './unit/desktop/read-queries.test.ts';
 import cliCancel from './unit/frontends/cli/cancel.test.ts';
 import cliParity from './unit/frontends/cli-parity.test.ts';
 import toolGroups from './unit/frontends/tool-groups.test.ts';
+import tierMap from './unit/assistant/tier-map.test.ts';
 import paperlessCancel from './unit/core/actions/paperless/cancel.test.ts';
 import launchModeSuite from './unit/desktop/launch-mode.test.ts';
 import breakpointOrder from './unit/desktop/breakpoint-order.test.ts';
@@ -557,6 +558,7 @@ run({
     cliCancel,
     cliParity,
     toolGroups,
+    tierMap,
     paperlessCancel,
     launchModeSuite,
     breakpointOrder,
