@@ -56,6 +56,7 @@ import {
     zveCommand,
     commandsCommand,
 } from './index.ts';
+import { catalogCommands, catalogHelp } from './catalog-commands.ts';
 import { installMigrationBackup } from '../../core/actions/backup.ts';
 import { applyDemoEnv } from '../../core/config/demo.ts';
 import { setFinTSInteraction } from '../../core/clients/fints/interaction.ts';
@@ -108,6 +109,11 @@ export const CLI_COMMAND_MODULES: CommandModule[] = [
     commandsCommand,
 ];
 
+/** The names the hand-written commands hold at the top level — a generated command may not take one. */
+const CLI_COMMAND_NAMES = CLI_COMMAND_MODULES.flatMap((m) =>
+    (Array.isArray(m.command) ? m.command : [m.command ?? '']).map((c) => String(c).split(/\s+/)[0]),
+);
+
 function reportError(err: unknown): void {
     // With yargs' `.fail(false)` (below) yargs no longer prints its own usage dump on a
     // validation/demandCommand failure — so we surface every error's message here, exactly once.
@@ -119,6 +125,9 @@ function reportError(err: unknown): void {
 const parseArgs = () =>
     yargs(hideBin(process.argv))
         .command(CLI_COMMAND_MODULES)
+        // One command per catalog action, beside the hand-written ones for the length of the series.
+        .command(catalogCommands(CLI_COMMAND_NAMES))
+        .epilogue(catalogHelp())
         .option('demo', {
             type: 'boolean',
             default: false,

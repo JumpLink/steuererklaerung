@@ -87,3 +87,16 @@ Scheduled jobs (systemd units, cron), MCP client configurations and scripts call
 command names. Because the generated commands arrive in PR 1 and the German ones leave only in a
 later PR, every outside consumer can switch in between. `steuer mcp` and `steuer web` keep their
 names.
+
+## What PR 1 showed
+
+- A field named `input`, `stdin` or `yes` (`add_project` has `input`) clashes with the command's own
+  flag. The command's flag wins; such a field is given inside `--input '{"input": …}'`.
+- yargs reads a lone `-` as a positional, so `--input -` is handled in the runner.
+- Exit `2` comes from validating with the action's zod schema before `runAction`, so a typo costs no
+  confirmation, no PIN and no journal row. Required secrets are replaced by a placeholder for that
+  early pass only.
+- An enum flag lists its values in the help; yargs does not check them (zod does).
+- The behavioural bytes check (`binaryFieldsOf`) also names an object whose keys are all optional,
+  because such an object accepts a `Uint8Array`. The CLI ignores it for object fields; the MCP
+  layer's `toolShape` has the same quirk and is left for its own fix.

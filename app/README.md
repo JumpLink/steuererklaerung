@@ -74,6 +74,25 @@ ever carried the project name.
 
 ## Commands
 
+### Actions (generated from the catalog)
+
+Every action of the catalog is also a command, named exactly like the action — `steuer
+list_outgoing_invoices --entityId jumplink` is the MCP tool `list_outgoing_invoices`. `steuer --help`
+lists the actions by group; `steuer <action> --help` shows every field. They sit beside the
+German commands below, which are being replaced area by area
+([plan](../docs/agents/cli-from-catalog.md)).
+
+- **Flags are the input fields**, camelCase as in the schema; a scalar array repeats the flag
+  (`--tags a --tags b`), an object or an array of objects takes JSON. `--input <json>|-|@file`
+  passes the whole input; explicit flags win. The schema validates, nothing else does.
+- **Output** is the action's answer as indented JSON on stdout; errors go to stderr. **Exit
+  codes:** `0` done, `1` the action failed, `2` the input did not validate, `3` refused.
+- **The person is at the terminal.** There is no approval queue; an action that needs approval or
+  is destructive asks `y/N` (`--yes` answers it; no terminal and no `--yes` → exit `3`, nothing
+  runs). Person-only actions are offered. A write lands in the command journal with origin `cli`.
+- **A secret** (PIN, password, token) is never a flag and never taken inside `--input`: it is
+  asked for without echo, or read from standard input with `--stdin <field>`.
+
 ### check-apis
 
 Test connectivity to all three APIs. Exit 0 if all OK, 1 otherwise.

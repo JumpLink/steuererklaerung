@@ -37,6 +37,11 @@ export function taxRuleOf(tool: string): TaxRule | null {
 export function refuseTaxOnlyCall(tool: string, args: unknown): void {
     const rule = taxRuleOf(tool);
     if (!rule) return;
+    refuseTaxRule(rule, args);
+}
+
+/** The same check for a caller that holds the action's rule itself (the CLI). */
+export function refuseTaxRule(rule: TaxRule, args: unknown): void {
     const given = args as { entity?: unknown; entityId?: unknown } | undefined;
     const wanted = given?.entity ?? given?.entityId;
     let manifest;

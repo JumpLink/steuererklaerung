@@ -111,7 +111,11 @@ export function fieldNames(schema: z.ZodType, into: Set<string> = new Set()): Se
  */
 export function secretFieldsOf(actionName: string): string[] {
     const action = CATALOG[actionName];
-    if (!action) return [];
+    return action ? secretFieldsOfAction(action) : [];
+}
+
+/** The same, for an action the caller holds itself (a frontend that runs an action by instance). */
+export function secretFieldsOfAction(action: { input: z.ZodType }): string[] {
     return [...fieldNames(action.input)].filter((name) => SECRET_FIELD.test(name)).sort();
 }
 
@@ -269,7 +273,11 @@ export function approvalReasonOf(actionName: string): string | null {
  */
 export function binaryFieldsOf(actionName: string): string[] {
     const action = CATALOG[actionName];
-    if (!action) return [];
+    return action ? binaryFieldsOfAction(action) : [];
+}
+
+/** The same, for an action the caller holds itself. */
+export function binaryFieldsOfAction(action: { input: z.ZodType }): string[] {
     return [...binaryFieldNames(action.input)].sort();
 }
 
