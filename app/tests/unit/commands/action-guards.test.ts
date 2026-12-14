@@ -368,6 +368,71 @@ export default async () => {
             expect(journalRows(dbPath).length).toBe(0);
         });
 
+        await it('runs the approval-flagged actions directly under the full level, journalled', async () => {
+            await asGenerated(['lock_period'], async () => {
+                const { server, handlers } = stubServer();
+                const router = routeWritesThroughApprovals(server, { session: 'ses_t', autonomy: 'full' });
+                routeWritesThroughCommands(server, { dbPath, device: 'device-test', origin: 'mcp' });
+                registerAllCatalogTools(server);
+
+                for (const name of [
+                    'lock_period',
+                    'finalize_outgoing_invoice',
+                    'cancel_outgoing_invoice',
+                    'finalize_qonto_invoice',
+                    'send_qonto_invoice',
+                    'merge_duplicate_invoices',
+                    'send_recurring_invoice_email',
+                ]) {
+                    expect([name, CATALOG[name].approval, needsApproval(name, 'full')]).toStrictEqual([
+                        name,
+                        true,
+                        false,
+                    ]);
+                    expect([name, needsApproval(name, 'autonomous')]).toStrictEqual([name, true]);
+                }
+                expect(router.has('lock_period')).toBe(false);
+                const result = (await handlers.lock_period({ entityId: 'gbr', year: 2025 })) as ToolResult;
+                const status = (JSON.parse(result.content[0].text) as { status?: string }).status;
+                expect(status === 'approval_pending').toBe(false);
+                // Not queued: the call reached the command layer and left its journal row.
+                expect(journalRows(dbPath).length).toBe(1);
+            });
+        });
+
+        await it('keeps a self-queueing action queueing under the full level', async () => {
+            const { server, handlers } = stubServer();
+            const router = routeWritesThroughApprovals(server, { session: 'ses_t', autonomy: 'full' });
+            routeWritesThroughCommands(server, { dbPath, device: 'device-test', origin: 'mcp' });
+            registerAllCatalogTools(server);
+
+            expect(handlers.request_bank_fetch === undefined).toBe(false);
+            expect(CATALOG['request_bank_fetch'].selfQueueing).toBe(true);
+            // The generic queue leaves it alone at every level; the action queues the `bank` request itself.
+            expect(router.has('request_bank_fetch')).toBe(false);
+            for (const level of ['autonomous', 'confirm-writes', 'read-only', 'full'] as const) {
+                expect([level, needsApproval('request_bank_fetch', level)]).toStrictEqual([level, false]);
+            }
+        });
+
+        await it('never offers a person-only action, and with it the autonomy setting, under the full level', async () => {
+            const { server, handlers } = stubServer();
+            routeWritesThroughApprovals(server, { session: 'ses_t', autonomy: 'full' });
+            routeWritesThroughCommands(server, { dbPath, device: 'device-test', origin: 'mcp' });
+            registerAllCatalogTools(server);
+
+            expect(CATALOG['save_app_settings'].personOnly).toBe(true);
+            expect(CATALOG_COVERAGE['save_app_settings'].state).toBe('exempt');
+            // No tool writes the autonomy level, not even when everything else is exposed.
+            for (const action of listCatalogActions()) {
+                if (action.personOnly !== true) continue;
+                expect([action.name, handlers[action.name] === undefined]).toStrictEqual([action.name, true]);
+            }
+            expect(handlers['save_app_settings'] === undefined).toBe(true);
+            expect(handlers['submit_filing'] === undefined).toBe(true);
+            expect(handlers['sign_off_filing'] === undefined).toBe(true);
+        });
+
         await it('does not wrap a self-queueing action in the generic queue', async () => {
             const { server, handlers } = stubServer();
             const router = routeWritesThroughApprovals(server, { session: 'ses_t', autonomy: 'confirm-writes' });

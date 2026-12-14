@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eu.jumplink.Steuererklaerung\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/steuererklaerung/issues\n"
-"POT-Creation-Date: 2026-12-12 10:27+0100\n"
+"POT-Creation-Date: 2026-12-12 10:53+0100\n"
 "PO-Revision-Date: 2026-10-09 19:00+0200\n"
 "Last-Translator: Steuererklärung contributors\n"
 "Language-Team: German\n"
@@ -2167,7 +2167,9 @@ msgstr "sourceDocumentId und targetDocumentId müssen verschieden sein."
 msgid ""
 "Required documentlink custom field(s) not set up yet. Run \"paperless setup-"
 "fields\" first."
-msgstr "Die nötigen Dokumentlink-Felder sind noch nicht angelegt. Zuerst „paperless setup-fields“ ausführen."
+msgstr ""
+"Die nötigen Dokumentlink-Felder sind noch nicht angelegt. Zuerst „paperless "
+"setup-fields“ ausführen."
 
 #: src/core/actions/paperless/view.ts:170
 msgid "The name is required."
@@ -8428,8 +8430,8 @@ msgid "The Kindergeld claim is not a number."
 msgstr "Der Kindergeld-Anspruch ist keine Zahl."
 
 #: src/frontends/desktop/views/einstellungen/kinder.ts:221
-#: src/frontends/desktop/views/einstellungen-view.ts:366
-#: src/frontends/desktop/views/einstellungen-view.ts:491
+#: src/frontends/desktop/views/einstellungen-view.ts:369
+#: src/frontends/desktop/views/einstellungen-view.ts:494
 #: src/frontends/desktop/views/projekt-zuordnen-dialog.ts:238
 #: src/frontends/desktop/views/regel-aus-auswahl-dialog.ts:265
 #: src/frontends/desktop/views/umbuchen-dialog.ts:273
@@ -9344,31 +9346,39 @@ msgstr "Vor jeder Änderung fragen"
 msgid "Read only — no changes at all"
 msgstr "Nur lesen — keinerlei Änderungen"
 
-#: src/frontends/desktop/views/einstellungen-view.ts:318
+#: src/frontends/desktop/views/einstellungen-view.ts:316
+msgid "Never ask"
+msgstr "Ohne Rückfrage"
+
+#: src/frontends/desktop/views/einstellungen-view.ts:319
 msgid "Assistant autonomy"
 msgstr "Autonomie des Assistenten"
 
-#: src/frontends/desktop/views/einstellungen-view.ts:319
+#: src/frontends/desktop/views/einstellungen-view.ts:321
 msgid ""
-"What the assistant may change without asking. Takes effect when the "
-"assistant restarts."
+"What the assistant may change without asking. “Never ask” also finalizes and "
+"cancels invoices and locks periods on its own; only the ELSTER submission, "
+"your passwords and PINs, and these settings stay with you. Takes effect when "
+"the assistant restarts."
 msgstr ""
-"Was der Assistent ohne Rückfrage ändern darf. Gilt, sobald der Assistent neu "
-"startet."
+"Was der Assistent ohne Rückfrage ändern darf. „Ohne Rückfrage“ stellt auch "
+"Rechnungen fest, storniert sie und schreibt Zeiträume fest; nur die ELSTER-"
+"Übermittlung, deine Passwörter und PINs und diese Einstellungen bleiben bei "
+"dir. Gilt, sobald der Assistent neu startet."
 
-#: src/frontends/desktop/views/einstellungen-view.ts:394
+#: src/frontends/desktop/views/einstellungen-view.ts:397
 msgid "Could not read connections: {error}"
 msgstr "Anbindungen nicht lesbar: {error}"
 
-#: src/frontends/desktop/views/einstellungen-view.ts:417
+#: src/frontends/desktop/views/einstellungen-view.ts:420
 msgid "Could not read the ELSTER configuration: {error}"
 msgstr "ELSTER-Konfiguration nicht lesbar: {error}"
 
-#: src/frontends/desktop/views/einstellungen-view.ts:441
+#: src/frontends/desktop/views/einstellungen-view.ts:444
 msgid "Could not read the ESt (income tax) configuration: {error}"
 msgstr "ESt-Konfiguration nicht lesbar: {error}"
 
-#: src/frontends/desktop/views/einstellungen-view.ts:472
+#: src/frontends/desktop/views/einstellungen-view.ts:475
 msgid ""
 "The configuration was changed from outside in the meantime (CLI, MCP or a "
 "second window). The view is reloaded — please repeat the input."
@@ -9377,7 +9387,7 @@ msgstr ""
 "ein zweites Fenster). Die Ansicht wird neu geladen — bitte die Eingabe "
 "wiederholen."
 
-#: src/frontends/desktop/views/einstellungen-view.ts:488
+#: src/frontends/desktop/views/einstellungen-view.ts:491
 msgid "Saved"
 msgstr "Gespeichert"
 
@@ -16054,6 +16064,13 @@ msgstr "ELSTER"
 #: data/eu.jumplink.Steuererklaerung.metainfo.xml:123
 msgid "EÜR"
 msgstr "EÜR"
+
+#~ msgid ""
+#~ "What the assistant may change without asking. Takes effect when the "
+#~ "assistant restarts."
+#~ msgstr ""
+#~ "Was der Assistent ohne Rückfrage ändern darf. Gilt, sobald der Assistent "
+#~ "neu startet."
 
 #~ msgid "No active entity selected."
 #~ msgstr "Keine aktive Entität ausgewählt."

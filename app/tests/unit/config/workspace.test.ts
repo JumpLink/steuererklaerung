@@ -181,6 +181,19 @@ export default async () => {
                 expect(s.mcp.allowWrite).toBe(false); // default
             });
 
+            await it('accepts the full autonomy level, keeps autonomous as the default and rejects unknown levels', async () => {
+                expect(parseAppSettings({ assistant: { autonomy: 'full' } }).assistant.autonomy).toBe('full');
+                expect(parseAppSettings({}).assistant.autonomy).toBe('autonomous');
+                expect(parseAppSettings({ assistant: { enabled: true } }).assistant.autonomy).toBe('autonomous');
+                let threw = false;
+                try {
+                    parseAppSettings({ assistant: { autonomy: 'never-ask' } });
+                } catch {
+                    threw = true;
+                }
+                expect(threw).toBe(true);
+            });
+
             await it('loadAppSettings reads app.assistant/app.mcp from a manifest', async () => {
                 const path = fixture({
                     entities: [{ id: 'x', name: 'X', kind: 'gbr', accounts: ['camt:*'] }],

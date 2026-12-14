@@ -242,7 +242,9 @@ split** yet. Later — as separate tools — these harmless parts could stand on
   effects), so a call leaves **exactly one** journal row, under the **catalog's** name, with the
   origin `mcp` (or `assistant`).
 - **The autonomy** works like for every other write: under `read-only` the server exposes no write
-  tool at all, under `confirm-writes` the call is queued and the person approves it. A generated
+  tool at all, under `confirm-writes` the call is queued and the person approves it, under `full` an approval-tier
+  call runs directly — except what `NEVER_UNATTENDED` names (`request_submission`), `personOnly`
+  actions (never generated) and `selfQueueing` ones (they queue themselves). A generated
   tool gets a **tier** from the catalog: a twin of a gated write → `approval`, carries a secret →
   `withheld`, otherwise `autonomous`. The facts are pushed **from the MCP layer into the core**
   (`registerCatalogToolTiers`) — the core decides the tier, the core never imports the catalog (the

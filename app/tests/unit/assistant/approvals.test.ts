@@ -19,6 +19,13 @@ import {
 import { assistantAutonomy, needsApproval, writesExposed } from '../../../src/core/actions/assistant/autonomy.ts';
 import { requestSubmission } from '../../../src/core/actions/assistant/submission-request.ts';
 import { SessionBackupGate } from '../../../src/core/actions/assistant/session-backup.ts';
+import type { AssistantAutonomy } from '../../../src/core/config/schema/app-settings.ts';
+import {
+    isNeverUnattended,
+    isSelfQueueing,
+    NEVER_UNATTENDED,
+    writeTierOf,
+} from '../../../src/core/actions/assistant/write-tiers.ts';
 import { APPROVAL_TOOLS, AUTONOMOUS_TOOLS, WITHHELD_TOOLS } from '../../../src/core/actions/assistant/write-tiers.ts';
 import { ASSISTANT_AUTONOMY_ENV, ASSISTANT_ENV } from '../../../src/core/actions/assistant/change-log.ts';
 import { awaitApproval, routeWritesThroughApprovals } from '../../../src/frontends/mcp/approvals.ts';
@@ -89,7 +96,7 @@ export default async () => {
             expect(Object.keys(handlers)).toStrictEqual([]);
         });
 
-        function routed(autonomy: 'autonomous' | 'confirm-writes') {
+        function routed(autonomy: AssistantAutonomy) {
             const { server, handlers } = stubServer();
             const logPath = join(dir, 'log.ndjson');
             let backups = 0;
@@ -197,6 +204,110 @@ export default async () => {
             expect(needsApproval('remove_filing', 'confirm-writes')).toBe(true);
             expect(needsApproval('remove_filing', 'autonomous')).toBe(false);
             expect(needsApproval('request_submission', 'confirm-writes')).toBe(false);
+        });
+
+        await it('resolves the full level, and still reads an unknown value as read-only', async () => {
+            const env = (level: string) => ({ [ASSISTANT_ENV]: '1', [ASSISTANT_AUTONOMY_ENV]: level });
+            expect(assistantAutonomy(env('full'))).toBe('full');
+            expect(assistantAutonomy(env(' FULL '))).toBe('full');
+            expect(assistantAutonomy(env('fully'))).toBe('read-only');
+            expect(writesExposed({ allowWrite: false } as never, env('full'))).toBe(true);
+            expect(writesExposed({ allowWrite: true } as never, { ...env('full'), STEUER_MCP_READONLY: '1' })).toBe(
+                false,
+            );
+            // An external client has no level: `full` in the environment means nothing without the marker.
+            expect(assistantAutonomy({ [ASSISTANT_AUTONOMY_ENV]: 'full' })).toBe(null);
+        });
+
+        await it('runs an approval-tier write directly under full, through the guard', async () => {
+            const r = routed('full');
+            r.w('elster_lock_period');
+            r.w('remove_filing');
+            expect(needsApproval('elster_lock_period', 'full')).toBe(false);
+            expect(writeTierOf('elster_lock_period')).toBe('approval');
+            expect(needsApproval('elster_lock_period', 'autonomous')).toBe(true);
+            expect(r.router.has('elster_lock_period')).toBe(false);
+            const out = body(await r.handlers.elster_lock_period({ year: 2025 }, {}));
+            expect(out.done).toBe(true);
+            expect(r.ran.length).toBe(1);
+            expect(listApprovalRequests(undefined, store).length).toBe(0);
+        });
+
+        await it('lists the never-unattended writes as approval-tier facts that queue at every level', async () => {
+            expect([...NEVER_UNATTENDED]).toStrictEqual(['request_submission']);
+            for (const tool of NEVER_UNATTENDED) {
+                expect([tool, writeTierOf(tool)]).toStrictEqual([tool, 'approval']);
+                expect(isNeverUnattended(`steuererklaerung.${tool}`)).toBe(true);
+            }
+            expect(isNeverUnattended('elster_lock_period')).toBe(false);
+            // At every level the tool either queues itself or the generic queue holds it back.
+            for (const level of ['autonomous', 'confirm-writes', 'read-only', 'full'] as const) {
+                for (const tool of NEVER_UNATTENDED) {
+                    expect([level, tool, isSelfQueueing(tool) || needsApproval(tool, level)]).toStrictEqual([
+                        level,
+                        tool,
+                        true,
+                    ]);
+                }
+            }
+        });
+
+        await it('keeps request_submission self-queueing under full: not wrapped, and the level never reaches it', async () => {
+            const r = routed('full');
+            r.w('request_submission');
+            expect(r.router.has('request_submission')).toBe(false);
+            const fs = await import('node:fs');
+            for (const file of [
+                'src/core/actions/assistant/submission-request.ts',
+                'src/frontends/mcp/tools/filing.ts',
+            ]) {
+                expect([file, /autonomy/i.test(fs.readFileSync(file, 'utf-8'))]).toStrictEqual([file, false]);
+            }
+        });
+
+        await it('still queues a submission summary the agent cannot approve, whatever the level', async () => {
+            const overview = async () =>
+                ({
+                    ericAvailable: true,
+                    ericVersion: '1',
+                    forms: [
+                        {
+                            title: 'Anlage EÜR',
+                            snapshot: { id: 's1', period: null, figures: { headline: { gewinn: 1 } } },
+                            testBlockers: [],
+                            liveBlockers: [],
+                            ericWarnings: [],
+                            isTestArtifact: true,
+                        },
+                    ],
+                }) as unknown as SubmissionOverview;
+            const saved = { ...process.env };
+            process.env[ASSISTANT_ENV] = '1';
+            process.env[ASSISTANT_AUTONOMY_ENV] = 'full';
+            try {
+                const out = await requestSubmission({ entity: 'e', year: 2025, form: 'euer', mode: 'live' }, 'ses', {
+                    overview,
+                    store,
+                });
+                expect(out.ok).toBe(true);
+                if (!out.ok) return;
+                expect(getApprovalRequest(out.record.id, store)?.status).toBe('pending');
+                expect(getApprovalRequest(out.record.id, store)?.kind).toBe('submission');
+            } finally {
+                for (const key of [ASSISTANT_ENV, ASSISTANT_AUTONOMY_ENV]) {
+                    if (saved[key] === undefined) delete process.env[key];
+                    else process.env[key] = saved[key];
+                }
+            }
+        });
+
+        await it('never registers a withheld tool under full', async () => {
+            const { server, handlers } = stubServer();
+            routeWritesThroughApprovals(server, { session: 'ses_t', autonomy: 'full', store });
+            withholdFromAssistant(server);
+            for (const t of WITHHELD_TOOLS)
+                server.registerTool(t, { annotations: { readOnlyHint: false } } as never, (async () => ({})) as never);
+            expect(Object.keys(handlers)).toStrictEqual([]);
         });
 
         await it('refuses request_submission when the return is not ready', async () => {

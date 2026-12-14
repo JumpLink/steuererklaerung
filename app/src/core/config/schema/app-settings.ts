@@ -52,9 +52,10 @@ const ALL_GROUPS_ON: Record<McpGroup, boolean> = Object.fromEntries(MCP_GROUPS.m
 /**
  * How far the app's own assistant may act on its own (ADR 0008): `autonomous` writes freely except
  * for the few steps that wait for the person's approval; `confirm-writes` asks for every write;
- * `read-only` exposes no write tool at all.
+ * `read-only` exposes no write tool at all; `full` asks for nothing but the ELSTER submission (the
+ * person's own secrets and settings stay theirs at every level).
  */
-export const ASSISTANT_AUTONOMY_LEVELS = ['autonomous', 'confirm-writes', 'read-only'] as const;
+export const ASSISTANT_AUTONOMY_LEVELS = ['autonomous', 'confirm-writes', 'read-only', 'full'] as const;
 export type AssistantAutonomy = (typeof ASSISTANT_AUTONOMY_LEVELS)[number];
 export const DEFAULT_ASSISTANT_AUTONOMY: AssistantAutonomy = 'autonomous';
 
