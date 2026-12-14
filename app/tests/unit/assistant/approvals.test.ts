@@ -28,6 +28,7 @@ import {
 } from '../../../src/core/actions/assistant/write-tiers.ts';
 import { APPROVAL_TOOLS, AUTONOMOUS_TOOLS, WITHHELD_TOOLS } from '../../../src/core/actions/assistant/write-tiers.ts';
 import { ASSISTANT_AUTONOMY_ENV, ASSISTANT_ENV } from '../../../src/core/actions/assistant/change-log.ts';
+import { registerCatalogToolTiersForAllGroups } from '../../../src/frontends/mcp/catalog-registry.ts';
 import { awaitApproval, routeWritesThroughApprovals } from '../../../src/frontends/mcp/approvals.ts';
 import { guardAssistantWrites, withholdFromAssistant } from '../../../src/frontends/mcp/write-guard.ts';
 import type { SubmissionOverview } from '../../../src/core/actions/elster/submission-overview.ts';
@@ -54,6 +55,8 @@ export default async () => {
         let clock = 0;
 
         beforeEach(() => {
+            // `lock_period` is an action: its approval tier is a field of the action, not a name list.
+            registerCatalogToolTiersForAllGroups();
             dir = mkdtempSync(join(tmpdir(), 'approvals-test-'));
             clock = Date.parse('2026-12-10T10:00:00Z');
             store = { dbPath: join(dir, 'ledger.db'), signalPath: join(dir, 'signal'), now: () => new Date(clock) };
@@ -65,7 +68,7 @@ export default async () => {
         await it('has complete, disjoint tier tables', async () => {
             const all = [...AUTONOMOUS_TOOLS, ...APPROVAL_TOOLS, ...WITHHELD_TOOLS];
             expect(new Set(all).size).toBe(all.length);
-            expect([...APPROVAL_TOOLS].sort()).toStrictEqual(['elster_lock_period', 'request_submission']);
+            expect([...APPROVAL_TOOLS].sort()).toStrictEqual(['request_submission']);
         });
 
         await it('resolves the autonomy level from the environment, only under the marker', async () => {
@@ -123,11 +126,11 @@ export default async () => {
 
         await it('runs an autonomous write straight away, queues an approval-tier one without running it', async () => {
             const r = routed('autonomous');
-            r.w('elster_lock_period');
+            r.w('lock_period');
             r.w('remove_filing');
             await r.handlers.remove_filing({ a: 1 }, {});
             expect(r.ran.length).toBe(1);
-            const out = body(await r.handlers.elster_lock_period({ id: 'x' }, {}));
+            const out = body(await r.handlers.lock_period({ id: 'x' }, {}));
             expect(out.status).toBe('approval_pending');
             expect(r.ran.length).toBe(1);
             expect(listApprovalRequests('pending', store).length).toBe(1);
@@ -136,13 +139,13 @@ export default async () => {
 
         await it('executes an approved call once, through the write guard', async () => {
             const r = routed('autonomous');
-            r.w('elster_lock_period');
-            const id = body(await r.handlers.elster_lock_period({ id: 'x' }, {})).id as string;
+            r.w('lock_period');
+            const id = body(await r.handlers.lock_period({ id: 'x' }, {})).id as string;
             expect(r.backups()).toBe(0);
             expect(decideApprovalRequest(id, 'approved', store)).toBe(true);
             const out = body((await awaitApproval(id, 5, r.router, noSleep)) as never);
             expect(out.status).toBe('executed');
-            expect(r.ran).toStrictEqual([['elster_lock_period', { id: 'x' }]]);
+            expect(r.ran).toStrictEqual([['lock_period', { id: 'x' }]]);
             expect(r.backups()).toBe(1);
             const again = body((await awaitApproval(id, 5, r.router, noSleep)) as never);
             expect(again.status).toBe('executed');
@@ -152,8 +155,8 @@ export default async () => {
 
         await it('fails a request stored under a tool name that no longer exists', async () => {
             const old = routed('autonomous');
-            old.w('elster_lock_period');
-            const id = body(await old.handlers.elster_lock_period({ id: 'x' }, {})).id as string;
+            old.w('lock_period');
+            const id = body(await old.handlers.lock_period({ id: 'x' }, {})).id as string;
             // A release deleted the tool: the new server's router does not know the name.
             const next = routed('autonomous');
             next.w('remove_filing');
@@ -161,14 +164,14 @@ export default async () => {
             const out = body((await awaitApproval(id, 5, next.router, noSleep)) as never);
             expect(out.status).toBe('failed');
             expect(next.ran.length).toBe(0);
-            expect(JSON.stringify(out.result)).toContain('elster_lock_period');
+            expect(JSON.stringify(out.result)).toContain('lock_period');
             expect(JSON.stringify(out.result)).toContain('not available');
         });
 
         await it('does not run a rejected call and reports it', async () => {
             const r = routed('autonomous');
-            r.w('elster_lock_period');
-            const id = body(await r.handlers.elster_lock_period({}, {})).id as string;
+            r.w('lock_period');
+            const id = body(await r.handlers.lock_period({}, {})).id as string;
             decideApprovalRequest(id, 'rejected', store);
             expect(body((await awaitApproval(id, 5, r.router, noSleep)) as never).status).toBe('rejected');
             expect(r.ran.length).toBe(0);
@@ -176,8 +179,8 @@ export default async () => {
 
         await it('expires a request nobody decided in time', async () => {
             const r = routed('autonomous');
-            r.w('elster_lock_period');
-            const id = body(await r.handlers.elster_lock_period({}, {})).id as string;
+            r.w('lock_period');
+            const id = body(await r.handlers.lock_period({}, {})).id as string;
             clock += APPROVAL_TTL_MS + 1000;
             expect(body((await awaitApproval(id, 5, r.router, noSleep)) as never).status).toBe('expired');
             expect(decideApprovalRequest(id, 'approved', store)).toBe(false);
@@ -186,8 +189,8 @@ export default async () => {
 
         await it('stays pending after the timeout and says to call again', async () => {
             const r = routed('autonomous');
-            r.w('elster_lock_period');
-            const id = body(await r.handlers.elster_lock_period({}, {})).id as string;
+            r.w('lock_period');
+            const id = body(await r.handlers.lock_period({}, {})).id as string;
             const sleep = async (ms: number) => {
                 clock += ms;
             };
@@ -221,13 +224,13 @@ export default async () => {
 
         await it('runs an approval-tier write directly under full, through the guard', async () => {
             const r = routed('full');
-            r.w('elster_lock_period');
+            r.w('lock_period');
             r.w('remove_filing');
-            expect(needsApproval('elster_lock_period', 'full')).toBe(false);
-            expect(writeTierOf('elster_lock_period')).toBe('approval');
-            expect(needsApproval('elster_lock_period', 'autonomous')).toBe(true);
-            expect(r.router.has('elster_lock_period')).toBe(false);
-            const out = body(await r.handlers.elster_lock_period({ year: 2025 }, {}));
+            expect(needsApproval('lock_period', 'full')).toBe(false);
+            expect(writeTierOf('lock_period')).toBe('approval');
+            expect(needsApproval('lock_period', 'autonomous')).toBe(true);
+            expect(r.router.has('lock_period')).toBe(false);
+            const out = body(await r.handlers.lock_period({ year: 2025 }, {}));
             expect(out.done).toBe(true);
             expect(r.ran.length).toBe(1);
             expect(listApprovalRequests(undefined, store).length).toBe(0);
@@ -239,7 +242,7 @@ export default async () => {
                 expect([tool, writeTierOf(tool)]).toStrictEqual([tool, 'approval']);
                 expect(isNeverUnattended(`steuererklaerung.${tool}`)).toBe(true);
             }
-            expect(isNeverUnattended('elster_lock_period')).toBe(false);
+            expect(isNeverUnattended('lock_period')).toBe(false);
             // At every level the tool either queues itself or the generic queue holds it back.
             for (const level of ['autonomous', 'confirm-writes', 'read-only', 'full'] as const) {
                 for (const tool of NEVER_UNATTENDED) {

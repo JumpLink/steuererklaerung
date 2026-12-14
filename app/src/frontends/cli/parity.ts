@@ -27,7 +27,7 @@
  * flag is a command that only reads.
  *
  * The flag is what keeps the table honest about the one mistake that matters: a command that
- * writes must not be pointed at a READ-only tool. `zve record` once pointed at `elster_zve`, a
+ * writes must not be pointed at a READ-only tool. `zve record` once pointed at the zvE read, a
  * tool that only reads the zvE — so the agent could "record" a value and nothing happened. The
  * test compares every row's flag with the target's OWN annotation (a catalog action's `effects`,
  * a tool's `readOnlyHint`), so that mistake fails the build instead of shipping.
@@ -202,23 +202,23 @@ export const CLI_PARITY: Readonly<Record<string, ParityEntry>> = {
     'elster feststellung generate-xml': { catalog: 'generate_feststellung_xml' },
     'elster feststellung report': { catalog: 'feststellung_report' },
     'elster feststellung validate-eric': { catalog: 'validate_feststellung_eric' },
-    'elster filing record-web': { tool: 'record_web_filing', writes: true },
+    'elster filing record-web': { catalog: 'record_web_filing', writes: true },
     'elster gewst generate-xml': { catalog: 'generate_gewst_xml' },
     'elster gewst report': { catalog: 'gewst_report' },
     'elster gewst validate-eric': { catalog: 'validate_gewst_eric' },
     'elster kontoabfrage': { exempt: 'secret: asks the tax office and needs the ELSTER PIN' },
-    'elster lock': { tool: 'elster_lock_period', writes: true },
+    'elster lock': { catalog: 'lock_period', writes: true },
     'elster pin': { exempt: 'secret: stores the ELSTER PIN in the keyring' },
     'elster reclassify': { catalog: 'record_classification_decision_with_log', writes: true },
     'elster setup': {
         exempt: 'person-only: none - it unpacks and runs the ERiC that will sign with the person’s certificate (d)',
     },
-    'elster signoff revoke': { tool: 'revoke_signoff', writes: true },
+    'elster signoff revoke': { catalog: 'revoke_signoff', writes: true },
     'elster signoff sign': {
         exempt: 'person-only: sign_off_filing - the sign-off is the person’s own declaration',
     },
-    'elster signoff status': { tool: 'elster_signoff_status' },
-    'elster snapshot': { tool: 'create_filing_snapshot', writes: true },
+    'elster signoff status': { catalog: 'read_signoff_status' },
+    'elster snapshot': { catalog: 'create_filing_snapshot', writes: true },
     'elster stammdaten': { catalog: 'read_master_data' },
     'elster steuerkonto': { catalog: 'get_tax_account_report' },
     'elster submit': {

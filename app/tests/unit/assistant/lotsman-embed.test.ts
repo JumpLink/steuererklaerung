@@ -268,12 +268,7 @@ export default async () => {
             expect(typeof refusal).toBe('string');
             expect((refusal ?? '').includes('PIN')).toBe(true);
             expect(submitFilingRefusal({})).toBe(null);
-            // The filing tools live in their own file since the `filing` group was split off
-            // `elster` — the refusal still has to come BEFORE the submit, so the PIN is never used.
-            const source = readFileSync(join(process.cwd(), 'src/frontends/mcp/tools/filing.ts'), 'utf-8');
-            const check = source.indexOf('submitFilingRefusal()');
-            expect(check > 0).toBe(true);
-            expect(check < source.indexOf('await submitFiling({')).toBe(true);
+            // The tool is not registered at all (a person-only action): the PIN is never reachable.
             expect(writeTierOf('submit_filing')).toBe('withheld');
         });
 
@@ -388,7 +383,7 @@ export default async () => {
         await it('finds the write tools by the same registration code the server runs', async () => {
             // `describeMcpTools` swallows a group that throws while registering; a context too bare
             // for `crossSystem` would silently drop its tools, so both ends are checked.
-            expect(writeTools.includes('submit_filing')).toBe(true);
+            expect(writeTools.includes('request_submission')).toBe(true);
             expect(writeTools.includes('push_document_to_qonto')).toBe(true);
         });
 
@@ -403,14 +398,15 @@ export default async () => {
             // tier — a tier would say "this is a write" and under `confirm-writes` that would put
             // a plain question to the person.
             const generatedWrites = generatedActions().filter((name) => writeTierOf(name) !== null);
-            const tiered = [...APPROVAL_TOOLS, ...WITHHELD_TOOLS, ...AUTONOMOUS_TOOLS, ...generatedWrites];
+            // A withheld tool is never registered, so it is no write tool of the server.
+            const tiered = [...APPROVAL_TOOLS, ...AUTONOMOUS_TOOLS, ...generatedWrites];
             expect(new Set(tiered).size).toBe(tiered.length);
             for (const name of writeTools) expect(writeTierOf(name) === null).toBe(false);
             expect([...writeTools].sort().join(',')).toBe([...tiered].sort().join(','));
         });
 
         await it('names the approval and withheld tiers as ADR 0008 does, and no read tool is classified', async () => {
-            expect([...APPROVAL_TOOLS].sort()).toStrictEqual(['elster_lock_period', 'request_submission']);
+            expect([...APPROVAL_TOOLS].sort()).toStrictEqual(['request_submission']);
             expect([...WITHHELD_TOOLS].sort()).toStrictEqual(['sign_off_filing', 'submit_filing']);
             for (const name of [
                 'remove_filing',
@@ -421,7 +417,7 @@ export default async () => {
             ]) {
                 expect(writeTierOf(name)).toBe('autonomous');
             }
-            expect(writeTierOf('elster_lock_period')).toBe('approval');
+            expect(writeTierOf('lock_period')).toBe('approval');
             expect(writeTierOf('list_paperless_tags')).toBe(null);
         });
 

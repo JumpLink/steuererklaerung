@@ -25,7 +25,7 @@ import { MCP_SERVER_NAME } from '../mcp-clients.ts';
  * The invoice cancellation is a CATALOG action (`cancel_outgoing_invoice`), and it carries the
  * APPROVAL flag itself — so it keeps the person's decision under whichever name it is exposed.
  */
-export const APPROVAL_TOOLS = ['elster_lock_period', 'request_submission'] as const;
+export const APPROVAL_TOOLS = ['request_submission'] as const;
 
 /**
  * Hand-written tools that queue themselves: `request_submission` checks readiness first and stores
@@ -69,7 +69,7 @@ export const WITHHELD_TOOLS = ['submit_filing', 'sign_off_filing'] as const;
  * recurring cost, the classification) are CATALOG actions now — they carry no approval flag, so
  * {@link catalogToolTier} derives `autonomous` for them and this list needs no second entry.
  */
-export const AUTONOMOUS_TOOLS = ['revoke_signoff', 'create_filing_snapshot', 'record_web_filing'] as const;
+export const AUTONOMOUS_TOOLS = [] as const;
 
 export type WriteTier = 'autonomous' | 'approval' | 'withheld';
 

@@ -45,7 +45,6 @@ import { needsApproval } from '../../../src/core/actions/assistant/autonomy.ts';
 import { isPersonOnly, personOnlyFieldPaths, personOnlyReasonOf } from '../../../src/core/commands/catalog/risks.ts';
 import {
     CATALOG_COVERAGE,
-    coveredActions,
     exemptActions,
     generatedActions,
     mayBeGenerated,
@@ -158,23 +157,9 @@ export default async () => {
             expect(table).toStrictEqual(names);
             // Exactly one state each: the table is keyed by name, so a name can only be one entry.
             for (const name of names) {
-                expect(['covered', 'generated', 'exempt']).toContain(CATALOG_COVERAGE[name].state);
+                expect(['generated', 'exempt']).toContain(CATALOG_COVERAGE[name].state);
             }
-            expect(coveredActions().length + generatedActions().length + exemptActions().length).toBe(names.length);
-        });
-
-        await it('names a real tool for every covered action', async () => {
-            // The real list comes from the real registration code — a second hand-written list
-            // would drift exactly like the table does.
-            const registered = describeMcpTools({ config: DEFAULT_SYNC_CONFIG } as unknown as AppContext)
-                .flatMap((group) => group.tools)
-                .map((tool) => tool.name);
-            const wrong = coveredActions().filter((name) => {
-                const coverage = CATALOG_COVERAGE[name];
-                if (coverage.state !== 'covered') return true;
-                return !registered.includes(coverage.tool);
-            });
-            expect(wrong).toStrictEqual([]);
+            expect(generatedActions().length + exemptActions().length).toBe(names.length);
         });
 
         await it('generates no action whose input carries a secret', async () => {

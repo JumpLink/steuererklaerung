@@ -144,6 +144,7 @@ import { listPaperlessQontoActions } from './paperless-qonto-actions.ts';
 import { listDmsDocumentActions } from './dms-document-actions.ts';
 import { listInvoiceActions } from './invoice-actions.ts';
 import { listElsterActions } from './elster-actions.ts';
+import { listFilingActions } from './filing-actions.ts';
 import { saveSplitFor } from '../../actions/elster/elster-views.ts';
 import { confirmClassification } from '../../actions/classifications.ts';
 import { removeErstattungLink } from '../../actions/erstattungen.ts';
@@ -2295,6 +2296,14 @@ for (const action of listInvoiceActions()) {
 // decisions that already had an action keep it — the tool is generated from the action.
 
 for (const action of listElsterActions()) {
+    define(action.name, action);
+}
+
+// The filing group: the snapshot list, the sign-off status and its revocation, the submission
+// readiness, the web-form filing record and the zvE read. The snapshot, the lock, the sign-off and
+// the submission that already had an action keep it.
+
+for (const action of listFilingActions()) {
     define(action.name, action);
 }
 

@@ -73,15 +73,8 @@ type Handler = (...a: unknown[]) => unknown;
  * filled in.
  */
 export const TOOL_EFFECTS: Record<string, ActionEffects> = {
-    // ── Filings: a snapshot may read Paperless, a submission talks to ERiC ──────────────────
-    create_filing_snapshot: 'external',
-    record_web_filing: 'external',
-    sign_off_filing: 'external',
-    revoke_signoff: 'local',
-    submit_filing: 'external',
+    // The submission request talks to ERiC to check readiness.
     request_submission: 'external',
-    // Locking a tax period writes only the ledger's lock — local.
-    elster_lock_period: 'local',
 };
 
 export interface CommandLayerOptions {

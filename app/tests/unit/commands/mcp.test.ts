@@ -16,6 +16,7 @@ import { clearActions } from '../../../src/core/commands/registry.ts';
 import { resetDeviceIdCache } from '../../../src/core/commands/device.ts';
 import { routeWritesThroughCommands, commandOrigin } from '../../../src/frontends/mcp/command-layer.ts';
 import { routeWritesThroughApprovals } from '../../../src/frontends/mcp/approvals.ts';
+import { registerCatalogToolTiersForAllGroups } from '../../../src/frontends/mcp/catalog-registry.ts';
 
 type Handler = (...a: unknown[]) => unknown;
 
@@ -180,8 +181,10 @@ export default async () => {
             const router = routeWritesThroughApprovals(server, { session: 'ses', autonomy: 'confirm-writes' });
             routeWritesThroughCommands(server, { dbPath, device: 'device-test', origin: 'assistant' });
 
-            // A tool name from the approval tier — the router only queues a tool it knows.
-            const TOOL = 'elster_lock_period';
+            // A tool name from the approval tier — the router only queues a tool it knows. The tier of
+            // an action is a field of the action, handed to the core by the registration.
+            registerCatalogToolTiersForAllGroups();
+            const TOOL = 'lock_period';
             let ran = 0;
             server.registerTool(
                 TOOL,

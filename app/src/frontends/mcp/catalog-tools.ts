@@ -8,11 +8,7 @@
  *
  * Every catalog action is in EXACTLY ONE state:
  *
- *   - `covered: '<tool name>'` — a hand-written tool already does this write. The tool stays the
- *     one an agent calls. A tool that does the write with FEWER capabilities is still `covered` —
- *     the comment says what is missing, so the gap is visible and not forgotten.
- *   - `generated` — no tool does this write yet, so the server exposes the catalog action AS a
- *     tool, named exactly like the action. The tool's schema is the action's zod shape, its
+ *   - `generated` — the server exposes the catalog action AS a tool, named exactly like the action. The tool's schema is the action's zod shape, its
  *     description is the action's description, and its handler runs the action.
  *   - `exempt: '<reason>'` — the action is deliberately NOT exposed. Three reasons are mandatory:
  *
@@ -24,7 +20,7 @@
  *        appears.
  *     2. **A way around ADR 0008.** The approval-gated tools and the withheld tools exist because
  *        an agent must not decide them alone. A catalog twin of one of them would be a second,
- *        ungated door to the same write — so it is either `covered` by that very tool or `exempt`.
+ *        ungated door to the same write — so it is `exempt`.
  *     3. **A person-only write.** The action changes what the assistant or any agent may do,
  *        records the person's own consent, changes where the data or the backups go, or signs and
  *        submits. Only the person may run it — an agent that may change the gate governs itself,
@@ -32,8 +28,7 @@
  *        the action's own (`personOnly`), and the check is DERIVED from it, like the two above.
  *
  * The table is DATA, not logic: one entry per catalog action, nothing derived at runtime. Tests
- * assert that every catalog action appears exactly once, that every `covered` name is a registered
- * tool, and that none of the three mandatory exemptions is violated.
+ * assert that every catalog action appears exactly once and that none of the three mandatory exemptions is violated.
  */
 
 import { CATALOG, listCatalogActions } from '../../core/commands/catalog/index.ts';
@@ -53,16 +48,7 @@ import { APPROVAL_TOOLS, WITHHELD_TOOLS } from '../../core/actions/assistant/wri
 export { SECRET_FIELD };
 
 /** One catalog action's state. */
-export type CatalogCoverage =
-    | {
-          state: 'covered';
-          /** The hand-written tool that does this write. */
-          tool: string;
-          /** What the tool cannot do, when it cannot do everything. */
-          missing?: string;
-      }
-    | { state: 'generated' }
-    | { state: 'exempt'; reason: string };
+export type CatalogCoverage = { state: 'generated' } | { state: 'exempt'; reason: string };
 
 /**
  * The coverage table: one entry per catalog action.
@@ -240,11 +226,16 @@ export const CATALOG_COVERAGE: Record<string, CatalogCoverage> = {
     review_document_metadata: { state: 'generated' },
 
     // ── The filings ─────────────────────────────────────────────────────────────────────────
-    // `create_filing_snapshot` calls the same createFilingSnapshot.
-    create_filing_snapshot: { state: 'covered', tool: 'create_filing_snapshot' },
-    // `elster_lock_period` calls the same lockLedgerPeriod. The action carries the APPROVAL flag
-    // itself, so it keeps the person's decision whichever name it is exposed under.
-    lock_period: { state: 'covered', tool: 'elster_lock_period' },
+    create_filing_snapshot: { state: 'generated' },
+    // The action carries the APPROVAL flag itself, so it keeps the person's decision.
+    lock_period: { state: 'generated' },
+    // The reads and the writes that were hand-written tools (step 2c, PR 7). Each calls the same
+    // core function the CLI calls; the snapshot's XML body stays out of every answer.
+    list_filing_snapshots: { state: 'generated' },
+    read_signoff_status: { state: 'generated' },
+    revoke_signoff: { state: 'generated' },
+    check_submit_readiness: { state: 'generated' },
+    record_web_filing: { state: 'generated' },
     // A twin of the WITHHELD tool `sign_off_filing`: it would be a second, ungated door to the
     // person's own confirmation of a return. Exempt — the withheld tool is the only way.
     // Person-only (d) besides: the sign-off is the person's declaration.
@@ -323,8 +314,8 @@ export const CATALOG_COVERAGE: Record<string, CatalogCoverage> = {
     send_recurring_invoice_email: { state: 'generated' },
 
     // ── The zvE (the tax assessment) ────────────────────────────────────────────────────────
-    // `elster_zve` only READS the recorded years — it never writes. So the three writes need
-    // their own actions; the proposal reads a Paperless document and writes nothing.
+    // `read_zve` reads the recorded years; the three actions beside it write them or propose one.
+    read_zve: { state: 'generated' },
     record_zve: { state: 'generated' },
     remove_zve: { state: 'generated' },
     suggest_zve: { state: 'generated' },
@@ -715,46 +706,6 @@ export function generatedActions(): string[] {
         .filter(([, coverage]) => coverage.state === 'generated')
         .map(([name]) => name)
         .sort();
-}
-
-/** The catalog actions a hand-written tool already covers, by name. */
-export function coveredActions(): string[] {
-    return Object.entries(CATALOG_COVERAGE)
-        .filter(([, coverage]) => coverage.state === 'covered')
-        .map(([name]) => name)
-        .sort();
-}
-
-/**
- * The actions whose hand-written tool does the SAME write only in part, or that the coverage table
- * does not name because the action is `generated` (or exempt) and the tool still exists — action →
- * the hand-written tool it stands in for.
- *
- * Together with the `covered` entries these are the PAIRS the guard tests compare: whatever a
- * hand-written tool guards (tax capability, row hash, approval, effects, group), its counterpart
- * action must guard the same, so deleting the tool loses nothing. An entry leaves this table with
- * the tool it names (issue #304, step 2c).
- */
-export const PARTIAL_COUNTERPARTS: Readonly<Record<string, string>> = {
-    // The tool's readiness adds the snapshot.
-    tax_return_plan: 'elster_submit_readiness',
-    // `elster_zve` is the READ of the recorded years; its three writes are catalog actions.
-    record_zve: 'elster_zve',
-    remove_zve: 'elster_zve',
-    suggest_zve: 'elster_zve',
-    // The twins of the withheld tools (exempt: the tool is the only door).
-    sign_off_filing: 'sign_off_filing',
-    submit_filing: 'submit_filing',
-};
-
-/**
- * The hand-written tool that stands for this catalog action — a `covered` tool or a
- * {@link PARTIAL_COUNTERPARTS} entry — or `null` when no hand-written tool does.
- */
-export function handCounterpartOf(actionName: string): string | null {
-    const coverage = CATALOG_COVERAGE[actionName];
-    if (coverage?.state === 'covered') return coverage.tool;
-    return PARTIAL_COUNTERPARTS[actionName] ?? null;
 }
 
 /** The catalog actions that are deliberately not exposed, by name. */

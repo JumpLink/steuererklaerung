@@ -1,0 +1,227 @@
+/**
+ * The catalog actions of the filing group that were hand-written MCP tools (issue #304, step 2c,
+ * PR 7): the snapshot list, the sign-off status and its revocation, the submission readiness, the
+ * web-form filing record and the zvE read.
+ *
+ * Each action calls the SAME core function the CLI calls. The tool is generated from the action,
+ * so a tool cannot drift away from what the action does — and the guards a tool had (the tax
+ * capability, the effects, the idempotence) are fields of the action now.
+ *
+ * Nothing here transmits to ELSTER or signs a return: the submission and the sign-off stay
+ * person-only (`submit_filing`, `sign_off_filing`), and `request_submission` queues a request the
+ * person confirms in the app.
+ *
+ * The snapshot's XML body is left out of every answer here (it is large, and the fingerprint and
+ * the figures are the summary) — the answers the old tools gave.
+ */
+
+import { z } from 'zod';
+
+import { createSnapshotInput } from './schemas.ts';
+import { defineCatalogAction } from './group.ts';
+import { isSnapshotStale, listFilingSnapshots } from '../../actions/elster/snapshots.ts';
+import { evaluateSubmissionGate, getSignoffStatus, revokeFilingSignoff } from '../../actions/elster/signoffs.ts';
+import { evaluateSubmitReadiness } from '../../actions/elster/submit.ts';
+import { recordWebFiling, WEB_FILING_FORMS } from '../../actions/elster/web-filing.ts';
+import { getZvE, listZvE } from '../../actions/zve.ts';
+
+/** The returns that have an ELSTER XML builder, and so a snapshot. */
+const FILING_FORMS = ['ustva', 'euer', 'uste', 'gewst', 'feststellung'] as const;
+
+const entity = createSnapshotInput.shape.entity;
+const year = createSnapshotInput.shape.year;
+const formType = z.enum(FILING_FORMS).describe('The return: ustva, euer, uste, gewst or feststellung.');
+
+/** A snapshot without its (large) XML body. */
+function withoutXml<T extends { xml?: unknown }>(snapshot: T | null | undefined): Omit<T, 'xml'> | null {
+    if (!snapshot) return null;
+    const { xml: _xml, ...rest } = snapshot;
+    return rest;
+}
+
+const periodField = z
+    .string()
+    .optional()
+    .describe(
+        'USt-VA only: which period, e.g. "2025-Q1". Omit for the annual forms. Without it a periodic form resolves to the NEWEST snapshot of that form — after a later quarter was captured, that is the wrong one.',
+    );
+
+/** The actions of this module, in the order the catalog registers them. */
+export function listFilingActions() {
+    return Object.values(FILING_ACTIONS);
+}
+
+const FILING_ACTIONS = {
+    list_filing_snapshots: defineCatalogAction({
+        group: 'filing',
+        name: 'list_filing_snapshots',
+        description:
+            'List the IMMUTABLE filing snapshots of an entity and a year, newest first, optionally narrowed to one form. Each snapshot froze, at capture time, the generated ELSTER XML, the headline figures, the input fingerprint, a timestamp and a status (draft, validated, submitted, superseded). Each row also carries a live `stale` flag: true means the data drifted since the capture and the return must be captured again before it is submitted. The XML body is omitted from the listing. Read-only.',
+        schemaVersion: 1,
+        input: z.object({
+            entity,
+            year,
+            formType: formType.optional().describe('Only this return.'),
+        }),
+        effects: 'read',
+        network: false,
+        requiresCapability: 'taxFiling',
+        run: (input) => ({
+            snapshots: listFilingSnapshots(input.entity, input.year, input.formType).map((snapshot) => {
+                let stale: boolean | null;
+                try {
+                    stale = isSnapshotStale(snapshot);
+                } catch {
+                    stale = null;
+                }
+                return { ...withoutXml(snapshot), stale };
+            }),
+        }),
+    }),
+
+    read_signoff_status: defineCatalogAction({
+        group: 'filing',
+        name: 'read_signoff_status',
+        description:
+            'Read the fingerprint-bound sign-off status and the submission gate of an entity, a year and a return. Returns the latest snapshot (XML body omitted), the latest sign-off, `valid` (a non-revoked sign-off bound to the latest snapshot with no data drift since), `stale` (the snapshot drifted), a German `reason`, and `gate`: `{ unlocked, blockers[] }` — the submission is unlocked ONLY when a valid, non-stale sign-off exists and the cross-checks were clean. A later data edit re-locks the gate. Read-only over the local store.',
+        schemaVersion: 1,
+        input: z.object({ entity, year, formType }),
+        effects: 'read',
+        network: false,
+        requiresCapability: 'taxFiling',
+        run: (input) => {
+            const status = getSignoffStatus({ entity: input.entity, year: input.year, formType: input.formType });
+            const gate = evaluateSubmissionGate({
+                entity: input.entity,
+                year: input.year,
+                formType: input.formType,
+            });
+            return { ...status, snapshot: withoutXml(status.snapshot), gate };
+        },
+    }),
+
+    revoke_signoff: defineCatalogAction({
+        group: 'filing',
+        name: 'revoke_signoff',
+        description:
+            'Withdraw a recorded filing sign-off by its id: a soft, auditable revocation (the substantive fields stay frozen; a new release is a fresh sign-off). Verifies that the sign-off belongs to the entity. Re-locks the submission gate. Returns the id and the revoked sign-off.',
+        schemaVersion: 1,
+        input: z.object({
+            entity: entity.describe('The entity the sign-off belongs to, by its id in the manifest.'),
+            id: z.string().min(1).describe('The sign-off id (signoff_…).'),
+        }),
+        effects: 'local',
+        idempotent: true,
+        requiresCapability: 'taxFiling',
+        run: (input) => ({ id: input.id, revoked: revokeFilingSignoff(input.entity, input.id) }),
+    }),
+
+    check_submit_readiness: defineCatalogAction({
+        group: 'filing',
+        name: 'check_submit_readiness',
+        description:
+            'Preview the submission readiness of an entity, a year and a return WITHOUT contacting ERiC or the network. Resolves the snapshot (the given one, else the latest) and returns `ready`, German `blockers[]`, `isTestArtifact` (the snapshot carries a Testmerker, so it is a test transmission) and the ERiC `datenartVersion`. `mode` defaults to "test" (only the structural guards); "live" also reports the release-gate blockers and the test-first and double-live guards. Read-only; sends nothing.',
+        schemaVersion: 1,
+        input: z.object({
+            entity,
+            year,
+            formType,
+            mode: z.enum(['test', 'live']).optional().describe('The send mode to evaluate. Default: test.'),
+            period: periodField,
+            snapshotId: z.string().optional().describe('The snapshot to check. Default: the latest of that return.'),
+        }),
+        effects: 'read',
+        network: false,
+        requiresCapability: 'electronicFiling',
+        run: (input) => {
+            const readiness = evaluateSubmitReadiness({
+                entity: input.entity,
+                year: input.year,
+                formType: input.formType,
+                period: input.period,
+                mode: input.mode ?? 'test',
+                snapshotId: input.snapshotId,
+                allowLive: input.mode === 'live',
+            });
+            return { ...readiness, snapshot: withoutXml(readiness.snapshot) };
+        },
+    }),
+
+    record_web_filing: defineCatalogAction({
+        group: 'filing',
+        name: 'record_web_filing',
+        description:
+            'Record a completed Mein-ELSTER web-form submission (the annual returns are typed in by hand, so the tooling otherwise never learns they were filed). It captures a FRESH snapshot of the current figures, marks it `submitted` with the Transferticket and the date (source web-form, distinct from an ERiC send) and records the filing register row, so list_filings shows the obligation as done. The Transferticket is required and never invented: it comes off the Übertragungsprotokoll. `est` has no XML builder, so it records the register row only. The snapshot XML is omitted from the answer.',
+        schemaVersion: 1,
+        input: z.object({
+            entity,
+            year,
+            formType: z.enum(WEB_FILING_FORMS).describe('The return: ustva, euer, uste, gewst, feststellung or est.'),
+            transferticket: z.string().min(1).describe('The ELSTER Transferticket from the Übertragungsprotokoll.'),
+            date: z
+                .string()
+                .regex(/^\d{4}-\d{2}-\d{2}$/)
+                .optional()
+                .describe('The submission date, YYYY-MM-DD. Default: today.'),
+            recordedBy: z.string().optional().describe('Who recorded it (stored in the filing note).'),
+            declared: z
+                .number()
+                .optional()
+                .describe('The Anmeldungssoll (declared Zahllast, Kz 83) in EUR, signed — drives Z119.'),
+            paid: z.number().optional().describe('The amount actually paid in EUR, signed; may include a surcharge.'),
+            surcharge: z
+                .number()
+                .optional()
+                .describe('The Säumniszuschlag or other Nebenleistung (§240 AO) in EUR, signed — not USt.'),
+        }),
+        effects: 'external',
+        requiresCapability: 'taxFiling',
+        run: async (input) => {
+            const result = await recordWebFiling({
+                entity: input.entity,
+                year: input.year,
+                form: input.formType,
+                transferticket: input.transferticket,
+                date: input.date,
+                recordedBy: input.recordedBy,
+                declared: input.declared,
+                paid: input.paid,
+                surcharge: input.surcharge,
+            });
+            return { ...result, snapshot: withoutXml(result.snapshot) };
+        },
+    }),
+
+    read_zve: defineCatalogAction({
+        group: 'filing',
+        name: 'read_zve',
+        description:
+            'The zu versteuerndes Einkommen (zvE, taxable income, §2 Abs. 5 EStG) of one assessment year — the figure income-dependent programmes (financing, subsidies with an income cap) ask for. Omit `year` to list every recorded year. EVERY result states its provenance in `herkunft`: "bescheid" is read off the Einkommensteuerbescheid and recorded with a reference to the document (`belegId`) and the capture date — binding; "schaetzung" is derived from this app’s own ESt calculation, an ESTIMATE that is never a Bescheid value, and is only returned with `includeEstimate`. Never treat a "schaetzung" as assessed. Returns the amount, the year and the provenance only — no document content, no tax number. One year’s value: the consumer applies the programme rules. Read-only.',
+        schemaVersion: 1,
+        input: z.object({
+            year: z
+                .number()
+                .int()
+                .optional()
+                .describe('The assessment year, e.g. 2024. Omit to list all recorded years.'),
+            entityId: z.string().min(1).optional().describe('The entity. Default: the privat entity.'),
+            includeEstimate: z
+                .boolean()
+                .optional()
+                .describe(
+                    'With `year`, and only when no Bescheid value is recorded: fall back to the app’s own ESt estimate, labelled "schaetzung". Default false.',
+                ),
+        }),
+        effects: 'read',
+        network: false,
+        requiresCapability: 'incomeTax',
+        defaultEntityKind: 'privat',
+        run: (input) => {
+            if (input.year == null) return listZvE({ entityId: input.entityId });
+            return getZvE(input.year, {
+                entityId: input.entityId,
+                fallback: input.includeEstimate ? 'schaetzung' : undefined,
+            });
+        },
+    }),
+};
