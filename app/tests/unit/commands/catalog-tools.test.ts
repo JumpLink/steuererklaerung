@@ -196,8 +196,10 @@ export default async () => {
                 expect(CATALOG_COVERAGE[name].state).not.toBe('generated');
                 expect(mayBeGenerated(name)).toBe(false);
             }
-            // The three that are actually there — so the rule is not vacuous.
-            expect(twinsOf('cancel_outgoing_invoice')).toStrictEqual(['invoices_cancel']);
+            // The two that are actually there — so the rule is not vacuous.
+            // `cancel_outgoing_invoice` is no twin: the hand-written tool is gone (issue #304,
+            // step 2c, PR 5), and the action carries the APPROVAL flag itself.
+            expect(twinsOf('cancel_outgoing_invoice')).toStrictEqual([]);
             expect(twinsOf('submit_filing')).toStrictEqual(['submit_filing']);
             expect(twinsOf('sign_off_filing')).toStrictEqual(['sign_off_filing']);
             // The gated tools the catalog has no action for stay untouched: no action, no twin.

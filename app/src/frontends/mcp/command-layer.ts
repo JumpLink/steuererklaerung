@@ -95,16 +95,6 @@ export const TOOL_EFFECTS: Record<string, ActionEffects> = {
     revoke_signoff: 'local',
     submit_filing: 'external',
     request_submission: 'external',
-
-    // ── Invoices: the provider may BE Qonto ─────────────────────────────────────────────────
-    invoices_create_draft: 'external',
-    invoices_project_set: 'external',
-    invoices_delete_draft: 'external',
-    invoices_finalize: 'external',
-    invoices_mark_paid: 'external',
-    invoices_cancel: 'external',
-    invoices_doppelzahlung_decide: 'external',
-    forderungen_mahnung_versandt: 'external',
 };
 
 export interface CommandLayerOptions {

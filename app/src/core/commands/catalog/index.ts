@@ -68,7 +68,6 @@ import { autoLinkOffeneBelege } from '../../actions/auto-link-belege.ts';
 import { linkDocumentToTransaction, unlinkDocumentFromTransaction } from '../../actions/link-candidates.ts';
 import { applyProposal } from '../../actions/elster/est-intake-topics.ts';
 import { storeReceipt, updateReceiptMetadata } from '../../actions/documents.ts';
-import { saveOutgoingInvoiceDraft } from '../../actions/outgoing-invoices.ts';
 import {
     createRecurringInvoiceDraft,
     reconcileRecurringInvoices,
@@ -97,7 +96,7 @@ import {
     finalizeOutgoingInvoice,
     markOutgoingInvoicePaid,
 } from '../../actions/outgoing-invoices.ts';
-import { clearRechnungProjekt, setRechnungProjekt } from '../../actions/rechnung-projekt.ts';
+import { assignInvoiceProject } from '../../actions/invoices/project-assignment.ts';
 import { saveSchedule } from '../../actions/recurring-schedules.ts';
 import { acknowledgePrivacy } from '../../actions/elster/privacy-ack.ts';
 import { decideApprovalRequest } from '../../actions/assistant/approvals.ts';
@@ -143,6 +142,7 @@ import { listContactContractReadActions } from './reads-contacts-contracts.ts';
 import { listFilingStoreReadActions } from './reads-filings-store.ts';
 import { listPaperlessQontoActions } from './paperless-qonto-actions.ts';
 import { listDmsDocumentActions } from './dms-document-actions.ts';
+import { listInvoiceActions } from './invoice-actions.ts';
 import { confirmClassification } from '../../actions/classifications.ts';
 import { removeErstattungLink } from '../../actions/erstattungen.ts';
 import { markHinweisOk } from '../../actions/elster/hinweise.ts';
@@ -887,24 +887,6 @@ define(
     }),
 );
 
-// ── The invoices ────────────────────────────────────────────────────────────────────────────────
-// The provider may BE Qonto: `external`.
-
-define(
-    'save_outgoing_invoice_draft',
-    defineCatalogAction({
-        name: 'save_outgoing_invoice_draft',
-        group: 'invoices',
-        description:
-            "Save an outgoing invoice as a draft — either locally or in Qonto, depending on the entity's invoicing provider. Returns the saved draft with its id and its links.",
-        schemaVersion: 1,
-        input: s.outgoingInvoiceInput,
-        effects: 'external',
-        run: (input) =>
-            saveOutgoingInvoiceDraft(input.entityId, input.input as never, input.id, input.path, input.links ?? {}),
-    }),
-);
-
 // ── The recurring schedules ─────────────────────────────────────────────────────────────────────
 // The provider may BE Qonto: `external`.
 
@@ -1409,10 +1391,13 @@ define(
         name: 'finalize_outgoing_invoice',
         group: 'invoices',
         description:
-            'Festschreiben: assign the final invoice number, freeze the invoice, render and archive it. Irreversible — the time entries the draft reserved become billed here. Returns the finalized invoice.',
+            "Festschreiben: assign the final invoice number, freeze the invoice, render and archive it. Irreversible — the time entries the draft reserved become billed here, and the invoice is legally issued, so the call waits for the person's approval before it runs. Returns the finalized invoice.",
         schemaVersion: 1,
         input: s.invoiceRefInput,
         effects: 'external',
+        approval: true,
+        approvalReason:
+            'Finalizing gives the invoice its number and issues it legally; it cannot be undone — the person decides.',
         run: (input) => finalizeOutgoingInvoice(input.entityId, input.id, input.path),
     }),
 );
@@ -1423,13 +1408,16 @@ define(
         name: 'delete_outgoing_invoice_draft',
         group: 'invoices',
         description:
-            'Delete a DRAFT outgoing invoice. Its reserved time entries become open again. A finalized invoice cannot be deleted this way.',
+            'Delete a DRAFT outgoing invoice. Its reserved time entries become open again. A finalized invoice cannot be deleted this way. Returns the id of the deleted draft.',
         schemaVersion: 1,
         input: s.invoiceRefInput,
         effects: 'external',
         destructive: true,
         idempotent: true,
-        run: (input) => deleteOutgoingInvoiceDraft(input.entityId, input.id, input.path),
+        run: async (input) => {
+            await deleteOutgoingInvoiceDraft(input.entityId, input.id, input.path);
+            return { deleted: input.id };
+        },
     }),
 );
 
@@ -1485,7 +1473,7 @@ define(
         effects: 'external',
         idempotent: true,
         run: (input) =>
-            setRechnungProjekt(input.entityId, input.invoiceId, input.projectId, input.decidedBy ?? undefined),
+            assignInvoiceProject(input.entityId, input.invoiceId, input.projectId, input.decidedBy ?? undefined),
     }),
 );
 
@@ -1495,12 +1483,12 @@ define(
         name: 'clear_invoice_project',
         group: 'invoices',
         description:
-            'Take back the project assignment of an outgoing invoice. Returns true when there was one to take back.',
+            'Take back the project assignment of an outgoing invoice. Returns the invoice and whether there was one to take back.',
         schemaVersion: 1,
         input: s.clearInvoiceProjectInput,
         effects: 'external',
         idempotent: true,
-        run: (input) => clearRechnungProjekt(input.entityId, input.invoiceId, input.decidedBy ?? undefined),
+        run: (input) => assignInvoiceProject(input.entityId, input.invoiceId, undefined, input.decidedBy ?? undefined),
     }),
 );
 
@@ -2285,6 +2273,13 @@ for (const action of listPaperlessQontoActions()) {
 // The DMS inbox and the document workflow of an agent (issue #304, step 2c, PR 4).
 
 for (const action of listDmsDocumentActions()) {
+    define(action.name, action);
+}
+
+// The invoices: the reads, the e-invoice, the double payments, the open claims — and the draft
+// with the project's open hours. The writes that already had a catalog action keep it.
+
+for (const action of listInvoiceActions()) {
     define(action.name, action);
 }
 

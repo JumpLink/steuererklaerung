@@ -60,7 +60,7 @@ for (const name of [
     'search_qonto_transactions',
     'search_transactions',
     'elster_euer_report',
-    'invoices_list',
+    'list_outgoing_invoices',
     'list_contacts',
 ]) {
     assert(toolNames.has(name), `missing tool: ${name}`);

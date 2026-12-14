@@ -56,7 +56,7 @@ export default async () => {
 
         await it('refuses a generic request without a terminal', async () => {
             const r = requestApproval(
-                { session: 's', kind: 'generic', tool: 'invoices_cancel', args: {}, summary: 'Run.' },
+                { session: 's', kind: 'generic', tool: 'elster_lock_period', args: {}, summary: 'Run.' },
                 store,
             );
             let message = '';
@@ -71,7 +71,7 @@ export default async () => {
 
         await it('approves a generic request on a terminal without a PIN', async () => {
             const r = requestApproval(
-                { session: 's', kind: 'generic', tool: 'invoices_cancel', args: {}, summary: 'Run.' },
+                { session: 's', kind: 'generic', tool: 'elster_lock_period', args: {}, summary: 'Run.' },
                 store,
             );
             await approveFromCli(r.id, { isTTY: true, readPin: fail as never, complete: fail as never });

@@ -203,7 +203,7 @@ Reads an incoming **XRechnung** (CII or UBL XML) or a **ZUGFeRD/Factur-X** PDF (
 extracted in plain TypeScript; the XML wins over the PDF text) and classifies it per §14 UStG as
 *E-Rechnung* or *sonstige Rechnung* with a German reason line. The same reader fills the fields in the
 Paperless extraction/import path and on upload to the built-in DMS — no AI call for an e-invoice. The MCP
-tool `invoices_e_rechnung_lesen` is the read-only twin. Sources and guideline URNs:
+tool `read_e_invoice` is the read-only twin. Sources and guideline URNs:
 `docs/references/tax-sources.md`, section „§14 UStG — E-Rechnung".
 
 | Subcommand | Description |

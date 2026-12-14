@@ -201,9 +201,25 @@ export const CATALOG_COVERAGE: Record<string, CatalogCoverage> = {
     update_receipt_metadata: { state: 'generated' },
 
     // ── The invoices ────────────────────────────────────────────────────────────────────────
-    // `invoices_create_draft` calls the same saveOutgoingInvoiceDraft.
-    save_outgoing_invoice_draft: { state: 'covered', tool: 'invoices_create_draft' },
+    // The draft, with the project's open hours: the action is the only path.
+    save_outgoing_invoice_draft: { state: 'generated' },
     reconcile_recurring_invoices: { state: 'generated' },
+
+    // ── The reads of the invoices (PR 5) ────────────────────────────────────────────────────
+    // The reads that were hand-written tools: the e-invoice, the back-end's capabilities, the
+    // invoice list and detail, the payment candidates, the double payments, the invoice's
+    // project and the open claims.
+    read_e_invoice: { state: 'generated' },
+    get_invoice_capabilities: { state: 'generated' },
+    list_outgoing_invoices: { state: 'generated' },
+    get_outgoing_invoice: { state: 'generated' },
+    suggest_paid_invoices: { state: 'generated' },
+    list_duplicate_payments: { state: 'generated' },
+    get_invoice_project: { state: 'generated' },
+    list_receivables: { state: 'generated' },
+    // The decision around a suspicious credit — a write that moves money state, so it stays
+    // autonomous (the person's control is the confirm-writes level and the audit trail).
+    decide_duplicate_payment: { state: 'generated' },
 
     // ── The AI classification of the documents ──────────────────────────────────────────────
     classify_documents: { state: 'generated' },
@@ -283,21 +299,18 @@ export const CATALOG_COVERAGE: Record<string, CatalogCoverage> = {
     import_contacts: { state: 'generated' },
 
     // ── The outgoing invoices ───────────────────────────────────────────────────────────────
-    // `invoices_finalize` calls the same finalizeOutgoingInvoice.
-    finalize_outgoing_invoice: { state: 'covered', tool: 'invoices_finalize' },
-    // `invoices_delete_draft` calls the same deleteOutgoingInvoiceDraft.
-    delete_outgoing_invoice_draft: { state: 'covered', tool: 'invoices_delete_draft' },
-    // `invoices_mark_paid` calls the same markOutgoingInvoicePaid.
-    mark_outgoing_invoice_paid: { state: 'covered', tool: 'invoices_mark_paid' },
-    // `invoices_cancel` calls the same cancelOutgoingInvoice — and it is an APPROVAL tool
-    // (ADR 0008), so it must stay behind the person's decision.
-    cancel_outgoing_invoice: { state: 'covered', tool: 'invoices_cancel' },
+    // The actions are the only path: finalize, delete the draft, mark paid and cancel.
+    finalize_outgoing_invoice: { state: 'generated' },
+    delete_outgoing_invoice_draft: { state: 'generated' },
+    mark_outgoing_invoice_paid: { state: 'generated' },
+    // `cancel_outgoing_invoice` books a Storno in the business's name, so the action carries
+    // the APPROVAL flag itself (ADR 0008): the generated tool keeps the person's decision.
+    cancel_outgoing_invoice: { state: 'generated' },
 
     // ── The invoice's project ───────────────────────────────────────────────────────────────
-    // `invoices_project_set` calls setRechnungProjekt and clearRechnungProjekt — the two
-    // catalog actions together, in one tool.
-    set_invoice_project: { state: 'covered', tool: 'invoices_project_set' },
-    clear_invoice_project: { state: 'covered', tool: 'invoices_project_set' },
+    // Setting and clearing are two actions, not one write with a switch.
+    set_invoice_project: { state: 'generated' },
+    clear_invoice_project: { state: 'generated' },
 
     // ── The recurring schedules ─────────────────────────────────────────────────────────────
     save_schedule: { state: 'generated' },
@@ -390,8 +403,8 @@ export const CATALOG_COVERAGE: Record<string, CatalogCoverage> = {
     resolve_refund: { state: 'generated' },
     unassign_project: { state: 'generated' },
     draft_reminder: { state: 'generated' },
-    // `forderungen_mahnung_versandt` calls the same markiereMahnungVersandt.
-    mark_reminder_sent: { state: 'covered', tool: 'forderungen_mahnung_versandt' },
+    // The action calls the same markiereMahnungVersandt as the CLI.
+    mark_reminder_sent: { state: 'generated' },
     // `buchung_aufteilen` splits a booking — the same core write as speichereAufteilung, but the
     // catalog action has the `despiteFiling` switch and the decidedBy marker.
     save_split: { state: 'covered', tool: 'buchung_aufteilen' },
@@ -761,9 +774,8 @@ export function personOnlyExemptions(): { name: string; reason: string }[] {
  *
  * A twin says the same thing as the gated tool, in the naming style of its own list: the catalog
  * names a write after the VERB (`cancel_outgoing_invoice`), the MCP tools after the OBJECT
- * (`invoices_cancel`). So a twin is an action whose name is the tool's name, or whose verb is the
- * tool's verb: `cancel_outgoing_invoice` is a twin of `invoices_cancel`, `submit_filing` is a twin
- * of `submit_filing`.
+ * (`remove_filing`). So a twin is an action whose name is the tool's name, or whose verb is the
+ * tool's verb: `submit_filing` is a twin of `submit_filing`.
  *
  * Only a CATALOG action can have a twin — a name that is not in the catalog is not an action at
  * all, so the answer for it is the empty list.

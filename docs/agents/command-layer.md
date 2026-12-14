@@ -134,12 +134,12 @@ states it is in:
 | `generated` | the MCP server **generates** a tool from the catalog action: same name, same description, same zod input schema, same effects. |
 | `exempt: '<reason>'` | the action is deliberately **not** exposed. The reason is written down in the table. |
 
-The table has **190 entries** — one per catalog action (114 writes and 76 reads), and a test fails if
+The table has **273 entries** — one per catalog action (151 writes and 122 reads), and a test fails if
 an action is missing from it or an entry points at nothing. The current split:
 
-- **28 `covered`** — `save_contact` → `save_contact`,
-  `cancel_outgoing_invoice` → `invoices_cancel`, … (the tool names live in the table).
-- **146 `generated`** — the rest, including the read actions.
+- **13 `covered`** — `save_contact` → `save_contact`,
+  `euer_report` → `euer_report`, … (the tool names live in the table).
+- **243 `generated`** — the rest, including the read actions.
 - **16 `exempt`** — `sign_off_filing`, `submit_filing`, `save_entity_dms`, `connect_qonto`,
   `connect_fints`, `save_app_settings`, `patch_user_settings`, `decide_approval_request`,
   `acknowledge_privacy`, `save_entity_invoicing`, `save_eric_home`, `save_keystore_path`,
@@ -160,15 +160,16 @@ the code**, not written down by hand:
   - `submit_filing` (`pin`), `save_entity_dms` (`paperlessToken`), `connect_qonto` (`secretKey`),
     `connect_fints` (`pin`).
 - **A twin of an approval-gated or withheld tool.** `twinsOf(action)` compares the action's name
-  against the gated and withheld tools (`elster_lock_period`, `invoices_cancel`,
-  `request_submission`, `submit_filing`, `sign_off_filing`). A twin is an action whose name **is**
+  against the gated and withheld tools (`elster_lock_period`, `request_submission`,
+  `submit_filing`, `sign_off_filing`). A twin is an action whose name **is**
   the tool's name, or whose **verb** is the tool's verb — the catalog names a write after the verb
-  (`cancel_outgoing_invoice`), the MCP tools after the object (`invoices_cancel`). A twin would be
-  a **second door** to the same write: the person approves `invoices_cancel`, and the agent takes
-  `cancel_outgoing_invoice` instead. A twin is therefore **never generated** — it is `covered` or
+  (`lock_period`), the MCP tools after the object (`elster_lock_period`). A twin would be
+  a **second door** to the same write: the person approves `elster_lock_period`, and the agent takes
+  `lock_period` instead. A twin is therefore **never generated** — it is `covered` or
   `exempt`.
-  - `cancel_outgoing_invoice` → `invoices_cancel` (covered), `submit_filing` (exempt),
-    `sign_off_filing` (exempt).
+  - `submit_filing` (exempt), `sign_off_filing` (exempt). `cancel_outgoing_invoice` is **no**
+    twin any more: the hand-written `invoices_cancel` is gone (PR 5), and the action carries the
+    APPROVAL flag itself — so it keeps the person's decision under its own name.
 - **A person-only action.** The action's own flag — see the rule below.
 
 ### The person-only rule
@@ -731,9 +732,9 @@ household budget, the scenarios). The **filing** was the fourth. The consolidati
 way: the reminders joined the **invoices**, the bank statements joined the **transactions**, the
 backups joined the **workspace**.
 
-The catalog holds **213 actions** now: **132 writes** (82 `local`, 50 `external`) and **81 reads**
-(43 with `network: true`, 38 with `network: false`). The coverage table has **213 entries** — 29
-`covered`, 167 `generated`, 17 `exempt`.
+The catalog holds **273 actions** now: **151 writes** (87 `local`, 64 `external`) and **122 reads**
+(58 with `network: true`, 64 with `network: false`). The coverage table has **273 entries** — 13
+`covered`, 243 `generated`, 17 `exempt`.
 
 ### Still open
 
@@ -782,6 +783,24 @@ The catalog holds **213 actions** now: **132 writes** (82 `local`, 50 `external`
   `remember_dokument_regel_from_document` → `remember_document_rule_from_document`,
   `nimm_dokument_regel_zurueck` → `undo_document_rule`. Plan and apply stay two actions: a plan is a
   read, an apply a write.
+
+  PR 5 is done. Renames: `invoices_e_rechnung_lesen` → `read_e_invoice`, `invoices_capabilities` →
+  `get_invoice_capabilities`, `invoices_list` → `list_outgoing_invoices`, `invoices_get` →
+  `get_outgoing_invoice`, `invoices_suggest_paid` → `suggest_paid_invoices`,
+  `invoices_doppelzahlung_list` → `list_duplicate_payments`, `invoices_doppelzahlung_decide` →
+  `decide_duplicate_payment`, `invoices_project_get` → `get_invoice_project`,
+  `forderungen_list` → `list_receivables`. Reused (the action already existed): `invoices_create_draft`
+  → `save_outgoing_invoice_draft` (gained the project's open hours as `withTime`, so it is a
+  superset of the tool), `invoices_project_set` → `set_invoice_project` / `clear_invoice_project`
+  (two actions instead of the tool's one), `invoices_delete_draft` → `delete_outgoing_invoice_draft`,
+  `invoices_finalize` → `finalize_outgoing_invoice`, `invoices_mark_paid` →
+  `mark_outgoing_invoice_paid`, `invoices_cancel` → `cancel_outgoing_invoice`,
+  `forderungen_mahnung_versandt` → `mark_reminder_sent`. The logic moved to the core
+  (`core/actions/invoices/{e-invoice-read,doppelzahlung-view,project-assignment,draft-create}.ts`).
+  `cancel_outgoing_invoice` keeps the APPROVAL tier through the action's own `approval` flag — it
+  is no longer a twin of a hand-written tool. `finalize_outgoing_invoice` now carries `approval`
+  as well (it was an autonomous tool): a finalized invoice has its number and is legally issued,
+  as with `finalize_qonto_invoice`. No German catalog action had to be renamed in this area.
 
   Each PR moves logic to the core, extends the catalog, deletes the tools and updates the name
   tables, the CLI parity rows, the prompts and the tests.
