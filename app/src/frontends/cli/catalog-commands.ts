@@ -30,7 +30,8 @@ import type { z } from 'zod';
 
 import { listCatalogActions } from '../../core/commands/catalog/index.ts';
 import { runAction, type RunActionOptions } from '../../core/commands/catalog/run.ts';
-import { SECRET_FIELD, secretFieldsOfAction } from '../../core/commands/catalog/risks.ts';
+import { secretFieldsOfAction } from '../../core/commands/catalog/risks.ts';
+import { SECRET_FIELD } from '../../core/commands/secret-fields.ts';
 import { redactSecrets } from '../../core/commands/execute.ts';
 import type { ActionDefinition } from '../../core/commands/registry.ts';
 import { TaxModuleOffError } from '../../core/countries/index.ts';
