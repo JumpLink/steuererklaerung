@@ -1,6 +1,6 @@
 /**
  * Read an incoming e-invoice file (XRechnung XML or ZUGFeRD/Factur-X PDF) from disk — the action
- * behind `invoices e-rechnung lesen` and the MCP tool `invoices_e_rechnung_lesen`. No AI, no network.
+ * behind `invoices e-rechnung lesen` and the catalog action `read_e_invoice`. No AI, no network.
  */
 
 import { existsSync, readFileSync, statSync } from 'node:fs';
