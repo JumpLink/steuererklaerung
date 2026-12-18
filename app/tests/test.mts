@@ -97,6 +97,7 @@ import catalogGapActions3 from './unit/commands/catalog-gap-actions-3.test.ts';
 import catalogGapActions3b from './unit/commands/catalog-gap-actions-3b.test.ts';
 import catalogGapActions4 from './unit/commands/catalog-gap-actions-4.test.ts';
 import catalogAgentOmitsSecrets from './unit/commands/catalog-agent-omits-secrets.test.ts';
+import secretFieldsArchiveKey from './unit/commands/secret-fields-archive-key.test.ts';
 import commandNesting from './unit/commands/nesting.test.ts';
 import setupGaps from './unit/actions/setup-gaps.test.ts';
 import mcpClients from './unit/actions/mcp-clients.test.ts';
@@ -361,6 +362,7 @@ run({
     catalogGapActions3b,
     catalogGapActions4,
     catalogAgentOmitsSecrets,
+    secretFieldsArchiveKey,
     commandNesting,
     setupGaps,
     mcpClients,

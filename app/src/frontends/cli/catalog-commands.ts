@@ -36,7 +36,7 @@ import { redactSecrets } from '../../core/commands/execute.ts';
 import type { ActionDefinition } from '../../core/commands/registry.ts';
 import { TaxModuleOffError } from '../../core/countries/index.ts';
 import { refuseTaxRule } from '../../core/countries/refuse.ts';
-import { flagSpecsOf, yargsOptionOf, type FlagSpec } from './catalog-flags.ts';
+import { flagSpecsOf, kindOf, yargsOptionOf, type FlagSpec } from './catalog-flags.ts';
 
 export const EXIT_DONE = 0;
 export const EXIT_FAILED = 1;
@@ -106,6 +106,34 @@ function secretKeyIn(value: unknown): string | null {
 
 function kebab(name: string): string {
     return name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
+}
+
+/**
+ * Whether a secret field holds an ARRAY of strings — the archive identities.
+ *
+ * Such a field cannot be read from one line of standard input: the identities are one per line,
+ * the way the identity FILE lists them. So `--stdin identities` takes the REST of standard input
+ * as the array, and the field must be the LAST one named in `--stdin` — everything after it would
+ * otherwise have nowhere to go.
+ */
+function isStringArrayField(field: z.ZodType | undefined): boolean {
+    if (!field) return false;
+    const kind = kindOf(field);
+    return kind.kind === 'array' && kind.item === 'string';
+}
+
+/**
+ * The lines of an identity file: one identity per line, the empty lines and the `#` comments
+ * skipped.
+ *
+ * The format is the identity FILE's own — the same rule `parseIdentities` applies — so a person
+ * can pipe the very file they keep next to the backups.
+ */
+function identityLines(text: string): string[] {
+    return text
+        .split(/\r?\n/)
+        .map((line) => line.trim())
+        .filter((line) => line !== '' && !line.startsWith('#'));
 }
 
 /** The whole `--input` object: JSON text, `-` for stdin, `@path` for a file. */
@@ -199,7 +227,13 @@ async function runChecked(action: ActionDefinition, argv: Record<string, unknown
     // Validate everything but the secrets first, so a typo does not cost a confirmation and a PIN.
     const required = topSecrets.filter((name) => !shape[name].safeParse(undefined).success);
     const placeholders: Record<string, unknown> = {};
-    for (const name of topSecrets) if (required.includes(name) || stdinFields.includes(name)) placeholders[name] = 'x';
+    for (const name of topSecrets) {
+        if (!required.includes(name) && !stdinFields.includes(name)) continue;
+        // The placeholder has to FIT the field: an array secret takes an array, a scalar one a
+        // string. The early check is about the OTHER fields — a typo must not cost a confirmation
+        // and a passphrase.
+        placeholders[name] = isStringArrayField(shape[name]) ? ['x'] : 'x';
+    }
     const early = action.input.safeParse({ ...input, ...placeholders });
     if (!early.success) throw invalid(early.error.message);
 
@@ -216,19 +250,62 @@ async function runChecked(action: ActionDefinition, argv: Record<string, unknown
     }
 
     // The secrets: stdin lines in the order of `--stdin`, else the terminal prompt.
+    //
+    // An ARRAY secret (the archive identities) takes the REST of standard input — one identity per
+    // line — so it must be the LAST field named in `--stdin`. Everything before it is one line per
+    // field, as usual.
+    const arrayFields = stdinFields.filter((field) => isStringArrayField(shape[field]));
+    if (arrayFields.length > 1) {
+        throw invalid('--stdin names more than one array field; only the last one may be an array.');
+    }
+    const arrayField = arrayFields[0];
+    if (arrayField && stdinFields[stdinFields.length - 1] !== arrayField) {
+        throw invalid(`--stdin ${arrayField} takes the rest of standard input: name it last.`);
+    }
     if (stdinFields.length > 0 && deps.isTTY) {
         // Standard input is a terminal: reading it as text would echo the secret while it is typed.
-        for (const field of stdinFields) input[field] = await deps.readSecret(`${field}: `);
+        for (const field of stdinFields) {
+            if (field === arrayField) {
+                // The identities on a terminal: one per line, until an empty line.
+                const lines: string[] = [];
+                for (;;) {
+                    const line = (await deps.readSecret(`${field} (one per line, empty line ends): `)).trim();
+                    if (line === '') break;
+                    lines.push(line);
+                }
+                input[field] = lines;
+                continue;
+            }
+            input[field] = await deps.readSecret(`${field}: `);
+        }
     } else if (stdinFields.length > 0) {
         const lines = (await deps.readStdin()).split(/\r?\n/);
-        stdinFields.forEach((field, i) => {
+        const scalarFields = stdinFields.filter((field) => field !== arrayField);
+        scalarFields.forEach((field, i) => {
             if (lines[i] === undefined) throw invalid(`Standard input has no line for --stdin ${field}.`);
             input[field] = lines[i];
         });
+        if (arrayField) {
+            const rest = lines.slice(scalarFields.length).join('\n');
+            const identities = identityLines(rest);
+            if (identities.length === 0) throw invalid(`Standard input has no identity for --stdin ${arrayField}.`);
+            input[arrayField] = identities;
+        }
     }
     for (const field of required) {
         if (field in input) continue;
         if (!deps.isTTY) throw invalid(`${field} is a secret: give it with --stdin ${field}, or run in a terminal.`);
+        if (isStringArrayField(shape[field])) {
+            // An array secret on a terminal: one per line, until an empty line.
+            const lines: string[] = [];
+            for (;;) {
+                const line = (await deps.readSecret(`${field} (one per line, empty line ends): `)).trim();
+                if (line === '') break;
+                lines.push(line);
+            }
+            input[field] = lines;
+            continue;
+        }
         input[field] = await deps.readSecret(`${field}: `);
     }
 
@@ -293,7 +370,9 @@ export function catalogCommandOf(action: ActionDefinition, deps: () => CliDeps =
                 options.stdin = {
                     type: 'array',
                     string: true,
-                    describe: `Read a secret from standard input, one line per field (${secrets.join(', ')}).`,
+                    describe:
+                        `Read a secret from standard input, one line per field (${secrets.join(', ')}). ` +
+                        'An array field takes the REST of standard input, one entry per line, and must be named last.',
                 };
             }
             if (action.approval === true || action.destructive === true) {

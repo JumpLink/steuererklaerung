@@ -45,6 +45,11 @@ The CLI is **the person at the terminal**. So:
 - **A secret field is never a flag** (it would land in the shell history). The fields
   `secretFieldsOf()` names are read from the TTY without echo, or from stdin with `--stdin
   <field>`. They never reach the journal (see "Secrets never reach the journal").
+  - An **array** secret — the archive identities — takes the **rest** of standard input, one
+    entry per line, in the identity FILE's own format (the empty lines and the `#` comments are
+    skipped). Such a field must therefore be the **last** one named in `--stdin`; everything before
+    it is one line per field, as usual. On a terminal the identities are typed one per line and an
+    empty line ends them.
 
 ## The commands without an action today
 
@@ -79,8 +84,12 @@ call. A growth is optional: without the new field the action behaves exactly as 
 
 ## The secret rule
 
-An action whose input names a secret (`pin`, `password`, …) is **not** offered to an agent: the
-value would travel through the model provider on its way to the tool.
+An action whose input names a secret (`pin`, `password`, `passphrase`, `identities`, …) is **not**
+offered to an agent: the value would travel through the model provider on its way to the tool.
+The words live in ONE rule (`core/commands/secret-fields.ts`), so what the journal redacts and what
+the agent gate refuses cannot drift apart. The archive key's own two belong in it: the
+`passphrase` protects the identity file, and the `identities` ARE the age secret keys — they open
+every backup of the person's books.
 
 `agentOmitsSecrets: true` is the one way out, and it is the action's own — no other action gets it
 for free. The tool then EXISTS, and its input schema **drops** every secret field (plus the

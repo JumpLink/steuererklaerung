@@ -4,9 +4,11 @@
  * Two facts decide whether a catalog action may be exposed to an agent (ADR 0008):
  *
  *   1. **A secret in the input.** The action's schema names a field whose value is a credential
- *      (`pin`, `password`, `passwort`, `secret`, `token`, `apiKey`/`api_key`,
- *      `secretKey`/`secret_key`). Such a field would travel through the model provider on its way
- *      to the tool, so the action must not be offered to an agent at all.
+ *      (`pin`, `password`, `passwort`, `passphrase`, `secret`, `token`, `apiKey`/`api_key`,
+ *      `secretKey`/`secret_key`, `identities`). Such a field would travel through the model
+ *      provider on its way to the tool, so the action must not be offered to an agent at all. The
+ *      words live in one rule (`core/commands/secret-fields.ts`), so the journal and this gate
+ *      cannot drift apart.
  *   2. **A person-only write.** The action changes what the assistant may do, records the person's
  *      own consent, changes where the data or the backups go, or signs and submits. Only the
  *      person may run it — an agent that may change the gate governs itself, and an agent that may
