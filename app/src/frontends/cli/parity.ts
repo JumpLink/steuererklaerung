@@ -12,10 +12,13 @@
  *
  * ## The three kinds of row
  *
- * - `catalog: '<action>'` — the command is covered by a catalog action; the MCP server exposes it
- *   as a GENERATED tool.
+ * - `catalog: '<action>'` — the command is covered by a catalog action. The generated
+ *   `steuer <action>` command ALWAYS runs it, on the terminal of the person. The MCP server
+ *   exposes it as a GENERATED tool only when the action may be generated at all: an action that
+ *   is person-only or whose input carries a secret is withheld from the agent, and the row then
+ *   says "the CLI runs it", not "the agent may call it".
  * - `exempt: '<category>: <reason>'` — the command is deliberately not exposed to an agent. The
- *   category is one of `secret`, `interactive`, `person-only`, `local-file`.
+ *   category is one of `person-only` or `local-file`.
  * - `gap: '<one line>'` — the command has no agent-facing counterpart yet. Every gap is a
  *   to-do, and the count is the RATCHET: `MAX_PARITY_GAPS` below.
  *
@@ -35,11 +38,12 @@
  *
  * A free-text exemption is a loophole: the next command can claim "it is special". A fixed
  * category set makes the exemptions countable and reviewable — a person can ask "how many commands
- * does the agent not get, and why?" and get an answer per category. The four categories are:
+ * does the agent not get, and why?" and get an answer per category. The two categories that no row
+ * uses any more are GONE from the set (`secret` and `interactive`): a command that carries a
+ * credential or needs a human in the loop now has a catalog action whose own facts withhold it
+ * from the agent, so the row names that action instead of claiming a category. The two that are
+ * left:
  *
- * - `secret` — the command carries a credential (a PIN, a password, a token). A value that passes
- *   through an agent would reach the model provider. Referencing an EXISTING secret is fine.
- * - `interactive` — the command needs a human in the loop (a TAN, a terminal prompt, a wizard).
  * - `person-only` — the command acts on the person themselves: their settings, their consent,
  *   their approval. The catalog action carries `personOnly: true`, and the test checks that.
  * - `local-file` — the command is bound to a file ON THE PERSON'S DISK in a way no agent can
@@ -60,7 +64,11 @@
  * - If the CLI prompts, the underlying capability may still be reachable non-interactively
  *   (`--auto`, `--dry-run`). Where it is, the row names the tool that does it. Where it is not, the
  *   row is a gap.
- * - `local-file` is therefore the NARROWEST of the four categories: it covers the commands whose
+ * - A credential or a human in the loop is NOT a category any more: the action that carries the
+ *   secret, or the one that is person-only, is withheld from the agent by the catalog's own rules
+ *   — so the row names the action and the withholding follows from the action, not from a
+ *   sentence in this table.
+ * - `local-file` is therefore the NARROWEST of the categories: it covers the commands whose
  *   whole point is a file the person handles by hand (a calendar export written into their
  *   calendar app, a backup archive in their own data dir).
  *
@@ -88,15 +96,28 @@ import { CLI_COMMAND_MODULES } from './main.ts';
  * The categories a command can be exempt under.
  *
  * The set is closed: an exemption with another category is a typo, and the test rejects it.
+ *
+ * A category that no row uses any more is removed from the set — an exemption category nobody
+ * exempts under is a claim about the world that nothing backs.
  */
-export const PARITY_EXEMPT_CATEGORIES = ['secret', 'interactive', 'person-only', 'local-file'] as const;
+export const PARITY_EXEMPT_CATEGORIES = ['person-only', 'local-file'] as const;
 
 /** One exemption category. */
 export type ParityExemptCategory = (typeof PARITY_EXEMPT_CATEGORIES)[number];
 
 /** What the MCP server offers for one CLI leaf command. */
 export type ParityEntry =
-    /** Covered by a catalog action — exposed as a generated MCP tool. */
+    /**
+     * Covered by a catalog action.
+     *
+     * The action is what the CLI runs — the generated `steuer <action>` command always runs it, on
+     * the terminal of the person, whether the action is person-only or carries a secret.
+     *
+     * Whether the MCP server exposes it as a GENERATED tool is a second question, and the action
+     * itself answers it: an action that is **person-only** or whose input carries a **secret** is
+     * withheld from the agent (see `mayBeGenerated`), so the row says "the capability exists and
+     * the CLI runs it", not "the agent may call it". The test below checks both halves.
+     */
     | { readonly catalog: string; readonly writes?: boolean }
     /** Deliberately not exposed to an agent, with a category and a reason. */
     | { readonly exempt: string }
@@ -109,33 +130,23 @@ export type ParityEntry =
  * The keys are the paths the user types. The values are one of the four kinds of `ParityEntry`.
  */
 export const CLI_PARITY: Readonly<Record<string, ParityEntry>> = {
-    'approvals approve': {
-        exempt: 'person-only: decide_approval_request - an agent must not approve the writes it queued itself',
-    },
+    'approvals approve': { catalog: 'decide_approval_request', writes: true },
     'approvals list': { catalog: 'list_approval_requests' },
-    'approvals reject': {
-        exempt: 'person-only: decide_approval_request - an agent must not reject the writes it queued itself',
-    },
+    'approvals reject': { catalog: 'decide_approval_request', writes: true },
     'approvals show': { catalog: 'get_approval_request' },
     'backup create': { catalog: 'create_backup', writes: true },
-    'backup key init': { exempt: 'secret: generates the archive key and asks for the passphrase' },
-    'backup key rotate': { exempt: 'secret: rotates the archive key and asks for the passphrase' },
+    'backup key init': { catalog: 'init_archive_key', writes: true },
+    'backup key rotate': { catalog: 'rotate_archive_key', writes: true },
     'backup list': { catalog: 'list_backups' },
-    'backup restore': {
-        exempt: 'person-only: restore_backup - it replaces the whole data directory with the content of an archive',
-    },
+    'backup restore': { catalog: 'restore_backup', writes: true },
     'belege herkunft': { catalog: 'get_document_origin' },
     'belege hinzufuegen': { catalog: 'upload_paperless_document', writes: true },
     'belege mail-abruf': { catalog: 'mail_fetch', writes: true },
     'belege mail-konfig anzeigen': { catalog: 'show_mail_config' },
     'belege mail-konfig entfernen': { catalog: 'remove_mailbox', writes: true },
     'belege mail-konfig setzen': { catalog: 'setup_mailbox', writes: true },
-    'belege mail-passwort loeschen': {
-        exempt: 'person-only: delete_mailbox_password - the keyring entry is the person’s own credential',
-    },
-    'belege mail-passwort speichern': {
-        exempt: 'secret: reads the mailbox password from stdin and stores it in the keyring',
-    },
+    'belege mail-passwort loeschen': { catalog: 'delete_mailbox_password', writes: true },
+    'belege mail-passwort speichern': { catalog: 'save_mailbox_password', writes: true },
     'belege regel-entfernen': { catalog: 'remove_document_rule', writes: true },
     'belege regel-merken': { catalog: 'add_document_rule', writes: true },
     'belege regeln': { catalog: 'list_document_rules' },
@@ -155,9 +166,7 @@ export const CLI_PARITY: Readonly<Record<string, ParityEntry>> = {
     'commands show': { catalog: 'get_command_journal_entry' },
     'config add-entity': { catalog: 'update_entity', writes: true },
     'config init': { catalog: 'update_entity', writes: true },
-    'config migrate': {
-        exempt: 'person-only: config_migrate - it changes where the configuration lives — the scattered files become one manifest — and writes a backup of them',
-    },
+    'config migrate': { catalog: 'config_migrate', writes: true },
     'config remove-entity': { catalog: 'remove_entity', writes: true },
     'config rename-entity': { catalog: 'update_entity', writes: true },
     'config show': { catalog: 'show_config' },
@@ -178,12 +187,8 @@ export const CLI_PARITY: Readonly<Record<string, ParityEntry>> = {
     'elster aufgabebilanz export': { catalog: 'aufgabebilanz_export', writes: true },
     'elster aufgabebilanz report': { catalog: 'aufgabebilanz_report' },
     'elster crosscheck': { catalog: 'compute_cross_checks' },
-    'elster datenschutz': {
-        exempt: 'person-only: acknowledge_privacy - the privacy acknowledgement is the person’s own',
-    },
-    'elster eric': {
-        exempt: 'person-only: save_eric_home - the ERiC installation decides which foreign code signs with the person’s certificate (d)',
-    },
+    'elster datenschutz': { catalog: 'acknowledge_privacy', writes: true },
+    'elster eric': { catalog: 'save_eric_home', writes: true },
     'elster est generate-xml': { catalog: 'generate_est_xml' },
     'elster est intake-entlastung': { catalog: 'save_est_jahr', writes: true },
     'elster est intake-haushalt': { catalog: 'est_intake_haushalt', writes: true },
@@ -203,24 +208,18 @@ export const CLI_PARITY: Readonly<Record<string, ParityEntry>> = {
     'elster gewst generate-xml': { catalog: 'generate_gewst_xml' },
     'elster gewst report': { catalog: 'gewst_report' },
     'elster gewst validate-eric': { catalog: 'validate_gewst_eric' },
-    'elster kontoabfrage': { exempt: 'secret: asks the tax office and needs the ELSTER PIN' },
+    'elster kontoabfrage': { catalog: 'query_tax_account', writes: true },
     'elster lock': { catalog: 'lock_period', writes: true },
-    'elster pin': { exempt: 'secret: stores the ELSTER PIN in the keyring' },
+    'elster pin': { catalog: 'manage_elster_pin', writes: true },
     'elster reclassify': { catalog: 'record_classification_decision_with_log', writes: true },
-    'elster setup': {
-        exempt: 'person-only: none - it unpacks and runs the ERiC that will sign with the person’s certificate (d)',
-    },
+    'elster setup': { catalog: 'setup_eric', writes: true },
     'elster signoff revoke': { catalog: 'revoke_signoff', writes: true },
-    'elster signoff sign': {
-        exempt: 'person-only: sign_off_filing - the sign-off is the person’s own declaration',
-    },
+    'elster signoff sign': { catalog: 'sign_off_filing', writes: true },
     'elster signoff status': { catalog: 'read_signoff_status' },
     'elster snapshot': { catalog: 'create_filing_snapshot', writes: true },
     'elster stammdaten': { catalog: 'read_master_data' },
     'elster steuerkonto': { catalog: 'get_tax_account_report' },
-    'elster submit': {
-        exempt: 'person-only: submit_filing - the submission to ELSTER is the person’s own',
-    },
+    'elster submit': { catalog: 'submit_filing', writes: true },
     'elster uste generate-xml': { catalog: 'generate_uste_xml' },
     'elster uste report': { catalog: 'uste_report' },
     'elster uste validate-eric': { catalog: 'validate_uste_eric' },
@@ -249,9 +248,7 @@ export const CLI_PARITY: Readonly<Record<string, ParityEntry>> = {
     'fints tan-methods': { catalog: 'list_fints_tan_methods' },
     'fints transactions': { catalog: 'request_bank_fetch', writes: true },
     'frei-verfuegbar': { catalog: 'calculate_available_funds' },
-    'fristen ics': {
-        exempt: 'local-file: writes the calendar file the person subscribes to; the deadlines themselves are readable via list_open_items and list_upcoming_deadlines',
-    },
+    'fristen ics': { catalog: 'write_deadlines_ics', writes: true },
     'fristen notify': { catalog: 'notify_deadlines', writes: true },
     'hinweise liste': { catalog: 'list_hints' },
     'hinweise ok': { catalog: 'mark_hint_done', writes: true },
@@ -264,13 +261,9 @@ export const CLI_PARITY: Readonly<Record<string, ParityEntry>> = {
     'invoices recurring due': { catalog: 'list_due_recurring_invoices' },
     // The CLI prints the draft; the agent tool really sends it - and asks for approval first.
     'invoices recurring email': { catalog: 'send_recurring_invoice_email' },
-    'invoices recurring ics': {
-        exempt: 'local-file: writes the calendar file the person subscribes to; the recurring schedules themselves are readable via list_recurring_schedules and list_due_recurring_invoices',
-    },
+    'invoices recurring ics': { catalog: 'write_recurring_invoices_ics', writes: true },
     'invoices recurring list': { catalog: 'list_recurring_schedules' },
-    'invoices recurring notify': {
-        exempt: 'local-file: shows a desktop notification; the same due list is readable via list_due_recurring_invoices',
-    },
+    'invoices recurring notify': { catalog: 'notify_recurring_invoices', writes: true },
     'invoices recurring reconcile': { catalog: 'reconcile_recurring_invoices', writes: true },
     'invoices recurring set-project': { catalog: 'save_schedule', writes: true },
     'invoices self cancel': { catalog: 'cancel_outgoing_invoice', writes: true },
@@ -415,15 +408,25 @@ export const CLI_PARITY: Readonly<Record<string, ParityEntry>> = {
  * catalog reads of the last sync's data. The calls that reach the bank (`fints balance`,
  * `fints transactions`, `fints sync`) point at `request_bank_fetch`, which QUEUES a request the
  * desktop app runs: the bank's TAN is answered inside one call and cannot be resumed, so the app
- * owns the interaction and the agent reads the outcome with `assistant_await_approval`. The two
- * ERiC commands are exempt: the ERiC installation decides which foreign code signs with the
- * person's certificate (person-only, criterion (d)). `elster eric` names `save_eric_home`, its person-only
- * action; `elster setup` has no catalog action, so its exemption names `none`.
+ * owns the interaction and the agent reads the outcome with `assistant_await_approval`.
  *
- * The one exception is a gap that was HIDDEN behind a wrong row: `sync match-qonto-paperless`
+ * The one exception is a gap that was HIDDEN behind a wrong row: `sync match-qunto-paperless`
  * pointed at a read-only tool that never did what the command does. The write check (see the
  * `writes` flag above) found it; the honest row was a gap, and now it points at the catalog action
  * that does the write.
+ *
+ * Slice 4 closed the rows that were EXEMPT without a catalog action behind them. Every command
+ * that has a capability can now be named by the action that has it, and the withholding from the
+ * agent follows from the action's own facts (person-only, a secret in the input) instead of from a
+ * sentence in this table. The new actions: `init_archive_key`, `rotate_archive_key`,
+ * `save_mailbox_password`, `manage_elster_pin`, `query_tax_account`, `setup_eric`,
+ * `write_deadlines_ics`, `write_recurring_invoices_ics`, `notify_recurring_invoices`. The actions
+ * that already existed grew where the command did more than the action: `restore_backup` takes
+ * the keys from an identity file or the keyring, `save_eric_home` reports the ERiC in use,
+ * `acknowledge_privacy` shows the notice without recording a confirmation.
+ *
+ * The two rows that stay exempt are the frontend commands: `mcp` starts the very server the agent
+ * is talking to, `web` starts the web server that runs inside the app anyway.
  */
 export const MAX_PARITY_GAPS = 0;
 
