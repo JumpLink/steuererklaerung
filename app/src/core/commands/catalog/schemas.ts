@@ -1019,6 +1019,17 @@ export const acknowledgePrivacyInput = z.object({
         .min(1)
         .optional()
         .describe('When the person confirmed, as an ISO timestamp. Omit for the current time.'),
+    /**
+     * Only SHOW the notice, confirm nothing.
+     *
+     * The German `elster datenschutz` printed the notice and said whether it was confirmed already;
+     * only `--bestaetigen` recorded the confirmation. `showOnly` is that first half — and it
+     * returns the notice together with the confirmation that is already on file.
+     */
+    showOnly: z
+        .boolean()
+        .optional()
+        .describe('Show the notice and the confirmation on file, but record no new confirmation.'),
 });
 
 /** The year an entity's data belongs to. */
@@ -1162,6 +1173,17 @@ export const ericHomeInput = z.object({
     entityId: entityIdSchema.describe('The entity (workspace) the setting belongs to.'),
     ericHome: z.string().describe('The folder the ERiC runtime uses. A blank value clears it.'),
     path: manifestPathSchema.describe("The manifest file to write to. Omit for the app's own manifest."),
+    /**
+     * Also report the ERiC in use.
+     *
+     * The German `elster eric` did both: it saved the folder (when asked) and then showed the
+     * ERiC that would be used. `showStatus` makes the second half reachable without a second
+     * action — and absent it the action saves the folder exactly as before.
+     */
+    showStatus: z
+        .boolean()
+        .optional()
+        .describe('Also report the ERiC in use: its version, its folder and whether it is out of date.'),
 });
 
 /** The ELSTER certificate file of an entity. */
@@ -1285,7 +1307,24 @@ export const createBackupInput = z.object({
 /** The backup archive to restore. */
 export const restoreBackupInput = z.object({
     file: z.string().min(1).describe('The backup archive to restore, by its path.'),
-    identities: z.array(z.string()).describe('The archive keys (identities) the archive may be opened with.'),
+    /**
+     * The archive keys the archive may be opened with.
+     *
+     * Optional since the keys can also come from an identity FILE or from the keyring
+     * (`identityFile`, `keyring`). Without any of the three the restore refuses — the keys are
+     * never invented.
+     */
+    identities: z
+        .array(z.string())
+        .optional()
+        .describe(
+            'The archive keys (identities) the archive may be opened with. Omit to read them from a file or the keyring.',
+        ),
+    identityFile: z
+        .string()
+        .optional()
+        .describe('The identity file to read the archive keys from (plain or passphrase-protected).'),
+    keyring: z.boolean().optional().describe('Also take the archive keys from the OS keyring.'),
     passphrase: z
         .string()
         .optional()
