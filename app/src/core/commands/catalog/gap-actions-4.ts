@@ -44,8 +44,51 @@ import { sendDesktopNotification, type NotificationResult } from '../../notify/d
 import { REDACTED } from '../execute.ts';
 import { defineCatalogAction } from './group.ts';
 
-/** What the ERiC probe of `save_eric_home` calls — a test swaps it so no native library loads. */
-export const ericDeps = { status: getEricStatus, apply: applyEricHome };
+/**
+ * What the ERiC-dependent actions call — a test swaps it so no native library loads.
+ *
+ * `status` and `apply` belong to the ERiC probe of `save_eric_home`; `account` belongs to the
+ * Kontoabfrage (`query_tax_account`), which validates and sends the request through the same
+ * native binding.
+ */
+export const ericDeps: {
+    status: typeof getEricStatus;
+    apply: typeof applyEricHome;
+    account: () => Promise<KontoabfrageEric>;
+} = {
+    status: getEricStatus,
+    apply: applyEricHome,
+    account: realEric,
+};
+
+/**
+ * The ERiC that would be used for an entity — its version in both numberings, its folder and
+ * whether it looks out of date.
+ *
+ * The German `elster eric` did two things: it saved the folder (when asked) and then showed the
+ * ERiC in use. `save_eric_home` grew the second half as `showStatus`, so the folder the entity
+ * points at is applied before the probe — the status is about the ERiC that would really run.
+ *
+ * The probe goes through {@link ericDeps}, so a test swaps it and no native library loads.
+ */
+export async function ericStatusOf(entityId: string): Promise<unknown> {
+    const config = resolveEntityElster(entityId);
+    if (config) ericDeps.apply(config);
+    const status = await ericDeps.status();
+    return {
+        available: status.available,
+        version: status.version,
+        release: status.release,
+        ericHome: status.ericHome,
+        libPath: status.libPath,
+        logPath: status.logPath,
+        source: status.source,
+        bundled: status.bundled,
+        missing: status.missing,
+        pluginCount: status.pluginCount,
+        warnings: status.warnings,
+    };
+}
 
 function defaultEntityId(): string {
     const entity = defaultEntityFor(loadManifest());
@@ -81,6 +124,17 @@ export function keyJournalAnswer(answer: unknown): unknown {
 
 // ── The Kontoabfrage ───────────────────────────────────────────────────────────────────────────
 
+/**
+ * What the query says when no store holds a PIN.
+ *
+ * The message names the ONE way that is meant for the person (`manage_elster_pin` — the PIN stays
+ * in the OS keyring) and the one for a shell (ELSTER_PIN). It never mentions the argument: the
+ * agent's tool has no such field, and the person at the CLI gets the same message when the PIN
+ * is not stored — the CLI's own `--stdin` is the way for the person to pass one.
+ */
+export const NO_PIN_STORED =
+    'No ELSTER PIN stored: the person must store one first — `manage_elster_pin` (the PIN stays in the OS keyring) — or set ELSTER_PIN. The query is never sent without a PIN, and it is never asked for.';
+
 export interface KontoabfrageInput {
     entity: string;
     steuerart?: KontoabfrageSteuerart;
@@ -108,6 +162,17 @@ async function realEric(): Promise<KontoabfrageEric> {
 /**
  * Ask the Finanzamt what it has on record. `check` (or no PIN anywhere) validates the request
  * locally and sends nothing. A failed query throws with the server's own words.
+ *
+ * ## The PIN comes from a STORE, never from an agent
+ *
+ * The action's tool for an agent (`agentOmitsSecrets`) carries no `pin` and no `keystorePath`:
+ * the PIN is a secret, and the certificate file is the person's own — an agent that named one
+ * would point the query at a certificate it picked. So the PIN comes from `ELSTER_PIN` or the
+ * OS keyring, and when no store holds one the action REFUSES with the way to fill it. It never
+ * prompts: a tool call has no terminal.
+ *
+ * The person at the CLI may still pass the PIN — hidden, or over `--stdin`. That is the same
+ * input field; the difference is who may fill it.
  */
 export async function queryTaxAccount(input: KontoabfrageInput, eric?: KontoabfrageEric) {
     const config = resolveEntityElster(input.entity);
@@ -119,7 +184,7 @@ export async function queryTaxAccount(input: KontoabfrageInput, eric?: Kontoabfr
         query = { art: 'ZS', steuerart: input.steuerart, zeitraum: input.jahr };
     }
     const xml = buildKontoabfrageEds(config, query);
-    const api = eric ?? (await realEric());
+    const api = eric ?? (await ericDeps.account());
 
     const validation = api.validateXml(xml, KONTOABFRAGE_DATENART_VERSION);
     if (validation.returnCode !== 0) {
@@ -135,7 +200,7 @@ export async function queryTaxAccount(input: KontoabfrageInput, eric?: Kontoabfr
     } catch {
         resolved = undefined;
     }
-    if (input.check === true || !resolved) {
+    if (input.check === true) {
         return {
             sent: false,
             valid: true,
@@ -144,6 +209,9 @@ export async function queryTaxAccount(input: KontoabfrageInput, eric?: Kontoabfr
             pinSource: resolved?.source ?? null,
         };
     }
+    // No PIN anywhere and no dry run: the query cannot be signed. It refuses with the way to
+    // store one — it never asks for it, because a tool call has no terminal to ask on.
+    if (!resolved) throw new Error(NO_PIN_STORED);
     if (!keystore) throw new Error('No certificate: pass keystorePath or set keystore_path in the config.');
 
     // `allowLive` is the normal case for a QUERY: the guard exists so a declaration cannot reach the
@@ -376,7 +444,7 @@ const GAP_ACTIONS_4 = {
         group: 'elster',
         name: 'query_tax_account',
         description:
-            'Ask the tax office what it has on record for the entity: the open items, or the assessments of one year for one tax type. Without a PIN (or with check) the request is only validated locally. The PIN comes from the argument, ELSTER_PIN or the keyring.',
+            'Ask the tax office what it has on record for the entity: the open items, or the assessments of one year for one tax type. The PIN comes from the store the person filled (ELSTER_PIN or the keyring); without one the action refuses. With check the request is only validated locally.',
         schemaVersion: 1,
         input: z.object({
             entity: z.string().min(1).describe('The entity (workspace) whose Steuernummer is asked about.'),
@@ -389,6 +457,10 @@ const GAP_ACTIONS_4 = {
             keystorePath: z.string().optional().describe('The certificate file. Omit for the entity’s own.'),
             check: z.boolean().optional().describe('Validate locally only; send nothing.'),
         }),
+        // An agent may ask — but its tool carries NO pin and NO keystorePath: the PIN comes from
+        // the store the person filled, and the certificate is the person's own.
+        agentOmitsSecrets: true,
+        agentOmittedFields: ['keystorePath'],
         effects: 'external',
         requiresCapability: 'taxFiling',
         run: (input) => queryTaxAccount(input),

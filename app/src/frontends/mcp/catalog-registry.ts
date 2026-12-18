@@ -44,7 +44,7 @@ import { z } from 'zod';
 
 import { CATALOG, listCatalogActions } from '../../core/commands/catalog/index.ts';
 import type { ActionDefinition } from '../../core/commands/registry.ts';
-import { binaryFieldsOf, secretFieldsOf } from '../../core/commands/catalog/risks.ts';
+import { agentDroppedFieldsOf, binaryFieldsOf, secretFieldsOf } from '../../core/commands/catalog/risks.ts';
 import {
     registerCatalogToolTiers,
     registerWithheldTools,
@@ -69,7 +69,7 @@ function descriptionOf(name: string): string {
 
 /**
  * The tool's input shape: the action's own, with the BINARY fields replaced by their base64
- * twin.
+ * twin — and with the fields an AGENT may not name dropped.
  *
  * JSON is text, so a field that holds bytes (`z.instanceof(Uint8Array)`) has no JSON Schema —
  * the conversion fails rather than losing the field. The replacement is the pattern the catalog
@@ -78,6 +78,11 @@ function descriptionOf(name: string): string {
  *
  * The catalog's own schema stays untouched — the core owns it, and the desktop hands over real
  * bytes.
+ *
+ * The dropped fields are the SECRETS of the action plus the ones the action names itself
+ * (`agentOmittedFields`). An action that says it omits the secrets for an agent says so because
+ * it takes them from a store the person filled — so the agent's tool must not carry them at all,
+ * or the value would travel through the model provider on its way to the action.
  */
 function toolShape(name: string): z.ZodRawShape {
     const action = CATALOG[name];
@@ -91,11 +96,18 @@ function toolShape(name: string): z.ZodRawShape {
             .string()
             .describe(`The file's bytes, base64-encoded (the JSON form of \`${field}\`).`);
     }
+    for (const field of agentDroppedFieldsOf(name)) {
+        delete shape[field];
+    }
     return shape as z.ZodRawShape;
 }
 
 /**
  * The arguments the action gets: the tool's own, with the base64 fields decoded back to bytes.
+ *
+ * A field the agent may not name is REFUSED, not ignored: a silent drop would let a caller think
+ * the value it sent was used. The refusal says which field it was, so the caller learns that the
+ * secret comes from the store instead.
  */
 function toActionInput(name: string, args: Record<string, unknown>): Record<string, unknown> {
     const input: Record<string, unknown> = { ...args };
@@ -104,6 +116,12 @@ function toActionInput(name: string, args: Record<string, unknown>): Record<stri
         if (typeof encoded !== 'string') continue;
         delete input[`${field}Base64`];
         input[field] = decodeBase64(encoded);
+    }
+    for (const field of agentDroppedFieldsOf(name)) {
+        if (input[field] === undefined) continue;
+        throw new Error(
+            `The field \`${field}\` is not part of this tool: it comes from the person's own store, not from the caller.`,
+        );
     }
     return input;
 }
@@ -149,6 +167,9 @@ function tierFactsOf(names: string[]): Map<string, TierFacts> {
                 // The action's OWN flag: it queues its own request, so the generic queue must not.
                 selfQueueing: CATALOG[name]?.selfQueueing === true,
                 neverUnattended: CATALOG[name]?.neverUnattended === true,
+                // The action's OWN flag: its tool carries no secret, so the secret is no reason
+                // to withhold it.
+                agentOmitsSecrets: CATALOG[name]?.agentOmitsSecrets === true,
             },
         ]),
     );

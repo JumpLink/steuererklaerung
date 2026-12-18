@@ -46,6 +46,14 @@ export interface CatalogToolFacts {
     selfQueueing?: boolean;
     /** The action's own `neverUnattended` flag: the person confirms it at every level. */
     neverUnattended?: boolean;
+    /**
+     * The action's own `agentOmitsSecrets` flag: the agent's tool does NOT carry the secret.
+     *
+     * Then the secret is no reason to withhold the tool — the secret never travels through the
+     * model provider, because the agent cannot pass one. The action takes it from a store the
+     * person filled.
+     */
+    agentOmitsSecrets?: boolean;
 }
 
 const CATALOG_FACTS = new Map<string, CatalogToolFacts>();
@@ -59,7 +67,10 @@ const CATALOG_FACTS = new Map<string, CatalogToolFacts>();
  *   - an action that carries the APPROVAL flag keeps the person's decision too: `approval`. The
  *     flag is the action's own (`approval: true`), so the rule is read where the action is
  *     written.
- *   - an action whose input carries a SECRET is never offered: `withheld`.
+ *   - an action whose input carries a SECRET is never offered: `withheld` — unless the action
+ *     says it omits the secret for an agent (`agentOmitsSecrets`). Then the agent's tool carries
+ *     no secret at all, so there is nothing on the way to the model provider, and the tool is
+ *     offered like any other.
  *   - everything else: `autonomous` — the server takes a backup before the session's first write
  *     and logs every call, which is what makes the deletions tolerable.
  */
@@ -67,7 +78,7 @@ export function catalogToolTier(actionName: string): WriteTier | null {
     const facts = CATALOG_FACTS.get(actionName);
     if (facts?.isRead) return null;
     if (facts?.needsApproval) return 'approval';
-    if ((facts?.secretFields.length ?? 0) > 0) return 'withheld';
+    if ((facts?.secretFields.length ?? 0) > 0 && !facts?.agentOmitsSecrets) return 'withheld';
     return 'autonomous';
 }
 

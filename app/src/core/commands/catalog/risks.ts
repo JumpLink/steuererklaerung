@@ -205,6 +205,41 @@ export function personOnlyReasonOf(actionName: string): string | null {
 }
 
 /**
+ * Whether an AGENT may call a catalog action although its input carries a secret — because the
+ * agent's tool does not carry that secret.
+ *
+ * The flag is the ACTION's own (`agentOmitsSecrets`), so the rule is read where the action is
+ * written: an action that says it takes the secret from a store the person filled says so once,
+ * and the MCP layer follows it. Without the flag the rule stays exactly: an action with a secret
+ * in its input is never offered to an agent.
+ */
+export function agentOmitsSecretsOf(actionName: string): boolean {
+    return CATALOG[actionName]?.agentOmitsSecrets === true;
+}
+
+/**
+ * The fields an agent's tool drops BESIDES the secrets — the action's own explicit list.
+ *
+ * The list is explicit, never derived: a field that is not a secret by name can still be
+ * dangerous (a certificate file the agent names is a certificate the agent picks), and only the
+ * action knows which of its fields that is.
+ */
+export function agentOmittedFieldsOf(actionName: string): string[] {
+    return [...(CATALOG[actionName]?.agentOmittedFields ?? [])];
+}
+
+/**
+ * The fields an agent's tool does NOT carry: every secret of the action plus the ones the action
+ * names itself.
+ *
+ * The tool's schema drops them, so the agent cannot pass them — and so no secret travels through
+ * the model provider on the way to the action.
+ */
+export function agentDroppedFieldsOf(actionName: string): string[] {
+    return [...new Set([...secretFieldsOf(actionName), ...agentOmittedFieldsOf(actionName)])].sort();
+}
+
+/**
  * The fields of a catalog action's input that carry BINARY data — bytes that cannot be written
  * in JSON.
  *
