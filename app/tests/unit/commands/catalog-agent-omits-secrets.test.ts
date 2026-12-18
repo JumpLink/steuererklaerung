@@ -69,9 +69,10 @@ export default async () => {
                 // The query needs a certificate to sign with — the demo names none. Only the
                 // entities that HAVE an ELSTER section get one: an empty section is not a
                 // valid one, and the manifest is validated as a whole.
-                elster: e.elster && Object.keys(e.elster).length > 0
-                    ? { ...e.elster, keystore_path: '/tmp/does-not-exist.p12' }
-                    : e.elster,
+                elster:
+                    e.elster && Object.keys(e.elster).length > 0
+                        ? { ...e.elster, keystore_path: '/tmp/does-not-exist.p12' }
+                        : e.elster,
             }));
             const made = writeManifestFixture({ ...demo, entities });
             manifestDir = made.dir;
@@ -280,13 +281,14 @@ async function connectWithTools(manifest?: Record<string, unknown>): Promise<{
     close: () => Promise<void>;
 }> {
     const { dir, path } = writeManifestFixture({
-        ...(manifest ?? {}),
+        ...manifest,
         entities: (manifest?.entities as { id: string; name: string; kind: string; accounts: string[] }[]) ?? [
             { id: 'x', name: 'X', kind: 'gbr', accounts: ['camt:*'] },
         ],
         // The demo manifest turns the write off; this test needs the write tools.
         app: { assistant: { enabled: true }, mcp: { enabled: true, allowWrite: true, groups: {} } },
-    } as Parameters<typeof writeManifestFixture>[0]);    const previous = process.env.STEUER_WORKSPACE;
+    } as Parameters<typeof writeManifestFixture>[0]);
+    const previous = process.env.STEUER_WORKSPACE;
     process.env.STEUER_WORKSPACE = path;
     const server = createMcpServerWithTools({ config: DEFAULT_SYNC_CONFIG } as unknown as AppContext);
     const client = new Client({ name: 'test', version: '0' });
