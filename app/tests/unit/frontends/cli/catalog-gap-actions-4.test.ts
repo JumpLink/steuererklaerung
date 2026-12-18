@@ -197,14 +197,13 @@ export default async () => {
                 expect(await run(name, ['--out', join(dir, 'ok.ics')], h)).toBe(EXIT_DONE);
                 expect(h.err.join('\n')).toBe('');
                 expect(journal(dbPath).length).toBe(1);
-                expect(journal(dbPath).length).toBe(1);            });
+                expect(journal(dbPath).length).toBe(1);
+            });
         }
 
         await it('answers the approval with --yes, with or without a terminal', async () => {
             const h = harness(dbPath);
-            expect(await run('write_deadlines_ics', ['--out', join(dir, 'yes.ics'), '--yes'], h)).toBe(
-                EXIT_DONE,
-            );
+            expect(await run('write_deadlines_ics', ['--out', join(dir, 'yes.ics'), '--yes'], h)).toBe(EXIT_DONE);
             expect(h.prompts.length).toBe(0);
             expect(journal(dbPath).length).toBe(1);
         });

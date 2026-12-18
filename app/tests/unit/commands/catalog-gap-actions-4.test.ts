@@ -30,7 +30,12 @@ import { clearActions } from '../../../src/core/commands/registry.ts';
 import { resetDeviceIdCache } from '../../../src/core/commands/device.ts';
 import { clearCatalogToolTiers } from '../../../src/core/actions/assistant/write-tiers.ts';
 import { runAction } from '../../../src/core/commands/catalog/run.ts';
-import { isPersonOnly, secretFieldsOf, agentOmitsSecretsOf, agentDroppedFieldsOf } from '../../../src/core/commands/catalog/risks.ts';
+import {
+    isPersonOnly,
+    secretFieldsOf,
+    agentOmitsSecretsOf,
+    agentDroppedFieldsOf,
+} from '../../../src/core/commands/catalog/risks.ts';
 import { mayBeGenerated } from '../../../src/frontends/mcp/catalog-tools.ts';
 import { REDACTED } from '../../../src/core/commands/execute.ts';
 import { writeManifestFixture, type FixtureEntity } from '../../helpers/manifest-fixture.ts';
