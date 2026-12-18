@@ -4,9 +4,11 @@
  * Two facts decide whether a catalog action may be exposed to an agent (ADR 0008):
  *
  *   1. **A secret in the input.** The action's schema names a field whose value is a credential
- *      (`pin`, `password`, `passwort`, `secret`, `token`, `apiKey`/`api_key`,
- *      `secretKey`/`secret_key`). Such a field would travel through the model provider on its way
- *      to the tool, so the action must not be offered to an agent at all.
+ *      (`pin`, `password`, `passwort`, `passphrase`, `secret`, `token`, `apiKey`/`api_key`,
+ *      `secretKey`/`secret_key`, `identities`). Such a field would travel through the model
+ *      provider on its way to the tool, so the action must not be offered to an agent at all. The
+ *      words live in one rule (`core/commands/secret-fields.ts`), so the journal and this gate
+ *      cannot drift apart.
  *   2. **A person-only write.** The action changes what the assistant may do, records the person's
  *      own consent, changes where the data or the backups go, or signs and submits. Only the
  *      person may run it — an agent that may change the gate governs itself, and an agent that may
@@ -202,6 +204,41 @@ export function isPersonOnly(actionName: string): boolean {
  */
 export function personOnlyReasonOf(actionName: string): string | null {
     return CATALOG[actionName]?.personOnlyReason ?? null;
+}
+
+/**
+ * Whether an AGENT may call a catalog action although its input carries a secret — because the
+ * agent's tool does not carry that secret.
+ *
+ * The flag is the ACTION's own (`agentOmitsSecrets`), so the rule is read where the action is
+ * written: an action that says it takes the secret from a store the person filled says so once,
+ * and the MCP layer follows it. Without the flag the rule stays exactly: an action with a secret
+ * in its input is never offered to an agent.
+ */
+export function agentOmitsSecretsOf(actionName: string): boolean {
+    return CATALOG[actionName]?.agentOmitsSecrets === true;
+}
+
+/**
+ * The fields an agent's tool drops BESIDES the secrets — the action's own explicit list.
+ *
+ * The list is explicit, never derived: a field that is not a secret by name can still be
+ * dangerous (a certificate file the agent names is a certificate the agent picks), and only the
+ * action knows which of its fields that is.
+ */
+export function agentOmittedFieldsOf(actionName: string): string[] {
+    return [...(CATALOG[actionName]?.agentOmittedFields ?? [])];
+}
+
+/**
+ * The fields an agent's tool does NOT carry: every secret of the action plus the ones the action
+ * names itself.
+ *
+ * The tool's schema drops them, so the agent cannot pass them — and so no secret travels through
+ * the model provider on the way to the action.
+ */
+export function agentDroppedFieldsOf(actionName: string): string[] {
+    return [...new Set([...secretFieldsOf(actionName), ...agentOmittedFieldsOf(actionName)])].sort();
 }
 
 /**

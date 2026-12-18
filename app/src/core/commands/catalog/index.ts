@@ -79,6 +79,7 @@ import { recordZvE, removeZvE, suggestZvEFromDocument } from '../../actions/zve.
 import { listImports, undoImportBatch } from '../../actions/imports.ts';
 import { configuredBackupRoot, listBackups } from '../../actions/backup.ts';
 import { restoreEncryptedBackup, runConfiguredBackup } from '../../actions/backup-encrypted.ts';
+import { loadIdentities } from '../../archive/key.ts';
 import { classifyDocuments } from '../../actions/paperless/classify-documents.ts';
 import { reviewMetadata } from '../../actions/paperless/review-metadata.ts';
 import {
@@ -99,7 +100,12 @@ import {
 } from '../../actions/outgoing-invoices.ts';
 import { assignInvoiceProject } from '../../actions/invoices/project-assignment.ts';
 import { saveSchedule } from '../../actions/recurring-schedules.ts';
-import { acknowledgePrivacy } from '../../actions/elster/privacy-ack.ts';
+import {
+    acknowledgePrivacy,
+    logFileNoticeText,
+    privacyNoticeText,
+    readPrivacyAck,
+} from '../../actions/elster/privacy-ack.ts';
 import { decideApprovalRequest } from '../../actions/assistant/approvals.ts';
 import { applyEntitySetup } from '../../actions/entity-setup.ts';
 import { connectFints, connectQonto, runImport } from '../../actions/accounts.ts';
@@ -139,6 +145,7 @@ import { listElsterXmlReadActions } from './elster-xml-reads.ts';
 import { listGapActions3 } from './gap-actions-3.ts';
 import { listGapActions3b } from './gap-actions-3b.ts';
 import { listGapActions3c } from './gap-actions-3c.ts';
+import { listGapActions4, ericStatusOf } from './gap-actions-4.ts';
 import { listContactContractReadActions } from './reads-contacts-contracts.ts';
 import { listFilingStoreReadActions } from './reads-filings-store.ts';
 import { listPaperlessQontoActions } from './paperless-qonto-actions.ts';
@@ -1547,14 +1554,24 @@ define(
         name: 'acknowledge_privacy',
         group: 'workspace',
         description:
-            "Record that the person read the tax administration's privacy notice, as the licence duty demands before the first ELSTER send. Returns the version and the time of the confirmation.",
+            "Record that the person read the tax administration's privacy notice, as the licence duty demands before the first ELSTER send. Returns the version and the time of the confirmation. With `showOnly` it shows the notice and the confirmation on file and records nothing.",
         schemaVersion: 1,
         input: s.acknowledgePrivacyInput,
         personOnly: true,
         personOnlyReason:
             "It records that the PERSON read the tax administration's privacy notice — a licence duty. An agent's acknowledgement is not the person's.",
         effects: 'local',
-        run: (input) => acknowledgePrivacy(undefined, new Date(input.now ?? Date.now())),
+        run: (input) => {
+            // `showOnly` reads and writes nothing — the confirmation on file comes back as it is.
+            if (input.showOnly === true) {
+                return {
+                    notice: privacyNoticeText(),
+                    logFileNotice: logFileNoticeText(),
+                    acknowledged: readPrivacyAck(),
+                };
+            }
+            return acknowledgePrivacy(undefined, new Date(input.now ?? Date.now()));
+        },
     }),
 );
 
@@ -1913,14 +1930,19 @@ define(
         name: 'save_eric_home',
         group: 'workspace',
         description:
-            'Save the folder the ERiC runtime uses for an entity. A blank value clears it. Returns the updated ELSTER config.',
+            'Save the folder the ERiC runtime uses for an entity. A blank value clears it. Returns the updated ELSTER config; with `showStatus` it also reports the ERiC that would be used.',
         schemaVersion: 1,
         input: s.ericHomeInput,
         personOnly: true,
         personOnlyReason:
             'It sets the folder the ERiC runtime is loaded from, so it decides which code and which plugins handle the submission.',
         effects: 'local',
-        run: (input) => saveEricHome(input.entityId, input.ericHome, input.path),
+        run: async (input) => {
+            const config = saveEricHome(input.entityId, input.ericHome, input.path);
+            // Absent `showStatus` the answer is the updated config — exactly what it was before.
+            if (input.showStatus !== true) return config;
+            return { config, status: await ericStatusOf(input.entityId) };
+        },
     }),
 );
 
@@ -2226,20 +2248,30 @@ define(
         name: 'restore_backup',
         group: 'workspace',
         description:
-            'Restore a backup archive into an EMPTY data directory: the manifest, the invoices, the store and the ledger come back from the archive. The target directory must be empty — the restore writes nothing over what is there.',
+            'Restore a backup archive into an EMPTY data directory: the manifest, the invoices, the store and the ledger come back from the archive. The target directory must be empty — the restore writes nothing over what is there. The archive keys come from `identities`, from an identity file or from the keyring — without one of the three the restore refuses.',
         schemaVersion: 1,
         input: s.restoreBackupInput,
         personOnly: true,
         personOnlyReason:
             'It replaces the whole data directory with the content of an archive — the person’s books, their invoices and their ledger come back from a file, and nothing of the agent’s making survives.',
         effects: 'external',
-        run: (input) =>
-            restoreEncryptedBackup({
+        run: async (input) => {
+            // The keys are NEVER invented: they come from the caller, from an identity file or from
+            // the keyring. Without any of the three the restore refuses.
+            const identities =
+                input.identities ??
+                (await loadIdentities({
+                    identityFile: input.identityFile,
+                    passphrase: input.passphrase,
+                    keyring: input.keyring === true,
+                }));
+            return restoreEncryptedBackup({
                 file: input.file,
-                identities: input.identities,
+                identities,
                 passphrase: input.passphrase,
                 dataDir: input.dataDir,
-            }),
+            });
+        },
     }),
 );
 
@@ -2343,6 +2375,15 @@ for (const action of listGapActions3b()) {
 // and cannot be resumed, so the desktop owns it. See `docs/agents/command-layer.md`.
 
 for (const action of listGapActions3c()) {
+    define(action.name, action);
+}
+
+// ── The parity gaps, slice 4 ──────────────────────────────────────────────────────────────────────
+// The last exempt CLI rows: the archive key, the keyring entries, the ERiC setup, the Kontoabfrage,
+// the two calendar feeds and the recurring reminder. A secret is a field the frontend fills, never a
+// prompt in the action. See `docs/agents/cli-from-catalog.md`.
+
+for (const action of listGapActions4()) {
     define(action.name, action);
 }
 

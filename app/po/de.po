@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eu.jumplink.Steuererklaerung\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/steuererklaerung/issues\n"
-"POT-Creation-Date: 2026-12-14 17:20+0100\n"
+"POT-Creation-Date: 2026-12-14 18:08+0100\n"
 "PO-Revision-Date: 2026-10-09 19:00+0200\n"
 "Last-Translator: Steuererklärung contributors\n"
 "Language-Team: German\n"
@@ -206,7 +206,7 @@ msgstr ""
 #: src/core/actions/classification-rules.ts:48
 #: src/frontends/desktop/views/setup-assistant.ts:65
 #: src/frontends/desktop/views/setup-assistant.ts:485
-#: src/frontends/desktop/window.ts:869 src/frontends/desktop/window.ts:900
+#: src/frontends/desktop/window.ts:872 src/frontends/desktop/window.ts:903
 msgid "Private"
 msgstr "Privat"
 
@@ -5549,7 +5549,7 @@ msgstr "Kein Fenster offen, in dem die Bank gefragt werden könnte."
 #: src/frontends/desktop/views/rechnung-detail-dialog.ts:489
 #: src/frontends/desktop/views/vertrag-vorschlag-dialog.ts:76
 #: src/frontends/desktop/widgets/ai-job-dialog.ts:79
-#: src/frontends/desktop/window.ts:321
+#: src/frontends/desktop/window.ts:322
 msgid "Cancel"
 msgstr "Abbrechen"
 
@@ -7579,7 +7579,7 @@ msgstr "Eigene Daten"
 
 #: src/frontends/desktop/views/einstellungen/allgemein.ts:42
 #: src/frontends/desktop/views/welcome.ts:239
-#: src/frontends/desktop/window.ts:804
+#: src/frontends/desktop/window.ts:807
 msgid "Use my own data"
 msgstr "Eigene Daten verwenden"
 
@@ -13203,7 +13203,7 @@ msgid "Dauerfristverlängerung: every VAT return is due one month later."
 msgstr "Jede Voranmeldung ist einen Monat später fällig."
 
 #: src/frontends/desktop/views/setup-assistant.ts:441
-#: src/frontends/desktop/window.ts:869 src/frontends/desktop/window.ts:900
+#: src/frontends/desktop/window.ts:872 src/frontends/desktop/window.ts:903
 msgid "Business"
 msgstr "Unternehmen"
 
@@ -15795,62 +15795,62 @@ msgstr "Entität einrichten …"
 msgid "About Steuererklärung"
 msgstr "Über Steuererklärung"
 
-#: src/frontends/desktop/window.ts:315
+#: src/frontends/desktop/window.ts:316
 msgid "Switch to the demo?"
 msgstr "Zur Demo wechseln?"
 
-#: src/frontends/desktop/window.ts:315
+#: src/frontends/desktop/window.ts:316
 msgid "Switch to your own data?"
 msgstr "Zu eigenen Daten wechseln?"
 
-#: src/frontends/desktop/window.ts:318
+#: src/frontends/desktop/window.ts:319
 msgid ""
 "The app restarts with fictional sample data. Your own data is not changed."
 msgstr ""
 "Die App startet mit erfundenen Beispieldaten neu. Deine eigenen Daten "
 "bleiben unverändert."
 
-#: src/frontends/desktop/window.ts:319
+#: src/frontends/desktop/window.ts:320
 msgid "The app restarts with your own data. The demo data stays separate."
 msgstr ""
 "Die App startet mit deinen eigenen Daten neu. Die Demodaten bleiben getrennt."
 
-#: src/frontends/desktop/window.ts:322
+#: src/frontends/desktop/window.ts:323
 msgid "Restart"
 msgstr "Neu starten"
 
-#: src/frontends/desktop/window.ts:336
+#: src/frontends/desktop/window.ts:337
 msgid "Please restart the app yourself to switch."
 msgstr "Bitte starte die App selbst neu, um zu wechseln."
 
-#: src/frontends/desktop/window.ts:792
+#: src/frontends/desktop/window.ts:795
 msgid "Data could not be loaded completely: {error}"
 msgstr "Daten konnten nicht vollständig geladen werden: {error}"
 
-#: src/frontends/desktop/window.ts:802
+#: src/frontends/desktop/window.ts:805
 msgid "Demo data"
 msgstr "Demodaten"
 
-#: src/frontends/desktop/window.ts:802
+#: src/frontends/desktop/window.ts:805
 msgid "Demo data – fictional examples, no real financial data"
 msgstr "Demodaten – fiktive Beispieldaten, keine echten Finanzdaten"
 
-#: src/frontends/desktop/window.ts:804
+#: src/frontends/desktop/window.ts:807
 msgid "My data"
 msgstr "Eigene Daten"
 
-#: src/frontends/desktop/window.ts:833
+#: src/frontends/desktop/window.ts:836
 msgid "Setup is not finished: no business or private tax return is set up yet."
 msgstr ""
 "Die Einrichtung ist nicht abgeschlossen: Es ist noch kein Betrieb und keine "
 "private Steuererklärung eingerichtet."
 
-#: src/frontends/desktop/window.ts:834
+#: src/frontends/desktop/window.ts:837
 msgid "Setup is not finished: “{entity}” has no bank account yet."
 msgstr ""
 "Die Einrichtung ist nicht abgeschlossen: „{entity}“ hat noch kein Bankkonto."
 
-#: src/frontends/desktop/window.ts:1026
+#: src/frontends/desktop/window.ts:1029
 msgid ""
 "“{view}” — this view is being ported to native Adwaita widgets step by step. "
 "It is already available in the web interface (steuer web)."

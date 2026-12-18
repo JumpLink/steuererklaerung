@@ -37,7 +37,12 @@ import { clearActions, getAction } from '../../../src/core/commands/registry.ts'
 import { resetDeviceIdCache } from '../../../src/core/commands/device.ts';
 import { clearCatalogToolTiers, writeTierOf } from '../../../src/core/actions/assistant/write-tiers.ts';
 import { needsApproval } from '../../../src/core/actions/assistant/autonomy.ts';
-import { isPersonOnly, personOnlyFieldPaths, personOnlyReasonOf } from '../../../src/core/commands/catalog/risks.ts';
+import {
+    agentOmitsSecretsOf,
+    isPersonOnly,
+    personOnlyFieldPaths,
+    personOnlyReasonOf,
+} from '../../../src/core/commands/catalog/risks.ts';
 import {
     CATALOG_COVERAGE,
     exemptActions,
@@ -161,6 +166,13 @@ export default async () => {
             const secret = secretBearingActions();
             expect(secret.length).toBeGreaterThan(0);
             for (const name of secret) {
+                // The ONE exception: an action that says it omits the secret for an agent. Its tool
+                // drops the field, so the agent cannot pass one and nothing travels through the
+                // model provider.
+                if (agentOmitsSecretsOf(name)) {
+                    expect(mayBeGenerated(name)).toBe(true);
+                    continue;
+                }
                 expect(CATALOG_COVERAGE[name].state).not.toBe('generated');
                 expect(mayBeGenerated(name)).toBe(false);
             }

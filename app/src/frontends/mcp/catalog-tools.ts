@@ -19,6 +19,11 @@
  *        path through an agent: the field would end up in the model provider's request. The check
  *        is DERIVED from the schema, not written by hand, so a new secret field is caught when it
  *        appears.
+ *
+ *        The action may EXEMPT itself from this one, and only from this one: with
+ *        `agentOmitsSecrets` the agent's tool exists and its schema DROPS the secret — so the
+ *        agent cannot pass one, and the action takes the secret from a store the person filled.
+ *        The person-only rule below is never exemtable.
  *     2. **A person-only write.** The action changes what the assistant or any agent may do,
  *        records the person's own consent, changes where the data or the backups go, or signs and
  *        submits. Only the person may run it — an agent that may change the gate governs itself,
@@ -31,7 +36,12 @@
  */
 
 import { CATALOG, listCatalogActions } from '../../core/commands/catalog/index.ts';
-import { isPersonOnly, personOnlyReasonOf, secretFieldsOf } from '../../core/commands/catalog/risks.ts';
+import {
+    agentOmitsSecretsOf,
+    isPersonOnly,
+    personOnlyReasonOf,
+    secretFieldsOf,
+} from '../../core/commands/catalog/risks.ts';
 
 /** One catalog action's state. */
 export type CatalogCoverage = { state: 'generated' } | { state: 'exempt'; reason: string };
@@ -66,7 +76,14 @@ function exemptionReason(actionName: string): string {
  * person-only flag. Everything else is generated.
  */
 export function coverageOf(actionName: string): CatalogCoverage {
-    if (isPersonOnly(actionName) || secretFieldsOf(actionName).length > 0) {
+    if (isPersonOnly(actionName)) {
+        return { state: 'exempt', reason: exemptionReason(actionName) };
+    }
+    // A secret in the input keeps the action away from an agent — UNLESS the action says that
+    // the agent's tool drops the secret. Then the agent's tool carries no secret, so there is
+    // nothing on the way to the model provider, and the action takes the secret from a store the
+    // person filled.
+    if (secretFieldsOf(actionName).length > 0 && !agentOmitsSecretsOf(actionName)) {
         return { state: 'exempt', reason: exemptionReason(actionName) };
     }
     return { state: 'generated' };
@@ -126,7 +143,9 @@ export function personOnlyExemptions(): { name: string; reason: string }[] {
  *
  * Two things forbid it, and both are DERIVED, so a new catalog action cannot slip past them:
  *
- *   - a **secret** in the input (the field names the core's redaction rule names);
+ *   - a **secret** in the input (the field names the core's redaction rule names) — unless the
+ *     action says it omits the secrets for an agent (`agentOmitsSecrets`), in which case the
+ *     agent's tool carries no secret at all;
  *   - the action being **person-only** — it changes what the assistant may do, records the
  *     person's own consent, changes where the data or the backups go, or signs and submits.
  *

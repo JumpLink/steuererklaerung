@@ -15,6 +15,18 @@ import type { z } from 'zod';
 import type { McpGroup } from '../config/schema/app-settings.ts';
 import type { Capability } from '../countries/types.ts';
 import type { CommandOrigin } from './envelope.ts';
+import { SECRET_FIELD } from './secret-fields.ts';
+
+/**
+ * Whether an input shape names a secret field — the same rule the redaction and the MCP layer use
+ * (`pin`, `password`, `passwort`, `secret`, `token`, `apiKey`/`api_key`, `secretKey`/`secret_key`).
+ *
+ * The check is by NAME, at the TOP level only: the flag this serves is about the tool's schema,
+ * and the schema's fields are the top-level ones.
+ */
+function hasSecretField(input: z.ZodObject<z.ZodRawShape>): boolean {
+    return Object.keys(input.shape).some((name) => SECRET_FIELD.test(name));
+}
 
 /** The zod shape an action's input must have. */
 export type ActionInputSchema = z.ZodObject<z.ZodRawShape>;
@@ -181,6 +193,32 @@ export interface ActionDefinition extends ActionGuards {
      */
     personOnlyReason?: string;
     /**
+     * True when an AGENT may call this action although its input carries a secret — because the
+     * agent's tool does NOT carry that secret.
+     *
+     * The rule without this flag: an action whose input names a secret (`pin`, `password`, …)
+     * is never offered to an agent, because the value would travel through the model provider.
+     * With the flag the tool exists, and its schema DROPS every secret field — the agent cannot
+     * pass a secret, so there is no secret on the way to the provider. The action then takes the
+     * secret from a STORE the person filled (`ELSTER_PIN`, the OS keyring) and never from the
+     * caller. When the store holds nothing, the action refuses with a message that names the way
+     * to fill it — it never prompts.
+     *
+     * The flag is the action's own, so the rule is read where the action is written. It says
+     * nothing about the CLI: the CLI is the person, and the person MAY pass the secret — hidden,
+     * or over `--stdin`.
+     */
+    agentOmitsSecrets?: boolean;
+    /**
+     * The fields the agent's tool drops BESIDES the secrets — the ones that would let an agent
+     * point the action at something else than the person's own setup.
+     *
+     * The list is explicit, never derived: a field that is not a secret by name can still be
+     * dangerous (a certificate file the agent names is a certificate the agent picks), and only
+     * the action knows which of its fields that is.
+     */
+    agentOmittedFields?: string[];
+    /**
      * True for a write whose call waits for the person's approval — ADR 0008's middle tier.
      *
      * A person-only action is NEVER offered to an agent. An approval-gated one IS offered, but its
@@ -205,6 +243,12 @@ export interface ActionDefinition extends ActionGuards {
      * then journalled as rejected, with the answer as it is.
      */
     rejection?: (answer: unknown) => string | null;
+    /**
+     * What the journal stores of the answer, when the answer carries a secret the caller must see
+     * once and the ledger must never keep (the archive key's recovery sheet). The caller still
+     * gets the whole answer; only the journal row — and so a replay — gets this reduced one.
+     */
+    journalAnswer?: (answer: unknown) => unknown;
     /**
      * The work itself. Its result is the command's answer.
      *
@@ -259,11 +303,16 @@ export function defineAction<Shape extends z.ZodRawShape>(
         personOnly?: boolean;
         /** Why only the person may run it. REQUIRED when `personOnly` is set. */
         personOnlyReason?: string;
+        /** True when an agent may call this action although its input carries a secret — see {@link ActionDefinition.agentOmitsSecrets}. */
+        agentOmitsSecrets?: boolean;
+        /** The fields the agent's tool drops besides the secrets — see {@link ActionDefinition.agentOmittedFields}. */
+        agentOmittedFields?: string[];
         /** True when the person's approval is required before the write runs — see {@link ActionDefinition.approval}. */
         approval?: boolean;
         /** Why the person's approval is required. REQUIRED when `approval` is set. */
         approvalReason?: string;
         rejection?: (answer: unknown) => string | null;
+        journalAnswer?: (answer: unknown) => unknown;
         run(input: z.infer<z.ZodObject<Shape>>, context?: CommandContext): Promise<unknown> | unknown;
     } & ActionGuards,
 ): TypedActionDefinition<z.infer<z.ZodObject<Shape>>> {
@@ -321,6 +370,23 @@ export function defineAction<Shape extends z.ZodRawShape>(
     if (definition.defaultEntityKind && !definition.requiresCapability) {
         throw new Error(`The action ${definition.name} names a defaultEntityKind but requires no capability.`);
     }
+    // The flag that lets an agent call the action is only honest when the action really has a
+    // secret in its input: otherwise the flag would say "the agent's tool drops the secrets" about
+    // an action that has none, and the rule would lose its meaning.
+    if (definition.agentOmitsSecrets && !hasSecretField(definition.input)) {
+        throw new Error(
+            `The action ${definition.name} says it omits the secrets for an agent, but its input names no secret field.`,
+        );
+    }
+    // The omitted list is explicit, so it may not name a field the action does not have: a name
+    // that names nothing is a rule nobody can check.
+    for (const field of definition.agentOmittedFields ?? []) {
+        if (!(field in definition.input.shape)) {
+            throw new Error(
+                `The action ${definition.name} omits the field "${field}" for an agent, but its input has no such field.`,
+            );
+        }
+    }
     return {
         name: definition.name,
         schemaVersion: definition.schemaVersion,
@@ -332,9 +398,12 @@ export function defineAction<Shape extends z.ZodRawShape>(
         primaryOnly: definition.primaryOnly,
         personOnly: definition.personOnly,
         personOnlyReason: definition.personOnlyReason,
+        agentOmitsSecrets: definition.agentOmitsSecrets,
+        agentOmittedFields: definition.agentOmittedFields,
         approval: definition.approval,
         approvalReason: definition.approvalReason,
         rejection: definition.rejection,
+        journalAnswer: definition.journalAnswer,
         requiresCapability: definition.requiresCapability,
         defaultEntityKind: definition.defaultEntityKind,
         precondition: definition.precondition,

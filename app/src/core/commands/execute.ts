@@ -313,7 +313,7 @@ async function runLocal(
         // The action ran. A failure it REPORTED (not threw) keeps its writes: the work was done,
         // the answer says it failed. The row is journalled as rejected — in the same transaction.
         const status = action.rejection?.(answer) ? 'rejected' : 'accepted';
-        const entry = journalEntry(envelope, device, origin, status, answer, now());
+        const entry = journalEntry(envelope, device, origin, status, action.journalAnswer?.(answer) ?? answer, now());
         const stored = journal.append(db, entry, now().toISOString());
         db.exec('COMMIT');
         return { answer, entry: { seq: stored.seq, id: stored.id, status: stored.status }, replayed: false };
@@ -406,7 +406,7 @@ async function runExternal(
 
     const status = action.rejection?.(answer) ? 'rejected' : 'accepted';
     try {
-        const entry = journalEntry(envelope, device, origin, status, answer, now());
+        const entry = journalEntry(envelope, device, origin, status, action.journalAnswer?.(answer) ?? answer, now());
         const stored = withLedger(dbPath, (db) => journal.append(db, entry, now().toISOString()));
         return { answer, entry: { seq: stored.seq, id: stored.id, status: stored.status }, replayed: false };
     } catch (journalErr) {

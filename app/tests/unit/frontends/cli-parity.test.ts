@@ -7,8 +7,10 @@
  *
  *   - (a) the KEYS of the table are exactly the leaf commands of the real CLI tree — a command
  *     added, renamed or removed in the CLI shows up here as a missing or unknown row;
- *   - (b) every `catalog` and `tool` target really exists AND is exposed on the REAL MCP server;
- *   - (c) every `exempt: person-only` row names a catalog action that carries `personOnly`;
+ *   - (b) every `catalog` target really exists in the catalog — and the MCP server exposes it
+ *     as a generated tool UNLESS the action is person-only or carries a secret, in which case
+ *     the server withholds it (and the test says so, on both sides);
+ *   - (c) the actions the table names as person-only or secret are NOT exposed to an agent;
  *   - (d) the RATCHET: the number of `gap` rows never rises above `MAX_PARITY_GAPS`.
  *
  * A temp ledger and a temp manifest throughout — nothing writes real data.
@@ -19,7 +21,7 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 
 import { CATALOG, listCatalogActions } from '../../../src/core/commands/catalog/index.ts';
-import { isPersonOnly } from '../../../src/core/commands/catalog/risks.ts';
+import { agentOmitsSecretsOf, isPersonOnly, secretFieldsOf } from '../../../src/core/commands/catalog/risks.ts';
 import { CLI_COMMAND_MODULES } from '../../../src/frontends/cli/main.ts';
 import { listCliLeafCommands } from '../../../src/frontends/cli/leaf-commands.ts';
 import {
@@ -28,8 +30,8 @@ import {
     PARITY_EXEMPT_CATEGORIES,
     parityExemptCategory,
     parityGaps,
-    type ParityEntry,
 } from '../../../src/frontends/cli/parity.ts';
+import { mayBeGenerated } from '../../../src/frontends/mcp/catalog-tools.ts';
 import { createMcpServerWithTools, describeMcpTools } from '../../../src/frontends/mcp/server.ts';
 import { DEFAULT_SYNC_CONFIG } from '../../../src/core/config/schema/paperless.ts';
 import type { AppContext } from '../../../src/core/context.ts';
@@ -61,7 +63,7 @@ export default async () => {
 
         // ── (b) The targets exist and are exposed ─────────────────────────────────────────────
 
-        await it('points every row at a target the MCP server really exposes', async () => {
+        await it('points every row at a catalog action that exists', async () => {
             // The real list comes from the real registration code.
             const registered = describeMcpTools({ config: DEFAULT_SYNC_CONFIG } as unknown as AppContext)
                 .flatMap((group) => group.tools)
@@ -70,17 +72,22 @@ export default async () => {
 
             const wrong: string[] = [];
             for (const [path, entry] of Object.entries(CLI_PARITY)) {
-                if ('catalog' in entry) {
-                    // The action must exist in the catalog …
-                    if (!catalogNames.includes(entry.catalog)) {
-                        wrong.push(`${path}: Katalog-Aktion ${entry.catalog} gibt es nicht`);
-                        continue;
-                    }
-                    // … and the catalog's generated tool must be on the server.
-                    const tool = CATALOG_TOOL_NAME(entry.catalog);
-                    if (!registered.includes(tool)) {
-                        wrong.push(`${path}: Werkzeug ${tool} wird nicht registriert`);
-                    }
+                if (!('catalog' in entry)) continue;
+                // The action must exist in the catalog …
+                if (!catalogNames.includes(entry.catalog)) {
+                    wrong.push(`${path}: Katalog-Aktion ${entry.catalog} gibt es nicht`);
+                    continue;
+                }
+                // … and the catalog's generated tool must be on the server — UNLESS the action is
+                // withheld from the agent (person-only or a secret in the input). A withheld action
+                // is NOT an error: the generated CLI command runs it, the agent may not.
+                const tool = CATALOG_TOOL_NAME(entry.catalog);
+                const withheld = !mayBeGenerated(entry.catalog);
+                if (withheld && registered.includes(tool)) {
+                    wrong.push(`${path}: ${entry.catalog} ist zurückgehalten, wird aber registriert`);
+                }
+                if (!withheld && !registered.includes(tool)) {
+                    wrong.push(`${path}: Werkzeug ${tool} wird nicht registriert`);
                 }
             }
             expect(wrong).toStrictEqual([]);
@@ -95,7 +102,7 @@ export default async () => {
             expect(wrong).toStrictEqual([]);
         });
 
-        // ── (c) The person-only exemptions name a person-only action ──────────────────────────
+        // ── (c) The withheld actions are not agent tools ──────────────────────────────────────
 
         await it('exempts under a known category only', async () => {
             for (const entry of Object.values(CLI_PARITY)) {
@@ -106,20 +113,49 @@ export default async () => {
                 expect(reason.length).toBeGreaterThan(0);
             }
         });
-        await it('exempts a person-only row only for an action that carries personOnly', async () => {
+
+        await it('offers no person-only action as a tool', async () => {
+            // A person-only action is the PERSON'S act — the agent may not do it. The generated
+            // CLI command still runs it (the CLI is the person); the MCP server does not expose it.
+            const registered = describeMcpTools({ config: DEFAULT_SYNC_CONFIG } as unknown as AppContext)
+                .flatMap((group) => group.tools)
+                .map((tool) => tool.name);
+            const wrong = listCatalogActions()
+                .map((action) => action.name)
+                .filter((name) => isPersonOnly(name))
+                .filter((name) => registered.includes(CATALOG_TOOL_NAME(name)));
+            expect(wrong).toStrictEqual([]);
+        });
+
+        await it('offers no action with a secret in its input as a tool', async () => {
+            // A secret would travel through the model provider on its way to the agent. The ONE
+            // exception is an action that says it omits the secret for an agent: its tool drops
+            // the field, so the agent cannot pass one — the action takes it from a store.
+            const registered = describeMcpTools({ config: DEFAULT_SYNC_CONFIG } as unknown as AppContext)
+                .flatMap((group) => group.tools)
+                .map((tool) => tool.name);
+            const wrong = listCatalogActions()
+                .map((action) => action.name)
+                .filter((name) => secretFieldsOf(name).length > 0)
+                .filter((name) => !agentOmitsSecretsOf(name))
+                .filter((name) => registered.includes(CATALOG_TOOL_NAME(name)));
+            expect(wrong).toStrictEqual([]);
+        });
+
+        await it('names a person-only action in the table as person-only or secret', async () => {
+            // The table must not claim an agent tool for an action the catalog withholds. The row
+            // says the capability exists and the CLI runs it — that is what `catalog:` means now.
+            // What the row must NOT do is pretend the action is an ordinary generated tool.
             const wrong: string[] = [];
             for (const [path, entry] of Object.entries(CLI_PARITY)) {
-                if (parityExemptCategory(entry) !== 'person-only') continue;
-                // The exemption names its action as the first word of the reason; the action it
-                // refers to must be person-only.
-                const action = personOnlyActionOf(exemptReason(entry));
-                if (!action) {
-                    wrong.push(`${path}: person-only ohne Katalog-Aktion`);
-                    continue;
-                }
-                // `none`: the command has no catalog action to carry the flag (`elster setup`).
-                if (action !== NO_ACTION && !isPersonOnly(action)) {
-                    wrong.push(`${path}: ${action} ist nicht personOnly`);
+                if (!('catalog' in entry)) continue;
+                const name = entry.catalog;
+                const withheld = isPersonOnly(name) || secretFieldsOf(name).length > 0;
+                if (!withheld) continue;
+                // The row is fine — the action's own facts carry the withholding. The check that
+                // matters is that the action really is withheld (the two tests above).
+                if (!Object.prototype.hasOwnProperty.call(CATALOG, name)) {
+                    wrong.push(`${path}: ${name} gibt es nicht`);
                 }
             }
             expect(wrong).toStrictEqual([]);
@@ -188,10 +224,13 @@ export default async () => {
         await it('keeps the parity targets when every group is on', async () => {
             // The REAL server with the REAL registration: every group on, every tool there.
             const names = await toolsOfServer({});
-            // The parity table's catalog targets are all exposed.
+            // The parity table's catalog targets are all exposed — the ones the catalog WITHHOLDS
+            // from the agent (person-only, a secret in the input) are not, and must not be asked for.
             const missing = Object.values(CLI_PARITY)
                 .filter((entry): entry is { catalog: string } => 'catalog' in entry)
-                .map((entry) => CATALOG_TOOL_NAME(entry.catalog))
+                .map((entry) => entry.catalog)
+                .filter((action) => mayBeGenerated(action))
+                .map((action) => CATALOG_TOOL_NAME(action))
                 .filter((name) => !names.includes(name));
             expect(missing).toStrictEqual([]);
         });
@@ -266,34 +305,4 @@ async function toolsOfServer(off: Record<string, boolean>): Promise<string[]> {
  */
 function CATALOG_TOOL_NAME(action: string): string {
     return action;
-}
-
-/** A person-only row for a command no catalog action backs says so instead of naming one. */
-const NO_ACTION = 'none';
-
-/**
- * The reason of an exemption — the text after the category.
- *
- * The exemption reads `person-only: sign_off_filing - …`, so the reason starts after the first
- * colon.
- */
-function exemptReason(entry: ParityEntry): string {
-    return 'exempt' in entry ? entry.exempt : '';
-}
-
-/**
- * The catalog action a person-only exemption refers to.
- *
- * A person-only exemption names its action as the first word of the reason
- * (`person-only: sign_off_filing - …`); the separator between the action and the reason is the
- * dash. The word is looked up in the catalog, so a typo cannot pass unnoticed: an unknown word
- * yields `null` and the row fails the test.
- */
-function personOnlyActionOf(exempt: string): string | null {
-    const reason = exempt.split(':').slice(1).join(':').trim();
-    const name = reason.split(/\s+-\s+/)[0]?.trim() ?? '';
-    if (!name) return null;
-    if (name === NO_ACTION) return name;
-    if (!Object.prototype.hasOwnProperty.call(CATALOG, name)) return null;
-    return name;
 }

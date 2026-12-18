@@ -32,6 +32,8 @@ const APPROVAL = [
     'request_submission',
     'send_qonto_invoice',
     'send_recurring_invoice_email',
+    'write_deadlines_ics',
+    'write_recurring_invoices_ics',
 ];
 
 /** The writes never offered to an agent: only the person runs them. Keep sorted. */
@@ -42,14 +44,19 @@ const NEVER_OFFERED = [
     'connect_fints',
     'decide_approval_request',
     'delete_mailbox_password',
+    'init_archive_key',
+    'manage_elster_pin',
     'patch_entity_section',
     'patch_user_settings',
     'restore_backup',
+    'rotate_archive_key',
     'save_app_settings',
     'save_entity_dms',
     'save_entity_invoicing',
     'save_eric_home',
     'save_keystore_path',
+    'save_mailbox_password',
+    'setup_eric',
     'sign_off_filing',
     'submit_filing',
 ];

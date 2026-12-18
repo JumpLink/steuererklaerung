@@ -135,17 +135,19 @@ states it is in:
 | `generated` | the MCP server **generates** a tool from the catalog action: same name, same description, same zod input schema, same effects. |
 | `exempt: '<reason>'` | the action is deliberately **not** exposed. The reason is written down in the table. |
 
-The table has **273 entries** — one per catalog action (151 writes and 122 reads), and a test fails if
+The table has **304 entries** — one per catalog action (166 writes and 138 reads), and a test fails if
 an action is missing from it or an entry points at nothing. The current split:
 
-- **13 `covered`** — `save_contact` → `save_contact`,
-  `euer_report` → `euer_report`, … (the tool names live in the table).
-- **243 `generated`** — the rest, including the read actions.
-- **16 `exempt`** — `sign_off_filing`, `submit_filing`, `save_entity_dms`, `connect_qonto`,
+- **282 `generated`** — the rest, including the read actions.
+- **22 `exempt`** — `sign_off_filing`, `submit_filing`, `save_entity_dms`, `connect_qonto`,
   `connect_fints`, `save_app_settings`, `patch_user_settings`, `decide_approval_request`,
   `acknowledge_privacy`, `save_entity_invoicing`, `save_eric_home`, `save_keystore_path`,
-  `apply_entity_setup`, `patch_entity_section`, `restore_backup`, `config_migrate` (the reasons are
-  in the table).
+  `apply_entity_setup`, `patch_entity_section`, `restore_backup`, `config_migrate`,
+  `init_archive_key`, `rotate_archive_key`, `setup_eric`, `save_mailbox_password`,
+  `delete_mailbox_password`, `manage_elster_pin` (the reasons are in the table).
+
+The table is **derived, not written by hand**: two facts of the action decide the state — a secret
+in its input, and the `personOnly` flag. There is no third list to fall behind.
 
 ### The three mandatory exemptions
 
@@ -160,6 +162,19 @@ the code**, not written down by hand:
   token that travels through an agent ends up at the model provider.
   - `submit_filing` (`pin`), `save_entity_dms` (`paperlessToken`), `connect_qonto` (`secretKey`),
     `connect_fints` (`pin`).
+  - **The one way out is the action's own:** `agentOmitsSecrets: true` plus an explicit
+    `agentOmittedFields` list. The tool then EXISTS, and its input schema **drops** those fields —
+    the secret is gone, not hidden. The agent cannot pass one (a call that names a dropped field is
+    **refused**, not ignored), and the action takes the secret from a store the person filled.
+    Without the store it **refuses** and never prompts: a tool call has no terminal.
+    `defineAction` refuses the flag without a real secret field to drop, and refuses an omitted
+    field the action does not have — the flag cannot lie.
+  - Today exactly one action uses it: **`query_tax_account`** drops `pin` (the secret) and
+    `keystorePath` (the person's own certificate — an agent that named one would point the query at
+    a certificate it picked). The PIN comes from `ELSTER_PIN` or the OS keyring; with neither the
+    action refuses and names `manage_elster_pin` as the way to store one.
+  - This exempts the **secret rule only**. A person-only action stays out of the agent's reach,
+    secret or not.
 - **A twin of an approval-gated or withheld tool** no longer exists: every tool is a catalog
   action (PR 7), so there is one name per write and the action carries its own flags. The old
   `twinsOf` name matching is gone.
@@ -201,6 +216,12 @@ agent. The current person-only actions:
 | `submit_filing` | (d) | the submission is the person's. |
 | `restore_backup` | (c) | restores an archive over the **whole** data directory — where the data comes from and what it replaces is the person's call. |
 | `config_migrate` | (c) | assembles the scattered legacy config files into **one** manifest and writes a backup of them — it changes where the configuration lives. |
+| `init_archive_key` | (c) | creates the key every encrypted backup is sealed to. |
+| `rotate_archive_key` | (c) | replaces that key — the old backups stop opening for everyone but the person. |
+| `save_mailbox_password` | (c) | stores the IMAP password of the person's own mailbox. |
+| `delete_mailbox_password` | (c) | removes it again. |
+| `manage_elster_pin` | (c) | stores the ELSTER PIN in the OS keyring — the credential every filing needs. |
+| `setup_eric` | (c) | installs the ERiC runtime and writes its path into the manifest. |
 
 `claim_support_prompt` is **not** person-only: it records that a *dismissible donation note was
 shown*, not that the person agreed to anything — the app decides it, the person only sees it. It is
@@ -344,12 +365,12 @@ defineAction({
   `openWorldHint = action.effects === 'external' || (action.effects === 'read' && action.network ===
   true)`. A second list of "which reads reach the network" would be a second truth that drifts from
   the catalog.
-- **The current split**: **71 reads** — **39 reach the network**, **32 stay on the machine**.
+- **The current split**: **138 reads** — **66 reach the network**, **72 stay on the machine**.
 
 | | Reads | Count |
 |---|---|---|
-| `network: true` | the Paperless and Qonto lookups, the reports that ask the DMS for invoices, `check_apis`, `suggest_zve`, the ELSTER XML builds except the ESt | 39 |
-| `network: false` | the ledger, the manifest, the config, the store, the time entries, the projects, the approvals, the journal, the ESt report and the ESt XML build, the ERiC checks | 32 |
+| `network: true` | the Paperless and Qonto lookups, the reports that ask the DMS for invoices, `check_apis`, `suggest_zve`, the ELSTER XML builds except the ESt | 66 |
+| `network: false` | the ledger, the manifest, the config, the store, the time entries, the projects, the approvals, the journal, the ESt report and the ESt XML build, the ERiC checks | 72 |
 
 The **ERiC checks are local reads**: ERiC is a library that is loaded from disk, it asks no server
 and needs no PIN. The **ELSTER XML builds** are network reads where they aggregate the invoices
@@ -450,7 +471,8 @@ Five decisions worth spelling out:
   would do — a bulk write is never a guess.
 - **`config_migrate` is person-only** (criterion c): it assembles the scattered legacy config files
   into **one** manifest and writes a backup of them, so it changes where the configuration lives.
-  The parity row is therefore an exemption (`person-only: config_migrate - …`), not a mapping.
+  The parity row is therefore a **catalog** row — the CLI command runs it, the MCP tool does not
+  exist.
 - **The financing calculations are reads.** `finanzierung darlehen|mix|tragbar` compute a plan but
   change nothing, so they are `effects: 'read'` with `network: false` — no id, no envelope, no
   journal row.
@@ -555,7 +577,7 @@ Three of them carry a decision worth spelling out:
   directory (and spawns the encryption when a recipient is set).
 - **`restore_backup`** is **person-only** (criterion c): it replaces the **whole** data directory
   with an archive, so where the data comes from and what it overwrites is the person's call. The
-  parity row is therefore an exemption (`person-only: restore_backup - …`), not a mapping.
+  parity row is therefore a **catalog** row — the CLI command runs it, the MCP tool does not exist.
 
 ### The CLI parity table (step 2b)
 
@@ -568,10 +590,15 @@ Every row is one of four kinds:
 
 | Row | What it means |
 |---|---|
-| `{ catalog: '<action>' }` | the catalog action exists, and the MCP server exposes its generated tool. |
+| `{ catalog: '<action>' }` | the catalog action exists, and the **generated CLI command** always runs it. |
 | `{ tool: '<tool>' }` | a hand-written MCP tool already does this. |
-| `{ exempt: '<category>: <reason>' }` | deliberately not exposed. The category is one of `secret`, `interactive`, `person-only`, `local-file`. |
+| `{ exempt: '<category>: <reason>' }` | deliberately not exposed. The category is one of `person-only`, `local-file`. |
 | `{ gap: '<one line>' }` | nothing on the MCP side yet — the gap this slice is closing down. |
+
+A `catalog` row means the **CLI command** runs the action — always, without exception. It does
+**not** mean the MCP server exposes a tool for it: an action that is person-only, or that carries
+a secret and does not say `agentOmitsSecrets`, is withheld from the agent. The two facts live in
+two places on purpose — the parity table is about the CLI, the coverage table is about the agent.
 
 A `catalog` or a `tool` row may carry **`writes: true`**: the CLI command **changes** something.
 A row without the flag is a command that only reads. The flag is what makes the table honest about
@@ -581,9 +608,9 @@ the one mistake that matters — a command that writes must not point at a **rea
 
 The table has **246 rows** — one per CLI leaf command. The current split:
 
-- **141 `catalog`** — the command goes through a catalog action.
-- **85 `tool`** — a hand-written tool already covers it.
-- **20 `exempt`** — 5 `secret`, 10 `person-only`, 5 `local-file`.
+- **244 `catalog`** — the command goes through a catalog action.
+- **0 `tool`** — every command has a catalog action now.
+- **2 `exempt`** — `mcp` and `web`, both `local-file`.
 - **0 `gap`** — none left.
 
 **What an exemption has to survive.** An exemption is a **claim** that an agent cannot meaningfully
@@ -634,13 +661,20 @@ write check below finds those.
 
 - **(a)** the table's keys are **exactly** the leaf commands of the real CLI tree — a command
   added, renamed or removed shows up as a missing or unknown row;
-- **(b)** every `catalog` and `tool` target really exists **and** is exposed on the **real** MCP
-  server (the list comes from the real registration code, not from a constant);
+- **(b)** every `catalog` row names an action that really exists. The action must be offered to an
+  agent **only if** it may be: a person-only action and an action carrying a secret (without
+  `agentOmitsSecrets`) are **not** registered as a tool — and the test asserts exactly that, in
+  both directions. A `tool` row names a tool that really is exposed on the **real** MCP server (the
+  list comes from the real registration code, not from a constant);
 - **(c)** every `exempt: person-only` row names a catalog action that carries `personOnly`;
 - **(d)** the gap count never rises above `MAX_PARITY_GAPS`;
 - **(e)** the **write check**: a row with `writes: true` never names a read-only target (a catalog
   action with `effects: 'read'`, a tool with `readOnlyHint: true`), and a read-only target is never
   reached by a row that claims to write. The target's own annotation decides — not a second list.
+
+A `catalog` row is about the **CLI**: the command runs the action. Whether an agent may run it
+too is the coverage table's business (`src/frontends/mcp/catalog-tools.ts`), and the two facts live
+in two places on purpose.
 
 ### How to add an action
 
@@ -666,9 +700,10 @@ A new CLI command is a **parity event**, whether or not anybody thought about th
    compares it with the target's own annotation.
 3. If the command cannot and should not reach an agent (a PIN, a password, an interactive prompt, a
    file only the person handles, an act the person alone may do), use
-   `{ exempt: '<category>: <reason>' }` with one of the four categories — and write **why**, in the
-   row. Before you exempt anything, ask the question from above: *could an agent do this somehow?*
-   If the data or the effect would be useful to an agent, it is a `gap`, not an exemption.
+   `{ exempt: '<category>: <reason>' }` with one of the two categories — `person-only` or
+   `local-file` — and write **why**, in the row. Before you exempt anything, ask the question from
+   above: *could an agent do this somehow?* If the data or the effect would be useful to an agent,
+   it is a `gap`, not an exemption.
 4. Run the test. If the new command adds a `gap`, `MAX_PARITY_GAPS` fails — that is the ratchet
    doing its job: either close the gap (add the catalog action and the tool) or state the gap
    explicitly **and** raise the number in the same commit, with the reason in the commit message.
@@ -678,8 +713,8 @@ A new CLI command is a **parity event**, whether or not anybody thought about th
 ### The tool counts
 
 - **Before**: 108 hand-written MCP tools.
-- **After**: 114 hand-written + **167 generated** = **281** tools. The catalog's 28 covered actions
-  are counted once (as their hand-written tool), and the 17 exempt ones are not exposed at all.
+- **After**: **282 generated** tools — one per catalog action that is exposed. The 22 exempt
+  actions (person-only, or carrying a secret without `agentOmitsSecrets`) are not exposed at all.
 
 The generated tools appear in the settings UI **under the group of the domain they serve** — there is
 no „Katalog" group any more. Every group is switchable, and the switch takes the generated tools of
@@ -688,37 +723,36 @@ that group with it. The table that says which action is in which state is
 
 ### The groups and their size (issue #304)
 
-A **group** is a domain. It holds the hand-written tools of that domain AND the generated tools of
-the catalog actions that serve it, so a switch means one thing: a person who turns a domain off
-loses that domain's tools, whichever of the two kinds they are.
+A **group** is a domain. Every tool is a catalog action, and a group holds the catalog actions
+that serve its domain — so a switch means one thing: a person who turns a domain off loses that
+domain's tools, whichever of the two kinds they are.
 
-| Group | Hand-written | Generated | Total | What it holds |
-|---|---:|---:|---:|---|
-| `dms` | 13 | 12 | **25** | the document management system: the inbox, the classification, the link to a transaction |
-| `paperless` | 9 | 20 | **29** | Paperless: the correspondents, the tags, the document types, the mail rules |
-| `qonto` | 5 | 9 | **14** | Qonto: the organisation, the bank accounts, the clients, the invoices, the statements |
-| `transactions` | 2 | 14 | **16** | the transactions: the CAMT/Qonto import, the exports, the FinTS connection |
-| `reconcile` | 12 | 2 | **14** | the reconciliation: the store-side matching, the filing record |
-| `documentWorkflow` | 8 | 3 | **11** | the document rules: the mail fetch, the rules a document follows |
-| `crossSystem` | 3 | 3 | **6** | the rules that cross the systems: the needle lists, the expense rules |
-| `elster` | 23 | 12 | **35** | the tax reports: ESt, USt-VA, EÜR, UStE, GewSt, the income listing |
-| `invoices` | 16 | 14 | **30** | the outgoing invoices: the drafts, the schedules, the reminders, the sends |
-| `contacts` | 3 | 1 | **4** | the contacts: save, remove, import |
-| `contracts` | 9 | 0 | **9** | the contracts: save, archive, the link to a document or a transaction |
-| `workspace` | 0 | 35 | **35** | the workspace itself: the manifest, the settings, the journal, the backups — **new** |
-| `projects` | 0 | 21 | **21** | the projects, the project rules and the time tracking — **new** |
-| `filing` | 11 | 13 | **24** | the ELSTER filing: the XML, the ERiC validation, the sign-off, the submission — **new** |
-| `financing` | 0 | 8 | **8** | the financing and the household budget — **new** |
-| **Total** | **114** | **167** | **281** | |
+| Group | Tools | What it holds |
+|---|---:|---|
+| `dms` | 25 | the document management system: the inbox, the classification, the link to a transaction |
+| `paperless` | 26 | Paperless: the correspondents, the tags, the document types, the mail rules |
+| `qonto` | 13 | Qonto: the organisation, the bank accounts, the clients, the invoices, the statements |
+| `transactions` | 16 | the transactions: the CAMT/Qonto import, the exports, the FinTS connection |
+| `reconcile` | 14 | the reconciliation: the store-side matching, the filing record |
+| `documentWorkflow` | 10 | the document rules: the mail fetch, the rules a document follows |
+| `crossSystem` | 6 | the rules that cross the systems: the needle lists, the expense rules |
+| `elster` | 39 | the tax reports: ESt, USt-VA, EÜR, UStE, GewSt, the income listing |
+| `invoices` | 33 | the outgoing invoices: the drafts, the schedules, the reminders, the sends |
+| `contacts` | 4 | the contacts: save, remove, import |
+| `contracts` | 9 | the contracts: save, archive, the link to a document or a transaction |
+| `workspace` | 34 | the workspace itself: the manifest, the settings, the journal, the backups |
+| `projects` | 20 | the projects, the project rules and the time tracking |
+| `filing` | 26 | the ELSTER filing: the XML, the ERiC validation, the sign-off, the submission |
+| `financing` | 7 | the financing and the household budget |
+| **Total** | **282** | |
 
-The largest group holds **35** tools — well below the limit of **45** a group may reach before it
+The largest group holds **39** tools — well below the limit of **45** a group may reach before it
 has to be split. One split was made to get there:
 
 - **`elster` → `filing`.** The filing is a workflow of its own (snapshot → sign off → submit), not
-  part of the tax reports. The ten hand-written filing tools moved to
-  `app/src/frontends/mcp/tools/filing.ts`, and the XML/ERiC catalog actions followed them into the
-  new group. The tax reports stayed together — they are one workflow, and each of them reads the
-  ledger the same way.
+  part of the tax reports. The filing tools moved into their own group, and the XML/ERiC catalog
+  actions followed them. The tax reports stayed together — they are one workflow, and each of them
+  reads the ledger the same way.
 
 Three clusters had **no home** and became new groups: the **workspace** (the manifest, the settings,
 the journal, the backups — the things that configure the app itself), the **projects** (the
@@ -727,9 +761,9 @@ household budget, the scenarios). The **filing** was the fourth. The consolidati
 way: the reminders joined the **invoices**, the bank statements joined the **transactions**, the
 backups joined the **workspace**.
 
-The catalog holds **273 actions** now: **151 writes** (87 `local`, 64 `external`) and **122 reads**
-(58 with `network: true`, 64 with `network: false`). The coverage table has **273 entries** — 13
-`covered`, 243 `generated`, 17 `exempt`.
+The catalog holds **304 actions** now: **166 writes** (94 `local`, 72 `external`) and **138 reads**
+(66 with `network: true`, 72 with `network: false`). The coverage table has **304 entries** — 282
+`generated`, 22 `exempt`.
 
 ### Still open
 
@@ -863,7 +897,7 @@ PR 0 changed:
 |---|---|---|
 | **The FinTS reads** | `fints accounts`, `fints tan-methods` | catalog reads `list_fints_accounts` / `list_fints_tan_methods` (`effects: 'read'`, `network: false`, group `transactions`). They read the data the last sync stored; with nothing stored they answer `synced: false` and say a sync has to run first. No secret is ever in the answer. |
 | **The FinTS calls** | `fints balance`, `fints transactions`, `fints sync` | the action `request_bank_fetch` (`operation: balance \| transactions \| sync`), which **queues** a `bank` approval — see below. |
-| **The ERiC installation** | `elster eric`, `elster setup` | exempt, `person-only` (d): the ERiC installation decides which foreign code signs with the person's certificate. `elster eric` names `save_eric_home`; `elster setup` has no catalog action. |
+| **The ERiC installation** | `elster eric`, `elster setup` | catalog rows, both person-only (c): the ERiC installation decides which foreign code signs with the person's certificate. `elster eric` names `save_eric_home`, `elster setup` names `setup_eric`. The CLI command runs them; the MCP tool does not exist. |
 
 ### The bank fetch through the app
 
@@ -998,11 +1032,14 @@ that.
 ## Secrets never reach the journal
 
 An action may need a secret: the keystore PIN to sign a return, the FinTS PIN or a Qonto key to
-connect an account, a Paperless token. The action gets the value; the journal does not.
+connect an account, a Paperless token, the passphrase of the archive key, the archive identities
+themselves. The action gets the value; the journal does not.
 `redactSecrets` in `app/src/core/commands/execute.ts` replaces every field whose NAME ends in
-`pin`, `password`, `secret`, `token`, `apiKey`/`api_key` or `secretKey`/`secret_key`, at any
-depth, with `[redacted]` before the row is written. The match is by name, so a new action is
-covered without being listed. The journal is in `ledger.db`, in every backup, and will be
+`pin`, `password`, `passwort`, `passphrase`, `secret`, `token`, `apiKey`/`api_key`,
+`secretKey`/`secret_key` or `identities`, at any depth, with `[redacted]` before the row is
+written. The match is by name, so a new action is covered without being listed. The words live in
+ONE rule (`app/src/core/commands/secret-fields.ts`), so what the journal redacts and what the
+agent gate refuses cannot drift apart. The journal is in `ledger.db`, in every backup, and will be
 replicated to secondaries (ADR 0006) — a secret there would leak to all of them. A replayed
 command never needs the secret: replay returns the stored answer, and a new attempt is a new
 command the person enters the secret for again.

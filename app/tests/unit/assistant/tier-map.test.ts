@@ -57,7 +57,15 @@ function tierMap(): Record<string, string[]> {
 }
 
 /** Tools the server never lists for an agent — with the reason. They must stay out of every map. */
-const NEVER_OFFERED: readonly string[] = ['submit_filing', 'sign_off_filing'];
+const NEVER_OFFERED: readonly string[] = [
+    'submit_filing',
+    'sign_off_filing',
+    'init_archive_key',
+    'rotate_archive_key',
+    'save_mailbox_password',
+    'manage_elster_pin',
+    'setup_eric',
+];
 
 export default async () => {
     await describe('the tier map of every agent-visible tool', async () => {
@@ -94,6 +102,8 @@ const EXPECTED: Record<string, string[]> = {
         'merge_duplicate_invoices',
         'send_qonto_invoice',
         'send_recurring_invoice_email',
+        'write_deadlines_ics',
+        'write_recurring_invoices_ics',
     ],
     'read / read / read / read': [
         'aufgabebilanz_report',
@@ -294,9 +304,11 @@ const EXPECTED: Record<string, string[]> = {
         'match_qonto_paperless',
         'match_transaction_to_document',
         'notify_deadlines',
+        'notify_recurring_invoices',
         'outgoing_invoice_pdf',
         'outgoing_invoice_xml',
         'push_document_to_qonto',
+        'query_tax_account',
         'reconcile_recurring_invoices',
         'reconcile_store_batch',
         'record_classification_decision',
