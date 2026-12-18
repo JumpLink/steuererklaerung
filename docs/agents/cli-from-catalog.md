@@ -48,22 +48,53 @@ The CLI is **the person at the terminal**. So:
 
 ## The commands without an action today
 
-The parity table's exempt rows each become an action (mostly `personOnly`) or a frontend command:
+Every exempt row of the parity table is now an action. `mcp` and `web` stay frontend commands —
+they are not actions and never will be.
 
 | Today | Becomes |
 |---|---|
-| `approvals approve` / `reject` | person-only actions on the approval queue |
-| `backup key init` / `rotate`, `backup restore`, `config migrate` | person-only actions |
-| `belege mail-passwort speichern` / `loeschen` | person-only, secret field |
-| `elster setup` / `pin` / `eric` / `datenschutz` / `kontoabfrage` | person-only actions |
-| `elster signoff sign`, `elster submit` | the existing `sign_off_filing`, `submit_filing` (person-only) |
-| `fristen ics`, `invoices recurring ics` | actions that write the calendar feed (`effects: 'local'`) |
-| `invoices recurring notify` (and `fristen notify`) | actions that send the desktop notification |
-| `mcp`, `web` | frontend commands, unchanged |
+| `approvals approve` / `approvals reject` | `decide_approval_request` — one action; it rejects, and the approval of a submission refuses with the core's own message (a submission needs a PIN, and no PIN belongs into an approval action). |
+| `backup key init` | `init_archive_key` — person-only. |
+| `backup key rotate` | `rotate_archive_key` — person-only. |
+| `backup restore` | `restore_backup` — person-only, and **grown**: `identities` is optional now, and `identityFile` / `keyring` are new. Without any of the three the restore refuses — the keys are never invented. |
+| `belege mail-passwort speichern` | `save_mailbox_password` — person-only, secret field. |
+| `belege mail-passwort loeschen` | `delete_mailbox_password` — person-only. |
+| `config migrate` | `config_migrate` — person-only. |
+| `elster datenschutz` | `acknowledge_privacy` — person-only, and **grown**: the new `showOnly` shows the notice without recording a confirmation. |
+| `elster eric` | `save_eric_home` — person-only, and **grown**: the new `showStatus` answers with the ERiC in use. |
+| `elster kontoabfrage` | `query_tax_account` — **the one action with `agentOmitsSecrets`**: the tool exists, its schema drops `pin` and `keystorePath`, and the PIN comes from the store (see "The secret rule" below). |
+| `elster pin` | `manage_elster_pin` — person-only, secret field. |
+| `elster setup` | `setup_eric` — person-only. |
+| `elster signoff sign` | `sign_off_filing` — person-only (existing). |
+| `elster submit` | `submit_filing` — person-only (existing); `--check` is `check_submit_readiness`, no growth. |
+| `fristen ics` | `write_deadlines_ics` — `approval: true`, so the generated command asks y/N. |
+| `fristen notify` | `notify_deadlines` — the notification stays on this machine. |
+| `invoices recurring ics` | `write_recurring_invoices_ics` — `approval: true`, so the generated command asks y/N. |
+| `invoices recurring notify` | `notify_recurring_invoices` — the notification stays on this machine. |
+| `mcp`, `web` | frontend commands, unchanged. |
 
 Where a German command did more than its action (several files at once, a default the action
-lacks), the action grows as a **superset**, as in step 2c — never a second action for one core
-call.
+lacks), the action grew as a **superset**, as in step 2c — never a second action for one core
+call. A growth is optional: without the new field the action behaves exactly as before.
+
+## The secret rule
+
+An action whose input names a secret (`pin`, `password`, …) is **not** offered to an agent: the
+value would travel through the model provider on its way to the tool.
+
+`agentOmitsSecrets: true` is the one way out, and it is the action's own — no other action gets it
+for free. The tool then EXISTS, and its input schema **drops** every secret field (plus the
+fields `agentOmittedFields` names). The agent cannot pass a secret, and the action takes it from a
+store the person filled:
+
+- `query_tax_account` drops `pin` (the secret) and `keystorePath` (the person's own certificate —
+  an agent that named one would point the query at a certificate it picked). The PIN comes from
+  `ELSTER_PIN` or the OS keyring; when no store holds one the action **refuses** with the way to
+  store one (`manage_elster_pin`) and never prompts — a tool call has no terminal.
+- The CLI keeps the PIN as before: hidden at the terminal or over `--stdin <field>`, never a flag.
+
+`personOnly` is not exempt by this: an action that is person-only stays out of the agent's reach,
+secret or not.
 
 ## The cut
 
