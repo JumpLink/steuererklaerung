@@ -74,6 +74,7 @@ import restartCommand from './unit/assistant/restart-command.test.ts';
 import commandJournal from './unit/commands/journal.test.ts';
 import decidedByTest from './unit/commands/decided-by.test.ts';
 import cliCatalogCommands from './unit/frontends/cli/catalog-commands.test.ts';
+import cliCatalogGapActions4 from './unit/frontends/cli/catalog-gap-actions-4.test.ts';
 import commandLayer from './unit/commands/layer.test.ts';
 import mcpCommandLayer from './unit/commands/mcp.test.ts';
 import commandTransaction from './unit/commands/transaction.test.ts';
@@ -94,6 +95,8 @@ import catalogElsterActions from './unit/commands/catalog-elster-actions.test.ts
 import catalogFilingActions from './unit/commands/catalog-filing-actions.test.ts';
 import catalogGapActions3 from './unit/commands/catalog-gap-actions-3.test.ts';
 import catalogGapActions3b from './unit/commands/catalog-gap-actions-3b.test.ts';
+import catalogGapActions4 from './unit/commands/catalog-gap-actions-4.test.ts';
+import catalogAgentOmitsSecrets from './unit/commands/catalog-agent-omits-secrets.test.ts';
 import commandNesting from './unit/commands/nesting.test.ts';
 import setupGaps from './unit/actions/setup-gaps.test.ts';
 import mcpClients from './unit/actions/mcp-clients.test.ts';
@@ -336,6 +339,7 @@ run({
     commandLayer,
     decidedByTest,
     cliCatalogCommands,
+    cliCatalogGapActions4,
     mcpCommandLayer,
     commandTransaction,
     toolEffectsSuite,
@@ -355,6 +359,8 @@ run({
     catalogFilingActions,
     catalogGapActions3,
     catalogGapActions3b,
+    catalogGapActions4,
+    catalogAgentOmitsSecrets,
     commandNesting,
     setupGaps,
     mcpClients,

@@ -308,6 +308,7 @@ const EXPECTED: Record<string, string[]> = {
         'outgoing_invoice_pdf',
         'outgoing_invoice_xml',
         'push_document_to_qonto',
+        'query_tax_account',
         'reconcile_recurring_invoices',
         'reconcile_store_batch',
         'record_classification_decision',
