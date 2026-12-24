@@ -36,7 +36,7 @@
  *
  * A file-producing action takes an `outputPath` and returns the path, its size and a one-line
  * summary — never the file's body. Without an `outputPath` the file goes into the workspace's
- * export directory.
+ * export directory. An agent's tool has no `outputPath`.
  */
 
 import { mkdirSync } from 'node:fs';
@@ -497,7 +497,7 @@ const GAP_ACTIONS_3B = {
         group: 'invoices',
         name: 'download_inwx_invoices',
         description:
-            "Download the invoice PDFs of the INWX domain registrar into a local directory. The INWX credentials come from the environment, never from the input. Without an outputPath the files go into the workspace's export directory. The answer names every file with its size — never the file's body. Writes the local disk.",
+            "Download the invoice PDFs of the INWX domain registrar into a local directory. The INWX credentials come from the environment, never from the input. The files go into the workspace's export directory unless the person names another one. The answer names every file with its size — never the file's body. Writes the local disk.",
         schemaVersion: 1,
         input: z.object({
             outputPath: z
@@ -513,6 +513,8 @@ const GAP_ACTIONS_3B = {
                 .describe('Only these invoice ids (the provider invoice id). Omit for all of them.'),
         }),
         effects: 'external',
+        // The file replaces what is there, so where it goes is the person's choice.
+        agentOmittedFields: ['outputPath'],
         run: async (input) => {
             const provider = createInwxProvider();
             const outputDir = outputDirFor(input.outputPath);

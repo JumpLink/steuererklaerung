@@ -358,6 +358,8 @@ export const ELSTER_FORM_ACTIONS = {
         effects: 'external',
         onCopy: 'here',
         requiresCapability: 'taxFiling',
+        // The file replaces what is there, so where it goes is the person's choice.
+        agentOmittedFields: ['outputPath'],
         run: async (input) => {
             const built = await buildForm(input.form, scopeFor(input.form, input));
             refuseBlocked(built);
@@ -386,6 +388,8 @@ export const ELSTER_FORM_ACTIONS = {
         effects: 'external',
         onCopy: 'here',
         requiresCapability: 'taxFiling',
+        // The file replaces what is there, so where it goes is the person's choice.
+        agentOmittedFields: ['outputPath'],
         run: async (input) => {
             const built = await buildForm(input.form, scopeFor(input.form, input));
             const path = ensureFolderOf(input.outputPath ?? exportPath(`${built.fileStem}-pruefblatt.pdf`));

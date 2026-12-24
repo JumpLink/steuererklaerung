@@ -20,7 +20,9 @@
  * **A file-producing action takes an `outputPath` and returns the path.** The agent cannot use a
  * file it cannot see, so the answer names the file, its size and a one-line summary — never the
  * file's body as base64. Without an `outputPath` the file goes into the workspace's **export
- * directory** (`<dataDir>/exports/`), the one place a derived file belongs.
+ * directory** (`<dataDir>/exports/`), the one place a derived file belongs. The file replaces what is
+ * at its path, so an agent's tool has no `outputPath` (`agentOmittedFields`), or the action asks for
+ * the person's approval.
  *
  * **A destructive or bulk action refuses without an explicit flag.** `ledger_import` overwrites
  * the ledger's rows from the store and `seed_demo` overwrites a workspace: both refuse unless the
@@ -316,7 +318,7 @@ const GAP_ACTIONS_3 = {
         group: 'elster',
         name: 'aufgabebilanz_export',
         description:
-            'Write the three annexes of a business closure as files: the capital gain, the closing balance sheet and the transitional profit, each as a PDF and a Markdown file. The files go to the output path you name, or into the workspace’s export directory.',
+            'Write the three annexes of a business closure as files: the capital gain, the closing balance sheet and the transitional profit, each as a PDF and a Markdown file. The files go into the workspace’s export directory unless the person names another one. Returns the paths.',
         schemaVersion: 1,
         input: z.object({
             entityId: businessEntitySchema,
@@ -330,6 +332,8 @@ const GAP_ACTIONS_3 = {
         effects: 'external',
         requiresCapability: 'taxFiling',
         onCopy: 'here',
+        // The file replaces what is there, so where it goes is the person's choice.
+        agentOmittedFields: ['outputPath'],
         run: async (input) => {
             const entity = reportEntity(input.entityId, 'business');
             const elster = elsterOf(entity);
@@ -602,7 +606,7 @@ const GAP_ACTIONS_3 = {
         group: 'invoices',
         name: 'outgoing_invoice_pdf',
         description:
-            'Write the PDF of an outgoing invoice to a file: rendered here for the entity’s own (“self”) invoices, downloaded for Qonto. The file goes to the output path you name, or into the workspace’s export directory. Returns the path, the size and a one-line summary.',
+            'Write the PDF of an outgoing invoice to a file: rendered here for the entity’s own (“self”) invoices, downloaded for Qonto. The file goes into the workspace’s export directory unless the person names another one. Returns the path, the size and a one-line summary.',
         schemaVersion: 1,
         input: z.object({
             entityId: s.entityIdSchema
@@ -616,6 +620,8 @@ const GAP_ACTIONS_3 = {
         }),
         effects: 'external',
         onCopy: 'here',
+        // The file replaces what is there, so where it goes is the person's choice.
+        agentOmittedFields: ['outputPath'],
         run: async (input) => {
             const entity = entityFor(input.entityId);
             const file = await getOutgoingInvoicePdfBytes(entity.id, input.id);
@@ -650,7 +656,7 @@ const GAP_ACTIONS_3 = {
         group: 'invoices',
         name: 'outgoing_invoice_xml',
         description:
-            'Write the XRechnung XML of an outgoing invoice to a file: the invoice of your own entity (the "self" invoices), built from the ledger. The file goes to the output path you name, or into the workspace’s export directory. Returns the path, the size and a one-line summary.',
+            'Write the XRechnung XML of an outgoing invoice to a file: the invoice of your own entity (the "self" invoices), built from the ledger. The file goes into the workspace’s export directory unless the person names another one. Returns the path, the size and a one-line summary.',
         schemaVersion: 1,
         input: z.object({
             entityId: s.entityIdSchema
@@ -664,6 +670,8 @@ const GAP_ACTIONS_3 = {
         }),
         effects: 'local',
         onCopy: 'here',
+        // The file replaces what is there, so where it goes is the person's choice.
+        agentOmittedFields: ['outputPath'],
         run: async (input) => {
             const entity = entityFor(input.entityId);
             const file = await getOutgoingInvoiceXml(entity.id, input.id);

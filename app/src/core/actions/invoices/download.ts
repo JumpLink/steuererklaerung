@@ -1,7 +1,7 @@
 /** Download invoice PDFs from a provider to local disk. */
 
 import { writeFileSync, mkdirSync } from 'node:fs';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { getLogger } from '../../lib/logger.ts';
 import type { InvoiceProvider, InvoiceListFilter } from '../../types/invoice-provider.ts';
 
@@ -50,7 +50,7 @@ export async function downloadProviderInvoices(
     for (const id of ids) {
         try {
             const result = await provider.downloadInvoice(id);
-            const filePath = join(outputDir, result.filename);
+            const filePath = join(outputDir, basename(result.filename));
             writeFileSync(filePath, result.pdf);
             details.push({ id, filename: result.filename, path: filePath, sizeBytes: result.pdf.length });
             log.info(`Downloaded ${result.filename} (${result.pdf.length} bytes)`);

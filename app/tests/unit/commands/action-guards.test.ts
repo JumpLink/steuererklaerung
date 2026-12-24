@@ -12,7 +12,7 @@
  * A temp ledger and a temp manifest throughout — nothing writes real data.
  */
 import { afterEach, beforeEach, describe, expect, it } from '@gjsify/unit';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
@@ -72,6 +72,15 @@ export default async () => {
 
         await it('says self-queueing on the action, not in a name list', async () => {
             expect(CATALOG['request_bank_fetch'].selfQueueing).toBe(true);
+        });
+
+        await it('lets no agent choose a file to overwrite without approval', async () => {
+            const open = listCatalogActions()
+                .filter((a) => 'outputPath' in a.input.shape || 'out' in a.input.shape)
+                .filter((a) => !a.approval && !a.personOnly)
+                .filter((a) => !a.agentOmittedFields?.some((field) => field === 'outputPath' || field === 'out'))
+                .map((a) => a.name);
+            expect(open).toStrictEqual([]);
         });
 
         // ── The guards on a GENERATED tool ──────────────────────────────────────────────────────
@@ -145,6 +154,25 @@ export default async () => {
             const zve = (await handlers.record_zve({ jahr: 2025, betrag: 1000 })) as ToolResult;
             expect(zve.isError).toBe(true);
             expect(journalRows(dbPath).length).toBe(1);
+        });
+
+        await it('refuses a path from an agent and writes nothing', async () => {
+            const { server, handlers, configs } = stubServer();
+            registerAllCatalogTools(server);
+            expect('outputPath' in (configs.write_filing_xml.inputSchema ?? {})).toBe(false);
+            const target = join(dir, 'chosen.xml');
+            let refused = '';
+            try {
+                const r = (await handlers.write_filing_xml(
+                    { form: 'euer', year: 2025, outputPath: target },
+                    {},
+                )) as ToolResult;
+                if (r.isError) refused = r.content[0].text;
+            } catch (err) {
+                refused = String(err);
+            }
+            expect(refused).toContain('outputPath');
+            expect(existsSync(target)).toBe(false);
         });
 
         await it('rejects a stale expectedRowHash on a generated tool and writes nothing', async () => {

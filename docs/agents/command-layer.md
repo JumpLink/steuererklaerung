@@ -468,7 +468,9 @@ Five decisions worth spelling out:
 
 - **A file-producing action names its file; it never carries it.** The PDF, the XML, the Prüfblatt
   and the EÜR annex are written to a path — the caller's `outputPath`, else the workspace's
-  `exports/` directory — and the answer says **path, size and a one-line summary**. The body never
+  `exports/` directory — and the answer says **path, size and a one-line summary**. The file replaces what is there, so
+  an agent may not choose the path: the action omits the field for an agent (`agentOmittedFields`), or
+  it asks for the person's approval (`write_deadlines_ics`). The body never
   travels as base64 through the journal and the model's context; a path is what the person can
   open.
 - **Two actions refuse without an explicit flag.** `ledger_import` overwrites the ledger's rows, and
