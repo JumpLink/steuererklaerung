@@ -100,6 +100,15 @@ export interface ActionGuards {
      * something must hold the call back.
      */
     neverUnattended?: boolean;
+    /**
+     * What the write does on a device that only holds a copy of the books (ADR 0006, "Roles").
+     *
+     *   - `here`: it changes nothing in the books (this device's own settings, keys and backups, a
+     *     file written for the person), so it runs on this device and leaves no journal row.
+     *
+     * Unset, the write is refused there: it would change a copy that the next state replaces.
+     */
+    onCopy?: 'here';
     /** MCP `destructiveHint`: the write deletes or overwrites data. Default false. */
     destructive?: boolean;
     /** MCP `idempotentHint`: calling it again with the same input changes nothing more. Default false. */
@@ -408,6 +417,7 @@ export function defineAction<Shape extends z.ZodRawShape>(
         defaultEntityKind: definition.defaultEntityKind,
         precondition: definition.precondition,
         selfQueueing: definition.selfQueueing,
+        onCopy: definition.onCopy,
         neverUnattended: definition.neverUnattended,
         destructive: definition.destructive,
         idempotent: definition.idempotent,

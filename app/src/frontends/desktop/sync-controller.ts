@@ -14,6 +14,7 @@ import { DEFAULT_SYNC_SCHEDULE, affectsView, type SyncSchedule, type SyncSource 
 import { syncEntityInfo } from '../../core/sync/entity-info.ts';
 import { createRunners, defaultRunnerDeps } from '../../core/sync/runners.ts';
 import { createSyncService, type SyncRunResult } from '../../core/sync/service.ts';
+import { mayChangeBooks } from '../../core/vault/state.ts';
 import { appSession } from './data/session.ts';
 import { clearYearCache } from './data/assistent.ts';
 import type { AppEntity } from './entities.ts';
@@ -127,6 +128,8 @@ export class SyncController {
     }
 
     private async auto(): Promise<void> {
+        // A copy of the books gets its bookings and documents from the main device.
+        if (!mayChangeBooks()) return;
         const req = this.request();
         if (!req) return;
         const result = await this.service.tick(req);

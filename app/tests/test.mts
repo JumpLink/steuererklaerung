@@ -99,6 +99,8 @@ import catalogGapActions4 from './unit/commands/catalog-gap-actions-4.test.ts';
 import catalogAgentOmitsSecrets from './unit/commands/catalog-agent-omits-secrets.test.ts';
 import devicesManage from './unit/devices/manage.test.ts';
 import devicesNode from './unit/devices/node.test.ts';
+import vaultSync from './unit/vault/sync.test.ts';
+import vaultGuard from './unit/vault/guard.test.ts';
 import secretFieldsArchiveKey from './unit/commands/secret-fields-archive-key.test.ts';
 import commandNesting from './unit/commands/nesting.test.ts';
 import setupGaps from './unit/actions/setup-gaps.test.ts';
@@ -366,6 +368,8 @@ run({
     catalogAgentOmitsSecrets,
     devicesManage,
     devicesNode,
+    vaultSync,
+    vaultGuard,
     secretFieldsArchiveKey,
     commandNesting,
     setupGaps,

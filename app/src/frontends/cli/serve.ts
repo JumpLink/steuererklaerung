@@ -1,7 +1,8 @@
 import type { CommandModule } from 'yargs';
 
-import { DEVICE_PORT, DeviceNode } from '../../core/devices/index.ts';
+import { DEVICE_PORT, type DeviceNode } from '../../core/devices/index.ts';
 import { renderQrTerminal } from '../../core/lib/sepa-qr.ts';
+import { startInstance, syncStatus } from '../../core/vault/index.ts';
 import { APP_VERSION } from '../desktop/constants.ts';
 
 /** Show a pairing code and wait for the device, the expiry or the end of the process. */
@@ -24,17 +25,16 @@ export const serveCommand: CommandModule = {
             .option('host', { type: 'string', default: '0.0.0.0', describe: 'Address to listen on' }),
     handler: async (argv) => {
         const args = argv as Record<string, unknown>;
-        const node = new DeviceNode({
+        const node = await startInstance({
             appVersion: APP_VERSION,
             port: args.port as number,
             host: args.host as string,
             log: (line) => console.error(`[devices] ${line}`),
         });
-        await node.start();
         const shutdown = (): void => void node.stop().finally(() => process.exit(0));
         process.on('SIGTERM', shutdown);
         process.on('SIGINT', shutdown);
-        console.log(`Device ${node.deviceId} listens on port ${node.port}.`);
+        console.log(`Device ${node.deviceId} listens on port ${node.port} (role: ${syncStatus().role}).`);
         if (args.pair) await pair(node);
         // The GLib loop (main.ts) keeps the node alive; a signal ends it.
         await new Promise(() => undefined);

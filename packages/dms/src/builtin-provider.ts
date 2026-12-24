@@ -14,6 +14,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync, unlinkSync } from 'node:fs';
 import { join } from 'node:path';
 import {
+    assertStoreWritable,
     getStoreDir,
     entityForAccountKey,
     getPeriodStatus,
@@ -269,6 +270,7 @@ export class BuiltinDmsProvider implements DmsProvider {
         created?: string;
         origin?: DmsOrigin;
     }): Promise<DmsDocument> {
+        assertStoreWritable(); // before the file: a refused row would leave it behind
         const bytes = input.bytes instanceof Buffer ? input.bytes : Buffer.from(input.bytes);
         const sha = createHash('sha256').update(bytes).digest('hex');
         // The id is the content hash and is unique over all entities: the same file cannot be a

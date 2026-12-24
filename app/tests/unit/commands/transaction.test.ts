@@ -13,7 +13,8 @@ import { z } from 'zod';
 
 import { listCommands, migrate, openLedger, withLedgerScope, type LedgerDatabase } from '@steuererklaerung/store';
 
-import { executeCommand, CURRENT_EPOCH } from '../../../src/core/commands/execute.ts';
+import { executeCommand } from '../../../src/core/commands/execute.ts';
+import { FIRST_EPOCH } from '../../../src/core/vault/state.ts';
 import { uuidv7 } from '../../../src/core/commands/envelope.ts';
 import { clearActions, defineAction, registerAction } from '../../../src/core/commands/registry.ts';
 import { resetDeviceIdCache } from '../../../src/core/commands/device.ts';
@@ -42,7 +43,7 @@ export default async () => {
         const envelope = (action: string, input: unknown = {}) => ({
             id: uuidv7(new Date(AT)),
             device: 'device-test',
-            epoch: CURRENT_EPOCH,
+            epoch: FIRST_EPOCH,
             action,
             schema: 1,
             input,

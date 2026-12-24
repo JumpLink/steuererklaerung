@@ -1,0 +1,6 @@
+/** The books on several devices (ADR 0006): roles, states and the steps a person takes. */
+
+export * from './instance.ts';
+export * from './manage.ts';
+export * from './state.ts';
+export * from './sync.ts';

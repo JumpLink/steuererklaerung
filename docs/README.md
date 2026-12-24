@@ -12,6 +12,8 @@ die belegten Referenzen, gegen die ihre Zahlen geprüft werden.
 > Ledger-Store und im DMS (Paperless-ngx bzw. das eingebaute DMS) — nie im Repo. Wenn du beim
 > Schreiben eines Dokuments eine echte Zahl brauchst, gehört das Dokument nicht hierher.
 
+**Was als Nächstes gebaut wird**: [`plan.md`](plan.md).
+
 ## Ablauf & Fristen
 
 | Dokument | Beschreibung |

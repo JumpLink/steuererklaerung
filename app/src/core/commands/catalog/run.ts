@@ -17,10 +17,11 @@
  * of a silently missing write.
  */
 
-import { CURRENT_EPOCH, executeCommand } from '../execute.ts';
+import { executeCommand } from '../execute.ts';
 import { uuidv7, type CommandEnvelope, type CommandOrigin } from '../envelope.ts';
 import { deviceId } from '../device.ts';
 import { getAction, type ActionDefinition, type CommandContext } from '../registry.ts';
+import { currentEpoch } from '../../vault/state.ts';
 import { CATALOG } from './index.ts';
 
 /** How a caller runs an action. */
@@ -89,7 +90,7 @@ export async function runAction(name: string, input: unknown, opts: RunActionOpt
     const envelope: CommandEnvelope = {
         id: uuidv7(now()),
         device,
-        epoch: CURRENT_EPOCH,
+        epoch: currentEpoch(),
         action: name,
         schema: action.schemaVersion,
         input,

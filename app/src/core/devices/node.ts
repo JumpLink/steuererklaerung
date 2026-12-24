@@ -59,8 +59,21 @@ const PRESENCE_REWRITE_MS = 9_000;
 /** `@gjsify/peer` announces every 5 s by default; a paired device is found soon enough with less. */
 const BEACON_INTERVAL_MS = 15_000;
 
+/** A part of the app that talks to the paired devices over the node's channels. */
+export interface NodeService {
+    /** The methods it answers. The node checks who asks. */
+    readonly methods: readonly string[];
+    /** A paired device is connected. */
+    attach(channel: Channel): Promise<void>;
+    answer(method: string, params: unknown, channel: Channel): unknown;
+    /** Called on every refresh of the node. */
+    tick(): void;
+    stop(): Promise<void>;
+}
+
 export interface DeviceNodeOptions {
     appVersion: string;
+    services?: readonly NodeService[];
     files?: DeviceFiles;
     /** The port to listen on, {@link DEVICE_PORT} by default; 0 takes any free one. */
     port?: number;
@@ -129,6 +142,10 @@ export class DeviceNode {
         this.#files = options.files ?? new DeviceFiles();
     }
 
+    get #services(): readonly NodeService[] {
+        return this.#options.services ?? [];
+    }
+
     get port(): number {
         return this.#port;
     }
@@ -155,7 +172,7 @@ export class DeviceNode {
                 name: deviceName(),
                 devices: this.#devices,
                 pairing: () => this.#pairing?.session,
-                handler: (method, _params, { device }) => this.#answer(method, device),
+                handler: (method, params, { channel }) => this.#answer(method, params, channel),
             });
             this.#endpoint.on('channel', (channel: Channel) => void this.#greet(channel));
             this.#endpoint.on('paired', (device: Device) => this.#onPaired(device));
@@ -176,6 +193,7 @@ export class DeviceNode {
     async stop(): Promise<void> {
         if (!this.#release) return;
         clearInterval(this.#timer);
+        for (const service of this.#services) await service.stop();
         this.#pairing?.end();
         this.#beacon?.stop();
         for (const link of this.#links.values()) link.stop();
@@ -245,6 +263,7 @@ export class DeviceNode {
             this.#merge(this.#files.read());
             this.#link();
             this.#writePresence();
+            for (const service of this.#services) service.tick();
         } catch (err) {
             // An unreadable list changes nothing: the node keeps what it last knew.
             this.#log(messageOf(err));
@@ -337,9 +356,11 @@ export class DeviceNode {
         return device !== undefined && device.revokedAt === undefined;
     }
 
-    #answer(method: string, device: Device): unknown {
-        if (!this.#trusts(device.id)) throw new RpcError('forbidden', 'This device is revoked.');
+    #answer(method: string, params: unknown, channel: Channel): unknown {
+        if (!this.#trusts(channel.device.id)) throw new RpcError('forbidden', 'This device is revoked.');
         if (method === METHOD_HELLO) return this.#hello();
+        const service = this.#services.find((s) => s.methods.includes(method));
+        if (service) return service.answer(method, params, channel);
         throw new RpcError('unknown-method', `There is no method ${method}.`);
     }
 
@@ -363,6 +384,7 @@ export class DeviceNode {
             if (!hello) throw new Error('it did not say what it is');
             this.#hellos.set(id, hello);
             this.#log(`${name}: connected (${hello.appVersion})`);
+            for (const service of this.#services) await service.attach(channel);
         } catch (err) {
             this.#log(`${name}: ${messageOf(err)}`);
         }
