@@ -282,12 +282,9 @@ export default async () => {
             await expect(findDuplicateInvoices(config, 'incoming_invoice')).rejects.toThrow('setup_paperless_fields');
         });
 
-        await it('takes no more groups than the approval card shows', () => {
+        await it('refuses a merge without a group', () => {
             const { input } = CATALOG.merge_duplicate_invoices;
-            const fits = (groups: string[]) => input.safeParse({ direction: 'incoming', groups }).success;
-            expect(fits(['a'])).toBe(true);
-            expect(fits([])).toBe(false);
-            expect(fits(['a'.repeat(500), 'b'.repeat(500)])).toBe(false);
+            expect(input.safeParse({ direction: 'incoming', groups: [] }).success).toBe(false);
         });
 
         // ── The small ones ────────────────────────────────────────────────────────────────────

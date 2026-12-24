@@ -9,6 +9,7 @@ import { join } from 'node:path';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 
 import {
+    approvalArgsText,
     claimApprovalRequest,
     decideApprovalRequest,
     getApprovalRequest,
@@ -396,6 +397,17 @@ export default async () => {
             }
             expect(threw).toBe(true);
             expect(decideApprovalRequest(out.record.id, 'rejected', store)).toBe(true);
+        });
+
+        await it('shows the arguments complete, with hidden characters spelled out', () => {
+            const last = 'document 999 goes to the trash';
+            const text = approvalArgsText({ groups: [...Array(200).fill('\n"harmless"'), last] });
+            expect(text).toContain(last);
+            expect(JSON.parse(text).groups.length).toBe(201);
+            expect(approvalArgsText({ to: 'a\u202eb\u200b@example.org' })).toContain(
+                'a\\u{202e}b\\u{200b}@example.org',
+            );
+            expect(approvalArgsText({ to: 'Müller – 5 € 👍' })).toContain('Müller – 5 € 👍');
         });
 
         await it('puts no PIN field in the approval tool schemas', async () => {

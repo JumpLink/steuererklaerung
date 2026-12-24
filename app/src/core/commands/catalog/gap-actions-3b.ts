@@ -82,9 +82,6 @@ import { defineCatalogAction } from './group.ts';
 
 // ── The helpers ─────────────────────────────────────────────────────────────────────────────────
 
-/** The approval card shows 1000 characters of the input; what goes to the trash must all be there. */
-const MAX_GROUP_CHARS = 800;
-
 const directionInput = z
     .enum(['incoming', 'outgoing'])
     .describe("Which invoices to look at: 'incoming' (receipts) or 'outgoing' (invoices you sent).");
@@ -443,9 +440,6 @@ const GAP_ACTIONS_3B = {
             groups: z
                 .array(z.string().min(1))
                 .min(1)
-                .refine((groups) => groups.join('').length <= MAX_GROUP_CHARS, {
-                    error: `Too many groups for one approval: at most ${MAX_GROUP_CHARS} characters. Merge them in several calls.`,
-                })
                 .describe('The `group` lines of find_duplicate_invoices to merge, exactly as they are.'),
         }),
         effects: 'external',
