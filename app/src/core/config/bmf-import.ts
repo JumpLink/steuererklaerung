@@ -6,7 +6,7 @@
  * carries only metadata (`metadata_modified`, a useful change-signal), and the only machine-readable
  * artifacts are the yearly CSV/XLSX files on bundesfinanzministerium.de, served behind a Radware bot
  * wall. So this module fetches the CSV directly (best-effort, with a full browser header set + a
- * bot-wall detector so a captcha page is never ingested as data) or parses a locally-saved `--file`.
+ * bot-wall detector so a captcha page is never ingested as data) or parses a CSV somebody saved by hand.
  * The rates originate from the ECB euro reference rates, republished monthly per §16 Abs. 6 UStG.
  *
  * CSV format (yearly "Monatlich fortgeschriebene Übersicht"): Windows-1252, CRLF, `;`-delimited,
@@ -17,6 +17,7 @@
 
 import type { BmfRates } from './bmf-rates.ts';
 import { writeBmfRates } from './bmf-rates.ts';
+import { _ } from '../lib/i18n.ts';
 import { parseNumericString } from '../lib/parsing.ts';
 
 /** Official yearly CSV. `?__blob=publicationFile` is REQUIRED; the `&v=` cache-buster is ignored. */
@@ -111,11 +112,11 @@ const BROWSER_HEADERS: Record<string, string> = {
 /**
  * Best-effort live fetch of the yearly BMF CSV. Sends the full browser header set to pass the
  * Radware bot wall, then DETECTS a challenge page — the real CSV begins with "Monatlich", a
- * challenge is HTML — so a captcha is never parsed as data; it throws a clear "use --file" error
+ * challenge is HTML — so a captcha is never parsed as data; it throws and names the way around
  * instead. Returns the raw CSV bytes (still Windows-1252 encoded; {@link parseBmfCsv} decodes them).
  */
-export async function fetchBmfCsv(year: number, url?: string): Promise<Uint8Array> {
-    const target = url ?? bmfCsvUrl(year);
+export async function fetchBmfCsv(year: number): Promise<Uint8Array> {
+    const target = bmfCsvUrl(year);
     const res = await fetch(target, { headers: BROWSER_HEADERS, redirect: 'follow' });
     const bytes = new Uint8Array(await res.arrayBuffer());
     if (!res.ok) {
@@ -125,51 +126,47 @@ export async function fetchBmfCsv(year: number, url?: string): Promise<Uint8Arra
     const head = WIN1252.decode(bytes.slice(0, 400)).trimStart();
     if (!head.startsWith('Monatlich')) {
         throw new Error(
-            'BMF-CSV-Download lieferte keine CSV (vermutlich die Radware-Bot-Sperre). ' +
-                'Bitte die CSV manuell im Browser laden und mit `--file <pfad>` importieren.',
+            _(
+                'The BMF website did not send the CSV, probably because it blocks automatic downloads. Save the file in a browser and import it with `steuer import_bmf_rates --csv <file>`.',
+            ),
         );
     }
     return bytes;
 }
 
-/** What an import fetched, parsed and wrote. */
+/** What an import read and wrote. */
 export interface BmfImportResult {
     /** The year the CSV itself declares — authoritative over the requested one. */
     year: number;
     currencies: string[];
     cells: number;
-    /** Where the rates were written. */
-    path: string;
+    /** Where the rates were written; `null` for a dry run, which writes nothing. */
+    path: string | null;
     added: number;
     updated: number;
     unchanged: number;
 }
 
+export interface BmfImportInput {
+    /** The year to download. Needed only without `csv`. */
+    year?: number;
+    /** The CSV somebody saved by hand, for the days the website blocks the download. */
+    csv?: Uint8Array;
+    dryRun?: boolean;
+}
+
 /**
- * Fetch the official BMF conversion-rate CSV for a year, parse it, and write the rates.
+ * Read the official BMF conversion rates of a year and write them.
  *
- * Extracted from the `bmf-kurse import` CLI handler, which held the only copy of the sequence. The
- * USt-VA export is BLOCKED without these rates — a foreign-currency receipt would otherwise be
- * silently dropped from the figures — and the app could only tell the user to go and run that CLI
- * command, which is precisely the dead end a GUI is supposed to remove.
- *
- * The CSV's own year wins over the requested one: `year` only builds the download URL, and a
- * mismatch is reported rather than silently writing the wrong year's rates.
+ * The USt-VA export is BLOCKED without these rates: a foreign-currency receipt would otherwise be
+ * silently dropped from the figures. The CSV's own year wins over the requested one, so a wrong file
+ * cannot store its rates under another year; the answer names the year.
  */
-export async function importBmfRates(
-    year: number,
-    opts: { url?: string; output?: string } = {},
-): Promise<BmfImportResult> {
-    const bytes = await fetchBmfCsv(year, opts.url);
-    const parsed = parseBmfCsv(bytes);
-    const summary = writeBmfRates(parsed.rates, opts.output);
-    return {
-        year: parsed.year,
-        currencies: parsed.currencies,
-        cells: parsed.cells,
-        path: summary.path,
-        added: summary.added,
-        updated: summary.updated,
-        unchanged: summary.unchanged,
-    };
+export async function importBmfRates(input: BmfImportInput): Promise<BmfImportResult> {
+    if (!input.csv && input.year === undefined) throw new Error(_('Name the year to load, or give the saved CSV.'));
+    const parsed = parseBmfCsv(input.csv ?? (await fetchBmfCsv(input.year as number)));
+    const read = { year: parsed.year, currencies: parsed.currencies, cells: parsed.cells };
+    if (input.dryRun) return { ...read, path: null, added: 0, updated: 0, unchanged: 0 };
+    const { path, added, updated, unchanged } = writeBmfRates(parsed.rates);
+    return { ...read, path, added, updated, unchanged };
 }

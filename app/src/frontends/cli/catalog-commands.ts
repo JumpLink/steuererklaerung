@@ -174,6 +174,7 @@ function numberOf(spec: FlagSpec, raw: unknown): number {
 /** The value a flag was given, in the form the schema wants. `undefined` when it was not given. */
 function valueOf(spec: FlagSpec, raw: unknown, deps: CliDeps): unknown {
     if (raw === undefined) return undefined;
+    if (spec.nullable && raw === 'null') return null;
     if (spec.kind.kind === 'json') {
         try {
             return JSON.parse(String(raw));

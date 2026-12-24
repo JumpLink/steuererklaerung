@@ -1720,11 +1720,11 @@ define(
         name: 'import_bmf_rates',
         group: 'workspace',
         description:
-            'Fetch the official exchange rates of the tax administration (BMF) for one year and write them into the local rates file. Returns how many rates were added and updated.',
-        schemaVersion: 1,
+            'Fetch the official exchange rates of the tax administration (BMF) for one year, or read them from its saved CSV, and write them into the local rates file. With dryRun, nothing is written. Returns the year, the currencies and how many rates were added and updated.',
+        schemaVersion: 2,
         input: s.bmfRatesInput,
         effects: 'external',
-        run: (input) => importBmfRates(input.year),
+        run: (input) => importBmfRates(input),
     }),
 );
 

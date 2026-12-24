@@ -967,7 +967,18 @@ export const userSettingsInput = z.object({
 
 /** The import of the official BMF exchange rates. */
 export const bmfRatesInput = z.object({
-    year: z.number().int().describe('The year to fetch the exchange rates for, as a four-digit number.'),
+    year: z
+        .number()
+        .int()
+        .optional()
+        .describe('The year to fetch the rates for, as a four-digit number. Required unless `csv` is given.'),
+    csv: z
+        .instanceof(Uint8Array)
+        .optional()
+        .describe(
+            "The BMF's yearly CSV, saved by hand. Use it when the website refuses the download; the file names its own year.",
+        ),
+    dryRun: z.boolean().optional().describe('Only report what the CSV holds; write nothing.'),
 });
 
 /** The import of an uploaded bank export file. */

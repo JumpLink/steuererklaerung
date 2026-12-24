@@ -23,7 +23,7 @@ const FILENAME = 'bmf-umrechnungskurse.json';
 const BMF_FILE_COMMENT =
     'BMF Umsatzsteuer-Umrechnungskurse — monatliche Durchschnittskurse (1 EUR = kurs Fremdwaehrung). ' +
     'Quelle: bundesfinanzministerium.de -> Steuern -> Umsatzsteuer -> Umsatzsteuer-Umrechnungskurse. ' +
-    'EUR-Umrechnung: betrag / kurs. Aktualisieren mit `bmf-kurse import` (oder Monate/Waehrungen hier ' +
+    'EUR-Umrechnung: betrag / kurs. Aktualisieren mit `steuer import_bmf_rates --year <Jahr>` (oder Monate/Waehrungen hier ' +
     'von Hand ergaenzen — kein Rebuild noetig).';
 
 /** month key `YYYY-MM` → ISO-4217 currency → rate (1 EUR = rate × currency). */
