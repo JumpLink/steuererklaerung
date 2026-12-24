@@ -50,11 +50,13 @@ import type { DmsProvider } from '@steuererklaerung/dms';
 export interface StartWebServerOptions {
     port?: number;
     host?: string;
+    /** Host names under which browsers may reach the server, besides `localhost` and its addresses. */
+    allowedHosts?: string[];
     years?: number[];
 }
 
 export async function startWebServer(options: StartWebServerOptions = {}): Promise<void> {
-    const { port = 3000, host = '127.0.0.1' } = options;
+    const { port = 3000, host = '127.0.0.1', allowedHosts = [] } = options;
     // In --demo mode, make sure the shipped demo workspace is fully populated
     // (contacts/invoices/Belege, not just the auto-imported NDJSON transactions)
     // so the review + invoice views aren't empty out of the box.
@@ -213,7 +215,7 @@ export async function startWebServer(options: StartWebServerOptions = {}): Promi
     }
 
     const app = new Hono();
-    app.use('*', ownPagesOnly(host));
+    app.use('*', ownPagesOnly([host, ...allowedHosts]));
     registerApiRoutes(app, cache, meta, settings, mcpCatalog, cacheReady);
     // Served from the background fill (below); await so the first request waits for the fill instead
     // of seeing empty data.

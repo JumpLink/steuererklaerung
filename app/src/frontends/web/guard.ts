@@ -2,16 +2,16 @@
  * Only the app's own pages may use the web server. It listens on the person's own machine without a
  * login, but every website open in the same browser can send requests there too:
  *
- * - The `Host` must be this machine (or the address the server was told to use). A foreign name that
- *   resolves to 127.0.0.1 would otherwise read the figures (DNS rebinding).
+ * - The `Host` must be `localhost`, an IP address or a name the server was started with. Any other name
+ *   may be a foreign one that resolves to this machine and would read the figures (DNS rebinding); an
+ *   address in place of a name cannot be rebound.
  * - A request that changes something must come from the server's own origin. Browsers name the origin
  *   on every such request; a client that is no browser sends none and is not affected.
  */
 
 import type { MiddlewareHandler } from 'hono';
 
-const LOOPBACK = new Set(['127.0.0.1', 'localhost', '[::1]']);
-const WILDCARD = new Set(['0.0.0.0', '::']);
+const IPV4 = /^\d+\.\d+\.\d+\.\d+$/;
 const READS = new Set(['GET', 'HEAD', 'OPTIONS']);
 
 export interface RequestFacts {
@@ -29,12 +29,17 @@ function hostnameOf(host: string): string | null {
     }
 }
 
-/** Why the request is refused, or null. `boundTo` is the address the server listens on. */
-export function refusal(req: RequestFacts, boundTo: string): string | null {
-    const name = req.host ? hostnameOf(req.host) : null;
-    // Bound to every address, the server cannot know its own names: then only the origin is checked.
-    if (!WILDCARD.has(boundTo) && (!name || (!LOOPBACK.has(name) && name !== hostnameOf(boundTo))))
-        return 'Unbekannter Host.';
+function knownHost(host: string | undefined, ownNames: readonly string[]): boolean {
+    const name = host ? hostnameOf(host) : null;
+    if (!name) return false;
+    // `URL` writes every IPv4 spelling as four decimal numbers and every IPv6 address in brackets.
+    if (name === 'localhost' || IPV4.test(name) || name.startsWith('[')) return true;
+    return ownNames.some((own) => hostnameOf(own) === name);
+}
+
+/** Why the request is refused, or null. `ownNames` are the host names the server was started with. */
+export function refusal(req: RequestFacts, ownNames: readonly string[] = []): string | null {
+    if (!knownHost(req.host, ownNames)) return 'Unbekannter Host.';
     if (READS.has(req.method)) return null;
     if (req.fetchSite && req.fetchSite !== 'same-origin') return 'Anfrage von einer fremden Seite.';
     if (req.origin && req.origin !== `http://${req.host}` && req.origin !== `https://${req.host}`)
@@ -43,7 +48,7 @@ export function refusal(req: RequestFacts, boundTo: string): string | null {
 }
 
 /** The middleware in front of every route. */
-export function ownPagesOnly(boundTo: string): MiddlewareHandler {
+export function ownPagesOnly(ownNames: readonly string[] = []): MiddlewareHandler {
     return async (c, next) => {
         const why = refusal(
             {
@@ -52,7 +57,7 @@ export function ownPagesOnly(boundTo: string): MiddlewareHandler {
                 origin: c.req.header('origin'),
                 fetchSite: c.req.header('sec-fetch-site'),
             },
-            boundTo,
+            ownNames,
         );
         if (why) return c.json({ error: why }, 403);
         await next();

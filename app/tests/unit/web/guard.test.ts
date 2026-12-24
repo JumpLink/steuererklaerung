@@ -16,7 +16,7 @@ export default async () => {
     await describe('the web server only serves its own pages', async () => {
         await it('lets the own page read and write, under each loopback name', async () => {
             for (const host of ['127.0.0.1:8787', 'localhost:8787', '[::1]:8787'])
-                expect(refusal(facts({ host, origin: `http://${host}` }), '127.0.0.1')).toBe(null);
+                expect(refusal(facts({ host, origin: `http://${host}` }))).toBe(null);
         });
 
         await it('refuses writes from another site, another port and a sandboxed page', async () => {
@@ -26,24 +26,33 @@ export default async () => {
                 { origin: 'http://127.0.0.1:9999', fetchSite: 'same-site' },
                 { origin: 'null', fetchSite: undefined },
             ];
-            for (const over of foreign) expect(refusal(facts(over), '127.0.0.1')).not.toBe(null);
+            for (const over of foreign) expect(refusal(facts(over))).not.toBe(null);
         });
 
         await it('refuses a foreign host name even for reading', async () => {
             const read = { method: 'GET', origin: undefined, fetchSite: undefined };
-            expect(refusal(facts({ ...read, host: 'rebind.example.org:8787' }), '127.0.0.1')).not.toBe(null);
-            expect(refusal(facts({ ...read, host: undefined }), '127.0.0.1')).not.toBe(null);
-            expect(refusal(facts({ ...read, host: '192.0.2.10:8787' }), '192.0.2.10')).toBe(null);
+            expect(refusal(facts({ ...read, host: 'rebind.example.org:8787' }))).not.toBe(null);
+            expect(refusal(facts({ ...read, host: undefined }))).not.toBe(null);
+        });
+
+        await it('accepts an address and the names it was started with, on any bind address', async () => {
+            const read = { method: 'GET', origin: undefined, fetchSite: undefined };
+            for (const host of ['192.0.2.10:8787', '[2001:db8::1]:8787'])
+                expect(refusal(facts({ ...read, host }))).toBe(null);
+            const own = ['0.0.0.0', 'buero.example'];
+            expect(refusal(facts({ ...read, host: 'Buero.example:8787' }), own)).toBe(null);
+            expect(refusal(facts({ ...read, host: 'rebind.example.org:8787' }), own)).not.toBe(null);
+            expect(refusal(facts({ ...read, host: '192.0.2.10.example.org' }), own)).not.toBe(null);
         });
 
         await it('does not stand in the way of a client that is no browser', async () => {
-            expect(refusal(facts({ origin: undefined, fetchSite: undefined }), '127.0.0.1')).toBe(null);
+            expect(refusal(facts({ origin: undefined, fetchSite: undefined }))).toBe(null);
         });
 
         await it('stops the request before the route runs', async () => {
             let ran = 0;
             const app = new Hono();
-            app.use('*', ownPagesOnly('127.0.0.1'));
+            app.use('*', ownPagesOnly());
             app.post('/api/x', (c) => {
                 ran++;
                 return c.json({ ok: true });
