@@ -25,6 +25,7 @@ import {
     type EngineStatus,
 } from '../../../core/actions/assistant/engine-status.ts';
 import Adw from '@girs/adw-1';
+import GLib from '@girs/glib-2.0';
 import Gtk from '@girs/gtk-4.0';
 import GObject from '@girs/gobject-2.0';
 
@@ -51,6 +52,7 @@ import type { SettingsHost } from './einstellungen/rows.ts';
 import { buildDmsGroup, buildInvoicingGroup } from './einstellungen/dms-invoicing.ts';
 import { buildBelegeMailGroup } from './einstellungen/belege-mail.ts';
 import { buildBackupGroup, buildGeneralGroup } from './einstellungen/allgemein.ts';
+import { DevicesGroup } from './einstellungen/geraete.ts';
 import { buildMailGroup } from './einstellungen/mail-versand.ts';
 import { buildMailTemplatesGroup } from './einstellungen/mail-vorlagen.ts';
 import { buildKinderGroup } from './einstellungen/kinder.ts';
@@ -100,6 +102,7 @@ export class BhEinstellungenView extends Adw.Bin {
     declare private _save_banner: Adw.Banner;
     declare private _general_group: Adw.PreferencesGroup;
     declare private _backup_group: Adw.PreferencesGroup;
+    declare private _devices_group: Adw.PreferencesGroup;
     declare private _entity_groups: Gtk.Box;
     declare private _lernmodus_group: Adw.PreferencesGroup;
     declare private _sync_group: Adw.PreferencesGroup;
@@ -117,6 +120,7 @@ export class BhEinstellungenView extends Adw.Bin {
                     'save_banner',
                     'general_group',
                     'backup_group',
+                    'devices_group',
                     'entity_groups',
                     'lernmodus_group',
                     'sync_group',
@@ -132,6 +136,7 @@ export class BhEinstellungenView extends Adw.Bin {
     private settings: AppSettings | null = null;
     private globalBuilt = false;
     private userBuilt = false;
+    private devices: DevicesGroup | null = null;
     private entity: AppEntity | null = null;
     private year = new Date().getFullYear();
     /** True while programmatically populating rows — suppresses the notify/apply-driven persist. */
@@ -160,11 +165,25 @@ export class BhEinstellungenView extends Adw.Bin {
             // Independent of the manifest — see einstellungen/allgemein.ts.
             buildGeneralGroup(this._general_group);
             buildBackupGroup(this._backup_group);
+            this.devices = new DevicesGroup(this._devices_group);
             this.userBuilt = true;
-        }
+        } else this.devicesChanged();
         this.buildGlobalRows();
         this.buildEntityGroups(entity, year);
         applyScrollHook(this._scroller);
+    }
+
+    showDevices(): void {
+        // After the page is laid out: before that every group is at the top.
+        GLib.idle_add(GLib.PRIORITY_LOW, () => {
+            const viewport = this._scroller.get_child();
+            if (viewport instanceof Gtk.Viewport) viewport.scroll_to(this._devices_group, null);
+            return GLib.SOURCE_REMOVE;
+        });
+    }
+
+    devicesChanged(): void {
+        this.devices?.refresh();
     }
 
     /**
@@ -298,7 +317,7 @@ export class BhEinstellungenView extends Adw.Bin {
         this._mcp_group.add(connect);
         for (const group of MCP_GROUPS) {
             this._groups_group.add(
-                this.switchRow(GROUP_LABEL[group], null, s.mcp.groups[group], (on) => {
+                this.switchRow(markup(GROUP_LABEL[group]), null, s.mcp.groups[group], (on) => {
                     s.mcp.groups[group] = on;
                 }),
             );

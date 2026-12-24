@@ -6,7 +6,12 @@
 
 import { describe, expect, it } from '@gjsify/unit';
 
-import { BACKUP_CHILD_ARG, guiArgv, launchMode } from '../../../src/frontends/desktop/launch-mode.ts';
+import {
+    BACKUP_CHILD_ARG,
+    guiArgv,
+    INSTANCE_CHILD_ARG,
+    launchMode,
+} from '../../../src/frontends/desktop/launch-mode.ts';
 
 export default async () => {
     await describe('launchMode', async () => {
@@ -21,6 +26,10 @@ export default async () => {
         await it('runs the CLI for --help and --version', async () => {
             expect(launchMode(['--help'])).toBe('cli');
             expect(launchMode(['--version'])).toBe('cli');
+        });
+
+        await it('runs the device service of the window as a child', async () => {
+            expect(launchMode([INSTANCE_CHILD_ARG])).toBe('instance-child');
         });
 
         await it('runs the CLI for a command', async () => {

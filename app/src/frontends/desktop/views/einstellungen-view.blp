@@ -37,6 +37,12 @@ template $BhEinstellungenView: Adw.Bin {
           description: _("A copy of your configuration, transactions and receipts. Restoring is done by hand, see the manual.");
         }
 
+        // The paired devices, filled by einstellungen/geraete.ts.
+        Adw.PreferencesGroup devices_group {
+          title: _("Devices");
+          description: _("Use the same data on several devices, without a cloud. One of them is the main device; the others hold a copy.");
+        }
+
         Gtk.Box entity_groups {
           orientation: vertical;
           spacing: 18;

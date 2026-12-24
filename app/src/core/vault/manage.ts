@@ -116,6 +116,13 @@ export async function discardChange(
     });
 }
 
+let backupBeforeJoin = (): Promise<{ path: string }> => runConfiguredBackup({ reason: 'before-join' });
+
+/** The window backs up in a child process, because copying the store would stop it from drawing. */
+export function installJoinBackup(backup: () => Promise<{ path: string }>): void {
+    backupBeforeJoin = backup;
+}
+
 export interface JoinOptions {
     files?: DeviceFiles;
     /** Back up what is here. Tests replace it. */
@@ -137,7 +144,7 @@ export async function joinDevice(
     }
     const { manifestPath, ledgerPath } = currentBackupSources();
     const hasBooks = existsSync(manifestPath) || existsSync(ledgerPath);
-    const saved = hasBooks ? await (backup ?? (() => runConfiguredBackup({ reason: 'before-join' })))() : null;
+    const saved = hasBooks ? await (backup ?? backupBeforeJoin)() : null;
     const path = vaultStatePath(files.dir);
     const before = readVaultState(path);
     // Books that were never shared are only here, so the person can go back to them until a state arrives.

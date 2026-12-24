@@ -33,10 +33,12 @@ import { applyDemoEnv } from '../../core/config/demo.ts';
 import { loadUserSettings } from '../../core/config/user-settings.ts';
 import { setFinTSInteraction } from '../../core/clients/fints/interaction.ts';
 import { applyPathEnv } from '../../core/paths.ts';
+import { installJoinBackup } from '../../core/vault/manage.ts';
 import { guardStore } from '../../core/vault/state.ts';
 import { ensureDemoSeeded } from '../../core/actions/demo-seed.ts';
 import { runCli } from '../cli/main.ts';
-import { BACKUP_RESULT_PREFIX } from './background-backup.ts';
+import { runInstanceChild } from '../instance-child.ts';
+import { BACKUP_RESULT_PREFIX, runBackupInBackground } from './background-backup.ts';
 import { APP_ID, APP_NAME, APP_VERSION, ISSUES_URL } from './constants.ts';
 import { EDITION_BADGE_CSS, installAbout } from './about-dialog.ts';
 import { dialogFinTSInteraction } from './fints-interaction.ts';
@@ -111,7 +113,12 @@ if (mode === 'cli') {
     }
     console.log(BACKUP_RESULT_PREFIX + line);
     process.exit(0);
+} else if (mode === 'instance-child') {
+    // The device node of the window (device-service.ts). Awaited here like `mcp`, not in a nested loop.
+    process.exit(await runInstanceChild(APP_VERSION));
 } else {
+    // Joining another device backs up what is here; not on the main loop.
+    installJoinBackup(() => runBackupInBackground('before-join'));
     // The bank asks for a TAN through a dialog here, not through stdin — without this the app can add a
     // FinTS account and never complete one sync, because the terminal prompt has nobody typing into it.
     setFinTSInteraction(dialogFinTSInteraction);

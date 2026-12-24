@@ -33,6 +33,7 @@ import { SCHEMA_VERSION } from '@steuererklaerung/store';
 import { takeProcessLock } from '../lib/process-lock.ts';
 import { DeviceError, DeviceFiles, devicesAppId, type DevicePresence } from './files.ts';
 import { cleanName, deviceName, storePairedDevice } from './manage.ts';
+import { PairingDesk } from './pairing-desk.ts';
 
 /**
  * The port an instance listens on. Fixed, so the address in a pairing code still works after a
@@ -54,6 +55,8 @@ const METHOD_HELLO = 'device.hello';
 
 /** How often the node looks at the device list, which other processes change. */
 const REFRESH_MS = 3_000;
+/** How often it looks whether somebody asks for a pairing code. */
+const DESK_MS = 500;
 /** The presence file is written again after this long even when nothing changed, to stay fresh. */
 const PRESENCE_REWRITE_MS = 9_000;
 /** `@gjsify/peer` announces every 5 s by default; a paired device is found soon enough with less. */
@@ -123,6 +126,7 @@ export class DeviceNode {
     readonly #options: DeviceNodeOptions;
     readonly #files: DeviceFiles;
     readonly #links = new Map<string, PeerLink>();
+    readonly #desk: PairingDesk;
     readonly #hellos = new Map<string, DeviceHello>();
     /** Per device, the addresses the list file had when it was last read. */
     readonly #listed = new Map<string, string[]>();
@@ -132,6 +136,7 @@ export class DeviceNode {
     #candidates!: CandidateBook;
     #beacon: BeaconService | undefined;
     #timer: ReturnType<typeof setInterval> | undefined;
+    #deskTimer: ReturnType<typeof setInterval> | undefined;
     #release: (() => void) | undefined;
     #pairing: { session: PairingSession; paired: (device: Device) => void; end: () => void } | undefined;
     #presence = { said: '', at: 0 };
@@ -140,6 +145,7 @@ export class DeviceNode {
     constructor(options: DeviceNodeOptions) {
         this.#options = options;
         this.#files = options.files ?? new DeviceFiles();
+        this.#desk = new PairingDesk(this.#files, () => this.openPairing());
     }
 
     get #services(): readonly NodeService[] {
@@ -188,18 +194,25 @@ export class DeviceNode {
         this.#link();
         this.#writePresence();
         this.#timer = setInterval(() => this.refresh(), this.#options.refreshMs ?? REFRESH_MS);
+        this.#deskTimer = setInterval(() => this.#desk.look(), DESK_MS);
     }
 
     async stop(): Promise<void> {
         if (!this.#release) return;
         clearInterval(this.#timer);
+        clearInterval(this.#deskTimer);
+        this.#desk.close();
         for (const service of this.#services) await service.stop();
         this.#pairing?.end();
         this.#beacon?.stop();
         for (const link of this.#links.values()) link.stop();
         this.#links.clear();
         await this.#endpoint?.close().catch(() => undefined);
-        if (this.#port) this.#writePresence();
+        if (this.#port) {
+            this.#writePresence();
+            // As old, so that nobody waits for this node: another process may start one right away.
+            this.#files.writePresence(this.#files.presence().devices, 0);
+        }
         this.#release();
         this.#release = undefined;
     }

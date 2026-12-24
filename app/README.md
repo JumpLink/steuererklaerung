@@ -679,12 +679,15 @@ erscheinen sofort und gehen raus, sobald das Hauptgerät erreichbar ist. Hat sic
 dasselbe geändert, bleibt die Änderung als Konflikt stehen, bis du sie verwirfst. Unterschreiben, an
 ELSTER senden, Jahre sperren, Bankabruf und KI-Läufe gehen nur am Hauptgerät.
 
-**Stand:** Die Fenster-App startet den Dienst noch nicht selbst ([Plan](../docs/plan.md)).
+**In der App:** *Einstellungen → Geräte* koppelt, sperrt, übernimmt die Bücher und zeigt, was wartet
+oder abgelehnt wurde. Den Dienst startet die App selbst, sobald ein Gerät gekoppelt ist, und beendet
+ihn beim Schließen. Läuft `serve` schon für dieselben Daten, nutzt sie diesen. Offene Ansichten laden
+neu, wenn ein anderes Gerät etwas ändert.
 
 | Command | Description |
 |---------|-------------|
 | `serve` | Instanz ohne Fenster starten. Optionen: `--port <n>` (Default 47620), `--host <adresse>` (Default alle Schnittstellen). |
-| `serve --pair` | Zusätzlich einen Kopplungscode zeigen (QR und Text; fünf Minuten, ein Gerät). |
+| `serve --pair` | Zusätzlich einen Kopplungscode zeigen (QR und Text; fünf Minuten, ein Gerät). Läuft der Dienst oder die App schon, zeigt der Befehl nur deren Code. |
 | `pair_device` | Auf dem anderen Gerät: fragt nach dem Code. Ohne Terminal: `--stdin pairingSecret`. |
 | `list_devices` | Gekoppelte Geräte, mit Verbindung, App-Version und letztem Kontakt. |
 | `update_device --device <name>` | `--name`, `--addAddress host:port` (VPN, Portweiterleitung), `--removeAddress`. |
@@ -697,8 +700,7 @@ ELSTER senden, Jahre sperren, Bankabruf und KI-Läufe gehen nur am Hauptgerät.
 
 Im lokalen Netz finden sich die Geräte selbst (UDP 47616). `STEUER_DEVICE_NAME` setzt den
 angezeigten Namen, `STEUER_DEVICE_KEY_FILE` den Pfad der Schlüsseldatei. Je Datenverzeichnis läuft ein
-Knoten: Solange der Dienst läuft, startet kein zweiter — zum Koppeln eines weiteren Geräts den Dienst
-kurz anhalten und `serve --pair` aufrufen.
+Knoten: Solange der Dienst läuft, startet kein zweiter.
 
 ### transactions
 

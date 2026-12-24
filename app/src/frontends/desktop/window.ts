@@ -39,6 +39,7 @@ import { showSupportPrompt } from './views/support-dialog.ts';
 import { presentRemoveEntity, presentRenameEntity } from './views/entity-dialogs.ts';
 import { BhSetupAssistant } from './views/setup-assistant.ts';
 import { AssistantApprovals } from './views/assistant-approvals.ts';
+import { openEnterCodeDialog, openJoinDialog } from './views/pairing-dialogs.ts';
 import { BhWelcome, type WelcomeChoice } from './views/welcome.ts';
 import { isDemoMode } from '../../core/config/demo.ts';
 import { loadUserSettings, shouldShowWelcome } from '../../core/config/user-settings.ts';
@@ -51,7 +52,11 @@ import {
 } from '../../core/actions/setup-gaps.ts';
 import { canRestart, rememberMode, restartInMode } from './restart.ts';
 import { appSession } from './data/session.ts';
-import { reloadEst } from './data/settings.ts';
+import { clearYearCache } from './data/assistent.ts';
+import { manifestRevision, reloadEst } from './data/settings.ts';
+import { deviceBanner } from './device-text.ts';
+import { startDeviceService, type DeviceService } from './device-service.ts';
+import { DeviceWatch } from './device-watch.ts';
 import { VIEW_FACTORIES } from './views/registry.ts';
 import { bumpViewEpoch, markup } from './views/util.ts';
 import { renderHeaderActions, renderHeaderToggle } from './widgets/header-actions.ts';
@@ -63,6 +68,7 @@ import { lastSectionStore, resolveLastSection } from './last-section.ts';
 import { BhAssistentPanel } from './assistent-panel.ts';
 import { BhLotsmanPanel } from './lotsman-panel.ts';
 import { lotsmanEmbedPlan } from '../../core/actions/assistant/lotsman-embed.ts';
+import { syncStatus } from '../../core/vault/manage.ts';
 import { mayChangeBooks } from '../../core/vault/state.ts';
 import { registerWithheldCatalogTools } from '../mcp/catalog-registry.ts';
 import { currentMcpInstallation } from './self-launch.ts';
@@ -154,6 +160,18 @@ export class MainWindow extends Adw.ApplicationWindow {
     /** The lotsman pane, once {@link buildLotsmanPane} built one. `null` = no agent pane, no subprocess. */
     private lotsman: BhLotsmanPanel | null = null;
     private approvals: AssistantApprovals | null = null;
+    private deviceService: DeviceService | null = null;
+    private readonly deviceWatch = new DeviceWatch({
+        booksChanged: () => this.reloadChangedBooks(),
+        devicesChanged: () => {
+            this.deviceService?.check();
+            this.ported.get('settings')?.devicesChanged?.();
+            this.refreshBanner();
+        },
+    });
+    /** The manifest the pages were built from. */
+    private manifestSeen: string | null = null;
+    private bannerAction: () => void = () => undefined;
 
     // Every widget below comes from window.blp — the whole tree is declared there, including all
     // three breakpoints (which needed four lines of boxed GObject.Value each in TypeScript) and the
@@ -257,7 +275,8 @@ export class MainWindow extends Adw.ApplicationWindow {
         // save with "Kein Manifest … zum Speichern vorhanden", and its only remedy is a terminal.
         // Someone who put the welcome off gets the setup banner instead of an assistant on every launch.
         if (!isDemoMode() && shouldShowWelcome()) this.presentWelcome();
-        else if (isFirstRun() && !loadUserSettings().welcomeDeferred) this.presentSetup();
+        // A copy that is still empty waits for the main device; there is nothing to set up on it.
+        else if (isFirstRun() && !loadUserSettings().welcomeDeferred && mayChangeBooks()) this.presentSetup();
         // Dev/testing hook: STEUER_APP_SETUP_PAGE also opens the new-entity assistant on a workspace.
         else if (process.env.STEUER_APP_SETUP_PAGE) this.presentSetup();
     }
@@ -302,6 +321,11 @@ export class MainWindow extends Adw.ApplicationWindow {
         // Already in the mode that was picked: nothing to restart. Own data without a manifest
         // goes on to the setup assistant, the one place a configuration is written.
         if (choice !== 'existing' && wantsDemo === isDemoMode()) {
+            if (choice === 'device') {
+                this.showDevices();
+                openEnterCodeDialog(this, (device) => openJoinDialog(this, device, () => this.refreshBanner()));
+                return;
+            }
             if (!wantsDemo && isFirstRun()) this.presentSetup();
             return;
         }
@@ -432,6 +456,7 @@ export class MainWindow extends Adw.ApplicationWindow {
         const entityId = this.currentEntity?.id;
         const view = this._stack.get_visible_child_name();
         try {
+            this.manifestSeen = manifestRevision();
             this.workspace = loadAppWorkspace();
             this.loadError = null;
         } catch (err) {
@@ -454,6 +479,20 @@ export class MainWindow extends Adw.ApplicationWindow {
         else this.restoreInitialView();
         this.refreshBanner();
         this.syncAssistantContext();
+    }
+
+    /**
+     * Another device changed the books, or a new state replaced this copy. The pages are built anew
+     * only when the configuration changed too: that would drop what is typed on the visible one.
+     */
+    private reloadChangedBooks(): void {
+        const manifest = manifestRevision();
+        // A new device whose copy has not arrived yet: there is nothing to show.
+        if (manifest === null) return;
+        appSession().invalidate();
+        clearYearCache();
+        if (manifest !== this.manifestSeen) this.reloadWorkspaceInPlace();
+        else if (this._stack.get_visible_child_name() !== 'settings') this.reloadVisibleView();
     }
 
     /**
@@ -625,16 +664,21 @@ export class MainWindow extends Adw.ApplicationWindow {
         this.connect('close-request', () => {
             this.sync?.dispose();
             this.approvals?.stop();
-            if (!this.lotsman) return false;
+            this.deviceWatch.stop();
+            const service = this.deviceService;
+            this.deviceService = null;
+            if (!this.lotsman && !service) return false;
             // lotsman's agent is a SUBPROCESS, so the close waits for it: a window that just vanishes
             // leaves a child behind that still holds an MCP server onto this person's bookkeeping.
             // Clearing the field first makes the destroy-triggered second pass take the line above
             // rather than starting another shutdown.
             const panel = this.lotsman;
             this.lotsman = null;
-            void panel.shutdown().finally(() => this.destroy());
+            void Promise.allSettled([panel?.shutdown(), service?.stop()]).then(() => this.destroy());
             return true;
         });
+        this.deviceService = startDeviceService();
+        this.deviceWatch.start();
         this.sync = new SyncController(this._sync_button, {
             entity: () => this.currentEntity,
             entityById: (id) => this.workspace?.entities.find((e) => e.id === id) ?? null,
@@ -660,7 +704,7 @@ export class MainWindow extends Adw.ApplicationWindow {
         });
         this.applyAssistantPreference();
         this.buildLotsmanPane();
-        this._banner.connect('button-clicked', () => this.confirmSwitchMode('own'));
+        this._banner.connect('button-clicked', () => this.bannerAction());
         this._setup_finish.connect('clicked', () => this.finishSetup());
         this._setup_close.connect('clicked', () => this.dismissSetupBanner());
     }
@@ -668,6 +712,7 @@ export class MainWindow extends Adw.ApplicationWindow {
     /** Load entities/years from the backend, populate the switchers, then render the nav. */
     private loadData(): void {
         try {
+            this.manifestSeen = manifestRevision();
             this.workspace = loadAppWorkspace();
             this.loadError = null;
         } catch (err) {
@@ -799,6 +844,14 @@ export class MainWindow extends Adw.ApplicationWindow {
             this._banner.set_revealed(true);
             return;
         }
+        const device = this.deviceBanner();
+        if (device) {
+            this._banner.set_title(markup(device));
+            this._banner.set_button_label(_('Devices'));
+            this.bannerAction = () => this.showDevices();
+            this._banner.set_revealed(true);
+            return;
+        }
         if (this.currentEntity?.demo) {
             // One line on a phone: the full sentence plus a button wraps to two lines and 110 px.
             const short = demoBannerVariant(this.narrowState) === 'short';
@@ -806,10 +859,24 @@ export class MainWindow extends Adw.ApplicationWindow {
                 markup(short ? _('Demo data') : _('Demo data – fictional examples, no real financial data')),
             );
             this._banner.set_button_label(short ? _('My data') : _('Use my own data'));
+            this.bannerAction = () => this.confirmSwitchMode('own');
             this._banner.set_revealed(true);
             return;
         }
         this._banner.set_revealed(false);
+    }
+
+    private showDevices(): void {
+        this.selectNavByView('settings');
+        this.ported.get('settings')?.showDevices?.();
+    }
+
+    private deviceBanner(): string | null {
+        try {
+            return deviceBanner(syncStatus());
+        } catch (err) {
+            return errorText(err); // an unreadable role: nothing can be saved until it is repaired
+        }
     }
 
     /** The manifest's entities for {@link setupGaps}; `null` when there is no manifest (or it is unreadable). */

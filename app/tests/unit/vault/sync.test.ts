@@ -1,12 +1,12 @@
 /** The books on several devices: joining, following, a server in between, taking over. Loopback only. */
 import { afterEach, beforeEach, describe, expect, it } from '@gjsify/unit';
-import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { enqueueApproval, listApprovals } from '@steuererklaerung/store';
 
-import { becomeMainDevice, joinDevice, syncStatus } from '../../../src/core/vault/index.ts';
+import { becomeMainDevice, BOOKS_CHANGED_FILE, joinDevice, syncStatus } from '../../../src/core/vault/index.ts';
 import { AT, Machine, until } from '../../helpers/vault-machine.ts';
 
 export default async () => {
@@ -80,6 +80,8 @@ export default async () => {
 
             main.contact('c2', 'Max Muster');
             expect(await until(() => laptop.state.version === 2)).toBe(true);
+            // What a window that has the books open watches.
+            expect(await until(() => existsSync(join(laptop.files.dir, BOOKS_CHANGED_FILE)))).toBe(true);
             expect(laptop.contacts()).toStrictEqual(['Erika Muster', 'Max Muster']);
             // Only the ledger changed, so only the ledger travelled.
             expect(laptop.log.at(-1)).toContain('(1 files)');

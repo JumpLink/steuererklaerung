@@ -33,6 +33,7 @@ import { loadUserSettings } from '../config/user-settings.ts';
 import type { NodeService } from '../devices/node.ts';
 import { writePrivate } from '../lib/private-file.ts';
 import { applySnapshot, assertReadable } from './apply.ts';
+import { noteBooksChanged } from './changed.ts';
 import { CommandExchange, METHOD_COMMAND } from './commands.ts';
 import { withVaultLock } from './outbox.ts';
 import { STATUS_FRESH_MS, syncProgressPath, type SyncProgress } from './progress.ts';
@@ -147,6 +148,7 @@ export class VaultSync implements NodeService {
             action: options.action,
             revoked: options.revoked,
             changed: () => {
+                this.#noteChanged();
                 this.#hurry = true;
                 this.tick();
             },
@@ -454,6 +456,7 @@ export class VaultSync implements NodeService {
             this.#statePath,
         );
         await this.#commands.settle();
+        this.#noteChanged();
         return true;
     }
 
@@ -521,6 +524,15 @@ export class VaultSync implements NodeService {
         if (said === this.#told.said && Date.now() - this.#told.at < STATUS_FRESH_MS / 2) return;
         this.#told = { said, at: Date.now() };
         this.#writeProgress();
+    }
+
+    /** The books are right without it; a window only shows them late. */
+    #noteChanged(): void {
+        try {
+            noteBooksChanged(this.#options.dir);
+        } catch (err) {
+            this.#log(`the change was not announced to the window: ${messageOf(err)}`);
+        }
     }
 
     #writeProgress(): void {
