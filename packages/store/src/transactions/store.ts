@@ -9,9 +9,11 @@
  * The store holds private + business financial data — the directory is gitignored.
  */
 
-import { existsSync, mkdirSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { withFileLock } from '../file-lock.ts';
+import { assertStoreWritable } from '../ledger/read-only.ts';
 import type { TxSource, UnifiedTransaction } from './unified.ts';
 import { dedupeKey } from './unified.ts';
 import { writeStoreFile } from './write-file.ts';
@@ -72,24 +74,39 @@ function ensureDir(): string {
   return dir;
 }
 
+/**
+ * Run `fn` while no other program changes the transaction store. Whoever reads bookings, changes them
+ * and stores them wraps all of it, or a sync in another program is lost in between.
+ */
+export function withStoreLock<T>(fn: () => T): T {
+  assertStoreWritable();
+  return withFileLock(join(getStoreDir(), 'store'), fn);
+}
+
 /** Filesystem-safe NDJSON filename for an account key. */
 export function accountFileName(accountKey: string): string {
   return `${accountKey.replace(/[^a-zA-Z0-9._-]/g, '_')}.ndjson`;
 }
 
 /**
- * mtime-keyed parse cache. The store is re-read on every searchTransactions / loadAll call
- * (the web cache build, the EÜR aggregation, the MCP tools), so parsing each NDJSON file once
- * per (file, mtime) avoids re-parsing megabytes of JSON repeatedly. Self-invalidating: a write
- * bumps the file mtime; the cached array is never mutated by callers (loadAccount/loadAll copy).
+ * Parse cache, keyed by mtime and inode. The store is re-read on every searchTransactions / loadAll
+ * call (the web cache build, the EÜR aggregation, the MCP tools), so each NDJSON file is parsed once
+ * per write instead of every time. Every write makes a new file (write-file.ts), in this program or
+ * in another one, so the key changes with it. The cached array is never mutated by callers (loadAccount/loadAll copy).
  */
-const ndjsonCache = new Map<string, { mtimeMs: number; txs: UnifiedTransaction[] }>();
+const ndjsonCache = new Map<string, { version: string; txs: UnifiedTransaction[] }>();
+
+/** Two writes within one tick of the clock share the mtime, not the inode. */
+function versionOf(file: string): string {
+  const { mtimeMs, ino } = statSync(file);
+  return `${mtimeMs}:${ino}`;
+}
 
 function readNdjson(file: string): UnifiedTransaction[] {
   if (!existsSync(file)) return [];
-  const mtimeMs = statSync(file).mtimeMs;
+  const version = versionOf(file);
   const hit = ndjsonCache.get(file);
-  if (hit && hit.mtimeMs === mtimeMs) return hit.txs;
+  if (hit && hit.version === version) return hit.txs;
   const out: UnifiedTransaction[] = [];
   for (const line of readFileSync(file, 'utf8').split('\n')) {
     const s = line.trim();
@@ -100,7 +117,7 @@ function readNdjson(file: string): UnifiedTransaction[] {
       /* skip malformed line */
     }
   }
-  ndjsonCache.set(file, { mtimeMs, txs: out });
+  ndjsonCache.set(file, { version, txs: out });
   return out;
 }
 
@@ -170,7 +187,10 @@ export function activeImportBatch(): string | null {
  * nobody asked to remove.
  */
 export function upsertAccount(accountKey: string, incoming: UnifiedTransaction[]): UpsertResult {
-  ensureDir();
+  return withStoreLock(() => mergeIntoAccount(accountKey, incoming));
+}
+
+function mergeIntoAccount(accountKey: string, incoming: UnifiedTransaction[]): UpsertResult {
   const map = loadAccount(accountKey);
   let added = 0;
   let updated = 0;
@@ -191,8 +211,7 @@ export function upsertAccount(accountKey: string, incoming: UnifiedTransaction[]
   );
   const file = join(getStoreDir(), accountFileName(accountKey));
   writeStoreFile(file, all.map((t) => JSON.stringify(t)).join('\n') + (all.length ? '\n' : ''));
-  // Refresh the parse cache with what we just wrote (covers coarse mtime granularity).
-  ndjsonCache.set(file, { mtimeMs: statSync(file).mtimeMs, txs: all });
+  ndjsonCache.set(file, { version: versionOf(file), txs: all });
   return { added, updated, total: all.length };
 }
 
@@ -252,6 +271,10 @@ export interface UndoImportResult {
  * must not reach for.
  */
 export function undoImport(batchId: string): UndoImportResult {
+  return withStoreLock(() => dropBatch(batchId));
+}
+
+function dropBatch(batchId: string): UndoImportResult {
   const dir = getStoreDir();
   const ids: string[] = [];
   const accounts: string[] = [];
@@ -267,7 +290,7 @@ export function undoImport(batchId: string): UndoImportResult {
     for (const t of all) if (t.importBatch === batchId) ids.push(t.id);
     accounts.push(...new Set(all.filter((t) => t.importBatch === batchId).map((t) => t.accountKey)));
     writeStoreFile(file, keep.map((t) => JSON.stringify(t)).join('\n') + (keep.length ? '\n' : ''));
-    ndjsonCache.set(file, { mtimeMs: statSync(file).mtimeMs, txs: keep });
+    ndjsonCache.set(file, { version: versionOf(file), txs: keep });
   }
   return { batchId, ids, accounts: [...new Set(accounts)].sort() };
 }
@@ -309,4 +332,24 @@ export function readCursors(): Record<string, AccountCursor> {
 export function writeCursors(cursors: Record<string, AccountCursor>): void {
   ensureDir();
   writeStoreFile(join(getStoreDir(), CURSORS_FILE), `${JSON.stringify(cursors, null, 2)}\n`);
+}
+
+/**
+ * Set the sync state of ONE account, or drop it with `null`. The others are read anew: a sync takes
+ * minutes, and what another program wrote meanwhile stays.
+ */
+export function updateCursor(accountKey: string, cursor: AccountCursor | null): void {
+  withStoreLock(() => {
+    const { [accountKey]: old, ...others } = readCursors();
+    if (!cursor && !old) return;
+    writeCursors(cursor ? { ...others, [accountKey]: cursor } : others);
+  });
+}
+
+/** Delete the stored bookings and the sync state of one account. */
+export function removeAccountData(accountKey: string): void {
+  withStoreLock(() => {
+    rmSync(join(getStoreDir(), accountFileName(accountKey)), { force: true });
+    updateCursor(accountKey, null);
+  });
 }

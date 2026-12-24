@@ -1,7 +1,7 @@
 # 6. Sync between instances: one main device, servers and clients
 
-- Status: **Accepted** (roles decided by the owner on 2026-12-10 and 2026-12-24). Built: step 1
-  except 1e, step 2 (devices) and step 3a (roles, joining, states). The rest is planned; the order is
+- Status: **Accepted** (roles decided by the owner on 2026-12-10 and 2026-12-24). Built: step 1,
+  step 2 (devices) and step 3a (roles, joining, states). The rest is planned; the order is
   in the [plan](../plan.md).
 - Date: 2026-12-10
 - Deciders: Pascal Garber
@@ -22,7 +22,7 @@ depend on a direct peer connection.
 
 When this was decided there was no command layer: `app/src/core/actions` held named functions,
 frontends called them directly, and some writers bypassed them (research note, "Prerequisite"). The
-transaction store is NDJSON rewritten whole without a lock, and gjsify has no `flock`.
+transaction store was NDJSON rewritten whole without a lock (step 1e gave it one).
 
 ## Decision
 
@@ -280,8 +280,10 @@ device and a merge of locked periods, for a case one person rarely has.
        stay replayable.
      - **1d-web — done.** The web UI writes through `runWebAction`, with origin `web`. A test
        (`writes-through-commands.test.ts`) fails when the desktop or the web imports a core writer.
-   - **1e — in progress.** What is left: the transaction store gets its lock (or moves into the
-     ledger).
+   - **1e — done.** Files that are read, changed and written back as a whole take a lock for that time
+     (`withFileLock` in `packages/store`): the transaction store, the manifest, the user settings. It
+     is SQLite's lock on an empty file, so it ends with the process that holds it. A sync holds it
+     only while it stores, not while it waits for the bank.
 2. **Device keys, pairing, registry, revocation — done.** `app/src/core/devices/` on top of
    `@gjsify/peer`; the actions `list_devices`, `pair_device`, `update_device`, `revoke_device`; the
    headless `steuer serve`. What it settles:

@@ -23,6 +23,8 @@ import { chmodSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSy
 import { dirname } from 'node:path';
 import { z } from 'zod';
 
+import { withFileLock } from '@steuererklaerung/store';
+
 import { APP_ID_NOW } from '../build-profile.ts';
 import { joinFor, xdgConfigHome, xdgDataHome, type PathContext } from '../paths.ts';
 import { getManifestPath } from './manifest.ts';
@@ -152,10 +154,12 @@ export function updateUserSettings(
     mutate: (settings: UserSettings) => void,
     path: string = userSettingsPath(),
 ): UserSettings {
-    const settings = loadUserSettings(path);
-    mutate(settings);
-    saveUserSettings(settings, path);
-    return loadUserSettings(path);
+    return withFileLock(path, () => {
+        const settings = loadUserSettings(path);
+        mutate(settings);
+        saveUserSettings(settings, path);
+        return loadUserSettings(path);
+    });
 }
 
 /**
@@ -167,10 +171,12 @@ export function updateUserSettings(
  * settings.
  */
 export function patchUserSettings(patch: Record<string, unknown>, path: string = userSettingsPath()): UserSettings {
-    const settings = loadUserSettings(path);
-    const merged = mergePatch(settings as unknown as Record<string, unknown>, patch);
-    saveUserSettings(merged as unknown as UserSettings, path);
-    return loadUserSettings(path);
+    return withFileLock(path, () => {
+        const settings = loadUserSettings(path);
+        const merged = mergePatch(settings as unknown as Record<string, unknown>, patch);
+        saveUserSettings(merged as unknown as UserSettings, path);
+        return loadUserSettings(path);
+    });
 }
 
 /** The JSON merge patch: objects merge, `null` deletes, everything else replaces. */

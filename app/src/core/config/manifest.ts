@@ -15,7 +15,7 @@
 import { existsSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 
-import { assertStoreWritable } from '@steuererklaerung/store';
+import { assertStoreWritable, withFileLock } from '@steuererklaerung/store';
 
 import { ConfigError, ManifestMissingError } from '../lib/errors.ts';
 import {
@@ -236,12 +236,18 @@ export function writeManifestAtomic(path: string, raw: unknown): void {
  * write is atomic (tmp + rename). Returns the freshly validated {@link Manifest}.
  */
 export function mutateManifest(path: string, mutate: (raw: Record<string, unknown>) => void): Manifest {
+    // Refused before the lock: a copy of the books, or a missing manifest, needs no lock file.
+    assertStoreWritable();
     if (!existsSync(path)) {
         throw new ManifestMissingError(`Kein Manifest unter ${path} zum Speichern vorhanden. ${MIGRATE_HINT}`, path, {
             code: 'manifest-save-missing',
             params: { path },
         });
     }
+    return withFileLock(path, () => changeManifest(path, mutate));
+}
+
+function changeManifest(path: string, mutate: (raw: Record<string, unknown>) => void): Manifest {
     const raw = readRawJson(path);
     const upgradedFrom = manifestVersionOf(raw);
     if (!isManifest(raw)) {

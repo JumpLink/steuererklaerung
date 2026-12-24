@@ -12,7 +12,7 @@
 
 import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { getStoreDir, activeImportBatch } from './store.ts';
+import { activeImportBatch, getStoreDir, withStoreLock } from './store.ts';
 import { writeStoreFile } from './write-file.ts';
 
 const STATEMENTS_FILE = 'statements.json';
@@ -71,6 +71,10 @@ function writeStatements(all: Record<string, StatementMeta[]>): void {
  * replaces its entries instead of doubling them; a statement already known keeps its import batch.
  */
 export function upsertStatements(accountKey: string, incoming: StatementMeta[]): { added: number; total: number } {
+  return withStoreLock(() => mergeStatements(accountKey, incoming));
+}
+
+function mergeStatements(accountKey: string, incoming: StatementMeta[]): { added: number; total: number } {
   if (incoming.length === 0) return { added: 0, total: loadStatements(accountKey).length };
   const all = readStatements();
   const map = new Map((all[accountKey] ?? []).map((s) => [statementKey(s), s]));
@@ -92,6 +96,10 @@ export function upsertStatements(accountKey: string, incoming: StatementMeta[]):
 
 /** Drop the statements an import batch added — the counterpart of {@link undoImport}. */
 export function undoImportStatements(batchId: string): number {
+  return withStoreLock(() => dropBatchStatements(batchId));
+}
+
+function dropBatchStatements(batchId: string): number {
   const all = readStatements();
   let removed = 0;
   for (const key of Object.keys(all)) {

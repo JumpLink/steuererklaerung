@@ -20,9 +20,10 @@ import {
     normalizeFints,
     loadAll,
     readCursors,
+    updateCursor,
     upsertAccount,
     upsertStatements,
-    writeCursors,
+    withStoreLock,
     type StatementMeta,
     type FintsRawTx,
     type UnifiedTransaction,
@@ -89,13 +90,13 @@ async function syncQonto(opts: SyncOptions, cursors: Record<string, AccountCurso
         const raw = await listTransactions({ bankAccountId, settled_at_from: from });
         const norm = raw.map((t) => normalizeQonto(accountKey, undefined, t));
         const res = upsertAccount(accountKey, norm);
-        cursors[accountKey] = {
+        updateCursor(accountKey, {
             accountKey,
             source: 'qonto',
             lastBookingDate: maxBookingDate(norm, cur?.lastBookingDate),
             lastSyncedAt: isoNow(),
             count: res.total,
-        };
+        });
         return { accountKey, source: 'qonto', from, fetched: norm.length, ...res };
     } catch (err) {
         return {
@@ -179,13 +180,13 @@ async function syncFints(opts: SyncOptions, cursors: Record<string, AccountCurso
                 }
                 const res = upsertAccount(accountKey, norm);
                 upsertStatements(accountKey, metas);
-                cursors[accountKey] = {
+                updateCursor(accountKey, {
                     accountKey,
                     source: 'fints',
                     lastBookingDate: maxBookingDate(norm, cur?.lastBookingDate),
                     lastSyncedAt: isoNow(),
                     count: res.total,
-                };
+                });
                 reports.push({ accountKey, source: 'fints', from, fetched: norm.length, ...res });
             } catch (err) {
                 reports.push({
@@ -220,7 +221,6 @@ export async function syncTransactions(opts: SyncOptions = {}): Promise<{ report
         reports.push(...(await syncFints(opts, cursors)));
     }
 
-    writeCursors(cursors);
     return { reports };
 }
 
@@ -390,6 +390,24 @@ export function importCamt(inputPath: string, opts: { full?: boolean } = {}): { 
     return { reports };
 }
 
+/** Change the stored `camt:` bookings and store them, with no sync of another program in between. */
+function enrichCamt(enrich: (camt: UnifiedTransaction[]) => { enriched: UnifiedTransaction[]; matched: number }): {
+    matched: number;
+    updated: number;
+    accounts: number;
+} {
+    return withStoreLock(() => {
+        const { enriched, matched } = enrich(loadAll().filter((t) => t.source === 'camt'));
+        const accounts = [...new Set(enriched.map((t) => t.accountKey))];
+        let updated = 0;
+        for (const key of accounts) {
+            const ofAccount = enriched.filter((t) => t.accountKey === key);
+            updated += upsertAccount(key, ofAccount).updated;
+        }
+        return { matched, updated, accounts: accounts.length };
+    });
+}
+
 /**
  * Restore card merchants onto the CAMT-imported `camt:` transactions from a Qonto
  * XLS "Vollständiger Datenexport". CAMT53 drops the card merchant (only
@@ -412,17 +430,7 @@ export function enrichStoreFromQontoExport(xlsPath: string): { matched: number; 
             merchant: e.counterpartyName,
             method: e.paymentMethod,
         }));
-    const camtTxs = loadAll().filter((t) => t.source === 'camt');
-    const { enriched, matched } = enrichCamtFromMerchants(camtTxs, merchants);
-    const byKey = new Map<string, UnifiedTransaction[]>();
-    for (const t of enriched) {
-        const arr = byKey.get(t.accountKey);
-        if (arr) arr.push(t);
-        else byKey.set(t.accountKey, [t]);
-    }
-    let updated = 0;
-    for (const [k, txs] of byKey) updated += upsertAccount(k, txs).updated;
-    return { matched, updated, accounts: byKey.size };
+    return enrichCamt((camt) => enrichCamtFromMerchants(camt, merchants));
 }
 
 /**
@@ -433,17 +441,7 @@ export function enrichStoreFromQontoExport(xlsPath: string): { matched: number; 
  */
 export function enrichStoreFromAmazon(csvPath: string): { matched: number; updated: number; accounts: number } {
     const payments = parseAmazonOrders(csvPath);
-    const camtTxs = loadAll().filter((t) => t.source === 'camt');
-    const { enriched, matched } = enrichCamtFromAmazon(camtTxs, payments);
-    const byKey = new Map<string, UnifiedTransaction[]>();
-    for (const t of enriched) {
-        const arr = byKey.get(t.accountKey);
-        if (arr) arr.push(t);
-        else byKey.set(t.accountKey, [t]);
-    }
-    let updated = 0;
-    for (const [k, txs] of byKey) updated += upsertAccount(k, txs).updated;
-    return { matched, updated, accounts: byKey.size };
+    return enrichCamt((camt) => enrichCamtFromAmazon(camt, payments));
 }
 
 /**
