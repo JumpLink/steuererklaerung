@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eu.jumplink.Steuererklaerung\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/steuererklaerung/issues\n"
-"POT-Creation-Date: 2026-12-24 17:06+0100\n"
+"POT-Creation-Date: 2026-12-24 18:03+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2042,19 +2042,45 @@ msgid ""
 "manually or match the transaction first."
 msgstr ""
 
-#: src/core/actions/time.ts:354 src/core/actions/time.ts:400
-msgid "Project “{project}” belongs to contact {owner}, not to {contact}."
+#: src/core/actions/time-invoice.ts:113
+msgid "The hourly rate must be greater than zero."
 msgstr ""
 
-#: src/core/actions/time.ts:387
-msgid "No time entry with the id {id}"
+#: src/core/actions/time-invoice.ts:117
+msgid "{rate} is not a VAT rate. Write it as a fraction, e.g. 0.19."
 msgstr ""
 
-#: src/core/actions/time.ts:390
+#: src/core/actions/time.ts:70
+msgid "“{value}” is not a point in time. Write it like 2026-08-12 14:00."
+msgstr ""
+
+#: src/core/actions/time.ts:78
+msgid "The end {end} is before the start {start}."
+msgstr ""
+
+#: src/core/actions/time.ts:87
 msgid "Entry {id} is on invoice {invoice} and stays unchanged."
 msgstr ""
 
-#: src/core/actions/time.ts:396
+#: src/core/actions/time.ts:93
+msgid ""
+"Entry {id} is on the draft {invoice}. Take it off the draft or delete the "
+"draft first."
+msgstr ""
+
+#: src/core/actions/time.ts:105
+msgid "No time entry with the id {id}"
+msgstr ""
+
+#: src/core/actions/time.ts:111
+msgid "There already is a time entry with the id {id}."
+msgstr ""
+
+#: src/core/actions/time.ts:442 src/core/actions/time.ts:483
+msgid "Project “{project}” belongs to contact {owner}, not to {contact}."
+msgstr ""
+
+#: src/core/actions/time.ts:479
 msgid "There is no project “{project}” for {entity}."
 msgstr ""
 

@@ -271,12 +271,13 @@ export default async () => {
 
         await it('refuses an input that does not fit, and journals the refusal', async () => {
             registerCatalog();
-            const answer = await runAction(
-                'record_filing',
-                { entityId: 'e1', kind: 'ustva' },
-                { origin: 'desktop', dbPath, device: 'device-test', now: () => new Date(AT) },
-            );
-            expect(typeof answer).toBe('string');
+            await expect(
+                runAction(
+                    'record_filing',
+                    { entityId: 'e1', kind: 'ustva' },
+                    { origin: 'desktop', dbPath, device: 'device-test', now: () => new Date(AT) },
+                ),
+            ).rejects.toThrow(/does not fit the schema of record_filing/);
             const rows = readJournal(dbPath);
             expect(rows.length).toBe(1);
             expect(rows[0].status).toBe('rejected');

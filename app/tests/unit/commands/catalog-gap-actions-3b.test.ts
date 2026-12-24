@@ -521,9 +521,9 @@ export default async () => {
             expect(action.approval).toBeFalsy();
             expect(action.effects).toBe('external');
             // A spec without a line item is rejected by the command layer before anything
-            // reaches Qonto: the answer names the schema, and the action never runs.
+            // reaches Qonto: the error names the schema, and the action never runs.
             useDemoManifest();
-            const answer = await runAction(
+            const call = runAction(
                 'update_qonto_invoice',
                 {
                     invoiceId: 'draft-1',
@@ -532,7 +532,7 @@ export default async () => {
                 },
                 RUN,
             );
-            expect(String(answer)).toContain('does not fit the schema of update_qonto_invoice');
+            await expect(call).rejects.toThrow(/does not fit the schema of update_qonto_invoice/);
         });
 
         // ── The approval-gated writes ──────────────────────────────────────────────────────────────

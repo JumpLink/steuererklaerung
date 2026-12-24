@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eu.jumplink.Steuererklaerung\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/steuererklaerung/issues\n"
-"POT-Creation-Date: 2026-12-24 17:06+0100\n"
+"POT-Creation-Date: 2026-12-24 18:03+0100\n"
 "PO-Revision-Date: 2026-10-09 19:00+0200\n"
 "Last-Translator: Steuererklärung contributors\n"
 "Language-Team: German\n"
@@ -2332,19 +2332,47 @@ msgstr ""
 "Dokument {id} hat keine qonto_transaction_id. Gib qontoTransactionId von "
 "Hand an oder ordne die Transaktion zuerst zu."
 
-#: src/core/actions/time.ts:354 src/core/actions/time.ts:400
-msgid "Project “{project}” belongs to contact {owner}, not to {contact}."
-msgstr "Projekt „{project}“ gehört zu Kontakt {owner}, nicht zu {contact}."
+#: src/core/actions/time-invoice.ts:113
+msgid "The hourly rate must be greater than zero."
+msgstr "Der Stundensatz muss größer als null sein."
 
-#: src/core/actions/time.ts:387
-msgid "No time entry with the id {id}"
-msgstr "Kein Zeiteintrag mit der Id {id}"
+#: src/core/actions/time-invoice.ts:117
+msgid "{rate} is not a VAT rate. Write it as a fraction, e.g. 0.19."
+msgstr "{rate} ist kein USt-Satz. Schreib ihn als Bruch, z. B. 0.19."
 
-#: src/core/actions/time.ts:390
+#: src/core/actions/time.ts:70
+msgid "“{value}” is not a point in time. Write it like 2026-08-12 14:00."
+msgstr "„{value}“ ist kein Zeitpunkt. Schreib ihn so: 2026-08-12 14:00."
+
+#: src/core/actions/time.ts:78
+msgid "The end {end} is before the start {start}."
+msgstr "Das Ende {end} liegt vor dem Beginn {start}."
+
+#: src/core/actions/time.ts:87
 msgid "Entry {id} is on invoice {invoice} and stays unchanged."
 msgstr "Eintrag {id} steht auf Rechnung {invoice} und bleibt unverändert."
 
-#: src/core/actions/time.ts:396
+#: src/core/actions/time.ts:93
+msgid ""
+"Entry {id} is on the draft {invoice}. Take it off the draft or delete the "
+"draft first."
+msgstr ""
+"Eintrag {id} liegt auf dem Entwurf {invoice}. Nimm ihn dort heraus oder "
+"lösche zuerst den Entwurf."
+
+#: src/core/actions/time.ts:105
+msgid "No time entry with the id {id}"
+msgstr "Kein Zeiteintrag mit der Id {id}"
+
+#: src/core/actions/time.ts:111
+msgid "There already is a time entry with the id {id}."
+msgstr "Einen Zeiteintrag mit der Id {id} gibt es schon."
+
+#: src/core/actions/time.ts:442 src/core/actions/time.ts:483
+msgid "Project “{project}” belongs to contact {owner}, not to {contact}."
+msgstr "Projekt „{project}“ gehört zu Kontakt {owner}, nicht zu {contact}."
+
+#: src/core/actions/time.ts:479
 msgid "There is no project “{project}” for {entity}."
 msgstr "Projekt „{project}“ gibt es für {entity} nicht."
 
