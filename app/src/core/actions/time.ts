@@ -21,6 +21,7 @@ import {
     deleteTimeEntry,
     findTimeEntryByExternalId,
     getRunningTimeEntry,
+    getReservedTimeEntries,
     getTimeEntry,
     listContacts,
     listTimeEntries,
@@ -78,6 +79,38 @@ function assertInterval(startedAt: string, endedAt: string | null | undefined): 
     }
 }
 
+/** Refuse an entry that is on an invoice or reserved for a draft: the invoice names its hours. */
+function assertOpen(db: LedgerDatabase, entry: TimeEntry): TimeEntry {
+    const { id } = entry;
+    if (entry.invoiceId) {
+        throw new Error(
+            fmt(_('Entry {id} is on invoice {invoice} and stays unchanged.'), { id, invoice: entry.invoiceId }),
+        );
+    }
+    const draft = getReservedTimeEntries(db, entry.entityId).get(id);
+    if (draft) {
+        throw new Error(
+            fmt(_('Entry {id} is on the draft {invoice}. Take it off the draft or delete the draft first.'), {
+                id,
+                invoice: draft,
+            }),
+        );
+    }
+    return entry;
+}
+
+/** The entry with this id, which must still be open to changes. */
+function openEntry(db: LedgerDatabase, id: string): TimeEntry {
+    const entry = getTimeEntry(db, id);
+    if (!entry) throw new Error(fmt(_('No time entry with the id {id}'), { id }));
+    return assertOpen(db, entry);
+}
+
+/** Refuse a new entry under an id that is taken: the store would overwrite the old one. */
+function assertNewId(db: LedgerDatabase, id: string | undefined): void {
+    if (id && getTimeEntry(db, id)) throw new Error(fmt(_('There already is a time entry with the id {id}.'), { id }));
+}
+
 export interface StartTimeInput {
     /** The id of the new entry; made when it is missing. */
     id?: string;
@@ -94,8 +127,9 @@ export interface StartTimeInput {
 /** Start the timer. Fails loudly if one is already running for the entity (see the repo). */
 export function startTracking(input: StartTimeInput): TimeEntry {
     const at = nowIso();
-    return withLedger((db) =>
-        startTimeEntry(
+    return withLedger((db) => {
+        assertNewId(db, input.id);
+        return startTimeEntry(
             db,
             {
                 id: input.id,
@@ -109,8 +143,8 @@ export function startTracking(input: StartTimeInput): TimeEntry {
                 source: 'manual',
             },
             at,
-        ),
-    );
+        );
+    });
 }
 
 /** Stop the running timer (or a specific entry). */
@@ -118,7 +152,7 @@ export function stopTracking(entityId: string, id?: string, endedAt?: string): T
     const at = endedAt ? instantOf(endedAt) : nowIso();
     return withLedger((db) => {
         const entry = id ? getTimeEntry(db, id) : getRunningTimeEntry(db, entityId);
-        if (entry) assertInterval(entry.startedAt, at);
+        if (entry) assertInterval(assertOpen(db, entry).startedAt, at);
         return stopTimeEntry(db, entityId, at, id);
     });
 }
@@ -133,22 +167,10 @@ export function addTimeEntry(input: TimeEntryInput): TimeEntry {
     const startedAt = instantOf(input.startedAt);
     const endedAt = input.endedAt ? instantOf(input.endedAt) : input.endedAt;
     assertInterval(startedAt, endedAt);
-    return withLedger((db) => upsertTimeEntry(db, { ...input, startedAt, endedAt }, nowIso()));
-}
-
-/**
- * The entry with this id, refused when it is on an invoice: the hours of an invoice must stay the
- * hours it was written from.
- */
-function unbilledEntry(db: LedgerDatabase, id: string): TimeEntry {
-    const entry = getTimeEntry(db, id);
-    if (!entry) throw new Error(fmt(_('No time entry with the id {id}'), { id }));
-    if (entry.invoiceId) {
-        throw new Error(
-            fmt(_('Entry {id} is on invoice {invoice} and stays unchanged.'), { id, invoice: entry.invoiceId }),
-        );
-    }
-    return entry;
+    return withLedger((db) => {
+        assertNewId(db, input.id);
+        return upsertTimeEntry(db, { ...input, startedAt, endedAt }, nowIso());
+    });
 }
 
 /**
@@ -157,7 +179,7 @@ function unbilledEntry(db: LedgerDatabase, id: string): TimeEntry {
  */
 export function updateTimeEntry(patch: Partial<TimeEntryInput> & { id: string }): TimeEntry {
     return withLedger((db) => {
-        const old = unbilledEntry(db, patch.id);
+        const old = openEntry(db, patch.id);
         const given = Object.fromEntries(Object.entries(patch).filter(([, value]) => value !== undefined));
         const merged = { ...old, ...given } as TimeEntryInput & { id: string };
         // A new project name must not keep the link to the old project.
@@ -175,7 +197,7 @@ export function updateTimeEntry(patch: Partial<TimeEntryInput> & { id: string })
 
 export function removeTimeEntry(id: string): void {
     withLedger((db) => {
-        unbilledEntry(db, id);
+        openEntry(db, id);
         deleteTimeEntry(db, id);
     });
 }
@@ -449,7 +471,7 @@ export function timeProjectLabel(
  * an entry without a customer takes the project's.
  */
 export function assignTimeProject(id: string, projectId: string | null): TimeEntry {
-    const entry = withLedger((db) => unbilledEntry(db, id));
+    const entry = withLedger((db) => openEntry(db, id));
     if (projectId === null) return updateTimeEntry({ ...entry, projectId: null });
     const project = listProjects(entry.entityId).find((p) => p.id === projectId);
     if (!project)

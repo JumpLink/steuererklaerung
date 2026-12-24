@@ -97,6 +97,31 @@ export default async () => {
             expect(listTime({ entityId: 'firma' })[0].durationSeconds).toBe(2 * 3600);
         });
 
+        await it('refuses a new entry under an id that is taken, which would overwrite a billed one', async () => {
+            const { id } = await add();
+            billTimeEntries([id], 'si_1');
+            await expect(add({ id, note: 'neu' })).rejects.toThrow(id);
+            await expect(run('start_tracking', { entityId: 'firma', project: 'Wartung', id })).rejects.toThrow(id);
+            expect(listTime({ entityId: 'firma' }).map((e) => [e.note, e.invoiceId])).toStrictEqual([[null, 'si_1']]);
+        });
+
+        await it('keeps an entry that a draft reserves', async () => {
+            const { id } = await add();
+            const { invoice } = await run<{ invoice: { id: string } }>('create_invoice_from_time', {
+                entityId: 'firma',
+                contactId,
+                hourlyRate: 85,
+                vatRate: 0.19,
+            });
+            await expect(run('remove_time_entry', { id })).rejects.toThrow(invoice.id);
+            await expect(run('update_time_entry', { id, durationSeconds: 60 })).rejects.toThrow(invoice.id);
+        });
+
+        await it('clears a field that is set to null', async () => {
+            const { id } = await add({ note: 'Telefonat' });
+            expect((await run<TimeEntry>('update_time_entry', { id, note: null })).note).toBeNull();
+        });
+
         await it('bills in EUR with the VAT rate as a fraction, and refuses a percent', async () => {
             await add();
             const bill = { entityId: 'firma', contactId, hourlyRate: 85 };

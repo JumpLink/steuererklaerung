@@ -474,7 +474,7 @@ define(
         name: 'update_time_entry',
         group: 'projects',
         description:
-            'Update one time entry by id. Merges — fields you leave out are preserved. Refuses an entry that is on an invoice. Returns the updated entry.',
+            'Update one time entry by id. Merges — fields you leave out are preserved. Refuses an entry that is on an invoice or a draft. Returns the updated entry.',
         schemaVersion: 2,
         input: s.updateTimeEntryInput,
         effects: 'local',
@@ -489,7 +489,7 @@ define(
     defineCatalogAction({
         name: 'remove_time_entry',
         group: 'projects',
-        description: 'Remove one time entry by id. Refuses an entry that is on an invoice. Irreversible.',
+        description: 'Remove one time entry by id. Refuses an entry that is on an invoice or a draft. Irreversible.',
         schemaVersion: 1,
         input: s.removeTimeEntryInput,
         effects: 'local',

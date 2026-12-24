@@ -662,9 +662,9 @@ const TIME_PROJECT_ID = z
     .optional()
     .describe('The manifest project. Omit to find it by `project`; null keeps a free label.');
 
-/** One time entry — the fields the store's `TimeEntryInput` carries. */
+/** One time entry. Its invoice is not a field: finalizing the invoice bills the entry. */
 const timeEntryFields = z.object({
-    id: z.string().optional().describe('The id of the thing to change.'),
+    id: z.string().min(1).optional().describe('The id of the new entry. Omit to have one made.'),
     entityId: entityIdSchema.describe('The entity (workspace) this write belongs to, by its id in the manifest.'),
     contactId: z.string().nullable().optional().describe('The contact the thing belongs to.'),
     project: TIME_PROJECT,
@@ -678,7 +678,6 @@ const timeEntryFields = z.object({
         .optional()
         .describe('The worked seconds. Default: the time between start and end.'),
     billable: z.boolean().optional().describe('True when the entry may be billed.'),
-    invoiceId: z.string().nullable().optional().describe('The invoice the entry was billed with.'),
     source: z
         .enum(['manual', 'import', 'reconstructed'])
         .optional()

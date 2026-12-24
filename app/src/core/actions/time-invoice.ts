@@ -143,15 +143,14 @@ export function buildTimeInvoice(
     }
 
     // Leistungszeitraum = the span actually worked.
-    const starts = entries.map((e) => e.startedAt).sort();
-    const ends = entries.map((e) => e.endedAt ?? e.startedAt).sort();
-    const day = (iso: string) => iso.slice(0, 10);
+    const starts = entries.map((e) => localDay(e.startedAt)).sort();
+    const ends = entries.map((e) => localDay(e.endedAt ?? e.startedAt)).sort();
 
     return {
         items,
         lines,
-        performanceStart: day(starts[0]),
-        performanceEnd: day(ends[ends.length - 1]),
+        performanceStart: starts[0],
+        performanceEnd: ends[ends.length - 1],
     };
 }
 
@@ -275,7 +274,7 @@ export function createInvoiceFromTime(options: BillTimeOptions): BillTimeResult 
             {
                 entityId: options.entityId,
                 contactId: options.contactId,
-                issueDate: options.issueDate ?? at.slice(0, 10),
+                issueDate: options.issueDate ?? localDay(at),
                 dueDate: options.dueDate ?? null,
                 performanceStart: built.performanceStart,
                 performanceEnd: built.performanceEnd,
