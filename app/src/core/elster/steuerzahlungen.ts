@@ -27,7 +27,7 @@
  * a real holiday only ever moves the date LATER, so the estimate errs on the safe side.
  *
  * Pure + deterministic: pass `today` (YYYY-MM-DD) for reproducible output. Consumed by the CLI
- * (`fristen`), the MCP tool (`list_open_tax_payments`) and the app/web Fristen views.
+ * (`list_open_tax_payments`), the MCP tool and the app/web Fristen views.
  */
 
 import type { Filing } from '@steuererklaerung/store';

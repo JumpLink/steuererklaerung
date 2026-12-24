@@ -58,7 +58,7 @@ adjustments the bookkeeping reports read. So the switch has to be a separate fie
 4. **The edges refuse instead of hiding silently.**
    - CLI: the `elster` group and `zve` fail with a message naming the entity and how to turn the
      module back on. `elster euer report`, `explain`, `reclassify` and `setup` stay available:
-     they are the bookkeeping view and categorisation, or touch no entity. `umsatz-aufstellung`
+     they are the bookkeeping view and categorisation, or touch no entity. `build_revenue_listing`
      (a revenue listing) and `bmf-kurse` (global exchange rates, no entity) are not guarded.
    - MCP: tools stay registered and refuse **per call** when the resolved entity has the module
      off — `entity` from the call, else the same default the tool uses (privat for

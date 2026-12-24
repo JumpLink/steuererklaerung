@@ -6,8 +6,8 @@
 #   app/dev/belege-mail-e2e.sh [shots-dir]     (build first: gjsify run build)
 #
 # The stub holds one invented message (sender „Anna Beispiel", a PDF invoice and an inline logo). The run
-#   1. configures the mail folder with the CLI (`belege mail-konfig setzen`; the desktop has no text-entry
-#      driver) and checks that `mail-abruf --dry-run` counts one receipt and stores nothing;
+#   1. configures the mail folder with the CLI (`setup_mailbox`; the desktop has no text-entry
+#      driver) and checks that `mail_fetch --dryRun` counts one receipt and stores nothing;
 #   2. opens Einstellungen → „Belege aus Mail", presses „Jetzt abrufen": one receipt, one result line;
 #   3. checks the ledger: one document with the mail origin, the cursor (UIDVALIDITY 777, last UID 1);
 #   4. presses „Jetzt abrufen" again: nothing new, still one document;
@@ -196,14 +196,14 @@ print(db.execute(sys.argv[2]).fetchone()[0])
 ' "$T/demo/ledger.db" "$1"; }
 
 # ── 1. Configure with the CLI; a dry run counts and stores nothing ───────────────────────────────────
-cli belege mail-konfig setzen --entity gbr --server 127.0.0.1 --port "$IMAP_PORT" --sicherheit none \
-  --benutzer belege@firma.invalid --ordner Belege > "$T/konfig.out" 2>&1 || { cat "$T/konfig.out" >&2; fail "mail-konfig setzen"; }
-grep -q "Postfach: 127.0.0.1" "$T/konfig.out" || fail "mail-konfig shows no Postfach: $(cat "$T/konfig.out")"
+cli setup_mailbox --entityId gbr --host 127.0.0.1 --port "$IMAP_PORT" --security none \
+  --username belege@firma.invalid --folder Belege > "$T/konfig.out" 2>&1 || { cat "$T/konfig.out" >&2; fail "setup_mailbox"; }
+grep -q '"host": "127.0.0.1"' "$T/konfig.out" || fail "setup_mailbox shows no host: $(cat "$T/konfig.out")"
 grep -q "e2e-geheim" "$T/demo/steuererklaerung.json" && fail "the password is in the manifest"
-cli belege mail-abruf --entity gbr --dry-run > "$T/dry.out" 2>&1 || { cat "$T/dry.out" >&2; fail "mail-abruf --dry-run"; }
-grep -q "würde" "$T/dry.out" || fail "dry run said: $(cat "$T/dry.out")"
+cli mail_fetch --entityId gbr --dryRun > "$T/dry.out" 2>&1 || { cat "$T/dry.out" >&2; fail "mail_fetch --dryRun"; }
+grep -q '"neu": 1,' "$T/dry.out" || fail "dry run said: $(cat "$T/dry.out")"
 [ "$(sql "SELECT COUNT(*) FROM documents WHERE origin IS NOT NULL")" = 0 ] || fail "the dry run stored a document"
-step "mail-konfig setzen writes the folder without the password; mail-abruf --dry-run counts one receipt and stores nothing"
+step "setup_mailbox writes the folder without the password; mail_fetch --dryRun counts one receipt and stores nothing"
 
 # ── 2. Einstellungen: „Jetzt abrufen" ────────────────────────────────────────────────────────────────
 launch STEUER_APP_VIEW=settings

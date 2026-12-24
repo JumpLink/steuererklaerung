@@ -2,7 +2,7 @@
  * Fristen — what is due, what is overdue, and what has been filed but not paid.
  *
  * `data/fristen.ts` has implemented all three layers for a while and was imported by NOTHING: a
- * grep for `loadFristen` found only its own definition. The CLI has `steuer fristen`, the MCP has
+ * grep for `loadFristen` found only its own definition. The CLI and the MCP have
  * the tools, the web UI has `bh-fristen-view.ts` — the native app had no way to see any of it.
  *
  * Which makes it the cheapest big win in the whole plan: the work is done, the data is there, and

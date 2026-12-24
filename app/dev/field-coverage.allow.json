@@ -2,7 +2,7 @@
     "$schema-note": "Gelesen von dev/check-field-coverage.js. Schlüssel sind <Schema-Datei>:<Feld> — nie ein nackter Feldname, weil `spenden` und `adresse` je zweimal vorkommen. Jede Gruppe braucht eine Begründung; die Feldliste soll schrumpfen.",
     "groups": {
         "finanzierung-hat-keine-ansicht": {
-            "reason": "Die Immobilien-/Sanierungsfinanzierung hat heute nur eine CLI-Oberfläche (src/frontends/cli/finanzierung.ts). Hier fehlt keine einzelne Zeile, sondern die ganze Ansicht — jedes Feld einzeln zu begründen hieße, dieselbe Begründung dreißigmal zu schreiben. Wenn die Ansicht kommt, verschwindet diese Gruppe am Stück.",
+            "reason": "Die Immobilien-/Sanierungsfinanzierung hat heute nur Katalog-Aktionen (compute_financing_*, financing_*). Hier fehlt keine einzelne Zeile, sondern die ganze Ansicht — jedes Feld einzeln zu begründen hieße, dieselbe Begründung dreißigmal zu schreiben. Wenn die Ansicht kommt, verschwindet diese Gruppe am Stück.",
             "fields": [
                 "finanzierung.ts:adresse",
                 "finanzierung.ts:eigentuemer",

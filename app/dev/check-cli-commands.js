@@ -84,7 +84,7 @@ for (const [spec, path] of surfaceModules()) {
 // hand-written leaf commands may only go away. The parity table has one row per hand-written leaf
 // (a unit test keeps its keys equal to the real command tree); the generated commands have no row
 // and do not count. Lower the constant when a PR deletes commands — never raise it.
-const MAX_HANDWRITTEN_LEAF_COMMANDS = 246;
+const MAX_HANDWRITTEN_LEAF_COMMANDS = 204;
 const parity = withoutComments(readFileSync(join(CLI_DIR, 'parity.ts'), 'utf8'));
 const table = parity.slice(parity.indexOf('export const CLI_PARITY'), parity.indexOf('export const MAX_PARITY_GAPS'));
 const leaves = [...table.matchAll(/^ {4}('[^']+'|"[^"]+"|[A-Za-z_]+): /gm)].length;

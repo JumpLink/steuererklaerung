@@ -3,8 +3,7 @@
  * the findings, each as the one line a row has room for.
  *
  * Shared by the list view, the form and the detail dialog so the three cannot word the same finding
- * differently. The wording mirrors the CLI's `fristText` / `findingText` (`frontends/cli/contracts.ts`)
- * but goes through gettext, which the CLI does not. Nothing is derived here that the core derives —
+ * differently. Nothing is derived here that the core derives —
  * the rules stay in `core/contracts/contracts.ts`, this file only names their outcome.
  */
 

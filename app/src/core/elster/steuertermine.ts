@@ -12,7 +12,7 @@
  *      Steuerberater-Fristverlängerung — a granted extension only ever moves the date LATER.
  *
  * Pure + deterministic: pass `today` (YYYY-MM-DD) for reproducible output. Consumed by the CLI
- * (`fristen`), the MCP tool (`list_upcoming_deadlines`) and the app/web Fristen views.
+ * (`list_upcoming_deadlines`), the MCP tool and the app/web Fristen views.
  */
 
 import { jahresAbgabefrist } from './fristen.ts';

@@ -19,6 +19,8 @@ import { resetDeviceIdCache } from '../../../../src/core/commands/device.ts';
 import { defineAction, type ActionDefinition } from '../../../../src/core/commands/registry.ts';
 import { decidedByOf } from '../../../../src/core/commands/decided-by.ts';
 import {
+    EXIT_DONE,
+    EXIT_INVALID,
     catalogCommandOf,
     catalogCommands,
     catalogHelp,
@@ -26,7 +28,7 @@ import {
     firstSentence,
     type CliDeps,
 } from '../../../../src/frontends/cli/catalog-commands.ts';
-import { flagSpecsOf, kindOf, yargsOptionOf } from '../../../../src/frontends/cli/catalog-flags.ts';
+import { flagSpecsOf, kindOf, numberFromFlag, yargsOptionOf } from '../../../../src/frontends/cli/catalog-flags.ts';
 import { CLI_COMMAND_MODULES } from '../../../../src/frontends/cli/main.ts';
 
 const SECRET = 's3cret-value-1234';
@@ -200,11 +202,40 @@ export default async () => {
             expect(specs.entityId.describe).toBe('The entity.');
             expect(specs.entityId.required).toBe(true);
             expect(specs.dryRun.required).toBe(false);
-            expect(String(yargsOptionOf(specs.year).describe)).toBe('The year. (required)');
+            expect(String(yargsOptionOf(specs.year).describe)).toBe('The year. (number, required)');
             expect(yargsOptionOf(specs.filter).type).toBe('string');
             expect(String(yargsOptionOf(specs.filter).describe)).toContain('JSON');
             expect(kindOf(z.union([z.literal('x'), z.literal('y')])).kind).toBe('enum');
             expect(kindOf(z.string().optional().nullable()).kind).toBe('string');
+        });
+
+        await it('reads a number only when it needs no guessing', () => {
+            // A bank quote says 4,4 % and 232.000 €: Number() makes NaN of the one and 232 of the other.
+            for (const text of ['4,4', '232.000', '1.234.000', '1.234,56', '-12.500', 'vier', '', '1e3', '0x10']) {
+                expect(numberFromFlag(text)).toBe(null);
+            }
+            expect(numberFromFlag('4.4')).toBe(4.4);
+            expect(numberFromFlag('232000')).toBe(232000);
+            expect(numberFromFlag('-119.5')).toBe(-119.5);
+            expect(numberFromFlag('0.125')).toBe(0.125);
+            expect(numberFromFlag('1234.500')).toBe(1234.5);
+        });
+
+        await it('refuses an ambiguous amount before anything runs, also in a repeated flag', async () => {
+            for (const args of [
+                ['--year', '2.026'],
+                ['--year', '2026', '--ids', '1', '--ids', '2,5'],
+                ['--year', '2026', '--year', '2025'],
+            ]) {
+                const h = harness(dbPath);
+                expect(await run(probe, ['--entityId', 'e1', ...args], h)).toBe(EXIT_INVALID);
+                expect(h.err.join()).toContain('decimal mark');
+            }
+            const h = harness(dbPath);
+            expect(await run(probe, ['--entityId', 'e1', '--year', '-5', '--ids', '1', '--ids', '2.5'], h)).toBe(
+                EXIT_DONE,
+            );
+            expect(ran).toStrictEqual([{ entityId: 'e1', year: -5, ids: [1, 2.5] }]);
         });
 
         await it('turns flags into the input and answers as indented JSON', async () => {

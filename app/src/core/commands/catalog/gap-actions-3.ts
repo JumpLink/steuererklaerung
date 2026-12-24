@@ -621,7 +621,7 @@ const GAP_ACTIONS_3 = {
     // ── The financing: three pure calculations ─────────────────────────────────────────────────────
 
     /**
-     * The repayment plan of a loan. The CLI's `finanzierung darlehen` calls the same `tilgungsplan`.
+     * The repayment plan of a loan.
      */
     financing_loan_plan: defineCatalogAction({
         group: 'financing',
@@ -677,8 +677,7 @@ const GAP_ACTIONS_3 = {
     }),
 
     /**
-     * The mix of tranches of a financing. The CLI's `finanzierung mix` calls the same
-     * `finanzierungsmix`.
+     * The mix of tranches of a financing.
      */
     financing_mix: defineCatalogAction({
         group: 'financing',
@@ -720,8 +719,7 @@ const GAP_ACTIONS_3 = {
     }),
 
     /**
-     * The loan amount a given rate can carry. The CLI's `finanzierung tragbar` calls the same
-     * `maxDarlehen`.
+     * The loan amount a given rate can carry.
      */
     financing_max_loan: defineCatalogAction({
         group: 'financing',
@@ -945,8 +943,7 @@ const GAP_ACTIONS_3 = {
     // ── The deadlines ─────────────────────────────────────────────────────────────────────────────
 
     /**
-     * Notify about the deadlines that are due. The CLI's `fristen notify` calls the same
-     * `listOpenItems`, `buildFristenReminder` and `sendDesktopNotification`.
+     * Notify about the deadlines that are due.
      *
      * It reaches **out of the app** — a desktop notification appears on the screen — so it asks
      * for the person's approval.
@@ -955,7 +952,7 @@ const GAP_ACTIONS_3 = {
         group: 'workspace',
         name: 'notify_deadlines',
         description:
-            'Notify about the deadlines that are due: the overdue ones and the ones due within the lead window. Sends a desktop notification on this machine. Returns what is due and whether the notification was sent.',
+            'Notify about the deadlines that are due: the overdue ones and the ones due within the lead window. Sends a desktop notification on this machine. Returns what is due and whether the notification was sent; an undelivered one fails with its text.',
         schemaVersion: 1,
         input: z.object({
             leadDays: z
@@ -994,12 +991,21 @@ const GAP_ACTIONS_3 = {
                 body: reminder.body,
                 urgency: 'critical',
                 appName: 'Steuererklärung',
+                icon: 'x-office-calendar',
             });
+            // An undelivered reminder fails with its text: a scheduled job must not take silence for
+            // "nothing is due".
+            if (!result.delivered) {
+                throw new Error(
+                    `${reminder.title}\n${reminder.body}\n\n` +
+                        `Die Benachrichtigung ging nicht raus (${result.reason}): ${result.detail}`,
+                );
+            }
             return {
                 due: reminder.items.length,
                 overdue: reminder.overdue,
                 dueSoon: reminder.dueSoon,
-                notified: result.delivered,
+                notified: true,
                 title: reminder.title,
                 message: reminder.body,
             };

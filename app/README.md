@@ -343,82 +343,73 @@ eingereicht/bezahlt. Einmal erfasst, zeigen die Steuertermine ✓ statt zu mahne
 | `filing import-protokoll <pdf..>` | Übertragungsprotokoll(e) aus Mein ELSTER (PDF, braucht `pdftotext`) ins Register übernehmen: Art, Periode, Eingangsdatum (`filedAt`), Transferticket (Notiz) und — USt-VA Kz 83 / USt-Jahr Zeile 118 — das Anmeldungssoll; die Entität folgt der Steuernummer. Bei mehreren Protokollen derselben Erklärung gewinnt der späteste Eingang. `--dry-run` schreibt nichts, `--json`. |
 | `elster filing record-web` | Eine in **Mein ELSTER** (Web-Formular) abgegebene Erklärung erfassen: frischer Snapshot, als `submitted` (`source=web-form`) markiert, mit **Transferticket** vom Übertragungsprotokoll + Register-Eintrag in einem Schritt. |
 
-**`frei-verfuegbar`** — was vom Kontostand einer Entität nicht schon dem Finanzamt oder Lieferanten
+**Frei verfügbar** (`calculate_available_funds`) — was vom Kontostand einer Entität nicht schon dem Finanzamt oder Lieferanten
 gehört: Kontostand − USt seit der letzten Voranmeldung (ab dem Tag nach der letzten im Register
 eingereichten USt-VA) − fällige Steuerzahlungen (aus dem Register: überfällig, ohne Datum oder in den
 nächsten **30 Tagen** fällig — ein App-Fenster, keine gesetzliche Frist) − offene Eingangsrechnungen −
 bestätigte **laufende Kosten**, deren nächste Zahlung in denselben 30 Tagen erwartet wird (die Herleitung nennt
 die Zahl ohne sie, die erste Fassung). Daneben die **Steuerrücklage** des Jahres (dieselbe Schätzung wie die Steuer-Prognose: ESt + GewSt −
 geleistete Vorauszahlungen; negativ = Erstattung). Jeder Posten druckt seine Herleitung; fehlende Daten
-heißen „nicht berechenbar, weil …". Optionen: `--entity`, `--year`, `--today YYYY-MM-DD`, `--json`. MCP:
-`calculate_available_funds` (read-only); in der App die beiden Karten auf der Übersicht.
+heißen „nicht berechenbar, weil …". Felder: `--entityId`, `--year`, `--today YYYY-MM-DD`; in der App die beiden Karten auf der Übersicht.
 
-**`hinweise`** — die Hinweise eines Jahres: je Prüfung der Befund mit den betroffenen Buchungen/Rechnungen und
+**Hinweise** (`list_hints`) — die Hinweise eines Jahres: je Prüfung der Befund mit den betroffenen Buchungen/Rechnungen und
 den Handlungen der App, „Geprüft, ohne Befund: …" oder „Nicht prüfbar, weil …". Dazu je Konto **Kontoauszug
 lückenlos?** (Anfangssaldo + Umsätze = Endsaldo, fortlaufende Auszugsnummern, Monate ohne Umsätze).
-`hinweise ok <key>` markiert den aktuellen Befund als in Ordnung (gespeichert mit Fingerabdruck — ein neuer
-Befund erscheint wieder). Optionen: `--entity`, `--year`, `--today YYYY-MM-DD`, `--alle`, `--json`,
-`--vor-abgabe` (nur, was vor USt-VA und Jahreserklärung zu klären ist: **USt-Abweichung**, **Buchungen ohne
-USt-Angabe**, **§ 13b nicht erkannt?**, **Anlagegut?** und die Warnungen der Geld-Prüfungen). MCP:
-`list_hints` (read-only, Parameter `beforeFiling`), `mark_hint_done` (schreibend). Oberflächen-Tests:
+`mark_hint_done` markiert den aktuellen Befund als in Ordnung (gespeichert mit Fingerabdruck — ein neuer
+Befund erscheint wieder). Felder: `--entityId`, `--year`, `--today YYYY-MM-DD`, `--all`,
+`--beforeFiling` (nur, was vor USt-VA und Jahreserklärung zu klären ist: **USt-Abweichung**, **Buchungen ohne
+USt-Angabe**, **§ 13b nicht erkannt?**, **Anlagegut?** und die Warnungen der Geld-Prüfungen). Oberflächen-Tests:
 `app/dev/hinweise-e2e.sh [shots-dir]`, `app/dev/vor-abgabe-e2e.sh [shots-dir]`.
 
-**`buchungen zu-pruefen`** — die Buchungen „Zu prüfen": unklassifiziert oder nur von einer **Auffangregel**
+**Zu prüfen** (`list_bookings_to_review`) — unklassifiziert oder nur von einer **Auffangregel**
 erfasst (einer allgemeinen Regel, die nach dem Kategorie-Wort der Bank einordnet, nicht nach der
-Gegenseite). Je Buchung Kategorie und die Regel, die gegriffen hat (`--json`: `matchedRule` mit stabiler
-`id`). `buchungen bestaetigen <id>` merkt die aktuelle Kategorie als geprüft — die EÜR ändert sich nicht;
-ändert sich die Kategorie später, ist die Buchung wieder zu prüfen. Optionen: `--entity`, `--year`, `--json`.
-MCP: `list_bookings_to_review` (read-only), `confirm_classification` (schreibend). In der App: Tab „Zu prüfen" im
+Gegenseite). Je Buchung Kategorie und die Regel, die gegriffen hat (`matchedRule` mit stabiler
+`id`). `confirm_classification` merkt die aktuelle Kategorie als geprüft — die EÜR ändert sich nicht;
+ändert sich die Kategorie später, ist die Buchung wieder zu prüfen. In der App: Tab „Zu prüfen" im
 Buchungen-Hub mit „Regel aus Auswahl". Oberflächen-Test: `app/dev/zu-pruefen-e2e.sh [shots-dir]`.
 
-**`buchungen erstattungen`** — Zahlungseingänge, die eine frühere Abbuchung erstatten könnten (Rückgabe,
+**Erstattungen** (`list_refunds`) — Zahlungseingänge, die eine frühere Abbuchung erstatten könnten (Rückgabe,
 Teilerstattung, Rückbuchung): je Eingang die Kandidaten — frühere Ausgaben an dieselbe Gegenseite binnen 365
 Tagen, deren noch nicht erstatteter Betrag reicht; gleicher Betrag zuerst, dann gemeinsame Rechnungs- oder
-Bestellnummer. `buchungen erstattung <id> --ja <kandidat>` verknüpft: die Erstattung erbt Kategorie und
+Bestellnummer. `link_refund --transactionId <id> --originalTransactionId <kandidat>` verknüpft: die Erstattung erbt Kategorie und
 USt-Satz und mindert Ausgabe und Vorsteuer im Jahr und Voranmeldungszeitraum des Eingangs (Quellen:
-`docs/references/tax-sources.md`, „Erstattungen"). `--nein <kandidat>` blendet den Kandidaten dauerhaft aus,
-`--loesen` nimmt die Verknüpfung zurück. Optionen: `--entity`, `--year`, `--json`. MCP: `list_refunds`
-(read-only), `link_refund` / `reject_refund_candidate` (schreibend). In der App: „Gehört das zu dieser Zahlung?" im
+`docs/references/tax-sources.md`, „Erstattungen"). `reject_refund_candidate` blendet den Kandidaten dauerhaft aus,
+`resolve_refund` nimmt die Verknüpfung zurück. In der App: „Gehört das zu dieser Zahlung?" im
 Buchungsdetail und in „Zu prüfen". Oberflächen-Test: `app/dev/erstattungen-e2e.sh [shots-dir]`.
 
-**`buchungen aufteilen <id>`** — eine Buchung in Teile mit eigener Kategorie und eigenem USt-Satz aufteilen
-(Splitbuchung): `--teil "4930=119,00@19" --teil "1800 Privatentnahme"` — ein Teil ohne Betrag nimmt den Rest, die
+**Aufteilen** (`save_split`) — eine Buchung in Teile mit eigener Kategorie und eigenem USt-Satz aufteilen
+(Splitbuchung): `--parts` nimmt die Teile als JSON, ein Teil ohne Betrag nimmt den Rest, die
 Summe ist auf den Cent die Buchung; `--bewirtung` nimmt die Vorlage 70 % Bewirtungskosten / 30 % nicht abziehbar
-(Vorsteuer voll), `--aufheben` hebt die Aufteilung auf und sagt, was danach gilt. Ohne Option zeigt es die Aufteilung.
-Liegt die Buchung in einem schon eingereichten Zeitraum, ändert sich nichts ohne `--trotz-abgabe` (dann ist eine
-berichtigte Erklärung nötig). `buchungen aufteilungen` listet die aufgeteilten Buchungen. Optionen: `--entity`,
-`--year`, `--json`. MCP: `list_splits` (read-only), `save_split` (schreibend). In der App: „Aufteilen"
+(Vorsteuer voll). Ohne `--parts` und `--bewirtung` hebt es die Aufteilung auf und sagt, was danach gilt.
+Liegt die Buchung in einem schon eingereichten Zeitraum, ändert sich nichts ohne `--despiteFiling` (dann ist eine
+berichtigte Erklärung nötig). `list_splits` listet die aufgeteilten Buchungen. In der App: „Aufteilen"
 im Buchungsdetail. Quellen: `docs/references/tax-sources.md`, „Splitbuchung". Oberflächen-Test:
 `app/dev/splitbuchung-e2e.sh [shots-dir]`.
 
-**`laufende-kosten`** — Abbuchungen im festen Abstand (Miete, Software, Versicherung), erkannt über alle
+**Laufende Kosten** (`list_recurring_costs`) — Abbuchungen im festen Abstand (Miete, Software, Versicherung), erkannt über alle
 Buchungen einer Entität: derselbe Empfänger (Name normalisiert), monatlich, viertel-, halbjährlich oder jährlich
 ± 5 Tage, der Betrag darf sich je Zahlung um bis zu 25 % ändern (Preisänderung mit Datum). Monatlich und
 vierteljährlich ab drei Zahlungen, halb- und jährlich ab zwei; „beendet?" nach mehr als 1,5 Abständen ohne
 Zahlung vor der neuesten Buchung. Nicht die wiederkehrenden Rechnungen (eigene Ausgangsrechnungen).
-`laufende-kosten entscheiden <key> --als bestaetigt|abgelehnt|beendet|vorschlag [--abstand …] [--betrag …]`
-speichert die Entscheidung an der Entität (`laufende_kosten`); nur bestätigte zählen in `frei-verfuegbar` und
-fallen aus den Geld-Prüfungen. Optionen: `--entity`, `--json`. MCP: `list_recurring_costs` (read-only),
-`decide_recurring_cost` (schreibend). In der App: Tab „Laufende Kosten" im Buchungen-Hub.
+`decide_recurring_cost --key <key> --status confirmed|refused|ended|proposal [--interval …] [--amount …]`
+speichert die Entscheidung an der Entität (`laufende_kosten`); nur bestätigte zählen in „Frei verfügbar“ und
+fallen aus den Geld-Prüfungen. In der App: Tab „Laufende Kosten" im Buchungen-Hub.
 Oberflächen-Test: `app/dev/laufende-kosten-e2e.sh [shots-dir]`.
 
-**`contracts`** — Verträge (ADR 0004) im Ledger: Anbieter, Vertragsnummer, Konto, Kategorie, Betrag + Zyklus +
+**Verträge** (`list_contracts`, ADR 0004) im Ledger: Anbieter, Vertragsnummer, Konto, Kategorie, Betrag + Zyklus +
 Toleranz, Beginn, Erstlaufzeit, Verlängerung (leer = unbefristet), Kündigungsfrist, Zahlart samt Gläubiger-ID
-und Mandatsreferenz, Status. `contracts` listet sie mit Monatsbetrag und nächster Kündigungsfrist (berechnet,
-nie gespeichert); `contracts speichern [--id …] --entity … --name … [--betrag …] [--zyklus …] …` legt an oder
-ändert (`null` leert ein Feld); `contracts abgleich <id>` zeigt passende Abbuchungen (über Gläubiger-ID,
-Mandatsreferenz, IBAN, Name oder Suchtext) und Befunde: fehlende, zurückgebuchte (Rücklastschrift binnen 60
-Tagen) und geänderte Zahlungen, gemessen an der neuesten Buchung. `contracts buchung <id> <txId> --als
-linked|rejected|none`, `contracts dokument <id> <ref> --rolle …`, `contracts archivieren <id>`;
-`contracts fristen [--tage 90] [--ics datei.ics] [--erinnerung 3m,2m,14d]` für Erinnerung und Kalender (gestaffelte Alarme 3 Monate, 2 Monate und 14 Tage vorher, frei wählbar).
-`contracts vorschlag <ref> [--id <vertrag>] [--entity …] [--json]` liest Laufzeit, Kündigungsfrist, Preis und
-Vertragspartner aus einem Dokument (`paperless:42` oder eine eingebaute Id) und **gibt sie nur aus** — je Feld
-mit Sicherheit, Textstelle und dem bisher eingetragenen Wert; geschrieben wird nichts, dafür ist
-`contracts speichern` da. Braucht den eingeschalteten Assistenten und eine eingerichtete KI; gratis gehostete
-Modelle sind gesperrt, bevor der Text das Gerät verlässt. MCP:
-`list_contracts`, `get_contract`, `match_contract`, `list_contract_deadlines`,
-`suggest_contract_from_document` (read-only), `save_contract`,
-`archive_contract`, `decide_contract_transaction`, `link_contract_document` (schreibend).
+und Mandatsreferenz, Status. `list_contracts` nennt Monatsbetrag und nächste Kündigungsfrist (berechnet, nie
+gespeichert), `get_contract` einen Vertrag mit allem; `save_contract [--id …] --entityId … --name … [--amount …]
+[--cycle …] …` legt an oder ändert (`null` in `--input` leert ein Feld), `archive_contract` archiviert.
+`match_contract` zeigt passende Abbuchungen (über Gläubiger-ID, Mandatsreferenz, IBAN, Name oder Suchtext) und
+Befunde: fehlende, zurückgebuchte (Rücklastschrift binnen 60 Tagen) und geänderte Zahlungen, gemessen an der
+neuesten Buchung; `decide_contract_transaction` und `link_contract_document` ordnen Buchung und Dokument zu.
+`list_contract_deadlines [--days 90] [--reminders 3m,2m,14d]` nennt die Kündigungsfristen, mit `--ics` als
+Kalender (gestaffelte Alarme 3 Monate, 2 Monate und 14 Tage vorher, frei wählbar).
+`suggest_contract_from_document` liest Laufzeit, Kündigungsfrist, Preis und Vertragspartner aus einem Dokument
+(`paperless:42` oder eine eingebaute Id) und **gibt sie nur aus** — je Feld mit Sicherheit, Textstelle und dem
+bisher eingetragenen Wert; geschrieben wird nichts, dafür ist `save_contract` da. Braucht den eingeschalteten
+Assistenten und eine eingerichtete KI; gratis gehostete Modelle sind gesperrt, bevor der Text das Gerät verlässt.
 Oberfläche: die Ansicht **Verträge** in der nativen App (Liste, Detail, Formular, `.ics`-Export) —
 [docs/app/README.md](../docs/app/README.md#14-verträge--laufzeit-kündigungsfristen-abbuchungen).
 

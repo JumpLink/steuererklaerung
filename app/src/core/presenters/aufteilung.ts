@@ -1,6 +1,6 @@
 /**
  * Splitbuchung presenter (Idee 13) — the split of one booking as the surfaces show it, saving it and
- * „Aufteilung aufheben". Shared by the desktop booking detail, the CLI `buchungen aufteilen` and the
+ * „Aufteilung aufheben". Shared by the desktop booking detail, the CLI and the
  * MCP tools.
  *
  * Both writes are guarded: a booking in a period whose return is already filed (filings register) is

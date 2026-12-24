@@ -33,10 +33,11 @@ import { runAction, type RunActionOptions } from '../../core/commands/catalog/ru
 import { secretFieldsOfAction } from '../../core/commands/catalog/risks.ts';
 import { SECRET_FIELD } from '../../core/commands/secret-fields.ts';
 import { redactSecrets } from '../../core/commands/execute.ts';
+import { ensureDemoSeeded } from '../../core/actions/demo-seed.ts';
 import type { ActionDefinition } from '../../core/commands/registry.ts';
 import { TaxModuleOffError } from '../../core/countries/index.ts';
 import { refuseTaxRule } from '../../core/countries/refuse.ts';
-import { flagSpecsOf, kindOf, yargsOptionOf, type FlagSpec } from './catalog-flags.ts';
+import { flagSpecsOf, kindOf, numberFromFlag, yargsOptionOf, type FlagSpec } from './catalog-flags.ts';
 
 export const EXIT_DONE = 0;
 export const EXIT_FAILED = 1;
@@ -159,6 +160,17 @@ async function readInputObject(spec: unknown, deps: CliDeps): Promise<Record<str
     return parsed;
 }
 
+function numberOf(spec: FlagSpec, raw: unknown): number {
+    const value = Array.isArray(raw) ? null : numberFromFlag(String(raw));
+    if (value === null) {
+        throw invalid(
+            `--${spec.name} ${String(raw)}: write one number with a point as the decimal mark and no ` +
+                'thousands separator, e.g. 4.4 or 232000.',
+        );
+    }
+    return value;
+}
+
 /** The value a flag was given, in the form the schema wants. `undefined` when it was not given. */
 function valueOf(spec: FlagSpec, raw: unknown, deps: CliDeps): unknown {
     if (raw === undefined) return undefined;
@@ -168,6 +180,10 @@ function valueOf(spec: FlagSpec, raw: unknown, deps: CliDeps): unknown {
         } catch {
             throw invalid(`--${spec.name} is not valid JSON.`);
         }
+    }
+    if (spec.kind.kind === 'number') return numberOf(spec, raw);
+    if (spec.kind.kind === 'array' && spec.kind.item === 'number') {
+        return (raw as unknown[]).map((item) => numberOf(spec, item));
     }
     if (spec.kind.kind === 'binary') {
         try {
@@ -321,6 +337,8 @@ async function runChecked(action: ActionDefinition, argv: Record<string, unknown
         }
     }
 
+    // A fresh demo has bookings but no invoices or receipts until it is seeded. A no-op outside the demo.
+    await ensureDemoSeeded();
     const answer = await runAction(action.name, input, { ...deps.run, origin: 'cli', action });
     const reason = action.rejection?.(answer);
     if (reason) {

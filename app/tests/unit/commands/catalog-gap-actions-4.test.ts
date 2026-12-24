@@ -57,7 +57,7 @@ function readJournal(dbPath: string) {
     }
 }
 
-/** The nine actions this slice adds. */
+/** The ten actions this slice adds. */
 const NEW_ACTIONS = [
     'init_archive_key',
     'rotate_archive_key',
@@ -68,6 +68,7 @@ const NEW_ACTIONS = [
     'write_deadlines_ics',
     'write_recurring_invoices_ics',
     'notify_recurring_invoices',
+    'write_revenue_listing',
 ] as const;
 
 export default async () => {
@@ -179,7 +180,7 @@ export default async () => {
         });
 
         await it('offers the actions without a secret to the agent', async () => {
-            for (const name of ['write_deadlines_ics', 'write_recurring_invoices_ics', 'notify_recurring_invoices']) {
+            for (const name of NEW_ACTIONS.slice(-4)) {
                 expect(isPersonOnly(name)).toBe(false);
                 expect(secretFieldsOf(name)).toStrictEqual([]);
                 expect(mayBeGenerated(name)).toBe(true);
@@ -257,6 +258,38 @@ export default async () => {
             // Without `out` the text comes back and NOTHING is written.
             const text = (await runAction('write_recurring_invoices_ics', {}, RUN)) as { ics: string };
             expect(text.ics).toContain('BEGIN:VCALENDAR');
+        });
+
+        await it('adds the tax dates to the deadline feed only when asked', async () => {
+            useDemoManifest();
+            const out = join(dir, 'fristen.ics');
+            const plain = (await runAction('write_deadlines_ics', { out }, RUN)) as { events: number };
+            const full = (await runAction('write_deadlines_ics', { out, includeTaxDates: true }, RUN)) as {
+                events: number;
+            };
+            expect(full.events).toBeGreaterThan(plain.events);
+            expect(readFileSync(out, 'utf8')).toContain('[Tax]');
+        });
+
+        await it('writes the revenue listing as a file and repeats its total and its warning', async () => {
+            useDemoManifest();
+            const out = join(dir, 'umsatz.csv');
+            const input = { entityId: 'gbr', year: 2025 };
+            const listing = (await runAction('build_revenue_listing', input, RUN)) as {
+                rows: unknown[];
+                totalNet: number;
+                coverage: { warning: string | null };
+            };
+            const written = (await runAction('write_revenue_listing', { ...input, format: 'csv', out }, RUN)) as {
+                bytes: number;
+                rows: number;
+                totalNet: number;
+                warning: string | null;
+            };
+            expect(readFileSync(out).length).toBe(written.bytes);
+            expect(written.rows).toBe(listing.rows.length);
+            expect(written.totalNet).toBe(listing.totalNet);
+            expect(written.warning).toBe(listing.coverage.warning);
         });
 
         await it('reminds about the recurring invoices and says what it did', async () => {

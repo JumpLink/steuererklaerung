@@ -27,7 +27,7 @@ import { initArchiveKey, rotateArchiveKey, type KeyResult } from '../../archive/
 import { generatePassphrase } from '../../archive/passphrase.ts';
 import { loadManifest } from '../../config/manifest.ts';
 import { defaultEntityFor } from '../../config/entities.ts';
-import { resolveEntityElster } from '../../config/index.ts';
+import { loadPaperlessConfig, resolveEntityElster } from '../../config/index.ts';
 import { getEricStatus, parseEricVersion, applyEricHome } from '../../actions/elster/eric-status.ts';
 import { ericWarningText, outdatedWarning } from '../../actions/elster/eric-warnings.ts';
 import { buildKontoabfrageEds, KONTOABFRAGE_DATENART_VERSION } from '../../elster/kontoabfrage-xml.ts';
@@ -35,8 +35,11 @@ import type { KontoabfrageQuery, KontoabfrageSteuerart } from '../../elster/kont
 import { fehlendeAnmeldungen, parseKontoabfrage } from '../../elster/kontoabfrage-parse.ts';
 import { clearPinFromKeyring, resolveElsterPin, storePinInKeyring } from '../../elster/pin.ts';
 import { listOpenItems } from '../../actions/fristen.ts';
-import { buildFristenIcsEvents } from '../../actions/fristen-reminder.ts';
+import { buildFristenIcsEvents, buildTaxIcsEvents } from '../../actions/fristen-reminder.ts';
+import { listSteuertermine } from '../../actions/steuertermine.ts';
+import { listOffeneSteuerzahlungen } from '../../actions/steuerzahlungen.ts';
 import { buildIcs } from '../../actions/ics.ts';
+import { UMSATZ_FORMATS, buildUmsatzAufstellung, writeUmsatzAufstellung } from '../../actions/umsatz-aufstellung.ts';
 import { recurringDashboard, recurringIcs } from '../../actions/recurring-invoices.ts';
 import { buildReminder } from '../../invoices/recurring.ts';
 import { storeMailEingangPassword } from '../../mail/mail-eingang-secret.ts';
@@ -490,15 +493,62 @@ const GAP_ACTIONS_4 = {
         description:
             'Write the open items that have a due date as a subscribable iCalendar feed (VEVENT with a VALARM) to a file. Returns the path and the number of events.',
         schemaVersion: 1,
-        input: z.object({ out: z.string().min(1).describe('The file to write (.ics). An existing file is replaced.') }),
+        input: z.object({
+            out: z.string().min(1).describe('The file to write (.ics). An existing file is replaced.'),
+            includeTaxDates: z
+                .boolean()
+                .optional()
+                .describe(
+                    'Also write the tax returns that are not filed yet and the filed amounts that are not paid yet.',
+                ),
+        }),
         effects: 'local',
         onCopy: 'here',
         approval: true,
         approvalReason: 'It writes a file at a path the caller names, replacing what is there.',
         run: async (input) => {
             const events = buildFristenIcsEvents(await listOpenItems());
+            if (input.includeTaxDates) {
+                events.push(...buildTaxIcsEvents(listSteuertermine(), listOffeneSteuerzahlungen()));
+            }
             writeFileSync(input.out, buildIcs(events, { dtstamp: icsStamp(), calName: 'Fristen-Wächter' }));
             return { written: input.out, events: events.length };
+        },
+    }),
+
+    /**
+     * The revenue listing of `build_revenue_listing` as a file. The answer repeats the total and the
+     * coverage warning: the file goes to an office, and a short figure must not leave unseen.
+     */
+    write_revenue_listing: defineCatalogAction({
+        group: 'workspace',
+        name: 'write_revenue_listing',
+        description:
+            'Write the revenue listing (Umsatzaufstellung) of an entity and year to a file: the PDF is the attachment for a tax office, the CSV is for checking it. Returns the path, the size, the number of rows, the net total and a warning when the bookings do not cover the whole year. To get the listing as data, use build_revenue_listing.',
+        schemaVersion: 1,
+        input: z.object({
+            entityId: z.string().min(1).describe('The entity the listing is about, by its id.'),
+            year: z.number().int().min(1990).max(2100).describe('The year the listing is about, e.g. 2025.'),
+            format: z.enum(UMSATZ_FORMATS).describe('The file format.'),
+            out: z.string().min(1).describe('The file to write. An existing file is replaced.'),
+        }),
+        effects: 'local',
+        onCopy: 'here',
+        approval: true,
+        approvalReason: 'It writes a file at a path the caller names, replacing what is there.',
+        run: async (input) => {
+            const report = await buildUmsatzAufstellung(loadPaperlessConfig(), {
+                entityId: input.entityId,
+                year: input.year,
+            });
+            const { bytes } = await writeUmsatzAufstellung(report, input.format, input.out);
+            return {
+                written: input.out,
+                bytes,
+                rows: report.rows.length,
+                totalNet: report.totalNet,
+                warning: report.coverage.warning,
+            };
         },
     }),
 

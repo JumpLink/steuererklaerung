@@ -164,8 +164,8 @@ msgstr "API-Token"
 #: src/frontends/desktop/views/projekt-form-dialog.ts:174
 #: src/frontends/desktop/views/rechnung-detail-dialog.ts:490
 #: src/frontends/desktop/views/umbuchen-dialog.ts:217
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:104
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:385
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:103
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:384
 #: src/frontends/desktop/views/wiederkehrend-dialog.ts:194
 #: src/frontends/desktop/views/zeit-projekt-dialog.ts:42
 msgid "Save"
@@ -2050,36 +2050,44 @@ msgstr "Der Tag \"Neu\" existiert im DMS nicht; ohne ihn hochgeladen."
 msgid "This DMS cannot ingest documents."
 msgstr "Dieses DMS kann keine Dokumente aufnehmen."
 
-#: src/core/actions/fristen-reminder.ts:58
+#: src/core/actions/fristen-reminder.ts:60
 msgid "{n} deadline"
 msgid_plural "{n} deadlines"
 msgstr[0] "{n} Frist"
 msgstr[1] "{n} Fristen"
 
-#: src/core/actions/fristen-reminder.ts:59
+#: src/core/actions/fristen-reminder.ts:61
 msgid ", {n} overdue"
 msgstr ", {n} überfällig"
 
-#: src/core/actions/fristen-reminder.ts:60
+#: src/core/actions/fristen-reminder.ts:62
 msgid ", {n} in {days} days or sooner"
 msgstr ", {n} in {days} Tagen oder früher"
 
-#: src/core/actions/fristen-reminder.ts:63
-#: src/core/actions/fristen-reminder.ts:85
+#: src/core/actions/fristen-reminder.ts:65
+#: src/core/actions/fristen-reminder.ts:87
 msgid "OVERDUE"
 msgstr "ÜBERFÄLLIG"
 
-#: src/core/actions/fristen-reminder.ts:63
+#: src/core/actions/fristen-reminder.ts:65
 msgid "due soon"
 msgstr "bald fällig"
 
-#: src/core/actions/fristen-reminder.ts:67
+#: src/core/actions/fristen-reminder.ts:69
 msgid "… and {n} more"
 msgstr "… und {n} weitere"
 
-#: src/core/actions/fristen-reminder.ts:85
+#: src/core/actions/fristen-reminder.ts:87
 msgid "[Open]"
 msgstr "[Offen]"
+
+#: src/core/actions/fristen-reminder.ts:109
+msgid "[Tax]"
+msgstr "[Steuer]"
+
+#: src/core/actions/fristen-reminder.ts:119
+msgid "[Tax payment]"
+msgstr "[Steuerzahlung]"
 
 #: src/core/actions/invoices/payment-link.ts:23
 msgid "There is no transaction {id} on the accounts of this entity."
@@ -7367,7 +7375,7 @@ msgstr ""
 #: src/frontends/desktop/views/umbuchen-dialog.ts:140
 #: src/frontends/desktop/views/umbuchen-dialog.ts:148
 #: src/frontends/desktop/views/vertrag-detail-dialog.ts:144
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:175
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:174
 msgid "Category"
 msgstr "Kategorie"
 
@@ -8015,9 +8023,9 @@ msgstr "Gesellschafter"
 
 #: src/frontends/desktop/views/einstellungen/abschluss.ts:282
 #: src/frontends/desktop/views/laufende-kosten-view.ts:295
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:201
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:398
-#: src/frontends/desktop/views/vertrag-labels.ts:160
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:200
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:397
+#: src/frontends/desktop/views/vertrag-labels.ts:159
 msgid "Amount (€)"
 msgstr "Betrag (€)"
 
@@ -8304,7 +8312,7 @@ msgstr "Angaben für die Anlage-EÜR / Steuererklärung."
 #: src/frontends/desktop/views/setup-assistant.ts:275
 #: src/frontends/desktop/views/setup-assistant.ts:351
 #: src/frontends/desktop/views/setup-assistant.ts:608
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:168
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:167
 msgid "Name"
 msgstr "Name"
 
@@ -8529,8 +8537,8 @@ msgstr "Wie ausgehende Rechnungen dieser Entität erzeugt werden."
 
 #: src/frontends/desktop/views/einstellungen/dms-invoicing.ts:154
 #: src/frontends/desktop/views/vertrag-detail-dialog.ts:142
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:170
-#: src/frontends/desktop/views/vertrag-labels.ts:158
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:169
+#: src/frontends/desktop/views/vertrag-labels.ts:157
 msgid "Provider"
 msgstr "Anbieter"
 
@@ -10676,7 +10684,7 @@ msgstr "Buchung aktualisiert"
 #: src/frontends/desktop/views/herleitung-dialog.ts:464
 #: src/frontends/desktop/views/projekt-detail-dialog.ts:294
 #: src/frontends/desktop/views/vertrag-detail-dialog.ts:442
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:391
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:390
 msgid "Could not save"
 msgstr "Konnte nicht speichern"
 
@@ -11310,7 +11318,7 @@ msgstr "Belege → Paperless"
 #: src/frontends/desktop/views/kontakt-form-dialog.ts:110
 #: src/frontends/desktop/views/projekt-form-dialog.ts:165
 #: src/frontends/desktop/views/rechnung-form-dialog.ts:426
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:377
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:376
 msgid "Saving …"
 msgstr "Speichere …"
 
@@ -13635,7 +13643,7 @@ msgstr "Vorlage"
 #: src/frontends/desktop/views/rechnung-versand-dialog.ts:62
 #: src/frontends/desktop/views/rechnung-versand-dialog.ts:316
 #: src/frontends/desktop/views/vertrag-detail-dialog.ts:147
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:182
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:181
 msgid "Note"
 msgstr "Hinweis"
 
@@ -15003,7 +15011,7 @@ msgstr "fehlende, zurückgebuchte oder geänderte Abbuchungen"
 #: src/frontends/desktop/views/vertraege-view.ts:186
 #: src/frontends/desktop/views/vertraege-view.ts:206
 #: src/frontends/desktop/views/vertraege-view.ts:277
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:94
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:93
 msgid "New contract"
 msgstr "Neuer Vertrag"
 
@@ -15083,7 +15091,7 @@ msgstr "Fristen exportiert"
 
 #: src/frontends/desktop/views/vertrag-detail-dialog.ts:66
 #: src/frontends/desktop/views/vertrag-detail-dialog.ts:125
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:167
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:166
 msgid "Contract"
 msgstr "Vertrag"
 
@@ -15109,18 +15117,18 @@ msgid "no amount recorded"
 msgstr "kein Betrag erfasst"
 
 #: src/frontends/desktop/views/vertrag-detail-dialog.ts:143
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:174
-#: src/frontends/desktop/views/vertrag-labels.ts:159
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:173
+#: src/frontends/desktop/views/vertrag-labels.ts:158
 msgid "Contract number"
 msgstr "Vertragsnummer"
 
 #: src/frontends/desktop/views/vertrag-detail-dialog.ts:145
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:216
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:215
 msgid "Paid from"
 msgstr "Bezahlt von"
 
 #: src/frontends/desktop/views/vertrag-detail-dialog.ts:146
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:223
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:222
 msgid "Payment method"
 msgstr "Zahlungsweise"
 
@@ -15129,7 +15137,7 @@ msgid "{n} payments · {first} to {last}"
 msgstr "{n} Zahlungen · {first} bis {last}"
 
 #: src/frontends/desktop/views/vertrag-detail-dialog.ts:178
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:236
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:235
 msgid "Term and notice period"
 msgstr "Laufzeit und Kündigungsfrist"
 
@@ -15143,7 +15151,7 @@ msgid "Notice deadline"
 msgstr "Kündigungsfrist"
 
 #: src/frontends/desktop/views/vertrag-detail-dialog.ts:185
-#: src/frontends/desktop/views/vertrag-labels.ts:109
+#: src/frontends/desktop/views/vertrag-labels.ts:108
 msgid "{n} day left"
 msgid_plural "{n} days left"
 msgstr[0] "noch {n} Tag"
@@ -15178,9 +15186,9 @@ msgid "Term"
 msgstr "Laufzeit"
 
 #: src/frontends/desktop/views/vertrag-detail-dialog.ts:209
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:256
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:402
-#: src/frontends/desktop/views/vertrag-labels.ts:165
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:255
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:401
+#: src/frontends/desktop/views/vertrag-labels.ts:164
 msgid "Notice period"
 msgstr "Kündigungsfrist"
 
@@ -15365,19 +15373,19 @@ msgstr "Vertrag archiviert"
 msgid "Could not archive"
 msgstr "Konnte nicht archivieren"
 
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:41
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:40
 msgid "(not stated)"
 msgstr "(nicht angegeben)"
 
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:94
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:93
 msgid "Edit contract"
 msgstr "Vertrag bearbeiten"
 
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:121
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:120
 msgid "Take the data from a document"
 msgstr "Die Daten aus einem Dokument übernehmen"
 
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:123
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:122
 msgid ""
 "Reads term, notice period and price off a document in the document store and "
 "offers them field by field. Only Save writes anything."
@@ -15386,32 +15394,32 @@ msgstr ""
 "Dokumentenspeicher und schlägt sie Feld für Feld vor. Geschrieben wird erst "
 "beim Speichern."
 
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:126
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:125
 msgid "Document (reference)"
 msgstr "Dokument (Referenz)"
 
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:127
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:126
 msgid "The reference in the document store, e.g. paperless:42."
 msgstr "Die Referenz im Dokumentenspeicher, z. B. paperless:42."
 
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:163
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:162
 msgid "Fields filled in — check them and save"
 msgstr "Felder eingetragen — prüfen und speichern"
 
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:173
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:172
 msgid "As it appears on bank statements — that is how debits are matched."
 msgstr ""
 "So, wie er auf Kontoauszügen steht — darüber werden Abbuchungen erkannt."
 
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:177
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:176
 msgid "Status"
 msgstr "Status"
 
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:198
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:197
 msgid "Payment"
 msgstr "Zahlung"
 
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:199
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:198
 msgid ""
 "What it costs and how often. The monthly figure in the list is derived from "
 "these two."
@@ -15419,17 +15427,17 @@ msgstr ""
 "Was er kostet und wie oft. Der Monatsbetrag in der Liste wird aus diesen "
 "beiden abgeleitet."
 
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:203
-#: src/frontends/desktop/views/vertrag-labels.ts:161
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:202
+#: src/frontends/desktop/views/vertrag-labels.ts:160
 msgid "Interval"
 msgstr "Intervall"
 
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:209
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:399
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:208
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:398
 msgid "Tolerance (€)"
 msgstr "Toleranz (€)"
 
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:213
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:212
 msgid ""
 "How far a debit may differ from the amount and still count as the expected "
 "payment."
@@ -15437,11 +15445,11 @@ msgstr ""
 "Wie weit eine Abbuchung vom Betrag abweichen darf und trotzdem als die "
 "erwartete Zahlung gilt."
 
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:221
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:220
 msgid "No accounts imported yet"
 msgstr "Noch keine Konten importiert"
 
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:238
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:237
 msgid ""
 "The notice deadline is derived from these, never stored — a start date and a "
 "notice period are what it takes."
@@ -15449,56 +15457,56 @@ msgstr ""
 "Die Kündigungsfrist wird hieraus abgeleitet, nie gespeichert — es braucht "
 "ein Startdatum und eine Kündigungsfrist."
 
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:241
-#: src/frontends/desktop/views/vertrag-labels.ts:162
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:240
+#: src/frontends/desktop/views/vertrag-labels.ts:161
 msgid "Start (YYYY-MM-DD)"
 msgstr "Beginn (JJJJ-MM-TT)"
 
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:243
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:400
-#: src/frontends/desktop/views/vertrag-labels.ts:163
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:242
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:399
+#: src/frontends/desktop/views/vertrag-labels.ts:162
 msgid "Initial term (months)"
 msgstr "Erstlaufzeit (Monate)"
 
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:247
-#: src/frontends/desktop/views/vertrag-labels.ts:167
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:246
+#: src/frontends/desktop/views/vertrag-labels.ts:166
 msgid "Renews automatically"
 msgstr "Verlängert sich automatisch"
 
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:248
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:247
 msgid "Off: the contract ends with its term, with no notice needed."
 msgstr "Aus: Der Vertrag endet mit seiner Laufzeit, ohne Kündigung."
 
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:252
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:401
-#: src/frontends/desktop/views/vertrag-labels.ts:164
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:251
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:400
+#: src/frontends/desktop/views/vertrag-labels.ts:163
 msgid "Renewal (months)"
 msgstr "Verlängerung (Monate)"
 
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:255
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:254
 msgid "Empty: it runs indefinitely and can be cancelled at any time."
 msgstr "Leer: Er läuft unbefristet und ist jederzeit kündbar."
 
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:258
-#: src/frontends/desktop/views/vertrag-labels.ts:166
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:257
+#: src/frontends/desktop/views/vertrag-labels.ts:165
 msgid "Notice period unit"
 msgstr "Einheit der Kündigungsfrist"
 
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:263
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:262
 msgid "End (YYYY-MM-DD)"
 msgstr "Ende (JJJJ-MM-TT)"
 
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:264
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:263
 msgid "Set once the end is known — after giving notice or for a fixed term."
 msgstr ""
 "Setzen, sobald das Ende feststeht — nach einer Kündigung oder bei fester "
 "Laufzeit."
 
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:281
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:280
 msgid "Recognising the debits"
 msgstr "Abbuchungen erkennen"
 
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:283
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:282
 msgid ""
 "Which bookings belong to this contract. A creditor ID or mandate reference "
 "is the strongest match and holds even when the debit moves to another "
@@ -15508,218 +15516,218 @@ msgstr ""
 "sind der stärkste Treffer und gelten auch, wenn die Abbuchung auf ein "
 "anderes Konto umzieht."
 
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:286
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:285
 msgid "SEPA creditor ID"
 msgstr "SEPA-Creditor-ID"
 
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:287
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:286
 msgid "Mandate reference"
 msgstr "Mandatsreferenz"
 
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:288
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:287
 msgid "Provider IBAN"
 msgstr "IBAN des Anbieters"
 
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:289
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:288
 msgid "Extra text to match"
 msgstr "Zusätzlicher Suchtext"
 
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:291
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:290
 msgid "DMS correspondent"
 msgstr "Korrespondent im DMS"
 
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:295
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:294
 msgid "The reference of the sender in the document store, e.g. paperless:42."
 msgstr "Die Referenz des Absenders im Dokumentenspeicher, z. B. paperless:42."
 
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:325
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:324
 msgid "The contract needs a name."
 msgstr "Der Vertrag braucht einen Namen."
 
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:337
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:336
 msgid "“{field}” is not a number."
 msgstr "„{field}“ ist keine Zahl."
 
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:345
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:344
 msgid "A notice period needs both a number and a unit."
 msgstr "Eine Kündigungsfrist braucht eine Zahl und eine Einheit."
 
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:381
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:380
 msgid "Contract updated"
 msgstr "Vertrag aktualisiert"
 
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:381
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:380
 msgid "Contract created"
 msgstr "Vertrag angelegt"
 
-#: src/frontends/desktop/views/vertrag-labels.ts:29
+#: src/frontends/desktop/views/vertrag-labels.ts:28
 msgctxt "payment interval"
 msgid "monthly"
 msgstr "monatlich"
 
-#: src/frontends/desktop/views/vertrag-labels.ts:30
+#: src/frontends/desktop/views/vertrag-labels.ts:29
 msgctxt "payment interval"
 msgid "quarterly"
 msgstr "vierteljährlich"
 
-#: src/frontends/desktop/views/vertrag-labels.ts:31
+#: src/frontends/desktop/views/vertrag-labels.ts:30
 msgctxt "payment interval"
 msgid "half-yearly"
 msgstr "halbjährlich"
 
-#: src/frontends/desktop/views/vertrag-labels.ts:32
+#: src/frontends/desktop/views/vertrag-labels.ts:31
 msgctxt "payment interval"
 msgid "yearly"
 msgstr "jährlich"
 
-#: src/frontends/desktop/views/vertrag-labels.ts:36
+#: src/frontends/desktop/views/vertrag-labels.ts:35
 msgctxt "notice period unit"
 msgid "days"
 msgstr "Tage"
 
-#: src/frontends/desktop/views/vertrag-labels.ts:37
+#: src/frontends/desktop/views/vertrag-labels.ts:36
 msgctxt "notice period unit"
 msgid "weeks"
 msgstr "Wochen"
 
-#: src/frontends/desktop/views/vertrag-labels.ts:38
+#: src/frontends/desktop/views/vertrag-labels.ts:37
 msgctxt "notice period unit"
 msgid "months"
 msgstr "Monate"
 
-#: src/frontends/desktop/views/vertrag-labels.ts:42
+#: src/frontends/desktop/views/vertrag-labels.ts:41
 msgctxt "payment method"
 msgid "Direct debit"
 msgstr "Lastschrift"
 
-#: src/frontends/desktop/views/vertrag-labels.ts:43
+#: src/frontends/desktop/views/vertrag-labels.ts:42
 msgctxt "payment method"
 msgid "Bank transfer"
 msgstr "Überweisung"
 
-#: src/frontends/desktop/views/vertrag-labels.ts:44
+#: src/frontends/desktop/views/vertrag-labels.ts:43
 msgctxt "payment method"
 msgid "Card"
 msgstr "Karte"
 
-#: src/frontends/desktop/views/vertrag-labels.ts:45
+#: src/frontends/desktop/views/vertrag-labels.ts:44
 msgctxt "payment method"
 msgid "PayPal"
 msgstr "PayPal"
 
-#: src/frontends/desktop/views/vertrag-labels.ts:46
+#: src/frontends/desktop/views/vertrag-labels.ts:45
 msgctxt "payment method"
 msgid "Other"
 msgstr "Sonstiges"
 
-#: src/frontends/desktop/views/vertrag-labels.ts:50
+#: src/frontends/desktop/views/vertrag-labels.ts:49
 msgctxt "contract status"
 msgid "Active"
 msgstr "Aktiv"
 
-#: src/frontends/desktop/views/vertrag-labels.ts:51
+#: src/frontends/desktop/views/vertrag-labels.ts:50
 msgctxt "contract status"
 msgid "Cancelled"
 msgstr "Gekündigt"
 
-#: src/frontends/desktop/views/vertrag-labels.ts:52
+#: src/frontends/desktop/views/vertrag-labels.ts:51
 msgctxt "contract status"
 msgid "Ended"
 msgstr "Beendet"
 
-#: src/frontends/desktop/views/vertrag-labels.ts:53
+#: src/frontends/desktop/views/vertrag-labels.ts:52
 msgctxt "contract status"
 msgid "Archived"
 msgstr "Archiviert"
 
-#: src/frontends/desktop/views/vertrag-labels.ts:66
+#: src/frontends/desktop/views/vertrag-labels.ts:65
 msgctxt "booking matched by"
 msgid "creditor ID"
 msgstr "Creditor-ID"
 
-#: src/frontends/desktop/views/vertrag-labels.ts:67
+#: src/frontends/desktop/views/vertrag-labels.ts:66
 msgctxt "booking matched by"
 msgid "mandate reference"
 msgstr "Mandatsreferenz"
 
-#: src/frontends/desktop/views/vertrag-labels.ts:68
+#: src/frontends/desktop/views/vertrag-labels.ts:67
 msgctxt "booking matched by"
 msgid "contract number"
 msgstr "Vertragsnummer"
 
-#: src/frontends/desktop/views/vertrag-labels.ts:69
+#: src/frontends/desktop/views/vertrag-labels.ts:68
 msgctxt "booking matched by"
 msgid "IBAN"
 msgstr "IBAN"
 
-#: src/frontends/desktop/views/vertrag-labels.ts:70
+#: src/frontends/desktop/views/vertrag-labels.ts:69
 msgctxt "booking matched by"
 msgid "provider name"
 msgstr "Name des Anbieters"
 
-#: src/frontends/desktop/views/vertrag-labels.ts:71
+#: src/frontends/desktop/views/vertrag-labels.ts:70
 msgctxt "booking matched by"
 msgid "matching text"
 msgstr "Suchtext"
 
-#: src/frontends/desktop/views/vertrag-labels.ts:75
+#: src/frontends/desktop/views/vertrag-labels.ts:74
 msgctxt "document role"
 msgid "Contract"
 msgstr "Vertrag"
 
-#: src/frontends/desktop/views/vertrag-labels.ts:76
+#: src/frontends/desktop/views/vertrag-labels.ts:75
 msgctxt "document role"
 msgid "Invoice"
 msgstr "Rechnung"
 
-#: src/frontends/desktop/views/vertrag-labels.ts:77
+#: src/frontends/desktop/views/vertrag-labels.ts:76
 msgctxt "document role"
 msgid "Notice of termination"
 msgstr "Kündigung"
 
-#: src/frontends/desktop/views/vertrag-labels.ts:78
+#: src/frontends/desktop/views/vertrag-labels.ts:77
 msgctxt "document role"
 msgid "Confirmation"
 msgstr "Bestätigung"
 
-#: src/frontends/desktop/views/vertrag-labels.ts:79
+#: src/frontends/desktop/views/vertrag-labels.ts:78
 msgctxt "document role"
 msgid "Other"
 msgstr "Sonstiges"
 
-#: src/frontends/desktop/views/vertrag-labels.ts:93
+#: src/frontends/desktop/views/vertrag-labels.ts:92
 msgid "give notice by {date} → ends {end}"
 msgstr "kündigen bis {date} → Ende {end}"
 
-#: src/frontends/desktop/views/vertrag-labels.ts:99
+#: src/frontends/desktop/views/vertrag-labels.ts:98
 msgid "cancellable any time, earliest on {date}"
 msgstr "jederzeit kündbar, frühestens zum {date}"
 
-#: src/frontends/desktop/views/vertrag-labels.ts:110
+#: src/frontends/desktop/views/vertrag-labels.ts:109
 msgid "any time"
 msgstr "jederzeit"
 
-#: src/frontends/desktop/views/vertrag-labels.ts:118
+#: src/frontends/desktop/views/vertrag-labels.ts:117
 msgid "{date}: payment missing"
 msgstr "{date}: Zahlung fehlt"
 
-#: src/frontends/desktop/views/vertrag-labels.ts:119
+#: src/frontends/desktop/views/vertrag-labels.ts:118
 msgid "{date}: payment of {amount} € missing"
 msgstr "{date}: Zahlung von {amount} € fehlt"
 
-#: src/frontends/desktop/views/vertrag-labels.ts:125
+#: src/frontends/desktop/views/vertrag-labels.ts:124
 msgid "{date}: {amount} € returned"
 msgstr "{date}: {amount} € zurückgebucht"
 
-#: src/frontends/desktop/views/vertrag-labels.ts:128
+#: src/frontends/desktop/views/vertrag-labels.ts:127
 msgid "no account data since {date} — refresh the import"
 msgstr "keine Kontodaten seit {date} — Import aktualisieren"
 
-#: src/frontends/desktop/views/vertrag-labels.ts:130
+#: src/frontends/desktop/views/vertrag-labels.ts:129
 msgid "{date}: amount changed to {amount} € instead of {expected} €"
 msgstr "{date}: Betrag geändert auf {amount} € statt {expected} €"
 
-#: src/frontends/desktop/views/vertrag-labels.ts:144
+#: src/frontends/desktop/views/vertrag-labels.ts:143
 msgid ""
 "A price increase can open a special right to cancel — check the provider’s "
 "notice and its deadline."
@@ -15727,19 +15735,19 @@ msgstr ""
 "Eine Preiserhöhung kann ein Sonderkündigungsrecht auslösen — Mitteilung des "
 "Anbieters und deren Frist prüfen."
 
-#: src/frontends/desktop/views/vertrag-labels.ts:173
+#: src/frontends/desktop/views/vertrag-labels.ts:172
 msgid "not stated"
 msgstr "nicht angegeben"
 
-#: src/frontends/desktop/views/vertrag-labels.ts:176
+#: src/frontends/desktop/views/vertrag-labels.ts:175
 msgid "yes"
 msgstr "ja"
 
-#: src/frontends/desktop/views/vertrag-labels.ts:176
+#: src/frontends/desktop/views/vertrag-labels.ts:175
 msgid "no"
 msgstr "nein"
 
-#: src/frontends/desktop/views/vertrag-labels.ts:180
+#: src/frontends/desktop/views/vertrag-labels.ts:179
 msgid "{n} month"
 msgid_plural "{n} months"
 msgstr[0] "{n} Monat"

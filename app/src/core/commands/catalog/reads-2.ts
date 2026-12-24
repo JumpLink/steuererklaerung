@@ -463,8 +463,7 @@ export const READ_ACTIONS_2 = {
     // ── The revenue listing ──────────────────────────────────────────────────────────────────
 
     /**
-     * The revenue listing (Umsatzaufstellung) of an entity and year. The CLI's
-     * `umsatz-aufstellung` calls the same `buildUmsatzAufstellung`.
+     * The revenue listing (Umsatzaufstellung) of an entity and year.
      */
     build_revenue_listing: defineCatalogAction({
         group: 'elster',
@@ -513,7 +512,7 @@ export const READ_ACTIONS_2 = {
     // ── The financing calculations ───────────────────────────────────────────────────────────
 
     /**
-     * The financing need of a plan. The CLI's `finanzierung bedarf` calls the same `berechneBedarf`.
+     * The financing need of a plan.
      */
     compute_financing_need: defineCatalogAction({
         group: 'financing',
@@ -541,8 +540,7 @@ export const READ_ACTIONS_2 = {
     }),
 
     /**
-     * The household budget of a plan. The CLI's `finanzierung haushalt` calls the same
-     * `berechneHaushalt`.
+     * The household budget of a plan.
      */
     compute_household_budget: defineCatalogAction({
         group: 'financing',
@@ -562,8 +560,7 @@ export const READ_ACTIONS_2 = {
     }),
 
     /**
-     * The scenarios of a financing plan. The CLI's `finanzierung szenario` calls the same
-     * `berechneSzenarien`.
+     * The scenarios of a financing plan.
      */
     compute_financing_scenarios: defineCatalogAction({
         group: 'financing',
@@ -589,8 +586,7 @@ export const READ_ACTIONS_2 = {
     }),
 
     /**
-     * The documents a financing plan needs. The CLI's `finanzierung unterlagen` calls the same
-     * `berechneUnterlagen`.
+     * The documents a financing plan needs.
      */
     compute_financing_documents: defineCatalogAction({
         group: 'financing',
@@ -1145,9 +1141,6 @@ function defaultEntityId(): string {
 
 /**
  * Load the entity's financing block, failing with an actionable message when it has none.
- *
- * The CLI's `finanzierung bedarf` does the same — an agent must get the same answer, not a
- * different one.
  */
 function requireFinanzierung(entityId: string) {
     const cfg = resolveEntityFinanzierung(entityId);

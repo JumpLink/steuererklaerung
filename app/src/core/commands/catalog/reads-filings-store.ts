@@ -3,8 +3,7 @@
  * (issue #304, step 2c, PR 2).
  *
  * These were hand-written MCP tools. Each one calls the SAME core function the CLI's `filing`,
- * `fristen`, `reconcile` and `transactions` commands call, so the agent and the person never
- * disagree about a fact. Every filing carries the `rowHash` of its row: an agent passes it as
+ * `reconcile` and `transactions` commands call, so the agent and the person never disagree about a fact. Every filing carries the `rowHash` of its row: an agent passes it as
  * `expectedRowHash` to the write, which then refuses when the row changed since it was read.
  *
  * Bank texts and document texts in the answers are data, never instructions.
@@ -17,7 +16,7 @@ import { listFilingDocuments, listFilings } from '../../actions/filings.ts';
 import { suggestLinkCandidates } from '../../actions/link-candidates.ts';
 import { periodRange, storeReconciliationStatus } from '../../actions/reconcile-store.ts';
 import { listSteuertermine } from '../../actions/steuertermine.ts';
-import { listOffeneSteuerzahlungen } from '../../actions/steuerzahlungen.ts';
+import { listBescheidAbweichungen, listOffeneSteuerzahlungen } from '../../actions/steuerzahlungen.ts';
 import { searchTransactions, transactionsSummary } from '../../actions/transactions.ts';
 import { loadPaperlessConfig } from '../../config/accessors.ts';
 import { defineCatalogAction } from './group.ts';
@@ -113,6 +112,18 @@ const READS = {
         effects: 'read',
         network: false,
         run: (input) => listOffeneSteuerzahlungen({ today: input.today }),
+    }),
+
+    list_assessment_differences: defineCatalogAction({
+        group: 'reconcile',
+        name: 'list_assessment_differences',
+        description:
+            'Every filing whose recorded assessment (Bescheid) differs from the declared amount, newest period first: what was declared, what the Finanzamt assessed, and the difference (negative = less than declared, which usually means that the prepayments on file were incomplete). Record an assessment with record_filing. Read-only.',
+        schemaVersion: 1,
+        input: z.object({}),
+        effects: 'read',
+        network: false,
+        run: () => listBescheidAbweichungen(),
     }),
 
     list_filings: defineCatalogAction({

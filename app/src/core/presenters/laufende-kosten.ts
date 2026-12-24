@@ -1,7 +1,7 @@
 /**
  * Laufende-Kosten presenter (Idee 8) — the detected series of one entity with the owner's decisions,
  * and the decision itself. Shared by the desktop tab (Buchungen → Laufende Kosten), the Übersicht task,
- * Frei verfügbar, the CLI `laufende-kosten` and the MCP tools.
+ * Frei verfügbar, the CLI and the MCP tools.
  *
  * Detection runs over ALL of the entity's bookings (every year: a yearly insurance needs two), the
  * decisions live on the entity in the manifest (`laufende_kosten`). The rules are the pure

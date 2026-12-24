@@ -185,7 +185,7 @@ click "Regel speichern" GtkButton
 absent "Regel speichern"
 regeln | grep -q '"muster":"Hausverwaltung Musterstadt","kategorie":"4210 Miete/Raumkosten","ausnahmen":\["demo-qonto-9"\]' \
   || fail "rule not in the manifest as expected: $(regeln)"
-cli buchungen zu-pruefen --entity gbr --year 2025 --json > "$T/queue.json"
+cli list_bookings_to_review --entityId gbr --year 2025 > "$T/queue.json"
 node -e '
   const q = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"));
   const ids = q.filter((r) => (r.counterparty ?? "").includes("Hausverwaltung")).map((r) => r.id);
