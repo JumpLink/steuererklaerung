@@ -14,7 +14,6 @@
 
 import { listProjects } from '../actions/projects.ts';
 import {
-    entferneProjektRegel,
     entscheideProjekt,
     loadProjektEntscheidungen,
     loadProjektRechnungenUndZeiten,
@@ -400,28 +399,4 @@ export async function projektRegelVorschau(
         nichtErfasst.push({ id: b.id, zeile: buchungZeile(b), warum });
     }
     return { muster, projectId, treffer, nichtErfasst };
-}
-
-/** Remember a project rule on its own (no booking marked) — the CLI `projects rule add`. */
-export function legeProjektRegelAn(
-    session: PresenterSession,
-    entity: EntityModel,
-    muster: string,
-    projectId: string,
-): MerkeProjektRegelErgebnis {
-    const result = merkeProjektRegel(entity.id, muster, projectId);
-    session.invalidate(entity.id);
-    return result;
-}
-
-/** Remove a project rule; the decisions of the person stay. */
-export function loeseProjektRegel(
-    session: PresenterSession,
-    entity: EntityModel,
-    muster: string,
-    projectId?: string,
-): boolean {
-    const removed = entferneProjektRegel(entity.id, muster, projectId);
-    session.invalidate(entity.id);
-    return removed;
 }

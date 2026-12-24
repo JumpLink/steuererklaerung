@@ -386,7 +386,7 @@ MCP-Werkzeuge (`show_project_result` mit Vorschau, `assign_project`) lassen eine
 die der Nutzer an derselben Stelle bestätigt; im Assistenten der App gibt es dafür keinen eigenen KI-Pfad, darum keine neue
 Stelle in `check:ai`. Oberflächen: Projekt-Detail in der Ansicht Projekte (Ergebnis, Kosten mit Herkunft und „Zurücknehmen",
 Rechnungen, Regeln), „Auswählen" + „Projekt zuordnen" und das Projekt je Zeile in Buchungen, Gruppe „Projekt" im
-Buchungsdetail, CLI `projects result|assign|exclude|unassign|rules|rule`, MCP `show_project_result` / `assign_project`, Glossar
+Buchungsdetail, CLI und MCP `show_project_result` / `assign_project` / `unassign_project` / `list_project_rules`, Glossar
 `projektergebnis`. Demo: Projekt „Website-Relaunch Wattküste" (zwei Rechnungen, 16,5 Stunden, drei Ausgaben, eine per Regel);
 E2E `app/dev/projekte-e2e.sh`, Bilder `docs/screenshots/projekt-auswahl.png` und `projekt-ergebnis.png`.
 

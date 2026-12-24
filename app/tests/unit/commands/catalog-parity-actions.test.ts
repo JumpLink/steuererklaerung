@@ -98,8 +98,7 @@ export default async () => {
         // ── The zvE ───────────────────────────────────────────────────────────────────────────
 
         await it('records a zvE and it shows up in the zvE list', async () => {
-            // The old parity row pointed `zve record` at `elster_zve` — a READ-only tool. The
-            // record has to be its own write, and the write has to be VISIBLE afterwards.
+            // The write has to be VISIBLE in the list afterwards.
             useManifest();
             const action = CATALOG['record_zve'];
             const value = action.run({ jahr: 2025, betrag: 1234.56, entityId: 'demo' }) as {

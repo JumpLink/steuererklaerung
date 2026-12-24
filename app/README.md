@@ -26,10 +26,11 @@ old entity registry) into one document: a top-level `version`, `app` (assistant 
 inline `elster` / `est` / `recurring` sections and its `dms` / `invoicing` back-ends. Secrets stay in
 `.env` (FinTS PIN via `FINTS_PIN_*`, API keys); the BMF exchange rates stay in the separate
 `bmf-umrechnungskurse.json`. The redacted template is **`steuererklaerung.example.json`** — copy it to
-`steuererklaerung.json` and fill in your data.
+`steuererklaerung.json` and fill in your data. `steuer import_bmf_rates --year 2026` loads the official rates;
+when the BMF website refuses the download, save the CSV in a browser and pass it with `--csv <file>`.
 
-Entity selection is `--entity <id>` everywhere (fail-loud with the known-id list; the first business
-entity is used when omitted). `STEUER_WORKSPACE` can point at a manifest outside the current
+Entity selection is `--entityId <id>` (`--entity <id>` on the hand-written commands). An unknown id is refused
+with the list of known ones; a command that does not require it falls back to the first business entity. `STEUER_WORKSPACE` can point at a manifest outside the current
 directory; the former per-file env overrides (`SYNC_CONFIG`, `ELSTER_CONFIG`, `EST_CONFIG`,
 `FINTS_CONFIG`, `BUCHHALTUNG_RECURRING`) and the `--config` / `--est-config` flags are gone.
 
@@ -309,7 +310,7 @@ Die eigentliche **Übermittlung an ELSTER** läuft über eine bewusst abgesicher
 3. **`elster signoff sign`** — die **ausdrückliche Freigabe**, an den Snapshot-Fingerprint gebunden; sie wird automatisch ungültig, sobald die Daten driften. `elster signoff status` zeigt das **Abgabe-Gate** (`unlocked` + Blocker).
 4. **`elster submit`** — übermittelt den freigegebenen Snapshot **byte-identisch** via ERiC. **Standard: Test** (`<Testmerker>` → am Clearing-House verworfen). `--check` zeigt nur die Bereitschaftsleiter, ohne zu senden. Ein **Echt-Versand** (`--live --allow-live --keystore <pfx> --pin <PIN>`) verlangt zusätzlich: volles Freigabe-Gate, einen zuvor validierten (test-first) Snapshot, keinen bereits gesendeten Snapshot (kein Doppel-Versand) und eine verfügbare ERiC-Bibliothek. Die PIN wird nur für den Aufruf genutzt und **nie gespeichert**; die native ERiC-Lib ist nutzerseitig (`ERIC_HOME`) und wird nie mitgeliefert.
 
-### fristen & filing
+### Fristen und Einreichungen
 
 **`fristen`** — die „Was ist als Nächstes zu tun?"-Übersicht in drei Schichten: **Offene Posten**
 (Paperless-Dokumente mit `payment_status=offen`), **Offene Steuerzahlungen** (eingereichte, aber
@@ -330,17 +331,17 @@ denselben Cairo/Pango-Weg wie die Prüf-Datenblätter (`--pdf`), braucht also ke
 Abhängigkeit; die Dokumente bleiben wie alle Steuerdokumente deutsch. Die Dateien enthalten echte
 Steuerdaten — in ein Verzeichnis außerhalb des Repos schreiben.
 
-**`filing`** — das Einreichungs-Register („erledigt"-Seite): welche Erklärung/Zahlung ist wann
-eingereicht/bezahlt. Einmal erfasst, zeigen die Steuertermine ✓ statt zu mahnen.
+**Einreichungs-Register** („erledigt"-Seite): welche Erklärung/Zahlung ist wann eingereicht/bezahlt.
+Einmal erfasst, zeigen die Steuertermine ✓ statt zu mahnen. Der Schlüssel ist immer `--entityId --kind --period`
+(`--kind ustva|ust-jahr|euer|feststellung|gewst|est|dauerfrist|sonstige`).
 
-| Subcommand | Description |
-|------------|-------------|
-| `filing record` | Einreichung/Zahlung erfassen oder merge-aktualisieren: `--entity --kind (ustva\|ust-jahr\|euer\|feststellung\|gewst\|est\|dauerfrist\|sonstige) --period` plus `--filed`, `--paid`, `--declared` (Anmeldungssoll, treibt Z119), `--amount` (tatsächlich gezahlt), `--surcharge` (Säumniszuschlag), `--note`. |
-| `filing list` | Register auflisten (`--entity`, `--year`, `--json`); zugeordnete Dokumente werden mit angezeigt. |
-| `filing attach-doc` | Ein DMS-Dokument einer Einreichung zuordnen — Bescheid/Antwortschreiben des Finanzamts oder Nachweis: `--doc paperless:<id>` + `--role bescheid\|mahnung\|uebertragungsprotokoll\|zahlungsbeleg\|schreiben\|sonstiges`. Verlangt einen vorhandenen Register-Eintrag. |
-| `filing docs` / `filing detach-doc` | Zuordnungen auflisten / entfernen. |
-| `filing remove` | Register-Eintrag löschen. |
-| `filing import-protokoll <pdf..>` | Übertragungsprotokoll(e) aus Mein ELSTER (PDF, braucht `pdftotext`) ins Register übernehmen: Art, Periode, Eingangsdatum (`filedAt`), Transferticket (Notiz) und — USt-VA Kz 83 / USt-Jahr Zeile 118 — das Anmeldungssoll; die Entität folgt der Steuernummer. Bei mehreren Protokollen derselben Erklärung gewinnt der späteste Eingang. `--dry-run` schreibt nichts, `--json`. |
+| Befehl | Beschreibung |
+|--------|--------------|
+| `record_filing` | Einreichung/Zahlung erfassen oder ergänzen: `--filedAt`, `--paidAt`, `--declaredAmount` (Anmeldungssoll, treibt Z119), `--amount` (tatsächlich gezahlt), `--surcharge` (Säumniszuschlag), `--note`. |
+| `list_filings` / `remove_filing` | Register auflisten (`--entityId`, `--year`) / Eintrag löschen. |
+| `attach_filing_document` | Ein Dokument zuordnen — Bescheid, Schreiben des Finanzamts oder Nachweis: `--documentRef paperless:<id> --role bescheid\|mahnung\|uebertragungsprotokoll\|zahlungsbeleg\|schreiben\|sonstiges`. Verlangt einen vorhandenen Register-Eintrag. |
+| `list_filing_documents` / `detach_filing_document` | Zuordnungen auflisten / entfernen. |
+| `import_filing_protocols` | Übertragungsprotokolle aus Mein ELSTER (`--files <pdf>`, mehrfach; braucht `pdftotext`) ins Register übernehmen: Art, Periode, Eingangsdatum, Transferticket (Notiz) und — USt-VA Kz 83 / USt-Jahr Zeile 118 — das Anmeldungssoll; die Entität folgt der Steuernummer. Bei mehreren Protokollen derselben Erklärung gewinnt der späteste Eingang. `--dryRun` schreibt nichts. |
 | `elster filing record-web` | Eine in **Mein ELSTER** (Web-Formular) abgegebene Erklärung erfassen: frischer Snapshot, als `submitted` (`source=web-form`) markiert, mit **Transferticket** vom Übertragungsprotokoll + Register-Eintrag in einem Schritt. |
 
 **Frei verfügbar** (`calculate_available_funds`) — was vom Kontostand einer Entität nicht schon dem Finanzamt oder Lieferanten
@@ -425,39 +426,33 @@ Jede Antwort nennt ihre `herkunft`:
 - **`bescheid`** — aus dem Einkommensteuerbescheid übernommen und mit Belegverweis (`paperless:<id>`)
   + Erfassungsdatum hinterlegt. Verbindlich.
 - **`schaetzung`** — aus der eigenen ESt-Berechnung abgeleitet (`elster est`). **Kein Bescheidwert**
-  und wird nur geliefert, wenn ausdrücklich `--schaetzung` gesetzt ist — so kann niemand versehentlich
+  und wird nur geliefert, wenn ausdrücklich `--includeEstimate` gesetzt ist — so kann niemand versehentlich
   eine Schätzung als Bescheidwert weiterreichen.
 
 **Bewusst schmal:** geliefert wird nur der Wert *eines* Jahres mit seiner Herkunft. Mittelung über
 mehrere Jahre, Familien-Zuschläge und Förder-Stufenlogik sind Förderrecht und gehören ins
 konsumierende Projekt, nicht hierher. Die Logik liegt komplett in `core/actions/zve.ts`, damit CLI,
-MCP (`read_zve`, read-only) und später ein D-Bus-Dienst denselben Wert liefern.
+MCP und später ein D-Bus-Dienst denselben Wert liefern.
 
-| Subcommand | Description |
-|------------|-------------|
-| `zve` | Alle erfassten Jahre auflisten (`--entity`, `--json`). |
-| `zve --jahr <j>` | Den Wert eines Jahres (`--json` für maschinenlesbar, `--schaetzung` für den ausdrücklichen Rückfall auf die eigene Schätzung). `--year` ist gleichwertig. |
-| `zve record` | Wert aus dem Bescheid erfassen/ersetzen: `--jahr --betrag` plus `--beleg paperless:<id>` (dringend empfohlen — ohne Beleg ist der Wert nicht nachprüfbar und wird als solcher markiert) und `--notiz`. Ein Änderungsbescheid ersetzt den Jahreswert. |
-| `zve suggest` | Betrag + Veranlagungsjahr aus dem OCR-Text eines Paperless-Bescheids **vorschlagen** (`--beleg paperless:<id>`); zeigt die Fundstellen im Klartext zum Gegenlesen und übernimmt sie erst mit `--apply`. Bei mehrdeutigem oder unlesbarem Text wird nichts geschrieben. |
-| `zve remove` | Erfassten Wert eines Jahres löschen (`--jahr`). |
+| Befehl | Beschreibung |
+|--------|--------------|
+| `read_zve` | Alle erfassten Jahre auflisten, mit `--year` den Wert eines Jahres (`--includeEstimate` für den ausdrücklichen Rückfall auf die eigene Schätzung). |
+| `record_zve` | Wert aus dem Bescheid erfassen/ersetzen: `--jahr --betrag` plus `--belegId paperless:<id>` (dringend empfohlen — ohne Beleg ist der Wert nicht nachprüfbar und wird als solcher markiert) und `--notiz`. Ein Änderungsbescheid ersetzt den Jahreswert. |
+| `suggest_zve` | Betrag + Veranlagungsjahr aus dem OCR-Text eines Bescheids **vorschlagen** (`--belegId paperless:<id>`), mit den Fundstellen im Klartext zum Gegenlesen. Geschrieben wird nichts, dafür ist `record_zve` da. |
+| `remove_zve` | Erfassten Wert eines Jahres löschen (`--jahr`). |
 
-### contacts
+### Kontakte
 
-Einzelner Zugriff auf den Kontakte-/Parteienstamm — für den Fall, dass EIN Kontakt von Hand
-angelegt/geprüft/entfernt werden soll (z. B. ein neuer Ansprechpartner bei einem Kunden). Der
-Massenpfad (Qonto-Clients + Paperless-Korrespondenten automatisch abgleichen) läuft weiter über
-den Kontakte-Tab der Web-UI (`importContacts`), nicht über diesen Befehl.
+Einzelner Zugriff auf den Kontaktstamm, etwa für einen neuen Ansprechpartner bei einem Kunden. Der Massenpfad
+(Qonto-Kunden und Paperless-Korrespondenten abgleichen) ist `import_contacts` oder „Importieren" in der App.
 
-`contacts add` legt ohne `--id` immer einen NEUEN Eintrag an (kein namensbasiertes Dedup — das
-gibt es nur beim Import); vorher `contacts list` prüfen, um Dubletten zu vermeiden.
+| Befehl | Beschreibung |
+|--------|--------------|
+| `save_contact` | Anlegen (`--entityId` und `--name` oder `--firstName`/`--lastName`), mit `--id` ändern; nicht genannte Felder bleiben. Ohne `--id` entsteht immer ein NEUER Eintrag, also vorher `list_contacts` prüfen. |
+| `list_contacts` | Kontakte einer Entität auflisten. |
+| `remove_contact` | Kontakt löschen (`--entityId --id`). |
 
-| Subcommand | Description |
-|------------|-------------|
-| `contacts add` | Kontakt anlegen (`--entity` Pflicht, `--name` oder `--first-name`/`--last-name`) oder mit `--id` aktualisieren (merge). Felder: `--kind (company\|individual\|freelancer\|organization)`, `--email`, `--vat-number`, `--tax-id`, `--iban`, `--currency`, `--locale`, `--address`, `--zip`, `--city`, `--country-code`, `--is-customer`, `--is-supplier`, `--notes`. |
-| `contacts list` | Kontakte einer Entität auflisten (`--entity`, sonst Standard-Entität; `--json`). |
-| `contacts remove` | Kontakt löschen (`--entity --id`). |
-
-### projects
+### Projekte und Zeiten
 
 Kundenprojekte je Entität (inline `projects` in `steuererklaerung.json`): Kunde (Kontakt), Domains und
 optional die Kontaktperson fürs Anschreiben (`--greeting`, `--first-name`, `--formality du|sie|inherit`). Ein
@@ -465,19 +460,22 @@ Projekt kann mehrere wiederkehrende Posten haben (`invoices recurring set-projec
 zu höchstens einem Projekt desselben Kunden. Die Anrede im Anschreiben: Kontaktperson des Projekts →
 `customer.greeting`/`customer.formality` des Postens → leer mit Hinweis. Projekte sind freiwillig.
 
-| Subcommand | Description |
-|------------|-------------|
-| `projects list` | Projekte mit Kunde und zugehörigen Posten (`--entity`, sonst Standard-Entität; `--json`). |
-| `projects show <id>` | Ein Projekt zeigen. |
-| `projects add` | Anlegen (`--entity --name --contact` Pflicht; `--id`, `--domain` mehrfach, `--greeting`, `--first-name`, `--formality`, `--notes`, `--dry-run`). |
-| `projects edit <id>` | Ändern; nicht angegebene Felder bleiben, `""` leert ein Textfeld, `--formality inherit` setzt die Anredeform auf „wie im Vertrag“ zurück. `--dry-run` möglich. |
-| `projects remove <id>` | Löschen — verweigert, solange ein Posten am Projekt hängt. `--dry-run` möglich. |
-| `projects suggest` | Schlägt Projekte aus Kunde + Domains der Posten vor und druckt die Befehle zum Übernehmen; schreibt nichts. |
-| `projects result [id]` | Projektergebnis (Umsatz − Kosten) je Projekt mit Rechnungen, zugeordneten Ausgaben und Herkunft („manuell", „via Regel …"), Stunden und Ergebnis je Stunde; `--year`, `--entity`, `--json` (liefert `rechnungen` und `ausgaben` je Projekt, dazu `regeln` und `buchungen`). |
-| `projects assign <project> <tx-id…>` | Ausgaben einem Projekt zuordnen; `--part <n>` nur ein Teil einer aufgeteilten Buchung; `--rule ["<muster>"]` merkt das Muster zusätzlich als Projektregel (ohne Wert das gemeinsame der Buchungen). |
-| `projects exclude <tx-id…>` | „Kein Projekt": die Ausgaben bleiben auch dann ohne Projekt, wenn eine Regel sie träfe. |
-| `projects unassign <tx-id…>` | Die Zuordnung (oder „kein Projekt") zurücknehmen; sagt je Buchung „Danach gilt: …". |
-| `projects rules` / `projects rule add <muster> --project <id>` / `projects rule remove <muster> [--project <id>]` | Die Projektregeln (mit der Zahl der Buchungen, die sie gerade zuordnen) lesen, anlegen, entfernen. Eine Regel ändert nichts an Zuordnungen von Hand. |
+| Befehl | Beschreibung |
+|--------|--------------|
+| `list_projects` / `get_project` | Alle Projekte einer Entität / ein Projekt (`--id`). |
+| `add_project` | Anlegen: `--entityId firma --input '{"input":{"name":"…","contactId":"c_…","domains":["beispiel.de"]}}'`. |
+| `update_project` | Ändern: `--id`, `--patch '{…}'`; nicht genannte Felder bleiben, `null` leert eins. `"contactPerson":{"formality":null}` setzt die Anredeform auf „wie im Vertrag“ zurück. |
+| `remove_project` | Löschen — verweigert, solange ein Posten am Projekt hängt. |
+| `suggest_projects` | Schlägt Projekte aus Kunde + Domains der Posten vor; schreibt nichts. |
+| `show_project_result` | Projektergebnis (Umsatz − Kosten) je Projekt mit Rechnungen, zugeordneten Ausgaben und Herkunft („manuell", „via Regel …"), Stunden und Ergebnis je Stunde. |
+| `assign_project` | Ausgaben einem Projekt zuordnen: `--entityId --year --transactionIds` (mehrfach), `--projectId`; `null` heißt „Kein Projekt" und gewinnt gegen eine Regel. `--partNumber <n>` nur ein Teil einer aufgeteilten Buchung, `--rule '{"pattern":"…"}'` merkt das Muster zusätzlich als Projektregel. |
+| `unassign_project` | Die Zuordnung (oder „kein Projekt") zurücknehmen. |
+| `list_project_rules` / `remember_project_rule` / `remove_project_rule` | Die Projektregeln lesen, anlegen, entfernen. Eine Regel ändert nichts an Zuordnungen von Hand. |
+| `start_tracking` / `stop_tracking` / `current_time_tracking` | Den Timer starten, stoppen, ansehen. `--project` nimmt eine Projekt-Id, einen Namen oder ein freies Label. |
+| `add_time_entry` / `update_time_entry` / `remove_time_entry` | Zeiten nachtragen, ändern, löschen, z. B. `--startedAt "2026-08-12 14:00"`. Ein Eintrag auf einer Rechnung oder einem Entwurf bleibt, wie er ist. |
+| `list_time_entries` / `time_report` | Einträge auflisten / je Projekt summieren. |
+| `create_invoice_from_time` | Rechnungsentwurf aus den offenen Zeiten eines Kunden: `--contactId --hourlyRate 85 --vatRate 0.19`. |
+| `import_time_csv` | Den Export des alten Trackers einlesen (`--file`, `--dryRun`); ein zweiter Lauf legt nichts doppelt an. |
 
 **Projekte auch für Ausgaben (Idee 14).** Eine Ausgabe gehört zu einem Projekt durch eine Entscheidung an der
 Buchung (Ledger, `booking_projects`, im Entscheidungs-Log als `projekt.*`) oder durch eine Projektregel
@@ -487,13 +485,12 @@ Steuerzahl: Umsatz = Netto der ausgestellten Rechnungen, auf denen die Stunden d
 (mehrere Projekte auf einer Rechnung: nach Stunden geteilt), Kosten = Netto der zugeordneten Ausgaben, wie die EÜR
 sie bucht (private und neutrale Teile einer aufgeteilten Buchung, Einnahmen und Erstattungen zählen nicht),
 Ergebnis = Umsatz − Kosten, dazu Stunden und Ergebnis je Stunde. Eine aufgeteilte Buchung lässt sich je Teil
-zuordnen (`--part`); ein Teil ohne eigene Zuordnung folgt der Buchung. MCP: `show_project_result` (read-only,
+zuordnen (`--partNumber`); ein Teil ohne eigene Zuordnung folgt der Buchung. MCP: `show_project_result` (read-only,
 mit Regel-Vorschau), `assign_project` (schreibend). In der App: „Auswählen" → „Projekt zuordnen" in Buchungen,
 „Projekt" im Buchungsdetail, Ergebnis, Kosten und Regeln im Projekt (Ansicht Projekte). Oberflächen-Test:
 `app/dev/projekte-e2e.sh [shots-dir]`.
 
-`time start|add --project` nimmt eine Projekt-Id oder einen Namen; bei eindeutigem Treffer trägt der
-Eintrag die Projekt-Id und den Kunden des Projekts, sonst bleibt der freie Name wie bisher.
+Bei Zeiten trägt der Eintrag bei einem eindeutigen Treffer die Projekt-Id und den Kunden des Projekts, sonst bleibt der freie Name wie bisher.
 
 ### web
 

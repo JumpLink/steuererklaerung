@@ -90,13 +90,11 @@ function toolShape(name: string): z.ZodRawShape {
     for (const [key, value] of Object.entries(action?.input.shape ?? {})) {
         shape[key] = value as z.ZodType;
     }
+    for (const field of agentDroppedFieldsOf(name)) delete shape[field];
     for (const field of binaryFieldsOf(name)) {
-        delete shape[field];
-        shape[`${field}Base64`] = z
-            .string()
-            .describe(`The file's bytes, base64-encoded (the JSON form of \`${field}\`).`);
-    }
-    for (const field of agentDroppedFieldsOf(name)) {
+        if (!(field in shape)) continue;
+        const text = z.string().describe(`The file's bytes, base64-encoded (the JSON form of \`${field}\`).`);
+        shape[`${field}Base64`] = shape[field].safeParse(undefined).success ? text.optional() : text;
         delete shape[field];
     }
     return shape as z.ZodRawShape;
@@ -120,7 +118,7 @@ export function toActionInput(name: string, args: Record<string, unknown>): Reco
     for (const field of agentDroppedFieldsOf(name)) {
         if (input[field] === undefined) continue;
         throw new Error(
-            `The field \`${field}\` is not part of this tool: it comes from the person's own store, not from the caller.`,
+            `The field \`${field}\` is not part of this tool: it comes from the person, not from the caller.`,
         );
     }
     return input;

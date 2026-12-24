@@ -3,10 +3,9 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { UnifiedTransaction } from '@steuererklaerung/store';
+import { entferneProjektRegel, merkeProjektRegel } from '../../../src/core/actions/projekt-zuordnung.ts';
 import {
-    legeProjektRegelAn,
     loadProjektAnsicht,
-    loeseProjektRegel,
     nimmProjektZuordnungZurueck,
     projektRegelVorschau,
     weiseProjektZu,
@@ -161,7 +160,7 @@ export default async () => {
         });
 
         await it('a rule assigns later bookings without a decision and says so', async () => {
-            legeProjektRegelAn(session, entity, 'nordtype', 'leuchtturm');
+            merkeProjektRegel(entity.id, 'nordtype', 'leuchtturm');
             const a = await loadProjektAnsicht(session, entity, 2026);
             expect(a.buchungen.b3.projekte[0].herkunft).toBe('via rule “nordtype”');
             expect(a.buchungen.b3.projekte[0].art).toBe('regel');
@@ -170,7 +169,7 @@ export default async () => {
         });
 
         await it('„kein Projekt" takes a booking out of a rule, and taking it back restores the rule with a sentence', async () => {
-            legeProjektRegelAn(session, entity, 'nordtype', 'leuchtturm');
+            merkeProjektRegel(entity.id, 'nordtype', 'leuchtturm');
             await weiseProjektZu(session, entity, 2026, ['b3'], null);
             let a = await loadProjektAnsicht(session, entity, 2026);
             expect(a.buchungen.b3.projekte.length).toBe(0);
@@ -197,9 +196,9 @@ export default async () => {
         });
 
         await it("removes a rule and leaves the person's decisions alone", async () => {
-            legeProjektRegelAn(session, entity, 'nordtype', 'leuchtturm');
+            merkeProjektRegel(entity.id, 'nordtype', 'leuchtturm');
             await weiseProjektZu(session, entity, 2026, ['b5'], 'leuchtturm');
-            expect(loeseProjektRegel(session, entity, 'NORDTYPE')).toBe(true);
+            expect(entferneProjektRegel(entity.id, 'NORDTYPE')).toBe(true);
             const a = await loadProjektAnsicht(session, entity, 2026);
             expect(a.regeln.length).toBe(0);
             expect(a.buchungen.b3).toBe(undefined);

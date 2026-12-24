@@ -287,7 +287,7 @@ const recurringCommand: CommandModule = {
                         .option('project', {
                             type: 'string',
                             demandOption: true,
-                            describe: 'Project id (see `projects list`), or `none`',
+                            describe: 'Project id (see `list_projects`), or `none`',
                         })
                         .option('dry-run', {
                             type: 'boolean',

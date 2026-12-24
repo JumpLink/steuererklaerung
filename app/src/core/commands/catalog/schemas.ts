@@ -556,13 +556,15 @@ export const projectInput = z.object({
                         .string()
                         .nullable()
                         .optional()
-                        .describe("The greeting to use ('Hallo' or 'Guten Tag')."),
+                        .describe("How the person is named in the greeting, e.g. 'Silke' or 'Frau Muster'."),
                     firstName: z.string().nullable().optional().describe("The person's first name."),
                     formality: z
                         .enum(['du', 'sie'])
                         .nullable()
                         .optional()
-                        .describe("Whether the contact is addressed with 'du' or 'Sie'."),
+                        .describe(
+                            "How the person is addressed: 'du' or 'sie'. Null takes the form of the recurring invoice.",
+                        ),
                 })
                 .optional()
                 .describe('The person at the contact.'),
@@ -610,13 +612,15 @@ export const projectPatchInput = z.object({
                         .string()
                         .nullable()
                         .optional()
-                        .describe("The greeting to use ('Hallo' or 'Guten Tag')."),
+                        .describe("How the person is named in the greeting, e.g. 'Silke' or 'Frau Muster'."),
                     firstName: z.string().nullable().optional().describe("The person's first name."),
                     formality: z
                         .enum(['du', 'sie'])
                         .nullable()
                         .optional()
-                        .describe("Whether the contact is addressed with 'du' or 'Sie'."),
+                        .describe(
+                            "How the person is addressed: 'du' or 'sie'. Null takes the form of the recurring invoice.",
+                        ),
                 })
                 .optional()
                 .describe('The person at the contact.'),

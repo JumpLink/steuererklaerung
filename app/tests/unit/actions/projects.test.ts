@@ -4,7 +4,6 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
     addProject,
-    formalityFromArg,
     getProject,
     listProjects,
     matchProjectByName,
@@ -231,23 +230,8 @@ export default async () => {
                 },
                 opts(),
             );
-            expect(formalityFromArg(undefined)).toBe(undefined);
-            expect(formalityFromArg('sie')).toBe('sie');
-            expect(formalityFromArg('inherit')).toBe(null);
-            let message = '';
-            try {
-                formalityFromArg('none');
-            } catch (err) {
-                message = err instanceof Error ? err.message : String(err);
-            }
-            expect(message.includes('unbekannt')).toBe(true);
             // Only the form goes; the greeting stays.
-            const reset = updateProject(
-                'muster',
-                'p1',
-                { contactPerson: { formality: formalityFromArg('inherit') } },
-                opts(),
-            );
+            const reset = updateProject('muster', 'p1', { contactPerson: { formality: null } }, opts());
             expect(reset.contactPerson).toStrictEqual({ greeting: 'Silke' });
             // The reset is what the file holds, not just the returned object.
             expect(getProject('muster', 'p1', { path }).contactPerson).toStrictEqual({ greeting: 'Silke' });

@@ -48,7 +48,7 @@ Im gesamten Quellcode stehen genau drei fest verdrahtete Hosts:
 - `thirdparty.qonto.com` — die Qonto-Bank-API (nur wenn du Qonto-Zugangsdaten hinterlegst;
   über `QONTO_BASE_URL` änderbar)
 - `www.bundesfinanzministerium.de` — die amtlichen USt-Umrechnungskurse, ausschließlich
-  beim expliziten Kommando `bmf-kurse import`
+  beim expliziten Kommando `import_bmf_rates`
 - `api.scaleway.ai` — der alternative LLM-Anbieter, nur bei `LLM_PROVIDER=scaleway`
 
 Alles Weitere ist deine eigene Konfiguration: die Paperless-ngx-Instanz

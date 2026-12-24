@@ -241,31 +241,29 @@ Das Projekt eines Postens muss zum selben Kunden gehören; ein unbekanntes oder 
 wird beim Speichern und beim Anschreiben mit einer klaren Meldung abgelehnt.
 
 ```sh
-steuer projects add --entity firma --name "Website Relaunch" --contact c_… \
-    --domain beispiel.de --greeting "Silke" --formality sie
-steuer projects list --entity firma            # Projekte samt zugehöriger Posten
-steuer projects edit website-relaunch --entity firma --greeting "Frau Muster"
-steuer projects edit website-relaunch --entity firma --formality inherit   # Du/Sie wieder wie im Vertrag
+steuer add_project --entityId firma --input '{"input": {"name": "Website Relaunch", "contactId": "c_…",
+    "domains": ["beispiel.de"], "contactPerson": {"greeting": "Silke", "formality": "sie"}}}'
+steuer list_projects --entityId firma
+steuer update_project --entityId firma --id website-relaunch --patch '{"contactPerson": {"greeting": "Frau Muster"}}'
+steuer update_project --entityId firma --id website-relaunch --patch '{"contactPerson": {"formality": null}}'
 steuer invoices recurring set-project beispiel-hosting --entity firma --project website-relaunch
-steuer projects suggest --entity firma         # schlägt Projekte aus Kunde + Domains vor
+steuer suggest_projects --entityId firma       # schlägt Projekte aus Kunde + Domains vor
 ```
 
-`projects suggest` schreibt nichts: Es gruppiert die Posten je Kunde nach gemeinsamen Domains und
-druckt die Befehle zum Übernehmen. `projects remove` verweigert, solange ein Posten am Projekt
-hängt; `--dry-run` prüft `add`, `edit`, `remove` und `set-project`, ohne zu schreiben.
-`--formality inherit` entfernt die Anredeform des Projekts, sodass wieder die `customer.formality` des
-Postens gilt; Anrede und Vorname bleiben, `--greeting ""` leert die Anrede entsprechend.
+`suggest_projects` schreibt nichts: Es gruppiert die Posten je Kunde nach gemeinsamen Domains.
+`remove_project` verweigert, solange ein Posten am Projekt hängt. `null` leert ein Feld: Ohne eigene
+Anredeform gilt wieder die `customer.formality` des Postens; Anrede und Vorname bleiben.
 
-**Zeiten und Projekte:** `time start|add --project …` nimmt eine Projekt-Id oder einen Projektnamen.
+**Zeiten und Projekte:** `--project` bei `start_tracking` und `add_time_entry` nimmt eine Projekt-Id oder einen Projektnamen.
 Bei einem eindeutigen Treffer trägt der Eintrag die Projekt-Id und den Kunden des Projekts, sonst
 bleibt es beim freien Namen wie bisher. Der Import des alten Trackers legt nie ein Projekt an; er
 ordnet Namen nur zu und listet, was zu keinem Projekt und keinem Kunden passt.
 
 In der Ansicht **Zeiten** wählt man das Projekt beim Starten des Timers aus einer Liste (alle Projekte der
 Entität; „Kein Projekt“ lässt das freie Namensfeld stehen). Ein Projekt setzt Namen, Projekt-Id und Kunden
-des Eintrags wie `time start --project`. In der Liste der erfassten Zeiten ordnet der Stift-Knopf einen
+des Eintrags wie `start_tracking --project`. In der Liste der erfassten Zeiten ordnet der Stift-Knopf einen
 Eintrag einem Projekt zu oder löst ihn davon; angeboten werden die Projekte des Kunden des Eintrags, ohne
-Kunde alle. Abgerechnete Einträge bleiben unverändert. Listen und die Summe „Noch nicht abgerechnet“
+Kunde alle. Einträge auf einer Rechnung oder einem Entwurf bleiben unverändert. Listen und die Summe „Noch nicht abgerechnet“
 zeigen den aktuellen Projektnamen, bei Einträgen ohne Projekt das gespeicherte Label.
 
 ## 7. Kontakte — Kunden und Lieferanten

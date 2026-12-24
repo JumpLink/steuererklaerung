@@ -1,5 +1,5 @@
 /**
- * <BhProjektFormDialog> — create / edit a project, the native counterpart to `projects add|edit`.
+ * <BhProjektFormDialog> — create / edit a project.
  *
  * An Adw.PreferencesDialog: the project's own fields on top (Name, Kunde as a contact picker,
  * Domains), then the Kontaktperson the cover letters address (Anrede, Vorname, Anredeform) and a

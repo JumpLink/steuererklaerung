@@ -1,9 +1,9 @@
-import { describe, it, expect } from '@gjsify/unit';
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { describe, it, expect, vi } from '@gjsify/unit';
+import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { parseBmfCsv, fetchBmfCsv } from '../../../src/core/config/bmf-import.ts';
+import { fetchBmfCsv, importBmfRates, parseBmfCsv } from '../../../src/core/config/bmf-import.ts';
 import { writeBmfRates } from '../../../src/core/config/bmf-rates.ts';
 
 /** Encode a string to Windows-1252 bytes (the Latin-1 subset used here maps 1:1 to code units). */
@@ -154,6 +154,27 @@ export default async () => {
         });
     });
 
+    await describe('importBmfRates from a saved CSV', async () => {
+        await it('writes the rates of the year the file names, and a dry run writes nothing', async () => {
+            const file = join(mkdtempSync(join(tmpdir(), 'bmf-')), 'rates.json');
+            vi.stubEnv('BMF_RATES', file);
+            try {
+                const csv = win1252(FIXTURE);
+                const dry = await importBmfRates({ year: 2024, csv, dryRun: true });
+                expect([dry.year, dry.path, existsSync(file)]).toStrictEqual([2025, null, false]);
+                const done = await importBmfRates({ csv });
+                expect([done.year, done.path, done.added]).toStrictEqual([2025, file, dry.cells]);
+                expect(existsSync(file)).toBe(true);
+            } finally {
+                vi.unstubAllEnvs();
+            }
+        });
+
+        await it('asks for a year or a file', async () => {
+            await expect(importBmfRates({})).rejects.toThrow(/year/);
+        });
+    });
+
     await describe('fetchBmfCsv (bot-wall detection)', async () => {
         const orig = globalThis.fetch;
         const stub = (bytes: Uint8Array, init: { ok?: boolean; status?: number; url?: string } = {}): void => {
@@ -179,7 +200,7 @@ export default async () => {
             }
         });
 
-        await it('throws (use --file) when a Radware challenge page is served with 200', async () => {
+        await it('throws and names --csv when a Radware challenge page is served with 200', async () => {
             stub(win1252('<!DOCTYPE html><html>Radware perfdrive challenge</html>'));
             let msg = '';
             try {
@@ -189,7 +210,7 @@ export default async () => {
             } finally {
                 restore();
             }
-            expect(/--file|Bot-Sperre/.test(msg)).toBe(true);
+            expect(/--csv/.test(msg)).toBe(true);
         });
 
         await it('throws on a non-OK HTTP status', async () => {

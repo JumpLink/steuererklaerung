@@ -38,6 +38,7 @@ import {
     secretFieldsOf,
 } from '../../../src/core/commands/catalog/risks.ts';
 import { NO_PIN_STORED, ericDeps } from '../../../src/core/commands/catalog/gap-actions-4.ts';
+import { toActionInput } from '../../../src/frontends/mcp/catalog-registry.ts';
 import { createMcpServerWithTools } from '../../../src/frontends/mcp/server.ts';
 import { mayBeGenerated } from '../../../src/frontends/mcp/catalog-tools.ts';
 import { demoDir } from '../../../src/core/config/demo.ts';
@@ -181,6 +182,18 @@ export default async () => {
                 expect(result.isError).toBe(true);
                 const text = JSON.stringify(result.content);
                 expect(text).not.toContain('123456');
+            } finally {
+                await close();
+            }
+        });
+
+        await it('lets an agent fetch the official rates but never bring its own', async () => {
+            const { client, close } = await connectWithTools();
+            try {
+                const tool = (await client.listTools()).tools.find((t) => t.name === 'import_bmf_rates');
+                const schema = tool?.inputSchema as { properties: object };
+                expect(Object.keys(schema.properties).sort()).toStrictEqual(['dryRun', 'year']);
+                expect(() => toActionInput('import_bmf_rates', { csvBase64: 'AAAA' })).toThrow(/csv/);
             } finally {
                 await close();
             }

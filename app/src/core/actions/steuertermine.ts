@@ -149,7 +149,7 @@ export function listSteuertermine(opts: { today?: string; horizonDays?: number }
         t.registerGap =
             `Übermittelt laut Übertragungsprotokoll${evidence.submittedAt ? ` am ${evidence.submittedAt}` : ''}` +
             `${evidence.transferTicket ? ` (Transferticket ${evidence.transferTicket})` : ''}, ` +
-            'aber ohne Eintrag im Abgaberegister — mit `filing record` nachtragen.';
+            'aber ohne Eintrag im Abgaberegister — mit `record_filing` nachtragen.';
     }
 
     all.sort((a, b) => (a.dueDate < b.dueDate ? -1 : a.dueDate > b.dueDate ? 1 : a.key < b.key ? -1 : 1));
