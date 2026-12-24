@@ -55,6 +55,7 @@ import { getStoreDir, ledgerDbPath } from '@steuererklaerung/store';
 import { userDataDir } from '../paths.ts';
 import { CHANGE_LOG_FILE, changeLogPath } from './assistant/change-log.ts';
 import type { ErrorDetail } from '../lib/errors.ts';
+import { processAlive, takeProcessLock } from '../lib/process-lock.ts';
 import { getManifestPath, LEGACY_MANIFEST_FILENAME, MANIFEST_FILENAME } from '../config/manifest.ts';
 import { setBeforeMigrationWrite } from '../config/migrate-forward.ts';
 import { defaultBackupRoot, loadUserSettings, updateUserSettings, type UserSettings } from '../config/user-settings.ts';
@@ -263,17 +264,6 @@ export function backupLockPath(): string {
     return join(userDataDir(), 'backup.lock');
 }
 
-/** Linux answers from /proc; elsewhere a lock is only stale once its process cannot be signalled. */
-function processAlive(pid: number): boolean {
-    if (existsSync('/proc/self')) return existsSync(`/proc/${pid}`);
-    try {
-        process.kill(pid, 0);
-        return true;
-    } catch {
-        return false;
-    }
-}
-
 /**
  * Take the backup lock or throw {@link BackupBusyError}. Returns the release function. A lock left
  * behind by a process that no longer runs (killed, crashed) is removed and taken over once.
@@ -283,28 +273,9 @@ export function acquireBackupLock(
     reason: string,
     isAlive: (pid: number) => boolean = processAlive,
 ): () => void {
-    mkdirSync(dirname(lockPath), { recursive: true, mode: 0o700 });
-    const content = `${JSON.stringify({ pid: process.pid, startedAt: new Date().toISOString(), reason })}\n`;
-    for (let attempt = 0; attempt < 2; attempt++) {
-        try {
-            writeFileSync(lockPath, content, { flag: 'wx', mode: 0o600 });
-            return () => rmSync(lockPath, { force: true });
-        } catch (err) {
-            if ((err as NodeJS.ErrnoException).code !== 'EEXIST') throw err;
-        }
-        let holder: { pid: number; startedAt: string; reason: string } | null = null;
-        try {
-            holder = JSON.parse(readFileSync(lockPath, 'utf-8'));
-        } catch {
-            // Unreadable or half-written: the holder may be writing it right now — treat as busy.
-        }
-        if (attempt === 0 && holder && typeof holder.pid === 'number' && !isAlive(holder.pid)) {
-            rmSync(lockPath, { force: true });
-            continue;
-        }
-        throw new BackupBusyError(holder);
-    }
-    throw new BackupBusyError(null);
+    const lock = takeProcessLock(lockPath, reason, isAlive);
+    if (!lock.ok) throw new BackupBusyError(lock.holder);
+    return lock.release;
 }
 
 /** Write a complete backup into `<root>/<timestamp>/`, then apply retention — under the lock. */

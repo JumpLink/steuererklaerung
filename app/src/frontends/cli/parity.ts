@@ -163,7 +163,6 @@ export const CLI_PARITY: Readonly<Record<string, ParityEntry>> = {
     'camt-export summary': { catalog: 'camt_export_summary' },
     'check-apis': { catalog: 'check_apis' },
     'commands list': { catalog: 'list_command_journal' },
-    'commands show': { catalog: 'get_command_journal_entry' },
     'config add-entity': { catalog: 'update_entity', writes: true },
     'config init': { catalog: 'update_entity', writes: true },
     'config migrate': { catalog: 'config_migrate', writes: true },
@@ -356,6 +355,7 @@ export const CLI_PARITY: Readonly<Record<string, ParityEntry>> = {
     'reconcile open-items': { catalog: 'apply_reconcile_open_items', writes: true },
     'reconcile status': { catalog: 'get_reconciliation_status' },
     'reconcile store': { catalog: 'reconcile_store_batch', writes: true },
+    serve: { exempt: 'local-file: runs this instance for its paired devices - a frontend, like mcp and web' },
     'sync match-qonto-paperless': { catalog: 'match_qonto_paperless', writes: true },
     'sync push-paperless-to-qonto': { catalog: 'push_document_to_qonto', writes: true },
     'time add': { catalog: 'add_time_entry', writes: true },
@@ -425,8 +425,9 @@ export const CLI_PARITY: Readonly<Record<string, ParityEntry>> = {
  * the keys from an identity file or the keyring, `save_eric_home` reports the ERiC in use,
  * `acknowledge_privacy` shows the notice without recording a confirmation.
  *
- * The two rows that stay exempt are the frontend commands: `mcp` starts the very server the agent
- * is talking to, `web` starts the web server that runs inside the app anyway.
+ * The three rows that stay exempt are the frontend commands: `mcp` starts the very server the agent
+ * is talking to, `web` starts the web server that runs inside the app anyway, `serve` runs the
+ * instance for its paired devices.
  */
 export const MAX_PARITY_GAPS = 0;
 

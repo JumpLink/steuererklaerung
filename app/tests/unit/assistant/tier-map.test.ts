@@ -169,6 +169,7 @@ const EXPECTED: Record<string, string[]> = {
         'list_contacts',
         'list_contract_deadlines',
         'list_contracts',
+        'list_devices',
         'list_dms_correspondents',
         'list_dms_document_types',
         'list_dms_inbox',

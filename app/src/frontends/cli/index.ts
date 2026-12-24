@@ -32,3 +32,4 @@ export * from './config.ts';
 export * from './approvals.ts';
 export * from './backup.ts';
 export * from './commands.ts';
+export * from './serve.ts';

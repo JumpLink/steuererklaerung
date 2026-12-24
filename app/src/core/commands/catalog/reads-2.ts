@@ -183,7 +183,7 @@ export const READ_ACTIONS_2 = {
     }),
 
     /**
-     * One journal row, by id. The CLI's `commands show` calls the same `commandById`.
+     * One journal row, by id.
      */
     get_command_journal_entry: defineCatalogAction({
         group: 'workspace',

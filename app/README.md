@@ -654,16 +654,36 @@ Antwort oder `rejected` mit dem Grund.
 
 Die Liste zeigt **Reihenfolge (seq), Zeit, Herkunft, Aktion und Status** — **nie die Argumente**.
 Die Eingaben tragen Steuernummern, Beträge und Belegverweise; eine Liste, die personenbezogene
-Daten ins Terminal schreibt, landet im Screenshot. `commands show <id>` holt **einen** Eintrag mit
+Daten ins Terminal schreibt, landet im Screenshot. `get_command_journal_entry --id <id>` holt **einen** Eintrag mit
 seinen Argumenten — das ist der bewusste Weg dorthin.
 
 | Subcommand | Description |
 |------------|-------------|
 | `commands list` | Die letzten Kommandos (älteste zuerst). Optionen: `--limit <n>` (Default 50), `--json`. |
-| `commands show <id>` | Ein Kommando mit seinen Argumenten und der Antwort. |
 
 Die Herkunft (`origin`) sagt, wer geschrieben hat: `mcp` (ein externer Agent am MCP-Server),
 `assistant` (der eingebaute Assistent), `cli`, `desktop`, `web`. Ohne Ledger gibt es keine Zeilen.
+
+### serve
+
+**Ohne Fenster laufen** — auf einem Server oder NAS, damit sich gekoppelte Geräte verbinden können
+(ADR 0006). Der Prozess läuft bis zu einem Signal (`SIGTERM`), passt also in eine systemd-Unit.
+
+**Stand:** Koppeln, Verbinden und Sperren funktionieren. Daten werden noch **nicht** abgeglichen.
+
+| Command | Description |
+|---------|-------------|
+| `serve` | Instanz ohne Fenster starten. Optionen: `--port <n>` (Default 47620), `--host <adresse>` (Default alle Schnittstellen). |
+| `serve --pair` | Zusätzlich einen Kopplungscode zeigen (QR und Text; fünf Minuten, ein Gerät). |
+| `pair_device` | Auf dem anderen Gerät: fragt nach dem Code. Ohne Terminal: `--stdin pairingSecret`. |
+| `list_devices` | Gekoppelte Geräte, mit Verbindung, App-Version und letztem Kontakt. |
+| `update_device --device <name>` | `--name`, `--addAddress host:port` (VPN, Portweiterleitung), `--removeAddress`. |
+| `revoke_device --device <name>` | Gerät sperren. Es behält, was es schon hat. |
+
+Im lokalen Netz finden sich die Geräte selbst (UDP 47616). `STEUER_DEVICE_NAME` setzt den
+angezeigten Namen, `STEUER_DEVICE_KEY_FILE` den Pfad der Schlüsseldatei. Je Datenverzeichnis läuft ein
+Knoten: Solange der Dienst läuft, startet kein zweiter — zum Koppeln eines weiteren Geräts den Dienst
+kurz anhalten und `serve --pair` aufrufen.
 
 ### transactions
 

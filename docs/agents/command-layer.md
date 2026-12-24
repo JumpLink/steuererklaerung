@@ -135,11 +135,11 @@ states it is in:
 | `generated` | the MCP server **generates** a tool from the catalog action: same name, same description, same zod input schema, same effects. |
 | `exempt: '<reason>'` | the action is deliberately **not** exposed. The reason is written down in the table. |
 
-The table has **304 entries** — one per catalog action (166 writes and 138 reads), and a test fails if
+The table has **308 entries** — one per catalog action (169 writes and 139 reads), and a test fails if
 an action is missing from it or an entry points at nothing. The current split:
 
-- **282 `generated`** — the rest, including the read actions.
-- **22 `exempt`** — `sign_off_filing`, `submit_filing`, `save_entity_dms`, `connect_qonto`,
+- **283 `generated`** — the rest, including the read actions.
+- **25 `exempt`** — `pair_device`, `update_device`, `revoke_device`, `sign_off_filing`, `submit_filing`, `save_entity_dms`, `connect_qonto`,
   `connect_fints`, `save_app_settings`, `patch_user_settings`, `decide_approval_request`,
   `acknowledge_privacy`, `save_entity_invoicing`, `save_eric_home`, `save_keystore_path`,
   `apply_entity_setup`, `patch_entity_section`, `restore_backup`, `config_migrate`,
@@ -365,7 +365,7 @@ defineAction({
   `openWorldHint = action.effects === 'external' || (action.effects === 'read' && action.network ===
   true)`. A second list of "which reads reach the network" would be a second truth that drifts from
   the catalog.
-- **The current split**: **138 reads** — **66 reach the network**, **72 stay on the machine**.
+- **The current split**: **139 reads** — **66 reach the network**, **73 stay on the machine**.
 
 | | Reads | Count |
 |---|---|---|
@@ -761,9 +761,9 @@ household budget, the scenarios). The **filing** was the fourth. The consolidati
 way: the reminders joined the **invoices**, the bank statements joined the **transactions**, the
 backups joined the **workspace**.
 
-The catalog holds **304 actions** now: **166 writes** (94 `local`, 72 `external`) and **138 reads**
-(66 with `network: true`, 72 with `network: false`). The coverage table has **304 entries** — 282
-`generated`, 22 `exempt`.
+The catalog holds **308 actions** now: **169 writes** (96 `local`, 73 `external`) and **139 reads**
+(66 with `network: true`, 73 with `network: false`). The coverage table has **308 entries** — 283
+`generated`, 25 `exempt`.
 
 ### Still open
 
@@ -1048,8 +1048,8 @@ command the person enters the secret for again.
 
 `steuer commands list [--limit N] [--json]` shows seq, time, origin, action and status — **never
 the input**. The inputs carry tax numbers, amounts and document references, and a listing that
-dumps them into a terminal ends up in a screenshot. `steuer commands show <id>` prints **one**
-entry with its input — the deliberate way to see it.
+dumps them into a terminal ends up in a screenshot. `steuer get_command_journal_entry --id <id>`
+prints **one** entry with its input — the deliberate way to see it.
 
 ## `assistant_await_approval` is not a catalog action
 

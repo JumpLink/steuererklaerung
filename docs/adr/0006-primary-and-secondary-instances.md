@@ -1,7 +1,8 @@
 # 6. Sync between instances: one primary, any number of secondaries
 
 - Status: **Proposed** (the direction was decided by the owner on 2026-12-10; the protocol details
-  below await review). All steps are **planned, not implemented**.
+  below await review). Step 1 is built except 1e, step 2 is built (`app/src/core/devices/`, issue
+  #293), the rest is planned.
 - Date: 2026-12-10
 - Deciders: Pascal Garber
 - Related: [research note](../research/sync-encryption-assistant.md),
@@ -253,7 +254,19 @@ NDJSON rewritten whole without a lock, and gjsify has no `flock`.
        canonical name — the journal does NOT key on the action name.
    - **1e — later.** The DMS provider, the manifest and the settings write behind the layer, and
      the transaction store gets its lock (or moves into the ledger).
-2. **Device keys, pairing, registry, revocation.**
+2. **Device keys, pairing, registry, revocation — done.** `app/src/core/devices/` on top of
+   `@gjsify/peer`; the actions `list_devices`, `pair_device`, `update_device`, `revoke_device`; the
+   headless `steuer serve`. What it settles:
+   - **One node class for every kind of instance.** `DeviceNode` runs in `steuer serve` today and in
+     the desktop app next; a lock file keeps two processes from answering for one device id.
+   - **Pairing moves no data and sets no role.** It only makes two instances known to each other. An
+     instance becomes a secondary by a separate, explicit step that comes with step 3: until its
+     writes reach the primary, a role would let edits pile up in a copy the first snapshot replaces.
+   - **No rights per device.** All paired devices belong to one person, so a device is either paired
+     or revoked. What it may do follows from its role.
+   - **A fixed port (47620)**, so the address in a pairing code works after a restart and a port
+     forward has something to name.
+   - The demo workspace and the development build pair only with their own kind.
 3. **Local-network channel**: beacon, WebSocket over mutual TLS, outbox, answers, snapshot and
    documents.
 4. **Headless `serve`** and the direct address.
