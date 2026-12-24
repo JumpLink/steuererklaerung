@@ -11,8 +11,8 @@
   "packages/*"
  ],
  "devDependencies": {
-  "@gjsify/cli": "0.64.65",
-  "@gjsify/site": "0.64.65"
+  "@gjsify/cli": "0.64.74",
+  "@gjsify/site": "0.64.74"
  },
  "gjsify": {
   "site": {
