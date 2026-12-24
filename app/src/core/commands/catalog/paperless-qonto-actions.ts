@@ -31,6 +31,7 @@ import {
     pushDocumentToQonto,
     reconciliationStatus,
 } from '../../actions/sync/cross-system.ts';
+import { pushDocumentsToQonto } from '../../actions/sync/push-to-qonto.ts';
 import type { CreateClientBody, InvoiceSpec } from '../../clients/qonto/index.ts';
 import { defineCatalogAction } from './group.ts';
 import { qontoClientSchema, qontoInvoiceSpecSchema } from './schemas.ts';
@@ -352,23 +353,49 @@ const ACTIONS = {
         group: 'crossSystem',
         name: 'push_document_to_qonto',
         description:
-            'Download a Paperless document and upload it as the receipt of its Qonto transaction, then record qonto_attachment_id in Paperless. A document that already has an attachment is skipped. Use dryRun to only check what would happen. Writes Qonto and the Paperless instance.',
+            'Download a Paperless document and upload it as the receipt of its Qonto transaction, then record qonto_attachment_id in Paperless. A document that already has an attachment is skipped. Use dryRun to only check what would happen. On the command line, all takes every document that has a transaction and no attachment yet. Writes Qonto and the Paperless instance.',
         schemaVersion: 1,
         input: z.object({
-            paperlessDocumentId: z.number().int().describe('The Paperless document id.'),
+            paperlessDocumentId: z
+                .number()
+                .int()
+                .optional()
+                .describe('The Paperless document id. Required unless all is set.'),
             qontoTransactionId: z
                 .string()
                 .optional()
                 .describe('The Qonto transaction id; omitted = the qonto_transaction_id custom field of the document.'),
             dryRun: z.boolean().optional().describe('Only check what would happen (default false).'),
+            all: z
+                .boolean()
+                .optional()
+                .describe('Take every document that has a Qonto transaction and no attachment there yet.'),
+            settledFrom: z
+                .string()
+                .optional()
+                .describe('With all: only transactions settled on or after this day (YYYY-MM-DD).'),
+            settledTo: z
+                .string()
+                .optional()
+                .describe('With all: only transactions settled on or before this day (YYYY-MM-DD).'),
+            limit: z.number().int().positive().optional().describe('With all: at most this many documents.'),
         }),
+        // A bulk upload to the bank is the person's: an agent names the one document it means.
+        agentOmittedFields: ['all', 'settledFrom', 'settledTo', 'limit'],
         effects: 'external',
         onCopy: 'live',
-        run: (input) =>
-            pushDocumentToQonto(input.paperlessDocumentId, {
-                qontoTransactionId: input.qontoTransactionId,
-                dryRun: input.dryRun === true,
-            }),
+        run: ({ paperlessDocumentId, qontoTransactionId, all, dryRun, settledFrom, settledTo, limit }) => {
+            const bulk = settledFrom ?? settledTo ?? limit;
+            if (all) {
+                if (paperlessDocumentId !== undefined || qontoTransactionId !== undefined) {
+                    throw new Error('Give either one document, or all.');
+                }
+                return pushDocumentsToQonto({ dryRun, settledFrom, settledTo, limit });
+            }
+            if (paperlessDocumentId === undefined) throw new Error('Name the document: paperlessDocumentId.');
+            if (bulk !== undefined) throw new Error('settledFrom, settledTo and limit go with all.');
+            return pushDocumentToQonto(paperlessDocumentId, { qontoTransactionId, dryRun });
+        },
     }),
 
     get_reconciliation_status: defineCatalogAction({

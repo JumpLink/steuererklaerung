@@ -609,8 +609,7 @@ export const READ_ACTIONS_2 = {
     // ── The exports (the files the person exports) ───────────────────────────────────────────
 
     /**
-     * The summary of a CAMT export file. The CLI's `camt-export summary` calls the same
-     * `camtExportSummary`.
+     * The summary of a CAMT export file.
      */
     camt_export_summary: defineCatalogAction({
         group: 'transactions',
@@ -619,7 +618,7 @@ export const READ_ACTIONS_2 = {
             'Read a CAMT export file and total it: how many transactions it holds, the balance per account and the period it covers. Read-only: nothing is written and nothing is journaled. Returns the summary as data.',
         schemaVersion: 1,
         input: z.object({
-            file: z.string().describe('The path of the CAMT file to read.'),
+            file: z.string().describe('The CAMT file to read, or a folder with the XML files of one account.'),
         }),
         effects: 'read',
         network: false,
@@ -627,8 +626,7 @@ export const READ_ACTIONS_2 = {
     }),
 
     /**
-     * The transactions of a CAMT export file. The CLI's `camt-export list` calls the same
-     * `camtExportList`.
+     * The transactions of a CAMT export file.
      */
     camt_export_list: defineCatalogAction({
         group: 'transactions',
@@ -637,7 +635,7 @@ export const READ_ACTIONS_2 = {
             'Read a CAMT export file and list its transactions: the date, the counterparty, the purpose and the amount of each row. Read-only: nothing is written and nothing is journaled. Returns the transactions as data.',
         schemaVersion: 1,
         input: z.object({
-            file: z.string().describe('The path of the CAMT file to read.'),
+            file: z.string().describe('The CAMT file to read, or a folder with the XML files of one account.'),
             limit: z.number().int().min(1).max(1000).optional().describe('How many rows to return at most.'),
             offset: z.number().int().min(0).optional().describe('How many rows to skip.'),
         }),
@@ -647,8 +645,7 @@ export const READ_ACTIONS_2 = {
     }),
 
     /**
-     * The search in a CAMT export file. The CLI's `camt-export search` calls the same
-     * `camtExportSearch`.
+     * The search in a CAMT export file.
      */
     camt_export_search: defineCatalogAction({
         group: 'transactions',
@@ -657,12 +654,14 @@ export const READ_ACTIONS_2 = {
             'Search a CAMT export file for transactions: the rows whose text, counterparty or amount matches. Read-only: nothing is written and nothing is journaled. Returns the matching transactions as data.',
         schemaVersion: 1,
         input: z.object({
-            file: z.string().describe('The path of the CAMT file to read.'),
+            file: z.string().describe('The CAMT file to read, or a folder with the XML files of one account.'),
             query: z.string().optional().describe('The text to look for in the purpose or the counterparty.'),
             minAmount: z.number().optional().describe('Only the rows with at least this amount.'),
             maxAmount: z.number().optional().describe('Only the rows with at most this amount.'),
             dateFrom: z.string().optional().describe('Only the rows from this date on (YYYY-MM-DD).'),
             dateTo: z.string().optional().describe('Only the rows up to this date (YYYY-MM-DD).'),
+            type: z.enum(['income', 'expense']).optional().describe('Only income or only expenses.'),
+            limit: z.number().int().positive().optional().describe('How many rows to return at most (default 50).'),
         }),
         effects: 'read',
         network: false,
@@ -673,12 +672,13 @@ export const READ_ACTIONS_2 = {
                 maxAmount: input.maxAmount,
                 dateFrom: input.dateFrom,
                 dateTo: input.dateTo,
+                type: input.type,
+                limit: input.limit,
             }),
     }),
 
     /**
-     * The summary of the Qonto XLS export. The CLI's `qonto-export summary` calls the same
-     * `qontoExportSummary`.
+     * The summary of the Qonto XLS export.
      */
     qonto_export_summary: defineCatalogAction({
         group: 'transactions',
@@ -695,8 +695,7 @@ export const READ_ACTIONS_2 = {
     }),
 
     /**
-     * The transactions of the Qonto XLS export. The CLI's `qonto-export list` calls the same
-     * `qontoExportList`.
+     * The transactions of the Qonto XLS export.
      */
     qonto_export_list: defineCatalogAction({
         group: 'transactions',
@@ -715,8 +714,7 @@ export const READ_ACTIONS_2 = {
     }),
 
     /**
-     * The search in the Qonto XLS export. The CLI's `qonto-export search` calls the same
-     * `qontoExportSearch`.
+     * The search in the Qonto XLS export.
      */
     qonto_export_search: defineCatalogAction({
         group: 'transactions',
@@ -731,6 +729,9 @@ export const READ_ACTIONS_2 = {
             maxAmount: z.number().optional().describe('Only the rows with at most this amount.'),
             dateFrom: z.string().optional().describe('Only the rows from this date on (YYYY-MM-DD).'),
             dateTo: z.string().optional().describe('Only the rows up to this date (YYYY-MM-DD).'),
+            category: z.string().optional().describe('Only this cashflow category.'),
+            type: z.enum(['income', 'expense']).optional().describe('Only income or only expenses.'),
+            limit: z.number().int().positive().optional().describe('How many rows to return at most (default 50).'),
         }),
         effects: 'read',
         network: false,
@@ -742,6 +743,9 @@ export const READ_ACTIONS_2 = {
                 maxAmount: input.maxAmount,
                 dateFrom: input.dateFrom,
                 dateTo: input.dateTo,
+                category: input.category,
+                type: input.type,
+                limit: input.limit,
             }),
     }),
 

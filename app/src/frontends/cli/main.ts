@@ -23,15 +23,9 @@ import type { CommandModule } from 'yargs';
 import {
     qontoCommand,
     paperlessCommand,
-    syncCommand,
     elsterCommand,
     invoicesCommand,
     mcpCommand,
-    fintsCommand,
-    qontoExportCommand,
-    camtExportCommand,
-    transactionsCommand,
-    reconcileCommand,
     webCommand,
     serveCommand,
 } from './index.ts';
@@ -54,16 +48,10 @@ import { APP_VERSION } from '../desktop/constants.ts';
  */
 export const CLI_COMMAND_MODULES: CommandModule[] = [
     qontoCommand,
-    qontoExportCommand,
     paperlessCommand,
-    syncCommand,
     elsterCommand,
     invoicesCommand,
     mcpCommand,
-    fintsCommand,
-    camtExportCommand,
-    transactionsCommand,
-    reconcileCommand,
     webCommand,
     serveCommand,
 ];
@@ -131,7 +119,8 @@ export function runCli(): void {
     guardStore();
     // The terminal answers the bank's TAN/PIN questions. Registered here rather than inside the
     // FinTS client so the same session code can serve a window (see core/clients/fints/interaction.ts).
-    setFinTSInteraction(terminalFinTSInteraction);
+    // A script has nobody to ask: there the refusing default stays, instead of a silent wait on stdin.
+    if (process.stdin.isTTY) setFinTSInteraction(terminalFinTSInteraction);
 
     // yargs (with exitProcess(false) + fail(false)) can throw *synchronously* for some nested
     // demandCommand failures instead of rejecting. On GJS that surfaces as an uncaught "Module threw

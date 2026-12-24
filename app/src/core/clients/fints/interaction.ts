@@ -6,7 +6,7 @@
  * conversation was hardwired to the terminal — `readline` on stdin, progress on stderr — which made
  * the whole FinTS path CLI-only. The native app can configure a bank account and then never
  * complete a single sync: the first challenge blocks on a stdin nobody is typing into, and the
- * error the user eventually sees names `fints sync --account …`, a command line.
+ * error the user eventually sees names a command line.
  *
  * So the conversation becomes a registered provider. The CLI keeps its terminal prompt, the app
  * shows a dialog, and MCP registers nothing — which is correct, because an agent must not be able

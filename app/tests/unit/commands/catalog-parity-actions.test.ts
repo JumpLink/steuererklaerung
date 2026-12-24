@@ -11,7 +11,7 @@
  * just as much as a missing one.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from '@gjsify/unit';
-import { existsSync, mkdtempSync, readdirSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -29,13 +29,13 @@ import { writeManifestFixture } from '../../helpers/manifest-fixture.ts';
  * `amount` differs per call, so two imports of "the same file" do not collide on the store's
  * content id — otherwise the second import would only UPDATE the rows of the first.
  */
-function camt(amount: number): string {
+function camt(amount: number, iban = 'DE02120300000000202051'): string {
     return `<?xml version="1.0" encoding="UTF-8"?>
 <Document xmlns="urn:iso:std:iso:20022:tech:xsd:camt.052.001.02">
   <BkToCstmrAcctRpt>
     <Rpt>
       <Id>stmt-1</Id>
-      <Acct><Id><IBAN>DE02120300000000202051</IBAN></Id></Acct>
+      <Acct><Id><IBAN>${iban}</IBAN></Id></Acct>
       <Ntry>
         <Amt Ccy="EUR">${amount.toFixed(2)}</Amt>
         <CdtDbtInd>DBIT</CdtDbtInd>
@@ -185,6 +185,42 @@ export default async () => {
             const batches = CATALOG['list_import_batches'].run({}) as { id: string }[];
             expect(batches.length).toBe(2);
             expect(batches[0].id > batches[1].id).toBe(true);
+        });
+
+        await it('imports a CAMT folder: each sub-folder is an account, and all of it is one batch', async () => {
+            const dir = mkdtempSync(join(tmpdir(), 'camt-folder-'));
+            dirs.push(dir);
+            for (const [name, iban] of [
+                ['a', 'DE02120300000000202051'],
+                ['b', 'DE02500105170137075030'],
+            ]) {
+                mkdirSync(join(dir, name));
+                writeFileSync(join(dir, name, 'auszug.xml'), camt(25, iban));
+            }
+            const result = (await CATALOG.import_account_file.run({ format: 'camt', path: dir })) as {
+                batchId: string;
+                reports: { accountKey: string; added: number }[];
+            };
+            expect(result.reports.map((r) => [r.accountKey, r.added]).sort()).toStrictEqual([
+                ['camt:DE02120300000000202051', 2],
+                ['camt:DE02500105170137075030', 2],
+            ]);
+            expect(loadAll().every((t) => t.importBatch === result.batchId)).toBe(true);
+            // The path is not part of the batch id: it would carry folder names into the store.
+            expect(result.batchId).not.toContain('tmp');
+        });
+
+        await it('takes a path or a content, never both or neither, and no unknown format', async () => {
+            const action = CATALOG.import_account_file;
+            for (const input of [
+                { format: 'camt' },
+                { format: 'camt', filename: 'a.xml' },
+                { format: 'camt', path: '/x.xml', filename: 'a.xml', bytesBase64: 'eA==' },
+            ]) {
+                expect(() => action.run(input)).toThrow(/either path/);
+            }
+            // An unknown format used to be read as an Amazon export.
+            expect(action.input.safeParse({ format: 'n26', path: '/x.csv' }).success).toBe(false);
         });
 
         // ── The backups ──────────────────────────────────────────────────────────────────────

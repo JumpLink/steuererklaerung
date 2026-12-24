@@ -1,5 +1,5 @@
 /**
- * The automatic run of `sync match-qonto-paperless`: import every unmatched attachment and
+ * The automatic run of `match_qonto_paperless`: import every unmatched attachment and
  * update every matched one that has an update pending.
  *
  * ## Why this lives in core and not in the CLI

@@ -112,7 +112,7 @@ export const ustvaSubcommand: YargsCommandModule = {
                         }
                         if (detailsValidation.missingQontoFields.length > 0) {
                             console.warn(
-                                'Some documents have Qonto link but missing amount/currency on document (run sync match-qonto-paperless):',
+                                'Some documents have Qonto link but missing amount/currency on document (run match_qonto_paperless):',
                             );
                             for (const f of detailsValidation.missingQontoFields) {
                                 console.warn(`  #${f.id}: ${f.title ?? '—'}`);

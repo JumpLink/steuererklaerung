@@ -3,14 +3,15 @@
  *
  * A FinTS call is interactive. The bank asks for a TAN inside the call, and the answer is given
  * in ONE awaited function (`FinTSInteraction.requestTan`) — it cannot be resumed later. So an
- * agent cannot be the one that makes a call that may ask, and nothing here contacts the bank:
+ * agent cannot be the one that makes a call that may ask:
  *
  *   - `list_fints_accounts` / `list_fints_tan_methods` READ what the last sync stored on disk.
  *     The bank is not asked; with nothing stored they answer that the person has to sync first.
  *   - `request_bank_fetch` QUEUES a balance, a transactions or a sync request (the `bank`
  *     approval kind) and returns its id. The desktop app shows it, the person confirms, and the
  *     app makes the call with its own TAN dialog. The agent reads the outcome with
- *     `assistant_await_approval`. There is no bare "approve" for this kind.
+ *     `assistant_await_approval`. There is no bare "approve" for this kind. On the CLI the person
+ *     is at the terminal, so the call is made at once and the terminal asks.
  *
  * No credential is an input or an answer: the PIN comes from the environment or the app's dialog,
  * the TAN only from the dialog.
@@ -19,7 +20,7 @@
 import { z } from 'zod';
 
 import { assistantSessionId } from '../../actions/assistant/change-log.ts';
-import { BANK_OPERATIONS, requestBankFetch } from '../../actions/assistant/bank-request.ts';
+import { BANK_OPERATIONS, fetchFromBank, requestBankFetch } from '../../actions/assistant/bank-request.ts';
 import { readFintsAccounts, readFintsTanMethods } from '../../actions/fints.ts';
 import { defineCatalogAction } from './group.ts';
 
@@ -29,6 +30,12 @@ const accountField = z
     .optional()
     .describe('The configured FinTS account name. Omit when only one is configured.');
 
+/** The answer without the balance, the statements and the bank parameters. */
+function withoutBankData(answer: unknown): unknown {
+    const { status, id, operation, account, accountNumber, from, to, count } = answer as Record<string, unknown>;
+    return { status, id, operation, account, accountNumber, from, to, count };
+}
+
 /** The actions of this module, in the order the catalog registers them. */
 export function listGapActions3c() {
     return Object.values(GAP_ACTIONS_3C);
@@ -36,8 +43,7 @@ export function listGapActions3c() {
 
 const GAP_ACTIONS_3C = {
     /**
-     * The bank accounts of the last sync. The CLI's `fints accounts` reads the same persisted
-     * banking data; this action answers "sync first" instead of throwing when there is none.
+     * The bank accounts of the last sync, or "sync first" when there is none.
      */
     list_fints_accounts: defineCatalogAction({
         group: 'transactions',
@@ -51,7 +57,7 @@ const GAP_ACTIONS_3C = {
         run: (input) => readFintsAccounts(input.account),
     }),
 
-    /** The TAN methods of the last sync. The CLI's `fints tan-methods` reads the same data. */
+    /** The TAN methods of the last sync. */
     list_fints_tan_methods: defineCatalogAction({
         group: 'transactions',
         name: 'list_fints_tan_methods',
@@ -65,14 +71,14 @@ const GAP_ACTIONS_3C = {
     }),
 
     /**
-     * Queue a call to the bank. The CLI's `fints balance` / `transactions` / `sync` make the call
-     * in the terminal; the agent cannot answer the bank's TAN, so the APP makes it.
+     * Queue a call to the bank: an agent cannot answer the bank's TAN, so the app makes the call.
+     * The terminal can ask, so there the call is made at once.
      */
     request_bank_fetch: defineCatalogAction({
         group: 'transactions',
         name: 'request_bank_fetch',
         description:
-            'Ask the person to fetch the balance or the transactions of a bank account, or to synchronize with the bank (FinTS). This does NOT contact the bank: it queues a request the person reviews in the app; the app asks for the TAN and makes the call. Returns an id — then call assistant_await_approval with it to get the outcome (the same data the CLI command prints; a sync also saves the bank parameters locally). The request cannot be approved from here or from the terminal, only by running it in the app. Find the account numbers with list_fints_accounts.',
+            'Ask the person to fetch the balance or the transactions of a bank account, or to synchronize with the bank (FinTS). This does NOT contact the bank: it queues a request the person reviews in the app; the app asks for the TAN and makes the call. Returns an id — then call assistant_await_approval with it to get the outcome (a sync also saves the bank parameters locally). The request cannot be approved from here or from the terminal, only by running it in the app. On the command line the call is made at once instead, and the terminal asks for the TAN. Find the account numbers with list_fints_accounts.',
         schemaVersion: 1,
         input: z.object({
             operation: z
@@ -89,9 +95,12 @@ const GAP_ACTIONS_3C = {
             from: z.string().optional().describe('transactions only: first day of the period (YYYY-MM-DD).'),
             to: z.string().optional().describe('transactions only: last day of the period (YYYY-MM-DD).'),
         }),
-        effects: 'local',
+        effects: 'external',
         selfQueueing: true,
-        run: (input) => {
+        // The bank's answer goes to the person; the journal keeps what was asked.
+        journalAnswer: withoutBankData,
+        run: (input, context) => {
+            if (context?.origin === 'cli') return fetchFromBank(input);
             const record = requestBankFetch(input, assistantSessionId() ?? 'assistant');
             return {
                 status: 'approval_pending',

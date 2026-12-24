@@ -158,17 +158,12 @@ export interface StatementsOptions {
     /** YYYY-MM-DD: skip statements that end before this day. */
     from?: string;
     apply?: boolean;
-    acknowledge?: boolean;
 }
 
 export async function fintsStatements(
     options: StatementsOptions,
     deps: StatementsDeps = defaultDeps(options.entityId),
 ): Promise<FintsStatementsResult> {
-    if (options.acknowledge) {
-        // lib-fints 1.5.x can fetch but has no receipt call (HKEKQ); say so instead of ignoring the flag.
-        throw new Error(_('Acknowledging receipt is not supported by the FinTS library yet.'));
-    }
     const apply = options.apply === true;
     const { provider } = deps;
     const notes: string[] = [];

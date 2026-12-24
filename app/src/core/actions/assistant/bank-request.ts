@@ -30,7 +30,7 @@ export interface BankRequestInput {
     operation: BankOperation;
     /** The configured FinTS account name; omit when there is only one. */
     account?: string;
-    /** The bank account number (from `fints accounts`) — required for balance and transactions. */
+    /** The bank account number (from `list_fints_accounts`) — required for balance and transactions. */
     accountNumber?: string;
     /** First day of the period (YYYY-MM-DD), transactions only. */
     from?: string;
@@ -82,11 +82,8 @@ function summaryOf(d: BankDetails): string {
     }
 }
 
-/**
- * Queue a call to the bank. Nothing contacts the bank here; the returned request waits for the
- * person to run it in the app. Throws a plain message when the input cannot be a request.
- */
-export function requestBankFetch(input: BankRequestInput, session: string, deps: BankRequestDeps = {}): ApprovalRecord {
+/** The checked call. Throws a plain message when the input cannot be one. */
+function detailsOf(input: BankRequestInput, deps: BankRequestDeps): BankDetails {
     if (!(BANK_OPERATIONS as readonly string[]).includes(input.operation)) {
         throw new Error(`Unknown bank operation "${input.operation}". Use balance, transactions or sync.`);
     }
@@ -97,13 +94,21 @@ export function requestBankFetch(input: BankRequestInput, session: string, deps:
     const from = input.operation === 'transactions' ? checkDay('from', input.from) : null;
     const to = input.operation === 'transactions' ? checkDay('to', input.to) : null;
     if (from && to && from > to) throw new Error('from must not be after to.');
-    const details: BankDetails = {
+    return {
         operation: input.operation,
         account: (deps.resolveAccount ?? defaultResolveAccount)(input.account),
         accountNumber: needsNumber ? (input.accountNumber ?? null) : null,
         from,
         to,
     };
+}
+
+/**
+ * Queue a call to the bank. Nothing contacts the bank here; the returned request waits for the
+ * person to run it in the app.
+ */
+export function requestBankFetch(input: BankRequestInput, session: string, deps: BankRequestDeps = {}): ApprovalRecord {
+    const details = detailsOf(input, deps);
     return requestApproval(
         {
             session,
@@ -157,7 +162,7 @@ function runForReal(d: BankDetails): Promise<unknown> {
     }
 }
 
-/** What the CLI command prints, without secrets, plus what was kept locally. */
+/** What the bank answered, without secrets, plus what was kept locally. */
 function resultOf(d: BankDetails, raw: unknown): unknown {
     const stored = `The bank parameters of “${d.account}” were saved locally.`;
     const data = stripSecrets(raw);
@@ -193,6 +198,22 @@ function secretsOf(d: BankDetails): string[] {
         return pin ? [pin] : [];
     } catch {
         return [];
+    }
+}
+
+/**
+ * Make the call at once, where the person sits in front of it: the terminal asks for the PIN and the
+ * TAN itself, so nothing has to wait in the queue.
+ */
+export async function fetchFromBank(
+    input: BankRequestInput,
+    deps: BankRequestDeps & Pick<BankExecutionDeps, 'run'> = {},
+): Promise<unknown> {
+    const d = detailsOf(input, deps);
+    try {
+        return resultOf(d, await (deps.run ?? runForReal)(d));
+    } catch (err) {
+        throw new Error(bankSafeMessage(err, secretsOf(d)));
     }
 }
 

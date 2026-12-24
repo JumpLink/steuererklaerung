@@ -510,7 +510,7 @@ each one the **same core function the CLI calls**:
 | `update_inwx_invoices` | `invoices inwx update` | `invoices` | `external` | — |
 | `update_qonto_invoice` | `qonto invoice update` | `qonto` | `external` | — (a draft reaches nobody) |
 | `send_qonto_invoice` | `qonto invoice send` | `qonto` | `external` | **`approval`** |
-| `sync_transactions` | `transactions sync` | `transactions` | `local` | — |
+| `sync_transactions` | `transactions sync` | `transactions` | `external` | — |
 | `import_filing_protocols` | `filing import-protokoll` | `filing` | `local` | — |
 | `match_qonto_paperless` | `sync match-qonto-paperless` | `reconcile` | `external` | — |
 
@@ -533,7 +533,8 @@ Seven decisions worth spelling out:
 - **Two writes wait for the person.** `send_qonto_invoice` sends a mail to a customer and
   `merge_duplicate_invoices` moves documents to the trash — both `approval: true` with a reason.
   The merge also keeps a `dryRun`, so the groups can be listed before anything is changed.
-- **A TAN is the person's, so the FinTS accounts are not asked.** `sync_transactions` runs the
+- **A TAN is the person's, so off the terminal the FinTS accounts are not asked.** On the CLI the
+  terminal asks for the TAN, so `sync_transactions` syncs every account there. Everywhere else it runs the
   Qonto sync and **skips** the FinTS accounts entirely — the bank is not even asked — and names
   them in `needsPerson`. The core gained a `skipFints` option for it, because a sync that stalls
   on a dialog nobody is there to answer is worse than one that says what is left to do.
@@ -547,7 +548,7 @@ Seven decisions worth spelling out:
 - **The cross-system match moved into the core.** The CLI's `sync match-qonto-paperless` held the
   matching logic itself, so it was **moved** to `src/core/actions/sync/auto-match.ts`
   (`runAutoMatch`, with `getImportBlockReason` and `shouldSkipLinkBecauseAmountMismatch`) and the
-  CLI calls it now. The interactive part stays in the CLI — an agent never asks a question.
+  action calls it. The step-by-step mode of the old command is gone: `dryRun` lists the matches.
 
 ### The actions of the first 2d slice
 
@@ -612,7 +613,7 @@ The table has one row per **hand-written** CLI leaf command, and shrinks with th
 commands need no row (see `cli-from-catalog.md`). The CLI column of the tables above keeps the name a
 command had when its action was made. The current split:
 
-- **143 `catalog`** — the command goes through a catalog action.
+- **114 `catalog`** — the command goes through a catalog action.
 - **0 `tool`** — every command has a catalog action now.
 - **3 `exempt`** — `mcp`, `web` and `serve`, all `local-file`.
 - **0 `gap`** — none left.
@@ -765,7 +766,7 @@ household budget, the scenarios). The **filing** was the fourth. The consolidati
 way: the reminders joined the **invoices**, the bank statements joined the **transactions**, the
 backups joined the **workspace**.
 
-The catalog holds **313 actions** now: **172 writes** (96 `local`, 76 `external`) and **141 reads**
+The catalog holds **313 actions** now: **172 writes** (94 `local`, 78 `external`) and **141 reads**
 (66 with `network: true`, 75 with `network: false`). The coverage table has **313 entries** — 285
 `generated`, 28 `exempt`.
 
@@ -921,9 +922,13 @@ interaction**, and the agent only asks.
    it claims the row (`pending` → `running`, once, ever — a second claim loses), makes the call
    through the registered `FinTSInteraction` (the app's TAN dialog), and completes the row as
    `executed` with the result, or `failed`.
-4. The agent reads the outcome with `assistant_await_approval`. The result is what the CLI prints,
+4. The agent reads the outcome with `assistant_await_approval`. The result is the bank's answer,
    minus anything secret (`stripSecrets`), plus a note that the bank parameters were saved locally
-   (balance/transactions/sync save the banking data exactly like the CLI).
+   (balance/transactions/sync save the banking data as well).
+
+**On the CLI** the person is at the terminal, so `request_bank_fetch` makes the call at once
+(`fetchFromBank`) and the terminal asks for the PIN and the TAN. Without a terminal the bank's question is
+refused, not waited for. The journal keeps what was asked, never the statements.
 
 There is **no bare approve** for this kind: `decideApprovalRequest` refuses it from every frontend;
 rejecting works everywhere. A cancelled TAN

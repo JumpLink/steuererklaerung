@@ -15,6 +15,7 @@
 
 import { z } from 'zod';
 
+import { IMPORT_FORMATS } from '../../actions/accounts.ts';
 import { EstKindSchema } from '../../config/schema/est.ts';
 
 /** A free-form answer map (the assistant's intake answers, the document's field values). */
@@ -1006,10 +1007,26 @@ export const bmfRatesInput = z.object({
 
 /** The import of an uploaded bank export file. */
 export const accountImportInput = z.object({
-    format: z.string().min(1).describe("The file's format: 'camt', 'paypal', 'amazon', 'n26', 'revolut' or 'outlook'."),
-    filename: z.string().min(1).describe("The file's name, with its extension."),
-    bytesBase64: z.string().min(1).describe("The file's content, base64-encoded."),
-    full: z.boolean().optional().describe('Take over the whole history instead of only the new transactions.'),
+    format: z
+        .enum(IMPORT_FORMATS)
+        .describe(
+            'camt = CAMT.052/053 XML of any bank, paypal = PayPal activity report (CSV), qonto-xls = Qonto full export (adds the card merchants to imported CAMT rows), amazon = Amazon orders (CSV, adds the articles to imported card charges).',
+        ),
+    path: z
+        .string()
+        .min(1)
+        .optional()
+        .describe(
+            'The file on this machine. For camt also a folder: its XML files are one account, each sub-folder with XML files is another. Instead of filename and bytesBase64.',
+        ),
+    filename: z.string().min(1).optional().describe("The file's name, with its extension. Goes with bytesBase64."),
+    bytesBase64: z.string().min(1).optional().describe("The file's content, base64-encoded."),
+    full: z
+        .boolean()
+        .optional()
+        .describe(
+            'Take over the whole file. Without it, an account that already has transactions only gets the ones older than those, so nothing is booked twice.',
+        ),
 });
 
 /** The connection of a Qonto account. */

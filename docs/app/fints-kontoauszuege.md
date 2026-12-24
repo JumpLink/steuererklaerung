@@ -1,6 +1,6 @@
 # PDF-Kontoauszüge per FinTS ins DMS
 
-`steuer fints statements` holt die elektronischen Kontoauszüge (PDF) der Bank per FinTS
+`steuer apply_fints_statements` holt die elektronischen Kontoauszüge (PDF) der Bank per FinTS
 (HKEKA/HIEKA) und legt sie über den DMS-Provider der Entität ab — nie direkt in Paperless.
 
 > **Jeder Abruf löst eine TAN-Freigabe aus** (SecureGo o. ä.). Nur starten, wo sie bestätigt
@@ -9,19 +9,17 @@
 ## Aufruf
 
 ```bash
-steuer fints statements --entity <id>                 # Trockenlauf: zeigt, was fehlt
-steuer fints statements --entity <id> --apply         # lädt fehlende Auszüge hoch
-steuer fints statements --entity <id> --gaps          # fehlende Nummern, ohne Bankkontakt
+steuer plan_fints_statements --entityId <id>          # zeigt, was fehlt
+steuer apply_fints_statements --entityId <id>         # lädt fehlende Auszüge hoch
+steuer plan_fints_statements --entityId <id> --gaps   # fehlende Nummern, ohne Bankkontakt
 ```
 
 | Option | Wirkung |
 |--------|---------|
-| `--entity` | Entität, deren DMS verwendet wird (Standard: die Standard-Entität). |
-| `--account`, `--account-number` | Nur diese FinTS-Konfiguration bzw. dieses Konto. |
+| `--entityId` | Entität, deren DMS verwendet wird (Standard: die Standard-Entität). |
+| `--account`, `--accountNumber` | Nur diese FinTS-Konfiguration bzw. dieses Konto. |
 | `--from YYYY-MM-DD` | Auszüge überspringen, die vor diesem Tag enden. |
-| `--apply` | Schreiben. Ohne die Option bleibt es beim Plan. |
-| `--gaps` | Lücken in der Auszugsnummerierung je Konto und Jahr (nur DMS). |
-| `--acknowledge` | Empfangsbestätigung. **Noch nicht unterstützt** (lib-fints hat keinen HKEKQ-Aufruf); die Option bricht mit einer Meldung ab. |
+| `--gaps` | Nur beim Plan: Lücken in der Auszugsnummerierung je Konto und Jahr (nur DMS). |
 
 ## Ablage
 

@@ -18,7 +18,7 @@ import { pickArgv, runAndExit } from '../output.ts';
 
 export const documentTypesSubcommand: CommandModule = {
     command: 'document-types',
-    describe: 'List document types (use IDs in sync-config for sync match-qonto-paperless)',
+    describe: 'List document types (use IDs in sync-config for match_qonto_paperless)',
     builder: (y) =>
         y
             .option('page-size', { type: 'number', describe: 'Page size' })

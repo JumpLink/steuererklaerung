@@ -39,5 +39,5 @@ Bankverbindung, Mahntexte) sind Betriebsinterna und gehören in die eigene Ablag
 2. Prüfen und **festschreiben** — danach ist sie unveränderlich, Korrekturen laufen über eine
    Storno-Rechnung.
 3. PDF (+ XRechnung/CII-XML) erzeugen und an den Kunden senden.
-4. Kopie ins DMS legen und mit der Zahlung verknüpfen (`reconcile store`), damit sie in der EÜR
+4. Kopie ins DMS legen und mit der Zahlung verknüpfen (`reconcile_store_batch`), damit sie in der EÜR
    am Zahldatum landet (§ 11 EStG).

@@ -9,7 +9,7 @@
  *
  *   - Every action **calls the same core function the CLI calls**. Where the CLI had the logic to
  *     itself, it was moved into the core FIRST (a separate refactor commit) — the auto match of
- *     `sync match-qonto-paperless` is the one case here.
+ *     `match_qonto_paperless` is the one case here.
  *   - A write is a **command**: it gets an id, an envelope and a journal row. A read is not.
  *   - Every input field carries a `.describe()`.
  *   - The action names its **group**, so its generated tool lands in the domain it serves.
@@ -27,10 +27,10 @@
  * documents to the trash. Both wait for the person's approval (ADR 0008's middle tier), so the
  * call queues instead of acting.
  *
- * **A source that needs the person is reported, not waited for.** `transactions sync` pulls from
+ * **A source that needs the person is reported, not waited for.** `sync_transactions` pulls from
  * Qonto (unattended) and from FinTS (which may want a TAN). An agent cannot answer a TAN prompt,
  * so the FinTS accounts are NOT synced: they are reported as `needsPerson`. The agent never waits
- * for a prompt it cannot answer.
+ * for a prompt it cannot answer. On the CLI the terminal asks, so there they are synced as well.
  *
  * ## The files
  *
@@ -125,10 +125,10 @@ function defaultEntityId(): string {
  *
  * A manifest without a FinTS section simply has none: the sync then has nothing to skip.
  */
-function fintsAccountNames(): string[] {
+function fintsAccountNames(only?: string): string[] {
     try {
-        const config = loadFinTSConfig();
-        return config.accounts.map((a) => a.name);
+        const names = loadFinTSConfig().accounts.map((a) => a.name);
+        return only ? names.filter((name) => name === only) : names;
     } catch {
         return [];
     }
@@ -789,7 +789,7 @@ const GAP_ACTIONS_3B = {
         group: 'transactions',
         name: 'sync_transactions',
         description:
-            "Pull the new transactions of every source into the local store. Qonto runs unattended; a FinTS account that would need a TAN is NOT synced — it is reported as needsPerson, because an agent cannot answer the bank's TAN prompt. The answer names every account with the fetched, added and updated counts. Writes the local store.",
+            'Pull the new transactions of every source into the local store. Qonto runs unattended; the FinTS accounts are synced on the command line only, where the terminal asks for a TAN; everywhere else they are reported as needsPerson, because an agent cannot answer the bank. The answer names every account with the fetched, added and updated counts. Writes the local store.',
         schemaVersion: 1,
         input: z.object({
             account: z
@@ -800,18 +800,18 @@ const GAP_ACTIONS_3B = {
             from: z.string().optional().describe('Force the start date (YYYY-MM-DD); overrides the cursor.'),
             full: z.boolean().optional().describe('Ignore the cursor and pull the whole available history.'),
         }),
-        effects: 'local',
-        run: async (input) => {
-            // The FinTS accounts are NOT even asked: the bank may want a TAN, and an agent cannot
-            // answer the bank's prompt. The action skips them and names them as needing the
-            // person, instead of stalling on a dialog nobody is there to answer.
+        effects: 'external',
+        run: async (input, context) => {
+            // Off the terminal the FinTS accounts are NOT even asked: the bank may want a TAN, and
+            // an agent cannot answer it. They are named as needing the person instead.
+            const atTerminal = context?.origin === 'cli';
             const { reports } = await syncTransactions({
                 account: input.account,
                 from: input.from,
                 full: input.full,
-                skipFints: true,
+                skipFints: !atTerminal,
             });
-            const needsPerson = input.account && input.account !== 'qonto' ? [] : fintsAccountNames();
+            const needsPerson = atTerminal || input.account === 'qonto' ? [] : fintsAccountNames(input.account);
             return {
                 accounts: reports.map((r) => ({
                     accountKey: r.accountKey,

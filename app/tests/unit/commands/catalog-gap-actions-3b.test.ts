@@ -502,6 +502,22 @@ export default async () => {
             expect(rows.some((r) => r.action === 'sync_transactions')).toBe(true);
         });
 
+        await it('syncs the FinTS accounts on the command line, where the terminal can ask', async () => {
+            useManifestWithFints();
+            const result = (await runAction(
+                'sync_transactions',
+                { account: 'musterbank' },
+                { ...RUN, origin: 'cli' },
+            )) as {
+                accounts: { source: string; error?: string }[];
+                needsPerson: string[];
+            };
+            expect(result.needsPerson).toStrictEqual([]);
+            // No terminal is attached here, so the bank's question is refused and not waited for.
+            expect(result.accounts.map((a) => a.source)).toStrictEqual(['fints']);
+            expect(result.accounts[0].error).toBeTruthy();
+        });
+
         // ── The filing protocol import ─────────────────────────────────────────────────────────────
 
         await it('refuses a protocol of an entity the manifest does not know', async () => {

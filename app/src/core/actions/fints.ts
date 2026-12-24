@@ -1,35 +1,15 @@
 /**
- * FinTS action wrappers for CLI commands.
+ * The FinTS calls behind the catalog actions.
  */
 
 import { loadFinTSConfig, getAccountConfig } from '../config/index.ts';
-import {
-    synchronize,
-    getAccounts,
-    getTanMethods,
-    getBalance,
-    getStatements,
-    savedAccounts,
-    savedTanMethods,
-} from '../clients/fints/index.ts';
+import { synchronize, getBalance, getStatements, savedAccounts, savedTanMethods } from '../clients/fints/index.ts';
 import { stripSecrets } from '../lib/strip-secrets.ts';
 
 export async function fintsSync(accountName?: string) {
     const config = loadFinTSConfig();
     const account = getAccountConfig(config, accountName);
     return synchronize(account);
-}
-
-export function fintsAccounts(accountName?: string) {
-    const config = loadFinTSConfig();
-    const account = getAccountConfig(config, accountName);
-    return getAccounts(account);
-}
-
-export function fintsTanMethods(accountName?: string) {
-    const config = loadFinTSConfig();
-    const account = getAccountConfig(config, accountName);
-    return getTanMethods(account);
 }
 
 export async function fintsBalance(accountNumber: string, accountName?: string) {

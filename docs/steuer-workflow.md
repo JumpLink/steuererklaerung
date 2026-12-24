@@ -15,7 +15,7 @@ Ablauf der steuerlichen Pflichten und Werkzeuge.
 ## Quartalsablauf (USt-VA)
 
 1. **Belege von Qonto nach Paperless synchronisieren:**
-   `gjsify run start sync match-qonto-paperless --auto`
+   `gjsify run start match_qonto_paperless`
 
 2. **Rechnungsfelder per KI ergänzen:**
    `gjsify run start paperless extract-invoice-fields-incoming --auto`

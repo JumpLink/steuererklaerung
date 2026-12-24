@@ -1,6 +1,5 @@
 /**
- * The automatic run of `sync match-qonto-paperless` — the core function behind the CLI's
- * `--auto` mode and behind the catalog action.
+ * The automatic run of `match_qonto_paperless` — the core function behind the action.
  *
  * The tests stub the network (Paperless and Qonto) and assert what the run does:
  *

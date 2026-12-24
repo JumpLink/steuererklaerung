@@ -223,7 +223,9 @@ export function savedTanMethods(account: FinTSAccountConfig): TanMethod[] | unde
 export function getAccounts(account: FinTSAccountConfig): BankAccount[] {
     const accounts = savedAccounts(account);
     if (!accounts) {
-        throw new Error(`No saved banking data for "${account.name}". Run "fints sync" first.`);
+        throw new Error(
+            `No saved banking data for "${account.name}". Synchronize with the bank first: request_bank_fetch with operation sync.`,
+        );
     }
     return accounts;
 }
@@ -234,7 +236,9 @@ export function getAccounts(account: FinTSAccountConfig): BankAccount[] {
 export function getTanMethods(account: FinTSAccountConfig): TanMethod[] {
     const methods = savedTanMethods(account);
     if (!methods) {
-        throw new Error(`No saved banking data for "${account.name}". Run "fints sync" first.`);
+        throw new Error(
+            `No saved banking data for "${account.name}". Synchronize with the bank first: request_bank_fetch with operation sync.`,
+        );
     }
     return methods;
 }

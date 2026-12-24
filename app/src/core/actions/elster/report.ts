@@ -178,7 +178,7 @@ function printValidation(v: UstvaDetailsValidationResult): void {
     if (v.missingQontoFields.length > 0) {
         for (const f of v.missingQontoFields) {
             console.log(
-                `  #${f.id} ${f.title ?? '—'}: Qonto-Betrag oder -Währung fehlt auf dem Beleg – run sync match-qonto-paperless.`,
+                `  #${f.id} ${f.title ?? '—'}: Qonto-Betrag oder -Währung fehlt auf dem Beleg – run match_qonto_paperless.`,
             );
         }
     }

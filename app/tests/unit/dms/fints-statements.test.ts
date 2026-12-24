@@ -153,17 +153,6 @@ export default async () => {
             expect(message.includes('Kontoauszug')).toBe(true);
         });
 
-        await it('rejects --acknowledge', async () => {
-            const { provider } = setup([], fullVocab);
-            let failed = false;
-            try {
-                await fintsStatements({ entityId: 'e', acknowledge: true }, { provider, fetch: async () => [] });
-            } catch {
-                failed = true;
-            }
-            expect(failed).toBe(true);
-        });
-
         await it('assertStatementSupport fails without HIEKAS or PDF', async () => {
             const msg = (fn: () => unknown) => {
                 try {
