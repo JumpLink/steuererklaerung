@@ -66,6 +66,12 @@ function textFrame(text: string): Uint8Array {
     return new Uint8Array([0x81, 0x80 | 126, body.length >> 8, body.length & 0xff, 0, 0, 0, 0, ...body]);
 }
 
+/**
+ * Client and server share this process, so a dial can block both for seconds while the client waits
+ * for the server's session ticket (gjsify/gjsify#2868).
+ */
+const DIALS = { timeout: 15_000 };
+
 export default async () => {
     await describe('the device node', async () => {
         let dir = '';
@@ -163,38 +169,50 @@ export default async () => {
             expect(a.openPairing().uri).not.toBe(offer.uri);
         });
 
-        await it('pairs nobody who was already connected when the code was cancelled', async () => {
-            // The same steps with the code still open do pair, so the refusal below is the cancellation's.
-            for (const cancelled of [false, true]) {
-                const files = new DeviceFiles(join(dir, `early-${cancelled}`), undefined);
-                const a = await node(new DeviceFiles(join(dir, `shower-${cancelled}`), undefined), '1.0.0');
-                const offer = a.openPairing();
-                const socket = await dial(a.port, files);
-                expect(await upgrade(socket)).toBe(true);
-                if (cancelled) offer.cancel();
-                const request = createPairRequest(parsePairingUri(offer.uri), files.identity().fingerprint, 'Early');
-                // Padded, because the frame helper writes the 16-bit length form.
-                socket.write(textFrame(JSON.stringify({ t: 'pair', ...request, pad: ' '.repeat(126) })));
-                expect((await offer.done)?.name ?? null).toBe(cancelled ? null : 'Early');
-                await new Promise((resolve) => setTimeout(resolve, 300));
-                const shower = new DeviceFiles(join(dir, `shower-${cancelled}`), undefined);
-                expect(listDevices(shower).devices.length).toBe(cancelled ? 0 : 1);
-                socket.destroy();
-            }
-        });
+        await it(
+            'pairs nobody who was already connected when the code was cancelled',
+            async () => {
+                // The same steps with the code still open do pair, so the refusal below is the cancellation's.
+                for (const cancelled of [false, true]) {
+                    const files = new DeviceFiles(join(dir, `early-${cancelled}`), undefined);
+                    const a = await node(new DeviceFiles(join(dir, `shower-${cancelled}`), undefined), '1.0.0');
+                    const offer = a.openPairing();
+                    const socket = await dial(a.port, files);
+                    expect(await upgrade(socket)).toBe(true);
+                    if (cancelled) offer.cancel();
+                    const request = createPairRequest(
+                        parsePairingUri(offer.uri),
+                        files.identity().fingerprint,
+                        'Early',
+                    );
+                    // Padded, because the frame helper writes the 16-bit length form.
+                    socket.write(textFrame(JSON.stringify({ t: 'pair', ...request, pad: ' '.repeat(126) })));
+                    expect((await offer.done)?.name ?? null).toBe(cancelled ? null : 'Early');
+                    await new Promise((resolve) => setTimeout(resolve, 300));
+                    const shower = new DeviceFiles(join(dir, `shower-${cancelled}`), undefined);
+                    expect(listDevices(shower).devices.length).toBe(cancelled ? 0 : 1);
+                    socket.destroy();
+                }
+            },
+            DIALS,
+        );
 
-        await it('opens no channel for a device revoked while it was connecting', async () => {
-            const a = await node(server, '1.0.0');
-            await pairWithCode(a.openPairing().uri, laptop);
-            const id = laptop.identity().deviceId;
-            const socket = await dial(a.port, laptop);
-            revokeDevice(id, server);
-            await new Promise((resolve) => setTimeout(resolve, 300));
-            await upgrade(socket);
-            expect(await until(() => !a.connected(id))).toBe(true);
-            expect(a.helloOf(id)).toBe(undefined);
-            expect(await until(() => socket.destroyed || socket.readableEnded)).toBe(true);
-        });
+        await it(
+            'opens no channel for a device revoked while it was connecting',
+            async () => {
+                const a = await node(server, '1.0.0');
+                await pairWithCode(a.openPairing().uri, laptop);
+                const id = laptop.identity().deviceId;
+                const socket = await dial(a.port, laptop);
+                revokeDevice(id, server);
+                await new Promise((resolve) => setTimeout(resolve, 300));
+                await upgrade(socket);
+                expect(await until(() => !a.connected(id))).toBe(true);
+                expect(a.helloOf(id)).toBe(undefined);
+                expect(await until(() => socket.destroyed || socket.readableEnded)).toBe(true);
+            },
+            DIALS,
+        );
 
         await it('runs once per data directory and frees it when it stops', async () => {
             const a = await node(server, '1.0.0');

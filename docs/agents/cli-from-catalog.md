@@ -47,8 +47,8 @@ The CLI is **the person at the terminal**. So:
   the call is refused (exit `3`).
 - **`terminalOnly`** is stricter: the question is asked on a terminal, and `--yes` does not answer it.
   `decide_approval_request` has it, because an agent with a shell would otherwise approve its own requests.
-  So do `save_app_settings` and `patch_user_settings`: a shell would otherwise raise the agent's own autonomy or
-  replace the backup recipient. A test asks for it on every action whose input names `autonomy`, `approval`,
+  So do `save_app_settings`, `patch_user_settings`, `init_archive_key` and `rotate_archive_key`: a shell would
+  otherwise raise the agent's own autonomy or replace the backup recipient. A test asks for it on every action whose input names `autonomy`, `approval`,
   `recipient` or `mcp`.
 - **`personOnly` actions are offered** — they exist for exactly this caller.
 - **A secret field is never a flag** (it would land in the shell history). The fields

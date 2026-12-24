@@ -73,6 +73,9 @@ steuer init_archive_key [--dir <ordner>] [--keyring] [--stdin passphrase]
 - legt neben die Sicherungen `steuer-archive-key.age`, die mit der Passphrase geschützte
   Schlüsseldatei. `--keyring` legt zusätzlich eine Kopie im Schlüsselbund ab.
 
+Beide Befehle laufen nur in einem Terminal und fragen vorher nach: Sie bestimmen, wer neue Sicherungen
+lesen kann.
+
 `steuer rotate_archive_key` erzeugt einen neuen Schlüssel für neue Sicherungen; die Schlüsseldatei
 behält die alten, ältere Sicherungen bleiben lesbar. Die Kennung (Kurz-Hash des Empfängers) steht auf dem Blatt. Die Oberfläche zum Einrichten und die
 Anzeige der Kennung in den Einstellungen folgen später.

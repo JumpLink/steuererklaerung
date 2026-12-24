@@ -33,7 +33,12 @@ import { runAction } from '../../../src/core/commands/catalog/run.ts';
 import { secretFieldsOf } from '../../../src/core/commands/catalog/risks.ts';
 import { SECRET_FIELD } from '../../../src/core/commands/secret-fields.ts';
 import { mayBeGenerated } from '../../../src/frontends/mcp/catalog-tools.ts';
-import { catalogCommandOf, type CliDeps, EXIT_INVALID } from '../../../src/frontends/cli/catalog-commands.ts';
+import {
+    catalogCommandOf,
+    type CliDeps,
+    EXIT_INVALID,
+    EXIT_REFUSED,
+} from '../../../src/frontends/cli/catalog-commands.ts';
 import { writeManifestFixture } from '../../helpers/manifest-fixture.ts';
 
 /** Where a write runs: the temp ledger of this test, as the CLI would. */
@@ -65,14 +70,16 @@ interface Harness {
     err: string[];
     codes: number[];
     stdinReads: number;
+    secretPrompts: number;
 }
 
-function harness(dbPath: string, opts: { tty?: boolean; stdin?: string } = {}): Harness {
+function harness(dbPath: string, opts: { tty?: boolean; stdin?: string; secret?: string } = {}): Harness {
     const h: Harness = {
         out: [],
         err: [],
         codes: [],
         stdinReads: 0,
+        secretPrompts: 0,
         deps: undefined as unknown as CliDeps,
     };
     h.deps = {
@@ -81,7 +88,10 @@ function harness(dbPath: string, opts: { tty?: boolean; stdin?: string } = {}): 
             h.stdinReads += 1;
             return opts.stdin ?? '';
         },
-        readSecret: async () => '',
+        readSecret: async () => {
+            h.secretPrompts += 1;
+            return opts.secret ?? '';
+        },
         confirm: async () => true,
         readFile: (path) => {
             throw new Error(`No such file: ${path}`);
@@ -328,13 +338,17 @@ export default async () => {
             expect(readJournal(dbPath).length).toBe(0);
         });
 
-        await it('reads the passphrase from --stdin and never from a flag', async () => {
-            // The passphrase is the ordinary secret path: one line, from stdin or from the terminal.
-            const h = harness(dbPath, { stdin: `${GOOD_PASSPHRASE}\n` });
-            const code = await run('rotate_archive_key', ['--dir', join(dir, 'backups'), '--stdin', 'passphrase'], h);
-            // The rotation fails (no archive key) — but the passphrase was read, not refused.
-            expect(code).not.toBe(EXIT_INVALID);
-            expect(h.stdinReads).toBe(1);
+        await it('takes the passphrase from the terminal alone, not from a pipe', async () => {
+            const args = ['--dir', join(dir, 'backups'), '--stdin', 'passphrase'];
+            // A pipe could be an agent that swaps the key of the new backups.
+            const piped = harness(dbPath, { stdin: `${GOOD_PASSPHRASE}\n` });
+            expect(await run('rotate_archive_key', args, piped)).toBe(EXIT_REFUSED);
+            expect(piped.stdinReads).toBe(0);
+            // The rotation fails (no archive key), but the passphrase was asked for, not refused.
+            const typed = harness(dbPath, { tty: true, secret: GOOD_PASSPHRASE });
+            const code = await run('rotate_archive_key', args, typed);
+            expect([EXIT_INVALID, EXIT_REFUSED].includes(code)).toBe(false);
+            expect(typed.secretPrompts).toBe(1);
             const text = journalInputText(dbPath);
             expect(text).not.toContain(GOOD_PASSPHRASE);
         });

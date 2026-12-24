@@ -19,6 +19,12 @@ const codeOf = async (work: Promise<unknown>): Promise<string> =>
         (err: DeviceError) => err.code,
     );
 
+/**
+ * Client and server share this process, so a dial can block both for seconds while the client waits
+ * for the server's session ticket (gjsify/gjsify#2868).
+ */
+const DIALS = { timeout: 15_000 };
+
 export default async () => {
     await describe('a pairing code asked for from another process', async () => {
         let dir = '';
@@ -60,20 +66,24 @@ export default async () => {
             expect(listDevices(server).devices.length).toBe(1);
         });
 
-        await it('takes the code back when whoever asked leaves', async () => {
-            const request = requestPairing(other);
-            const { uri } = await request.code;
-            request.cancel();
-            expect(await request.done).toBe(null);
-            // The node looks twice a second.
-            await new Promise((resolve) => setTimeout(resolve, 700));
-            expect(await codeOf(pairWithCode(uri, laptop))).toBe('pairing-failed');
-            expect(listDevices(server).devices.length).toBe(0);
-            // And the next one gets a new code.
-            const again = requestPairing(other);
-            expect((await again.code).uri === uri).toBe(false);
-            again.cancel();
-        });
+        await it(
+            'takes the code back when whoever asked leaves',
+            async () => {
+                const request = requestPairing(other);
+                const { uri } = await request.code;
+                request.cancel();
+                expect(await request.done).toBe(null);
+                // The node looks twice a second.
+                await new Promise((resolve) => setTimeout(resolve, 700));
+                expect(await codeOf(pairWithCode(uri, laptop))).toBe('pairing-failed');
+                expect(listDevices(server).devices.length).toBe(0);
+                // And the next one gets a new code.
+                const again = requestPairing(other);
+                expect((await again.code).uri === uri).toBe(false);
+                again.cancel();
+            },
+            DIALS,
+        );
 
         await it('shows one code at a time', async () => {
             const request = requestPairing(other);

@@ -284,6 +284,9 @@ export default async () => {
                 if (CATALOG[name].terminalOnly !== true) open.push(name);
             }
             expect(open).toStrictEqual([]);
+            // These write the backup recipient too, but no input field says so.
+            expect(CATALOG.init_archive_key.terminalOnly).toBe(true);
+            expect(CATALOG.rotate_archive_key.terminalOnly).toBe(true);
         });
 
         await it('gives every person-only action its reason', async () => {
