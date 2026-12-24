@@ -337,6 +337,7 @@ const GAP_ACTIONS_4 = {
         personOnly: true,
         personOnlyReason:
             "The archive key opens every backup of the person's books. Creating it hands out the identity and a passphrase — only the person holds those.",
+        terminalOnly: true,
         effects: 'external',
         onCopy: 'here',
         journalAnswer: keyJournalAnswer,
@@ -366,6 +367,7 @@ const GAP_ACTIONS_4 = {
         personOnly: true,
         personOnlyReason:
             "It replaces the key new backups are encrypted to and hands out the new identity — the person's own secret.",
+        terminalOnly: true,
         effects: 'external',
         onCopy: 'here',
         journalAnswer: keyJournalAnswer,

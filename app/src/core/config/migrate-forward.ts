@@ -1,7 +1,7 @@
 /**
  * Carrying a manifest across schema versions — forward, and refusing to go backward.
  *
- * `config migrate` assembles a v1 manifest out of the seven pre-v1 config files. That is a ONE-OFF
+ * `config_migrate` assembles a v1 manifest out of the seven pre-v1 config files. That is a ONE-OFF
  * for this project's own history and says nothing about what happens the day the schema reaches v2:
  * `isManifest` accepts `version === MANIFEST_VERSION` and nothing else, so every installed copy
  * would refuse to read its own data with "noch nicht auf v1 migriert" — which for a v2 file is not
@@ -42,7 +42,7 @@ export interface ManifestUpgrade {
 export const MANIFEST_UPGRADES: readonly ManifestUpgrade[] = [];
 
 /**
- * Called right before a migration REWRITES a manifest on disk — the v1 assembly in `config migrate`
+ * Called right before a migration REWRITES a manifest on disk — the v1 assembly in `config_migrate`
  * and a forward upgrade persisted by `mutateManifest`. The `.bak-<ts>` copy beside the file only
  * covers the manifest itself; the installed hook (see `installMigrationBackup` in
  * `core/actions/backup.ts`) takes a full backup first. A hook rather than an import because backup
@@ -109,7 +109,7 @@ export interface ForwardMigration {
  *
  * @throws {ManifestTooNewError} when the file is newer than this program.
  * @throws {ConfigError} when it declares no version at all — that is the pre-v1 registry, which
- *   `config migrate` assembles, and guessing at it here would silently produce a different manifest
+ *   `config_migrate` assembles, and guessing at it here would silently produce a different manifest
  *   than the documented path does.
  */
 export function migrateManifestForward(raw: Record<string, unknown>, path?: string): ForwardMigration {
@@ -117,7 +117,7 @@ export function migrateManifestForward(raw: Record<string, unknown>, path?: stri
     if (from === null) {
         throw new ConfigError(
             'Diese Datei trägt kein „version"-Feld — das ist das Format vor v1. ' +
-                '„steuer config migrate" baut daraus ein v1-Manifest.',
+                '„steuer config_migrate" baut daraus ein v1-Manifest.',
             path,
         );
     }

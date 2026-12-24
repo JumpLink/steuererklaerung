@@ -187,6 +187,11 @@ export default async () => {
             }
         });
 
+        await it('lets an agent back up, but never choose the folder or what is pruned', async () => {
+            expect(agentDroppedFieldsOf('create_backup')).toStrictEqual(['keep', 'root']);
+            expect(() => toActionInput('create_backup', { keep: 1 })).toThrow(/keep/);
+        });
+
         await it('lets an agent fetch the official rates but never bring its own', async () => {
             const { client, close } = await connectWithTools();
             try {

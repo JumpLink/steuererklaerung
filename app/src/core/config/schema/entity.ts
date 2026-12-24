@@ -177,7 +177,7 @@ export const ManifestEntitySchema = z.object({
      * Marks this entity as DEMO data (fictional — the design's "Fischer & Weber GbR").
      * Its accounts live under the `demo:` namespace so they never collide with real store
      * data; both UIs show a persistent "Demodaten" banner and it is kept out of real ELSTER
-     * filings. Ships under app/demo/ and is seeded via `steuer demo seed`.
+     * filings. Ships under app/demo/ and is seeded via `steuer seed_demo`.
      */
     demo: z.boolean().optional(),
     /**

@@ -434,7 +434,7 @@ export const updateEntityInput = z.object({
     patch: z
         .object({
             name: z.string().optional().describe('The display name.'),
-            kind: z.string().optional().describe("The child's data."),
+            kind: z.string().optional().describe('The kind: gbr, einzelunternehmen, privat, …'),
             accounts: z.array(z.string()).optional().describe('The account keys the entity owns.'),
         })
         .describe('The fields to change. Fields you leave out are preserved.'),
@@ -1034,8 +1034,33 @@ export const connectFintsInput = z.object({
 /** The setup of a new entity (the assistant's setup flow). */
 export const entitySetupInput = z.object({
     draft: z
-        .record(z.string(), z.unknown())
-        .describe('The setup draft: the name, the kind, the accounts and the sections of the new entity.'),
+        .object({
+            name: z.string().min(1).describe('The display name.'),
+            id: z.string().min(1).optional().describe('The short id. Default: derived from the name.'),
+            kind: z
+                .enum(['einzelunternehmen', 'gbr', 'privat'])
+                .default('einzelunternehmen')
+                .describe('A business or the private household.'),
+            taxNumber: z.string().default('').describe('The tax number (Steuernummer).'),
+            kleinunternehmer: z.boolean().optional().describe('Business only: §19 UStG applies.'),
+            ustCadence: z
+                .enum(['month', 'quarter', 'none'])
+                .optional()
+                .describe('Business only: how often the USt-Voranmeldung is due. "none": released from it.'),
+            dauerfrist: z.boolean().optional().describe('Business only: a granted Dauerfristverlängerung.'),
+            veranlagung: z.enum(['einzel', 'splitting']).optional().describe('Private only: how the ESt is assessed.'),
+            accounts: z.array(z.string()).default([]).describe('The account keys to route to the entity.'),
+            dms: z.enum(['builtin', 'paperless']).default('builtin').describe('Where the documents live.'),
+            paperlessUrl: z.string().default('').describe('The address of the Paperless instance.'),
+            paperlessToken: z.string().default('').describe('The Paperless token. Blank takes the one of `dmsFrom`.'),
+            dmsFrom: z.string().optional().describe('The entity whose Paperless setup is taken over.'),
+            country: z.string().optional().describe('The ISO country code. Default: DE.'),
+            taxModule: z
+                .enum(['de', 'none'])
+                .optional()
+                .describe('The tax features. Default: the ones of the country.'),
+        })
+        .describe('The new entity.'),
     path: manifestPathSchema.describe("The manifest file to write to. Omit for the app's own manifest."),
 });
 
@@ -1338,6 +1363,14 @@ export const listBackupsInput = z.object({
 /** The backup to write. */
 export const createBackupInput = z.object({
     reason: z.string().min(1).optional().describe('Why the backup is written, e.g. "before-migration".'),
+    root: z.string().min(1).optional().describe('The folder to write to. Omit for the configured one.'),
+    keep: z
+        .number()
+        .int()
+        .positive()
+        .optional()
+        .describe('Keep only the newest N backups in the folder. Omit for the configured number.'),
+    encrypt: z.boolean().optional().describe('Refuse to write an unencrypted backup when no archive key is set up.'),
 });
 
 /** The backup archive to restore. */

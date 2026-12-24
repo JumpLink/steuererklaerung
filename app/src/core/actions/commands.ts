@@ -22,13 +22,34 @@ export interface CommandJournalOptions {
     limit?: number;
 }
 
-/** The journal's rows, oldest first. Empty when there is no ledger yet. */
-export function commandJournal(options: CommandJournalOptions = {}): CommandJournalEntry[] {
+/** One row of the listing: what ran, when and from where — never the input or the answer. */
+export type CommandSummary = Pick<
+    CommandJournalEntry,
+    'seq' | 'id' | 'createdAt' | 'appliedAt' | 'origin' | 'action' | 'status'
+>;
+
+/**
+ * The last rows of the journal, oldest first. Empty when there is no ledger yet.
+ *
+ * The input stays out: it carries tax numbers, amounts and document references, and a report one
+ * skims must not dump them. {@link commandById} shows one command with everything.
+ */
+export function commandJournal(options: CommandJournalOptions = {}): CommandSummary[] {
     const path = options.dbPath ?? ledgerDbPath();
     if (path !== ':memory:' && !ledgerDbExists()) return [];
     const db = openLedger(path);
     try {
-        return listCommands(db, { limit: options.limit ?? 100 });
+        const limit = options.limit ?? 100;
+        const rows = listCommands(db, { afterSeq: maxCommandSeq(db) - limit, limit });
+        return rows.map(({ seq, id, createdAt, appliedAt, origin, action, status }) => ({
+            seq,
+            id,
+            createdAt,
+            appliedAt,
+            origin,
+            action,
+            status,
+        }));
     } finally {
         db.close();
     }

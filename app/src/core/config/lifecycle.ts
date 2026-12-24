@@ -87,7 +87,7 @@ function assertValidNewId(id: string, path: string): void {
  * hyphen.
  *
  * {@link assertValidNewId} requires `^[a-z][a-z0-9-]*$`, and no surface should make a user learn
- * that rule — the setup assistant and `config init` both ask for a NAME. Umlauts are SPELLED OUT
+ * that rule — the setup assistant and `apply_entity_setup` both ask for a NAME. Umlauts are SPELLED OUT
  * rather than stripped, because stripping collides: "Große" and "Grosse" are different firms that
  * would become one id.
  *
@@ -189,7 +189,7 @@ export function initManifest(path: string, entity: NewEntityInput): Manifest {
     if (existsSync(path)) {
         throw new ConfigError(
             `Unter ${path} liegt bereits eine Konfiguration — sie wird nicht überschrieben. ` +
-                'Eine weitere Entität fügst du mit „steuer config add-entity" hinzu.',
+                'Eine weitere Entität fügst du mit „steuer apply_entity_setup" hinzu.',
             path,
         );
     }
@@ -291,7 +291,7 @@ export function removeManifestEntity(path: string, id: string, guard?: RemovalGu
     if (manifest.entities.length <= 1) {
         throw new ConfigError(
             `„${id}" ist die einzige Entität — sie kann nicht entfernt werden. ` +
-                'Lege zuerst eine weitere Entität an, oder ändere diese mit „steuer config rename-entity".',
+                'Lege zuerst eine weitere Entität an, oder ändere diese mit „steuer update_entity".',
             path,
         );
     }

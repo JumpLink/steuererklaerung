@@ -23,7 +23,7 @@ export function translateDetail(detail: ErrorDetail, _: Translate): string | nul
             return fmt(
                 _(
                     'No configuration found at {path} (looked for {file}, then the old name {legacy}). ' +
-                        'Run the setup assistant, or "steuer config migrate" to merge old configurations.',
+                        'Run the setup assistant, or "steuer config_migrate" to merge old configurations.',
                 ),
                 p,
             );
@@ -35,7 +35,7 @@ export function translateDetail(detail: ErrorDetail, _: Translate): string | nul
             return fmt(_('{name} is not valid JSON: {error}'), p);
         case 'manifest-not-migrated':
             return fmt(
-                _('{name} has not been migrated to configuration format v{version} yet. Run "steuer config migrate".'),
+                _('{name} has not been migrated to configuration format v{version} yet. Run "steuer config_migrate".'),
                 p,
             );
         case 'manifest-invalid':

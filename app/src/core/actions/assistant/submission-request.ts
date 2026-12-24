@@ -1,7 +1,7 @@
 /**
  * `request_submission` and its completion (ADR 0008). The assistant may TRIGGER a transmission to
  * ELSTER but never performs it: it queues a request whose summary the person reads, and the app's
- * own dialog (or `steuer approvals approve`) asks the keystore PIN, signs the return off and sends.
+ * own dialog asks the keystore PIN, signs the return off and sends.
  * The PIN exists only in that one call — never in the queue, the MCP child, a log or the agent.
  */
 

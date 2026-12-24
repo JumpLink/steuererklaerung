@@ -122,7 +122,7 @@ echo '{"name":"rechnung-projekt-e2e","private":true}' > "$T/package.json"
 cp -r "$APP/demo" "$T/demo"
 rm -f "$T"/demo/ledger.db*
 rm -rf "$T/demo/transactions-data/documents"
-cli demo seed > "$T/seed.log" || { tail -5 "$T/seed.log"; fail "demo seed"; }
+cli seed_demo > "$T/seed.log" || { tail -5 "$T/seed.log"; fail "seed_demo"; }
 
 # ── 1. A draft from the project's open hours ────────────────────────────────────────────────────────
 cat > "$T/spec.json" <<'JSON'

@@ -12,6 +12,7 @@
  *
  *   - an action with `approval` or `destructive` asks y/N on a terminal; `--yes` answers it; with
  *     no terminal and no `--yes` the call is refused (exit 3) and nothing runs;
+ *   - an action with `terminalOnly` asks the same, and `--yes` does not answer it;
  *   - a secret field (`secretFieldsOfAction`) is never a flag — a flag lands in the shell history
  *     and in `ps`. It is read from the terminal without echo, or from stdin with `--stdin <field>`.
  *     It is also refused inside `--input` and inside a JSON flag (exit 2). The journal redacts it
@@ -196,6 +197,11 @@ function valueOf(spec: FlagSpec, raw: unknown, deps: CliDeps): unknown {
     return raw;
 }
 
+/** Whether the call asks the person y/N first. */
+function needsConfirmation(action: ActionDefinition): boolean {
+    return action.approval === true || action.destructive === true || action.terminalOnly === true;
+}
+
 /** The refusal or failure of one call, as an exit code and a message on stderr. */
 async function runChecked(action: ActionDefinition, argv: Record<string, unknown>, deps: CliDeps): Promise<number> {
     const secrets = secretFieldsOfAction(action);
@@ -255,13 +261,17 @@ async function runChecked(action: ActionDefinition, argv: Record<string, unknown
     if (!early.success) throw invalid(early.error.message);
 
     // The confirmation that stands in for the approval queue.
-    if ((action.approval === true || action.destructive === true) && argv.yes !== true) {
+    if (needsConfirmation(action) && (action.terminalOnly || argv.yes !== true)) {
         if (!deps.isTTY) {
             throw refused(
-                `${action.name} needs the person's confirmation. Run it in a terminal, or pass --yes to confirm.`,
+                `${action.name} needs the person's confirmation. ` +
+                    (action.terminalOnly
+                        ? 'Run it in a terminal; --yes does not replace it.'
+                        : 'Run it in a terminal, or pass --yes to confirm.'),
             );
         }
-        const why = action.approvalReason ? `\n${action.approvalReason}` : '';
+        const reason = action.approvalReason ?? (action.terminalOnly ? action.personOnlyReason : undefined);
+        const why = reason ? `\n${reason}` : '';
         const shown = JSON.stringify(redactSecrets(input), null, 2);
         if (!(await deps.confirm(`${action.name}${why}\n${shown}\nRun it? [y/N] `))) throw refused('Cancelled.');
     }
@@ -394,7 +404,7 @@ export function catalogCommandOf(action: ActionDefinition, deps: () => CliDeps =
                         'An array field takes the REST of standard input, one entry per line, and must be named last.',
                 };
             }
-            if (action.approval === true || action.destructive === true) {
+            if (needsConfirmation(action) && !action.terminalOnly) {
                 options.yes = { type: 'boolean', describe: 'Answer the confirmation with yes.' };
             }
             return y

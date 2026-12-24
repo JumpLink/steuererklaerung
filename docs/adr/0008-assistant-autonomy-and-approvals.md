@@ -49,15 +49,15 @@ touches `assistant-approvals.signal` in the data directory; the desktop watches 
 
 **Submission.** `request_submission` (entity, form, year, period, mode `test|live`) runs the
 readiness checks first and refuses with the blockers, otherwise stores a structured summary. It
-is not approved generically: the desktop dialog (or `steuer approvals approve`, TTY only) shows the
+is not approved generically: the desktop dialog shows the
 summary, asks the keystore PIN itself, signs the return off for a live send and sends. The PIN
 exists only in that call — never in the MCP child, the queue, a log or the agent — and the
 queue refuses a bare approve of a submission. The send is checked against the snapshot the person
 read; if the data changed, nothing is sent.
 
 **Surfaces.** Desktop: toast "The assistant asks for approval" and a dialog. CLI:
-`steuer approvals list | show | approve | reject`. `approve` refuses without a TTY for every
-request, not only submissions, so an agent's own shell tool cannot approve what it asked for.
+`steuer list_approval_requests`, `get_approval_request` and `decide_approval_request`. The last one is
+`terminalOnly`: it refuses without a TTY and `--yes` does not answer it, so an agent's own shell tool cannot approve what it asked for.
 
 ## Consequences
 

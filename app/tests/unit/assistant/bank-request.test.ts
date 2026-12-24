@@ -32,7 +32,6 @@ import { secretFieldsOf } from '../../../src/core/commands/catalog/risks.ts';
 import { resetDeviceIdCache } from '../../../src/core/commands/device.ts';
 import { clearActions } from '../../../src/core/commands/registry.ts';
 import { demoDir } from '../../../src/core/config/demo.ts';
-import { approveFromCli } from '../../../src/frontends/cli/approvals.ts';
 import { awaitApproval, type ApprovalRouter } from '../../../src/frontends/mcp/approvals.ts';
 import { TEST_SANDBOX } from '../../helpers/isolate-env.ts';
 import { writeManifestFixture, type FixtureEntity } from '../../helpers/manifest-fixture.ts';
@@ -225,27 +224,9 @@ export default async () => {
 
         // ── No bare approve, from anywhere ────────────────────────────────────────────────────────
 
-        await it('refuses a bare approve in the core, the terminal and the MCP wait', async () => {
+        await it('refuses a bare approve in the core and the MCP wait', async () => {
             const id = queued().id;
             expect(() => decideApprovalRequest(id, 'approved', store)).toThrow(/running it/);
-
-            let cli = '';
-            for (const isTTY of [true, false]) {
-                try {
-                    await approveFromCli(id, {
-                        isTTY,
-                        readPin: (() => {
-                            throw new Error('no PIN asked');
-                        }) as never,
-                        complete: (() => {
-                            throw new Error('must not run');
-                        }) as never,
-                    });
-                } catch (err) {
-                    cli = (err as Error).message;
-                }
-                expect(cli.includes('App')).toBe(true);
-            }
 
             // The MCP wait only reports: it never claims or runs a bank request.
             let invoked = 0;

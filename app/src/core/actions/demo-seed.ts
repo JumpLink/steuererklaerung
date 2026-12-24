@@ -4,7 +4,7 @@
  * The seed used to live in the CLI (`frontends/cli/demo.ts`), which made it unreachable for an
  * agent: the CLI is the surface a person types into. It is a **write** like every other write, so
  * it belongs in the core, and the CLI and the catalog call the SAME function — the numbers a person
- * sees after `demo seed` are the numbers the agent sees after `seed_demo`.
+ * sees after `steuer seed_demo` are the numbers the agent sees after `seed_demo`.
  *
  * What it writes:
  *
@@ -206,14 +206,14 @@ export function demoSeedTarget(): { storeDir: string; ledgerPath: string } {
 /**
  * Refuse to seed into a target that already holds rows of its own.
  *
- * Re-seeding **the demo** is idempotent and is the documented purpose of `demo seed` — so the demo
+ * Re-seeding **the demo** is idempotent and is the documented purpose of `seed_demo` — so the demo
  * dir itself is never refused. The guard is for the case where the target was pointed somewhere
  * else (an explicit `STEUER_DEMO_DIR` copy, or a store that holds somebody else's rows): a seed
  * there would **overwrite** real data with the demo's fictional ones.
  */
 export function assertSeedTargetEmpty(storeDir: string, ledgerPath: string, force: boolean): void {
     if (force) return;
-    // The demo dir itself may be re-seeded — that is what `demo seed` is for.
+    // The demo dir itself may be re-seeded — that is what `seed_demo` is for.
     if (isDemoWorkspace(ledgerPath)) return;
     // A ledger that does not exist yet holds nothing — no need to create one just to look inside it.
     if (!existsSync(ledgerPath)) return;
@@ -249,7 +249,7 @@ export async function seedDemo(options: { force?: boolean } = {}): Promise<DemoS
     // In demo mode applyDemoEnv() has already pointed both paths at the demo — or kept the ones set
     // explicitly, which is how the E2E scripts run on a throwaway COPY of it. Overriding them here
     // sent every such run's seed and writes into app/demo/ledger.db after all. Outside demo mode (a
-    // plain `demo seed`) the env may name the user's real store, so the demo dir is forced.
+    // plain `seed_demo`) the env may name the user's real store, so the demo dir is forced.
     const target = demoSeedTarget();
     const storeDir = target.storeDir;
     // The refusal comes BEFORE the first write: a seed into a filled workspace would overwrite rows.

@@ -100,7 +100,7 @@ if (mode === 'cli') {
     }
 } else if (mode === 'backup-child') {
     // The child the window starts for "Back up now" (background-backup.ts), so the copy runs off
-    // the GLib loop. Not a user command — that is the CLI's `steuer backup create`.
+    // the GLib loop. Not a user command — that is the CLI's `steuer create_backup`.
     // The parent passed its resolved environment, so this backs up exactly what the window shows.
     // One result line on stdout; the lock in createBackup keeps it from overlapping any other run.
     let line: string;

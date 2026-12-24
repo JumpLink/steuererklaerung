@@ -13,7 +13,7 @@ import { z } from 'zod';
 
 import { listCommands, migrate, openLedger } from '@steuererklaerung/store';
 
-import { listCatalogActions } from '../../../../src/core/commands/catalog/index.ts';
+import { CATALOG, listCatalogActions } from '../../../../src/core/commands/catalog/index.ts';
 import { isPersonOnly } from '../../../../src/core/commands/catalog/risks.ts';
 import { resetDeviceIdCache } from '../../../../src/core/commands/device.ts';
 import { defineAction, type ActionDefinition } from '../../../../src/core/commands/registry.ts';
@@ -21,6 +21,7 @@ import { decidedByOf } from '../../../../src/core/commands/decided-by.ts';
 import {
     EXIT_DONE,
     EXIT_INVALID,
+    EXIT_REFUSED,
     catalogCommandOf,
     catalogCommands,
     catalogHelp,
@@ -134,6 +135,18 @@ export default async () => {
                 ran.push(input);
                 return { echo: input, by: decidedByOf(context) };
             },
+        });
+
+        const probeTerminal = defineAction({
+            name: 'probe_terminal',
+            description: 'The person decides.',
+            schemaVersion: 1,
+            effects: 'local',
+            input: z.object({ id: z.string() }),
+            personOnly: true,
+            personOnlyReason: 'An agent could decide its own request.',
+            terminalOnly: true,
+            run: (input) => ran.push(input),
         });
 
         const probeRead = defineAction({
@@ -398,6 +411,22 @@ export default async () => {
             const h = harness(dbPath, { tty: true, answer: true });
             await run(gated('approval'), ['--id', 'x'], h);
             expect(h.prompts[0]).toContain('It moves money.');
+        });
+
+        await it('runs a terminal-only action on a terminal alone: --yes does not answer it', async () => {
+            let h = harness(dbPath);
+            expect(await run(probeTerminal, ['--id', 'x'], h)).toBe(EXIT_REFUSED);
+            expect(h.err.join()).toContain('--yes does not replace it');
+            h = harness(dbPath);
+            expect(await run(probeTerminal, ['--id', 'x', '--yes'], h)).not.toBe(EXIT_DONE);
+            h = harness(dbPath, { tty: true, answer: false });
+            expect(await run(probeTerminal, ['--id', 'x'], h)).toBe(EXIT_REFUSED);
+            expect(ran.length).toBe(0);
+            h = harness(dbPath, { tty: true, answer: true });
+            expect(await run(probeTerminal, ['--id', 'x'], h)).toBe(EXIT_DONE);
+            expect(h.prompts[0]).toContain('An agent could decide its own request.');
+            expect(ran.length).toBe(1);
+            expect(CATALOG.decide_approval_request.terminalOnly).toBe(true);
         });
 
         await it('asks nothing for an ordinary write', async () => {

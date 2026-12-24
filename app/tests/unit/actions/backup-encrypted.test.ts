@@ -317,7 +317,7 @@ export default async () => {
             { timeout: 60_000 },
         );
 
-        await it('runConfiguredBackup: no recipient keeps the folder; --encrypt without one fails; with one it writes a file', async () => {
+        await it('runConfiguredBackup: no recipient keeps the folder; encrypt without one fails; with one it writes a file', async () => {
             vi.stubEnv('STEUER_WORKSPACE', sources.manifestPath);
             vi.stubEnv('TRANSACTIONS_DATA_DIR', sources.storeDir);
             vi.stubEnv('LEDGER_DB_PATH', sources.ledgerPath);

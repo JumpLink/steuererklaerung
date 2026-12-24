@@ -35,7 +35,7 @@ export default async () => {
             expect(result.raw).toBe(raw);
         });
 
-        await it('sends the pre-v1 registry to `config migrate`, not through this path', async () => {
+        await it('sends the pre-v1 registry to `config_migrate`, not through this path', async () => {
             // Guessing at the old registry here would produce a DIFFERENT manifest than the
             // documented command does, and nobody would know which one they got.
             let message = '';
@@ -44,7 +44,7 @@ export default async () => {
             } catch (err) {
                 message = err instanceof Error ? err.message : String(err);
             }
-            expect(message.includes('config migrate')).toBe(true);
+            expect(message.includes('config_migrate')).toBe(true);
         });
 
         await it('applies the steps in order and stamps each version as it goes', async () => {

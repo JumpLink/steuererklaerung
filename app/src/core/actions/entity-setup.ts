@@ -43,6 +43,8 @@ export type EntitySetupPage = 'welcome' | 'entity' | 'kind' | 'business' | 'priv
 /** What a run collected. `undefined` on an optional question means "later": nothing is written for it. */
 export interface EntitySetupDraft {
     name: string;
+    /** Unset = derived from the name; the app never asks for it. */
+    id?: string;
     kind: EntitySetupKind;
     taxNumber: string;
     /** Business only. */
@@ -205,7 +207,7 @@ export function applyEntitySetup(draft: EntitySetupDraft, path: string = getMani
     const name = draft.name.trim();
     if (!name) throw new Error('Name fehlt.');
     const manifest = manifestExists(path) ? loadManifest(path) : null;
-    const id = freeEntityId(name, manifest);
+    const id = draft.id ?? freeEntityId(name, manifest);
     const accounts = [...new Set(draft.accounts)];
     const input = {
         id,

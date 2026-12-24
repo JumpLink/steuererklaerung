@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eu.jumplink.Steuererklaerung\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/steuererklaerung/issues\n"
-"POT-Creation-Date: 2026-12-24 18:16+0100\n"
+"POT-Creation-Date: 2026-12-24 18:17+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -5144,7 +5144,7 @@ msgstr ""
 #: src/frontends/desktop/error-detail-text.ts:25
 msgid ""
 "No configuration found at {path} (looked for {file}, then the old name "
-"{legacy}). Run the setup assistant, or \"steuer config migrate\" to merge "
+"{legacy}). Run the setup assistant, or \"steuer config_migrate\" to merge "
 "old configurations."
 msgstr ""
 
@@ -5163,7 +5163,7 @@ msgstr ""
 #: src/frontends/desktop/error-detail-text.ts:38
 msgid ""
 "{name} has not been migrated to configuration format v{version} yet. Run "
-"\"steuer config migrate\"."
+"\"steuer config_migrate\"."
 msgstr ""
 
 #: src/frontends/desktop/error-detail-text.ts:42
