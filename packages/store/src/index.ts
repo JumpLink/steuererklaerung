@@ -5,6 +5,9 @@
  * keeps the sync/normalize/EÜR-seeding side on top of it. Pure TS, Node + GJS.
  */
 
+// One writer at a time for a file
+export * from "./file-lock.ts";
+
 // Transaction store + model + query
 export * from "./transactions/store.ts";
 export * from "./transactions/unified.ts";

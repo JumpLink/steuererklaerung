@@ -69,8 +69,11 @@ export function translateDetail(detail: ErrorDetail, _: Translate): string | nul
             return fmt(_('The backup folder {root} lies inside {tree} — please choose another one.'), p);
         case 'backup-integrity':
             return fmt(_('The integrity check of the copy {dest} failed: {verdict}'), p);
+        case 'file-locked':
+            return _('Another program is changing the data right now. Please try again in a moment.');
         case 'vault-state-unreadable':
             return _('It cannot be read whether this is the main device, so nothing is changed.');
+        case 'store-read-only':
         case 'vault-not-main':
             return _('This device holds a copy. This step is only possible on the main device.');
         case 'vault-not-current':

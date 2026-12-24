@@ -42,6 +42,7 @@ export default async () => {
             writeFileSync(join(ws, 'unrelated.txt'), 'x');
             writeFileSync(join(ws, 'invoices', 'qonto', 'r1.pdf'), '%PDF-1.4');
             writeFileSync(join(store, 'qonto_muster.ndjson'), '{"id":"t1"}\n');
+            writeFileSync(join(store, '.store.lock'), '');
             // A WAL-mode ledger with rows still in the -wal file: a plain file copy would miss them.
             const db = new DatabaseSync(join(store, 'ledger.db'));
             db.exec('PRAGMA journal_mode = WAL; CREATE TABLE t(x INTEGER);');
@@ -81,6 +82,7 @@ export default async () => {
             expect(existsSync(join(path, 'config', '.env'))).toBe(false);
             expect(existsSync(join(path, 'config', 'unrelated.txt'))).toBe(false);
             expect(existsSync(join(path, 'transactions-data', 'ledger.db-wal'))).toBe(false);
+            expect(existsSync(join(path, 'transactions-data', '.store.lock'))).toBe(false);
             expect(meta.databases).toContain('transactions-data/ledger.db');
         });
 

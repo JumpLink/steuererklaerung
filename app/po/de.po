@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eu.jumplink.Steuererklaerung\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/steuererklaerung/issues\n"
-"POT-Creation-Date: 2026-12-24 19:59+0100\n"
+"POT-Creation-Date: 2026-12-24 20:49+0100\n"
 "PO-Revision-Date: 2026-10-09 19:00+0200\n"
 "Last-Translator: Steuererklärung contributors\n"
 "Language-Team: German\n"
@@ -159,7 +159,7 @@ msgstr "API-Token"
 #: src/frontends/desktop/views/einstellungen/klassifizierung.ts:422
 #: src/frontends/desktop/views/kontakt-form-dialog.ts:84
 #: src/frontends/desktop/views/kontakt-form-dialog.ts:118
-#: src/frontends/desktop/views/konten-view.ts:991
+#: src/frontends/desktop/views/konten-view.ts:994
 #: src/frontends/desktop/views/projekt-form-dialog.ts:136
 #: src/frontends/desktop/views/projekt-form-dialog.ts:174
 #: src/frontends/desktop/views/rechnung-detail-dialog.ts:490
@@ -267,28 +267,16 @@ msgstr "Paperless: {error}"
 msgid "no configuration"
 msgstr "keine Konfiguration"
 
-#: src/core/actions/contracts-extract.ts:275
+#: src/core/actions/contracts-extract.ts:274
 msgid "The document states none of the contract fields — enter them by hand."
 msgstr ""
 "Das Dokument nennt keines der Vertragsfelder — bitte von Hand eintragen."
 
-#: src/core/actions/contracts-extract.ts:304
-msgid ""
-"The AI assistant is switched off. Switch it on under Settings → General, or "
-"enter the values by hand."
-msgstr ""
-"Der KI-Assistent ist ausgeschaltet. Schalte ihn unter Einstellungen → "
-"Allgemein ein, oder trage die Werte von Hand ein."
-
-#: src/core/actions/contracts-extract.ts:305
-msgid "Enter the values by hand."
-msgstr "Trage die Werte von Hand ein."
-
-#: src/core/actions/contracts-extract.ts:314
+#: src/core/actions/contracts-extract.ts:307
 msgid "No document given."
 msgstr "Kein Dokument angegeben."
 
-#: src/core/actions/contracts-extract.ts:319
+#: src/core/actions/contracts-extract.ts:312
 msgid ""
 "This document belongs to a different document store than the contract — "
 "nothing was read."
@@ -296,17 +284,17 @@ msgstr ""
 "Dieses Dokument liegt in einem anderen Dokumentenspeicher als der Vertrag — "
 "es wurde nichts gelesen."
 
-#: src/core/actions/contracts-extract.ts:352
+#: src/core/actions/contracts-extract.ts:345
 msgid "Without a contract the workspace entity is needed to find the document."
 msgstr "Ohne Vertrag wird die Entität gebraucht, um das Dokument zu finden."
 
-#: src/core/actions/contracts-extract.ts:362
+#: src/core/actions/contracts-extract.ts:355
 msgid "The document has no readable text — enter the contract data by hand."
 msgstr ""
 "Das Dokument hat keinen lesbaren Text — bitte die Vertragsdaten von Hand "
 "eintragen."
 
-#: src/core/actions/contracts-extract.ts:385
+#: src/core/actions/contracts-extract.ts:378
 msgid ""
 "Only the beginning of the document was read — check the fields against the "
 "original."
@@ -1791,7 +1779,7 @@ msgid "Cross-check"
 msgstr "Gegenprüfung"
 
 #: src/core/actions/elster/wizard.ts:361 src/core/actions/elster/wizard.ts:622
-#: src/frontends/desktop/views/konten-view.ts:423
+#: src/frontends/desktop/views/konten-view.ts:422
 msgid "Check"
 msgstr "Prüfung"
 
@@ -2588,6 +2576,18 @@ msgstr ""
 #: src/core/config/assistant-offered.ts:37
 msgid "This version has no built-in AI assistant."
 msgstr "Diese Version hat keinen eingebauten KI-Assistenten."
+
+#: src/core/config/assistant-preference.ts:41
+msgid ""
+"The AI assistant is switched off. Switch it on under Settings → General, or "
+"enter the values by hand."
+msgstr ""
+"Der KI-Assistent ist ausgeschaltet. Schalte ihn unter Einstellungen → "
+"Allgemein ein, oder trage die Werte von Hand ein."
+
+#: src/core/config/assistant-preference.ts:42
+msgid "Enter the values by hand."
+msgstr "Trage die Werte von Hand ein."
 
 #: src/core/config/bmf-import.ts:130
 msgid ""
@@ -3638,7 +3638,7 @@ msgstr "Dez"
 msgid "Bank account"
 msgstr "Bankkonto"
 
-#: src/core/elster/home.ts:264 src/frontends/desktop/views/konten-view.ts:63
+#: src/core/elster/home.ts:264 src/frontends/desktop/views/konten-view.ts:62
 msgid "CAMT file"
 msgstr "CAMT-Datei"
 
@@ -5544,7 +5544,7 @@ msgstr "Assistent"
 #: src/frontends/desktop/assistent-panel.blp:40
 #: src/frontends/desktop/lotsman-panel.blp:36
 #: src/frontends/desktop/views/beleg-upload.ts:134
-#: src/frontends/desktop/views/konten-view.ts:817
+#: src/frontends/desktop/views/konten-view.ts:816
 #: src/frontends/desktop/widgets/ai-job-dialog.ts:61
 #: src/frontends/desktop/window.blp:295
 msgid "Close"
@@ -5612,7 +5612,7 @@ msgid "Suggestion · {title}"
 msgstr "Vorschlag · {title}"
 
 #: src/frontends/desktop/assistent-panel.ts:194
-#: src/frontends/desktop/views/einstellungen/dms-invoicing.ts:210
+#: src/frontends/desktop/views/einstellungen/dms-invoicing.ts:211
 #: src/frontends/desktop/views/einstellungen/mail-vorlagen.ts:125
 #: src/frontends/desktop/views/herleitung-dialog.ts:656
 #: src/frontends/desktop/views/steuer-assistent-view.ts:167
@@ -5958,52 +5958,58 @@ msgid "The integrity check of the copy {dest} failed: {verdict}"
 msgstr "Die Integritätsprüfung der Kopie {dest} ist fehlgeschlagen: {verdict}"
 
 #: src/frontends/desktop/error-detail-text.ts:73
+#: src/frontends/desktop/error-detail-text.ts:79
+msgid ""
+"This device holds a copy. This step is only possible on the main device."
+msgstr ""
+"Dieses Gerät hat eine Kopie. Dieser Schritt geht nur auf dem Hauptgerät."
+
+#: src/frontends/desktop/error-detail-text.ts:75
+msgid ""
+"Another program is changing the data right now. Please try again in a moment."
+msgstr "Ein anderes Programm ändert gerade die Daten. Versuche es gleich noch einmal."
+
+#: src/frontends/desktop/error-detail-text.ts:77
 msgid ""
 "It cannot be read whether this is the main device, so nothing is changed."
 msgstr ""
 "Es lässt sich nicht lesen, ob das hier das Hauptgerät ist. Deshalb wird "
 "nichts geändert."
 
-#: src/frontends/desktop/error-detail-text.ts:75
-msgid ""
-"This device holds a copy. This step is only possible on the main device."
-msgstr ""
-"Dieses Gerät hat eine Kopie. Dieser Schritt geht nur auf dem Hauptgerät."
-
-#: src/frontends/desktop/error-detail-text.ts:77
+#: src/frontends/desktop/error-detail-text.ts:81
 msgid "Newer data is on its way. Wait until it is here."
 msgstr "Neuere Daten sind unterwegs. Warte, bis sie hier sind."
 
-#: src/frontends/desktop/error-detail-text.ts:79
+#: src/frontends/desktop/error-detail-text.ts:83
 msgid "No data has arrived on this device yet."
 msgstr "Auf diesem Gerät sind noch keine Daten angekommen."
 
-#: src/frontends/desktop/error-detail-text.ts:81
+#: src/frontends/desktop/error-detail-text.ts:85
 msgid "This is the main device already."
 msgstr "Das ist bereits das Hauptgerät."
 
-#: src/frontends/desktop/error-detail-text.ts:83
+#: src/frontends/desktop/error-detail-text.ts:87
 msgid "This device is revoked. Pair it again first."
 msgstr "Dieses Gerät ist gesperrt. Kopple es zuerst neu."
 
-#: src/frontends/desktop/error-detail-text.ts:85
+#: src/frontends/desktop/error-detail-text.ts:89
 msgid "The received data was damaged on the way. The transfer is tried again."
 msgstr ""
 "Die empfangenen Daten sind unterwegs beschädigt worden. Die Übertragung wird "
 "wiederholt."
 
-#: src/frontends/desktop/error-detail-text.ts:87
+#: src/frontends/desktop/error-detail-text.ts:91
 msgid "The main device runs a newer version of the app. Update this one first."
 msgstr ""
 "Auf dem Hauptgerät läuft eine neuere Version der App. Aktualisiere zuerst "
 "dieses Gerät."
 
-#: src/frontends/desktop/error-detail-text.ts:89
+#: src/frontends/desktop/error-detail-text.ts:93
 msgid "The other device holds other data or follows another main device."
 msgstr ""
 "Das andere Gerät hat andere Daten oder gehört zu einem anderen Hauptgerät."
 
-#: src/frontends/desktop/error-detail-text.ts:91
+#: src/frontends/desktop/error-detail-text.ts:95
 msgid ""
 "The other device holds only a copy itself. Use the data of the main device "
 "or of a server."
@@ -6011,11 +6017,11 @@ msgstr ""
 "Das andere Gerät hat selbst nur eine Kopie. Nimm die Daten des Hauptgeräts "
 "oder eines Servers."
 
-#: src/frontends/desktop/error-detail-text.ts:93
+#: src/frontends/desktop/error-detail-text.ts:97
 msgid "The main device is not reachable. This step needs it."
 msgstr "Das Hauptgerät ist nicht erreichbar. Dieser Schritt braucht es."
 
-#: src/frontends/desktop/error-detail-text.ts:95
+#: src/frontends/desktop/error-detail-text.ts:99
 msgid ""
 "The main device has not answered. It may still do this; look there before "
 "you repeat it."
@@ -6023,53 +6029,53 @@ msgstr ""
 "Das Hauptgerät hat nicht geantwortet. Vielleicht führt es den Schritt noch "
 "aus; sieh dort nach, bevor du ihn wiederholst."
 
-#: src/frontends/desktop/error-detail-text.ts:97
+#: src/frontends/desktop/error-detail-text.ts:101
 msgid "This change no longer exists."
 msgstr "Diese Änderung gibt es nicht mehr."
 
-#: src/frontends/desktop/error-detail-text.ts:99
+#: src/frontends/desktop/error-detail-text.ts:103
 msgid "This change is already on its way to the main device."
 msgstr "Diese Änderung ist schon unterwegs zum Hauptgerät."
 
-#: src/frontends/desktop/error-detail-text.ts:101
+#: src/frontends/desktop/error-detail-text.ts:105
 msgid "Data is being received right now. Try again in a moment."
 msgstr "Gerade werden Daten empfangen. Versuche es gleich noch einmal."
 
-#: src/frontends/desktop/error-detail-text.ts:103
+#: src/frontends/desktop/error-detail-text.ts:107
 msgid "The list of devices cannot be read."
 msgstr "Die Geräteliste lässt sich nicht lesen."
 
-#: src/frontends/desktop/error-detail-text.ts:105
+#: src/frontends/desktop/error-detail-text.ts:109
 msgid "The list of devices is being changed by another process. Try again."
 msgstr ""
 "Die Geräteliste wird gerade von einem anderen Prozess geändert. Versuche es "
 "noch einmal."
 
-#: src/frontends/desktop/error-detail-text.ts:107
+#: src/frontends/desktop/error-detail-text.ts:111
 msgid "This device is not paired."
 msgstr "Dieses Gerät ist nicht gekoppelt."
 
-#: src/frontends/desktop/error-detail-text.ts:109
+#: src/frontends/desktop/error-detail-text.ts:113
 msgid "A device needs a name."
 msgstr "Ein Gerät braucht einen Namen."
 
-#: src/frontends/desktop/error-detail-text.ts:111
+#: src/frontends/desktop/error-detail-text.ts:115
 msgid "That is not an address. Write it as host:port."
 msgstr "Das ist keine Adresse. Schreib sie als Host:Port."
 
-#: src/frontends/desktop/error-detail-text.ts:113
+#: src/frontends/desktop/error-detail-text.ts:117
 msgid "That is not a pairing code."
 msgstr "Das ist kein Kopplungscode."
 
-#: src/frontends/desktop/error-detail-text.ts:115
+#: src/frontends/desktop/error-detail-text.ts:119
 msgid "This code belongs to another app, or to the demo."
 msgstr "Dieser Code gehört zu einer anderen App oder zur Demo."
 
-#: src/frontends/desktop/error-detail-text.ts:117
+#: src/frontends/desktop/error-detail-text.ts:121
 msgid "This is the code of this device itself."
 msgstr "Das ist der Code dieses Geräts selbst."
 
-#: src/frontends/desktop/error-detail-text.ts:119
+#: src/frontends/desktop/error-detail-text.ts:123
 msgid ""
 "Pairing did not work. Are both devices in the same network, and is the code "
 "still valid?"
@@ -6077,13 +6083,13 @@ msgstr ""
 "Das Koppeln hat nicht geklappt. Sind beide Geräte im selben Netz, und gilt "
 "der Code noch?"
 
-#: src/frontends/desktop/error-detail-text.ts:121
+#: src/frontends/desktop/error-detail-text.ts:125
 msgid "A pairing code is already shown in another window or terminal."
 msgstr ""
 "In einem anderen Fenster oder Terminal wird schon ein Kopplungscode "
 "angezeigt."
 
-#: src/frontends/desktop/error-detail-text.ts:123
+#: src/frontends/desktop/error-detail-text.ts:127
 msgid "The device service does not answer. Try again in a moment."
 msgstr "Der Gerätedienst antwortet nicht. Versuche es gleich noch einmal."
 
@@ -6101,8 +6107,8 @@ msgstr "Kein Fenster offen, in dem die Bank gefragt werden könnte."
 #: src/frontends/desktop/views/einstellungen/land-steuer.ts:37
 #: src/frontends/desktop/views/entity-dialogs.ts:44
 #: src/frontends/desktop/views/entity-dialogs.ts:107
-#: src/frontends/desktop/views/konten-view.ts:909
-#: src/frontends/desktop/views/konten-view.ts:990
+#: src/frontends/desktop/views/konten-view.ts:912
+#: src/frontends/desktop/views/konten-view.ts:993
 #: src/frontends/desktop/views/laufende-kosten-view.ts:303
 #: src/frontends/desktop/views/pairing-dialogs.ts:189
 #: src/frontends/desktop/views/rechnung-detail-dialog.ts:489
@@ -6383,7 +6389,7 @@ msgid "Navigation"
 msgstr "Navigation"
 
 #: src/frontends/desktop/sync-controller.ts:36
-#: src/frontends/desktop/views/konten-view.ts:939
+#: src/frontends/desktop/views/konten-view.ts:942
 msgid "just now"
 msgstr "gerade eben"
 
@@ -6563,7 +6569,7 @@ msgstr ""
 #: src/frontends/desktop/views/absenden-section.ts:202
 #: src/frontends/desktop/views/absenden-section.ts:203
 #: src/frontends/desktop/views/absenden-section.ts:218
-#: src/frontends/desktop/views/konten-view.ts:218
+#: src/frontends/desktop/views/konten-view.ts:217
 msgid "available"
 msgstr "verfügbar"
 
@@ -8005,7 +8011,7 @@ msgid "Add receipts"
 msgstr "Belege hinzufügen"
 
 #: src/frontends/desktop/views/dokumente-view.ts:290
-#: src/frontends/desktop/views/konten-view.ts:705
+#: src/frontends/desktop/views/konten-view.ts:704
 msgid "{n} transaction"
 msgid_plural "{n} transactions"
 msgstr[0] "{n} Buchung"
@@ -8254,16 +8260,16 @@ msgstr "Sicherungen behalten"
 msgid "Older ones are deleted after each new backup"
 msgstr "Ältere werden nach jeder neuen Sicherung gelöscht"
 
-#: src/frontends/desktop/views/einstellungen/belege-mail.ts:33
+#: src/frontends/desktop/views/einstellungen/belege-mail.ts:27
 #: src/frontends/desktop/views/einstellungen/mail-versand.ts:26
 msgid "None (local only)"
 msgstr "Keine (nur lokal)"
 
-#: src/frontends/desktop/views/einstellungen/belege-mail.ts:38
+#: src/frontends/desktop/views/einstellungen/belege-mail.ts:32
 msgid "Receipts from mail"
 msgstr "Belege aus Mail"
 
-#: src/frontends/desktop/views/einstellungen/belege-mail.ts:40
+#: src/frontends/desktop/views/einstellungen/belege-mail.ts:34
 msgid ""
 "PDF and e-invoice attachments of new messages in a folder land in the "
 "receipt inbox. It only reads — nothing is marked, moved or deleted. The "
@@ -8273,114 +8279,116 @@ msgstr ""
 "Eingang. Es wird nur gelesen — nichts wird markiert, verschoben oder "
 "gelöscht. Das Passwort liegt im Schlüsselbund."
 
-#: src/frontends/desktop/views/einstellungen/belege-mail.ts:46
+#: src/frontends/desktop/views/einstellungen/belege-mail.ts:40
 msgid "Set up with Paperless"
 msgstr "Mit Paperless einrichten"
 
-#: src/frontends/desktop/views/einstellungen/belege-mail.ts:53
+#: src/frontends/desktop/views/einstellungen/belege-mail.ts:47
 #: src/frontends/desktop/views/einstellungen/mail-versand.ts:51
 msgid "Server"
 msgstr "Server"
 
-#: src/frontends/desktop/views/einstellungen/belege-mail.ts:54
+#: src/frontends/desktop/views/einstellungen/belege-mail.ts:48
 #: src/frontends/desktop/views/einstellungen/mail-versand.ts:52
 msgid "Port"
 msgstr "Port"
 
-#: src/frontends/desktop/views/einstellungen/belege-mail.ts:55
+#: src/frontends/desktop/views/einstellungen/belege-mail.ts:49
 #: src/frontends/desktop/views/einstellungen/mail-versand.ts:53
 msgid "Encryption"
 msgstr "Verschlüsselung"
 
-#: src/frontends/desktop/views/einstellungen/belege-mail.ts:56
+#: src/frontends/desktop/views/einstellungen/belege-mail.ts:50
 #: src/frontends/desktop/views/einstellungen/mail-versand.ts:54
 msgid "User"
 msgstr "Benutzer"
 
-#: src/frontends/desktop/views/einstellungen/belege-mail.ts:57
-#: src/frontends/desktop/views/einstellungen/belege-mail.ts:118
+#: src/frontends/desktop/views/einstellungen/belege-mail.ts:51
+#: src/frontends/desktop/views/einstellungen/belege-mail.ts:115
+#: src/frontends/desktop/views/einstellungen/belege-mail.ts:163
 #: src/frontends/desktop/views/einstellungen/mail-versand.ts:55
 #: src/frontends/desktop/views/einstellungen/mail-versand.ts:116
 msgid "Password (saved)"
 msgstr "Passwort (gespeichert)"
 
-#: src/frontends/desktop/views/einstellungen/belege-mail.ts:57
-#: src/frontends/desktop/views/einstellungen/belege-mail.ts:165
+#: src/frontends/desktop/views/einstellungen/belege-mail.ts:51
+#: src/frontends/desktop/views/einstellungen/belege-mail.ts:163
 #: src/frontends/desktop/views/einstellungen/mail-versand.ts:55
 #: src/frontends/desktop/views/einstellungen/mail-versand.ts:155
 msgid "Password"
 msgstr "Passwort"
 
-#: src/frontends/desktop/views/einstellungen/belege-mail.ts:58
+#: src/frontends/desktop/views/einstellungen/belege-mail.ts:52
 msgid "Folder (e.g. INBOX or Belege)"
 msgstr "Ordner (z. B. INBOX oder Belege)"
 
-#: src/frontends/desktop/views/einstellungen/belege-mail.ts:59
+#: src/frontends/desktop/views/einstellungen/belege-mail.ts:53
 msgid "Only from senders containing … (optional)"
 msgstr "Nur von Absendern mit … (optional)"
 
-#: src/frontends/desktop/views/einstellungen/belege-mail.ts:61
+#: src/frontends/desktop/views/einstellungen/belege-mail.ts:55
 msgid "Fetch when the app starts"
 msgstr "Beim Start der App abrufen"
 
-#: src/frontends/desktop/views/einstellungen/belege-mail.ts:62
+#: src/frontends/desktop/views/einstellungen/belege-mail.ts:56
 msgid "Otherwise only on „Jetzt abrufen“."
 msgstr "Sonst nur auf „Jetzt abrufen“."
 
-#: src/frontends/desktop/views/einstellungen/belege-mail.ts:85
+#: src/frontends/desktop/views/einstellungen/belege-mail.ts:79
 msgid "Server and user are required."
 msgstr "Server und Benutzer sind nötig."
 
-#: src/frontends/desktop/views/einstellungen/belege-mail.ts:86
+#: src/frontends/desktop/views/einstellungen/belege-mail.ts:80
 #: src/frontends/desktop/views/einstellungen/mail-versand.ts:83
 msgid "The port is invalid."
 msgstr "Der Port ist ungültig."
 
-#: src/frontends/desktop/views/einstellungen/belege-mail.ts:99
+#: src/frontends/desktop/views/einstellungen/belege-mail.ts:93
 msgid "Save mailbox"
 msgstr "Postfach speichern"
 
-#: src/frontends/desktop/views/einstellungen/belege-mail.ts:107
+#: src/frontends/desktop/views/einstellungen/belege-mail.ts:101
 msgid "Mailbox not saved"
 msgstr "Postfach nicht gespeichert"
 
-#: src/frontends/desktop/views/einstellungen/belege-mail.ts:115
+#: src/frontends/desktop/views/einstellungen/belege-mail.ts:110
 #: src/frontends/desktop/views/einstellungen/mail-versand.ts:113
 msgid "The password could not be saved in the keyring."
 msgstr "Das Passwort ließ sich nicht im Schlüsselbund speichern."
 
-#: src/frontends/desktop/views/einstellungen/belege-mail.ts:123
+#: src/frontends/desktop/views/einstellungen/belege-mail.ts:120
 msgid "Last fetch"
 msgstr "Letzter Abruf"
 
 #
-#: src/frontends/desktop/views/einstellungen/belege-mail.ts:128
+#: src/frontends/desktop/views/einstellungen/belege-mail.ts:125
 msgid "Fetch now"
 msgstr "Jetzt abrufen"
 
-#: src/frontends/desktop/views/einstellungen/belege-mail.ts:141
+#: src/frontends/desktop/views/einstellungen/belege-mail.ts:138
 msgid "Fetch not possible"
 msgstr "Abruf nicht möglich"
 
-#: src/frontends/desktop/views/einstellungen/belege-mail.ts:144
+#: src/frontends/desktop/views/einstellungen/belege-mail.ts:141
 msgid "Fetch failed"
 msgstr "Abruf fehlgeschlagen"
 
-#: src/frontends/desktop/views/einstellungen/belege-mail.ts:156
+#: src/frontends/desktop/views/einstellungen/belege-mail.ts:153
 #: src/frontends/desktop/views/einstellungen/mail-versand.ts:143
 msgid "Delete the saved password"
 msgstr "Gespeichertes Passwort löschen"
 
-#: src/frontends/desktop/views/einstellungen/belege-mail.ts:160
+#: src/frontends/desktop/views/einstellungen/belege-mail.ts:157
 #: src/frontends/desktop/views/einstellungen/mail-versand.ts:147
 msgid "No password is saved"
 msgstr "Es ist kein Passwort gespeichert"
 
+#: src/frontends/desktop/views/einstellungen/belege-mail.ts:164
 #: src/frontends/desktop/views/einstellungen/belege-mail.ts:166
 msgid "The password could not be deleted"
 msgstr "Passwort ließ sich nicht löschen"
 
-#: src/frontends/desktop/views/einstellungen/belege-mail.ts:166
+#: src/frontends/desktop/views/einstellungen/belege-mail.ts:164
 #: src/frontends/desktop/views/einstellungen/mail-versand.ts:156
 msgid "Password deleted"
 msgstr "Passwort gelöscht"
@@ -8398,7 +8406,7 @@ msgid "Details for the Anlage EÜR / tax return."
 msgstr "Angaben für die Anlage-EÜR / Steuererklärung."
 
 #: src/frontends/desktop/views/einstellungen/betrieb-ust.ts:53
-#: src/frontends/desktop/views/einstellungen/dms-invoicing.ts:249
+#: src/frontends/desktop/views/einstellungen/dms-invoicing.ts:250
 #: src/frontends/desktop/views/einstellungen/geraete.ts:185
 #: src/frontends/desktop/views/einstellungen/privat.ts:58
 #: src/frontends/desktop/views/entity-dialogs.ts:39
@@ -8419,12 +8427,12 @@ msgid "House number"
 msgstr "Hausnummer"
 
 #: src/frontends/desktop/views/einstellungen/betrieb-ust.ts:56
-#: src/frontends/desktop/views/einstellungen/dms-invoicing.ts:252
+#: src/frontends/desktop/views/einstellungen/dms-invoicing.ts:253
 msgid "Postcode"
 msgstr "PLZ"
 
 #: src/frontends/desktop/views/einstellungen/betrieb-ust.ts:57
-#: src/frontends/desktop/views/einstellungen/dms-invoicing.ts:253
+#: src/frontends/desktop/views/einstellungen/dms-invoicing.ts:254
 msgid "City"
 msgstr "Ort"
 
@@ -8598,7 +8606,7 @@ msgstr ""
 "gebraucht werden."
 
 #: src/frontends/desktop/views/einstellungen/dms-invoicing.ts:89
-#: src/frontends/desktop/views/einstellungen/dms-invoicing.ts:114
+#: src/frontends/desktop/views/einstellungen/dms-invoicing.ts:115
 msgid "Set up"
 msgstr "Einrichten"
 
@@ -8606,70 +8614,70 @@ msgstr "Einrichten"
 msgid "Setting up …"
 msgstr "Richte ein …"
 
-#: src/frontends/desktop/views/einstellungen/dms-invoicing.ts:100
+#: src/frontends/desktop/views/einstellungen/dms-invoicing.ts:101
 msgid "Paperless set up: {n} field created."
 msgid_plural "Paperless set up: {n} fields created."
 msgstr[0] "Paperless eingerichtet: {n} Felder angelegt."
 msgstr[1] "Paperless eingerichtet: {n} Felder angelegt."
 
-#: src/frontends/desktop/views/einstellungen/dms-invoicing.ts:106
+#: src/frontends/desktop/views/einstellungen/dms-invoicing.ts:107
 msgid "Paperless was already fully set up."
 msgstr "Paperless war bereits vollständig eingerichtet."
 
-#: src/frontends/desktop/views/einstellungen/dms-invoicing.ts:110
+#: src/frontends/desktop/views/einstellungen/dms-invoicing.ts:111
 #: src/frontends/desktop/views/setup-assistant.ts:666
 msgid "Setup failed: {error}"
 msgstr "Einrichtung fehlgeschlagen: {error}"
 
-#: src/frontends/desktop/views/einstellungen/dms-invoicing.ts:127
+#: src/frontends/desktop/views/einstellungen/dms-invoicing.ts:128
 msgid "Invoicing"
 msgstr "Rechnungsstellung"
 
-#: src/frontends/desktop/views/einstellungen/dms-invoicing.ts:128
+#: src/frontends/desktop/views/einstellungen/dms-invoicing.ts:129
 msgid "How this entity’s outgoing invoices are created."
 msgstr "Wie ausgehende Rechnungen dieser Entität erzeugt werden."
 
-#: src/frontends/desktop/views/einstellungen/dms-invoicing.ts:154
+#: src/frontends/desktop/views/einstellungen/dms-invoicing.ts:155
 #: src/frontends/desktop/views/vertrag-detail-dialog.ts:142
 #: src/frontends/desktop/views/vertrag-form-dialog.ts:169
 #: src/frontends/desktop/views/vertrag-labels.ts:157
 msgid "Provider"
 msgstr "Anbieter"
 
-#: src/frontends/desktop/views/einstellungen/dms-invoicing.ts:154
+#: src/frontends/desktop/views/einstellungen/dms-invoicing.ts:155
 msgid "Self"
 msgstr "Selbst"
 
-#: src/frontends/desktop/views/einstellungen/dms-invoicing.ts:155
+#: src/frontends/desktop/views/einstellungen/dms-invoicing.ts:156
 msgid "IBAN (for incoming payments)"
 msgstr "IBAN (Zahlungsempfang)"
 
-#: src/frontends/desktop/views/einstellungen/dms-invoicing.ts:158
+#: src/frontends/desktop/views/einstellungen/dms-invoicing.ts:159
 #: src/frontends/desktop/views/rechnung-form-dialog.ts:174
 msgid "Payment term (days)"
 msgstr "Zahlungsziel (Tage)"
 
-#: src/frontends/desktop/views/einstellungen/dms-invoicing.ts:163
+#: src/frontends/desktop/views/einstellungen/dms-invoicing.ts:164
 msgid "Invoice number prefix"
 msgstr "Rechnungsnummer-Präfix"
 
-#: src/frontends/desktop/views/einstellungen/dms-invoicing.ts:164
+#: src/frontends/desktop/views/einstellungen/dms-invoicing.ts:165
 msgid "Default sign-off (e.g. “Beste Grüße”)"
 msgstr "Standard-Gruß (z. B. „Beste Grüße\")"
 
-#: src/frontends/desktop/views/einstellungen/dms-invoicing.ts:167
+#: src/frontends/desktop/views/einstellungen/dms-invoicing.ts:168
 msgid "Default sign-off, formal (e.g. “Mit freundlichen Grüßen”)"
 msgstr "Standard-Gruß (Sie) (z. B. „Mit freundlichen Grüßen\")"
 
-#: src/frontends/desktop/views/einstellungen/dms-invoicing.ts:193
+#: src/frontends/desktop/views/einstellungen/dms-invoicing.ts:194
 msgid "Default cover letter"
 msgstr "Standard-Anschreiben"
 
-#: src/frontends/desktop/views/einstellungen/dms-invoicing.ts:194
+#: src/frontends/desktop/views/einstellungen/dms-invoicing.ts:195
 msgid "Default cover letter, formal"
 msgstr "Standard-Anschreiben (Sie)"
 
-#: src/frontends/desktop/views/einstellungen/dms-invoicing.ts:205
+#: src/frontends/desktop/views/einstellungen/dms-invoicing.ts:206
 msgid ""
 "Text above the line items for invoices without their own. Placeholders: "
 "{anrede} {kunde} {domain} {periode} {vorperiode} {paket} {gruss} {aussteller}"
@@ -8677,65 +8685,65 @@ msgstr ""
 "Text über den Positionen für Rechnungen ohne eigenen Text. Platzhalter: "
 "{anrede} {kunde} {domain} {periode} {vorperiode} {paket} {gruss} {aussteller}"
 
-#: src/frontends/desktop/views/einstellungen/dms-invoicing.ts:238
+#: src/frontends/desktop/views/einstellungen/dms-invoicing.ts:239
 msgid "Issuer (§ 14 UStG)"
 msgstr "Aussteller (§ 14 UStG)"
 
-#: src/frontends/desktop/views/einstellungen/dms-invoicing.ts:239
+#: src/frontends/desktop/views/einstellungen/dms-invoicing.ts:240
 msgid "Name, address and Steuernummer/USt-IdNr printed on the invoice."
 msgstr ""
 "Name, Anschrift und Steuernummer/USt-IdNr, die auf der Rechnung stehen."
 
-#: src/frontends/desktop/views/einstellungen/dms-invoicing.ts:250
+#: src/frontends/desktop/views/einstellungen/dms-invoicing.ts:251
 msgid "Signature under the cover letter (empty = name)"
 msgstr "Signatur unter Anschreiben (leer = Name)"
 
-#: src/frontends/desktop/views/einstellungen/dms-invoicing.ts:251
+#: src/frontends/desktop/views/einstellungen/dms-invoicing.ts:252
 msgid "Street and house number"
 msgstr "Straße und Hausnummer"
 
-#: src/frontends/desktop/views/einstellungen/dms-invoicing.ts:254
+#: src/frontends/desktop/views/einstellungen/dms-invoicing.ts:255
 msgid "Country code (DE)"
 msgstr "Ländercode (DE)"
 
-#: src/frontends/desktop/views/einstellungen/dms-invoicing.ts:255
+#: src/frontends/desktop/views/einstellungen/dms-invoicing.ts:256
 #: src/frontends/desktop/views/kontakt-form-dialog.ts:62
 msgid "Email"
 msgstr "E-Mail"
 
-#: src/frontends/desktop/views/einstellungen/dms-invoicing.ts:256
+#: src/frontends/desktop/views/einstellungen/dms-invoicing.ts:257
 msgid "Phone"
 msgstr "Telefon"
 
-#: src/frontends/desktop/views/einstellungen/dms-invoicing.ts:257
+#: src/frontends/desktop/views/einstellungen/dms-invoicing.ts:258
 msgid "Website"
 msgstr "Website"
 
-#: src/frontends/desktop/views/einstellungen/dms-invoicing.ts:258
+#: src/frontends/desktop/views/einstellungen/dms-invoicing.ts:259
 msgid "Steuernummer (display format)"
 msgstr "Steuernummer (Anzeigeformat)"
 
-#: src/frontends/desktop/views/einstellungen/dms-invoicing.ts:259
+#: src/frontends/desktop/views/einstellungen/dms-invoicing.ts:260
 msgid "USt-IdNr"
 msgstr "USt-IdNr"
 
-#: src/frontends/desktop/views/einstellungen/dms-invoicing.ts:260
+#: src/frontends/desktop/views/einstellungen/dms-invoicing.ts:261
 msgid "Bank"
 msgstr "Bank"
 
-#: src/frontends/desktop/views/einstellungen/dms-invoicing.ts:261
+#: src/frontends/desktop/views/einstellungen/dms-invoicing.ts:262
 msgid "Account holder"
 msgstr "Kontoinhaber"
 
-#: src/frontends/desktop/views/einstellungen/dms-invoicing.ts:262
+#: src/frontends/desktop/views/einstellungen/dms-invoicing.ts:263
 msgid "IBAN (on the invoice)"
 msgstr "IBAN (auf der Rechnung)"
 
-#: src/frontends/desktop/views/einstellungen/dms-invoicing.ts:267
+#: src/frontends/desktop/views/einstellungen/dms-invoicing.ts:268
 msgid "Small business (§ 19 UStG)"
 msgstr "Kleinunternehmer (§ 19 UStG)"
 
-#: src/frontends/desktop/views/einstellungen/dms-invoicing.ts:268
+#: src/frontends/desktop/views/einstellungen/dms-invoicing.ts:269
 msgid "Invoices show no VAT and carry the § 19 notice."
 msgstr "Rechnungen weisen keine Umsatzsteuer aus und tragen den § 19-Hinweis."
 
@@ -8992,7 +9000,7 @@ msgstr "Realteilung: Buchwert wird fortgeführt, kein Aufgabegewinn"
 
 #: src/frontends/desktop/views/einstellungen/gewerbe-aufgabe.ts:220
 #: src/frontends/desktop/views/entity-dialogs.ts:108
-#: src/frontends/desktop/views/konten-view.ts:508
+#: src/frontends/desktop/views/konten-view.ts:507
 #: src/frontends/desktop/views/projekt-detail-dialog.ts:156
 msgid "Remove"
 msgstr "Entfernen"
@@ -11438,9 +11446,9 @@ msgstr "Lade Konten …"
 msgid "System libraries (ELSTER/ERiC)"
 msgstr "Systembibliotheken (ELSTER/ERiC)"
 
-#: src/frontends/desktop/views/konten-view.ts:111
-#: src/frontends/desktop/views/konten-view.ts:605
-#: src/frontends/desktop/views/konten-view.ts:626
+#: src/frontends/desktop/views/konten-view.ts:110
+#: src/frontends/desktop/views/konten-view.ts:604
+#: src/frontends/desktop/views/konten-view.ts:625
 #: src/frontends/desktop/views/konto-hinzufuegen-dialog.blp:7
 #: src/frontends/desktop/views/konto-hinzufuegen-dialog.ts:254
 #: src/frontends/desktop/views/konto-hinzufuegen-dialog.ts:551
@@ -11448,16 +11456,16 @@ msgid "Add account"
 msgstr "Konto hinzufügen"
 
 #
-#: src/frontends/desktop/views/konten-view.ts:113
-#: src/frontends/desktop/views/konten-view.ts:595
+#: src/frontends/desktop/views/konten-view.ts:112
+#: src/frontends/desktop/views/konten-view.ts:594
 msgid "Check connections"
 msgstr "Anbindungen prüfen"
 
-#: src/frontends/desktop/views/konten-view.ts:142
+#: src/frontends/desktop/views/konten-view.ts:141
 msgid "Accounts could not be loaded"
 msgstr "Konten konnten nicht geladen werden"
 
-#: src/frontends/desktop/views/konten-view.ts:175
+#: src/frontends/desktop/views/konten-view.ts:174
 msgid ""
 "Needed to check and send to ELSTER. Official builds include ERiC; otherwise "
 "install it yourself (ELSTER developer area). Empty = ERIC_HOME, bundled ERiC "
@@ -11467,24 +11475,24 @@ msgstr ""
 "Builds bringen ERiC mit; sonst selbst installieren (ELSTER-"
 "Entwicklerbereich). Leer = ERIC_HOME, mitgeliefertes ERiC oder Standardpfad."
 
-#: src/frontends/desktop/views/konten-view.ts:196
-#: src/frontends/desktop/views/konten-view.ts:202
+#: src/frontends/desktop/views/konten-view.ts:195
+#: src/frontends/desktop/views/konten-view.ts:201
 msgid "ERiC status not available: {error}"
 msgstr "ERiC-Status nicht verfügbar: {error}"
 
-#: src/frontends/desktop/views/konten-view.ts:214
+#: src/frontends/desktop/views/konten-view.ts:213
 msgid "ERiC version unknown"
 msgstr "ERiC-Version unbekannt"
 
-#: src/frontends/desktop/views/konten-view.ts:221
+#: src/frontends/desktop/views/konten-view.ts:220
 msgid "found at {path} — reading version"
 msgstr "gefunden unter {path} — Version wird gelesen"
 
-#: src/frontends/desktop/views/konten-view.ts:223
+#: src/frontends/desktop/views/konten-view.ts:222
 msgid "checking"
 msgstr "wird geprüft"
 
-#: src/frontends/desktop/views/konten-view.ts:226
+#: src/frontends/desktop/views/konten-view.ts:225
 msgid ""
 "The native FFI module of this installation is missing, so ERiC cannot be "
 "loaded: {error}"
@@ -11492,7 +11500,7 @@ msgstr ""
 "Das FFI-Modul dieser Installation fehlt, daher lässt sich ERiC nicht laden: "
 "{error}"
 
-#: src/frontends/desktop/views/konten-view.ts:231
+#: src/frontends/desktop/views/konten-view.ts:230
 msgid ""
 "The ERiC binding of this installation is broken. Rebuild it with \"gjsify "
 "run -w @steuererklaerung/eric build:meson\" or reinstall the app."
@@ -11500,38 +11508,38 @@ msgstr ""
 "Die ERiC-Anbindung dieser Installation ist defekt. Baue sie mit „gjsify run "
 "-w @steuererklaerung/eric build:meson“ neu oder installiere die App neu."
 
-#: src/frontends/desktop/views/konten-view.ts:234
+#: src/frontends/desktop/views/konten-view.ts:233
 msgid "Library cannot be loaded: {error}"
 msgstr "Bibliothek nicht ladbar: {error}"
 
-#: src/frontends/desktop/views/konten-view.ts:235
+#: src/frontends/desktop/views/konten-view.ts:234
 msgid "not found — expected at {path}"
 msgstr "nicht gefunden — erwartet unter {path}"
 
-#: src/frontends/desktop/views/konten-view.ts:237
+#: src/frontends/desktop/views/konten-view.ts:236
 msgid " · missing: {names}"
 msgstr " · fehlend: {names}"
 
-#: src/frontends/desktop/views/konten-view.ts:239
+#: src/frontends/desktop/views/konten-view.ts:238
 msgid " · {n} plugin"
 msgid_plural " · {n} plugins"
 msgstr[0] " · {n} Plugin(s)"
 msgstr[1] " · {n} Plugin(s)"
 
-#: src/frontends/desktop/views/konten-view.ts:241
+#: src/frontends/desktop/views/konten-view.ts:240
 #: src/frontends/desktop/views/rechnung-detail-dialog.ts:546
 msgid "Error"
 msgstr "Fehler"
 
-#: src/frontends/desktop/views/konten-view.ts:241
+#: src/frontends/desktop/views/konten-view.ts:240
 msgid "not found"
 msgstr "nicht gefunden"
 
-#: src/frontends/desktop/views/konten-view.ts:248
+#: src/frontends/desktop/views/konten-view.ts:247
 msgid "ERiC log files"
 msgstr "ERiC-Protokolldateien"
 
-#: src/frontends/desktop/views/konten-view.ts:252
+#: src/frontends/desktop/views/konten-view.ts:251
 msgid ""
 "ERiC writes its log files locally to {path}. They stay on this computer and "
 "are passed on only in a support case and only with your explicit permission."
@@ -11540,15 +11548,15 @@ msgstr ""
 "Rechner und werden nur im Supportfall und nur mit deiner ausdrücklichen "
 "Erlaubnis weitergegeben."
 
-#: src/frontends/desktop/views/konten-view.ts:264
+#: src/frontends/desktop/views/konten-view.ts:263
 msgid "there is no ERiC for this architecture"
 msgstr "für diese Architektur gibt es kein ERiC"
 
-#: src/frontends/desktop/views/konten-view.ts:266
+#: src/frontends/desktop/views/konten-view.ts:265
 msgid "Sending to ELSTER is not possible"
 msgstr "Absenden an ELSTER nicht möglich"
 
-#: src/frontends/desktop/views/konten-view.ts:269
+#: src/frontends/desktop/views/konten-view.ts:268
 msgid ""
 "Generating and checking the XML still works; to send, upload the XML to Mein "
 "ELSTER or start the app on an x86_64 system."
@@ -11556,28 +11564,28 @@ msgstr ""
 "XML erzeugen und prüfen funktioniert weiter; zum Absenden das XML in Mein "
 "ELSTER hochladen oder die App auf einem x86_64-System starten."
 
-#: src/frontends/desktop/views/konten-view.ts:279
+#: src/frontends/desktop/views/konten-view.ts:278
 msgid "Own ERiC folder (overrides ERIC_HOME and the bundled one)"
 msgstr "Eigener ERiC-Ordner (hat Vorrang vor ERIC_HOME und dem mitgelieferten)"
 
-#: src/frontends/desktop/views/konten-view.ts:294
+#: src/frontends/desktop/views/konten-view.ts:293
 msgid "Choose ERiC folder (contains lib/libericapi.so)"
 msgstr "ERiC-Ordner wählen (enthält lib/libericapi.so)"
 
 #
-#: src/frontends/desktop/views/konten-view.ts:297
+#: src/frontends/desktop/views/konten-view.ts:296
 msgid "Choose ERiC folder"
 msgstr "ERiC-Ordner wählen"
 
-#: src/frontends/desktop/views/konten-view.ts:317
+#: src/frontends/desktop/views/konten-view.ts:316
 msgid "Reset to the bundled or detected ERiC"
 msgstr "Auf mitgeliefertes oder erkanntes ERiC zurücksetzen"
 
-#: src/frontends/desktop/views/konten-view.ts:330
+#: src/frontends/desktop/views/konten-view.ts:329
 msgid "Download ERiC yourself"
 msgstr "ERiC selbst herunterladen"
 
-#: src/frontends/desktop/views/konten-view.ts:333
+#: src/frontends/desktop/views/konten-view.ts:332
 msgid ""
 "This build does not bring ERiC with it (the licence allows redistribution "
 "only in the official release). After unpacking, choose the folder here that "
@@ -11592,125 +11600,125 @@ msgstr ""
 "hochladen geht."
 
 #
-#: src/frontends/desktop/views/konten-view.ts:340
+#: src/frontends/desktop/views/konten-view.ts:339
 msgid "Open elster.de"
 msgstr "elster.de öffnen"
 
-#: src/frontends/desktop/views/konten-view.ts:351
+#: src/frontends/desktop/views/konten-view.ts:350
 msgid "ELSTER certificate (.pfx)"
 msgstr "ELSTER-Zertifikat (.pfx)"
 
-#: src/frontends/desktop/views/konten-view.ts:357
+#: src/frontends/desktop/views/konten-view.ts:356
 msgid "Choose certificate file"
 msgstr "Zertifikatsdatei wählen"
 
-#: src/frontends/desktop/views/konten-view.ts:360
+#: src/frontends/desktop/views/konten-view.ts:359
 msgid "Choose ELSTER certificate"
 msgstr "ELSTER-Zertifikat wählen"
 
-#: src/frontends/desktop/views/konten-view.ts:394
+#: src/frontends/desktop/views/konten-view.ts:393
 msgid "ELSTER Hersteller-ID (bundled with the app, enter your own to override)"
 msgstr ""
 "ELSTER-Hersteller-ID (mitgeliefert; eigene eintragen zum Überschreiben)"
 
-#: src/frontends/desktop/views/konten-view.ts:395
+#: src/frontends/desktop/views/konten-view.ts:394
 msgid "ELSTER Hersteller-ID (elster.de)"
 msgstr "ELSTER-Hersteller-ID (elster.de)"
 
-#: src/frontends/desktop/views/konten-view.ts:398
+#: src/frontends/desktop/views/konten-view.ts:397
 msgid "bundled"
 msgstr "mitgeliefert"
 
-#: src/frontends/desktop/views/konten-view.ts:408
+#: src/frontends/desktop/views/konten-view.ts:407
 msgid "DatenLieferant (name)"
 msgstr "DatenLieferant (Name)"
 
-#: src/frontends/desktop/views/konten-view.ts:437
+#: src/frontends/desktop/views/konten-view.ts:436
 msgid "Certificate path could not be saved: {error}"
 msgstr "Zertifikat-Pfad konnte nicht gespeichert werden: {error}"
 
-#: src/frontends/desktop/views/konten-view.ts:440
+#: src/frontends/desktop/views/konten-view.ts:439
 msgid "Certificate path saved"
 msgstr "Zertifikat-Pfad gespeichert"
 
-#: src/frontends/desktop/views/konten-view.ts:440
+#: src/frontends/desktop/views/konten-view.ts:439
 msgid "Certificate path removed"
 msgstr "Zertifikat-Pfad entfernt"
 
-#: src/frontends/desktop/views/konten-view.ts:456
+#: src/frontends/desktop/views/konten-view.ts:455
 msgid "{label} could not be saved: {error}"
 msgstr "{label} konnte nicht gespeichert werden: {error}"
 
-#: src/frontends/desktop/views/konten-view.ts:459
+#: src/frontends/desktop/views/konten-view.ts:458
 msgid "{label} saved"
 msgstr "{label} gespeichert"
 
-#: src/frontends/desktop/views/konten-view.ts:471
-#: src/frontends/desktop/views/konten-view.ts:488
-#: src/frontends/desktop/views/konten-view.ts:986
+#: src/frontends/desktop/views/konten-view.ts:470
+#: src/frontends/desktop/views/konten-view.ts:487
+#: src/frontends/desktop/views/konten-view.ts:989
 msgid "Certificate PIN"
 msgstr "Zertifikat-PIN"
 
-#: src/frontends/desktop/views/konten-view.ts:472
+#: src/frontends/desktop/views/konten-view.ts:471
 msgid "Keyring not available — the PIN is asked for when sending."
 msgstr "Schlüsselbund nicht verfügbar — die PIN wird beim Senden abgefragt."
 
-#: src/frontends/desktop/views/konten-view.ts:489
+#: src/frontends/desktop/views/konten-view.ts:488
 msgid "stored in the keyring"
 msgstr "im Schlüsselbund hinterlegt"
 
-#: src/frontends/desktop/views/konten-view.ts:489
+#: src/frontends/desktop/views/konten-view.ts:488
 msgid "no PIN stored"
 msgstr "keine PIN hinterlegt"
 
-#: src/frontends/desktop/views/konten-view.ts:500
+#: src/frontends/desktop/views/konten-view.ts:499
 msgid "Change"
 msgstr "Ändern"
 
-#: src/frontends/desktop/views/konten-view.ts:500
+#: src/frontends/desktop/views/konten-view.ts:499
 msgid "Store"
 msgstr "Hinterlegen"
 
-#: src/frontends/desktop/views/konten-view.ts:525
+#: src/frontends/desktop/views/konten-view.ts:524
 msgid "Certificate PIN stored in the keyring"
 msgstr "Zertifikat-PIN im Schlüsselbund hinterlegt"
 
-#: src/frontends/desktop/views/konten-view.ts:526
+#: src/frontends/desktop/views/konten-view.ts:525
 msgid "Certificate PIN could not be saved."
 msgstr "Zertifikat-PIN konnte nicht gespeichert werden."
 
-#: src/frontends/desktop/views/konten-view.ts:535
+#: src/frontends/desktop/views/konten-view.ts:534
 msgid "Certificate PIN removed"
 msgstr "Zertifikat-PIN entfernt"
 
-#: src/frontends/desktop/views/konten-view.ts:548
+#: src/frontends/desktop/views/konten-view.ts:547
 msgid "ERiC path could not be saved: {error}"
 msgstr "ERiC-Pfad konnte nicht gespeichert werden: {error}"
 
-#: src/frontends/desktop/views/konten-view.ts:551
+#: src/frontends/desktop/views/konten-view.ts:550
 msgid "ERiC path saved"
 msgstr "ERiC-Pfad gespeichert"
 
-#: src/frontends/desktop/views/konten-view.ts:558
+#: src/frontends/desktop/views/konten-view.ts:557
 msgid "No entity is selected."
 msgstr "Keine aktive Entität ausgewählt."
 
 #
-#: src/frontends/desktop/views/konten-view.ts:578
+#: src/frontends/desktop/views/konten-view.ts:577
 msgid "Active connections"
 msgstr "Aktive Verbindungen"
 
-#: src/frontends/desktop/views/konten-view.ts:583
+#: src/frontends/desktop/views/konten-view.ts:582
 msgid "{total} account · {live} live"
 msgid_plural "{total} accounts · {live} live"
 msgstr[0] "{total} Konto · {live} live"
 msgstr[1] "{total} Konten · {live} live"
 
-#: src/frontends/desktop/views/konten-view.ts:619
+#: src/frontends/desktop/views/konten-view.ts:618
 msgid "No accounts yet"
 msgstr "Noch keine Konten"
 
-#: src/frontends/desktop/views/konten-view.ts:622
+#: src/frontends/desktop/views/konten-view.ts:621
 msgid ""
 "Import a bank statement (CAMT, PayPal) or connect Qonto or your bank via "
 "FinTS — then the app calculates from your transactions."
@@ -11718,144 +11726,144 @@ msgstr ""
 "Importiere einen Kontoauszug (CAMT, PayPal) oder verbinde Qonto bzw. deine "
 "Bank über FinTS — danach rechnet die App aus deinen Buchungen."
 
-#: src/frontends/desktop/views/konten-view.ts:656
+#: src/frontends/desktop/views/konten-view.ts:655
 msgid "Accounts could not be reloaded: {error}"
 msgstr "Konten konnten nicht neu geladen werden: {error}"
 
-#: src/frontends/desktop/views/konten-view.ts:692
+#: src/frontends/desktop/views/konten-view.ts:691
 msgctxt "account source"
 msgid "live"
 msgstr "live"
 
-#: src/frontends/desktop/views/konten-view.ts:692
+#: src/frontends/desktop/views/konten-view.ts:691
 msgctxt "account source"
 msgid "File"
 msgstr "Datei"
 
-#: src/frontends/desktop/views/konten-view.ts:702
+#: src/frontends/desktop/views/konten-view.ts:701
 msgid "Synced {when}"
 msgstr "Synchronisiert {when}"
 
-#: src/frontends/desktop/views/konten-view.ts:704
+#: src/frontends/desktop/views/konten-view.ts:703
 msgid "Imported {range}"
 msgstr "Importiert {range}"
 
 #. TRANSLATORS: Tooltip on the headerbar button that syncs Qonto and Paperless
-#: src/frontends/desktop/views/konten-view.ts:725
-#: src/frontends/desktop/views/konten-view.ts:763
-#: src/frontends/desktop/views/konten-view.ts:853
+#: src/frontends/desktop/views/konten-view.ts:724
+#: src/frontends/desktop/views/konten-view.ts:762
+#: src/frontends/desktop/views/konten-view.ts:856
 #: src/frontends/desktop/window.blp:218
 msgid "Sync"
 msgstr "Abgleichen"
 
-#: src/frontends/desktop/views/konten-view.ts:737
-#: src/frontends/desktop/views/konten-view.ts:767
-#: src/frontends/desktop/views/konten-view.ts:899
+#: src/frontends/desktop/views/konten-view.ts:736
+#: src/frontends/desktop/views/konten-view.ts:766
+#: src/frontends/desktop/views/konten-view.ts:902
 msgid "Disconnect"
 msgstr "Verbindung trennen"
 
 #. TRANSLATORS: Tooltip on the headerbar button holding a page's secondary actions
-#: src/frontends/desktop/views/konten-view.ts:780
+#: src/frontends/desktop/views/konten-view.ts:779
 #: src/frontends/desktop/widgets/responsive.ts:259
 #: src/frontends/desktop/window.blp:235
 msgid "More actions"
 msgstr "Weitere Aktionen"
 
 #
-#: src/frontends/desktop/views/konten-view.ts:814
+#: src/frontends/desktop/views/konten-view.ts:813
 msgid "All connections reachable"
 msgstr "Alle Anbindungen erreichbar"
 
 #
-#: src/frontends/desktop/views/konten-view.ts:814
+#: src/frontends/desktop/views/konten-view.ts:813
 msgid "Not all connections reachable"
 msgstr "Nicht alle Anbindungen erreichbar"
 
 #
-#: src/frontends/desktop/views/konten-view.ts:820
+#: src/frontends/desktop/views/konten-view.ts:819
 msgid "Check failed: {error}"
 msgstr "Prüfung fehlgeschlagen: {error}"
 
-#: src/frontends/desktop/views/konten-view.ts:844
+#: src/frontends/desktop/views/konten-view.ts:843
 msgid "Syncing …"
 msgstr "Synchronisiere …"
 
-#: src/frontends/desktop/views/konten-view.ts:854
+#: src/frontends/desktop/views/konten-view.ts:857
 msgid "Sync failed: {error}"
 msgstr "Sync fehlgeschlagen: {error}"
 
-#: src/frontends/desktop/views/konten-view.ts:876
+#: src/frontends/desktop/views/konten-view.ts:879
 msgid "Disconnected · {n} transaction deleted"
 msgid_plural "Disconnected · {n} transactions deleted"
 msgstr[0] "Getrennt · {n} Buchung gelöscht"
 msgstr[1] "Getrennt · {n} Buchungen gelöscht"
 
-#: src/frontends/desktop/views/konten-view.ts:882
+#: src/frontends/desktop/views/konten-view.ts:885
 msgid "Sync stopped — data kept"
 msgstr "Sync gestoppt — Daten behalten"
 
-#: src/frontends/desktop/views/konten-view.ts:886
+#: src/frontends/desktop/views/konten-view.ts:889
 msgid "Disconnect failed"
 msgstr "Trennen fehlgeschlagen"
 
-#: src/frontends/desktop/views/konten-view.ts:902
+#: src/frontends/desktop/views/konten-view.ts:905
 msgid "{source} · {ref} — {n} transaction. What should happen?"
 msgid_plural "{source} · {ref} — {n} transactions. What should happen?"
 msgstr[0] "{source} · {ref} — {n} Buchung. Was soll passieren?"
 msgstr[1] "{source} · {ref} — {n} Buchungen. Was soll passieren?"
 
-#: src/frontends/desktop/views/konten-view.ts:910
+#: src/frontends/desktop/views/konten-view.ts:913
 msgid "Only stop syncing"
 msgstr "Nur Sync stoppen"
 
-#: src/frontends/desktop/views/konten-view.ts:911
+#: src/frontends/desktop/views/konten-view.ts:914
 msgid "Delete everything"
 msgstr "Alles löschen"
 
 #
-#: src/frontends/desktop/views/konten-view.ts:935
+#: src/frontends/desktop/views/konten-view.ts:938
 msgid "never"
 msgstr "noch nie"
 
-#: src/frontends/desktop/views/konten-view.ts:941
+#: src/frontends/desktop/views/konten-view.ts:944
 msgid "{n} minute ago"
 msgid_plural "{n} minutes ago"
 msgstr[0] "vor {n} Minute"
 msgstr[1] "vor {n} Minuten"
 
-#: src/frontends/desktop/views/konten-view.ts:943
+#: src/frontends/desktop/views/konten-view.ts:946
 msgid "{n} hour ago"
 msgid_plural "{n} hours ago"
 msgstr[0] "vor {n} Stunde"
 msgstr[1] "vor {n} Stunden"
 
-#: src/frontends/desktop/views/konten-view.ts:945
+#: src/frontends/desktop/views/konten-view.ts:948
 msgid "{n} day ago"
 msgid_plural "{n} days ago"
 msgstr[0] "vor {n} Tag"
 msgstr[1] "vor {n} Tagen"
 
-#: src/frontends/desktop/views/konten-view.ts:946
+#: src/frontends/desktop/views/konten-view.ts:949
 msgid "on {date}"
 msgstr "am {date}"
 
-#: src/frontends/desktop/views/konten-view.ts:952
+#: src/frontends/desktop/views/konten-view.ts:955
 msgid "{label}: nothing to sync"
 msgstr "{label}: nichts zu synchronisieren"
 
-#: src/frontends/desktop/views/konten-view.ts:955
+#: src/frontends/desktop/views/konten-view.ts:958
 msgid "{label}: error — {errors}"
 msgstr "{label}: Fehler — {errors}"
 
-#: src/frontends/desktop/views/konten-view.ts:958
+#: src/frontends/desktop/views/konten-view.ts:961
 msgid "{label}: +{added} new · {updated} updated"
 msgstr "{label}: +{added} neu · {updated} aktualisiert"
 
-#: src/frontends/desktop/views/konten-view.ts:982
+#: src/frontends/desktop/views/konten-view.ts:985
 msgid "Store certificate PIN"
 msgstr "Zertifikat-PIN hinterlegen"
 
-#: src/frontends/desktop/views/konten-view.ts:983
+#: src/frontends/desktop/views/konten-view.ts:986
 msgid "{note} Never in clear text in the configuration."
 msgstr "{note} Nie im Klartext in der Konfiguration."
 

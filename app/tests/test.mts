@@ -123,6 +123,7 @@ import recurringEmail from './unit/actions/recurring-email.test.ts';
 import qontoFinalize from './unit/actions/qonto-finalize.test.ts';
 import qontoInvoiceLifecycle from './unit/actions/qonto-invoice-lifecycle.test.ts';
 import invoicesOverviewAction from './unit/actions/invoices-overview.test.ts';
+import fileLock from './unit/lib/file-lock.test.ts';
 import webGuard from './unit/web/guard.test.ts';
 import webSessionToken from './unit/web/session-token.test.ts';
 import webWrites from './unit/web/writes.test.ts';
@@ -409,6 +410,7 @@ run({
     qontoInvoiceLifecycle,
     invoicesOverviewAction,
     qontoMapping,
+    fileLock,
     webGuard,
     webSessionToken,
     webWrites,

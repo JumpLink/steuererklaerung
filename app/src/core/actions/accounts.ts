@@ -17,7 +17,7 @@ import {
     transactionsSummary,
 } from './transactions.ts';
 import { ledgerImportFromStore, ledgerRemoveAccount } from './ledger.ts';
-import { accountFileName, getStoreDir, readCursors, withImportBatch, writeCursors } from '@steuererklaerung/store';
+import { getStoreDir, readCursors, removeAccountData, updateCursor, withImportBatch } from '@steuererklaerung/store';
 import { newImportBatchId } from './imports.ts';
 import { type FinTSAccountConfig, loadFinTSConfig, upsertFinTSAccount } from '../config/index.ts';
 
@@ -168,14 +168,6 @@ export async function importFromPath(
 
 export type RemoveMode = 'delete-all' | 'stop-sync';
 
-function dropCursor(accountKey: string): void {
-    const cursors = readCursors();
-    if (cursors[accountKey]) {
-        delete cursors[accountKey];
-        writeCursors(cursors);
-    }
-}
-
 /** Disconnect an account: either stop syncing it (keep data) or delete it entirely. */
 export async function removeConnection(
     accountKey: string,
@@ -185,12 +177,10 @@ export async function removeConnection(
         // Ledger first: it guards locked (festgeschriebene) periods and throws BEFORE any
         // store file is touched, so a refused delete leaves everything intact.
         const { transactions } = await ledgerRemoveAccount(accountKey);
-        const file = join(getStoreDir(), accountFileName(accountKey));
-        if (existsSync(file)) unlinkSync(file);
-        dropCursor(accountKey);
+        removeAccountData(accountKey);
         return { mode, transactions };
     }
-    dropCursor(accountKey);
+    updateCursor(accountKey, null);
     return { mode, transactions: 0 };
 }
 

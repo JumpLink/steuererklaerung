@@ -8,6 +8,9 @@ Thumbs.db
 secrets.sh
 .env
 
+# Lock files (packages/store/src/file-lock.ts)
+.*.lock
+
 # Config files
 sync-config.json
 elster-config.json

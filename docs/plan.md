@@ -13,11 +13,7 @@ The roles, joining, writing from a copy and the desktop app are done; the ADR de
 
 **Later:** states as deltas, less data on a phone, a storage mailbox (folder, WebDAV, S3), WebRTC.
 
-## 2. One command surface
-
-- Step 1e of ADR 0006: a lock for the transaction store, or its move into the ledger.
-
-## 3. Backlog
+## 2. Backlog
 
 #295 (a host-installed Claude Code from the Flatpak), #160, #159, #158 (tax office queries, objections,
 receipts through ERiC), #63 to #66 (ELSTER mailbox and data retrieval), #55 (ARM), #60 and #61

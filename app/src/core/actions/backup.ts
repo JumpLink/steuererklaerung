@@ -82,6 +82,8 @@ export function isBackupConfigName(n: string): boolean {
 
 /** SQLite's sidecar files — never copied; the database itself goes through VACUUM INTO. */
 const SQLITE_SIDECAR = /\.db-(wal|shm|journal)$/;
+/** The empty files behind `withFileLock`. */
+const LOCK_FILE = /^\..*\.lock$/;
 
 export interface BackupSources {
     /** The resolved manifest path; it need not exist (a fresh installation). */
@@ -217,7 +219,7 @@ function copyTree(srcDir: string, destDir: string, backupDir: string, out: Colle
         if (entry.isDirectory()) {
             copyTree(src, dest, backupDir, out);
         } else if (entry.isFile()) {
-            if (SQLITE_SIDECAR.test(entry.name)) continue;
+            if (SQLITE_SIDECAR.test(entry.name) || LOCK_FILE.test(entry.name)) continue;
             if (entry.name.endsWith('.db')) {
                 snapshotDatabase(src, dest);
                 out.databases.push(relative(backupDir, dest));
