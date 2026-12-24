@@ -443,7 +443,7 @@ the CLI calls**:
 |---|---|---|---|
 | `ledger_init` | `ledger init` | `local` | — |
 | `ledger_import` | `ledger import` | `local` | refuses without `force` |
-| `seed_demo` | `demo seed` | `local` | refuses a foreign target without `force` |
+| `seed_demo` | `demo seed` | `external` | refuses a foreign target without `force` |
 | `config_migrate` | `config migrate` | `local` | **`personOnly`** |
 | `est_intake_haushalt` | `elster est intake-haushalt` | `local` | — |
 | `est_intake_kinderbetreuung` | `elster est intake-kinderbetreuung` | `local` | — |
@@ -572,9 +572,9 @@ actions, each one the **same core function the CLI calls**:
 Three of them carry a decision worth spelling out:
 
 - **`send_recurring_invoice_email`** really **sends**: it goes out through the entity's SMTP
-  account, with the password from the keyring. The caller names only the **schedule** — never the
-  recipient, never a body — and can read it first with `preview_recurring_invoice_email`. The mail
-  goes the desktop's way: PDF attached, copy in the Sent folder, entry in the mail history; a draft or
+  account, with the password from the keyring. The caller picks neither the recipient nor
+  the text: it repeats the `to` and the `digest` of `preview_recurring_invoice_email`, so the approval
+  shows where the mail goes, and a mail that changed since is refused. The mail goes the desktop's way: PDF attached, copy in the Sent folder, entry in the mail history; a draft or
   a cancelled invoice is refused. Because a mail leaves the app, the action is `approval`-gated.
 - **`create_backup`** runs the **configured** backup: the configured directory and the configured
   recipient, both from the settings. The caller chooses neither, so an agent cannot send a copy of
@@ -768,7 +768,7 @@ household budget, the scenarios). The **filing** was the fourth. The consolidati
 way: the reminders joined the **invoices**, the bank statements joined the **transactions**, the
 backups joined the **workspace**.
 
-The catalog holds **315 actions** now: **173 writes** (94 `local`, 79 `external`) and **142 reads**
+The catalog holds **315 actions** now: **173 writes** (93 `local`, 80 `external`) and **142 reads**
 (66 with `network: true`, 76 with `network: false`). The coverage table has **315 entries** — 287
 `generated`, 28 `exempt`.
 

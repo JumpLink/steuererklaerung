@@ -6,9 +6,10 @@
  * schedule and in the invoice's mail history. The preview may be read by anyone; the send is a mail in
  * the business's name to a customer, so it needs the person's approval (ADR 0008).
  *
- * The caller names the SCHEDULE and nothing else: the account, the recipient and the wording come from
- * the entity's own setup. An agent that may pick the recipient or the wording would send the business's
- * mail to an address of its choosing.
+ * The account, the recipient and the wording come from the entity's own setup, never from the caller:
+ * an agent that may pick them would send the business's mail to an address of its choosing. The caller
+ * repeats the recipient and the digest of the preview, so the person who approves sees where the mail
+ * goes, and a mail that changed since (another address, another text) is refused.
  *
  * The password lives in the OS keyring, never in the manifest and never in the command's input.
  */
@@ -27,6 +28,17 @@ import { defaultInvoiceMailDeps, sendInvoiceEmail, type SendInvoiceEmailDeps } f
 
 /** The keyring entry of an entity's mail password — the same shape the desktop uses. */
 const MAIL_PASSWORD_SERVICE = 'eu.jumplink.Steuererklaerung.MailPassword';
+
+/** The mail to send, as the preview showed it. */
+export interface RecurringMailRequest {
+    /** The recurring schedule. */
+    id: string;
+    templateId?: string;
+    /** The recipient of the preview. */
+    to: string;
+    /** The digest of the preview. */
+    digest: string;
+}
 
 /** What the send produced. */
 export interface RecurringMailSendResult {
@@ -83,12 +95,11 @@ const PORTS: RecurringMailPorts = {
  * when the text holds placeholders nothing fills, or when the invoice is not an issued one.
  */
 export async function sendRecurringInvoiceMail(
-    id: string,
+    request: RecurringMailRequest,
     path?: string,
-    templateId?: string,
     ports: RecurringMailPorts = PORTS,
 ): Promise<RecurringMailSendResult> {
-    const { schedule, last, setup, draft } = recurringMail(id, path, templateId);
+    const { schedule, last, setup, draft } = recurringMail(request.id, path, request.templateId);
     if (draft.unknownPlaceholders.length) {
         throw new Error(
             fmt(_('Not ready to send: unknown placeholders {list}. Fix the template.'), {
@@ -98,6 +109,9 @@ export async function sendRecurringInvoiceMail(
     }
     const recipient = (draft.to ?? '').trim();
     if (!recipient) throw new Error(_('The schedule has no e-mail address for the customer.'));
+    if (request.to.trim() !== recipient || request.digest !== draft.digest) {
+        throw new Error(_('The mail is not the one that was previewed any more. Look at the preview again.'));
+    }
     const account = setup.account;
     if (!account) throw new Error(_('The sending account is not set up.'));
     const password = ports.password(schedule.entityId);
@@ -128,7 +142,7 @@ export async function sendRecurringInvoiceMail(
     );
     if (result.status !== 'sent') throw new Error(_('The mail did not go out.'));
     return {
-        scheduleId: id,
+        scheduleId: request.id,
         to: recipient,
         subject: result.preview.subject,
         attachment: result.preview.attachment.filename,

@@ -1358,9 +1358,14 @@ export const recurringDashboardInput = z.object({
 
 /** The schedule whose invoice mail is to be sent. */
 export const recurringEmailInput = z.object({
-    id: z.string().min(1).describe('The id of the recurring schedule to mail the invoice of.'),
+    id: z.string().min(1).describe('The id of the recurring schedule whose last invoice the mail carries.'),
     templateId: z.string().min(1).optional().describe('The id of a mail template of the entity.'),
-    path: manifestPathSchema.describe("The manifest to read the schedule from. Omit for the app's own manifest."),
+});
+
+/** The send of that mail: what the preview answered, repeated. */
+export const sendRecurringEmailInput = recurringEmailInput.extend({
+    to: z.string().min(1).describe('The recipient, as the preview names it. Another address is refused.'),
+    digest: z.string().min(1).describe('The digest of the preview. A mail that changed since is refused.'),
 });
 
 // ── The import batches ─────────────────────────────────────────────────────────────────────────

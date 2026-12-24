@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eu.jumplink.Steuererklaerung\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/steuererklaerung/issues\n"
-"POT-Creation-Date: 2026-12-24 18:54+0100\n"
+"POT-Creation-Date: 2026-12-24 19:13+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2008,52 +2008,58 @@ msgstr ""
 msgid "“{entity}” does not bill through Qonto."
 msgstr ""
 
-#: src/core/actions/recurring-invoice-mail.ts:94
+#: src/core/actions/recurring-invoice-mail.ts:105
 msgid "Not ready to send: unknown placeholders {list}. Fix the template."
 msgstr ""
 
-#: src/core/actions/recurring-invoice-mail.ts:100
+#: src/core/actions/recurring-invoice-mail.ts:111
 msgid "The schedule has no e-mail address for the customer."
 msgstr ""
 
-#: src/core/actions/recurring-invoice-mail.ts:102
+#: src/core/actions/recurring-invoice-mail.ts:113
+msgid ""
+"The mail is not the one that was previewed any more. Look at the preview "
+"again."
+msgstr ""
+
+#: src/core/actions/recurring-invoice-mail.ts:116
 #: src/frontends/desktop/views/rechnung-versand-dialog.ts:334
 msgid "The sending account is not set up."
 msgstr ""
 
-#: src/core/actions/recurring-invoice-mail.ts:104
+#: src/core/actions/recurring-invoice-mail.ts:118
 msgid "There is no password for the sending account in the keyring."
 msgstr ""
 
-#: src/core/actions/recurring-invoice-mail.ts:106
+#: src/core/actions/recurring-invoice-mail.ts:120
 msgid ""
 "The schedule does not know which invoice in the back-end it issued, so there "
 "is no PDF."
 msgstr ""
 
-#: src/core/actions/recurring-invoice-mail.ts:129
+#: src/core/actions/recurring-invoice-mail.ts:143
 msgid "The mail did not go out."
 msgstr ""
 
-#: src/core/actions/recurring-invoice-mail.ts:156
+#: src/core/actions/recurring-invoice-mail.ts:170
 msgid "The back-end does not know this invoice."
 msgstr ""
 
-#: src/core/actions/recurring-invoice-mail.ts:158
+#: src/core/actions/recurring-invoice-mail.ts:172
 msgid "The invoice is still a draft. Finalize it before it is mailed."
 msgstr ""
 
-#: src/core/actions/recurring-invoice-mail.ts:159
+#: src/core/actions/recurring-invoice-mail.ts:173
 msgid "The invoice is cancelled and is not mailed."
 msgstr ""
 
-#: src/core/actions/recurring-invoice-mail.ts:164
+#: src/core/actions/recurring-invoice-mail.ts:178
 msgid ""
 "The schedule still names invoice {old}, the back-end names it {new}. "
 "Reconcile the recurring invoices first."
 msgstr ""
 
-#: src/core/actions/recurring-invoices.ts:383
+#: src/core/actions/recurring-invoices.ts:387
 msgid ""
 "There is no issued invoice for “{id}” yet. Create one first: steuer "
 "create_recurring_invoice_draft --id {id}"

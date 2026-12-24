@@ -170,7 +170,7 @@ the schedule).
 | `write_recurring_invoices_ics --out <file>` | A subscribable `.ics` reminder feed (VEVENT + VALARM) — subscribe in GNOME Calendar / phone for active push notifications |
 | `notify_recurring_invoices` | A desktop notification about what is due; `--printOnly` only prints it |
 | `preview_recurring_invoice_email --id <id>` | The mail for the schedule's last issued invoice; `--templateId`. Nothing is sent |
-| `send_recurring_invoice_email --id <id>` | Send exactly that mail with the PDF attached. Asks first |
+| `send_recurring_invoice_email --id <id> --to <address> --digest <digest>` | Send exactly that mail with the PDF attached; `to` and `digest` come from the preview. Asks first |
 | `reconcile_recurring_invoices --entityId <e>` | Pull the last invoice of each schedule onto the back-end's (final number after finalizing; the replacement after a cancel). `--dryRun` writes nothing; also runs when the desktop app loads the Rechnungen tab |
 | `set_schedule_project --id <id> --entityId <e> --projectId <pid\|null>` | Attach a schedule to a project of the same customer (`null` detaches). `--dryRun` validates only |
 

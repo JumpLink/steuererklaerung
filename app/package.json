@@ -46,7 +46,7 @@
         "build:test:gjs": "gjsify build tests/test.mts --app gjs --outfile dist/test.gjs.mjs --no-minify --external koffi --external @anthropic-ai/claude-agent-sdk --exclude-globals document,navigator,HTMLElement,location,Image,HTMLCanvasElement,HTMLImageElement,FontFace,matchMedia,MutationObserver,ResizeObserver,IntersectionObserver",
         "build:test:node": "gjsify build tests/test.mts --app node --outfile dist/test.node.mjs --external koffi --external @anthropic-ai/claude-agent-sdk",
         "test": "gjsify run build:test:gjs && gjsify run check:test-bundle && gjsify run test:gjs",
-        "test:gjs": "gjsify run dist/test.gjs.mjs",
+        "test:gjs": "GIO_USE_VFS=local gjsify run dist/test.gjs.mjs",
         "test:node": "gjsify run build:test:node && node dist/test.node.mjs",
         "storybook": "gjsify storybook",
         "storybook:build": "gjsify storybook --build-only --out dist/storybook.gjs.mjs",

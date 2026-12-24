@@ -2302,12 +2302,12 @@ define(
         name: 'preview_recurring_invoice_email',
         group: 'invoices',
         description:
-            "The mail for a recurring schedule's most recently issued invoice, exactly as send_recurring_invoice_email would send it: recipient, subject, text, unfilled placeholders, and when the app already sent this invoice. Nothing is sent. Read-only.",
+            "The mail for a recurring schedule's most recently issued invoice, exactly as send_recurring_invoice_email would send it: recipient, subject, text, unfilled placeholders, when the app already sent this invoice, and the `digest` the send asks for. Nothing is sent. Read-only.",
         schemaVersion: 1,
         input: s.recurringEmailInput,
         effects: 'read',
         network: false,
-        run: (input) => recurringEmail(input.id, input.path ?? undefined, input.templateId),
+        run: (input) => recurringEmail(input.id, undefined, input.templateId),
     }),
 );
 
@@ -2317,15 +2317,15 @@ define(
         name: 'send_recurring_invoice_email',
         group: 'invoices',
         description:
-            "Send the invoice mail of a recurring schedule: the schedule's most recently issued invoice goes to the customer, with its PDF attached; the send is noted in the invoice's mail history. Refused while the invoice is a draft. Read the mail first with preview_recurring_invoice_email. The recipient, the wording and the sending account come from the entity's own setup — the caller names the schedule and nothing else. Needs the person's approval: the mail goes out in the business's name and cannot be taken back.",
-        schemaVersion: 1,
-        input: s.recurringEmailInput,
+            "Send the invoice mail of a recurring schedule: the schedule's most recently issued invoice goes to the customer, with its PDF attached; the send is noted in the invoice's mail history. Refused while the invoice is a draft. The recipient, the wording and the sending account come from the entity's own setup: call preview_recurring_invoice_email first and repeat its `to` and `digest`, so a mail that changed since is refused. Needs the person's approval: the mail goes out in the business's name and cannot be taken back.",
+        schemaVersion: 2,
+        input: s.sendRecurringEmailInput,
         approval: true,
         approvalReason:
             'The mail goes out in the business’s name, to the customer, and cannot be taken back once it is out. The person decides that it goes out.',
         effects: 'external',
         onCopy: 'live',
-        run: (input) => sendRecurringInvoiceMail(input.id, input.path ?? undefined, input.templateId),
+        run: (input) => sendRecurringInvoiceMail(input),
     }),
 );
 

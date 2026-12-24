@@ -201,8 +201,9 @@ deaktiviert „Vorschau und Senden", die CLI und der Kern verweigern den Versand
 ausgestellten Rechnung des Vertrags (Nummer, Betrag, Fälligkeit, Zahlungslink) mit derselben Anrede wie der
 Dialog: Projekt-Ansprechperson vor Vertrag. Nicht die Folgeperiode: die gibt es erst als Rechnung, wenn sie
 erstellt ist. Gibt es noch keine Rechnung, sagt der Befehl das.
-`steuer send_recurring_invoice_email --id <id>` sendet genau diese Mail nach Rückfrage: mit der Rechnung als PDF,
-mit Kopie im Gesendet-Ordner und mit Eintrag im Verlauf. Einen Entwurf oder eine stornierte Rechnung verschickt er
+`steuer send_recurring_invoice_email --id <id> --to <adresse> --digest <digest>` sendet genau diese Mail nach
+Rückfrage: mit der Rechnung als PDF, mit Kopie im Gesendet-Ordner und mit Eintrag im Verlauf. `to` und `digest`
+stehen in der Vorschau; hat sich die Mail seitdem geändert, geht sie nicht raus. Einen Entwurf oder eine stornierte Rechnung verschickt er
 nicht.
 
 **Rechnungsnummer abgleichen:** „Entwurf erstellen" trägt die Nummer des Entwurfs ein (bei Qonto eine

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from '@gjsify/unit';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { SmtpAccount } from '@curlew/smtp';
@@ -245,6 +245,10 @@ export default async () => {
             },
             ...over,
         });
+        const asPreviewed = (path: string) => {
+            const { to, digest } = recurringEmail('demo-hosting', path);
+            return { id: 'demo-hosting', to: to ?? '', digest };
+        };
         const refusal = async (run: Promise<unknown>): Promise<string> => {
             try {
                 await run;
@@ -260,7 +264,7 @@ export default async () => {
             const draft = recurringEmail('demo-hosting', path);
             expect(draft.alreadySent).toHaveLength(0);
 
-            const sent = await sendRecurringInvoiceMail('demo-hosting', path, undefined, ports());
+            const sent = await sendRecurringInvoiceMail(asPreviewed(path), path, ports());
             expect(smtp.messages).toHaveLength(1);
             const mail = smtp.messages[0];
             expect(mail.rcptTo[0]).toBe('test@example.invalid');
@@ -276,6 +280,27 @@ export default async () => {
             expect(again.alreadySent[0].to[0]).toBe('test@example.invalid');
         });
 
+        await it('a recurring mail that changed since its preview is refused', async () => {
+            const path = fixture(account());
+            fakeQonto({ attachment_id: 'att-1' });
+            const approved = asPreviewed(path);
+            const manifest = readFileSync(path, 'utf8');
+            const changes: [string, string][] = [
+                ['test@example.invalid', 'other@example.invalid'],
+                ['"unitPrice": 100', '"unitPrice": 900'],
+                ['studio@example.invalid', 'somebody@example.invalid'],
+            ];
+            for (const [from, to] of changes) {
+                expect(manifest).toContain(from);
+                writeFileSync(path, manifest.replace(from, to));
+                expect(await refusal(sendRecurringInvoiceMail(approved, path, ports()))).toContain('not the one');
+            }
+            writeFileSync(path, manifest);
+            const elsewhere = { ...approved, to: 'other@example.invalid' };
+            expect(await refusal(sendRecurringInvoiceMail(elsewhere, path, ports()))).toContain('not the one');
+            expect(smtp.messages).toHaveLength(0);
+        });
+
         await it('a recurring invoice that is no issued one is not mailed', async () => {
             const path = fixture(account());
             const cases: [Record<string, unknown>, string][] = [
@@ -285,14 +310,13 @@ export default async () => {
             ];
             for (const [invoice, reason] of cases) {
                 fakeQonto({ attachment_id: 'att-1', ...invoice });
-                expect(await refusal(sendRecurringInvoiceMail('demo-hosting', path, undefined, ports()))).toContain(
-                    reason,
-                );
+                expect(await refusal(sendRecurringInvoiceMail(asPreviewed(path), path, ports()))).toContain(reason);
             }
             fakeQonto({ attachment_id: 'att-1' });
-            const locked = sendRecurringInvoiceMail('demo-hosting', path, undefined, ports({ password: () => null }));
+            const locked = sendRecurringInvoiceMail(asPreviewed(path), path, ports({ password: () => null }));
             expect(await refusal(locked)).toContain('no password');
-            expect(await refusal(sendRecurringInvoiceMail('demo-hosting', fixture(), undefined, ports()))).toContain(
+            const noAccount = fixture();
+            expect(await refusal(sendRecurringInvoiceMail(asPreviewed(noAccount), noAccount, ports()))).toContain(
                 'not set up',
             );
             expect(smtp.messages).toHaveLength(0);

@@ -229,7 +229,8 @@ const GAP_ACTIONS_3 = {
         input: z.object({
             force: z.boolean().optional().describe('Overwrite the target even when it already holds rows of its own.'),
         }),
-        effects: 'local',
+        // The seed opens the demo ledger itself, which a transaction of the command layer would lock.
+        effects: 'external',
         run: (input) => seedDemo({ force: input.force === true }),
     }),
 

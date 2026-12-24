@@ -349,7 +349,8 @@ async function runChecked(action: ActionDefinition, argv: Record<string, unknown
     }
 
     // A fresh demo has bookings but no invoices or receipts until it is seeded. A no-op outside the demo.
-    await ensureDemoSeeded();
+    // Not before the seed itself: it refuses a target that already holds rows.
+    if (action.name !== 'seed_demo') await ensureDemoSeeded();
     const answer = await runAction(action.name, input, { ...deps.run, origin: 'cli', action });
     const reason = action.rejection?.(answer);
     if (reason) {

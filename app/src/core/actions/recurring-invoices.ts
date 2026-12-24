@@ -5,6 +5,8 @@
  * DRAFT and advances the schedule; the human reviews and sends.
  */
 
+import { createHash } from 'node:crypto';
+
 import { shiftDate } from '@steuererklaerung/shared';
 import type { InvoiceItemSpec } from '../clients/qonto/client-invoices.ts';
 import {
@@ -353,6 +355,8 @@ export interface RecurringEmailDraft {
     templateId: string;
     /** When and to whom the app already sent this invoice, newest first. */
     alreadySent: { at: string; to: string[] }[];
+    /** Stands for exactly this mail: invoice, sender, recipient, subject and text. The send asks for it. */
+    digest: string;
 }
 
 /**
@@ -426,8 +430,24 @@ export function recurringMail(
             missingValues: draft.missing,
             templateId: chosen,
             alreadySent: sentBefore(setup),
+            digest: mailDigest(inv.entityId, last, setup, draft),
         },
     };
+}
+
+/** The fingerprint of a mail, so that what goes out is what was previewed and approved. */
+function mailDigest(
+    entityId: string,
+    last: LastInvoice,
+    setup: InvoiceMailSetup,
+    draft: { subject: string; text: string },
+): string {
+    const { host, port, username, from } = setup.account ?? {};
+    const parts = [entityId, last.providerId, last.number, host, port, username, from, setup.recipient];
+    return createHash('sha256')
+        .update(JSON.stringify([...parts, draft.subject, draft.text]))
+        .digest('hex')
+        .slice(0, 16);
 }
 
 /** The sends of the invoice the app knows of, newest first; a send from before the history counts too. */
