@@ -151,6 +151,8 @@ export function upsertTimeEntry(db: LedgerDatabase, input: TimeEntryInput, at: s
         input.durationSeconds ?? (endedAt ? secondsBetween(input.startedAt, endedAt) : null);
 
     if (existing) {
+        // An absent field keeps its value; null clears it.
+        const keep = (given: string | null | undefined, old: string | null) => (given === undefined ? old : given);
         db.prepare(
             `UPDATE time_entries SET
                entity_id = ?, contact_id = ?, project = ?, project_id = ?, description = ?,
@@ -159,19 +161,18 @@ export function upsertTimeEntry(db: LedgerDatabase, input: TimeEntryInput, at: s
              WHERE id = ?`,
         ).run(
             input.entityId,
-            input.contactId ?? existing.contactId,
+            keep(input.contactId, existing.contactId),
             input.project,
-            // null drops the project link; only an absent value keeps it (the other fields cannot be cleared this way).
-            input.projectId === undefined ? existing.projectId : input.projectId,
-            input.description ?? existing.description,
+            keep(input.projectId, existing.projectId),
+            keep(input.description, existing.description),
             input.startedAt,
             endedAt,
             duration,
             (input.billable ?? existing.billable) ? 1 : 0,
-            input.invoiceId ?? existing.invoiceId,
+            keep(input.invoiceId, existing.invoiceId),
             input.source ?? existing.source,
-            input.externalId ?? existing.externalId,
-            input.note ?? existing.note,
+            keep(input.externalId, existing.externalId),
+            keep(input.note, existing.note),
             at,
             id,
         );
@@ -217,7 +218,7 @@ export function startTimeEntry(
     const running = getRunningTimeEntry(db, input.entityId);
     if (running) {
         throw new Error(
-            `Es läuft bereits ein Timer (${running.project}, seit ${running.startedAt}). Erst mit "time stop" beenden.`,
+            `Es läuft bereits ein Timer (${running.project}, seit ${running.startedAt}). Erst beenden (stop_tracking).`,
         );
     }
     return upsertTimeEntry(db, { ...input, endedAt: null, durationSeconds: null }, at);

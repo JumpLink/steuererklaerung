@@ -16,10 +16,12 @@ import { _, fmt } from '../lib/i18n.ts';
 import { listProjects, matchProjectByName, normalizeLabel } from './projects.ts';
 import {
     type Contact,
+    type LedgerDatabase,
     contactDisplayName,
     deleteTimeEntry,
     findTimeEntryByExternalId,
     getRunningTimeEntry,
+    getReservedTimeEntries,
     getTimeEntry,
     listContacts,
     listTimeEntries,
@@ -55,6 +57,60 @@ export function toHours(seconds: number): number {
     return Math.round((seconds / 3600) * 100) / 100;
 }
 
+/**
+ * The instant a person or an agent named, as the ISO/UTC text the store sorts by.
+ *
+ * "2026-08-12 14:00" is local time: that is what somebody typing 14:00 means. A day without a time is
+ * refused, because midnight is a guess.
+ */
+export function instantOf(value: string): string {
+    const text = value.trim();
+    const ms = /^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}/.test(text) ? Date.parse(text.replace(' ', 'T')) : Number.NaN;
+    if (Number.isNaN(ms)) {
+        throw new Error(fmt(_('“{value}” is not a point in time. Write it like 2026-08-12 14:00.'), { value }));
+    }
+    return new Date(ms).toISOString();
+}
+
+/** Refuse an interval that ends before it starts: it would be stored with a length of zero. */
+function assertInterval(startedAt: string, endedAt: string | null | undefined): void {
+    if (endedAt && Date.parse(endedAt) < Date.parse(startedAt)) {
+        throw new Error(fmt(_('The end {end} is before the start {start}.'), { end: endedAt, start: startedAt }));
+    }
+}
+
+/** Refuse an entry that is on an invoice or reserved for a draft: the invoice names its hours. */
+function assertOpen(db: LedgerDatabase, entry: TimeEntry): TimeEntry {
+    const { id } = entry;
+    if (entry.invoiceId) {
+        throw new Error(
+            fmt(_('Entry {id} is on invoice {invoice} and stays unchanged.'), { id, invoice: entry.invoiceId }),
+        );
+    }
+    const draft = getReservedTimeEntries(db, entry.entityId).get(id);
+    if (draft) {
+        throw new Error(
+            fmt(_('Entry {id} is on the draft {invoice}. Take it off the draft or delete the draft first.'), {
+                id,
+                invoice: draft,
+            }),
+        );
+    }
+    return entry;
+}
+
+/** The entry with this id, which must still be open to changes. */
+function openEntry(db: LedgerDatabase, id: string): TimeEntry {
+    const entry = getTimeEntry(db, id);
+    if (!entry) throw new Error(fmt(_('No time entry with the id {id}'), { id }));
+    return assertOpen(db, entry);
+}
+
+/** Refuse a new entry under an id that is taken: the store would overwrite the old one. */
+function assertNewId(db: LedgerDatabase, id: string | undefined): void {
+    if (id && getTimeEntry(db, id)) throw new Error(fmt(_('There already is a time entry with the id {id}.'), { id }));
+}
+
 export interface StartTimeInput {
     /** The id of the new entry; made when it is missing. */
     id?: string;
@@ -71,8 +127,9 @@ export interface StartTimeInput {
 /** Start the timer. Fails loudly if one is already running for the entity (see the repo). */
 export function startTracking(input: StartTimeInput): TimeEntry {
     const at = nowIso();
-    return withLedger((db) =>
-        startTimeEntry(
+    return withLedger((db) => {
+        assertNewId(db, input.id);
+        return startTimeEntry(
             db,
             {
                 id: input.id,
@@ -81,19 +138,23 @@ export function startTracking(input: StartTimeInput): TimeEntry {
                 projectId: input.projectId ?? null,
                 description: input.description ?? null,
                 contactId: input.contactId ?? null,
-                startedAt: input.startedAt ?? at,
+                startedAt: input.startedAt ? instantOf(input.startedAt) : at,
                 billable: input.billable ?? true,
                 source: 'manual',
             },
             at,
-        ),
-    );
+        );
+    });
 }
 
 /** Stop the running timer (or a specific entry). */
 export function stopTracking(entityId: string, id?: string, endedAt?: string): TimeEntry {
-    const at = endedAt ?? nowIso();
-    return withLedger((db) => stopTimeEntry(db, entityId, at, id));
+    const at = endedAt ? instantOf(endedAt) : nowIso();
+    return withLedger((db) => {
+        const entry = id ? getTimeEntry(db, id) : getRunningTimeEntry(db, entityId);
+        if (entry) assertInterval(assertOpen(db, entry).startedAt, at);
+        return stopTimeEntry(db, entityId, at, id);
+    });
 }
 
 /** The entry currently running for this entity, or null. */
@@ -103,15 +164,42 @@ export function currentTracking(entityId: string): TimeEntry | null {
 
 /** Record a finished interval in one go — the path for "I forgot to start the timer". */
 export function addTimeEntry(input: TimeEntryInput): TimeEntry {
-    return withLedger((db) => upsertTimeEntry(db, input, nowIso()));
+    const startedAt = instantOf(input.startedAt);
+    const endedAt = input.endedAt ? instantOf(input.endedAt) : input.endedAt;
+    assertInterval(startedAt, endedAt);
+    return withLedger((db) => {
+        assertNewId(db, input.id);
+        return upsertTimeEntry(db, { ...input, startedAt, endedAt }, nowIso());
+    });
 }
 
-export function updateTimeEntry(input: TimeEntryInput & { id: string }): TimeEntry {
-    return withLedger((db) => upsertTimeEntry(db, input, nowIso()));
+/**
+ * Change the named fields of one entry; the others stay. A new start or end recomputes the duration,
+ * unless the caller names one.
+ */
+export function updateTimeEntry(patch: Partial<TimeEntryInput> & { id: string }): TimeEntry {
+    return withLedger((db) => {
+        const old = openEntry(db, patch.id);
+        const given = Object.fromEntries(Object.entries(patch).filter(([, value]) => value !== undefined));
+        const merged = { ...old, ...given } as TimeEntryInput & { id: string };
+        // A new project name must not keep the link to the old project.
+        if (patch.project !== undefined && patch.projectId === undefined) {
+            Object.assign(merged, resolveTimeProject(merged.entityId, patch.project, merged.contactId));
+        }
+        merged.startedAt = instantOf(merged.startedAt);
+        merged.endedAt = merged.endedAt ? instantOf(merged.endedAt) : null;
+        assertInterval(merged.startedAt, merged.endedAt);
+        const moved = merged.startedAt !== old.startedAt || merged.endedAt !== old.endedAt;
+        if (moved && patch.durationSeconds === undefined) merged.durationSeconds = undefined;
+        return upsertTimeEntry(db, merged, nowIso());
+    });
 }
 
 export function removeTimeEntry(id: string): void {
-    withLedger((db) => deleteTimeEntry(db, id));
+    withLedger((db) => {
+        openEntry(db, id);
+        deleteTimeEntry(db, id);
+    });
 }
 
 export function listTime(filter: TimeEntryFilter): TimeEntry[] {
@@ -383,12 +471,7 @@ export function timeProjectLabel(
  * an entry without a customer takes the project's.
  */
 export function assignTimeProject(id: string, projectId: string | null): TimeEntry {
-    const entry = findTimeEntry(id);
-    if (!entry) throw new Error(fmt(_('No time entry with the id {id}'), { id }));
-    if (entry.invoiceId)
-        throw new Error(
-            fmt(_('Entry {id} is on invoice {invoice} and stays unchanged.'), { id, invoice: entry.invoiceId }),
-        );
+    const entry = withLedger((db) => openEntry(db, id));
     if (projectId === null) return updateTimeEntry({ ...entry, projectId: null });
     const project = listProjects(entry.entityId).find((p) => p.id === projectId);
     if (!project)

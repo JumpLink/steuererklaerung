@@ -525,8 +525,8 @@ export const READ_ACTIONS_2 = {
             auszahlungVerkaeufer: z
                 .number()
                 .optional()
-                .describe('Replace the payout to the sellers with this figure (in cents).'),
-            sanierung: z.number().optional().describe('Replace the renovation tranche with this figure (in cents).'),
+                .describe('Replace the payout to the sellers with this figure, in EUR.'),
+            sanierung: z.number().optional().describe('Replace the renovation tranche with this figure, in EUR.'),
         }),
         effects: 'read',
         network: false,

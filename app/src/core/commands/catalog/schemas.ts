@@ -641,31 +641,47 @@ export const billTimeInput = z.object({
     project: z.string().optional().describe('The project the work belongs to (its name).'),
     from: z.string().optional().describe('The first day of the period, as an ISO date.'),
     to: z.string().optional().describe('The last day of the period, as an ISO date.'),
-    hourlyRate: z.number().describe('The hourly rate in cents.'),
-    vatRate: z.number().describe('The VAT rate in percent (for example 19).'),
-    roundToMinutes: z.number().optional().describe('Round the booked duration to this many minutes.'),
+    hourlyRate: z.number().positive().describe('The net hourly rate in EUR, e.g. 85 or 85.5.'),
+    vatRate: z.number().min(0).max(1).describe('The VAT rate as a fraction, e.g. 0.19.'),
+    roundToMinutes: z
+        .number()
+        .optional()
+        .describe("Round each project's total up to a multiple of this many minutes. Default: exact."),
     issueDate: z.string().optional().describe("The invoice's date, as an ISO date."),
     dueDate: z.string().optional().describe("The invoice's due date, as an ISO date."),
 });
 
-/** One time entry — the fields the store's `TimeEntryInput` carries. */
+const INSTANT = 'An ISO date-time; without a time zone it is local time, e.g. "2026-08-12 14:00".';
+const TIME_PROJECT = z
+    .string()
+    .min(1)
+    .describe('The project the work belongs to: its id or its name, or a free label when there is no such project.');
+const TIME_PROJECT_ID = z
+    .string()
+    .nullable()
+    .optional()
+    .describe('The manifest project. Omit to find it by `project`; null keeps a free label.');
+
+/** One time entry. Its invoice is not a field: finalizing the invoice bills the entry. */
 const timeEntryFields = z.object({
-    id: z.string().optional().describe('The id of the thing to change.'),
+    id: z.string().min(1).optional().describe('The id of the new entry. Omit to have one made.'),
     entityId: entityIdSchema.describe('The entity (workspace) this write belongs to, by its id in the manifest.'),
     contactId: z.string().nullable().optional().describe('The contact the thing belongs to.'),
-    project: z.string().describe('The project the work belongs to (its name).'),
-    projectId: z
-        .string()
+    project: TIME_PROJECT,
+    projectId: TIME_PROJECT_ID,
+    description: z.string().nullable().optional().describe('What was done.'),
+    startedAt: z.string().describe(`When the work started. ${INSTANT}`),
+    endedAt: z.string().nullable().optional().describe(`When the work ended. ${INSTANT}`),
+    durationSeconds: z
+        .number()
         .nullable()
         .optional()
-        .describe('The manifest project the thing belongs to. null clears the assignment.'),
-    description: z.string().nullable().optional().describe('What was done.'),
-    startedAt: z.string().describe('When the work started, as an ISO date-time.'),
-    endedAt: z.string().nullable().optional().describe('When the work ended, as an ISO date-time.'),
-    durationSeconds: z.number().nullable().optional().describe('The worked seconds.'),
+        .describe('The worked seconds. Default: the time between start and end.'),
     billable: z.boolean().optional().describe('True when the entry may be billed.'),
-    invoiceId: z.string().nullable().optional().describe('The invoice the entry was billed with.'),
-    source: z.string().optional().describe("Where the file came from, when not from the person's own hand."),
+    source: z
+        .enum(['manual', 'import', 'reconstructed'])
+        .optional()
+        .describe('How the time was recorded: "reconstructed" marks an estimate, not a measurement. Default: manual.'),
     externalId: z.string().nullable().optional().describe('The id the source system gave the entry.'),
     note: z.string().nullable().optional().describe('A free-text note.'),
 });
@@ -674,15 +690,11 @@ const timeEntryFields = z.object({
 export const startTrackingInput = z.object({
     id: z.string().min(1).optional().describe('The id of the new entry. Omit to have one made.'),
     entityId: entityIdSchema.describe('The entity (workspace) this write belongs to, by its id in the manifest.'),
-    project: z.string().describe('The project the work belongs to (its name).'),
-    projectId: z
-        .string()
-        .nullable()
-        .optional()
-        .describe('The manifest project the thing belongs to. null clears the assignment.'),
+    project: TIME_PROJECT,
+    projectId: TIME_PROJECT_ID,
     description: z.string().nullable().optional().describe('What was done.'),
     contactId: z.string().nullable().optional().describe('The contact the thing belongs to.'),
-    startedAt: z.string().optional().describe('When the work started, as an ISO date-time.'),
+    startedAt: z.string().optional().describe(`When the work started. ${INSTANT} Default: now.`),
     billable: z.boolean().optional().describe('True when the entry may be billed.'),
 });
 
@@ -690,15 +702,22 @@ export const startTrackingInput = z.object({
 export const stopTrackingInput = z.object({
     entityId: entityIdSchema.describe('The entity (workspace) this write belongs to, by its id in the manifest.'),
     id: z.string().optional().describe('The id of the thing to change.'),
-    endedAt: z.string().optional().describe('When the work ended, as an ISO date-time.'),
+    endedAt: z.string().optional().describe(`When the work ended. ${INSTANT} Default: now.`),
 });
 
 /** One new time entry. */
 export const addTimeEntryInput = timeEntryFields;
 
-/** One time entry's patch (the id is what makes it an update). */
+/** One time entry's patch: every field but the id may be left out. */
 export const updateTimeEntryInput = timeEntryFields.extend({
     id: z.string().min(1).describe('The id of the time entry to update.'),
+    entityId: entityIdSchema.optional().describe('The entity (workspace) the entry belongs to. Omit to keep it.'),
+    project: z
+        .string()
+        .min(1)
+        .optional()
+        .describe('The project the work belongs to: its id, its name or a free label. Omit to keep it.'),
+    startedAt: z.string().optional().describe(`When the work started. ${INSTANT} Omit to keep it.`),
 });
 
 /** The removal of one time entry. */
@@ -1250,7 +1269,9 @@ export const invoiceSentLogInput = z.object({
 /** The zvE to record, read off a Bescheid. */
 export const recordZvEInput = z.object({
     jahr: z.number().int().describe('The tax year the Bescheid is for.'),
-    betrag: z.number().describe('The assessed income tax amount, in euro.'),
+    betrag: z
+        .number()
+        .describe('The zu versteuerndes Einkommen the Bescheid states, in EUR: the taxable INCOME, not the tax.'),
     entityId: entityIdSchema
         .optional()
         .describe('The entity (workspace) the year belongs to. Omit for the app’s own entity.'),
