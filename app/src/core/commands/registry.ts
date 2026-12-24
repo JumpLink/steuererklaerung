@@ -227,7 +227,7 @@ export interface ActionDefinition extends ActionGuards {
      * True when the CLI runs this action only on a terminal, after a y/N that `--yes` cannot answer.
      *
      * The other person-only actions may run from a script the person wrote. This one may not: an agent
-     * with a shell would otherwise decide its own approval requests.
+     * with a shell would otherwise decide its own approval requests or raise its own autonomy.
      */
     terminalOnly?: boolean;
     /**

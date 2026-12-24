@@ -275,11 +275,15 @@ export default async () => {
             const paths = personOnlyFieldPaths('save_app_settings');
             expect(paths).toContain('settings.assistant.autonomy');
             expect(paths).toContain('settings.mcp');
+            const open: string[] = [];
             for (const name of catalogNames()) {
                 if (personOnlyFieldPaths(name).length === 0) continue;
                 expect(isPersonOnly(name)).toBe(true);
                 expect(personOnlyReasonOf(name)).not.toBe(null);
+                // An agent with a shell is stopped by the terminal, not by the flag above.
+                if (CATALOG[name].terminalOnly !== true) open.push(name);
             }
+            expect(open).toStrictEqual([]);
         });
 
         await it('gives every person-only action its reason', async () => {

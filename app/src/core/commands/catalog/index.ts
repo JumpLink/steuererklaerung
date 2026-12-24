@@ -1244,6 +1244,7 @@ define(
         personOnly: true,
         personOnlyReason:
             "It writes the assistant's autonomy level and the MCP groups — the settings that decide what the assistant and any agent may do. An agent that may change them governs itself.",
+        terminalOnly: true,
         effects: 'local',
         run: (input) => saveAppSettings(input.settings as never, input.path),
     }),
@@ -1761,6 +1762,7 @@ define(
         personOnly: true,
         personOnlyReason:
             "It writes the user's own settings: the assistant switch and the agent choice (what the assistant may do), and the backup folder and the backup recipient — the key every encrypted backup is sealed to. Both the gate and the key to the data stay with the person.",
+        terminalOnly: true,
         effects: 'local',
         onCopy: 'here',
         run: (input) => patchUserSettings(input.patch),
