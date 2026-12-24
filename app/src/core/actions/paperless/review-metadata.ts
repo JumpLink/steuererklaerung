@@ -41,7 +41,8 @@ import {
     REVIEW_METADATA_USER_LABEL_DOCUMENT_CONTENT,
 } from '../../lib/prompts.ts';
 import type { SyncConfig } from '../../config/index.ts';
-import { getDocumentTypeHandlers } from './type-handlers.ts';
+import { recordFailure, type WithFailures } from './failures.ts';
+import { getDocumentTypeHandlers, type DocumentTypeHandler } from './type-handlers.ts';
 import { MAX_CONTENT_LENGTH } from './extract-invoice.ts';
 
 const PAGE_SIZE = DEFAULTS.PAGE_SIZE;
@@ -54,7 +55,6 @@ const THROTTLE_MS = DEFAULTS.API_THROTTLE_MS;
 export interface ReviewMetadataOptions {
     force?: boolean;
     dryRun?: boolean;
-    auto?: boolean;
     from?: string;
     to?: string;
     documentTypeIds?: number[];
@@ -62,20 +62,21 @@ export interface ReviewMetadataOptions {
     query?: string;
     /** Cancels the run: the AI call in flight fails as cancelled and no further document is started. */
     signal?: AbortSignal;
-    onDocumentProcessed?: (info: ReviewMetadataProcessedInfo) => Promise<void>;
 }
 
-export interface ReviewMetadataProcessedInfo {
+/** What the review changed in one document — in a dry run: would change. */
+export interface ReviewedDocument {
     documentId: number;
+    title: string | null;
     updated: boolean;
     changes: string[];
 }
 
-export interface ReviewMetadataResult {
+export interface ReviewMetadataResult extends WithFailures {
     processed: number;
     updated: number;
     skipped: number;
-    errors: number;
+    documents: ReviewedDocument[];
 }
 
 // ---------------------------------------------------------------------------
@@ -91,6 +92,9 @@ const MetadataReviewResponseSchema = z.object({
     created: optionalText(),
     add_tag_ids: optionalNumbers(),
 });
+
+/** Stands for a correspondent or a type a dry run would create. Paperless never hands out this id. */
+const PLANNED_ID = -1;
 
 interface ReviewResources {
     correspondentsList: Array<{ id: number; name: string }>;
@@ -131,7 +135,7 @@ function resolveCorrespondentId(
 function resolveName(id: number | null, list: Array<{ id: number; name: string }>): string {
     if (id == null) return '—';
     const item = list.find((x) => x.id === id);
-    return item ? `${item.name} (${id})` : `#${id}`;
+    return item ? `${item.name} (${id === PLANNED_ID ? 'new' : id})` : `#${id}`;
 }
 
 /** Resolve just the display name (no id suffix) for a correspondent/type id. */
@@ -377,13 +381,11 @@ interface ReviewSingleDocumentParams {
     config: SyncConfig;
     provider: LLMProvider;
     resources: ReviewResources;
-    typeHandlers: Map<number, (doc: Document, config: SyncConfig) => Promise<unknown>>;
+    typeHandlers: Map<number, DocumentTypeHandler>;
     log: Logger;
 }
 
 interface ReviewSingleDocumentResult {
-    /** 'updated' | 'error' | 'skipped' */
-    outcome: 'updated' | 'error';
     changes: string[];
     /** Mutable: may add entries to correspondentsList or documentTypesList. */
     newCorrespondent?: { id: number; name: string };
@@ -425,23 +427,13 @@ async function reviewSingleDocument(
         contentForLlm,
     );
 
-    let resp: z.output<typeof MetadataReviewResponseSchema>;
-    let model: string;
-    try {
-        const result = await completeJson(provider, {
-            system,
-            user,
-            maxTokens: 1024,
-            schema: MetadataReviewResponseSchema,
-            ...(options.signal ? { signal: options.signal } : {}),
-        });
-        resp = result.value;
-        model = result.model ?? provider.model;
-    } catch (e) {
-        if (e instanceof AiJobError && e.kind === 'cancelled') throw e;
-        log.error(`LLM failed for document ${id}: ${e instanceof Error ? e.message : e}`);
-        return { outcome: 'error', changes: [] };
-    }
+    const { value: resp, model = provider.model } = await completeJson(provider, {
+        system,
+        user,
+        maxTokens: 1024,
+        schema: MetadataReviewResponseSchema,
+        ...(options.signal ? { signal: options.signal } : {}),
+    });
 
     // Resolve correspondent
     let correspondentId: number | null = current.correspondent;
@@ -449,14 +441,10 @@ async function reviewSingleDocument(
     if (resp.correspondent_id != null && resp.correspondent_id > 0) {
         correspondentId = resp.correspondent_id;
     } else if (resp.correspondent_create_name != null && String(resp.correspondent_create_name).trim()) {
-        try {
-            const created = await createCorrespondent({ name: String(resp.correspondent_create_name).trim() });
-            correspondentId = created.id;
-            newCorrespondent = { id: created.id, name: created.name };
-        } catch (e) {
-            log.error(`Failed to create correspondent for document ${id}: ${e instanceof Error ? e.message : e}`);
-            return { outcome: 'error', changes: [] };
-        }
+        const name = String(resp.correspondent_create_name).trim();
+        const created = options.dryRun ? { id: PLANNED_ID, name } : await createCorrespondent({ name });
+        correspondentId = created.id;
+        newCorrespondent = { id: created.id, name: created.name };
     }
 
     // Resolve document type
@@ -465,14 +453,10 @@ async function reviewSingleDocument(
     if (resp.document_type_id != null && resp.document_type_id > 0) {
         documentTypeId = resp.document_type_id;
     } else if (resp.document_type_create_name != null && String(resp.document_type_create_name).trim()) {
-        try {
-            const created = await createDocumentType({ name: String(resp.document_type_create_name).trim() });
-            documentTypeId = created.id;
-            newDocumentType = { id: created.id, name: created.name };
-        } catch (e) {
-            log.error(`Failed to create document type for document ${id}: ${e instanceof Error ? e.message : e}`);
-            return { outcome: 'error', changes: [] };
-        }
+        const name = String(resp.document_type_create_name).trim();
+        const created = options.dryRun ? { id: PLANNED_ID, name } : await createDocumentType({ name });
+        documentTypeId = created.id;
+        newDocumentType = { id: created.id, name: created.name };
     }
 
     correspondentId = resolveCorrespondentId(
@@ -484,6 +468,12 @@ async function reviewSingleDocument(
     );
 
     const createdDate = resp.created != null && String(resp.created).trim() ? toDateOnly(resp.created) : null;
+
+    // The names the summary and the note need, with the ones this document brought along.
+    const known: ReviewResources = {
+        correspondentsList: [...resources.correspondentsList, ...(newCorrespondent ? [newCorrespondent] : [])],
+        documentTypesList: [...resources.documentTypesList, ...(newDocumentType ? [newDocumentType] : [])],
+    };
 
     // Build metadata payload
     const metadataPayload: Record<string, unknown> = {};
@@ -515,17 +505,15 @@ async function reviewSingleDocument(
     if (finalDocumentTypeId != null) {
         const handler = typeHandlers.get(finalDocumentTypeId);
         if (handler) {
-            try {
-                const docForHandler = {
-                    ...doc,
-                    correspondent: correspondentId,
-                    document_type: documentTypeId,
-                } as Document;
-                typeHandlerPayload = (await handler(docForHandler, config)) as Record<string, unknown> | null;
-            } catch (e) {
-                log.error(`Type handler failed for document ${id}: ${e instanceof Error ? e.message : e}`);
-                return { outcome: 'error', changes: [] };
-            }
+            const docForHandler = {
+                ...doc,
+                correspondent: correspondentId,
+                document_type: documentTypeId,
+            } as Document;
+            typeHandlerPayload = (await handler(docForHandler, config, options.signal)) as Record<
+                string,
+                unknown
+            > | null;
         }
     }
 
@@ -559,7 +547,7 @@ async function reviewSingleDocument(
             created: createdDate,
             addedContentTagNames: addedContentTagNames.length > 0 ? addedContentTagNames : undefined,
         },
-        resources,
+        known,
         typeHandlerPayload != null,
     );
 
@@ -576,8 +564,8 @@ async function reviewSingleDocument(
         const rationale = buildAiNoteRationale({
             date: new Date().toISOString().slice(0, 10),
             model,
-            correspondentName: correspondentId != null ? findName(correspondentId, resources.correspondentsList) : null,
-            documentTypeName: documentTypeId != null ? findName(documentTypeId, resources.documentTypesList) : null,
+            correspondentName: correspondentId != null ? findName(correspondentId, known.correspondentsList) : null,
+            documentTypeName: documentTypeId != null ? findName(documentTypeId, known.documentTypesList) : null,
             typeEnrichmentApplied: typeHandlerPayload != null,
             addedTagNames: addedContentTagNames.length > 0 ? addedContentTagNames : undefined,
         });
@@ -585,14 +573,11 @@ async function reviewSingleDocument(
     }
 
     // Apply update (dry-run gated)
-    try {
-        await commitDocumentUpdate(id, finalPayload as Parameters<typeof updateDocument>[1], options, log);
-    } catch (e) {
-        log.error(`Failed to update document ${id}: ${e instanceof Error ? e.message : e}`);
-        return { outcome: 'error', changes };
-    }
+    await commitDocumentUpdate(id, finalPayload as Parameters<typeof updateDocument>[1], options, log);
 
-    return { outcome: 'updated', changes, newCorrespondent, newDocumentType };
+    // A dry run created nothing, so the next document must not be offered it as if it existed.
+    if (options.dryRun) return { changes };
+    return { changes, newCorrespondent, newDocumentType };
 }
 
 // ---------------------------------------------------------------------------
@@ -614,20 +599,28 @@ export async function reviewMetadata(
     const typeHandlers = getDocumentTypeHandlers(config);
     const documentIds = await collectDocumentIds(config, options);
 
-    const result: ReviewMetadataResult = { processed: 0, updated: 0, skipped: 0, errors: 0 };
+    const result: ReviewMetadataResult = {
+        processed: 0,
+        updated: 0,
+        skipped: 0,
+        errors: 0,
+        failures: [],
+        documents: [],
+    };
 
     for (const id of documentIds) {
         if (options.signal?.aborted) break;
         let doc: Document;
+        let docResult: ReviewSingleDocumentResult;
         try {
             doc = await getDocument(id);
+            docResult = await reviewSingleDocument({ doc, config, provider, resources, typeHandlers, log }, options);
         } catch (e) {
-            log.error(`Failed to get document ${id}: ${e instanceof Error ? e.message : e}`);
-            result.errors += 1;
+            if (e instanceof AiJobError && e.kind === 'cancelled') throw e;
+            log.error(`Review failed for document ${id}: ${e instanceof Error ? e.message : e}`);
+            recordFailure(result, id, e);
             continue;
         }
-
-        const docResult = await reviewSingleDocument({ doc, config, provider, resources, typeHandlers, log }, options);
 
         // Update resources if new entities were created
         if (docResult.newCorrespondent) {
@@ -639,20 +632,14 @@ export async function reviewMetadata(
             resources.documentTypesList = documentTypesList;
         }
 
-        if (docResult.outcome === 'error') {
-            result.errors += 1;
-        } else {
-            result.processed += 1;
-            result.updated += 1;
-        }
-
-        if (options.onDocumentProcessed) {
-            await options.onDocumentProcessed({
-                documentId: id,
-                updated: docResult.outcome === 'updated' && !options.dryRun,
-                changes: docResult.changes,
-            });
-        }
+        result.processed += 1;
+        result.updated += 1;
+        result.documents.push({
+            documentId: id,
+            title: doc.title ?? null,
+            updated: !options.dryRun,
+            changes: docResult.changes,
+        });
 
         if (THROTTLE_MS > 0 && !options.dryRun) {
             await new Promise((r) => setTimeout(r, THROTTLE_MS));

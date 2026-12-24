@@ -135,7 +135,7 @@ export function buildContractExtractionUserPrompt(
 }
 
 // -----------------------------------------------------------------------------
-// Document classification (paperless classify-documents)
+// Document classification (action `classify_documents`)
 // -----------------------------------------------------------------------------
 
 export const DOCUMENT_CLASSIFICATION_SYSTEM_PROMPT = `You classify documents based on their OCR text content.
@@ -190,7 +190,7 @@ export function buildDocumentClassificationUserPrompt(
 }
 
 // -----------------------------------------------------------------------------
-// Metadata review (paperless review-metadata)
+// Metadata review (action `review_document_metadata`)
 // -----------------------------------------------------------------------------
 // Correspondent rules: invoices → sender (incoming) / customer (outgoing); never own IDs for outgoing.
 // Pay slip (Gehaltsabrechnung) → issuer (employer/payroll), not health insurance (Krankenkasse).
@@ -312,7 +312,7 @@ So wendest du diese Regeln über den steuererklaerung-MCP an (pro Dokument, Pape
 3. Empfehlung nach obigen Regeln bilden (Titel, correspondent_id, document_type_id, created, add_tag_ids).
 4. Schreiben: update_paperless_document mit sprechenden Feldnamen.
 5. Begründung festhalten: Setze das Feld "ai_note" (KI-Hinweis) auf EINE knappe deutsche Zeile (< 200 Zeichen), die sagt, WAS geändert wurde und woher es stammt, z. B. «KI-Review <Datum>: Korrespondent «X», Typ «Eingangsrechnung», Rechnungsnr. erkannt. Modell «claude-…».». Bei jedem Review frisch überschreiben.
-Dieselben Regeln laufen headless über die CLI: paperless review-metadata (schreibt ai_note automatisch).`;
+Dieselben Regeln laufen ohne Agent über die Aktion review_document_metadata, auch auf der CLI (schreibt ai_note automatisch).`;
 
 /**
  * Full text of the `review_document_metadata` MCP prompt: the metadata-review

@@ -752,8 +752,8 @@ export const READ_ACTIONS_2 = {
     // ── The Paperless lookups ───────────────────────────────────────────────────────────────
 
     /**
-     * The correspondents of Paperless. The CLI's `paperless correspondent` shows one; this lists
-     * them all, so an agent can pick the id it needs.
+     * The correspondents of Paperless. All of them, so an agent can
+     * pick the id it needs.
      */
     list_paperless_correspondents: defineCatalogAction({
         group: 'paperless',
@@ -771,8 +771,7 @@ export const READ_ACTIONS_2 = {
     }),
 
     /**
-     * One correspondent of Paperless. The CLI's `paperless correspondent` calls the same
-     * `paperlessCorrespondent`.
+     * One correspondent of Paperless.
      */
     get_paperless_correspondent: defineCatalogAction({
         group: 'paperless',
@@ -790,8 +789,7 @@ export const READ_ACTIONS_2 = {
     }),
 
     /**
-     * The custom fields of Paperless — the slots the app fills. The CLI's `paperless custom-fields`
-     * calls the same `paperlessCustomFields`.
+     * The custom fields of Paperless — the slots the app fills.
      */
     list_paperless_custom_fields: defineCatalogAction({
         group: 'paperless',
@@ -806,8 +804,7 @@ export const READ_ACTIONS_2 = {
     }),
 
     /**
-     * One custom field of Paperless. The CLI's `paperless custom-field` calls the same
-     * `paperlessCustomField`.
+     * One custom field of Paperless.
      */
     get_paperless_custom_field: defineCatalogAction({
         group: 'paperless',
@@ -825,8 +822,7 @@ export const READ_ACTIONS_2 = {
     }),
 
     /**
-     * One document type of Paperless. The CLI's `paperless document-type` calls the same
-     * `paperlessDocumentType`.
+     * One document type of Paperless.
      */
     get_paperless_document_type: defineCatalogAction({
         group: 'paperless',
@@ -844,7 +840,7 @@ export const READ_ACTIONS_2 = {
     }),
 
     /**
-     * One tag of Paperless. The CLI's `paperless tag` calls the same `paperlessTag`.
+     * One tag of Paperless.
      */
     get_paperless_tag: defineCatalogAction({
         group: 'paperless',
@@ -882,8 +878,7 @@ export const READ_ACTIONS_2 = {
     }),
 
     /**
-     * One mail account of Paperless — WITHOUT the password. The CLI's `paperless mail-account`
-     * calls the same `paperlessMailAccount`.
+     * One mail account of Paperless — WITHOUT the password.
      */
     get_paperless_mail_account: defineCatalogAction({
         group: 'paperless',
@@ -941,11 +936,13 @@ export const READ_ACTIONS_2 = {
         name: 'list_paperless_processed_mail',
         description:
             'List the mail Paperless has already processed: the subject, the sender, when it arrived and which documents it produced. Read-only: nothing is written and nothing is journaled. Returns the entries as data.',
-        schemaVersion: 1,
-        input: paperlessListInput,
+        schemaVersion: 2,
+        input: paperlessListInput.extend({
+            ruleId: z.number().int().optional().describe('Only the mail this mail rule processed (its id).'),
+        }),
         effects: 'read',
         network: true,
-        run: (input) => paperlessProcessedMail({ page: input.page, page_size: input.pageSize }),
+        run: (input) => paperlessProcessedMail({ page: input.page, page_size: input.pageSize, rule: input.ruleId }),
     }),
 
     /**
@@ -969,7 +966,6 @@ export const READ_ACTIONS_2 = {
     /**
      * The assignment of a receipt — what Paperless' own rules make of it.
      *
-     * The CLI's `paperless zuordnung` calls the same `paperlessZuordnung`.
      */
     get_paperless_document_assignment: defineCatalogAction({
         group: 'paperless',

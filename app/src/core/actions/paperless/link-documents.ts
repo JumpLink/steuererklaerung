@@ -49,7 +49,9 @@ export async function linkPaperlessDocuments(input: LinkDocumentsInput, config: 
 
     const needed = relation === 'cancels' ? [cf.cancels, cf.cancelled_by] : [cf.related_documents];
     if (needed.some((id) => !id || id <= 0)) {
-        throw new Error(_('Required documentlink custom field(s) not set up yet. Run "paperless setup-fields" first.'));
+        throw new Error(
+            _('Required documentlink custom field(s) not set up yet. Run "steuer setup_paperless_fields" first.'),
+        );
     }
 
     const [source, target] = await Promise.all([getDocument(sourceDocumentId), getDocument(targetDocumentId)]);

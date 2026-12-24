@@ -41,6 +41,8 @@ export interface CommandContext {
     extra?: unknown;
     /** Where the call came from — set by the command layer, never by the caller. */
     origin?: CommandOrigin;
+    /** Cancels the run. Only an action marked {@link ActionDefinition.cancellable} listens to it. */
+    signal?: AbortSignal;
 }
 
 /**
@@ -282,6 +284,11 @@ export interface ActionDefinition extends ActionGuards {
      */
     rejection?: (answer: unknown) => string | null;
     /**
+     * True when the action stops at `context.signal`. The CLI then turns Ctrl-C into that signal; for
+     * every other action Ctrl-C ends the process as usual.
+     */
+    cancellable?: boolean;
+    /**
      * What the journal stores of the answer, when the answer carries a secret the caller must see
      * once and the ledger must never keep (the archive key's recovery sheet). The caller still
      * gets the whole answer; only the journal row — and so a replay — gets this reduced one.
@@ -358,6 +365,8 @@ export function defineAction<Shape extends z.ZodRawShape>(
         /** Why the person's approval is required. REQUIRED when `approval` is set. */
         approvalReason?: string;
         rejection?: (answer: unknown) => string | null;
+        /** True when the action stops at `context.signal` — see {@link ActionDefinition.cancellable}. */
+        cancellable?: boolean;
         journalAnswer?: (answer: unknown) => unknown;
         run(input: z.infer<z.ZodObject<Shape>>, context?: CommandContext): Promise<unknown> | unknown;
     } & ActionGuards,
@@ -457,6 +466,7 @@ export function defineAction<Shape extends z.ZodRawShape>(
         approval: definition.approval,
         approvalReason: definition.approvalReason,
         rejection: definition.rejection,
+        cancellable: definition.cancellable,
         journalAnswer: definition.journalAnswer,
         requiresCapability: definition.requiresCapability,
         defaultEntityKind: definition.defaultEntityKind,

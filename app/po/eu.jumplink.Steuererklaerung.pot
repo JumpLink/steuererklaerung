@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eu.jumplink.Steuererklaerung\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/steuererklaerung/issues\n"
-"POT-Creation-Date: 2026-12-24 19:13+0100\n"
+"POT-Creation-Date: 2026-12-24 19:27+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1931,14 +1931,20 @@ msgstr ""
 msgid "the XRechnung export"
 msgstr ""
 
+#: src/core/actions/paperless/find-duplicates.ts:174
+msgid ""
+"There is no such group of duplicates (any more), so nothing was merged. Look "
+"again first: {group}"
+msgstr ""
+
 #: src/core/actions/paperless/link-documents.ts:47
 msgid "sourceDocumentId and targetDocumentId must differ."
 msgstr ""
 
-#: src/core/actions/paperless/link-documents.ts:52
+#: src/core/actions/paperless/link-documents.ts:53
 msgid ""
-"Required documentlink custom field(s) not set up yet. Run \"paperless setup-"
-"fields\" first."
+"Required documentlink custom field(s) not set up yet. Run \"steuer "
+"setup_paperless_fields\" first."
 msgstr ""
 
 #: src/core/actions/paperless/view.ts:170
@@ -2190,6 +2196,10 @@ msgstr ""
 
 #: src/core/clients/llm/job-error.ts:63
 msgid "No AI agent is installed. Install opencode or choose another AI engine."
+msgstr ""
+
+#: src/core/commands/catalog/paperless-qonto-actions.ts:148
+msgid "There is nothing to change: give at least one field."
 msgstr ""
 
 #: src/core/commands/catalog/reads-contacts-contracts.ts:108

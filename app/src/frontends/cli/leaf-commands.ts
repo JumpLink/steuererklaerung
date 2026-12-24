@@ -65,7 +65,7 @@ function commandName(command: CommandModule['command']): string {
 /**
  * Strip the positional arguments from a command string: `document <id>` → `document`.
  *
- * The user types `paperless document <id>`, but the COMMAND is `paperless document` — the `<id>` is
+ * The user types `filing show <id>`, but the COMMAND is `filing show` — the `<id>` is
  * the command's argument, not a second level of the tree. The same holds for the optional form
  * (`[id]`) and for the variadic one (`ids..`).
  */

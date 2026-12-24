@@ -19,6 +19,8 @@ import {
     updatePaperlessDocumentView,
     uploadPaperlessDocumentView,
 } from '../../actions/paperless/view.ts';
+import { paperlessTask } from '../../actions/paperless/read.ts';
+import { _ } from '../../lib/i18n.ts';
 import { createOutgoingInvoiceDraft } from '../../actions/outgoing-invoices.ts';
 import {
     qontoCancelInvoice,
@@ -34,17 +36,12 @@ import {
 import { pushDocumentsToQonto } from '../../actions/sync/push-to-qonto.ts';
 import type { CreateClientBody, InvoiceSpec } from '../../clients/qonto/index.ts';
 import { defineCatalogAction } from './group.ts';
-import { qontoClientSchema, qontoInvoiceSpecSchema } from './schemas.ts';
+import { isoDay, qontoClientSchema, qontoInvoiceSpecSchema } from './schemas.ts';
 
 /** The actions of this module, in the order the catalog registers them. */
 export function listPaperlessQontoActions() {
     return Object.values(ACTIONS);
 }
-
-const dateSchema = z
-    .string()
-    .regex(/^\d{4}-\d{2}-\d{2}$/)
-    .describe('YYYY-MM-DD');
 
 const ACTIONS = {
     // ── Paperless ────────────────────────────────────────────────────────────────────────────
@@ -109,6 +106,19 @@ const ACTIONS = {
         run: (input) => paperlessProcessingStatus(input.documentType ?? 'all'),
     }),
 
+    /** What became of an upload: Paperless answers one with the id of a task. */
+    get_paperless_task: defineCatalogAction({
+        group: 'paperless',
+        name: 'get_paperless_task',
+        description:
+            'Read one Paperless task by its UUID, e.g. the consumption of an uploaded file: whether it is waiting, done or failed, the reason, and the id of the document it made. Read-only.',
+        schemaVersion: 1,
+        input: z.object({ taskId: z.string().min(1).describe('The UUID of the task.') }),
+        effects: 'read',
+        network: true,
+        run: (input) => paperlessTask(input.taskId),
+    }),
+
     update_paperless_document: defineCatalogAction({
         group: 'paperless',
         name: 'update_paperless_document',
@@ -121,7 +131,7 @@ const ACTIONS = {
             correspondentId: z.number().int().nullable().optional().describe('Correspondent id (null to unset).'),
             documentTypeId: z.number().int().nullable().optional().describe('Document type id (null to unset).'),
             tagIds: z.array(z.number().int()).optional().describe('Replace ALL tags with these ids.'),
-            created: dateSchema.optional().describe('Document date (YYYY-MM-DD).'),
+            created: isoDay.optional().describe('Document date (YYYY-MM-DD).'),
             customFields: z
                 .record(z.string(), z.unknown())
                 .optional()
@@ -132,7 +142,13 @@ const ACTIONS = {
         effects: 'external',
         onCopy: 'live',
         idempotent: true,
-        run: (input) => updatePaperlessDocumentView(input),
+        run: (input) => {
+            const { documentId: _documentId, ...changes } = input;
+            if (!Object.values(changes).some((value) => value !== undefined)) {
+                throw new Error(_('There is nothing to change: give at least one field.'));
+            }
+            return updatePaperlessDocumentView(input);
+        },
     }),
 
     upload_paperless_document: defineCatalogAction({
@@ -166,7 +182,7 @@ const ACTIONS = {
                 .array(z.string())
                 .optional()
                 .describe('Tag names to attach — each reused if it exists, else created.'),
-            created: dateSchema.optional().describe('Document date (YYYY-MM-DD).'),
+            created: isoDay.optional().describe('Document date (YYYY-MM-DD).'),
             customFields: z
                 .record(z.string(), z.unknown())
                 .optional()
@@ -206,8 +222,8 @@ const ACTIONS = {
             'Search the Qonto bank transactions of one account by date range, side (credit/debit) and attachment status. Amounts are in whole currency units. Read-only.',
         schemaVersion: 1,
         input: z.object({
-            settledAtFrom: dateSchema.optional().describe('Start date (YYYY-MM-DD).'),
-            settledAtTo: dateSchema.optional().describe('End date (YYYY-MM-DD).'),
+            settledAtFrom: isoDay.optional().describe('Start date (YYYY-MM-DD).'),
+            settledAtTo: isoDay.optional().describe('End date (YYYY-MM-DD).'),
             side: z.enum(['credit', 'debit']).optional().describe('Only credits or only debits.'),
             withAttachments: z
                 .boolean()

@@ -1,35 +1,19 @@
 /**
- * CLI cancellation plumbing: SIGINT becomes an AbortSignal, and a cancelled AI job exits cleanly.
+ * Ctrl-C in a cancellable action: the first one aborts the run, the second one ends the process.
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from '@gjsify/unit';
-import { AiJobError } from '../../../../src/core/clients/llm/job-error.ts';
-import { exitFromCliError, withAbortSignal } from '../../../../src/frontends/cli/paperless/cancel.ts';
+import { untilInterrupted } from '../../../../src/frontends/cli/interrupt.ts';
 
 export default async () => {
-    await describe('CLI cancel helper', async () => {
+    await describe('untilInterrupted', async () => {
         let sigintListeners: Array<() => void> = [];
         let exitCalls: Array<{ code: number }> = [];
         let originalCwd: typeof process.cwd;
-        let originalConsoleLog: typeof console.log;
-        let originalConsoleError: typeof console.error;
-        let logMessages: string[] = [];
-        let errorMessages: string[] = [];
 
         beforeEach(() => {
             sigintListeners = [];
             exitCalls = [];
-            logMessages = [];
-            errorMessages = [];
             originalCwd = process.cwd;
-            originalConsoleLog = console.log;
-            originalConsoleError = console.error;
-
-            console.log = vi.fn((message: unknown) => {
-                logMessages.push(String(message));
-            }) as unknown as typeof console.log;
-            console.error = vi.fn((message: unknown) => {
-                errorMessages.push(String(message));
-            }) as unknown as typeof console.error;
 
             vi.stubGlobal('process', {
                 ...process,
@@ -52,18 +36,16 @@ export default async () => {
         });
 
         afterEach(() => {
-            console.log = originalConsoleLog;
-            console.error = originalConsoleError;
             // Restore the REAL process. The stub is a plain object, so spreading it once more
             // would keep the stub alive for EVERY later suite in the run. `vi.stubGlobal`
             // remembers the previous value — that is the honest restore.
             vi.unstubAllGlobals();
         });
 
-        await it('withAbortSignal aborts the signal on SIGINT', async () => {
+        await it('aborts the signal on the first Ctrl-C and stops listening afterwards', async () => {
             let signal: AbortSignal | undefined;
             let aborted = false;
-            const run = withAbortSignal(async (s) => {
+            const run = untilInterrupted(async (s) => {
                 signal = s;
                 await new Promise<void>((resolve) => {
                     const check = () => {
@@ -91,26 +73,14 @@ export default async () => {
             expect(sigintListeners.length).toBe(0);
         });
 
-        await it('exitFromCliError exits 0 with the cancelled message', () => {
-            try {
-                exitFromCliError(new AiJobError('cancelled'));
-            } catch (e) {
-                expect((e as Error).message).toBe('process.exit(0)');
-            }
-            expect(exitCalls.length).toBe(1);
-            expect(exitCalls[0]!.code).toBe(0);
-            expect(logMessages.join('')).toContain('cancelled');
-        });
-
-        await it('exitFromCliError exits 1 for a plain error', () => {
-            try {
-                exitFromCliError(new Error('network failed'));
-            } catch (e) {
-                expect((e as Error).message).toBe('process.exit(1)');
-            }
-            expect(exitCalls.length).toBe(1);
-            expect(exitCalls[0]!.code).toBe(1);
-            expect(errorMessages.join('')).toContain('network failed');
+        await it('ends the process on the second Ctrl-C', async () => {
+            let finish: () => void = () => {};
+            const run = untilInterrupted(() => new Promise<void>((resolve) => (finish = resolve)));
+            sigintListeners[0]!();
+            expect(exitCalls.length).toBe(0);
+            expect(() => sigintListeners[0]!()).toThrow('process.exit(130)');
+            finish();
+            await run;
         });
     });
 };

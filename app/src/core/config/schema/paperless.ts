@@ -230,7 +230,7 @@ const SyncConfigBaseSchema = z.object({
     select_field_options: SelectFieldOptionsSchema,
 });
 
-/** Strict variant — document_type_ids must be positive. Kept for the `paperless setup-fields` flow. */
+/** Strict variant — document_type_ids must be positive. Kept for the action `setup_paperless_fields`. */
 export const SyncConfigStrictSchema = SyncConfigBaseSchema.extend({
     document_type_ids: DocumentTypeIdsStrictSchema,
 });

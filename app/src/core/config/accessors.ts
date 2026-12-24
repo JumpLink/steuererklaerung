@@ -261,7 +261,7 @@ export function resolveEntityFinanzierung(entityId: string, path = getManifestPa
 
 /**
  * Merge `updates` into the manifest's `paperless` section (preserving every unmentioned key), then
- * write atomically. Replaces the former writeSyncConfig; used by `paperless setup-fields`.
+ * write atomically. Replaces the former writeSyncConfig; used by `setup_paperless_fields`.
  */
 export function writeSyncConfig(updates: Partial<SyncConfig>, path = getManifestPath()): void {
     mutateManifest(path, (raw) => {

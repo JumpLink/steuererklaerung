@@ -39,8 +39,8 @@ als CAMT-Export vorliegt und nicht mehr über die Qonto-API erreichbar ist.
 1. **CAMT importieren** (einmalig, nur bei geschlossenem/Fremdkonto):
    `gjsify run start import_account_file --format camt --path <pfad-zum-camt-export>`
 2. **KI-Felder + Buchungskategorie** über alle Jahres-Belege (überschreibend):
-   `gjsify run start paperless extract-invoice-fields-incoming --auto --force --from <jahr>-01-01 --to <jahr>-12-31`
-   (und `…-outgoing`). Füllt Beträge, Datum und `accounting_category` (SKR03).
+   `gjsify run start extract_incoming_invoice_fields --force --from <jahr>-01-01 --to <jahr>-12-31`
+   (und `extract_outgoing_invoice_fields`). Füllt Beträge, Datum und `accounting_category` (SKR03).
 3. **Beleg ↔ Zahlung abgleichen** (setzt das Zahldatum aus dem Store):
    `gjsify run start reconcile_store_batch --year <jahr> --dryRun` prüfen, dann ohne `--dryRun`.
    Der Matcher nutzt Betrag + Richtung + **Rechnungsnummer im Verwendungszweck** + **nächstes Datum**

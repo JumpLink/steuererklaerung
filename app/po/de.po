@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eu.jumplink.Steuererklaerung\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/steuererklaerung/issues\n"
-"POT-Creation-Date: 2026-12-24 19:13+0100\n"
+"POT-Creation-Date: 2026-12-24 19:27+0100\n"
 "PO-Revision-Date: 2026-10-09 19:00+0200\n"
 "Last-Translator: Steuererklärung contributors\n"
 "Language-Team: German\n"
@@ -2205,17 +2205,21 @@ msgstr "PDF abrufen"
 msgid "the XRechnung export"
 msgstr "XRechnung exportieren"
 
+#: src/core/actions/paperless/find-duplicates.ts:174
+msgid ""
+"There is no such group of duplicates (any more), so nothing was merged. Look "
+"again first: {group}"
+msgstr "Diese Gruppe doppelter Rechnungen gibt es nicht (mehr), deshalb wurde nichts zusammengeführt. Sieh zuerst noch einmal nach: {group}"
+
 #: src/core/actions/paperless/link-documents.ts:47
 msgid "sourceDocumentId and targetDocumentId must differ."
 msgstr "sourceDocumentId und targetDocumentId müssen verschieden sein."
 
-#: src/core/actions/paperless/link-documents.ts:52
+#: src/core/actions/paperless/link-documents.ts:53
 msgid ""
-"Required documentlink custom field(s) not set up yet. Run \"paperless setup-"
-"fields\" first."
-msgstr ""
-"Die nötigen Dokumentlink-Felder sind noch nicht angelegt. Zuerst „paperless "
-"setup-fields“ ausführen."
+"Required documentlink custom field(s) not set up yet. Run \"steuer "
+"setup_paperless_fields\" first."
+msgstr "Die nötigen Felder für Dokumentverknüpfungen sind noch nicht angelegt. Führe zuerst „steuer setup_paperless_fields“ aus."
 
 #: src/core/actions/paperless/view.ts:170
 msgid "The name is required."
@@ -2305,7 +2309,9 @@ msgstr "Für den Kunden ist im Terminplan keine E-Mail-Adresse hinterlegt."
 msgid ""
 "The mail is not the one that was previewed any more. Look at the preview "
 "again."
-msgstr "Die Mail hat sich seit der Vorschau geändert. Sieh dir die Vorschau noch einmal an."
+msgstr ""
+"Die Mail hat sich seit der Vorschau geändert. Sieh dir die Vorschau noch "
+"einmal an."
 
 #: src/core/actions/recurring-invoice-mail.ts:116
 #: src/frontends/desktop/views/rechnung-versand-dialog.ts:334
@@ -2503,6 +2509,10 @@ msgid "No AI agent is installed. Install opencode or choose another AI engine."
 msgstr ""
 "Es ist kein KI-Agent installiert. Installiere opencode oder wähle eine "
 "andere KI-Engine."
+
+#: src/core/commands/catalog/paperless-qonto-actions.ts:148
+msgid "There is nothing to change: give at least one field."
+msgstr "Es gibt nichts zu ändern: Gib mindestens ein Feld an."
 
 #: src/core/commands/catalog/reads-contacts-contracts.ts:108
 msgid "The AI engine is switched off or not configured — nothing was read."

@@ -83,10 +83,10 @@ export async function shouldSkipLinkBecauseAmountMismatch(
 /** Returns a message if import is not possible (missing config); null if ready. */
 export function getImportBlockReason(config: SyncConfig): string | null {
     if (!config.custom_field_ids.qonto_transaction_id || !config.custom_field_ids.qonto_attachment_id) {
-        return 'Bitte zuerst "paperless setup-fields" ausführen, um Custom-Field-IDs in sync-config.json zu setzen.';
+        return 'Bitte zuerst "steuer setup_paperless_fields" ausführen, um Custom-Field-IDs in sync-config.json zu setzen.';
     }
     if (!config.document_type_ids.incoming_invoice || !config.document_type_ids.outgoing_invoice) {
-        return 'Bitte zuerst "paperless setup-fields" ausführen, um Document-Type-IDs in sync-config.json zu setzen.';
+        return 'Bitte zuerst "steuer setup_paperless_fields" ausführen, um Document-Type-IDs in sync-config.json zu setzen.';
     }
     return null;
 }

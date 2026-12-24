@@ -161,3 +161,18 @@ export function completeApprovalRequest(
 export function pendingApprovals(opts: ApprovalStoreOptions = {}): ApprovalRecord[] {
     return listApprovalRequests('pending', opts);
 }
+
+/** Characters that show nothing or reorder the text around them. The line breaks are the layout's own. */
+const HIDDEN_CHARACTERS = /(?!\n)[\p{Default_Ignorable_Code_Point}\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu;
+
+/**
+ * The arguments of a request as the person reads them before deciding: complete, and with every
+ * hidden character spelled out. Never shorten it. An approval covers what runs, so a cut text would
+ * let an agent place what it wants to hide behind the cut.
+ */
+export function approvalArgsText(args: unknown): string {
+    return JSON.stringify(args ?? {}, null, 2).replace(
+        HIDDEN_CHARACTERS,
+        (c) => `\\u{${c.codePointAt(0)!.toString(16)}}`,
+    );
+}

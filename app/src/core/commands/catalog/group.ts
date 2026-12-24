@@ -63,6 +63,7 @@ export function defineCatalogAction<Shape extends z.ZodRawShape>(
         approval?: boolean;
         approvalReason?: string;
         rejection?: (answer: unknown) => string | null;
+        cancellable?: boolean;
         journalAnswer?: (answer: unknown) => unknown;
         run(input: z.infer<z.ZodObject<Shape>>, context?: CommandContext): Promise<unknown> | unknown;
     } & ActionGuards,

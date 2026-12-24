@@ -232,29 +232,25 @@ Example: `gjsify run start read_e_invoice --path rechnung.pdf | jq .classificati
 
 Paperless-NGX: read API, setup resources, enrich documents (invoice extraction), find duplicates. Requires `PAPERLESS_BASE_URL` and `PAPERLESS_API_TOKEN`. The `paperless` section of `steuererklaerung.json` (the former sync-config) is used by setup and by extract/duplicates; see **Paperless config** below.
 
-| Subcommand | Description |
+| Action | Description |
 |------------|-------------|
-| `paperless documents` | List documents (paginated; `--page-size`, `--page`, `--query`) |
-| `paperless document <id>` | Get one document |
-| `paperless document-types` | List document types (IDs for the `paperless` section) |
-| `paperless document-type <id>` | Get one document type |
-| `paperless correspondents` | List correspondents (paginated; `--page-size`, `--page`) |
-| `paperless correspondent <id>` | Get one correspondent |
-| `paperless tags` | List all tags (paginated; use IDs e.g. for tagging irrelevant documents) |
-| `paperless tag <id>` | Get one tag |
-| `paperless custom-fields` | List custom fields |
-| `paperless custom-field <id>` | Get one custom field |
-| `paperless task <taskId>` | Get consumption task status (UUID from upload) |
-| `paperless setup-fields` | Create document types, custom fields, tags in Paperless when IDs are 0 in config; writes the IDs into the `paperless` section of `steuererklaerung.json`. Run once after first setup. |
-| `paperless review-metadata` | Review metadata (title, correspondent, document type, created date) via LLM; for invoice-type documents also runs invoice field extraction. Options: `--force`, `--auto`, `--dry-run`, `--from`, `--to`, `--document-type-id`, `--document-type` (incoming_invoice \| outgoing_invoice), `--limit`, `--query`. Default: only documents without tag `ki-uberarbeitet`. |
-| `paperless extract-invoice-fields-incoming` | Extract invoice fields from OCR via the configured LLM (default: Claude on your subscription; see `LLM_PROVIDER`/`LLM_MODEL`) for incoming invoices. Interactive by default; `--auto` for batch. Skips documents with tag `ki-uberarbeitet`. Optional: `--from`, `--to` (YYYY-MM-DD) to limit to documents whose invoice/booking date is in range; `--period` uses the date range from the entity's `elster` section (select the entity with `--entity`; e.g. only Q1 2026). |
-| `paperless extract-invoice-fields-outgoing` | Same for outgoing invoices. |
-| `paperless find-duplicates-incoming` | Find duplicate incoming invoices (Rechnungsnummer + Bruttobetrag + Rechnungsdatum), merge custom fields. Interactive by default; `--auto` for batch. `--dry-run`, `--delete-duplicates`. |
-| `paperless find-duplicates-outgoing` | Same for outgoing invoices. |
+| `search_paperless_documents` | List or search documents: `--query`, `--documentType`, `--documentTypeId`, `--correspondentId`, `--tagIds`, `--page`, `--pageSize` |
+| `get_paperless_document --documentId <id>` | One document with its text and fields. `get_paperless_document_assignment --id <id>` says which Paperless rule probably set its values. |
+| `upload_paperless_document --filePath <file>` | Upload a file with its metadata; `get_paperless_task --taskId <uuid>` reads what became of an upload |
+| `update_paperless_document --documentId <id>` | Change only the given fields: `--title`, `--documentTypeId`, `--correspondentId`, `--created`, `--tagIds`, `--customFields '{"data_scope": "privat"}'` |
+| `trash_paperless_document --id <id>` | Move a document to the Paperless trash |
+| `list_paperless_document_types`, `…_correspondents`, `…_tags`, `…_custom_fields` | The lists with their ids. One entry: `get_paperless_document_type`, `…_correspondent`, `…_tag`, `…_custom_field` with `--id` |
+| `list_paperless_mail_accounts`, `…_mail_rules`, `…_processed_mail` | What the mail fetcher of Paperless does; `list_paperless_processed_mail --ruleId <id>` for one rule. One entry: `get_paperless_mail_account`, `…_mail_rule`, `…_processed_mail_item` with `--id` |
+| `setup_paperless_fields` | Create the document types, custom fields and tags whose id is 0 in the config and write the ids into the `paperless` section of `steuererklaerung.json`. Run once after first setup. |
+| `review_document_metadata` | Let the configured LLM correct title, correspondent, document type, date and tags; invoices also get their invoice fields. `--dryRun`, `--force`, `--from`, `--to`, `--documentTypeIds`, `--limit`, `--query`. Default: only documents without the tag `ki-uberarbeitet`. |
+| `classify_documents` | Let the LLM choose the document type: `--unclassified`, `--documentTypeId`, `--documentIds`, `--onlyWrong`, `--limit`, `--dryRun` |
+| `extract_incoming_invoice_fields`, `extract_outgoing_invoice_fields` | Let the LLM read the invoice fields from the text (default: Claude on your subscription; see `LLM_PROVIDER`/`LLM_MODEL`). Only documents that lack some of them; `--force` for all. `--from`, `--to` (YYYY-MM-DD) take the payment or invoice date, `--dryRun` writes nothing. |
+| `find_duplicate_invoices --direction incoming` | Invoices that are in Paperless more than once (same sender, number, amount and date), one `group` line each; `outgoing` for the ones you sent |
+| `merge_duplicate_invoices --direction incoming --groups '<group>'` | Merge the named groups: the fields go into the document that stays, the others to the trash. Asks first; `--yes` in a script. |
+| `import_amazon_receipts --docDir <dir> --csvPath <csv>` | Upload Amazon invoices, business or private by the order CSV. `--dryRun`, `--uploadOnly` |
 
-Examples: `gjsify run start paperless documents --page-size=5` · `gjsify run start paperless correspondents` · `gjsify run start paperless setup-fields` · `gjsify run start paperless review-metadata --limit=10 --dry-run` · `gjsify run start paperless extract-invoice-fields-incoming --auto` · `gjsify run start paperless extract-invoice-fields-incoming --auto --period` (only documents in the entity's ELSTER period, e.g. Q1 2026)
-
-Output for all read commands is JSON to stdout (exit 0 on success, 1 on error). Pipe to `jq` for filtering.
+Ctrl-C stops the four LLM actions; what they wrote so far stays. Version 0.1 comes without the
+built-in AI and refuses them.
 
 ### sync
 
@@ -268,20 +264,20 @@ Synchronize data **between** services (e.g. Qonto ↔ Paperless).
 #### Recommended flow (Belege zu Paperless → KI-Felder → Duplikate)
 
 1. **Paperless vorbereiten** (einmalig):  
-   `gjsify run start paperless setup-fields` – erstellt Document Types, Custom Fields und Tags in Paperless und schreibt die IDs in den `paperless`-Abschnitt von `steuererklaerung.json`.
+   `gjsify run start setup_paperless_fields` – erstellt Document Types, Custom Fields und Tags in Paperless und schreibt die IDs in den `paperless`-Abschnitt von `steuererklaerung.json`.
 
 2. **Belege von Qonto nach Paperless übertragen** (interaktiv oder automatisch):  
    `gjsify run start match_qonto_paperless` – lädt nicht zugeordnete Anhänge in Paperless, setzt Dokumenttyp und verknüpft Qonto-Transaktionen.  
    **Doppelte Belege:** Wenn eine Qonto-Transaktion mehrere Anhänge mit gleichem Inhalt (unterschiedliche Dateinamen) hat, kann dasselbe Paperless-Dokument mehreren Transaktionen zugeordnet werden. Beim Verknüpfen prüft die CLI daher: Nur wenn der Transaktionsbetrag zum Rechnungsbetrag des Dokuments passt, wird die Qonto-Transaktion eingetragen – sonst wird übersprungen (Auto-Modus) bzw. gewarnt (interaktiv). So bleibt die richtige Zuordnung auch bei doppelten Belegen erhalten.
 
 3. **Rechnungsfelder per KI ergänzen** (nur Dokumente ohne Tag „ki-uberarbeitet“):  
-   `gjsify run start paperless extract-invoice-fields-incoming --auto` (optional: `extract-invoice-fields-outgoing --auto`).  
-   Alternativ: `paperless review-metadata` – prüft Metadaten (Titel, Korrespondent, Dokumenttyp, Datum) für alle Dokumente und wendet bei Rechnungstypen automatisch die Rechnungs-Felder-Extraktion an. Mit `--from`, `--to`, `--limit` etc. einschränkbar.
+   `gjsify run start extract_incoming_invoice_fields` (optional: `extract_outgoing_invoice_fields`).  
+   Alternativ: `review_document_metadata` – prüft Metadaten (Titel, Korrespondent, Dokumenttyp, Datum) für alle Dokumente und wendet bei Rechnungstypen automatisch die Rechnungs-Felder-Extraktion an. Mit `--from`, `--to`, `--limit` etc. einschränkbar.
 
 4. **Duplikate finden und zusammenführen:**  
-   `gjsify run start paperless find-duplicates-incoming` (interaktiv) bzw. `paperless find-duplicates-incoming --auto`; optional `--dry-run`, `--delete-duplicates`.
+   `gjsify run start find_duplicate_invoices --direction incoming` zeigt die Gruppen, `merge_duplicate_invoices --direction incoming --groups '<group>'` führt die genannten zusammen.
 
-**Paperless config:** Paperless resources are configured in the **`paperless`** section of `steuererklaerung.json` (the former `sync-config.json`; redacted template in `steuererklaerung.example.json`). IDs may be 0; run `paperless setup-fields` to create the resources in Paperless and fill the IDs. Keys: `document_type_ids` (incoming_invoice, outgoing_invoice), `custom_field_ids` (qonto_*, invoice_*, invoice_currency for Rechnungswährung in ISO 4217), `tag_ids` (qonto_import, ai_reviewed, irrelevant, school, finance, server_infrastructure). Tag `irrelevant` = documents to review/remove; `school` = school-related; `finance` = finance-related; `server_infrastructure` = server-infrastructure-related. Optional: `own_correspondent_ids` (array of correspondent IDs that represent your own company; the AI uses this to avoid setting you as correspondent on invoices – for incoming invoices the correspondent is the sender, for outgoing the customer), `exclude_tag_ids` (tag IDs whose documents are out of business scope, e.g. the per-person "* Privat" tags — hidden from the DMS view), `preferred_language` (`"de"` or `"en"`, default `"de"`, for AI prompts in `review-metadata`).
+**Paperless config:** Paperless resources are configured in the **`paperless`** section of `steuererklaerung.json` (the former `sync-config.json`; redacted template in `steuererklaerung.example.json`). IDs may be 0; run `setup_paperless_fields` to create the resources in Paperless and fill the IDs. Keys: `document_type_ids` (incoming_invoice, outgoing_invoice), `custom_field_ids` (qonto_*, invoice_*, invoice_currency for Rechnungswährung in ISO 4217), `tag_ids` (qonto_import, ai_reviewed, irrelevant, school, finance, server_infrastructure). Tag `irrelevant` = documents to review/remove; `school` = school-related; `finance` = finance-related; `server_infrastructure` = server-infrastructure-related. Optional: `own_correspondent_ids` (array of correspondent IDs that represent your own company; the AI uses this to avoid setting you as correspondent on invoices – for incoming invoices the correspondent is the sender, for outgoing the customer), `exclude_tag_ids` (tag IDs whose documents are out of business scope, e.g. the per-person "* Privat" tags — hidden from the DMS view), `preferred_language` (`"de"` or `"en"`, default `"de"`, for AI prompts in `review_document_metadata`).
 
 ### elster
 
@@ -604,7 +600,7 @@ geschrieben.
 #### Steuer-Workflow für ein geschlossenes Konto (z. B. EÜR 2025)
 
 1. **CAMT importieren** (einmalig): `import_account_file --format camt --path <pfad>` → Verlauf landet als `camt:<iban>` im Store.
-2. **KI-Felder + Kategorie** über alle Jahres-Belege (überschreibend): `paperless extract-invoice-fields-incoming --auto --force --from 2025-01-01 --to 2025-12-31` (und `…-outgoing`). Füllt Beträge, Datum **und** `accounting_category`.
+2. **KI-Felder + Kategorie** über alle Jahres-Belege (überschreibend): `extract_incoming_invoice_fields --force --from 2025-01-01 --to 2025-12-31` (und `extract_outgoing_invoice_fields`). Füllt Beträge, Datum **und** `accounting_category`.
 3. **Beleg ↔ Zahlung verknüpfen**: `reconcile_store_batch --year 2025 --dryRun` prüfen, dann ohne `--dryRun`. Setzt das Zahldatum (`qonto_settled_at`) aus dem Store.
 4. **Lücken schließen**: `get_store_reconciliation_status --year 2025` → fehlende Belege/Zahlungen klären.
 5. **EÜR-Zahlen**: `elster euer report --year 2025` → Summen, Gewinn, USt-Zahllast und Kennzahlen-Blatt zum Eintragen in Mein ELSTER (Anlage EÜR + USt-Jahreserklärung). Die **Feststellungserklärung** (GbR) bleibt manuell/StB.

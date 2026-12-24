@@ -16,11 +16,12 @@
 
 import Adw from '@girs/adw-1';
 import Gio from '@girs/gio-2.0';
-import type Gtk from '@girs/gtk-4.0';
+import Gtk from '@girs/gtk-4.0';
+import Pango from '@girs/pango-1.0';
 
 import type { ApprovalRecord } from '@steuererklaerung/store';
 
-import { approvalSignalPath, pendingApprovals } from '../../../core/actions/assistant/approvals.ts';
+import { approvalArgsText, approvalSignalPath, pendingApprovals } from '../../../core/actions/assistant/approvals.ts';
 import { runAction } from '../../../core/commands/catalog/run.ts';
 import {
     completeSubmissionApproval,
@@ -32,11 +33,29 @@ import { _, fmt } from '../i18n.ts';
 import { showActionToast, showToast } from '../toast.ts';
 import { promptLiveSend, promptTestSend } from './absenden-dialog.ts';
 
-const MAX_ARGS_CHARS = 1000;
-
-function prettyArgs(args: unknown): string {
-    const text = JSON.stringify(args ?? {}, null, 2);
-    return text.length > MAX_ARGS_CHARS ? `${text.slice(0, MAX_ARGS_CHARS)}…` : text;
+/** The arguments in a box of their own: long ones scroll, none are cut off. */
+export function argumentsBox(args: unknown): Gtk.Widget {
+    const label = new Gtk.Label({
+        label: approvalArgsText(args),
+        xalign: 0,
+        yalign: 0,
+        wrap: true,
+        wrap_mode: Pango.WrapMode.WORD_CHAR,
+        css_classes: ['monospace', 'caption'],
+        margin_top: 12,
+        margin_bottom: 12,
+        margin_start: 12,
+        margin_end: 12,
+    });
+    return new Gtk.ScrolledWindow({
+        child: label,
+        focusable: true,
+        hscrollbar_policy: Gtk.PolicyType.NEVER,
+        overlay_scrolling: false,
+        propagate_natural_height: true,
+        max_content_height: 320,
+        css_classes: ['card'],
+    });
 }
 
 /** The figures and flags the person reads before sending. */
@@ -129,8 +148,13 @@ export class AssistantApprovals {
         }
     }
 
-    private choose(heading: string, body: string, approve: { label: string; destructive: boolean }): Promise<string> {
-        const dlg = new Adw.AlertDialog({ heading, body });
+    private choose(
+        heading: string,
+        body: string,
+        approve: { label: string; destructive: boolean },
+        extra: Gtk.Widget | null = null,
+    ): Promise<string> {
+        const dlg = new Adw.AlertDialog({ heading, body, extra_child: extra });
         dlg.add_response('later', _('Later'));
         dlg.add_response('reject', _('Reject'));
         dlg.add_response('approve', approve.label);
@@ -152,11 +176,12 @@ export class AssistantApprovals {
     }
 
     private async askGeneric(record: ApprovalRecord): Promise<boolean> {
-        const body = `${record.summary}\n\n${prettyArgs(record.args)}`;
-        const answer = await this.choose(_('The assistant asks for approval'), body, {
-            label: _('Approve'),
-            destructive: false,
-        });
+        const answer = await this.choose(
+            _('The assistant asks for approval'),
+            record.summary,
+            { label: _('Approve'), destructive: false },
+            argumentsBox(record.args),
+        );
         if (answer === 'later') return false;
         await runAction(
             'decide_approval_request',

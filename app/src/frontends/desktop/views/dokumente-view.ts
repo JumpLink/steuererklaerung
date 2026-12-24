@@ -172,8 +172,8 @@ export class BhDokumenteView extends Adw.Bin {
                 summary: aiJobSummaryLines(
                     (await runAction(
                         'classify_documents',
-                        { signal },
-                        { origin: 'desktop' },
+                        {},
+                        { origin: 'desktop', context: { signal } },
                     )) as ClassifyDocumentsResult,
                 ),
             }),
@@ -197,8 +197,8 @@ export class BhDokumenteView extends Adw.Bin {
                 summary: aiJobSummaryLines(
                     (await runAction(
                         'review_document_metadata',
-                        { signal },
-                        { origin: 'desktop' },
+                        {},
+                        { origin: 'desktop', context: { signal } },
                     )) as ReviewMetadataResult,
                 ),
             }),

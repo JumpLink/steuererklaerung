@@ -499,7 +499,7 @@ export function loadIntoStack<T>(opts: {
  * A failure the user can actually do something about, and the door that does it.
  *
  * Error text used to reach the status page verbatim — including messages written for a terminal,
- * which is how "Run \"paperless setup-fields\" to create and register IDs" ended up as the whole
+ * which is how "Run \"steuer setup_paperless_fields\" to create and register IDs" ended up as the whole
  * answer the app gave on its USt-VA tab. A GUI naming a command line is a dead end: the remedy
  * exists, it just has no door.
  *

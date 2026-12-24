@@ -21,7 +21,7 @@ import desktopAiJobDialog from './unit/frontends/desktop/ai-job-dialog.test.ts';
 import desktopCommandWrites from './unit/frontends/desktop/command-writes.test.ts';
 import desktopReadClient from './unit/desktop/read-client.test.ts';
 import desktopReadQueries from './unit/desktop/read-queries.test.ts';
-import cliCancel from './unit/frontends/cli/cancel.test.ts';
+import cliInterrupt from './unit/frontends/cli/interrupt.test.ts';
 import cliParity from './unit/frontends/cli-parity.test.ts';
 import toolGroups from './unit/frontends/tool-groups.test.ts';
 import tierMap from './unit/assistant/tier-map.test.ts';
@@ -275,6 +275,7 @@ import dmsInbox from './unit/dms/inbox.test.ts';
 import dmsReconcileOpenItems from './unit/dms/reconcile-open-items.test.ts';
 import dmsFintsStatements from './unit/dms/fints-statements.test.ts';
 import reviewMetadataNote from './unit/paperless/review-metadata-note.test.ts';
+import documentJobs from './unit/paperless/document-jobs.test.ts';
 import paperlessUploadTools from './unit/paperless/upload-tools.test.ts';
 import paperlessApiVersion from './unit/paperless/api-version.test.ts';
 import recurringInvoices from './unit/invoices/recurring.test.ts';
@@ -553,6 +554,7 @@ run({
     dmsReconcileOpenItems,
     dmsFintsStatements,
     reviewMetadataNote,
+    documentJobs,
     paperlessUploadTools,
     paperlessApiVersion,
     recurringInvoices,
@@ -597,7 +599,7 @@ run({
     desktopCommandWrites,
     desktopReadClient,
     desktopReadQueries,
-    cliCancel,
+    cliInterrupt,
     cliParity,
     toolGroups,
     tierMap,

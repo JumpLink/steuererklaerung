@@ -3,7 +3,9 @@
  * cancelling stops the in-flight AI call and rethrows as AiJobError('cancelled').
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from '@gjsify/unit';
-import { setLLMProviderOverride, type LLMProvider } from '../../../../../src/core/clients/llm/index.ts';
+import { z } from 'zod';
+
+import { completeJson, setLLMProviderOverride, type LLMProvider } from '../../../../../src/core/clients/llm/index.ts';
 import { AiJobError } from '../../../../../src/core/clients/llm/job-error.ts';
 import { extractInvoiceFields } from '../../../../../src/core/actions/paperless/extract-invoice.ts';
 import { classifyDocuments } from '../../../../../src/core/actions/paperless/classify-documents.ts';
@@ -146,6 +148,23 @@ export default async () => {
             }
             expect(error).toBeInstanceOf(AiJobError);
             expect((error as AiJobError).kind).toBe('cancelled');
+        });
+
+        await it('knows an aborted request of a provider without its own error as cancelled', async () => {
+            const controller = new AbortController();
+            const provider = {
+                name: 'http',
+                model: 'none',
+                complete: async () => {
+                    controller.abort();
+                    throw new Error('The operation was aborted.');
+                },
+            } as unknown as LLMProvider;
+            const options = { system: '', user: '', schema: z.object({}) };
+            await expect(completeJson(provider, { ...options, signal: controller.signal })).rejects.toThrow(
+                new AiJobError('cancelled').message,
+            );
+            await expect(completeJson(provider, options)).rejects.toThrow('The operation was aborted.');
         });
 
         await it('classifyDocuments looks only at the documents it was given', async () => {

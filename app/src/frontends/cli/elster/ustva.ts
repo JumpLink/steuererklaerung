@@ -96,7 +96,7 @@ export const ustvaSubcommand: YargsCommandModule = {
                             detailsValidation.missingRequiredIncoming.length > 0;
                         if (missingAll) {
                             console.error(
-                                'Required custom fields missing. Run paperless extract-invoice-fields and fix documents:',
+                                'Required custom fields missing. Run "steuer extract_incoming_invoice_fields" or "steuer extract_outgoing_invoice_fields" and fix the documents:',
                             );
                             if (detailsValidation.missingRequiredOutgoing.length > 0) {
                                 console.error(

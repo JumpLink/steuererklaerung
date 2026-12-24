@@ -136,10 +136,10 @@ states it is in:
 | `generated` | the MCP server **generates** a tool from the catalog action: same name, same description, same zod input schema, same effects. |
 | `exempt: '<reason>'` | the action is deliberately **not** exposed. The reason is written down in the table. |
 
-The table has **315 entries** — one per catalog action (173 writes and 142 reads), and a test fails if
+The table has **317 entries** — one per catalog action (173 writes and 144 reads), and a test fails if
 an action is missing from it or an entry points at nothing. The current split:
 
-- **287 `generated`** — the rest, including the read actions.
+- **289 `generated`** — the rest, including the read actions.
 - **28 `exempt`** — `pair_device`, `update_device`, `revoke_device`, `join_device`, `become_main_device`, `discard_pending_change`, `sign_off_filing`, `submit_filing`, `save_entity_dms`, `connect_qonto`,
   `connect_fints`, `save_app_settings`, `patch_user_settings`, `decide_approval_request`,
   `acknowledge_privacy`, `save_entity_invoicing`, `save_eric_home`, `save_keystore_path`,
@@ -367,12 +367,12 @@ defineAction({
   `openWorldHint = action.effects === 'external' || (action.effects === 'read' && action.network ===
   true)`. A second list of "which reads reach the network" would be a second truth that drifts from
   the catalog.
-- **The current split**: **139 reads** — **66 reach the network**, **73 stay on the machine**.
+- **The current split**: **144 reads** — **68 reach the network**, **76 stay on the machine**.
 
 | | Reads | Count |
 |---|---|---|
-| `network: true` | the Paperless and Qonto lookups, the reports that ask the DMS for invoices, `check_apis`, `suggest_zve`, the ELSTER XML builds except the ESt | 66 |
-| `network: false` | the ledger, the manifest, the config, the store, the time entries, the projects, the approvals, the journal, the ESt report and the ESt XML build, the ERiC checks | 72 |
+| `network: true` | the Paperless and Qonto lookups, the reports that ask the DMS for invoices, `check_apis`, `suggest_zve`, the ELSTER XML builds except the ESt | 68 |
+| `network: false` | the ledger, the manifest, the config, the store, the time entries, the projects, the approvals, the journal, the ESt report and the ESt XML build, the ERiC checks | 76 |
 
 The **ERiC checks are local reads**: ERiC is a library that is loaded from disk, it asks no server
 and needs no PIN. The **ELSTER XML builds** are network reads where they aggregate the invoices
@@ -412,7 +412,7 @@ one write (`trash_paperless_document`) — each one the **same core function the
 | The ledger and the configuration | `ledger_status`, `show_config`, `validate_config`, `check_apis`, `show_mail_config` |
 | The money and the financing | `build_revenue_listing`, `get_tax_account_report`, `compute_financing_need`, `compute_household_budget`, `compute_financing_scenarios`, `compute_financing_documents` |
 | The exports | `camt_export_summary`, `camt_export_list`, `camt_export_search`, `qonto_export_summary`, `qonto_export_list`, `qonto_export_search` |
-| The Paperless lookups | `list_paperless_correspondents`, `get_paperless_correspondent`, `list_paperless_custom_fields`, `get_paperless_custom_field`, `get_paperless_document_type`, `get_paperless_tag`, `list_paperless_mail_accounts`, `get_paperless_mail_account`, `list_paperless_mail_rules`, `get_paperless_mail_rule`, `list_paperless_processed_mail`, `get_paperless_processed_mail_item`, `get_paperless_document_assignment` |
+| The Paperless lookups | `list_paperless_correspondents`, `get_paperless_correspondent`, `list_paperless_custom_fields`, `get_paperless_custom_field`, `get_paperless_document_type`, `get_paperless_tag`, `list_paperless_mail_accounts`, `get_paperless_mail_account`, `list_paperless_mail_rules`, `get_paperless_mail_rule`, `list_paperless_processed_mail`, `get_paperless_processed_mail_item`, `get_paperless_document_assignment`, `get_paperless_task`, `find_duplicate_invoices` |
 | The Qonto lookups | `get_qonto_organisation`, `list_qonto_bank_accounts`, `get_qonto_bank_account`, `list_qonto_clients`, `list_qonto_invoices`, `list_qonto_statements`, `get_qonto_statement` |
 | The ELSTER XML | `generate_ustva_xml`, `generate_euer_xml`, `generate_uste_xml`, `generate_gewst_xml`, `generate_feststellung_xml`, `generate_est_xml`, and the six `validate_*_eric` |
 
@@ -615,7 +615,7 @@ The table has one row per **hand-written** CLI leaf command, and shrinks with th
 commands need no row (see `cli-from-catalog.md`). The CLI column of the tables above keeps the name a
 command had when its action was made. The current split:
 
-- **72 `catalog`** — the command goes through a catalog action.
+- **43 `catalog`** — the command goes through a catalog action.
 - **0 `tool`** — every command has a catalog action now.
 - **3 `exempt`** — `mcp`, `web` and `serve`, all `local-file`.
 - **0 `gap`** — none left.
@@ -768,8 +768,8 @@ household budget, the scenarios). The **filing** was the fourth. The consolidati
 way: the reminders joined the **invoices**, the bank statements joined the **transactions**, the
 backups joined the **workspace**.
 
-The catalog holds **315 actions** now: **173 writes** (93 `local`, 80 `external`) and **142 reads**
-(66 with `network: true`, 76 with `network: false`). The coverage table has **315 entries** — 287
+The catalog holds **317 actions** now: **173 writes** (93 `local`, 80 `external`) and **144 reads**
+(68 with `network: true`, 76 with `network: false`). The coverage table has **317 entries** — 289
 `generated`, 28 `exempt`.
 
 ### Still open
