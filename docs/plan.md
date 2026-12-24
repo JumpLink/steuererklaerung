@@ -17,8 +17,6 @@ The roles, joining, writing from a copy and the desktop app are done; the ADR de
 
 - Remove the German CLI commands area by area in favour of the generated ones, and lower the ratchet
   in the same pull request. The last one removes `parity.ts`.
-- `entityId` everywhere (`create_filing_snapshot`, `sign_off_filing`, `submit_filing` still say
-  `entity`); `connect_qonto` becomes person-only like the other connections.
 - Step 1e of ADR 0006: the DMS provider, the manifest and the settings write behind the command layer.
 
 ## 3. Backlog

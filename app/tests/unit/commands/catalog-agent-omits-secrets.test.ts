@@ -159,7 +159,7 @@ export default async () => {
                 expect(fields).not.toContain('pin');
                 expect(fields).not.toContain('keystorePath');
                 // The rest stays — the tool is the action minus its secrets.
-                expect(fields).toContain('entity');
+                expect(fields).toContain('entityId');
                 expect(fields).toContain('steuerart');
                 expect(fields).toContain('jahr');
                 expect(fields).toContain('check');
@@ -176,7 +176,7 @@ export default async () => {
             try {
                 const result = await client.callTool({
                     name: ACTION,
-                    arguments: { entity: 'x', pin: '123456' },
+                    arguments: { entityId: 'x', pin: '123456' },
                 });
                 expect(result.isError).toBe(true);
                 const text = JSON.stringify(result.content);
@@ -198,7 +198,7 @@ export default async () => {
             const { queryTaxAccount } = await import('../../../src/core/commands/catalog/gap-actions-4.ts');
             let failed = '';
             try {
-                await queryTaxAccount({ entity });
+                await queryTaxAccount({ entityId: entity });
             } catch (err) {
                 failed = (err as Error).message;
             }
@@ -216,7 +216,7 @@ export default async () => {
             const sent: unknown[] = [];
             ericDeps.account = fakeEric(sent);
             const { queryTaxAccount } = await import('../../../src/core/commands/catalog/gap-actions-4.ts');
-            const answer = (await queryTaxAccount({ entity })) as { sent: boolean };
+            const answer = (await queryTaxAccount({ entityId: entity })) as { sent: boolean };
             expect(answer.sent).toBe(true);
             expect(sent.length).toBe(1);
             // The PIN travelled to the ERiC — out of the store, not out of the caller.
@@ -236,7 +236,7 @@ export default async () => {
             try {
                 const result = await client.callTool({
                     name: ACTION,
-                    arguments: { entity, steuerart: 'USt', jahr: 2025 },
+                    arguments: { entityId: entity, steuerart: 'USt', jahr: 2025 },
                 });
                 // The tool ran and the query went out — with the PIN from the store.
                 expect(result.isError).toBeFalsy();
@@ -260,7 +260,7 @@ export default async () => {
             try {
                 const result = await client.callTool({
                     name: ACTION,
-                    arguments: { entity, steuerart: 'USt', jahr: 2025 },
+                    arguments: { entityId: entity, steuerart: 'USt', jahr: 2025 },
                 });
                 expect(result.isError).toBe(true);
                 expect(JSON.stringify(result.content)).toContain('manage_elster_pin');

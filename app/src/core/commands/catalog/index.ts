@@ -1123,12 +1123,12 @@ define(
         group: 'filing',
         description:
             'Create a filing snapshot: the tax return is rendered and frozen so it can be signed and submitted later. May read Paperless. Returns the snapshot with its id.',
-        schemaVersion: 1,
+        schemaVersion: 2,
         input: s.createSnapshotInput,
         effects: 'external',
         requiresCapability: 'taxFiling',
         run: (input) =>
-            createFilingSnapshot(input.entity, input.year, input.formType, {
+            createFilingSnapshot(input.entityId, input.year, input.formType, {
                 quarter: input.quarter,
                 month: input.month,
                 berichtigt: input.berichtigt,
@@ -1165,7 +1165,7 @@ define(
         group: 'filing',
         description:
             'Sign off a filing snapshot — the person signs for the prepared return with a note. May read Paperless. Returns the sign-off.',
-        schemaVersion: 1,
+        schemaVersion: 2,
         input: s.signOffInput,
         personOnly: true,
         personOnlyReason: "It signs off the prepared return. The sign-off is the person's declaration.",
@@ -1173,7 +1173,7 @@ define(
         requiresCapability: 'taxFiling',
         run: (input) =>
             signOffFiling({
-                entity: input.entity,
+                entity: input.entityId,
                 year: input.year,
                 formType: input.formType,
                 period: input.period,
@@ -1191,7 +1191,7 @@ define(
         group: 'filing',
         description:
             "Submit a filing to ELSTER through ERiC, in the test or the live mode. The PIN is passed in and never stored. Returns the submission's result.",
-        schemaVersion: 1,
+        schemaVersion: 2,
         input: s.submitFilingInput,
         personOnly: true,
         personOnlyReason: "It submits the return to ELSTER. The submission is the person's.",
@@ -1199,7 +1199,7 @@ define(
         requiresCapability: 'electronicFiling',
         run: (input) =>
             submitFiling({
-                entity: input.entity,
+                entity: input.entityId,
                 year: input.year,
                 formType: input.formType,
                 period: input.period,
@@ -1758,6 +1758,8 @@ define(
             'Store the Qonto API credentials (login, secret key, environment) in the local .env file, so the sync can fetch the transactions and invoices. The credentials never leave this computer.',
         schemaVersion: 1,
         input: s.connectQontoInput,
+        personOnly: true,
+        personOnlyReason: "It stores the API key of the person's bank account and decides which bank the app talks to.",
         effects: 'external',
         run: (input) =>
             connectQonto({

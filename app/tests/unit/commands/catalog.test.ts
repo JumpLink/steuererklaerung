@@ -106,9 +106,16 @@ export default async () => {
             expect(Object.keys(CATALOG).sort()).toStrictEqual([...names].sort());
         });
 
+        await it('names the entity `entityId` in every input — the tax guard and the agents rely on it', async () => {
+            const named = listCatalogActions().filter(
+                (a) => 'entity' in ((a.input as unknown as { shape?: Record<string, unknown> }).shape ?? {}),
+            );
+            expect(named.map((a) => a.name)).toStrictEqual([]);
+        });
+
         await it('gives every action a schema version, a zod input and an effect', async () => {
             for (const action of listCatalogActions()) {
-                expect(action.schemaVersion).toBe(1);
+                expect(Number.isInteger(action.schemaVersion) && action.schemaVersion > 0).toBe(true);
                 expect(action.input).toBeDefined();
                 // A zod object — `safeParse` is what the command layer calls.
                 expect(typeof action.input.safeParse).toBe('function');

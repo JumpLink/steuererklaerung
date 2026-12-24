@@ -58,7 +58,7 @@ export function captureSnapshot(
     const parts = periodParts(period);
     return runAction(
         'create_filing_snapshot',
-        { entity: entity.id, year, formType: form, ...parts },
+        { entityId: entity.id, year, formType: form, ...parts },
         { origin: 'desktop' },
     ) as Promise<FilingSnapshot>;
 }
@@ -101,7 +101,7 @@ export function releaseSignoff(
     return runAction(
         'sign_off_filing',
         {
-            entity: entity.id,
+            entityId: entity.id,
             year,
             formType: form,
             period: opts.period,
@@ -127,7 +127,7 @@ export function sendTest(
     return runAction(
         'submit_filing',
         {
-            entity: entity.id,
+            entityId: entity.id,
             year,
             formType: form,
             period,
@@ -156,7 +156,7 @@ export function sendLive(
     return runAction(
         'submit_filing',
         {
-            entity: entity.id,
+            entityId: entity.id,
             year,
             formType: form,
             period,

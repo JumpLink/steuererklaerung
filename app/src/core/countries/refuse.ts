@@ -19,12 +19,9 @@ export interface TaxRule {
 /**
  * Throw a TaxModuleOffError when the call's entity has the module off. An unknown id or an
  * unreadable manifest is left to the action, which reports it in its own words.
- *
- * The call's entity is `entity` or `entityId`, whichever the input names it.
  */
 export function refuseTaxRule(rule: TaxRule, args: unknown): void {
-    const given = args as { entity?: unknown; entityId?: unknown } | undefined;
-    const wanted = given?.entity ?? given?.entityId;
+    const wanted = (args as { entityId?: unknown } | undefined)?.entityId;
     let manifest;
     try {
         manifest = loadManifest();

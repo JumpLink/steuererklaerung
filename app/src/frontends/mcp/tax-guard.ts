@@ -23,8 +23,6 @@ export function taxRuleOf(tool: string): TaxRule | null {
 /**
  * Throw a TaxModuleOffError when the tool is tax-only and the call's entity has the module off. An
  * unknown id or an unreadable manifest is left to the tool, which reports it in its own words.
- *
- * The call's entity is `entity` or `entityId`, whichever the action's input names it.
  */
 export function refuseTaxOnlyCall(tool: string, args: unknown): void {
     const rule = taxRuleOf(tool);

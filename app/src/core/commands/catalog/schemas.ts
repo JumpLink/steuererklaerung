@@ -381,7 +381,7 @@ export const removeConnectionInput = z.object({
 
 /** The filing snapshot. */
 export const createSnapshotInput = z.object({
-    entity: z.string().min(1).describe('The entity (workspace) this write belongs to, by its id in the manifest.'),
+    entityId: z.string().min(1).describe('The entity (workspace) this write belongs to, by its id in the manifest.'),
     year: z.number().int().describe('The tax year, as a four-digit number.'),
     formType: z.string().min(1).describe("The ELSTER form's type, for example 'ESt_5'."),
     quarter: z.number().optional().describe('The quarter of a quarterly return (1 to 4).'),
@@ -391,7 +391,7 @@ export const createSnapshotInput = z.object({
 
 /** The human release of a snapshot. */
 export const signOffInput = z.object({
-    entity: z.string().min(1).describe('The entity (workspace) this write belongs to, by its id in the manifest.'),
+    entityId: z.string().min(1).describe('The entity (workspace) this write belongs to, by its id in the manifest.'),
     year: z.number().int().describe('The tax year, as a four-digit number.'),
     formType: z.string().min(1).describe("The ELSTER form's type, for example 'ESt_5'."),
     period: z
@@ -406,7 +406,7 @@ export const signOffInput = z.object({
 
 /** The ELSTER transmission. */
 export const submitFilingInput = z.object({
-    entity: z.string().min(1).describe('The entity (workspace) this write belongs to, by its id in the manifest.'),
+    entityId: z.string().min(1).describe('The entity (workspace) this write belongs to, by its id in the manifest.'),
     year: z.number().int().describe('The tax year, as a four-digit number.'),
     formType: z.string().min(1).describe("The ELSTER form's type, for example 'ESt_5'."),
     period: z
