@@ -23,7 +23,7 @@ import {
 } from 'node:fs';
 import { join } from 'node:path';
 
-import { RpcError, type BlobDecision, type Channel, type Device } from '@gjsify/peer';
+import { RpcError, type BlobDecision, type Channel, type Device, type DeviceIdentity } from '@gjsify/peer';
 import { z } from 'zod';
 
 import { currentBackupSources, type BackupSources } from '../actions/backup.ts';
@@ -35,6 +35,8 @@ import { applySnapshot, assertReadable } from './apply.ts';
 import {
     buildSnapshot,
     HashCache,
+    heldSnapshot,
+    holdSnapshot,
     LEDGER_FILE,
     LIST_FILE,
     parseSnapshotList,
@@ -75,6 +77,11 @@ const AnnouncementSchema = z.object({
     /** The newest state this device can hand out; 0 when it has none. */
     version: z.number().int().min(0),
 });
+/**
+ * How far the epoch of a new main device may be ahead. Without a bound a made-up number would leave
+ * the person no higher one to take the books back with.
+ */
+const MAX_EPOCH_STEP = 1_000;
 /** What a device says about its copy of the books. No business data. */
 export type VaultAnnouncement = z.infer<typeof AnnouncementSchema>;
 
@@ -101,7 +108,7 @@ interface Expected {
 export interface VaultSyncOptions {
     /** The directory of the device state. */
     dir: string;
-    ownId: () => string;
+    identity: () => DeviceIdentity;
     sources?: () => BackupSources;
     /** Back the copy up on a server. Tests replace it. */
     backup?: () => Promise<unknown>;
@@ -194,7 +201,7 @@ export class VaultSync implements NodeService {
         this.#stopped = true;
         for (const expected of this.#expected.values()) expected.reject(new Error('the app is closing'));
         await this.#busy;
-        // Copies of the books are not left lying around.
+        // Copies of the books are not left lying around; what a server holds is its task.
         this.#offers = [];
         this.#removeOldOffers();
     }
@@ -219,7 +226,8 @@ export class VaultSync implements NodeService {
     #noticeLaterMain(device: Device, said: VaultAnnouncement): void {
         const own = readVaultState(this.#statePath);
         if (!mayChangeBooks(own) || own.vaultId === null || said.vaultId !== own.vaultId) return;
-        if (said.role !== 'main' || said.epoch < own.epoch) return;
+        if (said.role !== 'main' || said.mainId !== device.id || said.epoch < own.epoch) return;
+        if (said.epoch > own.epoch + MAX_EPOCH_STEP) return;
         writeVaultState({ ...own, supersededBy: { id: device.id, epoch: said.epoch } }, this.#statePath);
         this.#log(`${device.name} is the main device now. This device no longer changes the books.`);
     }
@@ -249,20 +257,21 @@ export class VaultSync implements NodeService {
     async #offer(): Promise<void> {
         const wanted = [...this.#peers.values()].some((p) => p.said.role !== 'main' && p.channel.isOpen);
         const state = readVaultState(this.#statePath);
-        // A server hands out only what it received; a copy without a state has nothing to say.
-        if (!wanted || (state.role === 'server' && state.version === 0)) return;
-        if (!existsSync(this.#sources.ledgerPath)) return;
-        const seen = `${state.role} ${state.epoch} ${sharedFingerprint(this.#sources)}`;
+        if (state.role === 'server') return this.#passOn(state);
+        if (!wanted || !mayChangeBooks(state) || !existsSync(this.#sources.ledgerPath)) return;
+        const seen = `${state.epoch} ${sharedFingerprint(this.#sources)}`;
         const settled = seen === this.#built.seen || this.#offers.length === 0;
         this.#built.seen = seen;
         // A change is taken up once it is over: two looks in a row saw the same.
         if (seen === this.#built.done || !settled) return;
-        const { vaultId, mainId, epoch } = ensureVaultId(this.#options.ownId(), this.#statePath);
-        if (!vaultId || !mainId) return;
+        const identity = this.#options.identity();
+        const { vaultId, epoch } = ensureVaultId(identity.deviceId, this.#statePath);
+        if (!vaultId) return;
         const dir = join(this.#options.dir, 'outgoing', String(Date.now()));
         const snapshot = await buildSnapshot(
             dir,
-            { vaultId, mainId, epoch },
+            { vaultId, epoch },
+            identity,
             (contentId) => this.#versionOf(contentId),
             this.#hashes,
             this.#sources,
@@ -278,10 +287,21 @@ export class VaultSync implements NodeService {
         this.#removeOldOffers();
     }
 
-    /** The main device counts its states; a server passes the number of the state it holds on. */
+    /** A server hands out the state it received, as the main device signed it. */
+    #passOn(state: VaultState): void {
+        const offer = this.#offers.at(-1)?.list;
+        if (state.version === 0 || (offer?.version === state.version && offer.epoch === state.epoch)) return;
+        const held = heldSnapshot(this.#held, this.#sources);
+        if (held?.list.version === state.version && held.list.epoch === state.epoch) this.#offers = [held];
+    }
+
+    get #held(): string {
+        return join(this.#options.dir, 'held');
+    }
+
+    /** The same content keeps its number, also over a restart. */
     #versionOf(contentId: string): number {
         const state = readVaultState(this.#statePath);
-        if (state.role !== 'main') return state.version;
         if (state.contentId === contentId && state.version > 0) return state.version;
         return writeVaultState({ ...state, version: state.version + 1, contentId }, this.#statePath).version;
     }
@@ -309,7 +329,7 @@ export class VaultSync implements NodeService {
             );
         }
         if (!source || !isNewer(source.said, own)) return;
-        await this.#receive(source.channel, source.said.version, own);
+        await this.#receive(source.channel, source.said, own);
         this.#progress.error = null;
         this.#progress.receiving = null;
         const { role } = readVaultState(this.#statePath);
@@ -324,6 +344,8 @@ export class VaultSync implements NodeService {
     #pickSource(own: VaultState): { channel: Channel; said: VaultAnnouncement } | null {
         const fits = [...this.#peers.values()].filter(({ channel, said }) => {
             if (!channel.isOpen || said.role === 'client' || said.version === 0) return false;
+            // Only the main device speaks for itself. What a server passes on is checked by its signature.
+            if (said.role === 'main' && said.mainId !== channel.device.id) return false;
             if (own.vaultId === null) return channel.device.id === own.joinedAt;
             return said.vaultId === own.vaultId && said.mainId === own.mainId;
         });
@@ -335,15 +357,16 @@ export class VaultSync implements NodeService {
         return fits.sort((a, b) => compare(rank(b), rank(a)))[0] ?? null;
     }
 
-    async #receive(channel: Channel, version: number, own: VaultState): Promise<void> {
+    async #receive(channel: Channel, said: VaultAnnouncement, own: VaultState): Promise<void> {
+        const { version } = said;
         const incoming = this.#incoming();
         const listFile = await this.#fetch(channel, version, LIST_FILE, MAX_LIST_BYTES);
         const list = parseSnapshotList(readFileSync(listFile, 'utf-8'));
-        rmSync(listFile, { force: true });
         if (own.vaultId !== null && (list.vaultId !== own.vaultId || list.mainId !== own.mainId)) {
             throw new VaultError('other-books', 'The offered state belongs to other books or another main device.');
         }
-        if (list.version !== version) throw new VaultError('bad-snapshot', 'The list belongs to another state.');
+        if (list.version !== version || list.epoch !== said.epoch)
+            throw new VaultError('bad-snapshot', 'The list belongs to another state.');
         assertReadable(list);
 
         const sources = this.#sources;
@@ -359,6 +382,7 @@ export class VaultSync implements NodeService {
         // The person may have changed the role while the files came in.
         const now = readVaultState(this.#statePath);
         if (now.role === 'main' || now.joinedAt !== own.joinedAt || now.vaultId !== own.vaultId) return;
+        if (now.role === 'server') holdSnapshot(this.#held, listFile, fetched.get(LEDGER_FILE)!);
         applySnapshot(list, fetched, sources);
         writeVaultState(
             {

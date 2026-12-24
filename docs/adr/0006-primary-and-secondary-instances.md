@@ -86,6 +86,10 @@ device and a merge of locked periods, for a case one person rarely has.
     (`VACUUM INTO`), the transaction store, the manifest, the documents and the invoices, named by
     `(vault id, main device, epoch, version)`. The receiver fetches only the files it does not have.
     The version is a counter that goes up when the hash of the content changes.
+    - **The main device signs the list** with its device key, and the id of a device is made from that
+      key. So a server passes on exactly what it received, and a paired device cannot pass books of its
+      own off as the main device's. On the first state after joining through a server, the person's
+      choice of that server says which main device is meant; from then on it is fixed.
     - **The ledger is never replaced as a file**, because the app, the CLI and the MCP server may have
       it open. Its tables are emptied and filled in one transaction, by column name, with the foreign
       keys checked before the commit. The approval queue belongs to the device and is not touched.
@@ -111,7 +115,9 @@ device and a merge of locked periods, for a case one person rarely has.
     reject traffic from an older epoch.
     - **Taking over** is one step on the device that should be the main device (`become_main_device`):
       the epoch goes up by one. It is refused while a newer state is known to be available.
-    - **The former main device** stops changing the books as soon as it meets the later epoch. Two
+    - **The former main device** stops changing the books as soon as it meets the later epoch. Only
+      the new main device itself can say so, over its authenticated channel. A paired device could still
+      claim it; the person takes the books back with one step, so stopping is the safe side. Two
       main devices of the same epoch both stop. The person decides, by joining one or by taking over
       again.
     - **Every other device keeps following the main device it joined** until the person joins it to the

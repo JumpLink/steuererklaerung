@@ -13,7 +13,7 @@
  * change under their name and are sent from where they are.
  */
 
-import { createHash } from 'node:crypto';
+import { createHash, createPublicKey, verify } from 'node:crypto';
 import {
     copyFileSync,
     createReadStream,
@@ -21,12 +21,14 @@ import {
     mkdirSync,
     readdirSync,
     readFileSync,
+    renameSync,
     rmSync,
     statSync,
 } from 'node:fs';
 import { dirname, join, relative, sep } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 
+import { deviceIdOf, signWithIdentity, type DeviceIdentity } from '@gjsify/peer';
 import { SCHEMA_VERSION } from '@steuererklaerung/store';
 import { z } from 'zod';
 
@@ -64,10 +66,41 @@ const SnapshotListSchema = z.object({
 export type SnapshotList = z.infer<typeof SnapshotListSchema>;
 export type SnapshotFile = SnapshotList['files'][number];
 
-/** Read a list another device sent. */
+/**
+ * A list as it travels: its text, signed by the main device. A server passes on what it received
+ * and cannot change it, and a paired device cannot pass books of its own off as the main device's.
+ */
+const SignedListSchema = z.object({ list: z.string(), key: z.string(), signature: z.string() });
+
+/** The fixed DER prefix of a raw Ed25519 public key (RFC 8410). */
+const ED25519_SPKI = Buffer.from('302a300506032b6570032100', 'hex');
+
+/** Keeps a signature of this file from being taken for one of another kind of message. */
+const signedText = (list: string): Uint8Array => new TextEncoder().encode(`steuererklaerung-state-1\n${list}`);
+
+export function signSnapshotList(list: SnapshotList, identity: DeviceIdentity): string {
+    const text = JSON.stringify(list);
+    return JSON.stringify({
+        list: text,
+        key: Buffer.from(identity.publicKey).toString('base64'),
+        signature: Buffer.from(signWithIdentity(identity, signedText(text))).toString('base64'),
+    });
+}
+
+/** Read a list another device sent. It must be signed by the main device it names. */
 export function parseSnapshotList(json: string): SnapshotList {
     try {
-        return SnapshotListSchema.parse(JSON.parse(json));
+        const signed = SignedListSchema.parse(JSON.parse(json));
+        const list = SnapshotListSchema.parse(JSON.parse(signed.list));
+        const raw = Buffer.from(signed.key, 'base64');
+        // The id of a device is made from its key, so the key needs no other proof.
+        if (raw.length !== 32 || deviceIdOf(raw) !== list.mainId)
+            throw new Error('it is not signed by the main device');
+        const key = createPublicKey({ key: Buffer.concat([ED25519_SPKI, raw]), format: 'der', type: 'spki' });
+        if (!verify(null, signedText(signed.list), key, Buffer.from(signed.signature, 'base64'))) {
+            throw new Error('the signature does not fit');
+        }
+        return list;
     } catch (err) {
         throw new VaultError('bad-snapshot', `The received list of files is not valid: ${(err as Error).message}`);
     }
@@ -201,7 +234,6 @@ function manifestVersion(file: string): number | null {
 /** What a state is called; the content decides whether it is a new one. */
 export interface SnapshotLabel {
     vaultId: string;
-    mainId: string;
     epoch: number;
 }
 
@@ -224,6 +256,7 @@ const inPlace = (path: string): boolean => path.startsWith('store/documents/') |
 export async function buildSnapshot(
     dir: string,
     label: SnapshotLabel,
+    identity: DeviceIdentity,
     version: (contentId: string) => number,
     hashes: HashCache,
     sources: BackupSources = currentBackupSources(),
@@ -258,6 +291,7 @@ export async function buildSnapshot(
     const list: SnapshotList = {
         format: 1,
         ...label,
+        mainId: identity.deviceId,
         version: version(contentId),
         contentId,
         createdAt: new Date().toISOString(),
@@ -265,7 +299,31 @@ export async function buildSnapshot(
         manifestVersion: manifest ? manifestVersion(manifest) : null,
         files,
     };
-    writePrivate(join(dir, LIST_FILE), JSON.stringify(list));
+    writePrivate(join(dir, LIST_FILE), signSnapshotList(list, identity));
     from.set(LIST_FILE, join(dir, LIST_FILE));
     return { list, file: (path) => from.get(path) };
+}
+
+/** Keep a received state the way it arrived, so a server passes on exactly what the main device signed. */
+export function holdSnapshot(dir: string, listFile: string, ledger: string): void {
+    rmSync(dir, { recursive: true, force: true });
+    mkdirSync(dir, { recursive: true, mode: 0o700 });
+    copyFileSync(ledger, join(dir, LEDGER_FILE));
+    renameSync(listFile, join(dir, LIST_FILE));
+}
+
+/** The state {@link holdSnapshot} kept, or null when there is none. Everything but the ledger is in place. */
+export function heldSnapshot(dir: string, sources: BackupSources): Snapshot | null {
+    const listFile = join(dir, LIST_FILE);
+    if (!existsSync(listFile)) return null;
+    const list = parseSnapshotList(readFileSync(listFile, 'utf-8'));
+    const paths = new Set(list.files.map((f) => f.path));
+    return {
+        list,
+        file: (path) => {
+            if (path === LIST_FILE) return listFile;
+            if (path === LEDGER_FILE) return join(dir, LEDGER_FILE);
+            return paths.has(path) ? vaultTarget(path, sources) : undefined;
+        },
+    };
 }

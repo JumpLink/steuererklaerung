@@ -11,7 +11,7 @@
  */
 
 import { chmodSync, copyFileSync, existsSync, mkdirSync, renameSync, rmSync } from 'node:fs';
-import { dirname, join, sep } from 'node:path';
+import { dirname } from 'node:path';
 
 import { migrate, openLedger, SCHEMA_VERSION, withStoreWrites, type LedgerDatabase } from '@steuererklaerung/store';
 
@@ -57,13 +57,12 @@ function prepareLedger(file: string, sources: BackupSources): void {
     const db = openLedger(file);
     try {
         migrate(db);
-        const documents = `${join(sources.storeDir, 'documents')}${sep}`;
         const rows = db.prepare('SELECT id, file_path FROM documents').all() as { id: string; file_path: string }[];
         const update = db.prepare('UPDATE documents SET file_path = ? WHERE id = ?');
         for (const { id, file_path } of rows) {
-            if (!file_path.startsWith(DOCUMENTS_PREFIX)) continue;
-            const inStore = vaultTarget(`store/${file_path}`, sources);
-            if (inStore.startsWith(documents)) update.run(inStore, id);
+            // Any other path names a file of the main device, or one this device must not touch for it.
+            const here = file_path.startsWith(DOCUMENTS_PREFIX) ? vaultTarget(`store/${file_path}`, sources) : '';
+            update.run(here, id);
         }
         db.exec('PRAGMA journal_mode = DELETE;');
     } finally {

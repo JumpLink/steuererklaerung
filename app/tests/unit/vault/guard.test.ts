@@ -4,6 +4,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+import { generateIdentity } from '@gjsify/peer';
 import {
     migrate,
     openLedger,
@@ -19,7 +20,12 @@ import { runAction } from '../../../src/core/commands/catalog/run.ts';
 import { defineAction } from '../../../src/core/commands/registry.ts';
 import { writeManifestAtomic } from '../../../src/core/config/manifest.ts';
 import { applySnapshot, assertReadable } from '../../../src/core/vault/apply.ts';
-import { parseSnapshotList, vaultTarget, type SnapshotList } from '../../../src/core/vault/snapshot.ts';
+import {
+    parseSnapshotList,
+    signSnapshotList,
+    vaultTarget,
+    type SnapshotList,
+} from '../../../src/core/vault/snapshot.ts';
 import { guardStore, readVaultState, vaultStatePath, writeVaultState } from '../../../src/core/vault/state.ts';
 
 const list = (change: Partial<SnapshotList> = {}): SnapshotList => ({
@@ -149,7 +155,19 @@ export default async () => {
             expect(codeOf(() => applySnapshot(climbing, new Map(), sources))).toBe('bad-snapshot');
             expect(codeOf(() => assertReadable(list({ files: [] })))).toBe('bad-snapshot');
             expect(codeOf(() => parseSnapshotList('{"format":2}'))).toBe('bad-snapshot');
-            expect(parseSnapshotList(JSON.stringify(list())).version).toBe(1);
+        });
+
+        await it('is taken only with the signature of the main device it names', async () => {
+            const main = generateIdentity();
+            const own = list({ mainId: main.deviceId });
+            const signed = signSnapshotList(own, main);
+            expect(parseSnapshotList(signed).version).toBe(1);
+            // Not signed at all, signed by somebody else, or changed on the way.
+            expect(codeOf(() => parseSnapshotList(JSON.stringify(own)))).toBe('bad-snapshot');
+            expect(codeOf(() => parseSnapshotList(signSnapshotList(own, generateIdentity())))).toBe('bad-snapshot');
+            const changed = JSON.parse(signed) as { list: string };
+            changed.list = JSON.stringify({ ...own, version: 2 });
+            expect(codeOf(() => parseSnapshotList(JSON.stringify(changed)))).toBe('bad-snapshot');
         });
     });
 };

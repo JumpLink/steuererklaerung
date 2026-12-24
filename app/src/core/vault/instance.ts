@@ -12,8 +12,8 @@ export type InstanceOptions = Omit<DeviceNodeOptions, 'services'> & {
  */
 export async function startInstance({ vault, ...options }: InstanceOptions): Promise<DeviceNode> {
     const files = options.files ?? new DeviceFiles();
-    const sync: VaultSync = new VaultSync({ ...vault, dir: files.dir, ownId: () => node.deviceId, log: options.log });
-    const node: DeviceNode = new DeviceNode({ ...options, files, services: [sync] });
+    const sync = new VaultSync({ ...vault, dir: files.dir, identity: () => files.identity(), log: options.log });
+    const node = new DeviceNode({ ...options, files, services: [sync] });
     await node.start();
     return node;
 }

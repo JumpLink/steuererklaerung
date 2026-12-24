@@ -15,6 +15,7 @@ import {
     startInstance,
     syncStatus,
     vaultStatePath,
+    writeVaultState,
     type VaultState,
 } from '../../../src/core/vault/index.ts';
 
@@ -84,6 +85,13 @@ class Machine {
 
     join(other: Machine, role: 'client' | 'server' = 'client'): Promise<unknown> {
         return joinDevice(other.id, role, { files: this.files, backup: async () => ({ path: '/backup' }) });
+    }
+
+    /** Restart with a state somebody made up from what this device knows of the main device. */
+    async claim(main: Machine, change: Partial<VaultState>): Promise<void> {
+        await this.stop();
+        writeVaultState({ ...main.state, ...change }, vaultStatePath(this.files.dir));
+        await this.start();
     }
 
     ledger<T>(fn: (db: ReturnType<typeof openLedger>) => T): T {
@@ -231,6 +239,14 @@ export default async () => {
             expect(phone.contacts()).toStrictEqual(['Erika Muster']);
             expect(phone.state.mainId).toBe(main.id);
             expect(phone.read('store/documents/muster/ab/abc.pdf')).toBe('beleg');
+
+            // Also after a restart of the server.
+            await server.stop();
+            await server.start();
+            const tablet = await machine('tablet');
+            await tablet.pairWith(server);
+            await tablet.join(server);
+            expect(await until(() => tablet.state.version === 1)).toBe(true);
         });
 
         await it('lets another device take over, and stops the former main device', async () => {
@@ -252,6 +268,55 @@ export default async () => {
             laptop.contact('c3', 'Neu vom neuen Hauptgerät');
             expect(await until(() => main.contacts().includes('Neu vom neuen Hauptgerät'))).toBe(true);
             expect(main.state.epoch).toBe(1);
+        });
+
+        await it('follows nobody who only claims to be the main device', async () => {
+            const main = await withBooks();
+            const laptop = await machine('laptop');
+            await laptop.pairWith(main);
+            await laptop.join(main);
+            expect(await until(() => laptop.state.version === 1)).toBe(true);
+            const other = await machine('other');
+            other.contact('x', 'Untergeschoben');
+            await other.pairWith(laptop);
+            await main.stop();
+            // As the main device itself, and as a server that has a newer state.
+            for (const role of ['main', 'server'] as const) {
+                await other.claim(main, { role, version: 50 });
+                expect(await until(() => laptop.node!.connected(other.id))).toBe(true);
+                await new Promise((resolve) => setTimeout(resolve, 300));
+                expect(laptop.state.version).toBe(1);
+                expect(laptop.contacts()).toStrictEqual(['Erika Muster']);
+            }
+        });
+
+        await it('gives way neither to a claim in another name nor to a made-up epoch', async () => {
+            const main = await withBooks();
+            const laptop = await machine('laptop');
+            await laptop.pairWith(main);
+            await laptop.join(main);
+            expect(await until(() => laptop.state.version === 1)).toBe(true);
+            for (const [change, stops] of [
+                [{ epoch: 5 }, false],
+                [{ epoch: 2_000_000, mainId: laptop.id }, false],
+                [{ epoch: 5, mainId: laptop.id }, true],
+            ] as const) {
+                await laptop.claim(main, { role: 'main', ...change });
+                expect(await until(() => main.node!.connected(laptop.id))).toBe(true);
+                await new Promise((resolve) => setTimeout(resolve, 200));
+                expect(main.state.supersededBy !== null).toBe(stops);
+            }
+        });
+
+        await it('points no document at a file outside the store', async () => {
+            const main = await withBooks();
+            main.ledger((db) => db.prepare("UPDATE documents SET file_path = '/etc/hostname'").run());
+            const laptop = await machine('laptop');
+            await laptop.pairWith(main);
+            await laptop.join(main);
+            expect(await until(() => laptop.state.version === 1)).toBe(true);
+            const row = laptop.ledger((db) => db.prepare('SELECT file_path FROM documents').get());
+            expect((row as { file_path: string }).file_path).toBe('');
         });
 
         await it('refuses to take over what never arrived', async () => {
