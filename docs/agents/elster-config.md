@@ -2,14 +2,14 @@
 
 Moved out of AGENTS.md. The two rules that stay there: never git-add the manifest, never remove the rename fallback.
 
-- Entity commands pick the firm with `--entity <id>` (e.g.
-  `gjsify run start elster euer report --entity gbr --year 2025`) — fail-loud with the
+- Entity commands pick the firm with `--entityId <id>` (e.g.
+  `gjsify run start euer_report --entityId gbr --year 2025`) — fail-loud with the
   known-id list on an unknown id, defaulting to the first business entity when omitted. The
   per-file `ELSTER_CONFIG=…` override and the `--config` flag are **gone**. Each entity's tax
   data is the inline `elster` section of the consolidated **`steuererklaerung.json`** (v1 manifest,
   **gitignored** — real Steuernummern + partner IdNrn); NEVER git-add it. Template:
   `app/steuererklaerung.example.json`. First-time upgrade from the old split configs:
-  `gjsify run start config migrate` (writes a `.bak`, keeps the originals).
+  `gjsify run start config_migrate` (writes a `.bak`, keeps the originals).
 - **The rename fallback is load-bearing — do not "simplify" it away.** The project was `buchhaltung`
   before it was `steuererklaerung`. `getManifestPath()` prefers `steuererklaerung.json`, falls back
   to `buchhaltung.json`, and prints ONE notice on the fallback; `BUCHHALTUNG_WORKSPACE` and
@@ -30,5 +30,7 @@ Moved out of AGENTS.md. The two rules that stay there: never git-add the manifes
   level), and Betriebsaufgabe → Aufgabegewinn/-verlust (`src/core/elster/betriebsaufgabe.ts`,
   §16/§34, GewSt-frei). USt/GewSt/Feststellung all derive from the same EÜR aggregate.
   The last Steuerberater-prepared return is the reference the rules are validated against.
-- Reports: `elster euer report --year 2025 --by transactions [--detail]`,
-  `elster {uste,gewst,feststellung} report`, `elster euer generate-xml` + `validate-eric`.
+- Reports: `euer_report --year 2025 [--detail]`, `{uste,gewst,feststellung,est}_report`. The form itself:
+  `generate_*_xml`, `validate_*_eric`, `write_filing_xml`, `write_pruefblatt`. They share one build
+  (`src/core/actions/elster/form-build.ts`) and one scope (`src/core/commands/catalog/report-scope.ts`).
+- A tax section without an `entity_id` belongs to the entity it stands in (`schema/manifest.ts`).

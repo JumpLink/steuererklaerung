@@ -15,6 +15,7 @@ import { fmtDe as fmt } from '../../lib/money.ts';
 import { feststellungReport, type FeststellungReport } from './feststellung.ts';
 import { aufgabebilanzReport, type AufgabebilanzReport } from './aufgabebilanz.ts';
 import { writeSteuerblattPdf } from './steuerblatt-pdf.ts';
+import type { EuerTxAggregate } from '../../elster/euer-transactions.ts';
 
 type Asset = NonNullable<FeststellungReport['aufgabe']>['assets'][number];
 
@@ -263,10 +264,11 @@ export async function exportAufgabeAnlagen(
     elster: ElsterConfig,
     year: number,
     outDir: string,
-    options: { accountKeys?: string[] } = {},
+    options: { accountKeys?: string[]; agg?: EuerTxAggregate } = {},
 ): Promise<AufgabeAnlagenResult> {
     const fest = await feststellungReport(syncConfig, elster, year, {
         accountKeys: options.accountKeys,
+        agg: options.agg,
     });
     const bilanz = await aufgabebilanzReport(syncConfig, elster, year, {
         accountKeys: options.accountKeys,

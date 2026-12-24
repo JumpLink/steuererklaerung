@@ -49,9 +49,7 @@ function withoutComments(src) {
  * The command modules registered on the top-level yargs instance.
  *
  * A module is registered when the entry file either names it in a `.command(name)` call or lists it
- * in the exported `CLI_COMMAND_MODULES` array — the array exists so the parity table can enumerate
- * the SAME tree the CLI runs (ADR 0006 step 2b). Both forms are registrations; neither is a
- * shortcut past the guard.
+ * in the exported `CLI_COMMAND_MODULES` array, which a test reads too. Both forms are registrations.
  */
 function isRegistered(entry, name) {
     if (new RegExp(`\\.command\\(\\s*${name}\\s*\\)`).test(entry)) return true;
@@ -80,21 +78,6 @@ for (const [spec, path] of surfaceModules()) {
     }
 }
 
-// The RATCHET (issue #304, step 1d-cli): the CLI is being generated from the action catalog, so the
-// hand-written leaf commands may only go away. The parity table has one row per hand-written leaf
-// (a unit test keeps its keys equal to the real command tree); the generated commands have no row
-// and do not count. Lower the constant when a PR deletes commands — never raise it.
-const MAX_HANDWRITTEN_LEAF_COMMANDS = 46;
-const parity = withoutComments(readFileSync(join(CLI_DIR, 'parity.ts'), 'utf8'));
-const table = parity.slice(parity.indexOf('export const CLI_PARITY'), parity.indexOf('export const MAX_PARITY_GAPS'));
-const leaves = [...table.matchAll(/^ {4}('[^']+'|"[^"]+"|[A-Za-z_]+): /gm)].length;
-if (leaves > MAX_HANDWRITTEN_LEAF_COMMANDS) {
-    problems.push(
-        `${leaves} hand-written CLI leaf commands, the ratchet allows ${MAX_HANDWRITTEN_LEAF_COMMANDS}: ` +
-            'new commands are generated from the catalog, not written by hand',
-    );
-}
-
 if (problems.length > 0) {
     console.error('Nicht erreichbare CLI-Kommandos:');
     for (const p of problems) console.error(`  - ${p}`);
@@ -102,6 +85,4 @@ if (problems.length > 0) {
     process.exit(1);
 }
 
-console.log(
-    `check:cli-commands — alle CLI-Kommandos sind exportiert und registriert (${leaves}/${MAX_HANDWRITTEN_LEAF_COMMANDS} handgeschriebene Blätter).`,
-);
+console.log('check:cli-commands — alle CLI-Kommandos sind exportiert und registriert.');

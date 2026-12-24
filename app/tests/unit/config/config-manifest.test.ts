@@ -73,7 +73,11 @@ export default async () => {
 
             // Each entity's inline elster resolves identically to the former loadElsterConfig on its file.
             expect(resolveEntity(manifest, 'gbr').elster).toStrictEqual(refElster(dir, 'elster-config-gbr.json'));
-            expect(resolveEntity(manifest, 'soleprop').elster).toStrictEqual(refElster(dir, 'elster-config.json'));
+            // A file without `entity_id` belongs to the entity it was read for.
+            expect(resolveEntity(manifest, 'soleprop').elster).toStrictEqual({
+                ...refElster(dir, 'elster-config.json'),
+                entity_id: 'soleprop',
+            });
             // The privat entity's inline est equals the former loadEstConfig on est-config.json.
             expect(resolveEntity(manifest, 'privat').est).toStrictEqual(refEst(dir, 'est-config.json'));
 

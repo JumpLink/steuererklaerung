@@ -7,7 +7,6 @@
  * normalised {@link ElsterConfig} via {@link normalizeElsterConfig}.
  */
 
-import { join } from 'node:path';
 import { z } from 'zod';
 import { ConfigError } from '../../lib/errors.ts';
 
@@ -273,7 +272,7 @@ const AdjustmentsSchema = z.object({
     vorsteuer_ohne_zahlung: z.array(VorsteuerOhneZahlungSchema).default([]),
     /** Betriebsaufgabe (Aufgabegewinn/-verlust from the remaining Anlagevermögen). */
     betriebsaufgabe: BetriebsaufgabeSchema.optional(),
-    /** Aufgabebilanz + Übergangsgewinn at the Betriebsaufgabe (`elster aufgabebilanz report`). */
+    /** Aufgabebilanz + Übergangsgewinn at the Betriebsaufgabe (`aufgabebilanz_report`). */
     aufgabebilanz: AufgabebilanzSchema.optional(),
     /** Nachträgliche Betriebseinnahmen/-ausgaben (§24 Nr. 2 EStG) after the Aufgabe. */
     nachtraegliche_posten: z.array(NachtraeglicherPostenSchema).default([]),
@@ -480,8 +479,6 @@ export const ElsterConfigRawSchema = z.object({
     tax_number: z.string().default(''),
     schema_version: z.number().int().optional(),
     period: ElsterPeriodSchema,
-    output_directory: z.string().default(''),
-    xsd_path: z.string().optional(),
     business_start_date: z.string().optional(),
     /** Last day of the Unternehmereigenschaft if the business ceased mid-year (YYYY-MM-DD). */
     business_end_date: z.string().optional(),
@@ -573,8 +570,6 @@ export interface ElsterConfig {
     tax_number: string;
     schema_version: number;
     period: ElsterPeriod;
-    output_directory: string;
-    xsd_path?: string;
     business_start_date?: string;
     /** Last day of the Unternehmereigenschaft if the business ceased mid-year. */
     business_end_date?: string;
@@ -622,22 +617,19 @@ export type ElsterSection = z.infer<typeof ElsterSectionSchema>;
 
 /**
  * Apply the env-override + derived-field normalisation to an already schema-parsed ELSTER payload
- * (I/O-free): the ELSTER_TAX_NUMBER env override, the `schema_version ?? period.year` fallback, the
- * `output_directory || <cwd>/elster` default, and trimming the optional path/id strings to undefined.
+ * (I/O-free): the ELSTER_TAX_NUMBER env override, the `schema_version ?? period.year` fallback, and
+ * trimming the optional path/id strings to undefined.
  *
  * A manifest's inline `elster` section resolves to a byte-for-byte identical {@link ElsterConfig}.
  */
 export function normalizeElsterConfig(parsed: z.infer<typeof ElsterConfigRawSchema>): ElsterConfig {
     const taxNumber = process.env.ELSTER_TAX_NUMBER ?? parsed.tax_number;
     const schemaVersion = parsed.schema_version ?? parsed.period.year;
-    const outputDir = parsed.output_directory || join(process.cwd(), 'elster');
 
     return {
         tax_number: taxNumber,
         schema_version: schemaVersion,
         period: parsed.period,
-        output_directory: outputDir,
-        xsd_path: parsed.xsd_path?.trim() || undefined,
         business_start_date: parsed.business_start_date?.trim() || undefined,
         business_end_date: parsed.business_end_date?.trim() || undefined,
         deadline_extension_months: parsed.deadline_extension_months,
@@ -660,6 +652,37 @@ export function normalizeElsterConfig(parsed: z.infer<typeof ElsterConfigRawSche
         klassifizierung: parsed.klassifizierung,
         account_labels: parsed.account_labels,
     };
+}
+
+/**
+ * The ELSTER config with the period of this call folded in.
+ *
+ * `schema_version` moves with the year: it is the year in the `ustva/v<year>` namespace and in the
+ * ERiC data type, and ERiC refuses a form whose namespace and `<Jahr>` differ.
+ */
+export function withPeriod(
+    config: ElsterConfig,
+    overrides: { year?: number; quarter?: number; month?: number },
+): ElsterConfig {
+    const { year, quarter, month } = overrides;
+    if (quarter != null && month != null) throw new Error('Give a quarter or a month, not both.');
+    if (year == null && quarter == null && month == null) return config;
+    return {
+        ...config,
+        schema_version: year ?? config.schema_version,
+        period: {
+            year: year ?? config.period.year,
+            quarter: quarter ?? (month == null ? config.period.quarter : undefined),
+            month: month ?? (quarter == null ? config.period.month : undefined),
+        },
+    };
+}
+
+/** A USt-VA period as the register and the snapshots name it: `2025-Q1`, `2025-03`, else the bare year. */
+export function periodLabel(period: ElsterPeriod): string {
+    if (period.quarter != null) return `${period.year}-Q${period.quarter}`;
+    if (period.month != null) return `${period.year}-${String(period.month).padStart(2, '0')}`;
+    return String(period.year);
 }
 
 /**

@@ -324,8 +324,8 @@ export function checkVollstaendigkeit(i: CrossCheckInputs): CrossCheckResult {
     }
     const detail = tfmt(
         _n(
-            '{n} unclassified booking — it falsifies the profit, the USt and every derived figure. Settle it before filing (elster euer report --by transactions --detail).',
-            '{n} unclassified bookings — they falsify the profit, the USt and every derived figure. Settle them before filing (elster euer report --by transactions --detail).',
+            '{n} unclassified booking — it falsifies the profit, the USt and every derived figure. Settle it before filing.',
+            '{n} unclassified bookings — they falsify the profit, the USt and every derived figure. Settle them before filing.',
             n,
         ),
         { n },
@@ -459,7 +459,7 @@ function errMsg(err: unknown): string {
 
 /**
  * Gather the report actions for the entity/year and reconcile them into
- * {@link CrossCheckResult}s. Entity/year scoping mirrors `elster euer report`: pass the
+ * {@link CrossCheckResult}s. Entity/year scoping mirrors the EÜR report: pass the
  * resolved `accountKeys` (never a blanket camt:* sum) and the entity's `elster` config.
  * USt/Feststellung checks skip gracefully (status 'info') when they do not apply (a
  * private entity, an Einzelunternehmen without Gesellschafter) or a report throws.
@@ -516,7 +516,11 @@ export async function computeCrossChecks(
     let uste: UsteAggregate | undefined;
     if (hasUst && elster) {
         try {
-            uste = await usteReport(config, elster, year, { accountKeys, entityId: elster.entity_id, agg: euer });
+            uste = await usteReport(config, elster, year, {
+                accountKeys,
+                entityId: entity ?? elster.entity_id,
+                agg: euer,
+            });
         } catch (err) {
             skips.uste = errMsg(err);
         }
@@ -619,42 +623,4 @@ export function summarizeCrossChecks(results: CrossCheckResult[]): CrossCheckSum
     const info = count('info');
     const status: CrossCheckStatus = error > 0 ? 'error' : warn > 0 ? 'warn' : ok > 0 ? 'ok' : 'info';
     return { ok, warn, error, info, status, clean: error === 0 };
-}
-
-/** Status glyph for the CLI table. */
-function glyph(status: CrossCheckStatus): string {
-    switch (status) {
-        case 'ok':
-            return '✓';
-        case 'warn':
-            return '⚠';
-        case 'error':
-            return '✗';
-        default:
-            return 'ℹ';
-    }
-}
-
-/** Print the cross-checks as a human-readable readiness panel. */
-export function printCrossChecks(results: CrossCheckResult[], year: number, entityLabel?: string): void {
-    const scope = entityLabel ? ` · ${entityLabel}` : '';
-    console.log(`\nQuerprüfungen ${year}${scope} — maschinelle Abstimmung vor der Abgabe`);
-    console.log('='.repeat(80));
-    for (const r of results) {
-        console.log(`\n${glyph(r.status)} ${r.label}  [${r.status}]`);
-        console.log(`  ${r.detail}`);
-        if (r.expected != null || r.actual != null) {
-            const parts: string[] = [];
-            if (r.expected != null) parts.push(`erwartet ${fmt(r.expected)} €`);
-            if (r.actual != null) parts.push(`tatsächlich ${fmt(r.actual)} €`);
-            if (r.delta != null) parts.push(`Δ ${fmt(r.delta)} €`);
-            console.log(`  ${parts.join(' · ')}`);
-        }
-    }
-    const { ok: oks, warn: warns, error: errors } = summarizeCrossChecks(results);
-    console.log(`\n${oks} ok · ${warns} Warnung(en) · ${errors} Fehler.`);
-    if (errors > 0) console.log('✗ Es bestehen Fehler — NICHT abgeben, bis sie geklärt sind.');
-    else if (warns > 0) console.log('⚠ Warnungen prüfen, bevor abgegeben wird.');
-    else console.log('✓ Keine Abweichungen gefunden.');
-    console.log('');
 }

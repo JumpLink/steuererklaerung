@@ -4,7 +4,7 @@
  * is €0 (profit ≪ €24.500 Freibetrag) — the declaration is filed regardless.
  */
 
-import { round2, fmtDe as fmt } from '../../lib/money.ts';
+import { round2 } from '../../lib/money.ts';
 import type { SyncConfig } from '../../config/index.ts';
 import type { ElsterConfig, ElsterGewerbe } from '../../config/index.ts';
 import { computeGewst, type GewstResult, type GewstHinzurechnungen, type GewstKuerzungen } from '../../elster/gewst.ts';
@@ -62,29 +62,4 @@ export async function gewstReport(
         year,
     });
     return { result, euer };
-}
-
-/** Print the Gewerbesteuer computation breakdown. */
-export function printGewstReport(report: GewstReport, gewerbe: ElsterGewerbe, year: number): void {
-    const r = report.result;
-    console.log(`\nGewerbesteuer ${year} — Messbetragsermittlung (GewSt 1 A)`);
-    console.log('='.repeat(60));
-    console.log(`Gemeinde: ${gewerbe.gemeinde}   Hebesatz: ${gewerbe.hebesatz} %`);
-    console.log('');
-    console.log(
-        `  Gewinn aus Gewerbebetrieb (EÜR)       ${fmt(r.gewerbeertrag - r.sumHinzurechnungen + r.sumKuerzungen).padStart(14)} €`,
-    );
-    console.log(`  + Hinzurechnungen (§8)                ${fmt(r.sumHinzurechnungen).padStart(14)} €`);
-    console.log(`  − Kürzungen (§9)                      ${fmt(r.sumKuerzungen).padStart(14)} €`);
-    console.log(`  = Gewerbeertrag                       ${fmt(r.gewerbeertrag).padStart(14)} €`);
-    console.log(`  Gewerbeertrag (abgerundet, §11)       ${fmt(r.gewerbeertragRounded).padStart(14)} €`);
-    console.log(`  − Freibetrag                          ${fmt(r.freibetrag).padStart(14)} €`);
-    console.log(`  = Bemessungsgrundlage                 ${fmt(r.bemessungsgrundlage).padStart(14)} €`);
-    console.log(`  × Steuermesszahl ${(r.steuermesszahl * 100).toFixed(1)} %`);
-    console.log(`  = Steuermessbetrag                    ${fmt(r.messbetrag).padStart(14)} €`);
-    console.log(`  Gewerbesteuer (Messbetrag × Hebesatz) ${fmt(r.gewerbesteuer).padStart(14)} €`);
-    if (r.messbetrag === 0) {
-        console.log('\n  → Messbetrag 0 € (Gewinn unter dem Freibetrag). Erklärung wird dennoch abgegeben.');
-    }
-    console.log('');
 }

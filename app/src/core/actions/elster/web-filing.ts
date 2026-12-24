@@ -15,6 +15,7 @@
 import type { Filing } from '@steuererklaerung/store';
 import { createFilingSnapshot, markFilingSnapshotSubmitted, type FilingSnapshot } from './snapshots.ts';
 import { recordFiling } from '../filings.ts';
+import { periodLabel } from '../../config/index.ts';
 import { FILING_FORMS, filingKindForForm, type FilingForm } from './filing-keys.ts';
 
 /** Forms that can be recorded as a web submission (the snapshot-able forms + `est`, which has no XML). */
@@ -27,33 +28,32 @@ function isSnapshotableForm(form: WebFilingForm): boolean {
 }
 
 /**
- * Build the filing-register `period` key: `2026-Q1` / `2026-03` for a USt-VA, plain `2025` for the
- * annual forms. The register is keyed by (entity, kind, period) — recording a USt-VA under the bare
- * year would make Q1..Q4 overwrite each other and silently corrupt the Vorauszahlungssoll (Z119),
- * which sums the year's UStVA rows.
+ * The filing-register `period` key: `2026-Q1` / `2026-03` for a USt-VA, plain `2025` for the annual
+ * forms. The register is keyed by (entity, kind, period) — recording a USt-VA under the bare year
+ * would make Q1..Q4 overwrite each other and silently corrupt the Vorauszahlungssoll (Z119), which
+ * sums the year's UStVA rows.
  */
 function filingPeriod(opts: Pick<RecordWebFilingOptions, 'form' | 'year' | 'quarter' | 'month'>): string {
     const { form, year, quarter, month } = opts;
-    if (quarter != null && month != null)
-        throw new Error('--quarter und --month schließen sich aus — bitte nur eines angeben.');
+    if (quarter != null && month != null) {
+        throw new Error('Quartal und Monat schließen sich aus — bitte nur eines angeben.');
+    }
     if (form !== 'ustva') {
-        if (quarter != null || month != null)
-            throw new Error(
-                `Formular '${form}' ist eine Jahreserklärung — --quarter/--month sind hier nicht zulässig.`,
-            );
+        if (quarter != null || month != null) {
+            throw new Error(`Formular '${form}' ist eine Jahreserklärung — Quartal und Monat gibt es hier nicht.`);
+        }
         return String(year);
     }
-    if (quarter != null) {
-        if (!Number.isInteger(quarter) || quarter < 1 || quarter > 4)
-            throw new Error(`Ungültiges Quartal '${quarter}' — erwartet 1–4.`);
-        return `${year}-Q${quarter}`;
+    if (quarter == null && month == null) {
+        throw new Error('Eine USt-VA braucht ihren Voranmeldungszeitraum: ein Quartal (1–4) oder einen Monat (1–12).');
     }
-    if (month != null) {
-        if (!Number.isInteger(month) || month < 1 || month > 12)
-            throw new Error(`Ungültiger Monat '${month}' — erwartet 1–12.`);
-        return `${year}-${String(month).padStart(2, '0')}`;
+    if (quarter != null && (!Number.isInteger(quarter) || quarter < 1 || quarter > 4)) {
+        throw new Error(`Ungültiges Quartal '${quarter}' — erwartet 1–4.`);
     }
-    throw new Error('Eine USt-VA braucht ihren Voranmeldungszeitraum: --quarter 1–4 oder --month 1–12.');
+    if (month != null && (!Number.isInteger(month) || month < 1 || month > 12)) {
+        throw new Error(`Ungültiger Monat '${month}' — erwartet 1–12.`);
+    }
+    return periodLabel({ year, quarter, month });
 }
 
 export interface RecordWebFilingOptions {
@@ -105,7 +105,7 @@ function requireTransferticket(raw: string): string {
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
-/** The decidable outcome of a record-web request: mapping + validation + note, WITHOUT any store I/O. */
+/** The decidable outcome of a web-filing record: mapping + validation + note, WITHOUT any store I/O. */
 export interface WebFilingPlan {
     entityId: string;
     form: WebFilingForm;
@@ -172,7 +172,11 @@ export async function recordWebFiling(opts: RecordWebFilingOptions): Promise<Rec
 
     let snapshot: FilingSnapshot | null = null;
     if (plan.snapshotable) {
-        const fresh = await createFilingSnapshot(plan.entityId, plan.year, plan.form);
+        const fresh = await createFilingSnapshot(plan.entityId, plan.year, plan.form, {
+            quarter: opts.quarter,
+            month: opts.month,
+            allowIncomplete: true,
+        });
         snapshot = markFilingSnapshotSubmitted(fresh.id, {
             transferTicket: plan.transferticket,
             source: 'web-form',

@@ -105,10 +105,16 @@ import { assignInvoiceProject } from '../../actions/invoices/project-assignment.
 import { saveSchedule } from '../../actions/recurring-schedules.ts';
 import {
     acknowledgePrivacy,
+    PRIVACY_NOTICE_VERSION,
     logFileNoticeText,
     privacyNoticeText,
     readPrivacyAck,
 } from '../../actions/elster/privacy-ack.ts';
+import { getEricStatus } from '../../actions/elster/eric-status.ts';
+import { ericWarningText } from '../../actions/elster/eric-warnings.ts';
+import { ericWarningsForSend } from '../../actions/elster/submission-overview.ts';
+import { resolveElsterPin } from '../../elster/pin.ts';
+import { fmt } from '../../lib/i18n.ts';
 import { decideApprovalRequest } from '../../actions/assistant/approvals.ts';
 import { applyEntitySetup } from '../../actions/entity-setup.ts';
 import { connectFints, connectQonto, importFromPath, runImport } from '../../actions/accounts.ts';
@@ -124,7 +130,7 @@ import { getManifestPath, loadPaperlessConfig } from '../../config/index.ts';
 import { saveElsterSubmitter, saveEricHome, saveKeystorePath } from '../../config/accessors.ts';
 
 import { getAction, registerAction, type ActionDefinition, type ActionEffects } from '../registry.ts';
-import { defineCatalogAction } from './group.ts';
+import { defineCatalogAction, notOkRejection } from './group.ts';
 import { resolveEntityDms } from '../../actions/link-candidates.ts';
 import {
     patchEntitySection,
@@ -144,11 +150,11 @@ import { paperlessTrashDocument } from '../../actions/paperless/write.ts';
 import * as s from './schemas.ts';
 import { listReadActions } from './reads.ts';
 import { listReadActions2 } from './reads-2.ts';
-import { listElsterXmlReadActions } from './elster-xml-reads.ts';
+import { listElsterFormActions } from './elster-form-actions.ts';
 import { listGapActions3 } from './gap-actions-3.ts';
 import { listGapActions3b } from './gap-actions-3b.ts';
 import { listGapActions3c } from './gap-actions-3c.ts';
-import { listGapActions4, ericStatusOf } from './gap-actions-4.ts';
+import { listGapActions4 } from './gap-actions-4.ts';
 import { listDeviceActions } from './device-actions.ts';
 import { listContactContractReadActions } from './reads-contacts-contracts.ts';
 import { listFilingStoreReadActions } from './reads-filings-store.ts';
@@ -157,6 +163,7 @@ import { listDmsDocumentActions } from './dms-document-actions.ts';
 import { listInvoiceActions } from './invoice-actions.ts';
 import { listElsterActions } from './elster-actions.ts';
 import { listFilingActions } from './filing-actions.ts';
+import { listEstIntakeActions } from './est-intake-actions.ts';
 import { saveSplitFor } from '../../actions/elster/elster-views.ts';
 import { confirmClassification } from '../../actions/classifications.ts';
 import { removeErstattungLink } from '../../actions/erstattungen.ts';
@@ -1201,33 +1208,38 @@ define(
     }),
 );
 
+/**
+ * The PIN of a transmission. A live one takes only the PIN the person gives with the call: a stored PIN
+ * would let anything that can start the app file a return.
+ */
+function pinForSend(input: { entityId: string; mode: string; keystorePath?: string }, pin?: string): string {
+    if (pin) return pin;
+    if (input.mode === 'live') throw new Error('A live transmission needs the certificate PIN with the call (`pin`).');
+    const keystore = input.keystorePath ?? resolveEntityElster(input.entityId)?.keystore_path ?? '';
+    return resolveElsterPin(undefined, keystore).pin;
+}
+
 define(
     'submit_filing',
     defineCatalogAction({
         name: 'submit_filing',
         group: 'filing',
         description:
-            "Submit a filing to ELSTER through ERiC, in the test or the live mode. The PIN is passed in and never stored. Returns the submission's result.",
-        schemaVersion: 2,
+            "Submit a filing to ELSTER through ERiC, in the test or the live mode. The PIN is used for this call and never stored. Returns the submission's result and what looks out of date about the ERiC in use.",
+        schemaVersion: 3,
         input: s.submitFilingInput,
         personOnly: true,
         personOnlyReason: "It submits the return to ELSTER. The submission is the person's.",
         effects: 'external',
         requiresCapability: 'electronicFiling',
-        run: (input) =>
-            submitFiling({
-                entity: input.entityId,
-                year: input.year,
-                formType: input.formType,
-                period: input.period,
-                mode: input.mode,
-                keystorePath: input.keystorePath,
-                pin: input.pin,
-                snapshotId: input.snapshotId,
-                allowLive: input.allowLive,
-                isCorrection: input.isCorrection,
-                submittedBy: input.submittedBy,
-            }),
+        rejection: notOkRejection,
+        run: async (input) => {
+            const { entityId: entity, pin: given, ...rest } = input;
+            const pin = pinForSend(input, given);
+            const warnings = await ericWarningsForSend(entity, input.year, input.formType, input.period ?? undefined);
+            const result = await submitFiling({ ...rest, entity, pin });
+            return { ...result, warnings: warnings.map(ericWarningText) };
+        },
     }),
 );
 
@@ -1663,22 +1675,32 @@ define(
         name: 'acknowledge_privacy',
         group: 'workspace',
         description:
-            "Record that the person read the tax administration's privacy notice, as the licence duty demands before the first ELSTER send. Returns the version and the time of the confirmation. With `showOnly` it shows the notice and the confirmation on file and records nothing.",
-        schemaVersion: 1,
+            "Record that the person read the tax administration's privacy notice, as the licence duty demands before the first ELSTER send. Returns the version and the time of the confirmation. With `showOnly` it answers with the notice, its version and the confirmation on file, and records nothing.",
+        schemaVersion: 2,
         input: s.acknowledgePrivacyInput,
         personOnly: true,
         personOnlyReason:
             "It records that the PERSON read the tax administration's privacy notice — a licence duty. An agent's acknowledgement is not the person's.",
         effects: 'local',
         onCopy: 'here',
-        run: (input) => {
+        run: async (input) => {
+            const current = String(PRIVACY_NOTICE_VERSION);
             // `showOnly` reads and writes nothing — the confirmation on file comes back as it is.
             if (input.showOnly === true) {
+                const { logPath } = await getEricStatus();
                 return {
+                    version: current,
                     notice: privacyNoticeText(),
-                    logFileNotice: logFileNoticeText(),
+                    logFileNotice: fmt(logFileNoticeText(), { path: logPath }),
                     acknowledged: readPrivacyAck(),
                 };
+            }
+            if (input.version !== current) {
+                throw new Error(
+                    input.version
+                        ? `The notice in use is version ${current}, not ${input.version}. Read it with showOnly and confirm that one.`
+                        : `Give the version of the notice you read. Read it with showOnly; the one in use is ${current}.`,
+                );
             }
             return acknowledgePrivacy(undefined, new Date(input.now ?? Date.now()));
         },
@@ -2063,19 +2085,14 @@ define(
         name: 'save_eric_home',
         group: 'workspace',
         description:
-            'Save the folder the ERiC runtime uses for an entity. A blank value clears it. Returns the updated ELSTER config; with `showStatus` it also reports the ERiC that would be used.',
-        schemaVersion: 1,
+            'Save the folder the ERiC runtime uses for an entity. A blank value clears it. Returns the updated ELSTER config. `read_eric_status` says which ERiC is used then.',
+        schemaVersion: 2,
         input: s.ericHomeInput,
         personOnly: true,
         personOnlyReason:
             'It sets the folder the ERiC runtime is loaded from, so it decides which code and which plugins handle the submission.',
         effects: 'local',
-        run: async (input) => {
-            const config = saveEricHome(input.entityId, input.ericHome, input.path);
-            // Absent `showStatus` the answer is the updated config — exactly what it was before.
-            if (input.showStatus !== true) return config;
-            return { config, status: await ericStatusOf(input.entityId) };
-        },
+        run: (input) => saveEricHome(input.entityId, input.ericHome, input.path),
     }),
 );
 
@@ -2451,7 +2468,7 @@ for (const action of listReadActions2()) {
     define(action.name, action);
 }
 
-for (const action of listElsterXmlReadActions()) {
+for (const action of listElsterFormActions()) {
     define(action.name, action);
 }
 
@@ -2500,23 +2517,24 @@ for (const action of listElsterActions()) {
 // readiness, the web-form filing record and the zvE read. The snapshot, the lock, the sign-off and
 // the submission that already had an action keep it.
 
+for (const action of listEstIntakeActions()) {
+    define(action.name, action);
+}
+
 for (const action of listFilingActions()) {
     define(action.name, action);
 }
 
-// ── The parity gaps, slice 3 ──────────────────────────────────────────────────────────────────────
-// The actions that close the last gaps of the CLI parity table: the writes (the ledger, the demo
-// seed, the config migration, the ESt intake, the decision log, the time import, the invoice
-// exports, the annexes), the pure calculations (the financing) and the reports that the table
-// called "a plan, not a lookup" (the tax return plan, the Prüfblatt, the Aufgabebilanz).
-// Two gaps — `mcp` and `web` — start the very server the agent is talking to, so they become
-// exemptions instead of actions; see `docs/agents/command-layer.md`.
+// ── The gap actions, slice 3 ──────────────────────────────────────────────────────────────────────
+// The writes on the ledger, the demo seed, the config migration, the decision log, the time import,
+// the invoice exports and the annexes, the pure calculations (the financing) and the tax return plan.
+// See `docs/agents/command-layer.md`.
 
 for (const action of listGapActions3()) {
     define(action.name, action);
 }
 
-// ── The parity gaps, slice 3b ─────────────────────────────────────────────────────────────────────
+// ── The gap actions, slice 3b ─────────────────────────────────────────────────────────────────────
 // The gaps that reach OUT: the mailbox, the Paperless resources, the INWX invoices, the Qonto
 // invoice mail, the transaction sync, the filing protocol import and the Qonto⇄Paperless match.
 // A credential is never an input — the mailbox password, the INWX and the Qonto credentials live in
@@ -2528,7 +2546,7 @@ for (const action of listGapActions3b()) {
     define(action.name, action);
 }
 
-// ── The parity gaps, slice 3c ─────────────────────────────────────────────────────────────────────
+// ── The gap actions, slice 3c ─────────────────────────────────────────────────────────────────────
 // The FinTS calls. The two reads answer from the last sync's data on disk; the balance, the
 // transactions and the sync are a REQUEST the app executes — the TAN is answered inside one call
 // and cannot be resumed, so the desktop owns it. See `docs/agents/command-layer.md`.
@@ -2537,8 +2555,8 @@ for (const action of listGapActions3c()) {
     define(action.name, action);
 }
 
-// ── The parity gaps, slice 4 ──────────────────────────────────────────────────────────────────────
-// The last exempt CLI rows: the archive key, the keyring entries, the ERiC setup, the Kontoabfrage,
+// ── The gap actions, slice 4 ──────────────────────────────────────────────────────────────────────
+// The archive key, the keyring entries, the ERiC setup, the Kontoabfrage,
 // the two calendar feeds and the recurring reminder. A secret is a field the frontend fills, never a
 // prompt in the action. See `docs/agents/cli-from-catalog.md`.
 

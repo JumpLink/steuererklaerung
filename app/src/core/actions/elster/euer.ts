@@ -7,7 +7,7 @@
 import type { SyncConfig } from '../../config/index.ts';
 import type { ElsterConfig } from '../../config/index.ts';
 import { loadManifest, defaultAccountScope } from '../../config/index.ts';
-import { round2, fmtDe as fmt } from '../../lib/money.ts';
+import { round2 } from '../../lib/money.ts';
 import { fetchInvoiceDocsInPeriod } from '@steuererklaerung/dms';
 import { searchTransactions, searchAccountKeys, transactionsSummary } from '../transactions.ts';
 import { aggregateEuer, type EuerAggregate, type EuerCategoryTotal } from '../../elster/euer-aggregate.ts';
@@ -19,7 +19,6 @@ import {
     apportionDocAcrossTransactions,
     type EuerAdjustments,
     type EuerTxAggregate,
-    type EuerTxDetailRow,
     type TxClassifyRules,
     type TxDocInfo,
 } from '../../elster/euer-transactions.ts';
@@ -295,8 +294,8 @@ export function doppelzahlungIds(elster: ElsterConfig | undefined): Set<string> 
 }
 
 export interface EuerReportOptions {
-    /** Restrict the store cross-check to one accountKey. */
-    accountKey?: string;
+    /** The accounts whose bookings the documents are checked against. */
+    accountKeys?: string[];
 }
 
 /** Fetch documents + store transactions for the year and run the aggregate. */
@@ -308,7 +307,7 @@ export async function euerReport(
     const from = `${year}-01-01`;
     const to = `${year}-12-31`;
     const docs = await fetchInvoiceDocsInPeriod(config, { from, to });
-    const storeTxs = searchTransactions({ accountKey: options.accountKey, from, to }).transactions;
+    const storeTxs = searchAccountKeys(options.accountKeys ?? [], { from, to });
     return aggregateEuer(docs, config, year, storeTxs);
 }
 
@@ -350,181 +349,4 @@ export function buildEuerKennzahlen(agg: {
     if (agg.totals.inputVat > 0)
         rows.push({ kz: '185', label: 'Gezahlte Vorsteuerbeträge', kind: 'expense', amount: agg.totals.inputVat });
     return rows;
-}
-
-/** Print a human-readable EÜR summary + the Kennzahlen sheet. */
-export function printEuerReport(agg: EuerAggregate): void {
-    console.log(`\nAnlage EÜR ${agg.year} — Einnahmen-Überschuss-Rechnung (Basis: Zufluss/Abfluss)`);
-    console.log('='.repeat(72));
-
-    console.log('\nBetriebseinnahmen (netto):');
-    for (const c of agg.income) {
-        console.log(
-            `  ${c.category.padEnd(34)} ${fmt(c.net).padStart(12)} €   (USt ${fmt(c.vat)} €, ${c.count} Belege)`,
-        );
-    }
-    console.log(`  ${'Summe Einnahmen netto'.padEnd(34)} ${fmt(agg.totals.incomeNet).padStart(12)} €`);
-
-    console.log('\nBetriebsausgaben (netto):');
-    for (const c of agg.expenses) {
-        console.log(
-            `  ${c.category.padEnd(34)} ${fmt(c.net).padStart(12)} €   (Vorsteuer ${fmt(c.vat)} €, ${c.count} Belege)`,
-        );
-    }
-    console.log(`  ${'Summe Ausgaben netto'.padEnd(34)} ${fmt(agg.totals.expenseNet).padStart(12)} €`);
-
-    console.log('\nErgebnis:');
-    console.log(`  ${'Gewinn (Einnahmen − Ausgaben)'.padEnd(34)} ${fmt(agg.totals.profit).padStart(12)} €`);
-    console.log(`  ${'USt-Zahllast (USt − Vorsteuer)'.padEnd(34)} ${fmt(agg.totals.vatPayable).padStart(12)} €`);
-
-    if (agg.neutral.length > 0) {
-        console.log('\nNeutral (nicht GuV-wirksam):');
-        for (const c of agg.neutral)
-            console.log(`  ${c.category.padEnd(34)} ${fmt(c.gross).padStart(12)} €   (${c.count})`);
-    }
-
-    console.log('\nAnlage-EÜR Kennzahlen (zum Eintragen in Mein ELSTER — Kz BITTE prüfen):');
-    for (const k of buildEuerKennzahlen(agg)) {
-        console.log(`  Kz ${k.kz.padEnd(5)} ${k.label.padEnd(46)} ${fmt(k.amount).padStart(12)} €`);
-    }
-
-    const c = agg.coverage;
-    console.log('\nAbdeckung / Lücken:');
-    console.log(`  Belege im Zeitraum: ${c.docsInPeriod} · gezählt (bezahlt ${agg.year}): ${c.counted}`);
-    if (c.withoutPaymentDate.length)
-        console.log(`  ⚠ ohne Zahldatum (nicht gezählt — erst reconcilen): #${c.withoutPaymentDate.join(', #')}`);
-    if (c.uncategorized.length) console.log(`  ⚠ ohne Kategorie/Betrag: #${c.uncategorized.join(', #')}`);
-    if (c.nonEurCurrency.length) console.log(`  ⚠ Fremdwährung (manuell prüfen): #${c.nonEurCurrency.join(', #')}`);
-    if (c.directionMismatch.length)
-        console.log(`  ⚠ Richtung ↔ Kategorie widersprüchlich: #${c.directionMismatch.join(', #')}`);
-
-    if (agg.crossCheck) {
-        console.log('\nGegenkontrolle Kontobewegungen (brutto, informativ):');
-        console.log(
-            `  Store Einnahmen: ${fmt(agg.crossCheck.storeIncomeGross)} €  (Δ Belege: ${fmt(agg.crossCheck.incomeGrossDelta)} €)`,
-        );
-        console.log(
-            `  Store Ausgaben:  ${fmt(agg.crossCheck.storeExpenseGross)} €  (Δ Belege: ${fmt(agg.crossCheck.expenseGrossDelta)} €)`,
-        );
-        console.log('  (Δ ≠ 0 ist normal: Privatentnahmen, interne Übertragungen, belegt-aber-unkategorisiert.)');
-    }
-    console.log('');
-}
-
-/** Print a human-readable transaction-driven EÜR summary + Kennzahlen + coverage. */
-export function printEuerTxReport(agg: EuerTxAggregate): void {
-    console.log(`\nAnlage EÜR ${agg.year} — transaktions-getrieben (jede Buchung kategorisiert)`);
-    console.log('='.repeat(72));
-
-    console.log('\nBetriebseinnahmen (netto):');
-    for (const c of agg.income)
-        console.log(`  ${c.category.padEnd(34)} ${fmt(c.net).padStart(12)} €   (USt ${fmt(c.vat)} €, ${c.count})`);
-    console.log(`  ${'Summe Einnahmen netto'.padEnd(34)} ${fmt(agg.totals.incomeNet).padStart(12)} €`);
-
-    console.log('\nBetriebsausgaben (netto):');
-    for (const c of agg.expenses)
-        console.log(
-            `  ${c.category.padEnd(34)} ${fmt(c.net).padStart(12)} €   (Vorsteuer ${fmt(c.vat)} €, ${c.count})`,
-        );
-    console.log(`  ${'Summe Ausgaben netto'.padEnd(34)} ${fmt(agg.totals.expenseNet).padStart(12)} €`);
-
-    console.log('\nErgebnis:');
-    console.log(`  ${'Gewinn (Einnahmen − Ausgaben)'.padEnd(34)} ${fmt(agg.totals.profit).padStart(12)} €`);
-    console.log(`  ${'USt-Zahllast (USt − Vorsteuer)'.padEnd(34)} ${fmt(agg.totals.vatPayable).padStart(12)} €`);
-    if (!agg.adjustmentsApplied) {
-        console.log(
-            '  ⚠ vorläufig: ohne Jahresabschluss-Anpassungen (AfA/§24/Privatanteil) — für die endgültige EÜR mit ELSTER-Config (--config) ausführen.',
-        );
-    }
-
-    if (agg.neutral.length > 0) {
-        console.log('\nNeutral (nicht GuV-wirksam — intern/privat/Steuer):');
-        for (const c of agg.neutral)
-            console.log(`  ${c.category.padEnd(34)} ${fmt(c.gross).padStart(12)} €   (${c.count})`);
-    }
-
-    console.log('\nAnlage-EÜR Kennzahlen (zum Eintragen in Mein ELSTER — Kz BITTE prüfen):');
-    for (const k of buildEuerKennzahlen(agg)) {
-        console.log(`  Kz ${k.kz.padEnd(5)} ${k.label.padEnd(46)} ${fmt(k.amount).padStart(12)} €`);
-    }
-
-    const c = agg.coverage;
-    console.log('\nVollständigkeit (jede Buchung erklärt?):');
-    console.log(
-        `  Buchungen im aktiven Zeitraum (${c.activeFrom}–${c.activeTo}): ${c.transactions} · via Beleg: ${c.classifiedByDocument} · via Regel: ${c.classifiedByRule}${c.classifiedByManual ? ` · manuell: ${c.classifiedByManual}` : ''} · UNKLAR: ${c.unclassified.length}`,
-    );
-    if (c.outsidePeriod.length > 0) {
-        const kept = c.outsidePeriod.filter((o) => o.included);
-        const excluded = c.outsidePeriod.filter((o) => !o.included && o.kind !== 'neutral');
-        const neutralCount = c.outsidePeriod.length - kept.length - excluded.length;
-        const inc = round2(kept.filter((o) => o.kind === 'income').reduce((s, o) => s + o.net, 0));
-        const exp = round2(kept.filter((o) => o.kind === 'expense').reduce((s, o) => s + o.net, 0));
-        console.log(`\n  Nach der Aufgabe (${c.activeTo}) — nicht im laufenden Teil:`);
-        console.log(
-            `    ${kept.length} GbR-§24-Buchung(en) (im Ergebnis enthalten, gewerbesteuerfrei): Einnahmen ${fmt(inc)} € − Ausgaben ${fmt(exp)} € = ${fmt(round2(inc - exp))} €`,
-        );
-        const exclSum = round2(excluded.reduce((s, o) => s + o.net, 0));
-        if (excluded.length > 0)
-            console.log(
-                `    ${excluded.length} Buchung(en) als Nachfolger/JumpLink AUSGESCHLOSSEN (${fmt(exclSum)} €).`,
-            );
-        if (neutralCount > 0) console.log(`    ${neutralCount} neutrale/private Buchung(en) ausgeschlossen.`);
-    }
-    if (c.unclassified.length > 0) {
-        console.log('  ⚠ Unklassifizierte Buchungen (brauchen Beleg/Regel):');
-        for (const u of c.unclassified.slice(0, 25)) {
-            console.log(
-                `     ${u.bookingDate} ${fmt(u.amount).padStart(10)} €  ${(u.counterparty ?? '').slice(0, 24).padEnd(24)} ${(u.purpose ?? '').slice(0, 36)}`,
-            );
-        }
-        if (c.unclassified.length > 25) console.log(`     … +${c.unclassified.length - 25} weitere`);
-    }
-    console.log('');
-}
-
-/**
- * Print every transaction with its assigned category and the rule that matched,
- * grouped by category — the spot-check view before filing. READ-ONLY: nothing is
- * persisted; the user reviews and reports what to reclassify.
- */
-export function printEuerTxDetail(agg: EuerTxAggregate): void {
-    const rows = agg.detail ?? [];
-    console.log(
-        `\nAnlage EÜR ${agg.year} — Buchungs-Review (jede Buchung + Kategorie + Regel; nichts wird gespeichert)`,
-    );
-    console.log('='.repeat(92));
-
-    const byCat = new Map<string, EuerTxDetailRow[]>();
-    for (const r of rows) {
-        const list = byCat.get(r.category);
-        if (list) list.push(r);
-        else byCat.set(r.category, [r]);
-    }
-    const kindOrder = { income: 0, expense: 1, neutral: 2 } as const;
-    const ordered = [...byCat.entries()].sort(
-        ([, a], [, b]) => kindOrder[a[0].kind] - kindOrder[b[0].kind] || a[0].category.localeCompare(b[0].category),
-    );
-
-    for (const [cat, inCat] of ordered) {
-        inCat.sort((a, b) => Math.abs(b.amount) - Math.abs(a.amount));
-        const net = inCat.reduce((s, r) => s + r.net, 0);
-        const kindLabel = inCat[0].kind === 'income' ? 'Einnahme' : inCat[0].kind === 'expense' ? 'Ausgabe' : 'neutral';
-        console.log(`\n▸ ${cat}  [${kindLabel}] — ${inCat.length} Buchungen · netto ${fmt(net)} €`);
-        for (const r of inCat) {
-            const cp = (r.counterparty ?? '').slice(0, 26).padEnd(26);
-            const why =
-                r.source === 'document'
-                    ? 'Beleg'
-                    : r.source === 'manual'
-                      ? `manuell${r.decidedBy ? ` (${r.decidedBy})` : ''}${r.note ? ` — ${r.note}` : ''}`
-                      : `Regel: ${r.rule ?? '—'}`;
-            console.log(`   ${r.bookingDate}  ${fmt(r.amount).padStart(11)} €  ${cp}  ${why}`);
-        }
-    }
-
-    const c = agg.coverage;
-    console.log(
-        `\n${rows.length} Buchungen · via Beleg ${c.classifiedByDocument} · via Regel ${c.classifiedByRule} · UNKLAR ${c.unclassified.length}`,
-    );
-    console.log('→ Prüfen und melden, was umklassifiziert werden soll. Es wird nichts persistiert.\n');
 }

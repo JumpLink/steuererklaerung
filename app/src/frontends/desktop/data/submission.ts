@@ -14,7 +14,6 @@ import {
     ustvaTargetsForYear,
 } from '../../../core/actions/elster/submission-overview.ts';
 import { buildUstvaPortalXml } from '../../../core/actions/elster/portal-xml.ts';
-import { validateFilingSnapshot } from '../../../core/actions/elster/submit.ts';
 import { runAction } from '../../../core/commands/catalog/run.ts';
 import type { AppEntity } from '../entities.ts';
 import type { SubmissionTarget } from '../../../core/actions/elster/submission-overview.ts';
@@ -76,7 +75,7 @@ function periodParts(period?: string): { quarter?: number; month?: number } {
 /**
  * Validate the latest snapshot of a form locally against ERiC and, on success, promote it
  * `draft → validated`. Nothing is transmitted — this is the test-first gate a real (non-Testmerker)
- * artifact needs before a live send, mirroring the CLI `elster snapshot --validate`.
+ * artifact needs before a live send.
  */
 export function validateSnapshot(
     entity: AppEntity,
@@ -84,7 +83,11 @@ export function validateSnapshot(
     form: FilingFormType,
     period?: string,
 ): Promise<SnapshotValidationResult> {
-    return validateFilingSnapshot({ entity: entity.id, year, formType: form, period });
+    return runAction(
+        'validate_filing_snapshot',
+        { entityId: entity.id, year, formType: form, period },
+        { origin: 'desktop' },
+    ) as Promise<SnapshotValidationResult>;
 }
 
 /**

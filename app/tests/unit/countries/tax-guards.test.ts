@@ -10,7 +10,6 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { TaxModuleOffError, capabilities } from '../../../src/core/countries/index.ts';
-import { refuseWhenTaxOff } from '../../../src/frontends/cli/elster/shared.ts';
 import { refuseTaxOnlyCall } from '../../../src/frontends/mcp/tax-guard.ts';
 import { taxOffError, type EntityMeta } from '../../../src/frontends/web/routes.ts';
 
@@ -80,26 +79,34 @@ export default async () => {
             rmSync(dir, { recursive: true, force: true });
         });
 
-        await it('CLI: a filing command refuses, the EÜR report and classification do not', async () => {
+        await it('a filing action refuses, the EÜR report and classification do not', async () => {
             write('none');
-            expect(throwsTaxOff(() => refuseWhenTaxOff(['uste', 'report'], { entity: 'gbr' }))).toBe(true);
-            expect(throwsTaxOff(() => refuseWhenTaxOff(['submit'], {}))).toBe(true);
-            expect(throwsTaxOff(() => refuseWhenTaxOff(['euer', 'report'], { entity: 'gbr' }))).toBe(false);
-            expect(throwsTaxOff(() => refuseWhenTaxOff(['reclassify'], { entity: 'gbr' }))).toBe(false);
-            expect(throwsTaxOff(() => refuseWhenTaxOff(['explain'], {}))).toBe(false);
+            expect(throwsTaxOff(() => refuseTaxOnlyCall('create_filing_snapshot', {}))).toBe(true);
+            expect(throwsTaxOff(() => refuseTaxOnlyCall('aufgabebilanz_export', { entityId: 'gbr' }))).toBe(true);
+            expect(
+                throwsTaxOff(() => refuseTaxOnlyCall('record_classification_decision_with_log', { entityId: 'gbr' })),
+            ).toBe(false);
+            expect(throwsTaxOff(() => refuseTaxOnlyCall('explain_figure', {}))).toBe(false);
         });
 
-        await it('CLI: est and zve check the privat entity, not the business one', async () => {
+        await it('the income tax actions check the private entity, not the business one', async () => {
+            const estActions = [
+                'est_report',
+                'generate_est_xml',
+                'validate_est_eric',
+                'est_intake_lohnersatz',
+                'read_zve',
+            ];
             write('none');
-            expect(throwsTaxOff(() => refuseWhenTaxOff(['zve'], {}))).toBe(false);
+            for (const name of estActions) expect(throwsTaxOff(() => refuseTaxOnlyCall(name, {}))).toBe(false);
             write(undefined, 'none');
-            expect(throwsTaxOff(() => refuseWhenTaxOff(['zve'], {}))).toBe(true);
-            expect(throwsTaxOff(() => refuseWhenTaxOff(['uste', 'report'], {}))).toBe(false);
+            for (const name of estActions) expect(throwsTaxOff(() => refuseTaxOnlyCall(name, {}))).toBe(true);
+            expect(throwsTaxOff(() => refuseTaxOnlyCall('uste_report', {}))).toBe(false);
         });
 
-        await it('CLI and MCP: an entity without the fields is never refused', async () => {
+        await it('an entity without the fields is never refused', async () => {
             write();
-            expect(throwsTaxOff(() => refuseWhenTaxOff(['submit'], { entity: 'gbr' }))).toBe(false);
+            expect(throwsTaxOff(() => refuseTaxOnlyCall('create_filing_snapshot', { entityId: 'gbr' }))).toBe(false);
             expect(throwsTaxOff(() => refuseTaxOnlyCall('read_zve', {}))).toBe(false);
         });
 

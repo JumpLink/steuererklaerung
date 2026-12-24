@@ -343,6 +343,43 @@ export default async () => {
             expect(journal(dbPath).length).toBe(0);
         });
 
+        await it('names the field and the reason of a refused input, not the raw schema error', async () => {
+            const h = harness(dbPath);
+            await run(probe, ['--entityId', 'e', '--year', '1', '--kind', 'zzz'], h);
+            expect(h.err[0].startsWith('kind: ')).toBe(true);
+        });
+
+        await it('gives a field named version to the action, although the program has a --version', async () => {
+            const versioned = defineAction({
+                name: 'probe_version',
+                description: 'Takes a version.',
+                schemaVersion: 1,
+                effects: 'read',
+                network: false,
+                input: z.object({ version: z.string() }),
+                run: (input) => input,
+            });
+            const h = harness(dbPath);
+            await yargs(['probe_version', '--version', '9'])
+                .command(catalogCommandOf(versioned, () => h.deps))
+                .version('1.2.3')
+                .strictCommands()
+                .exitProcess(false)
+                .fail(false)
+                .parseAsync();
+            expect(h.codes[0]).toBe(EXIT_DONE);
+            expect(JSON.parse(h.out[0])).toStrictEqual({ version: '9' });
+            // The other names yargs holds are free, or the flag would never reach the action.
+            for (const action of listCatalogActions()) {
+                const names = Object.keys(action.input.shape);
+                expect([action.name, names.includes('help'), names.includes('demo')]).toStrictEqual([
+                    action.name,
+                    false,
+                    false,
+                ]);
+            }
+        });
+
         await it('exits 1 when the action throws, with the message on stderr', async () => {
             const h = harness(dbPath);
             expect(await run(failing, [], h)).toBe(1);

@@ -8,9 +8,6 @@
  * the Steuermessbetrag (€0 for the dissolved GbR). DatenArt `GewSt`, token `GewSt_<year>`.
  */
 
-import { mkdirSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
-
 import type { ElsterConfig } from '../config/index.ts';
 import type { GewstResult } from './gewst.ts';
 import type { EuerBetrieb } from './euer-xml.ts';
@@ -116,24 +113,4 @@ export function buildGewstEds(result: GewstResult, config: ElsterConfig, betrieb
         empfaenger: bufaFromElsterSteuernummer(steuernr13),
         nutzdaten: buildGewstNutzdaten(result, betrieb, steuernr13, year, config.business_end_date),
     });
-}
-
-export function getGewstOutputFilename(entityId: string, year: number): string {
-    return `gewst-${entityId}-${year}.xml`;
-}
-
-/** Write the Gewerbesteuererklärung EDS XML to the configured output directory. */
-export function writeGewstXml(
-    result: GewstResult,
-    config: ElsterConfig,
-    betrieb: EuerBetrieb,
-    year: number,
-    outputPath?: string,
-): string {
-    const xml = buildGewstEds(result, config, betrieb, year);
-    const dir = config.output_directory;
-    const filename = outputPath ?? join(dir, getGewstOutputFilename(config.entity_id, year));
-    mkdirSync(dir, { recursive: true });
-    writeFileSync(filename, xml, 'utf-8');
-    return filename;
 }

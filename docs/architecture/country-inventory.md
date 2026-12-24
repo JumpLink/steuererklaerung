@@ -134,9 +134,10 @@ Totals: ~23 P, ~8 E, ~22 N (of 53).
 
 ### 3a. CLI (`src/frontends/cli`)
 
-DE-tax-only (`elster` group, `cli/elster/index.ts:22`): `setup`, `euer {report,generate-xml,validate-eric}`, `ustva {report,generate-xml,validate-eric}`, `uste {…}`, `gewst {…}`, `feststellung {…}`, `est {report,generate-xml,pruefblatt,intake-entlastung,intake-kinderbetreuung,intake-haushalt,intake-lohnersatz,validate-eric}`, `submit`, `pin`, `kontoabfrage`, `steuerkonto`, `stammdaten`, `wizard`, `crosscheck`, `signoff {status,sign,revoke}`, `lock`/`snapshot`, `filing record-web`, `explain`, `reclassify`(E: it is a classification command). = **19 command groups / ~45 leaf commands**.
-Top-level DE/mixed: `zve` (P), `bmf-kurse import` (P), `umsatz-aufstellung` (E, VAT per rate), `frei-verfuegbar` (E), `hinweise` (E), `fristen` (mixed: open items neutral, Steuertermine DE), `filing` (generic record), `finanzierung darlehen` (DE funding but mostly neutral loan math).
-Neutral: `qonto`, `fints`, `paperless`, `belege`, `buchungen`, `transactions`, `invoices`, `contacts`, `reconcile`, `time`, `projects`, `ledger`, `sync`, `mail-eingang`, `camt-export`, `check-apis`, `config`, `demo`, `mcp`, `web`.
+The commands are generated from the action catalog; an action says itself with `requiresCapability` that
+it needs the German tax module, and the CLI refuses it (`refuseTaxRule`). The hand-written `elster`
+group and the neutral groups of this survey are gone, see
+[cli-from-catalog.md](../agents/cli-from-catalog.md).
 
 ### 3b. MCP (`frontends/mcp/tools/*`, 96 tools total)
 
@@ -217,7 +218,7 @@ interface CountryModule {
 | Home KPIs / dashboard | `home-view.ts:163,207`, `presenters/home.ts`, `presenters/frei-verfuegbar.ts` | |
 | Tx detail EÜR/VAT rows | `tx-detail-dialog.ts:136-203` | |
 | Web client | `bh-app.ts:212-214` + 5 views + 9 routes in `routes.ts:140-150` (return 404/empty) | |
-| CLI | `cli/elster/index.ts` (+ `zve`, `bmf-kurse`, `umsatz-aufstellung`): one guard in the entity-resolution helper (`cli/elster/shared.ts`) that fails loud "German tax module off for entity X" | |
+| CLI | one guard in the generated command: `requiresCapability` of the action | done |
 | MCP | `tools/elster.ts` 19 tools + 3 mixed; filter at registration by capability, or guard in handler | |
 | VAT rates / legal text | ~8 files listed in §2b | |
 | Glossary | `lib/glossary.ts` + web copy, `check:glossary` | |

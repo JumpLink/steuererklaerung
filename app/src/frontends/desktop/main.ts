@@ -79,7 +79,7 @@ installMigrationBackup(blockingEncryptedBackup);
 applyPathEnv();
 guardStore();
 if (mode === 'cli') {
-    // `steuererklaerung --help`, `… --version`, `… elster plan 2025`, `… backup list`: the whole
+    // `steuererklaerung --help`, `… --version`, `… tax_return_plan --year 2025`, `… backup list`: the whole
     // `steuer` CLI, headless, from the packaged binary. Called from this SYNCHRONOUS stack on
     // purpose — on GJS runCli() ends in `loop.run()`, and a main loop entered from the
     // continuation of a top-level await never flushes the promise jobs (the same trap the `mcp`

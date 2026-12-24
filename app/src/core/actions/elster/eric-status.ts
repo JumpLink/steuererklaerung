@@ -8,9 +8,8 @@
  * can show the status and let the user set the path.
  *
  * Runtime-agnostic: the @steuererklaerung/eric facade is loaded via a dynamic import so the DESKTOP app
- * gets the GJS binding (index.gjs.ts) and the CLI/tests get the Node one (index.node.ts), exactly
- * like eric-cli.ts. A load failure of the native binding NEVER throws — it degrades to
- * `available:false` + `error`.
+ * gets the GJS binding (index.gjs.ts) and the CLI/tests get the Node one (index.node.ts). A load
+ * failure of the native binding NEVER throws — it degrades to `available:false` + `error`.
  */
 
 import { ericPlatformKnown, setConfiguredEricHome, type EricHomeSource } from '@steuererklaerung/eric';

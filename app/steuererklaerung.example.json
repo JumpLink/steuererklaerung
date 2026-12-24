@@ -122,7 +122,7 @@
       "name": "Privat",
       "kind": "privat",
       "accounts": ["fints:musterbank-privat:*"],
-      "//est": "Vorlage für die private Einkommensteuer-Schätzung. person-Meldedaten (steuernummer, geburtsdatum, Anschrift) und jahre[].steuerklasse braucht erst das E10-XML (elster est generate-xml). kinder[] = eine Anlage Kind je Kind. Alle Zahlen sind eine Schätzung — verbindlich ist der Steuerbescheid. Konstanten/Quellen: docs/references/tax-sources.md.",
+      "//est": "Vorlage für die private Einkommensteuer-Schätzung. person-Meldedaten (steuernummer, geburtsdatum, Anschrift) und jahre[].steuerklasse braucht erst das E10-XML (generate_est_xml). kinder[] = eine Anlage Kind je Kind. Alle Zahlen sind eine Schätzung — verbindlich ist der Steuerbescheid. Konstanten/Quellen: docs/references/tax-sources.md.",
       "est": {
         "entity_id": "privat",
         "veranlagung": "einzel",

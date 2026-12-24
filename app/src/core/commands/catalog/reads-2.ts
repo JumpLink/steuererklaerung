@@ -91,6 +91,7 @@ import {
 } from '../../config/accessors.ts';
 import { getManifestPath, loadPaperlessConfig } from '../../config/index.ts';
 import { defineCatalogAction } from './group.ts';
+import { accountsOf, reportEntity, taxYearSchema } from './report-scope.ts';
 
 /** The manifest path, so a read can be pointed at a fixture. */
 const manifestPathSchema = z
@@ -489,8 +490,6 @@ export const READ_ACTIONS_2 = {
 
     /**
      * The tax payments and refunds that flowed through the accounts, by entity and tax.
-     *
-     * The CLI's `elster steuerkonto` calls the same `steuerkontoReport` over the same scope.
      */
     get_tax_account_report: defineCatalogAction({
         group: 'elster',
@@ -499,15 +498,27 @@ export const READ_ACTIONS_2 = {
             'Read the tax account: the VAT, the trade tax and the income tax payments and refunds that flowed through the accounts, by entity and tax year — the cross-check against Mein ELSTER. Read-only: nothing is written and nothing is journaled. Returns the report as data.',
         schemaVersion: 1,
         input: z.object({
-            year: z.number().int().min(1990).max(2100).describe('The tax year the report is about, e.g. 2025.'),
+            year: taxYearSchema,
+            entityId: z
+                .string()
+                .min(1)
+                .optional()
+                .describe('Only the accounts of this entity (workspace), by its id in the manifest.'),
             accountKeys: z
                 .array(z.string())
                 .optional()
-                .describe('The store account keys to scan. Omit for all CAMT accounts.'),
+                .describe(
+                    'The store account keys to scan. Omit for the entity’s, or without one for all CAMT accounts.',
+                ),
         }),
         effects: 'read',
         network: false,
-        run: (input) => steuerkontoReport(loadSteuerkontoScope(), input.year, input.accountKeys),
+        run: (input) => {
+            const accountKeys = input.entityId
+                ? accountsOf(reportEntity(input.entityId, 'business'), input.accountKeys)
+                : input.accountKeys;
+            return steuerkontoReport(loadSteuerkontoScope(), input.year, accountKeys);
+        },
     }),
 
     // ── The financing calculations ───────────────────────────────────────────────────────────

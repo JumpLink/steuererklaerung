@@ -16,7 +16,7 @@ Moved out of AGENTS.md. The one rule that stays there: ERiC is never committed t
   Lookup order: `ERIC_HOME`, bundled copy, per-user data dir. The slim runtime
   (`packages/eric/src/platform.ts`) has tax years ≥ 2024 only.
 - **Setup:** download ERiC (developer registration at elster.de) into
-  the per-user data dir via `elster setup` (or point `ERIC_HOME` at a runtime); build our GJS
+  the per-user data dir via `setup_eric` (or point `ERIC_HOME` at a runtime); build our GJS
   binding once with `gjsify run -w @steuererklaerung/eric build:meson` (needs `meson`/`valac`,
   NOT ERiC → gitignored `packages/eric/prebuilds/`). The binding dlopens ERiC by absolute path
   (`eric-shim.c`), so no `LD_LIBRARY_PATH` is needed.
@@ -34,7 +34,7 @@ asserts that the binding is in the build and that no `libericapi*` is. Status of
 | Checkpoint | Evidence | Status |
 |---|---|---|
 | Binding is in the ERiC-less Flatpak | manifest builds it; CI step "The build carries the ERiC binding"; `meson install` into a prefix checked locally | ok (real Flatpak build not run here, CI is the gate) |
-| `ericDataDir()` lands in `~/.var/app/<id>/data/steuererklaerung/eric` | `eric-sandbox.test.ts` with the sandbox's `XDG_DATA_HOME` | ok (path logic); filling it by `elster setup` in the sandbox: offen |
+| `ericDataDir()` lands in `~/.var/app/<id>/data/steuererklaerung/eric` | `eric-sandbox.test.ts` with the sandbox's `XDG_DATA_HOME` | ok (path logic); filling it by `setup_eric` in the sandbox: offen |
 | Lookup order, source reported (`config`, `env`, `data`) | `eric-runtime.test.ts`, `eric-sandbox.test.ts` | ok |
 | `ERIC_HOME` via `flatpak override --env --filesystem` | path logic as above; the override itself never ran | offen |
 | Folder from the file-chooser portal (`/run/user/…/doc/…`) | source `config` and path handling tested; ERiC logs now fall back to the data dir when the folder's parent cannot take a `logs/` entry | `dlopen` of `libericapi.so` + `lib/plugins` and ERiC writing logs through the portal: offen |

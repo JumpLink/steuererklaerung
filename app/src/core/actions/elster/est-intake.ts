@@ -11,7 +11,7 @@
  * First topic: §24b Entlastungsbetrag für Alleinerziehende. Add topics in the same shape.
  */
 
-import { upsertEstJahr, mutateEstConfig } from '../../config/accessors.ts';
+import { mutateEstConfig, resolveEntityEst, upsertEstJahr } from '../../config/accessors.ts';
 import { round2 } from '../../lib/money.ts';
 import { _, _n, fmt } from '../../lib/i18n.ts';
 
@@ -130,11 +130,23 @@ export function entlastungFragen(): IntakeQuestion[] {
     ];
 }
 
-/** Month number (1..12) from a 'YYYY-MM' string, clamped; `fallback` when empty/unparseable. */
-function monat(s: string | undefined, fallback: number): number {
-    if (!s) return fallback;
-    const m = Number(s.slice(5, 7));
-    return m >= 1 && m <= 12 ? m : fallback;
+/**
+ * The months of `year` a window from–to covers, as 1..12. An end may lie in another year: a separation
+ * that began in 2023 covers 2025 from January on. Null when the window misses the year altogether.
+ */
+function monateImJahr(year: number, ab?: string, bis?: string): { von: number; bis: number } | null {
+    const at = (value: string | undefined, empty: number): number => {
+        if (!value) return empty;
+        const m = /^(\d{4})-(0[1-9]|1[0-2])$/.exec(value);
+        if (!m) throw new Error(fmt(_('“{value}” is not a month (YYYY-MM).'), { value }));
+        return (Number(m[1]) - year) * 12 + Number(m[2]);
+    };
+    const start = at(ab, 1);
+    const end = at(bis, 12);
+    // Two given months in the wrong order are swapped. An open end is not: “from 2026” leaves 2025 out.
+    const [first, last] = ab && bis && start > end ? [end, start] : [start, end];
+    if (last < 1 || first > 12 || first > last) return null;
+    return { von: Math.max(1, first), bis: Math.min(12, last) };
 }
 
 /**
@@ -143,7 +155,7 @@ function monat(s: string | undefined, fallback: number): number {
  * exclusions — not alleinerziehend, or another adult in the household — lead to 0.
  * §24b Abs. 3: 1/12 per full calendar month in which the conditions are met.
  */
-export function deriveEntlastungAlleinerziehende(a: EntlastungAnswers): EntlastungDerived {
+export function deriveEntlastungAlleinerziehende(a: EntlastungAnswers, year: number): EntlastungDerived {
     const hinweise: string[] = [];
     const kind_idnr = a.kindIdnr;
     if (!a.alleinstehendMitKind) {
@@ -158,9 +170,8 @@ export function deriveEntlastungAlleinerziehende(a: EntlastungAnswers): Entlastu
         );
         return { monate: 0, weitere_kinder: 0, kind_idnr, hinweise };
     }
-    const von = Math.max(1, monat(a.von, 1));
-    const bis = Math.min(12, monat(a.bis, 12));
-    const monate = Math.max(0, bis - von + 1);
+    const fenster = monateImJahr(year, a.von, a.bis);
+    const monate = fenster ? fenster.bis - fenster.von + 1 : 0;
     if (!kind_idnr)
         hinweise.push(
             _('No child assigned — §24b requires at least one child with a Kindergeld entitlement in the household.'),
@@ -180,13 +191,29 @@ export function deriveEntlastungAlleinerziehende(a: EntlastungAnswers): Entlastu
     return { monate, weitere_kinder: Math.max(0, Math.trunc(a.weitereKinder ?? 0)), kind_idnr, hinweise };
 }
 
+/**
+ * What {@link applyEntlastungAlleinerziehende} would write. An answer that does not mention the further
+ * children keeps the number on file, instead of taking 240 € per child off the return.
+ */
+export function planEntlastungAlleinerziehende(
+    entityId: string,
+    year: number,
+    a: EntlastungAnswers,
+): EntlastungDerived {
+    const onFile = resolveEntityEst(entityId)?.jahre.find((j) => j.jahr === year)?.entlastung_alleinerziehende;
+    return deriveEntlastungAlleinerziehende(
+        { ...a, weitereKinder: a.weitereKinder ?? onFile?.weitere_kinder ?? 0 },
+        year,
+    );
+}
+
 /** Derive + persist `jahr.entlastung_alleinerziehende` via the raw-preserving writer (validate-before-write). */
 export function applyEntlastungAlleinerziehende(
     entityId: string,
     year: number,
     a: EntlastungAnswers,
 ): EntlastungDerived {
-    const derived = deriveEntlastungAlleinerziehende(a);
+    const derived = planEntlastungAlleinerziehende(entityId, year, a);
     upsertEstJahr(entityId, year, {
         entlastung_alleinerziehende: {
             monate: derived.monate,
@@ -488,7 +515,8 @@ function monatsZeitraum(year: number, vonM: number, bisM: number): string {
 export function deriveHaushalt(a: HaushaltAnswers, year: number): HaushaltDerived {
     const hinweise: string[] = [];
     const kindGem = a.kindImGemeinsamenHaushalt !== false;
-    if (!a.getrenntGelebt) {
+    const fenster = a.getrenntGelebt ? monateImJahr(year, a.getrenntAb, a.getrenntBis) : null;
+    if (!fenster) {
         hinweise.push(
             _('No separation during the year → a shared household throughout; §24b (single parents) does not apply.'),
         );
@@ -501,12 +529,10 @@ export function deriveHaushalt(a: HaushaltAnswers, year: number): HaushaltDerive
             hinweise,
         };
     }
-    let von = Math.max(1, monat(a.getrenntAb, 1));
-    let bis = Math.min(12, monat(a.getrenntBis, 12));
-    if (bis < von) {
+    if (a.getrenntAb && a.getrenntBis && a.getrenntBis < a.getrenntAb) {
         hinweise.push(_('The separation ends before it starts — the months were swapped; please check.'));
-        [von, bis] = [bis, von];
     }
+    const { von, bis } = fenster;
     const haushalt: HaushaltBlock = { getrennt_zeitraum: monatsZeitraum(year, von, bis) };
     // Shared household = the complement of the separation within the year.
     if (von > 1) {

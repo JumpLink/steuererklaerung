@@ -4,10 +4,7 @@
  * May need adjustment when official XML/ML specs are available.
  */
 
-import { mkdirSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
-
-import type { ElsterConfig } from '../config/index.ts';
+import { periodLabel, type ElsterConfig } from '../config/schema/elster.ts';
 import type { UstvaAggregate } from './ustva-aggregate.ts';
 import { hasReverseCharge } from './reverse-charge.ts';
 import { buildEdsEnvelope, escapeXml, PLACEHOLDER_HERSTELLER_ID, resolveHerstellerId } from './eds-envelope.ts';
@@ -132,7 +129,7 @@ export function buildUstvaEds(aggregate: UstvaAggregate, config: ElsterConfig, o
     // the TransferHeader. ERiC compares them and rejects a mismatch outright — Fehler 89, "Die
     // angegebenen Identifikationsnummern des Softwareherstellers in Vorsatz und Kz 09 (Satz2)
     // unterscheiden sich". Kz09 used to be the literal '00000' while the envelope carried the real
-    // id, so validate-eric failed for every entity that configures one. It stayed hidden while the
+    // id, so the ERiC check failed for every entity that configures one. It stayed hidden while the
     // returns went out through the Mein-ELSTER XML import, where the portal supplies the id and the
     // plain builder's '00000' is correct — which is why buildUstvaXml keeps it.
     const herstellerId = resolveHerstellerId(config.hersteller_id);
@@ -171,7 +168,7 @@ export function buildUstvaEds(aggregate: UstvaAggregate, config: ElsterConfig, o
         verfahren: 'ElsterAnmeldung',
         datenArt: 'UStVA',
         // 'send-Auth' like every other return builder — ERiC rejects 'send-NoSig' for UStVA_2025
-        // ("Versandart nicht erlaubt"), which blocked validate-eric for any UStVA.
+        // ("Versandart nicht erlaubt"), which blocked the ERiC check for any UStVA.
         vorgang: 'send-Auth',
         testMode: config.test_mode,
         herstellerId,
@@ -185,33 +182,6 @@ export function buildUstvaEds(aggregate: UstvaAggregate, config: ElsterConfig, o
 function erstellungsdatumYyyymmdd(): string {
     const d = new Date();
     return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
-}
-
-/**
- * Generate output filename for the period (e.g. ustva-2025-1.xml for Q1, ustva-2025-3.xml for March).
- */
-export function getUstvaOutputFilename(period: ElsterConfig['period']): string {
-    const { year, quarter, month } = period;
-    if (quarter != null) {
-        return `ustva-${year}-Q${quarter}.xml`;
-    }
-    if (month != null) {
-        return `ustva-${year}-${String(month).padStart(2, '0')}.xml`;
-    }
-    return `ustva-${year}.xml`;
-}
-
-/**
- * Write USt-VA XML to the configured output directory. Creates directory if needed.
- * Uses Latin-1 byte output so that ISO-8859-15 compatible readers accept it (ASCII subset).
- */
-export function writeUstvaXml(aggregate: UstvaAggregate, config: ElsterConfig, outputPath?: string): string {
-    const xml = buildUstvaXml(aggregate, config);
-    const dir = config.output_directory;
-    const filename = outputPath ?? join(dir, getUstvaOutputFilename(config.period));
-    mkdirSync(dir, { recursive: true });
-    writeFileSync(filename, xml, 'utf-8');
-    return filename;
 }
 
 /**
@@ -253,7 +223,7 @@ export function buildUstvaPortalUploadForPeriod(
 ): { filename: string; xml: string; bytes: Uint8Array } {
     const config: ElsterConfig = { ...baseConfig, schema_version: period.year, period };
     const xml = buildUstvaXml(aggregate, config);
-    const filename = getUstvaOutputFilename(config.period);
+    const filename = `ustva-${periodLabel(config.period)}.xml`;
     const bytes = Uint8Array.from(xml, (ch) => ch.charCodeAt(0));
     return { filename, xml, bytes };
 }

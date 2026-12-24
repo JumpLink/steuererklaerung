@@ -1,5 +1,5 @@
 /**
- * The catalog actions of the parity gaps, slice 3b (ADR 0006 step 2d-3b).
+ * The catalog actions of the CLI gaps, slice 3b (ADR 0006 step 2d-3b).
  *
  * The slice before closed the gaps that live on the person's own disk. This one closes the gaps
  * that reach OUT: the mailbox, Paperless, INWX, Qonto, the transaction sync, the filing protocol
@@ -36,14 +36,13 @@
  *
  * A file-producing action takes an `outputPath` and returns the path, its size and a one-line
  * summary — never the file's body. Without an `outputPath` the file goes into the workspace's
- * export directory.
+ * export directory. An agent's tool has no `outputPath`.
  */
 
-import { mkdirSync, statSync } from 'node:fs';
+import { mkdirSync } from 'node:fs';
 
 import { z } from 'zod';
 
-import { defaultDataDir } from '../../paths.ts';
 import { loadManifest } from '../../config/manifest.ts';
 import { defaultEntityFor } from '../../config/entities.ts';
 import { loadPaperlessConfig } from '../../config/accessors.ts';
@@ -79,6 +78,7 @@ import { importProtokolle } from '../../actions/filing-import.ts';
 import { matchQontoPaperless } from '../../actions/sync/match-qonto-paperless.ts';
 import { runAutoMatch } from '../../actions/sync/auto-match.ts';
 import { defineCatalogAction } from './group.ts';
+import { exportDir, fileSize, summarize } from './export-files.ts';
 
 // ── The helpers ─────────────────────────────────────────────────────────────────────────────────
 
@@ -101,31 +101,6 @@ function extractFields(type: InvoiceDocumentTypeKey, input: z.infer<typeof extra
     const typeId = config.document_type_ids[type] || configMissingError(`document_type_ids.${type}`);
     const { force, ...options } = input;
     return extractInvoiceFields(config, typeId, { ...options, onlyMissing: !force, signal });
-}
-
-/**
- * Where a derived file goes when the caller names no path: the workspace's **export directory**.
- *
- * `<dataDir>/exports/` — the data directory is the app's own, so the file lands beside the ledger
- * it was derived from and never in the user's documents folder. The directory is created on demand.
- */
-export function exportDir(): string {
-    return `${defaultDataDir()}/exports`;
-}
-
-/** The size of a written file, in bytes — the answer says how big the file is without carrying it. */
-function fileSize(path: string): number {
-    try {
-        return statSync(path).size;
-    } catch {
-        return 0;
-    }
-}
-
-/** A one-line summary of what was written — the agent's proof that the write happened. */
-function summarize(label: string, path: string, size: number, extra?: string): string {
-    const kb = size >= 1024 ? `${(size / 1024).toFixed(1)} kB` : `${size} B`;
-    return extra ? `${label} → ${path} (${kb}) — ${extra}` : `${label} → ${path} (${kb})`;
 }
 
 /**
@@ -165,7 +140,7 @@ function outputDirFor(outputPath: string | undefined): string {
 // ── The actions ─────────────────────────────────────────────────────────────────────────────────
 
 /**
- * The catalog actions of the parity gaps, slice 3b.
+ * The catalog actions of the CLI gaps, slice 3b.
  *
  * They are returned as a list, not registered one by one: the catalog's own index registers them,
  * so the names live in one place and the definitions stay together.
@@ -522,7 +497,7 @@ const GAP_ACTIONS_3B = {
         group: 'invoices',
         name: 'download_inwx_invoices',
         description:
-            "Download the invoice PDFs of the INWX domain registrar into a local directory. The INWX credentials come from the environment, never from the input. Without an outputPath the files go into the workspace's export directory. The answer names every file with its size — never the file's body. Writes the local disk.",
+            "Download the invoice PDFs of the INWX domain registrar into a local directory. The INWX credentials come from the environment, never from the input. The files go into the workspace's export directory unless the person names another one. The answer names every file with its size — never the file's body. Writes the local disk.",
         schemaVersion: 1,
         input: z.object({
             outputPath: z
@@ -538,6 +513,8 @@ const GAP_ACTIONS_3B = {
                 .describe('Only these invoice ids (the provider invoice id). Omit for all of them.'),
         }),
         effects: 'external',
+        // The file replaces what is there, so where it goes is the person's choice.
+        agentOmittedFields: ['outputPath'],
         run: async (input) => {
             const provider = createInwxProvider();
             const outputDir = outputDirFor(input.outputPath);

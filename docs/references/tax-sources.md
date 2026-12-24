@@ -392,7 +392,7 @@ Code: `app/src/core/elster/vorsteuer-ohne-zahlung.ts`, Config `adjustments.vorst
 ## Betriebsaufgabe — Aufgabebilanz und Übergangsgewinn
 
 Abrufstand 2026-11-03. Umgesetzt in `app/src/core/elster/aufgabebilanz.ts`
-(`steuer elster aufgabebilanz report`).
+(`steuer aufgabebilanz_report`).
 
 | Regel | App-Umsetzung | Quelle |
 |---|---|---|

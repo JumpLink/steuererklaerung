@@ -1,20 +1,15 @@
 /**
- * The catalog actions of the last exempt CLI rows (issue #304, PR 2).
- *
- * Every row of the parity table that was `exempt` because "the action does not exist" becomes an
- * action here, so the generated `steuer <action>` can run it and a later PR can delete the German
- * command. Where an existing action carried the row, it GREW as a superset instead (see
- * `index.ts`: `decide_approval_request`, `restore_backup`, `acknowledge_privacy`, `save_eric_home`,
- * `submit_filing`).
+ * The catalog actions that began as CLI commands without one (issue #304): the archive key, the keyring
+ * entries, the ERiC installation, the Kontoabfrage, the calendar feeds and the reminders.
  *
  * ## Rules this file keeps
  *
  *   - A secret is a FIELD (`passphrase`, `password`, `pin`), never a prompt inside the action. The
  *     action does no terminal I/O; the CLI frontend reads the secret.
- *   - The action calls the same core function the German command called. The few lines that were
+ *   - The action calls the same core function as the desktop. The few lines that were
  *     frontend logic (the ERiC smoke test, the Kontoabfrage flow) live here as functions with
  *     injectable dependencies, so a test runs them without ERiC, the keyring or the network.
- *   - Person-only where the row said so: the archive key, the keyring entries and the ERiC
+ *   - Person-only: the archive key, the keyring entries and the ERiC
  *     installation are the person's own.
  */
 
@@ -29,7 +24,7 @@ import { loadManifest } from '../../config/manifest.ts';
 import { defaultEntityFor } from '../../config/entities.ts';
 import { loadPaperlessConfig, resolveEntityElster } from '../../config/index.ts';
 import { getEricStatus, parseEricVersion, applyEricHome } from '../../actions/elster/eric-status.ts';
-import { ericWarningText, outdatedWarning } from '../../actions/elster/eric-warnings.ts';
+import { ericVersionLabel, ericWarningText, outdatedWarning } from '../../actions/elster/eric-warnings.ts';
 import { buildKontoabfrageEds, KONTOABFRAGE_DATENART_VERSION } from '../../elster/kontoabfrage-xml.ts';
 import type { KontoabfrageQuery, KontoabfrageSteuerart } from '../../elster/kontoabfrage-xml.ts';
 import { fehlendeAnmeldungen, parseKontoabfrage } from '../../elster/kontoabfrage-parse.ts';
@@ -50,7 +45,7 @@ import { defineCatalogAction } from './group.ts';
 /**
  * What the ERiC-dependent actions call — a test swaps it so no native library loads.
  *
- * `status` and `apply` belong to the ERiC probe of `save_eric_home`; `account` belongs to the
+ * `status` and `apply` belong to the ERiC probe of `read_eric_status`; `account` belongs to the
  * Kontoabfrage (`query_tax_account`), which validates and sends the request through the same
  * native binding.
  */
@@ -65,32 +60,15 @@ export const ericDeps: {
 };
 
 /**
- * The ERiC that would be used for an entity — its version in both numberings, its folder and
- * whether it looks out of date.
- *
- * The German `elster eric` did two things: it saved the folder (when asked) and then showed the
- * ERiC in use. `save_eric_home` grew the second half as `showStatus`, so the folder the entity
- * points at is applied before the probe — the status is about the ERiC that would really run.
- *
- * The probe goes through {@link ericDeps}, so a test swaps it and no native library loads.
+ * The ERiC that would be used for an entity: its version in both numberings, its folder and whether it
+ * looks out of date. The folder the entity points at is applied first, so the answer is about the ERiC
+ * that would really run.
  */
-export async function ericStatusOf(entityId: string): Promise<unknown> {
+async function ericStatusOf(entityId: string) {
     const config = resolveEntityElster(entityId);
     if (config) ericDeps.apply(config);
-    const status = await ericDeps.status();
-    return {
-        available: status.available,
-        version: status.version,
-        release: status.release,
-        ericHome: status.ericHome,
-        libPath: status.libPath,
-        logPath: status.logPath,
-        source: status.source,
-        bundled: status.bundled,
-        missing: status.missing,
-        pluginCount: status.pluginCount,
-        warnings: status.warnings,
-    };
+    const { plugins: _plugins, warnings, ...status } = await ericDeps.status();
+    return { ...status, label: ericVersionLabel(status.version), warnings: warnings.map(ericWarningText) };
 }
 
 function defaultEntityId(): string {
@@ -406,6 +384,24 @@ const GAP_ACTIONS_4 = {
             }
             return { entityId, stored: true };
         },
+    }),
+
+    read_eric_status: defineCatalogAction({
+        group: 'elster',
+        name: 'read_eric_status',
+        description:
+            'The ERiC library in use: whether it loads (`available`), its version, its folder and where that folder comes from, the missing files and what looks out of date (`warnings`). Read-only.',
+        schemaVersion: 1,
+        input: z.object({
+            entityId: z
+                .string()
+                .min(1)
+                .optional()
+                .describe('The entity (workspace) whose ERiC folder counts. Omit for the default entity.'),
+        }),
+        effects: 'read',
+        network: false,
+        run: (input) => ericStatusOf(input.entityId ?? defaultEntityId()),
     }),
 
     manage_elster_pin: defineCatalogAction({

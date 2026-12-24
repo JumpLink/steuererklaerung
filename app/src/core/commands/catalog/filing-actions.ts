@@ -19,20 +19,23 @@ import { z } from 'zod';
 
 import { assistantSessionId } from '../../actions/assistant/change-log.ts';
 import { requestSubmission } from '../../actions/assistant/submission-request.ts';
-import { createSnapshotInput } from './schemas.ts';
-import { defineCatalogAction } from './group.ts';
+import { monthSchema, quarterSchema } from './report-scope.ts';
+import { createSnapshotInput, filingFormSchema, PERIOD_HELP } from './schemas.ts';
+import { defineCatalogAction, notOkRejection } from './group.ts';
 import { isSnapshotStale, listFilingSnapshots } from '../../actions/elster/snapshots.ts';
-import { evaluateSubmissionGate, getSignoffStatus, revokeFilingSignoff } from '../../actions/elster/signoffs.ts';
-import { evaluateSubmitReadiness } from '../../actions/elster/submit.ts';
-import { recordWebFiling, WEB_FILING_FORMS } from '../../actions/elster/web-filing.ts';
+import {
+    evaluateSubmissionGate,
+    getSignoffStatus,
+    listFilingSignoffs,
+    revokeFilingSignoff,
+} from '../../actions/elster/signoffs.ts';
+import { evaluateSubmitReadiness, validateFilingSnapshot } from '../../actions/elster/submit.ts';
+import { recordWebFiling } from '../../actions/elster/web-filing.ts';
 import { getZvE, listZvE } from '../../actions/zve.ts';
-
-/** The returns that have an ELSTER XML builder, and so a snapshot. */
-const FILING_FORMS = ['ustva', 'euer', 'uste', 'gewst', 'feststellung'] as const;
 
 const entityId = createSnapshotInput.shape.entityId;
 const year = createSnapshotInput.shape.year;
-const formType = z.enum(FILING_FORMS).describe('The return: ustva, euer, uste, gewst or feststellung.');
+const formType = filingFormSchema;
 
 /** A snapshot without its (large) XML body. */
 function withoutXml<T extends { xml?: unknown }>(snapshot: T | null | undefined): Omit<T, 'xml'> | null {
@@ -41,12 +44,7 @@ function withoutXml<T extends { xml?: unknown }>(snapshot: T | null | undefined)
     return rest;
 }
 
-const periodField = z
-    .string()
-    .optional()
-    .describe(
-        'USt-VA only: which period, e.g. "2025-Q1". Omit for the annual forms. Without it a periodic form resolves to the NEWEST snapshot of that form — after a later quarter was captured, that is the wrong one.',
-    );
+const periodField = z.string().optional().describe(PERIOD_HELP);
 
 /** The actions of this module, in the order the catalog registers them. */
 export function listFilingActions() {
@@ -85,20 +83,27 @@ const FILING_ACTIONS = {
         group: 'filing',
         name: 'read_signoff_status',
         description:
-            'Read the fingerprint-bound sign-off status and the submission gate of an entity, a year and a return. Returns the latest snapshot (XML body omitted), the latest sign-off, `valid` (a non-revoked sign-off bound to the latest snapshot with no data drift since), `stale` (the snapshot drifted), a German `reason`, and `gate`: `{ unlocked, blockers[] }` — the submission is unlocked ONLY when a valid, non-stale sign-off exists and the cross-checks were clean. A later data edit re-locks the gate. Read-only over the local store.',
-        schemaVersion: 2,
-        input: z.object({ entityId, year, formType }),
+            'Read the fingerprint-bound sign-off status and the submission gate of an entity, a year and a return. Returns the latest snapshot (XML body omitted), the latest sign-off, `valid` (a non-revoked sign-off bound to the latest snapshot with no data drift since), `stale` (the snapshot drifted), a German `reason`, and `gate`: `{ unlocked, blockers[] }` — the submission is unlocked ONLY when a valid, non-stale sign-off exists and the cross-checks were clean. A later data edit re-locks the gate. `history` lists every sign-off of the return, newest first, the revoked ones too. Read-only over the local store.',
+        schemaVersion: 3,
+        input: z.object({ entityId, year, formType, period: periodField }),
         effects: 'read',
         network: false,
         requiresCapability: 'taxFiling',
         run: (input) => {
-            const status = getSignoffStatus({ entity: input.entityId, year: input.year, formType: input.formType });
-            const gate = evaluateSubmissionGate({
+            const scope = {
                 entity: input.entityId,
                 year: input.year,
                 formType: input.formType,
-            });
-            return { ...status, snapshot: withoutXml(status.snapshot), gate };
+                period: input.period,
+            };
+            const status = getSignoffStatus(scope);
+            const history = listFilingSignoffs(input.entityId, input.year, input.formType);
+            return {
+                ...status,
+                snapshot: withoutXml(status.snapshot),
+                gate: evaluateSubmissionGate(scope),
+                history: input.period ? history.filter((h) => h.period === input.period) : history,
+            };
         },
     }),
 
@@ -131,6 +136,10 @@ const FILING_ACTIONS = {
             mode: z.enum(['test', 'live']).optional().describe('The send mode to evaluate. Default: test.'),
             period: periodField,
             snapshotId: z.string().optional().describe('The snapshot to check. Default: the latest of that return.'),
+            isCorrection: z
+                .boolean()
+                .optional()
+                .describe('Check a send that corrects a return that was filed already.'),
         }),
         effects: 'read',
         network: false,
@@ -144,21 +153,52 @@ const FILING_ACTIONS = {
                 mode: input.mode ?? 'test',
                 snapshotId: input.snapshotId,
                 allowLive: input.mode === 'live',
+                isCorrection: input.isCorrection,
             });
             return { ...readiness, snapshot: withoutXml(readiness.snapshot) };
         },
+    }),
+
+    validate_filing_snapshot: defineCatalogAction({
+        group: 'filing',
+        name: 'validate_filing_snapshot',
+        description:
+            'Check a captured filing snapshot with the local ERiC library, without a transmission and without a PIN, and mark it `validated` when it passes. A live transmission needs a validated snapshot. Returns `ok`, the status of the snapshot, the message and the hints of ERiC.',
+        schemaVersion: 1,
+        input: z.object({
+            entityId,
+            year,
+            formType,
+            period: periodField,
+            snapshotId: z.string().optional().describe('The snapshot to check. Default: the latest of that return.'),
+        }),
+        effects: 'external',
+        onCopy: 'live',
+        idempotent: true,
+        requiresCapability: 'electronicFiling',
+        rejection: notOkRejection,
+        run: (input) =>
+            validateFilingSnapshot({
+                entity: input.entityId,
+                year: input.year,
+                formType: input.formType,
+                period: input.period,
+                snapshotId: input.snapshotId,
+            }),
     }),
 
     record_web_filing: defineCatalogAction({
         group: 'filing',
         name: 'record_web_filing',
         description:
-            'Record a completed Mein-ELSTER web-form submission (the annual returns are typed in by hand, so the tooling otherwise never learns they were filed). It captures a FRESH snapshot of the current figures, marks it `submitted` with the Transferticket and the date (source web-form, distinct from an ERiC send) and records the filing register row, so list_filings shows the obligation as done. The Transferticket is required and never invented: it comes off the Übertragungsprotokoll. `est` has no XML builder, so it records the register row only. The snapshot XML is omitted from the answer.',
-        schemaVersion: 2,
+            'Record a completed Mein-ELSTER web-form submission (the annual returns are typed in by hand, so the tooling otherwise never learns they were filed). It captures a FRESH snapshot of the current figures, marks it `submitted` with the Transferticket and the date (source web-form, distinct from an ERiC send) and records the filing register row, so list_filings shows the obligation as done. The Transferticket is required and never invented: it comes off the Übertragungsprotokoll. A USt-VA needs its `quarter` or its `month`. `est` records the register row only. The snapshot XML is omitted from the answer.',
+        schemaVersion: 3,
         input: z.object({
             entityId,
             year,
-            formType: z.enum(WEB_FILING_FORMS).describe('The return: ustva, euer, uste, gewst, feststellung or est.'),
+            formType,
+            quarter: quarterSchema,
+            month: monthSchema,
             transferticket: z.string().min(1).describe('The ELSTER Transferticket from the Übertragungsprotokoll.'),
             date: z
                 .string()
@@ -183,6 +223,8 @@ const FILING_ACTIONS = {
             const result = await recordWebFiling({
                 entity: input.entityId,
                 year: input.year,
+                quarter: input.quarter,
+                month: input.month,
                 form: input.formType,
                 transferticket: input.transferticket,
                 date: input.date,
@@ -244,7 +286,7 @@ const FILING_ACTIONS = {
             entityId,
             formType: formType.describe('Which return.'),
             year,
-            period: z.string().optional().describe('USt-VA only: YYYY-Qn or YYYY-MM'),
+            period: periodField,
             mode: z.enum(['test', 'live']).default('test').describe('test = Testmerker, live = real'),
         }),
         effects: 'external',

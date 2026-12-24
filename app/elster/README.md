@@ -6,22 +6,22 @@ only tracked file). It holds two kinds of non-committable things:
 | Path | What | Why ignored |
 |------|------|-------------|
 | `runtime/` | the **user-provided ERiC runtime** (`lib/libericapi.so` + `lib/plugins/…`) — the default `ERIC_HOME` | ERiC is proprietary and not committed (see below) |
-| `downloads/` | the ERiC `.jar` you downloaded from elster.de, consumed by `elster setup` | same |
+| `downloads/` | the ERiC `.jar` you downloaded from elster.de, consumed by `setup_eric` | same |
 | `ERiC-*`, `*.jar`, `*.zip` | the extracted ERiC distribution + its docs/schemas | same |
 | `*.xml` | generated ELSTER submission files (Anlage EÜR / USt / GewSt / Feststellung) | contain **real tax data** |
 
-## You only need ERiC for `validate-eric` / submission
+## You only need ERiC for `validate_*_eric` / submission
 
 Bookkeeping, the EÜR/USt/GewSt/Feststellung computation, **XML generation**, the
 Datenblätter and the whole test suite all run **without** ERiC. Only
-`elster … validate-eric` (ERiC plausibility checks) and electronic submission need
+`validate_*_eric` (ERiC plausibility checks) and electronic submission need
 the native library — and the loader degrades to an actionable message if it's absent.
 
 ## Getting ERiC (bring your own)
 
 1. Register as a developer and accept the licence at
    <https://www.elster.de/elsterweb/entwickler/infoseite/eric>.
-2. Put the downloaded `.jar` in `downloads/` and run `steuererklaerung-cli elster setup`
+2. Put the downloaded `.jar` in `downloads/` and run `steuererklaerung setup_eric`
    (extracts into `runtime/`), **or** point `ERIC_HOME` at an existing install
    (the directory containing `lib/libericapi.so`).
 3. Build the GJS binding once: `gjsify run -w @steuererklaerung/eric build:meson`

@@ -107,30 +107,3 @@ export function elsterStammdaten(entityId: string): ElsterStammdaten {
     }
     return buildStammdaten(scope.elster, entityId);
 }
-
-/** Print the master data as an aligned key/value block (CLI). */
-export function printStammdaten(s: ElsterStammdaten): void {
-    const versteuerung = s.versteuerung === 'ist' ? 'Ist-Versteuerung (§20 UStG)' : 'Soll-Versteuerung';
-    const rows: Array<[string, string]> = [
-        ['Entität', s.entityId],
-        ['Name', s.name ?? '—'],
-        ['Art (Tätigkeit)', s.art ?? '—'],
-        ['Straße', s.anschrift.strasse ?? '—'],
-        ['Hausnummer', s.anschrift.hausnummer ?? '—'],
-        ['PLZ', s.anschrift.plz ?? '—'],
-        ['Ort', s.anschrift.ort ?? '—'],
-        ['Steuernummer', s.steuernummer || '—'],
-        ['  ↳ ELSTER (13-stellig)', s.steuernummerElster ?? '—'],
-        ['Finanzamt (BUFA-Nr.)', s.finanzamtBufa ?? '—'],
-        ['USt-IdNr', s.ustIdNr ?? '—'],
-        ['W-IdNr', s.wIdNr ?? '— (ggf. beim BZSt nachsehen — NICHT die USt-IdNr)'],
-        ['Rechtsform', s.rechtsform ?? '— (Vorgabe 270 = GbR)'],
-        ['Einkunftsart', s.einkunftsart ?? '— (Vorgabe 2 = Gewerbebetrieb)'],
-        ['Betriebsaufgabe (Ende)', s.businessEndDate ?? '—'],
-        ['Versteuerung', versteuerung],
-    ];
-    console.log(`\nELSTER-Stammdaten — ${s.entityId}`);
-    console.log('='.repeat(60));
-    for (const [k, v] of rows) console.log(`  ${k.padEnd(26)}${v}`);
-    console.log('');
-}

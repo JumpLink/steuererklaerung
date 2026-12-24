@@ -7,7 +7,7 @@
  *   3. ERIC_HOME environment variable
  *   4. the copy bundled with the application (`<prefix>/lib/steuererklaerung/eric/<platform>/`)
  *   5. <cwd>/elster/runtime  (the steuererklaerung CLI is normally run from app/) when it exists
- *   6. the user's data directory (`ericDataDir()`), where `elster setup` puts a JAR it unpacked
+ *   6. the user's data directory (`ericDataDir()`), where `setup_eric` puts a JAR it unpacked
  *
  * The cwd and data-directory entries are NOT derived from import.meta.url: this module is bundled
  * for GJS (the bundle path is not the project path) and lives in its own package, so a
@@ -221,7 +221,7 @@ also musst du es selbst holen:
 1. Von https://www.elster.de/elsterweb/entwickler/infoseite/eric herunterladen
    (Registrierung als Entwickler und Zustimmung zur Lizenz nötig)
 2. Die JAR-Datei für dein Betriebssystem in ${join(appDataDir(), 'downloads')} ablegen und
-   "steuererklaerung elster setup" ausführen — oder das Archiv selbst nach ${ericDataDir()}
+   "steuererklaerung setup_eric" ausführen — oder das Archiv selbst nach ${ericDataDir()}
    entpacken, sodass dort lib/ (Windows: dll/) mit der ERiC-Bibliothek liegt
 
 Oder ERIC_HOME auf ein vorhandenes ERiC zeigen lassen.`;

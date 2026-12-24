@@ -15,7 +15,6 @@ const config: ElsterConfig = {
     tax_number: '18/815/08152',
     schema_version: 2025,
     period: { year: 2025, quarter: 1 },
-    output_directory: '/tmp',
     test_mode: true,
     taxation_basis: 'ist',
     ust_dauerfristverlaengerung: false,
@@ -127,7 +126,7 @@ export default async () => {
             // ERiC compares the two and rejects a mismatch: Fehler 89, "Die angegebenen
             // Identifikationsnummern des Softwareherstellers in Vorsatz und Kz 09 (Satz2)
             // unterscheiden sich". Kz09 was hardcoded '00000' while the envelope carried the
-            // configured id, so validate-eric failed for every entity that sets one — invisible
+            // configured id, so the ERiC check failed for every entity that sets one — invisible
             // for as long as the returns went out through the Mein-ELSTER XML import.
             const xml = buildUstvaEds(aggregate, { ...config, hersteller_id: '12345' });
             expect(xml).toContain('<HerstellerID>12345</HerstellerID>');

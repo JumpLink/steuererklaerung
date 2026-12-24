@@ -37,11 +37,8 @@ import { z } from 'zod';
 
 import { defineCatalogAction } from './group.ts';
 import { loadPaperlessConfig } from '../../config/accessors.ts';
-import { loadManifest } from '../../config/manifest.ts';
-import { resolveEntity } from '../../config/accessors.ts';
-import { defaultEntityFor, requireEntity, resolveEntityAccounts } from '../../config/entities.ts';
-import { getManifestPath } from '../../config/index.ts';
-import { transactionsSummary } from '../../actions/transactions.ts';
+import { entityUsesPaperless } from '../../actions/elster/ustva.ts';
+import { accountKeysSchema, accountsOf, businessEntitySchema, reportEntity, taxYearSchema } from './report-scope.ts';
 import { explainFigure, listFigures } from '../../actions/elster/explain.ts';
 import { computeCrossChecks } from '../../actions/elster/cross-checks.ts';
 import { elsterStammdaten } from '../../actions/elster/stammdaten.ts';
@@ -59,83 +56,13 @@ import {
     projektErgebnisFor,
     zuPruefenFor,
 } from '../../actions/elster/elster-views.ts';
-import type { ElsterConfig } from '../../config/schema/elster.ts';
 import { decidedByOf } from '../decided-by.ts';
-
-/** The year a report is about. */
-const yearSchema = z.number().int().min(1990).max(2100).describe('The tax year the report is about, e.g. 2025.');
-
-/** The account scope of a report: an explicit list wins; otherwise the named entity's accounts. */
-const accountKeysSchema = z
-    .array(z.string())
-    .optional()
-    .describe('The account keys to include, e.g. ["camt:artcode:Giro"]. Omit to use the named entity’s own accounts.');
 
 /** The manifest path, so a test can point the read at a fixture. */
 const manifestPathSchema = z
     .string()
     .optional()
     .describe('Path to the manifest (steuererklaerung.json). Defaults to the app’s own manifest path.');
-
-/**
- * The ELSTER config of the report's entity — fail-loud when the entity has none.
- *
- * The same rule the other report actions apply: a report without a config computes against the
- * wrong scope, so it refuses instead of guessing.
- */
-function reportElsterConfig(entityId: string | undefined, path?: string): ElsterConfig {
-    const manifest = loadManifest(path ?? getManifestPath());
-    const entity = entityId ? requireEntity(manifest, entityId) : defaultEntityFor(manifest, undefined);
-    const resolved = resolveEntity(manifest, entity.id);
-    if (!resolved.elster) {
-        throw new Error(
-            `Entität '${resolved.id}' hat keine ELSTER-Config (elster-Abschnitt im steuererklaerung.json fehlt).`,
-        );
-    }
-    return resolved.elster;
-}
-
-/**
- * The ELSTER config of the report's entity — TOLERANT, like the tool it replaces.
- *
- * Some reports work without a config: the EÜR then has no year-end adjustments (a raw cash view)
- * and the cross-checks skip the USt/Feststellung checks instead of failing. The report says so
- * (`adjustmentsApplied=false`, status `info`) — so the caller learns that the figures are not the
- * final ones.
- */
-function optionalElsterConfig(entityId: string | undefined, path?: string): ElsterConfig | undefined {
-    try {
-        return reportElsterConfig(entityId, path);
-    } catch {
-        return undefined;
-    }
-}
-
-/**
- * The account scope for a report: the explicit keys, else the entity's own accounts expanded
- * against the store's real keys.
- */
-function reportAccountKeys(
-    explicit: string[] | undefined,
-    entityId: string | undefined,
-    path?: string,
-): string[] | undefined {
-    if (explicit?.length) return explicit;
-    if (!entityId) return undefined;
-    const manifest = loadManifest(path ?? getManifestPath());
-    const entity = requireEntity(manifest, entityId);
-    const keys = resolveEntityAccounts(
-        entity,
-        transactionsSummary().accounts.map((a) => a.accountKey),
-    );
-    if (keys.length === 0) {
-        throw new Error(
-            `Entität '${entityId}' hat keine Konten im Store (accounts: ${entity.accounts.join(', ') || '—'}). ` +
-                'Erst Transaktionen importieren/synchronisieren oder accountKeys explizit setzen.',
-        );
-    }
-    return keys;
-}
 
 /**
  * The interval of a recurring-cost series: the action speaks English, the core speaks German.
@@ -163,8 +90,7 @@ export const ELSTER_ACTIONS = {
     // ── The reads beside the reports ────────────────────────────────────────────────────────
 
     /**
-     * The drill-down of one figure of the EÜR — the same core function the CLI's
-     * `elster explain` calls.
+     * The drill-down of one figure of the EÜR.
      */
     explain_figure: defineCatalogAction({
         group: 'elster',
@@ -173,7 +99,7 @@ export const ELSTER_ACTIONS = {
             'Resolve one figure of the yearly EÜR into its derivation: the value, the formula and every contributing booking with its origin (a receipt, a rule or unclassified), the linked document and the signed net and VAT. With `list` the available figure references of the year are named instead. Read-only: nothing is written and nothing is journaled.',
         schemaVersion: 1,
         input: z.object({
-            year: yearSchema,
+            year: taxYearSchema,
             figure: z
                 .string()
                 .optional()
@@ -184,29 +110,29 @@ export const ELSTER_ACTIONS = {
                 .boolean()
                 .optional()
                 .describe('Name the available figure references of the year instead of explaining one.'),
-            entityId: z
-                .string()
-                .optional()
-                .describe('The workspace entity to report on. Omit for the default business entity.'),
+            entityId: businessEntitySchema,
             accountKeys: accountKeysSchema,
             path: manifestPathSchema,
         }),
         effects: 'read',
         network: true,
         run: async (input) => {
-            const elster = optionalElsterConfig(input.entityId, input.path);
-            const scope = reportAccountKeys(input.accountKeys, input.entityId, input.path);
-            if (input.list) {
-                return listFigures(loadPaperlessConfig(), input.year, { accountKeys: scope, elster });
-            }
+            const entity = reportEntity(input.entityId, 'business', input.path);
+            // Without an ELSTER config the figures are the raw cash view; the answer says so
+            // (`adjustmentsApplied: false`).
+            const scope = {
+                accountKeys: accountsOf(entity, input.accountKeys),
+                elster: entity.elster,
+                noPaperless: !entityUsesPaperless(entity.id),
+            };
+            if (input.list) return listFigures(loadPaperlessConfig(), input.year, scope);
             if (!input.figure) {
                 throw new Error('Provide `figure` (a figure reference) or set `list: true`.');
             }
             return explainFigure(loadPaperlessConfig(), input.figure, {
+                ...scope,
                 year: input.year,
-                accountKeys: scope,
-                elster,
-                entity: input.entityId,
+                entity: entity.id,
             });
         },
     }),
@@ -251,7 +177,7 @@ export const ELSTER_ACTIONS = {
                 .string()
                 .optional()
                 .describe('The workspace entity to answer for. Omit for the first entity with an ELSTER config.'),
-            year: yearSchema,
+            year: taxYearSchema,
             today: z
                 .string()
                 .regex(/^\d{4}-\d{2}-\d{2}$/)
@@ -287,7 +213,7 @@ export const ELSTER_ACTIONS = {
                 .string()
                 .optional()
                 .describe('The workspace entity to answer for. Omit for the first entity with an ELSTER config.'),
-            year: yearSchema,
+            year: taxYearSchema,
         }),
         effects: 'read',
         network: true,
@@ -308,7 +234,7 @@ export const ELSTER_ACTIONS = {
                 .string()
                 .optional()
                 .describe('The workspace entity to answer for. Omit for the first entity with an ELSTER config.'),
-            year: yearSchema,
+            year: taxYearSchema,
         }),
         effects: 'read',
         network: true,
@@ -329,7 +255,7 @@ export const ELSTER_ACTIONS = {
                 .string()
                 .optional()
                 .describe('The workspace entity to answer for. Omit for the first entity with an ELSTER config.'),
-            year: yearSchema,
+            year: taxYearSchema,
             transactionId: z
                 .string()
                 .optional()
@@ -354,7 +280,7 @@ export const ELSTER_ACTIONS = {
                 .string()
                 .optional()
                 .describe('The workspace entity to answer for. Omit for the first entity with an ELSTER config.'),
-            year: yearSchema,
+            year: taxYearSchema,
             projectId: z.string().optional().describe('Only this project (and the rule preview target).'),
             transactionIds: z.array(z.string()).optional().describe('The bookings of the project-rule preview.'),
             pattern: z.string().optional().describe('Override the proposed pattern of the preview.'),
@@ -390,8 +316,7 @@ export const ELSTER_ACTIONS = {
     }),
 
     /**
-     * The ELSTER master data of one entity — the same core function the CLI's `elster stammdaten`
-     * calls.
+     * The ELSTER master data of one entity.
      */
     read_master_data: defineCatalogAction({
         group: 'elster',
@@ -400,17 +325,16 @@ export const ELSTER_ACTIONS = {
             'The ELSTER master data of one entity: the name, the kind of business, the address as separate fields, the tax number (plus the derived form number and the tax office number), the VAT id, the W-IdNr, the legal form, the kind of income and the kind of taxation. Read-only: nothing is written and nothing is journaled.',
         schemaVersion: 1,
         input: z.object({
-            entityId: z.string().describe('The workspace entity to read, by its id in the manifest.'),
+            entityId: businessEntitySchema,
         }),
         effects: 'read',
         requiresCapability: 'taxFiling',
         network: false,
-        run: (input) => elsterStammdaten(input.entityId),
+        run: (input) => elsterStammdaten(reportEntity(input.entityId, 'business').id),
     }),
 
     /**
-     * The readiness cross-checks of a tax year — the same core function the CLI's `elster crosscheck`
-     * calls.
+     * The readiness cross-checks of a tax year.
      */
     compute_cross_checks: defineCatalogAction({
         group: 'elster',
@@ -419,28 +343,27 @@ export const ELSTER_ACTIONS = {
             'The readiness cross-checks of a tax year: the reports reconciled against each other — the quarterly VAT returns against the annual one, the tax account against the declared VAT, the EÜR profit against the determination sheet, the completeness of the bookings and the VAT reconciliation. Each check answers with its status (ok, warn, error or info), what was expected and what was found. A check that does not apply answers with the status info. Read-only.',
         schemaVersion: 1,
         input: z.object({
-            year: yearSchema,
-            entityId: z
-                .string()
-                .optional()
-                .describe('The workspace entity to report on. Omit for the default business entity.'),
+            year: taxYearSchema,
+            entityId: businessEntitySchema,
             accountKeys: accountKeysSchema,
             path: manifestPathSchema,
         }),
         effects: 'read',
         requiresCapability: 'taxFiling',
         network: true,
-        run: async (input) =>
-            computeCrossChecks(loadPaperlessConfig(), {
+        run: async (input) => {
+            const entity = reportEntity(input.entityId, 'business', input.path);
+            return computeCrossChecks(loadPaperlessConfig(), {
                 year: input.year,
-                accountKeys: reportAccountKeys(input.accountKeys, input.entityId, input.path),
-                elster: optionalElsterConfig(input.entityId, input.path),
-                entity: input.entityId,
-            }),
+                accountKeys: accountsOf(entity, input.accountKeys),
+                elster: entity.elster,
+                entity: entity.id,
+            });
+        },
     }),
 
     /**
-     * The decision log of one booking — the same core function the CLI's `elster reclassify` shows.
+     * The decision log of one booking.
      */
     read_decision_log: defineCatalogAction({
         group: 'elster',
@@ -461,8 +384,7 @@ export const ELSTER_ACTIONS = {
     }),
 
     /**
-     * The lock status of one entity-year — the same core function the CLI's `elster period status`
-     * calls.
+     * The lock status of one entity-year.
      */
     read_period_status: defineCatalogAction({
         group: 'elster',
@@ -472,7 +394,7 @@ export const ELSTER_ACTIONS = {
         schemaVersion: 1,
         input: z.object({
             entityId: z.string().describe('The entity the tax year belongs to, by its id in the manifest.'),
-            year: yearSchema,
+            year: taxYearSchema,
         }),
         effects: 'read',
         requiresCapability: 'taxFiling',
@@ -501,7 +423,7 @@ export const ELSTER_ACTIONS = {
                 .describe(
                     'The workspace entity the refund belongs to. Omit for the first entity with an ELSTER config.',
                 ),
-            year: yearSchema,
+            year: taxYearSchema,
             transactionId: z.string().describe('The id of the incoming refund.'),
             originalTransactionId: z.string().describe('The id of the debit to link the refund to.'),
             decidedBy: z.string().optional().describe('Who decided — a person id, "cli", "mcp" or a model id.'),
@@ -535,7 +457,7 @@ export const ELSTER_ACTIONS = {
                 .describe(
                     'The workspace entity the refund belongs to. Omit for the first entity with an ELSTER config.',
                 ),
-            year: yearSchema,
+            year: taxYearSchema,
             transactionId: z.string().describe('The id of the incoming refund.'),
             originalTransactionId: z.string().describe('The id of the candidate to reject.'),
             decidedBy: z.string().optional().describe('Who decided — a person id, "cli", "mcp" or a model id.'),

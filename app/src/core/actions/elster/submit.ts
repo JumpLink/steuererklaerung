@@ -26,6 +26,7 @@
 import { hasTestmerker, type EricSendResult } from '@steuererklaerung/eric';
 import {
     assertFormType,
+    assertSnapshotOf,
     getFilingSnapshot,
     isSnapshotStale,
     latestFilingSnapshot,
@@ -34,6 +35,8 @@ import {
     markFilingSnapshotSubmitting,
     markFilingSnapshotValidated,
     resolveEntityScope,
+    snapshotCoversPeriod,
+    snapshotPeriod,
     type FilingFormType,
     type FilingSnapshot,
 } from './snapshots.ts';
@@ -146,34 +149,6 @@ export function datenartVersionFor(form: FilingFormType, year: number, xml: stri
 }
 
 /**
- * Does a stored snapshot belong to the period being submitted?
- *
- * The double-live guard reads "Für diesen Zeitraum", but it used to compare nothing at all — it
- * asked only whether ANY snapshot of that entity/year/form was already submitted. For a quarterly
- * form that turned a guard against filing twice into a guard against filing at all: once Q1 was
- * sent, Q2, Q3 and Q4 of the same year were permanently refused.
- *
- * `period` was added to the snapshot row later than the first web-form recordings, so an older row
- * carries `null` there and keeps its label only in `figures.period`. Both are consulted; a row that
- * names neither cannot be shown to cover a specific period, so it does not block one.
- *
- * With no period asked for (an annual form) every snapshot of that form qualifies — there is only
- * one slot per year, which is exactly what the guard should protect.
- */
-export function snapshotCoversPeriod(
-    snapshot: { period?: string | null; figures?: unknown },
-    period: string | null | undefined,
-): boolean {
-    if (!period) return true;
-    return snapshotPeriod(snapshot) === period;
-}
-
-/** The sub-year period a snapshot names (`2026-Q3`), from its column or, for older rows, its figures. */
-export function snapshotPeriod(snapshot: { period?: string | null; figures?: unknown }): string | undefined {
-    return snapshot.period ?? (snapshot.figures as { period?: string } | undefined)?.period ?? undefined;
-}
-
-/**
  * The amount a filed return declares as owed, read off the snapshot that was transmitted.
  *
  * Only the two VAT forms name a payment: the USt-VA its `zahllast`, the annual USt its
@@ -240,6 +215,8 @@ export interface SubmitReadinessInputs {
      * the other forms. A correction without it reaches the Finanzamt as a second, unmarked return.
      */
     declaresBerichtigung?: boolean;
+    /** Live only: the snapshot to send is not the newest of its period, which is the one a release covers. */
+    notNewest?: boolean;
     /** Live only: the explicit opt-in. */
     allowLive?: boolean;
 }
@@ -282,7 +259,7 @@ export function computeSubmitReadiness(inp: SubmitReadinessInputs): { ready: boo
     if (inp.privacyNoticeMissing) {
         blockers.push(
             _(
-                'The privacy notice of the tax administration has not been confirmed yet — read and confirm it first (desktop: it appears before sending; CLI: `elster datenschutz`).',
+                'The privacy notice of the tax administration has not been confirmed yet — read and confirm it first (the app shows it before sending; in the terminal: `steuer acknowledge_privacy`).',
             ),
         );
     }
@@ -304,6 +281,13 @@ export function computeSubmitReadiness(inp: SubmitReadinessInputs): { ready: boo
     // 2. Live-only ladder: full release gate + test-first + no double-live + explicit opt-in.
     if (inp.mode === 'live') {
         if (inp.gate && !inp.gate.unlocked) blockers.push(...inp.gate.blockers);
+        if (inp.notNewest) {
+            blockers.push(
+                _(
+                    'This is not the newest snapshot of the period, and the release covers only the newest — send that one.',
+                ),
+            );
+        }
         if (inp.snapshot.status === 'draft') {
             blockers.push(
                 _('Snapshot not validated yet — validate/test it locally before the live submission (test first).'),
@@ -312,7 +296,7 @@ export function computeSubmitReadiness(inp: SubmitReadinessInputs): { ready: boo
         if (inp.alreadyFiled && !inp.isCorrection) {
             blockers.push(
                 _(
-                    'A snapshot for this period is already “submitted” — a second live submission is blocked. If this is meant to be a BERICHTIGUNG: --korrektur.',
+                    'A snapshot for this period is already “submitted” — a second live submission is blocked. If this is meant to be a BERICHTIGUNG, mark the send as a correction.',
                 ),
             );
         }
@@ -328,14 +312,14 @@ export function computeSubmitReadiness(inp: SubmitReadinessInputs): { ready: boo
         if (inp.isCorrection && inp.declaresBerichtigung === false) {
             blockers.push(
                 _(
-                    'Sent as a Berichtigung, but the snapshot does not declare one (Kz 10 missing). Capture it again with `elster snapshot --korrektur`.',
+                    'Sent as a Berichtigung, but the snapshot does not declare one (Kz 10 missing). Capture it again as a berichtigte Anmeldung.',
                 ),
             );
         }
         if (!inp.isCorrection && inp.declaresBerichtigung === true) {
             blockers.push(
                 _(
-                    'The snapshot declares a berichtigte Anmeldung (Kz 10 = 1), but the send is not marked as a correction — add --korrektur.',
+                    'The snapshot declares a berichtigte Anmeldung (Kz 10 = 1), but the send is not marked as a correction.',
                 ),
             );
         }
@@ -385,6 +369,8 @@ export function evaluateSubmitReadiness(opts: {
         return { ready: false, blockers, snapshot: null, isTestArtifact: false };
     }
 
+    assertSnapshotOf(snapshot, { entity: opts.entity, year: opts.year, formType: form, period: opts.period });
+
     const isTestArtifact = hasTestmerker(snapshot.xml);
     const datenartVersion = datenartVersionFor(form, opts.year, snapshot.xml);
     const stale = isSnapshotStale(snapshot);
@@ -402,9 +388,13 @@ export function evaluateSubmitReadiness(opts: {
             (s) => s.status === 'submitted' && snapshotCoversPeriod(s, period),
         );
 
+    const notNewest =
+        opts.mode === 'live' && latestFilingSnapshot(opts.entity, opts.year, form, period)?.id !== snapshot.id;
+
     const { ready, blockers } = computeSubmitReadiness({
         mode: opts.mode,
         snapshot,
+        notNewest,
         isTestArtifact,
         stale,
         herstellerIdMissing,
@@ -476,6 +466,7 @@ export async function validateFilingSnapshot(opts: {
     const snapshot = opts.snapshotId
         ? getFilingSnapshot(opts.snapshotId)
         : latestFilingSnapshot(opts.entity, opts.year, form, opts.period);
+    if (snapshot) assertSnapshotOf(snapshot, { ...opts, formType: form });
 
     const stale = snapshot ? isSnapshotStale(snapshot) : false;
     const blocker = snapshotValidationBlocker(snapshot, stale);

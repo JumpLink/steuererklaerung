@@ -451,7 +451,7 @@ Englische Fassungen: `welcome-*-en.png`. Erzeugt von `app/dev/welcome-e2e.sh <or
 - **Steuer › USt-VA** — die Voranmeldung wird bislang ausschließlich aus Paperless-Dokumenten
   aggregiert (`app/src/core/elster/ustva-aggregate.ts`), nicht über den `DmsProvider`. Die
   Demo-Entität nutzt das eingebaute DMS, deshalb bleibt der Reiter dort leer. Mit einer
-  Paperless-Entität funktioniert er; als Kommando ist es `steuer elster ustva report`.
+  Paperless-Entität funktioniert er; als Kommando ist es `steuer ustva_report`.
 
 ## Die Bilder neu erzeugen
 

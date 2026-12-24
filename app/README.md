@@ -281,26 +281,33 @@ Synchronize data **between** services (e.g. Qonto ↔ Paperless).
 
 ### elster
 
-ELSTER-Tools (z. B. USt-VA-XML für den Upload in Mein ELSTER). Konfiguration: der `elster`-Abschnitt der jeweiligen Entität in `steuererklaerung.json` (Vorlage: `steuererklaerung.example.json`); die Entität per `--entity <id>` wählen. Optional `ELSTER_TAX_NUMBER` in `.env`.
+ELSTER-Tools (z. B. USt-VA-XML für den Upload in Mein ELSTER). Konfiguration: der `elster`-Abschnitt der jeweiligen Entität in `steuererklaerung.json` (Vorlage: `steuererklaerung.example.json`); die Entität per `--entityId <id>` wählen. Optional `ELSTER_TAX_NUMBER` in `.env`.
 
-| Subcommand | Description |
-|------------|-------------|
-| `elster ustva report` | Listet die Paperless-Dokumente auf, die in die USt-VA für den konfigurierten Zeitraum eingeflossen sind (Ausgangsrechnungen mit qonto_settled_at, Eingangsrechnungen mit Datum im Zeitraum), inkl. Netto, USt, Vorsteuer pro Beleg. Nur Belege in EUR fließen in die Summen; Rechnungen in anderer Währung (z. B. USD) werden gelistet, aber nicht summiert. Prüft erforderliche Custom Fields und Qonto vs. Rechnungsbetrag (bei gleicher Währung); bei unterschiedlicher Währung (Rechnung vs. Qonto) wird die Betragsprüfung übersprungen und ausgewiesen. **Ein Beleg, mehrere Qonto-Transaktionen:** Wenn dieselbe Rechnung in Qonto an mehrere Transaktionen (z. B. Gebührenaufteilung) angehängt ist, speichert Paperless nur eine Transaktion pro Dokument – die Betragsprüfung kann dann „Mismatch“ anzeigen (Teilbetrag vs. Rechnungssumme); der Rechnungsbetrag für die USt-VA bleibt korrekt. Optionen: `--year`, `--quarter`, `--month`, `--json`, `--pdf [datei]` (Prüf-Datenblatt als PDF vor der Übermittlung). **Hinweis:** Qonto stellt pro Transaktion eigene Buchhaltungsdaten bereit; diese können künftig optional zum Abgleich genutzt werden. |
-| `elster ustva generate-xml` | Aggregiert USt-VA-Daten aus Paperless, prüft erforderliche Felder und Qonto vs. Rechnungsbetrag: bei fehlenden Pflichtfeldern Abbruch; bei Abweichung nur Warnung, XML wird trotzdem erzeugt. Schreibt ELSTER-konforme XML, validiert sie (Namespace/Struktur). Optionen: `--entity`, `--year`, `--quarter`, `--month`, `--output`. |
-| `elster ustva …` mit integriertem DMS | Hat die Entität `"dms": { "type": "builtin" }`, rechnen `report`, `generate-xml`, `validate-eric`, der Snapshot und die App-Ansicht die USt-VA aus den **Buchungen** (EÜR-Zeilen des Zeitraums nach Zahlungsdatum, mit verknüpften Erstattungen und Splitteilen) — dieselbe Grundlage wie die USt-Jahreserklärung. Ohne § 13b und steuerfreie Umsätze. ERiC-Prüfung aller Erklärungen aus den Demodaten: `app/dev/eric-demo-check.sh` (siehe `app/elster/README.md`). |
-| `elster eric` | Zeigt die gefundene ERiC-Laufzeit (Release und Bibliotheksversion), die Plugins und Warnungen: veraltetes ERiC gegenüber dem mitgelieferten Release, fehlende Plugins je Formular und Jahr. Die Warnungen sind Hinweise und blockieren nichts; sie gehen auf stderr, `--json` bleibt parsebar. |
-| `elster euer report` | **Anlage-EÜR-Jahresaggregat** auf **Cash-Basis** (Zufluss-/Abflussprinzip, §11 EStG): Einnahmen/Ausgaben netto je `accounting_category` (SKR03), Gewinn, USt-Zahllast, plus ein **Kennzahlen-Blatt** (Anlage-EÜR Zeile/Kz → Betrag) zum Eintragen in Mein ELSTER. **Zwei Modi** über `--by`: `documents` (Default) summiert die Paperless-Rechnungen (zählt nur Belege mit Zahldatum); **`transactions`** summiert **jede Bankbuchung** des Stores und kategorisiert sie aus dem verknüpften Beleg oder per Regel (intern/privat/Steuer/Bankgebühr) — der EUR-Betrag kommt aus der Buchung (löst Fremdwährung), und **unklassifizierte Buchungen werden als echte Lücken ausgewiesen** (= Vollständigkeits-Check). ⚠ Die Kz-Zuordnung ist Best-Effort — vor Abgabe prüfen. Optionen: `--year` (Pflicht), `--by documents\|transactions`, `--account-key` (mehrfach; Default für `transactions`: alle `camt:`-Konten), `--json`, `--pdf [datei]` (Prüf-Datenblatt als PDF; nur `--by transactions`). |
+Ausgabe ist JSON; jedes Kommando heißt wie die Aktion und wie das MCP-Tool. Für private Entitäten gibt es dieselben Kommandos mit `est`.
+
+| Kommando | Beschreibung |
+|----------|--------------|
+| `ustva_report` | Die USt-VA eines Zeitraums (`--year`, `--quarter` oder `--month`), mit den Belegen, die eingeflossen sind (Ausgangsrechnungen mit `qonto_settled_at`, Eingangsrechnungen mit Datum im Zeitraum): Netto, USt und Vorsteuer je Beleg. Rechnungen in anderer Währung werden zum BMF-Monatskurs umgerechnet; fehlt der Kurs, steht der Beleg unter `missingBmfRates` und nicht in der Summe. **Ein Beleg, mehrere Qonto-Transaktionen:** Paperless speichert nur eine Transaktion pro Dokument, die Betragsprüfung kann dann eine Abweichung melden; der Rechnungsbetrag für die USt-VA bleibt richtig. |
+| `euer_report` | **Anlage-EÜR-Jahresaggregat** auf **Cash-Basis** (Zufluss-/Abflussprinzip, §11 EStG): Einnahmen/Ausgaben netto je `accounting_category` (SKR03), Gewinn, USt-Zahllast und die Kennzahlen zum Eintragen in Mein ELSTER. **Zwei Wege** über `--by`: **`transactions`** (Voreinstellung) summiert **jede Bankbuchung** und kategorisiert sie aus dem verknüpften Beleg oder per Regel; **unklassifizierte Buchungen werden als echte Lücken ausgewiesen**. `documents` summiert die Paperless-Rechnungen mit Zahldatum. ⚠ Die Kz-Zuordnung ist Best-Effort — vor Abgabe prüfen. |
+| `uste_report`, `gewst_report`, `feststellung_report`, `est_report` | Die übrigen Jahreserklärungen aus denselben Buchungen. |
+| `write_filing_xml` | Schreibt ein Formular als XML-Datei (`--form ustva\|euer\|uste\|gewst\|feststellung\|est`, `--outputPath`). Bei der USt-VA ist das die Datei für den **XML-Import in Mein ELSTER**; die Jahreserklärungen importiert das Portal nicht, ihre Datei ist die ERiC-Fassung. Fehlen Pflichtangaben oder ein BMF-Kurs, bricht das Kommando ab und nennt die Belege. |
+| `write_pruefblatt` | Das Prüf-Datenblatt eines Formulars als PDF: Zeile für Zeile, zum Vergleichen oder Eintippen. |
+| `generate_<formular>_xml`, `validate_<formular>_eric` | Das XML als Antwort, und die Prüfung mit der lokalen ERiC-Bibliothek (ohne Versand, ohne PIN; `--xmlPath` prüft eine vorhandene Datei). Eine nicht bestandene und eine nicht mögliche Prüfung enden mit Exit-Code 1. |
+| `read_eric_status` | Die gefundene ERiC-Laufzeit (Release und Bibliotheksversion) und Warnungen: veraltetes ERiC, fehlende Plugins je Formular und Jahr. Die Warnungen blockieren nichts. |
+| `est_intake_entlastung`, `est_intake_haushalt`, `est_intake_kinderbetreuung`, `est_intake_lohnersatz` | Angaben zur privaten Einkommensteuer in die Konfiguration schreiben. `--dryRun` zeigt nur, was geschrieben würde. |
+
+**USt-VA ohne Paperless:** Nutzt die Entität kein Paperless (integriertes DMS), wird die USt-VA aus den **Buchungen** gerechnet (EÜR-Zeilen des Zeitraums nach Zahlungsdatum, mit verknüpften Erstattungen und Splitteilen) — dieselbe Grundlage wie die USt-Jahreserklärung. Ohne § 13b und steuerfreie Umsätze. ERiC-Prüfung aller Erklärungen aus den Demodaten: `app/dev/eric-demo-check.sh` (siehe `app/elster/README.md`).
 
 #### Absenden-Workflow (Snapshot → Freigabe → Übermittlung)
 
 **Voraussetzungen für den Versand** (nicht für die lokale Validierung): eine **ELSTER-Zertifikatsdatei** (`.pfx`/`.p12` — dieselbe, mit der man sich bei Mein ELSTER anmeldet; Pfad in `keystore_path`, PIN separat) UND eine **eigene 5-stellige Hersteller-ID** (`hersteller_id`) + `datenlieferant`. Die Hersteller-ID ist im **Entwicklerbereich von elster.de** kostenlos zu beantragen — ohne sie (Platzhalter `00000`) lehnt der ELSTER-Server die Übermittlung ab (`610101297`, „DatenTeil konnte nicht gelesen werden"). Zertifikat und PIN werden nie im Klartext gespeichert; die native ERiC-Lib ist nutzerseitig (`ERIC_HOME`) und wird nie mitgeliefert.
 
-Die eigentliche **Übermittlung an ELSTER** läuft über eine bewusst abgesicherte Kette (jeder Schritt hat ein eigenes Subcommand; Formulartyp `--form ustva\|euer\|uste\|gewst\|feststellung`):
+Die eigentliche **Übermittlung an ELSTER** läuft über eine bewusst abgesicherte Kette (jeder Schritt ist ein eigenes Kommando; Formulartyp `--formType ustva\|euer\|uste\|gewst\|feststellung\|est`):
 
-1. **`elster crosscheck`** — Querprüfungen (ΣUSt-VA↔USt-Jahr, Steuerkonto↔USt, EÜR↔Feststellung, Vollständigkeit, USt-Verprobung). Muss sauber sein.
-2. **`elster snapshot`** — friert eine **unveränderliche** Kopie der erzeugten ELSTER-XML + Kennzahlen + Querprüfungs-Befund + einen **Input-Fingerprint** ein. Ändern sich danach die zugrunde liegenden Daten, gilt der Snapshot als *veraltet* (`stale`) und muss neu erfasst werden.
-3. **`elster signoff sign`** — die **ausdrückliche Freigabe**, an den Snapshot-Fingerprint gebunden; sie wird automatisch ungültig, sobald die Daten driften. `elster signoff status` zeigt das **Abgabe-Gate** (`unlocked` + Blocker).
-4. **`elster submit`** — übermittelt den freigegebenen Snapshot **byte-identisch** via ERiC. **Standard: Test** (`<Testmerker>` → am Clearing-House verworfen). `--check` zeigt nur die Bereitschaftsleiter, ohne zu senden. Ein **Echt-Versand** (`--live --allow-live --keystore <pfx> --pin <PIN>`) verlangt zusätzlich: volles Freigabe-Gate, einen zuvor validierten (test-first) Snapshot, keinen bereits gesendeten Snapshot (kein Doppel-Versand) und eine verfügbare ERiC-Bibliothek. Die PIN wird nur für den Aufruf genutzt und **nie gespeichert**; die native ERiC-Lib ist nutzerseitig (`ERIC_HOME`) und wird nie mitgeliefert.
+1. **`compute_cross_checks`** — Querprüfungen (ΣUSt-VA↔USt-Jahr, Steuerkonto↔USt, EÜR↔Feststellung, Vollständigkeit, USt-Verprobung). Muss sauber sein.
+2. **`create_filing_snapshot`** — friert eine **unveränderliche** Kopie der erzeugten ELSTER-XML + Kennzahlen + Querprüfungs-Befund + einen **Input-Fingerprint** ein. Ändern sich danach die zugrunde liegenden Daten, gilt der Snapshot als *veraltet* (`stale`) und muss neu erfasst werden. `validate_filing_snapshot` prüft ihn lokal mit ERiC und markiert ihn als `validated`.
+3. **`sign_off_filing`** — die **ausdrückliche Freigabe**, an den Snapshot-Fingerprint gebunden; sie wird automatisch ungültig, sobald die Daten driften. `read_signoff_status` zeigt das **Abgabe-Gate** (`unlocked` + Blocker).
+4. **`submit_filing`** — übermittelt den freigegebenen Snapshot **byte-identisch** via ERiC. `--mode test` ist die Probe (`<Testmerker>` → am Clearing-House verworfen). `check_submit_readiness` zeigt nur die Bereitschaftsleiter, ohne zu senden. Ein **Echt-Versand** (`--mode live --allowLive`) fragt immer nach der PIN und verlangt zusätzlich: den neuesten Snapshot, volles Freigabe-Gate, einen zuvor validierten (test-first) Snapshot, keinen bereits gesendeten Snapshot (kein Doppel-Versand) und eine verfügbare ERiC-Bibliothek. Die PIN wird nur für den Aufruf genutzt und **nie gespeichert**; die native ERiC-Lib ist nutzerseitig (`ERIC_HOME`) und wird nie mitgeliefert.
 
 ### Fristen und Einreichungen
 
@@ -312,14 +319,14 @@ GewSt/ESt = laut Bescheid; Wochenenden → Montag §108 Abs. 3 AO, Feiertage nic
 **Kommende Steuertermine** (Regelfristen aus den `elster`-/`est`-Configs, inkl. privater ESt).
 Optionen: `--json`, `--ics <datei>` (Kalender-Export inkl. Zahlungs-Fristen).
 
-**`aufgabebilanz`** — Betriebsaufgabe: `report --year` druckt Aufgabebilanz + Übergangsgewinn;
-`export --year --out <verzeichnis>` schreibt die Anlagen zur Feststellungserklärung für eine
-Finanzamts-Rückfrage als PDF **und** Markdown (`--out` ist Pflicht, das Verzeichnis wird angelegt):
+**Betriebsaufgabe:** `aufgabebilanz_report --year` antwortet mit Aufgabebilanz + Übergangsgewinn;
+`aufgabebilanz_export --year --outputPath <verzeichnis>` schreibt die Anlagen zur Feststellungserklärung für eine
+Finanzamts-Rückfrage als PDF **und** Markdown (ohne `--outputPath` unter `exports/`, das Verzeichnis wird angelegt):
 `1-aufgabegewinn-<jahr>` (je Wirtschaftsgut gemeiner Wert, Restbuchwert, Übernehmer, Behandlung;
 Aufgabekosten; Aufteilung je Gesellschafter; Sperrfrist-Hinweis bei Realteilung),
 `2-aufgabebilanz-<jahr>` (Aktiva/Passiva zum Stichtag), `3-uebergangsgewinn-<jahr>`. Jedes Dokument
 trägt Entität, Steuernummer, Stichtag und „Anlage zur Feststellungserklärung <Jahr>". Das PDF nutzt
-denselben Cairo/Pango-Weg wie die Prüf-Datenblätter (`--pdf`), braucht also keine zusätzliche
+denselben Cairo/Pango-Weg wie die Prüf-Datenblätter, braucht also keine zusätzliche
 Abhängigkeit; die Dokumente bleiben wie alle Steuerdokumente deutsch. Die Dateien enthalten echte
 Steuerdaten — in ein Verzeichnis außerhalb des Repos schreiben.
 
@@ -334,7 +341,7 @@ Einmal erfasst, zeigen die Steuertermine ✓ statt zu mahnen. Der Schlüssel ist
 | `attach_filing_document` | Ein Dokument zuordnen — Bescheid, Schreiben des Finanzamts oder Nachweis: `--documentRef paperless:<id> --role bescheid\|mahnung\|uebertragungsprotokoll\|zahlungsbeleg\|schreiben\|sonstiges`. Verlangt einen vorhandenen Register-Eintrag. |
 | `list_filing_documents` / `detach_filing_document` | Zuordnungen auflisten / entfernen. |
 | `import_filing_protocols` | Übertragungsprotokolle aus Mein ELSTER (`--files <pdf>`, mehrfach; braucht `pdftotext`) ins Register übernehmen: Art, Periode, Eingangsdatum, Transferticket (Notiz) und — USt-VA Kz 83 / USt-Jahr Zeile 118 — das Anmeldungssoll; die Entität folgt der Steuernummer. Bei mehreren Protokollen derselben Erklärung gewinnt der späteste Eingang. `--dryRun` schreibt nichts. |
-| `elster filing record-web` | Eine in **Mein ELSTER** (Web-Formular) abgegebene Erklärung erfassen: frischer Snapshot, als `submitted` (`source=web-form`) markiert, mit **Transferticket** vom Übertragungsprotokoll + Register-Eintrag in einem Schritt. |
+| `record_web_filing` | Eine in **Mein ELSTER** (Web-Formular) abgegebene Erklärung erfassen (USt-VA mit `--quarter` oder `--month`): frischer Snapshot, als `submitted` (`source=web-form`) markiert, mit **Transferticket** vom Übertragungsprotokoll + Register-Eintrag in einem Schritt. |
 
 **Frei verfügbar** (`calculate_available_funds`) — was vom Kontostand einer Entität nicht schon dem Finanzamt oder Lieferanten
 gehört: Kontostand − USt seit der letzten Voranmeldung (ab dem Tag nach der letzten im Register
@@ -417,7 +424,7 @@ Jede Antwort nennt ihre `herkunft`:
 
 - **`bescheid`** — aus dem Einkommensteuerbescheid übernommen und mit Belegverweis (`paperless:<id>`)
   + Erfassungsdatum hinterlegt. Verbindlich.
-- **`schaetzung`** — aus der eigenen ESt-Berechnung abgeleitet (`elster est`). **Kein Bescheidwert**
+- **`schaetzung`** — aus der eigenen ESt-Berechnung abgeleitet (`est_report`). **Kein Bescheidwert**
   und wird nur geliefert, wenn ausdrücklich `--includeEstimate` gesetzt ist — so kann niemand versehentlich
   eine Schätzung als Bescheidwert weiterreichen.
 
@@ -603,7 +610,7 @@ geschrieben.
 2. **KI-Felder + Kategorie** über alle Jahres-Belege (überschreibend): `extract_incoming_invoice_fields --force --from 2025-01-01 --to 2025-12-31` (und `extract_outgoing_invoice_fields`). Füllt Beträge, Datum **und** `accounting_category`.
 3. **Beleg ↔ Zahlung verknüpfen**: `reconcile_store_batch --year 2025 --dryRun` prüfen, dann ohne `--dryRun`. Setzt das Zahldatum (`qonto_settled_at`) aus dem Store.
 4. **Lücken schließen**: `get_store_reconciliation_status --year 2025` → fehlende Belege/Zahlungen klären.
-5. **EÜR-Zahlen**: `elster euer report --year 2025` → Summen, Gewinn, USt-Zahllast und Kennzahlen-Blatt zum Eintragen in Mein ELSTER (Anlage EÜR + USt-Jahreserklärung). Die **Feststellungserklärung** (GbR) bleibt manuell/StB.
+5. **EÜR-Zahlen**: `euer_report --year 2025` → Summen, Gewinn, USt-Zahllast und Kennzahlen-Blatt zum Eintragen in Mein ELSTER (Anlage EÜR + USt-Jahreserklärung). Die **Feststellungserklärung** (GbR) bleibt manuell/StB.
 
 ### ledger
 

@@ -11,7 +11,7 @@
  *     serialization;
  *   - the read tools work under the `read-only` autonomy, where a write tool is not even
  *     exposed;
- *   - the report reads (`elster est report`, `elster ustva report`) return the same figures the
+ *   - the report reads (`est_report`, `ustva_report`) return the same figures the
  *     CLI shows, on a temp ledger with demo data.
  *
  * A temp ledger and a temp manifest throughout — nothing writes real data.

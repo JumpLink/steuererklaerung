@@ -1,6 +1,6 @@
 // <bh-steuerkonto-view> — read-only tax-payment overview: what actually flowed to/from
 // the tax authorities in the year, split by entity (GbR vs JumpLink vs personal), tax
-// type and reference period. Mirrors `elster steuerkonto`. NOT the authoritative
+// type and reference period. Mirrors `get_tax_account_report`. NOT the authoritative
 // Finanzamt-Steuerkonto — a sanity-check against Mein ELSTER.
 
 import { api } from '../lib/api.ts';

@@ -125,7 +125,7 @@ gbr() {
 
 RC="§ 13b nicht erkannt? Nordlys Analytics ApS"
 ANLAGE="Anlagegut? Technikhaus Nord GmbH, 1.200,00 €"
-OHNE_UST="2 Buchung(en) ohne USt-Angabe auf dem Beleg"
+OHNE_UST="2 Buchungen ohne USt-Angabe auf dem Beleg"
 ABSENDEN=(STEUER_APP_VIEW=steuer STEUER_APP_STEP=zusammenfassung STEUER_APP_SCROLL=vor-abgabe)
 
 # ── 1. Absenden: „Vor der Abgabe klären" with bookings and actions ─────────────────────────────────────
@@ -170,7 +170,7 @@ step "„Als in Ordnung markieren“ is stored and holds after a restart"
 # ── 4. „Ins Anlageverzeichnis" → pre-filled dialog → stored with its booking ───────────────────────────
 click click-tip "Ins Anlageverzeichnis: $ANLAGE"
 await "Wirtschaftsgut erfassen"
-await "Vorbelegt aus der Buchung — Nutzungsdauer und Bezeichnung prüfen."
+await "Vorbelegt aus 1 Buchung — Nutzungsdauer und Bezeichnung prüfen."
 step "„Ins Anlageverzeichnis“ opens the dialog"
 shot anlagegut
 # Nothing is typed: whatever the stored asset says came from the pre-filled fields.

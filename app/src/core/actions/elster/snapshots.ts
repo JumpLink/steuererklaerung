@@ -1,16 +1,16 @@
 /**
  * Filing-snapshot orchestration (S8) — capture an IMMUTABLE record of a generated tax return.
  *
- * `createFilingSnapshot` generates the ELSTER XML (reusing the same per-form EDS builders the CLI
- * `generate-xml` / `validate-eric` commands use — nothing is re-emitted here), captures the
+ * `createFilingSnapshot` generates the ELSTER XML (reusing the same per-form EDS builders the
+ * `generate_*_xml` / `validate_*_eric` actions use — nothing is re-emitted here), captures the
  * headline figures + the cross-check verdict + the current input fingerprint + a timestamp, and
  * inserts one append-only row (see store `filing_snapshots`). The XML/figures/fingerprint are then
  * frozen forever; `isSnapshotStale` re-computes the live fingerprint and reports whether the data
  * drifted since capture (⇒ the return must be re-snapshotted before submit).
  *
  * Store-scoped like actions/filings.ts + actions/classifications.ts (the single ledger DB next to
- * the NDJSON store). Entity → accountKeys + ELSTER/ESt config resolution mirrors `elster euer
- * report` / the cross-checks action.
+ * the NDJSON store). Entity → accountKeys + ELSTER/ESt config resolution mirrors the EÜR report
+ * and the cross-checks.
  */
 
 import {
@@ -27,8 +27,15 @@ import {
     transactionsSummary,
 } from '@steuererklaerung/store';
 import { round2 } from '../../lib/money.ts';
-import { loadPaperlessConfig } from '../../config/index.ts';
-import { resolveWorkspaceEntities, type ElsterConfig, type EstConfig } from '../../config/index.ts';
+import {
+    loadPaperlessConfig,
+    periodLabel,
+    resolveWorkspaceEntities,
+    withPeriod,
+    type ElsterConfig,
+    type EstConfig,
+} from '../../config/index.ts';
+import { _, fmt } from '../../lib/i18n.ts';
 import {
     buildUstvaEds,
     buildEuerEds,
@@ -39,6 +46,7 @@ import {
 } from '../../elster/index.ts';
 import { estReport } from './est.ts';
 import { euerReportByTransactions } from './euer.ts';
+import { ustvaFindings } from './form-build.ts';
 import { usteReport } from './uste.ts';
 import { gewstReport } from './gewst.ts';
 import { feststellungReport } from './feststellung.ts';
@@ -113,26 +121,12 @@ export function resolveEntityScope(entityId: string): ResolvedScope {
     return { entityId, name: entity.name, accountKeys: entity.accountKeys, elster: entity.elster, est: entity.est };
 }
 
-/** ELSTER-period label for a year (USt-VA snapshot): '2025-Q1' | '2025-03' | '2025'. */
-/** The caller's period override, if any — a quarter wins over a month, and neither is a no-op. */
-function pickPeriod(opts: { quarter?: number; month?: number }): { quarter?: number; month?: number } {
-    if (opts.quarter != null) return { quarter: opts.quarter, month: undefined };
-    if (opts.month != null) return { month: opts.month, quarter: undefined };
-    return {};
-}
-
-function periodLabel(period: ElsterConfig['period'], year: number): string {
-    if (period.quarter != null) return `${year}-Q${period.quarter}`;
-    if (period.month != null) return `${year}-${String(period.month).padStart(2, '0')}`;
-    return String(year);
-}
-
 /**
  * Create an IMMUTABLE snapshot of one form for one entity + year: generate the XML (reuse the EDS
  * builder), capture the figures + cross-check verdict + fingerprint + timestamp, insert append-only.
  *
  * Async because the annual forms build the tx-driven EÜR aggregate (and USt-VA fetches its
- * Paperless documents) — exactly like the corresponding `generate-xml` CLI path. USt-VA uses the
+ * Paperless documents) — exactly like the corresponding `generate_*_xml` action. USt-VA uses the
  * entity's ELSTER-config period (its `year` overridden to the requested year), since a USt-VA maps
  * to a quarter/month rather than a whole year.
  */
@@ -145,6 +139,11 @@ export async function createFilingSnapshot(
         month?: number;
         /** USt-VA only: capture a berichtigte Anmeldung (Kz 10 = 1) for a period already filed. */
         berichtigt?: boolean;
+        /**
+         * Freeze the figures although documents are missing from them. Only for recording a return that
+         * was filed already: that return is a fact, whatever the books lack today.
+         */
+        allowIncomplete?: boolean;
     } = {},
 ): Promise<FilingSnapshot> {
     const form = assertFormType(formType);
@@ -160,7 +159,7 @@ export async function createFilingSnapshot(
 
     if (form === 'est') {
         // Private Einkommensteuer: NO ELSTER config — the snapshot builds from the est config +
-        // estReport (identical to `elster est generate-xml`). No EÜR aggregate, no business
+        // estReport (identical to `generate_est_xml`). No EÜR aggregate, no business
         // cross-checks; the herstellerId is carried by the est config (config.hersteller_id).
         const est = scope.est;
         if (!est) {
@@ -176,22 +175,19 @@ export async function createFilingSnapshot(
     } else if (!elster) {
         throw new Error(`Entität '${entity}' hat keine ELSTER-Config — kein ${form}-Snapshot möglich.`);
     } else if (form === 'ustva') {
-        // USt-VA is Paperless-document-driven. The period comes from the CALLER when given — the
-        // config's own period is a default, and a GUI that lets someone pick a quarter must be able
-        // to say which one rather than editing the manifest to file for a different one.
-        const period = { ...elster.period, year, ...pickPeriod(opts) };
-        // `schema_version` moves WITH the year, or the XML contradicts itself: the namespace
-        // (`…/ustva/v<schema_version>`) and `<Jahr>` come from the same config, so a 2026 snapshot
-        // taken against a manifest still on 2025 emitted `ustva/v2025` alongside `<Jahr>2026` —
-        // ERiC refuses that with "Das Jahr muss dem Veranlagungszeitraum entsprechen". The direct
-        // CLI commands already sync it in `parseElsterArgs`; the snapshot path did not, so the two
-        // routes disagreed about the very same quarter.
-        const cfg: ElsterConfig = { ...elster, period, schema_version: year };
+        // The caller's period wins; the config's own is the default.
+        const cfg = withPeriod(elster, { year, quarter: opts.quarter, month: opts.month });
         const result = await aggregateUstvaDerPeriode(cfg);
+        const { blockers } = ustvaFindings(result);
+        if (blockers.length > 0 && !opts.allowIncomplete) {
+            throw new Error(
+                [_('The figures are incomplete, so this return cannot be captured.'), ...blockers].join('\n'),
+            );
+        }
         const agg = result.aggregate;
         xml = buildUstvaEds(agg, cfg, { berichtigt: opts.berichtigt });
         const zahllast = round2((agg.net_19 * 19) / 100 + (agg.net_7 * 7) / 100 - agg.vat_in);
-        figures.period = periodLabel(cfg.period, year);
+        figures.period = periodLabel(cfg.period);
         figures.headline = { net_19: agg.net_19, net_7: agg.net_7, vat_in: agg.vat_in, zahllast };
     } else {
         // The annual forms all derive from ONE tx-driven EÜR aggregate — build it once and thread it.
@@ -220,7 +216,11 @@ export async function createFilingSnapshot(
                 break;
             }
             case 'uste': {
-                const u = await usteReport(config, elster, year, { accountKeys: scope.accountKeys, agg });
+                const u = await usteReport(config, elster, year, {
+                    accountKeys: scope.accountKeys,
+                    agg,
+                    entityId: entity,
+                });
                 xml = buildUsteEds(u, elster, elster.betrieb);
                 figures.headline = {
                     net_19: u.net_19,
@@ -286,6 +286,55 @@ export async function createFilingSnapshot(
     const period = form === 'ustva' ? (figures.period ?? null) : null;
     return withLedger((db) =>
         createSnapshot(db, { entityId: entity, year, formType: form, period, fingerprint, xml, figures }, nowIso()),
+    );
+}
+
+/**
+ * Does a stored snapshot belong to the period being submitted?
+ *
+ * The double-live guard reads "Für diesen Zeitraum", but it used to compare nothing at all — it
+ * asked only whether ANY snapshot of that entity/year/form was already submitted. For a quarterly
+ * form that turned a guard against filing twice into a guard against filing at all: once Q1 was
+ * sent, Q2, Q3 and Q4 of the same year were permanently refused.
+ *
+ * `period` was added to the snapshot row later than the first web-form recordings, so an older row
+ * carries `null` there and keeps its label only in `figures.period`. Both are consulted; a row that
+ * names neither cannot be shown to cover a specific period, so it does not block one.
+ *
+ * With no period asked for (an annual form) every snapshot of that form qualifies — there is only
+ * one slot per year, which is exactly what the guard should protect.
+ */
+export function snapshotCoversPeriod(
+    snapshot: { period?: string | null; figures?: unknown },
+    period: string | null | undefined,
+): boolean {
+    if (!period) return true;
+    return snapshotPeriod(snapshot) === period;
+}
+
+/** The sub-year period a snapshot names (`2026-Q3`), from its column or, for older rows, its figures. */
+export function snapshotPeriod(snapshot: { period?: string | null; figures?: unknown }): string | undefined {
+    return snapshot.period ?? (snapshot.figures as { period?: string } | undefined)?.period ?? undefined;
+}
+
+/** Refuse a snapshot named by its id that belongs to another entity, year, form or period than asked for. */
+export function assertSnapshotOf(
+    snapshot: FilingSnapshot,
+    wanted: { entity: string; year: number; formType: string; period?: string | null },
+): void {
+    const matches =
+        snapshot.entityId === wanted.entity &&
+        snapshot.year === wanted.year &&
+        snapshot.formType === wanted.formType &&
+        snapshotCoversPeriod(snapshot, wanted.period);
+    if (matches) return;
+    const name = (parts: Array<string | number | null | undefined>) => parts.filter((p) => p != null).join('/');
+    throw new Error(
+        fmt(_('Snapshot “{id}” does not match {wanted} (it is {actual}).'), {
+            id: snapshot.id,
+            wanted: name([wanted.entity, wanted.year, wanted.formType, wanted.period]),
+            actual: name([snapshot.entityId, snapshot.year, snapshot.formType, snapshotPeriod(snapshot)]),
+        }),
     );
 }
 

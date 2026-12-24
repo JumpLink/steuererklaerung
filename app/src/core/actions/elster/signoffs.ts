@@ -35,7 +35,13 @@ import {
 import { computeInputFingerprint } from './fingerprint.ts';
 import { ustvaPeriode } from '../../elster/frei-verfuegbar.ts';
 import { _, fmt } from '../../lib/i18n.ts';
-import { assertFormType, getFilingSnapshot, latestFilingSnapshot, resolveEntityScope } from './snapshots.ts';
+import {
+    assertFormType,
+    assertSnapshotOf,
+    getFilingSnapshot,
+    latestFilingSnapshot,
+    resolveEntityScope,
+} from './snapshots.ts';
 import { withLedger } from '../ledger-scope.ts';
 
 export type { FilingSignoff } from '@steuererklaerung/store';
@@ -190,12 +196,12 @@ export function computeSubmissionGate(inputs: SignoffEvalInputs): SubmissionGate
  */
 export function assertSnapshotSignable(snapshot: FilingSnapshot | null, stale: boolean): void {
     if (!snapshot) {
-        throw new Error(_('No filing snapshot present — capture a snapshot (elster snapshot) first, then release.'));
+        throw new Error(_('No filing snapshot present — capture a snapshot first, then release.'));
     }
     if (stale) {
         throw new Error(
             _(
-                'The snapshot is outdated (the data has changed since it was captured) — capture it again before releasing (elster snapshot).',
+                'The snapshot is outdated (the data has changed since it was captured) — capture it again before releasing.',
             ),
         );
     }
@@ -253,17 +259,7 @@ export async function signOffFiling(opts: {
         ? getFilingSnapshot(opts.snapshotId)
         : latestFilingSnapshot(opts.entity, opts.year, form, opts.period);
 
-    if (opts.snapshotId && snapshot) {
-        if (snapshot.entityId !== opts.entity || snapshot.year !== opts.year || snapshot.formType !== form) {
-            throw new Error(
-                fmt(_('Snapshot “{id}” does not match {wanted} (it is {actual}).'), {
-                    id: opts.snapshotId,
-                    wanted: `${opts.entity}/${opts.year}/${form}`,
-                    actual: `${snapshot.entityId}/${snapshot.year}/${snapshot.formType}`,
-                }),
-            );
-        }
-    }
+    if (snapshot) assertSnapshotOf(snapshot, { ...opts, formType: form });
 
     const stale = snapshot ? snapshotStale(snapshot) : false;
     assertSnapshotSignable(snapshot, stale);

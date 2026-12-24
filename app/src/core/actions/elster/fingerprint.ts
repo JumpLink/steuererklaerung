@@ -13,7 +13,7 @@
  *
  * Deliberately CHEAP: a direct store query (`searchAccountKeys`) + one classifications read — NO
  * document fetch, NO full aggregate build — so it can be called on view loads. It intentionally
- * skips the cwd/env-derived + non-figure config keys (output_directory, eric_home, schema_version,
+ * skips the non-figure config keys (eric_home, schema_version,
  * test_mode, the current `period`, …) so the hash tracks the RETURN, not the machine or the UI
  * state. The `v1:` prefix versions the scheme: if what we hash ever changes, old snapshots read as
  * stale (correctly — they must be re-captured).
@@ -34,9 +34,7 @@ const FINGERPRINT_VERSION = 1;
 
 /** The ELSTER config keys that are NOT figure-relevant (cwd/env-derived, UI/period/deadline noise). */
 const NON_FIGURE_ELSTER_KEYS = [
-    'output_directory',
     'eric_home',
-    'xsd_path',
     'schema_version',
     'test_mode',
     'account_labels',
@@ -119,7 +117,7 @@ export function computeFingerprintFromInputs(inputs: FingerprintInputs): string 
     return `v${FINGERPRINT_VERSION}:${createHash('sha256').update(canonical).digest('hex')}`;
 }
 
-/** Scope for {@link computeInputFingerprint}. Mirrors `elster euer report` scoping. */
+/** Scope for {@link computeInputFingerprint}. Mirrors the scoping of the EÜR report. */
 export interface FingerprintScope {
     year: number;
     /** Workspace entity id (gbr|jumplink|privat), for the entity marker in the hash. */

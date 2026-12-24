@@ -141,8 +141,9 @@ progress() { ui texts | grep -oE '[0-9]+ von [0-9]+ geprüft' | head -1; }
 
 MIETE="Hausverwaltung Musterstadt"
 
-# A booking booked by hand beforehand (the CLI's reclassify) — the sheet must offer to take it back.
-cli elster reclassify --tx demo-qonto-8 --category "4940 Fortbildung/Fachliteratur" --by e2e >/dev/null \
+# A booking booked by hand beforehand (record_classification_decision_with_log) — the sheet must offer to take it back.
+cli record_classification_decision_with_log --transactionId demo-qonto-8 --category "4940 Fortbildung/Fachliteratur" \
+  --decidedBy e2e >/dev/null \
   || fail "could not seed the manual decision"
 
 # ── 1. The tab: the queue, confirm one → progress advances ─────────────────────────────────────────
@@ -165,8 +166,8 @@ await "1 von ${START#0 von }"
   || fail "confirmation not stored as expected: $(ledger_row demo-qonto-12)"
 # The seeded Umbuchung is the only manual one — the confirmation must not have become a second.
 # Into a file first: `cli … | grep -q` under pipefail fails with SIGPIPE once the report outgrows one pipe write.
-cli elster euer report --entity gbr --year 2025 --by transactions > "$T/euer-report.txt"
-grep -q "manuell: 1" "$T/euer-report.txt" || fail "a confirmation became a manual override"
+cli euer_report --entityId gbr --year 2025 > "$T/euer-report.json"
+grep -q '"classifiedByManual": 1,' "$T/euer-report.json" || fail "a confirmation became a manual override"
 step "Bestätigen advances the progress and stores a confirmation, not an override"
 shot tab
 

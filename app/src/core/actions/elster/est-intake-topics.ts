@@ -12,7 +12,6 @@ import type { IntakeQuestion } from './est-intake.ts';
 import { _, _n, fmt } from '../../lib/i18n.ts';
 import {
     entlastungFragen,
-    deriveEntlastungAlleinerziehende,
     applyEntlastungAlleinerziehende,
     type EntlastungAnswers,
     type EntlastungDerived,
@@ -29,6 +28,7 @@ import {
     lohnersatzFragen,
     deriveLohnersatz,
     applyLohnersatz,
+    planEntlastungAlleinerziehende,
     type LohnersatzAnswers,
     type LohnersatzDerived,
 } from './est-intake.ts';
@@ -107,8 +107,8 @@ export function intakeTopics(): IntakeTopic[] {
             beschreibung: _('Single with at least one child in the household — pro rata per full month.'),
             fragen: entlastungFragen(),
             proKind: false,
-            vorschau: (a) => {
-                const d = deriveEntlastungAlleinerziehende(a as unknown as EntlastungAnswers);
+            vorschau: (a, ctx) => {
+                const d = planEntlastungAlleinerziehende(ctx.entityId, ctx.year, a as unknown as EntlastungAnswers);
                 return { ergebnis: entlastungErgebnis(d), hinweise: d.hinweise };
             },
             anwenden: (a, ctx) => {
