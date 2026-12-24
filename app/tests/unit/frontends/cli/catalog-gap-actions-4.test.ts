@@ -214,7 +214,7 @@ export default async () => {
             // The generated command knows that `pin` is a secret: it reads it from standard input
             // (or from the terminal without echo) and never from a flag.
             const h = harness(dbPath, { stdin: '123456\n' });
-            const code = await run('query_tax_account', ['--entity', 'nonexistent', '--stdin', 'pin'], h);
+            const code = await run('query_tax_account', ['--entityId', 'nonexistent', '--stdin', 'pin'], h);
             // The action itself needs an ELSTER config, so the command fails — but it fails AFTER
             // the secret was read and NOT because the secret was missing.
             expect(code).toBe(EXIT_FAILED);
@@ -239,7 +239,7 @@ export default async () => {
             });
             try {
                 const h = harness(dbPath, { stdin: '123456\n' });
-                const code = await run('query_tax_account', ['--entity', 'e', '--stdin', 'pin'], h);
+                const code = await run('query_tax_account', ['--entityId', 'e', '--stdin', 'pin'], h);
                 expect(code).toBe(EXIT_DONE);
                 expect(h.stdinReads).toBe(1);
                 // The PIN reached the ERiC call — out of standard input, out of the shell history.
@@ -257,7 +257,7 @@ export default async () => {
         await it('refuses a secret that is passed through --input', async () => {
             // A secret in --input would land in the shell history too — so the command refuses it
             // and names the way to pass it.
-            const h = harness(dbPath, { stdin: '{"entity":"x","pin":"123456"}' });
+            const h = harness(dbPath, { stdin: '{"entityId":"x","pin":"123456"}' });
             const code = await run('query_tax_account', ['--input', '-'], h);
             expect(code).toBe(EXIT_INVALID);
             expect(h.err.join('\n')).toContain('--stdin');
@@ -266,13 +266,13 @@ export default async () => {
 
         await it('refuses --stdin for a field that is not a secret', async () => {
             const h = harness(dbPath, { stdin: 'x' });
-            const code = await run('query_tax_account', ['--entity', 'x', '--stdin', 'entity'], h);
+            const code = await run('query_tax_account', ['--entityId', 'x', '--stdin', 'entityId'], h);
             expect(code).toBe(EXIT_INVALID);
         });
 
         await it('refuses a flag the action does not have', async () => {
             const h = harness(dbPath);
-            const code = await run('query_tax_account', ['--entity', 'x', '--nonsense', '1'], h);
+            const code = await run('query_tax_account', ['--entityId', 'x', '--nonsense', '1'], h);
             expect(code).toBe(EXIT_INVALID);
         });
     });

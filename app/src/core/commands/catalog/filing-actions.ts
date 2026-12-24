@@ -30,7 +30,7 @@ import { getZvE, listZvE } from '../../actions/zve.ts';
 /** The returns that have an ELSTER XML builder, and so a snapshot. */
 const FILING_FORMS = ['ustva', 'euer', 'uste', 'gewst', 'feststellung'] as const;
 
-const entity = createSnapshotInput.shape.entity;
+const entityId = createSnapshotInput.shape.entityId;
 const year = createSnapshotInput.shape.year;
 const formType = z.enum(FILING_FORMS).describe('The return: ustva, euer, uste, gewst or feststellung.');
 
@@ -59,9 +59,9 @@ const FILING_ACTIONS = {
         name: 'list_filing_snapshots',
         description:
             'List the IMMUTABLE filing snapshots of an entity and a year, newest first, optionally narrowed to one form. Each snapshot froze, at capture time, the generated ELSTER XML, the headline figures, the input fingerprint, a timestamp and a status (draft, validated, submitted, superseded). Each row also carries a live `stale` flag: true means the data drifted since the capture and the return must be captured again before it is submitted. The XML body is omitted from the listing. Read-only.',
-        schemaVersion: 1,
+        schemaVersion: 2,
         input: z.object({
-            entity,
+            entityId,
             year,
             formType: formType.optional().describe('Only this return.'),
         }),
@@ -69,7 +69,7 @@ const FILING_ACTIONS = {
         network: false,
         requiresCapability: 'taxFiling',
         run: (input) => ({
-            snapshots: listFilingSnapshots(input.entity, input.year, input.formType).map((snapshot) => {
+            snapshots: listFilingSnapshots(input.entityId, input.year, input.formType).map((snapshot) => {
                 let stale: boolean | null;
                 try {
                     stale = isSnapshotStale(snapshot);
@@ -86,15 +86,15 @@ const FILING_ACTIONS = {
         name: 'read_signoff_status',
         description:
             'Read the fingerprint-bound sign-off status and the submission gate of an entity, a year and a return. Returns the latest snapshot (XML body omitted), the latest sign-off, `valid` (a non-revoked sign-off bound to the latest snapshot with no data drift since), `stale` (the snapshot drifted), a German `reason`, and `gate`: `{ unlocked, blockers[] }` — the submission is unlocked ONLY when a valid, non-stale sign-off exists and the cross-checks were clean. A later data edit re-locks the gate. Read-only over the local store.',
-        schemaVersion: 1,
-        input: z.object({ entity, year, formType }),
+        schemaVersion: 2,
+        input: z.object({ entityId, year, formType }),
         effects: 'read',
         network: false,
         requiresCapability: 'taxFiling',
         run: (input) => {
-            const status = getSignoffStatus({ entity: input.entity, year: input.year, formType: input.formType });
+            const status = getSignoffStatus({ entity: input.entityId, year: input.year, formType: input.formType });
             const gate = evaluateSubmissionGate({
-                entity: input.entity,
+                entity: input.entityId,
                 year: input.year,
                 formType: input.formType,
             });
@@ -107,15 +107,15 @@ const FILING_ACTIONS = {
         name: 'revoke_signoff',
         description:
             'Withdraw a recorded filing sign-off by its id: a soft, auditable revocation (the substantive fields stay frozen; a new release is a fresh sign-off). Verifies that the sign-off belongs to the entity. Re-locks the submission gate. Returns the id and the revoked sign-off.',
-        schemaVersion: 1,
+        schemaVersion: 2,
         input: z.object({
-            entity: entity.describe('The entity the sign-off belongs to, by its id in the manifest.'),
+            entityId: entityId.describe('The entity the sign-off belongs to, by its id in the manifest.'),
             id: z.string().min(1).describe('The sign-off id (signoff_…).'),
         }),
         effects: 'local',
         idempotent: true,
         requiresCapability: 'taxFiling',
-        run: (input) => ({ id: input.id, revoked: revokeFilingSignoff(input.entity, input.id) }),
+        run: (input) => ({ id: input.id, revoked: revokeFilingSignoff(input.entityId, input.id) }),
     }),
 
     check_submit_readiness: defineCatalogAction({
@@ -123,9 +123,9 @@ const FILING_ACTIONS = {
         name: 'check_submit_readiness',
         description:
             'Preview the submission readiness of an entity, a year and a return WITHOUT contacting ERiC or the network. Resolves the snapshot (the given one, else the latest) and returns `ready`, German `blockers[]`, `isTestArtifact` (the snapshot carries a Testmerker, so it is a test transmission) and the ERiC `datenartVersion`. `mode` defaults to "test" (only the structural guards); "live" also reports the release-gate blockers and the test-first and double-live guards. Read-only; sends nothing.',
-        schemaVersion: 1,
+        schemaVersion: 2,
         input: z.object({
-            entity,
+            entityId,
             year,
             formType,
             mode: z.enum(['test', 'live']).optional().describe('The send mode to evaluate. Default: test.'),
@@ -137,7 +137,7 @@ const FILING_ACTIONS = {
         requiresCapability: 'electronicFiling',
         run: (input) => {
             const readiness = evaluateSubmitReadiness({
-                entity: input.entity,
+                entity: input.entityId,
                 year: input.year,
                 formType: input.formType,
                 period: input.period,
@@ -154,9 +154,9 @@ const FILING_ACTIONS = {
         name: 'record_web_filing',
         description:
             'Record a completed Mein-ELSTER web-form submission (the annual returns are typed in by hand, so the tooling otherwise never learns they were filed). It captures a FRESH snapshot of the current figures, marks it `submitted` with the Transferticket and the date (source web-form, distinct from an ERiC send) and records the filing register row, so list_filings shows the obligation as done. The Transferticket is required and never invented: it comes off the Übertragungsprotokoll. `est` has no XML builder, so it records the register row only. The snapshot XML is omitted from the answer.',
-        schemaVersion: 1,
+        schemaVersion: 2,
         input: z.object({
-            entity,
+            entityId,
             year,
             formType: z.enum(WEB_FILING_FORMS).describe('The return: ustva, euer, uste, gewst, feststellung or est.'),
             transferticket: z.string().min(1).describe('The ELSTER Transferticket from the Übertragungsprotokoll.'),
@@ -181,7 +181,7 @@ const FILING_ACTIONS = {
         requiresCapability: 'taxFiling',
         run: async (input) => {
             const result = await recordWebFiling({
-                entity: input.entity,
+                entity: input.entityId,
                 year: input.year,
                 form: input.formType,
                 transferticket: input.transferticket,
@@ -239,9 +239,9 @@ const FILING_ACTIONS = {
         name: 'request_submission',
         description:
             'Ask the person to send a finished return to ELSTER. This does NOT send anything: it checks that the return is ready (snapshot, cross-checks, ERiC), refuses with the blockers if not, and otherwise queues a request whose summary the person reads in the app. The person types the keystore PIN themselves and the app signs off and sends. Afterwards call `assistant_await_approval` with the returned id to learn the outcome. Use mode "test" first (ELSTER discards it); "live" is the real transmission.',
-        schemaVersion: 1,
+        schemaVersion: 2,
         input: z.object({
-            entity,
+            entityId,
             formType: formType.describe('Which return.'),
             year,
             period: z.string().optional().describe('USt-VA only: YYYY-Qn or YYYY-MM'),
@@ -256,7 +256,7 @@ const FILING_ACTIONS = {
         run: async (input) => {
             const out = await requestSubmission(
                 {
-                    entity: input.entity,
+                    entity: input.entityId,
                     form: input.formType,
                     year: input.year,
                     period: input.period,

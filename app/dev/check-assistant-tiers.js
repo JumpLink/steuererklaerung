@@ -43,6 +43,7 @@ const NEVER_OFFERED = [
     'apply_entity_setup',
     'config_migrate',
     'connect_fints',
+    'connect_qonto',
     'decide_approval_request',
     'delete_mailbox_password',
     'init_archive_key',

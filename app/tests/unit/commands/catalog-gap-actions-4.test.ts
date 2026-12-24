@@ -289,7 +289,7 @@ export default async () => {
                 },
             });
             try {
-                const result = (await runAction('query_tax_account', { entity, check: true }, RUN)) as {
+                const result = (await runAction('query_tax_account', { entityId: entity, check: true }, RUN)) as {
                     sent: boolean;
                     valid: boolean;
                     query: string;

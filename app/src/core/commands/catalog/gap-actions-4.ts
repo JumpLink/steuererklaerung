@@ -136,7 +136,7 @@ export const NO_PIN_STORED =
     'No ELSTER PIN stored: the person must store one first — `manage_elster_pin` (the PIN stays in the OS keyring) — or set ELSTER_PIN. The query is never sent without a PIN, and it is never asked for.';
 
 export interface KontoabfrageInput {
-    entity: string;
+    entityId: string;
     steuerart?: KontoabfrageSteuerart;
     jahr?: number;
     pin?: string;
@@ -175,8 +175,8 @@ async function realEric(): Promise<KontoabfrageEric> {
  * input field; the difference is who may fill it.
  */
 export async function queryTaxAccount(input: KontoabfrageInput, eric?: KontoabfrageEric) {
-    const config = resolveEntityElster(input.entity);
-    if (!config) throw new Error(`Entity '${input.entity}' has no ELSTER config.`);
+    const config = resolveEntityElster(input.entityId);
+    if (!config) throw new Error(`Entity '${input.entityId}' has no ELSTER config.`);
 
     let query: KontoabfrageQuery = { art: 'O' };
     if (input.jahr != null) {
@@ -408,9 +408,9 @@ const GAP_ACTIONS_4 = {
         name: 'manage_elster_pin',
         description:
             'Store the ELSTER certificate PIN of an entity in the OS keyring (operation store, the default), remove it (clear) or say whether one is available (status). The PIN is read from the terminal or from standard input, never from an argument.',
-        schemaVersion: 1,
+        schemaVersion: 2,
         input: z.object({
-            entity: z.string().min(1).describe('The entity (workspace) whose certificate the PIN belongs to.'),
+            entityId: z.string().min(1).describe('The entity (workspace) whose certificate the PIN belongs to.'),
             operation: z.enum(['store', 'clear', 'status']).optional().describe('store (default), clear or status.'),
             pin: z.string().optional().describe('The certificate PIN. Needed for store only.'),
         }),
@@ -419,24 +419,24 @@ const GAP_ACTIONS_4 = {
             "The certificate PIN is the person's own secret — only they put it into, or take it out of, their keyring.",
         effects: 'local',
         run: (input) => {
-            const keystore = keystoreFor(input.entity);
+            const keystore = keystoreFor(input.entityId);
             const operation = input.operation ?? 'store';
             if (operation === 'clear') {
                 clearPinFromKeyring(keystore);
-                return { entity: input.entity, cleared: true };
+                return { entityId: input.entityId, cleared: true };
             }
             if (operation === 'status') {
                 try {
                     const { source } = resolveElsterPin(undefined, keystore);
-                    return { entity: input.entity, available: true, source };
+                    return { entityId: input.entityId, available: true, source };
                 } catch {
-                    return { entity: input.entity, available: false, source: null };
+                    return { entityId: input.entityId, available: false, source: null };
                 }
             }
             const pin = input.pin?.trim();
             if (!pin) throw new Error('No PIN given — nothing stored. Pass it with --stdin pin.');
             storePinInKeyring(keystore, pin);
-            return { entity: input.entity, stored: true };
+            return { entityId: input.entityId, stored: true };
         },
     }),
 
@@ -447,9 +447,9 @@ const GAP_ACTIONS_4 = {
         name: 'query_tax_account',
         description:
             'Ask the tax office what it has on record for the entity: the open items, or the assessments of one year for one tax type. The PIN comes from the store the person filled (ELSTER_PIN or the keyring); without one the action refuses. With check the request is only validated locally.',
-        schemaVersion: 1,
+        schemaVersion: 2,
         input: z.object({
-            entity: z.string().min(1).describe('The entity (workspace) whose Steuernummer is asked about.'),
+            entityId: z.string().min(1).describe('The entity (workspace) whose Steuernummer is asked about.'),
             steuerart: z
                 .enum(['ESt', 'GewSt', 'KapESt', 'KSt', 'LSt', 'USt', 'ZaSt'])
                 .optional()

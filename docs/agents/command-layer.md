@@ -61,8 +61,9 @@ named, versioned entry per core write, so every frontend writes through the **sa
 
 - **A catalog entry** is a `defineAction({ name, description, schemaVersion, input, effects, run })`
   in `catalog/index.ts`. The name is **canonical snake_case**, derived from the core function it
-  wraps (`updateEntity` → `update_entity`). `schemaVersion` is `1`. `input` is a **zod object** whose
-  fields are **named** (never positional) and **camelCase**. `effects` is `local` or `external`, by
+  wraps (`updateEntity` → `update_entity`). `schemaVersion` starts at `1`
+  and goes up when the input changes its shape. `input` is a **zod object** whose fields are **named**
+  (never positional) and **camelCase**; the entity is always `entityId`. `effects` is `local` or `external`, by
   one rule for every tool: `external` when the action can reach the network, a remote DMS, an
   LLM or spawn a process — and **when in doubt, `external`**.
 - **Every entry carries a `description`** — one or two English sentences for an **AI agent**: what
@@ -208,6 +209,7 @@ agent. The current person-only actions:
 | `save_entity_dms` | (c) | sets the DMS provider and the Paperless endpoint — where the documents go. |
 | `save_entity_invoicing` | (c) | sets the mail account the outgoing invoices go out through. |
 | `connect_fints` | (c) | sets the FinTS server URL — the remote endpoint the account's data comes from. |
+| `connect_qonto` | (c) | stores the bank's API key and decides which bank account the data comes from. |
 | `save_eric_home` | (c) | sets the folder the ERiC runtime is loaded from. |
 | `save_keystore_path` | (c) | sets the path of the ELSTER certificate — the key pair the return is signed with. |
 | `apply_entity_setup` | (c) | writes a new entity with its accounts and sections — a new workspace where the data goes. |
