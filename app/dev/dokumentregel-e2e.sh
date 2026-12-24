@@ -6,7 +6,7 @@
 #
 # Opens the demo Beleg of Fernmelde AG (category 4921 Telefon/Internet) in „Beleg bearbeiten",
 # turns on „Als Regel merken" and saves → the rule is written to the manifest (elster.klassifizierung.
-# beleg_regeln). A second Beleg of the same sender is then stored through the CLI (`belege hinzufuegen`,
+# beleg_regeln). A second Beleg of the same sender is then stored through the CLI (`store_receipt`,
 # the upload path of every surface): its sender, type, category and direction are set by the rule, the
 # ledger row names the rule, and the Belege list reads „via Regel …". „Zurücknehmen" clears the values
 # again. Screenshot: dokumentregel-herkunft.png.
@@ -150,9 +150,9 @@ stop_app
 
 # ── 2. A second Beleg of the same sender arrives → the rule sets its fields ───────────────────────────
 printf '%%PDF-1.4\ndemo\n' > "$T/Fernmelde AG 2026-02.pdf"
-cli belege hinzufuegen "$T/Fernmelde AG 2026-02.pdf" --entity gbr --year 2026 > "$T/cli.out" 2>"$T/cli.err" \
-  || { cat "$T/cli.err" >&2; fail "belege hinzufuegen"; }
-grep -q 'via Regel „Fernmelde AG“ gesetzt' "$T/cli.out" || { cat "$T/cli.out" >&2; fail "CLI does not report the rule"; }
+cli store_receipt --bytes "$T/Fernmelde AG 2026-02.pdf" --filename "Fernmelde AG 2026-02.pdf" --entityId gbr --viewYear 2026 > "$T/cli.out" 2>"$T/cli.err" \
+  || { cat "$T/cli.err" >&2; fail "store_receipt"; }
+grep -q '"ruleOrigin": {' "$T/cli.out" || { cat "$T/cli.out" >&2; fail "CLI does not report the rule"; }
 ROW="$(docrow 'Fernmelde AG 2026-02.pdf')"
 case "$ROW" in
   "Fernmelde AG|Rechnung|4921 Telefon/Internet|incoming|"*'beleg:regeln:deutsche fernmelde ag'*) ;;

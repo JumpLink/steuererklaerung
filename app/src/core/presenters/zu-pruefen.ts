@@ -1,6 +1,6 @@
 /**
  * „Zu prüfen" presenter — the queue, its confirmation and „Regel aus Auswahl" for one entity-year,
- * shared by the desktop tab, the Übersicht task, the CLI `buchungen` and the MCP tools.
+ * shared by the desktop tab, the Übersicht task, the CLI and the MCP tools.
  *
  * The rows are the enriched Buchungen (same aggregate + receipt join as the Buchungen list); the
  * decision what belongs in the queue is the pure `elster/zu-pruefen.ts`, the rule preview the pure

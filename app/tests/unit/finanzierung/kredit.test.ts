@@ -10,7 +10,6 @@ import {
     tilgungsplan,
     type Tranche,
 } from '@steuererklaerung/kredit';
-import { deZahl } from '../../../src/frontends/cli/finanzierung.ts';
 
 export default async () => {
     await describe('annuitaet', async () => {
@@ -245,32 +244,6 @@ export default async () => {
 
         await it('refuses an empty mix', async () => {
             expect(() => finanzierungsmix({ tranchen: [] })).toThrow();
-        });
-    });
-
-    await describe('deZahl — German numbers off a bank quote', async () => {
-        await it('reads a comma as the decimal mark', async () => {
-            // The trap: Number('4,4') is NaN, parseFloat('4,4') is 4. Both would
-            // produce a plausible-looking wrong financing instead of an error.
-            expect(deZahl('4,4', 'Zins')).toBe(4.4);
-            expect(deZahl('1.234,56', 'Betrag')).toBe(1234.56);
-        });
-
-        await it('reads a bare dot group as German thousands, not as decimals', async () => {
-            expect(deZahl('232.000', 'Betrag')).toBe(232000);
-            expect(deZahl('1.234.000', 'Betrag')).toBe(1234000);
-        });
-
-        await it('still accepts plain English notation', async () => {
-            expect(deZahl('4.4', 'Zins')).toBe(4.4);
-            expect(deZahl('232000', 'Betrag')).toBe(232000);
-            expect(deZahl(4.4, 'Zins')).toBe(4.4);
-        });
-
-        await it('rejects nonsense loudly instead of computing with NaN', async () => {
-            expect(() => deZahl('vier komma vier', 'Zins')).toThrow();
-            expect(() => deZahl('', 'Zins')).toThrow();
-            expect(() => deZahl(Number.NaN, 'Zins')).toThrow();
         });
     });
 };

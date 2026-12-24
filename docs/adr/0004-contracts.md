@@ -85,9 +85,9 @@ Found with a real contract; prior art from the public Aboalarm / Volders feature
   involved accounts (the contract's, plus any a payment came from) has bookings at least the
   tolerance before and after it. A new finding `no_data { since }` replaces the run of monthly
   `missing` findings when the newest such booking is older than 35 days against today.
-- **Notice reminders are staggered.** `contracts fristen --ics` and `contracts_deadlines` (now `list_contract_deadlines`) write one
+- **Notice reminders are staggered.** `list_contract_deadlines` (with `ics`) writes one
   event per deadline with one alarm per offset: 3 months, 2 months and 14 days before the latest
-  notice date by default (`--erinnerung 3m,2m,14d` / `reminders`); months are counted back like the
+  notice date by default (`reminders`, e.g. `3m,2m,14d`); months are counted back like the
   notice itself, alarms already in the past are dropped. The offsets are a global option; a
   per-contract setting would need a schema bump and is not built.
 - **A price increase surfaces a hint.** A `changed` finding carries `direction` and, for an
@@ -99,7 +99,7 @@ Found with a real contract; prior art from the public Aboalarm / Volders feature
 ## Order of work
 
 1. Schema v27, store repo, action layer with matching, findings and deadlines. Done.
-2. CLI `contracts`. Done.
+2. The CLI commands. Done; since issue #304 they are the generated catalog commands.
 3. MCP group `contracts`. Done.
 4. A GTK page (list with amount, cycle, next date and a deadline badge, after the Wallos notes in
    the research). Done — nav entry `vertraege`, list + detail + create/edit over every writable
@@ -111,8 +111,7 @@ Found with a real contract; prior art from the public Aboalarm / Volders feature
    linked document, each value with a confidence and the passage it was read from). It is a
    PROPOSAL: the action writes nothing, the person accepts field by field and the write stays
    `saveContractRecord`. Surfaces: "Auslesen" per document in the detail dialog, a document
-   reference in the create dialog, `contracts vorschlag <ref>` on the CLI and
-   `contracts_suggest_from_document` (now `suggest_contract_from_document`) in MCP (read-only, independent of `mcp.allowWrite`). The
+   reference in the create dialog, and `suggest_contract_from_document` on the CLI and in MCP (read-only, independent of `mcp.allowWrite`). The
    Laufende-Kosten half — turning a confirmed series into a contract — is still planned.
 6. Cancellation letters with sent / proof / confirmation states. Planned, not implemented.
 

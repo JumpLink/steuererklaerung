@@ -159,8 +159,7 @@ const GAP_ACTIONS_3B = {
     /**
      * Store the mailbox setup of an entity: the IMAP server, the folder and the sender filter.
      *
-     * The CLI's `belege mail-konfig setzen` calls the same `saveMailEingang`. Only the given
-     * fields change; the rest of the setup stays as it was.
+     * Only the given fields change; the rest of the setup stays as it was.
      *
      * The password is NOT part of the input: it lives in the OS keyring and the person enters it
      * in the app. The answer says whether one is stored — it never carries the password itself.

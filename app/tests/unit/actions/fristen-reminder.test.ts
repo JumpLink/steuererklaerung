@@ -1,6 +1,12 @@
 import { describe, expect, it } from '@gjsify/unit';
 import type { OpenItem } from '../../../src/core/actions/fristen.ts';
-import { buildFristenIcsEvents, buildFristenReminder } from '../../../src/core/actions/fristen-reminder.ts';
+import type { SteuerTermin } from '../../../src/core/elster/steuertermine.ts';
+import type { OffeneSteuerzahlung } from '../../../src/core/elster/steuerzahlungen.ts';
+import {
+    buildFristenIcsEvents,
+    buildFristenReminder,
+    buildTaxIcsEvents,
+} from '../../../src/core/actions/fristen-reminder.ts';
 import { buildIcs } from '../../../src/core/actions/ics.ts';
 
 function item(over: Partial<OpenItem> = {}): OpenItem {
@@ -75,6 +81,34 @@ export default async () => {
             expect(ics.includes('TRIGGER:-P3D')).toBe(true);
             expect(ics.includes('DTSTART;VALUE=DATE:20261020')).toBe(true);
             expect(ics.includes('UID:openitem-1@steuererklaerung')).toBe(true);
+        });
+
+        await it('schreibt offene Erklärungen und offene Zahlungen, aber nichts Erledigtes oder Undatiertes', () => {
+            const steuertermin = (over: Partial<SteuerTermin>) =>
+                ({
+                    key: 'gbr:ustva:2026-Q3',
+                    dueDate: '2026-10-12',
+                    entityName: 'GbR',
+                    label: 'USt-VA Q3',
+                    ...over,
+                }) as SteuerTermin;
+            const zahlung = (over: Partial<OffeneSteuerzahlung>) =>
+                ({
+                    key: 'gbr:ustva:2026-Q2:zahlung',
+                    dueDate: '2026-08-10',
+                    entityName: 'GbR',
+                    label: 'USt-VA Q2',
+                    amount: 1234.5,
+                    ...over,
+                }) as OffeneSteuerzahlung;
+            const events = buildTaxIcsEvents(
+                [steuertermin({}), steuertermin({ key: 'x', status: 'eingereicht' })],
+                [zahlung({}), zahlung({ key: 'y', dueDate: null })],
+            );
+            expect(events.map((e) => [e.uid, e.date, e.summary, e.alarmDaysBefore])).toStrictEqual([
+                ['gbr:ustva:2026-Q3', '2026-10-12', '[Tax] GbR: USt-VA Q3', 7],
+                ['gbr:ustva:2026-Q2:zahlung', '2026-08-10', '[Tax payment] GbR: USt-VA Q2 · 1.234,50 €', 3],
+            ]);
         });
     });
 };

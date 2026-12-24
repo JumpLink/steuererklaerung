@@ -155,29 +155,40 @@ export function flagSpecsOf(action: { input: z.ZodObject<z.ZodRawShape> }): Flag
 /** The help text of a flag: the field's description plus what its kind asks for. */
 export function helpOf(spec: FlagSpec): string {
     const hints: string[] = [];
+    if (spec.kind.kind === 'number') hints.push('number');
     if (spec.kind.kind === 'json') hints.push('JSON');
     if (spec.kind.kind === 'binary') hints.push('path of a file');
-    if (spec.kind.kind === 'array') hints.push('repeatable');
+    if (spec.kind.kind === 'array') hints.push(spec.kind.item === 'number' ? 'numbers, repeatable' : 'repeatable');
     if (spec.kind.kind === 'enum') hints.push(spec.kind.choices.join('|'));
     if (spec.required) hints.push('required');
     const suffix = hints.length ? ` (${hints.join(', ')})` : '';
     return `${spec.describe}${suffix}`.trim();
 }
 
-/** The yargs option a flag becomes. */
+/**
+ * The number a person typed, or `null` when it cannot be read without guessing.
+ *
+ * A bank quote says „4,4 %" and „232.000 €". `Number('4,4')` is NaN, and `Number('232.000')` is 232 —
+ * a plausible-looking wrong amount. So a comma is refused, and so is a point that could be the
+ * thousands separator.
+ */
+export function numberFromFlag(text: string): number | null {
+    const t = text.trim();
+    if (!/^-?(\d+(\.\d+)?|\.\d+)$/.test(t)) return null;
+    if (/^-?[1-9]\d{0,2}(\.\d{3})+$/.test(t)) return null;
+    return Number(t);
+}
+
+/** The yargs option a flag becomes. A number stays text here: {@link numberFromFlag} reads it. */
 export function yargsOptionOf(spec: FlagSpec): Record<string, unknown> {
     const describe = helpOf(spec);
     switch (spec.kind.kind) {
-        case 'number':
-            return { type: 'number', describe };
         case 'boolean':
             return { type: 'boolean', describe };
         case 'enum':
             return { type: 'string', describe };
         case 'array':
-            return spec.kind.item === 'number'
-                ? { type: 'array', number: true, describe }
-                : { type: 'array', string: true, describe };
+            return { type: 'array', string: true, describe };
         default:
             return { type: 'string', describe };
     }

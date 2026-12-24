@@ -3,7 +3,7 @@
  * per month, when notice must be given at the latest, what the account data says about its debits
  * (missing / returned / changed), which bookings are candidates, and which documents belong to it.
  *
- * The native counterpart to `contracts zeigen` + `contracts abgleich`. Nothing is computed here: the
+ * Nothing is computed here: the
  * figures come from `presenters/contracts.ts`, the wording from `vertrag-labels.ts`, and every write
  * (link a booking, reject it, attach a document, archive) goes through the actions layer and is
  * followed by a fresh read — so the dialog never shows a state the ledger does not hold.

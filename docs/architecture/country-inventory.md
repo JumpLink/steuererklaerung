@@ -58,7 +58,7 @@ Counts: ~34 files are DE-tax-specific (own the whole file), ~12 contain a DE-tax
 | Item | Path |
 |---|---|
 | KPI "Tax forecast {year}" | `views/home-view.ts:163` (from `core/presenters/home.ts` → `loadDashboard`, `core/elster/home.ts`) |
-| KPI/card "Tax reserve {year} (estimate)" | `views/home-view.ts:207`, `core/presenters/frei-verfuegbar.ts`, `core/elster/frei-verfuegbar.ts`, CLI `frei-verfuegbar` |
+| KPI/card "Tax reserve {year} (estimate)" | `views/home-view.ts:207`, `core/presenters/frei-verfuegbar.ts`, `core/elster/frei-verfuegbar.ts`, CLI `calculate_available_funds` |
 | Deadline cards (Frist chips) | `home-view.ts` + `core/elster/steuertermine.ts` |
 | Tx detail: "Classification (EÜR)", "VAT (Umsatzsteuer)" rows | `views/tx-detail-dialog.ts:136,190,203` |
 | Receipt metadata (supplier country, reverse charge) | `views/beleg-metadaten-dialog.ts`, `beleg-eingang-view.ts` |

@@ -9,6 +9,8 @@
 import { _, _n, fmt } from '../lib/i18n.ts';
 import type { OpenItem } from './fristen.ts';
 import type { IcsEvent } from './ics.ts';
+import type { SteuerTermin } from '../elster/steuertermine.ts';
+import type { OffeneSteuerzahlung } from '../elster/steuerzahlungen.ts';
 
 /** Days before the due date at which the calendar alarm fires. */
 export const FRISTEN_ALARM_DAYS = 3;
@@ -88,4 +90,38 @@ export function buildFristenIcsEvents(items: OpenItem[]): IcsEvent[] {
         });
     }
     return events;
+}
+
+/** The alarm of a tax return: a return takes longer than a transfer. */
+const TAX_RETURN_ALARM_DAYS = 7;
+
+/**
+ * The tax side of the calendar: every return that is not filed yet, and every filed amount that is not
+ * paid yet. An amount whose due date only the assessment names has no date, and so no event.
+ */
+export function buildTaxIcsEvents(returns: SteuerTermin[], payments: OffeneSteuerzahlung[]): IcsEvent[] {
+    return [
+        ...returns
+            .filter((r) => !r.status)
+            .map((r) => ({
+                uid: r.key,
+                date: r.dueDate,
+                summary: `${_('[Tax]')} ${r.entityName}: ${r.label}`,
+                description: r.note,
+                alarmDaysBefore: TAX_RETURN_ALARM_DAYS,
+            })),
+        ...payments.flatMap((p) =>
+            p.dueDate
+                ? [
+                      {
+                          uid: p.key,
+                          date: p.dueDate,
+                          summary: `${_('[Tax payment]')} ${p.entityName}: ${p.label} · ${formatAmount(p.amount)}`,
+                          description: p.note,
+                          alarmDaysBefore: FRISTEN_ALARM_DAYS,
+                      },
+                  ]
+                : [],
+        ),
+    ];
 }

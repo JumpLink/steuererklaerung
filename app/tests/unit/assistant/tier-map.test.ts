@@ -105,6 +105,7 @@ const EXPECTED: Record<string, string[]> = {
         'send_recurring_invoice_email',
         'write_deadlines_ics',
         'write_recurring_invoices_ics',
+        'write_revenue_listing',
     ],
     'read / read / read / read': [
         'aufgabebilanz_report',
@@ -166,6 +167,7 @@ const EXPECTED: Record<string, string[]> = {
         'gewst_report',
         'ledger_status',
         'list_approval_requests',
+        'list_assessment_differences',
         'list_backups',
         'list_bookings_to_review',
         'list_command_journal',

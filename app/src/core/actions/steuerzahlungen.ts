@@ -1,7 +1,7 @@
 /**
  * Offene Steuerzahlungen across the whole filing register — the payment companion to
  * `listSteuertermine` (declarations) and `listOpenItems` (documents). Read-only; shared by the
- * CLI (`fristen`), the MCP tool (`list_open_tax_payments`) and the app/web Fristen views.
+ * action `list_open_tax_payments` and the app/web Fristen views.
  */
 
 import { entityIdAliases } from '@steuererklaerung/store';

@@ -608,11 +608,13 @@ the one mistake that matters — a command that writes must not point at a **rea
 `zve record` once pointed at `elster_zve`, a tool that only reads the zvE, so an agent could
 "record" a value and nothing happened. The write check below makes that mistake fail the build.
 
-The table has **246 rows** — one per CLI leaf command. The current split:
+The table has one row per **hand-written** CLI leaf command, and shrinks with them: the generated
+commands need no row (see `cli-from-catalog.md`). The CLI column of the tables above keeps the name a
+command had when its action was made. The current split:
 
-- **244 `catalog`** — the command goes through a catalog action.
+- **201 `catalog`** — the command goes through a catalog action.
 - **0 `tool`** — every command has a catalog action now.
-- **2 `exempt`** — `mcp` and `web`, both `local-file`.
+- **3 `exempt`** — `mcp`, `web` and `serve`, all `local-file`.
 - **0 `gap`** — none left.
 
 **What an exemption has to survive.** An exemption is a **claim** that an agent cannot meaningfully

@@ -13,9 +13,14 @@
  * office, so an under-covered figure must be visible, not silently short.
  */
 
+import { writeFileSync } from 'node:fs';
+
+import { pdfRenderingAvailable, renderUmsatzPdf } from '@steuererklaerung/invoice-pdf';
+
 import type { SyncConfig } from '../config/index.ts';
 import { resolveWorkspaceEntities, type ElsterConfig } from '../config/index.ts';
 import { euerReportByTransactions } from './elster/euer.ts';
+import { entityUsesPaperless } from './elster/ustva.ts';
 import { searchAccountKeys, transactionsSummary } from './transactions.ts';
 import { aggregateUsteFromEuerTx, type UsteAggregate } from '../elster/uste-aggregate.ts';
 import type { EuerTxAggregate } from '../elster/euer-transactions.ts';
@@ -285,7 +290,12 @@ export async function buildUmsatzAufstellung(
     opts: { entityId: string; year: number },
 ): Promise<UmsatzReport> {
     const { name, accountKeys, elster } = resolveEntity(opts.entityId);
-    const agg = await euerReportByTransactions(config, opts.year, { detail: true, elster, accountKeys });
+    const agg = await euerReportByTransactions(config, opts.year, {
+        detail: true,
+        elster,
+        accountKeys,
+        noPaperless: !entityUsesPaperless(opts.entityId),
+    });
     const uste = aggregateUsteFromEuerTx(agg);
     const coverage = computeCoverage(accountKeys, opts.year);
     return assembleUmsatzReport(agg, uste, coverage, {
@@ -295,4 +305,27 @@ export async function buildUmsatzAufstellung(
         year: opts.year,
         basis: elster?.taxation_basis ?? 'ist',
     });
+}
+
+/** The file formats a revenue listing can be written in. */
+export const UMSATZ_FORMATS = ['pdf', 'csv'] as const;
+
+/**
+ * Write a revenue listing to a file: the PDF is the Anlage for the office, the CSV is for checking it.
+ * Returns the size of the file.
+ */
+export async function writeUmsatzAufstellung(
+    report: UmsatzReport,
+    format: (typeof UMSATZ_FORMATS)[number],
+    out: string,
+): Promise<{ bytes: number }> {
+    if (format === 'pdf' && !pdfRenderingAvailable()) {
+        throw new Error('PDF-Export benötigt die GJS-Laufzeit (Cairo/Pango).');
+    }
+    const content =
+        format === 'pdf'
+            ? await renderUmsatzPdf(toUmsatzPdfModel(report))
+            : new TextEncoder().encode(umsatzToCsv(report));
+    writeFileSync(out, content);
+    return { bytes: content.length };
 }

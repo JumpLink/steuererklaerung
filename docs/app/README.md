@@ -381,7 +381,7 @@ Vertrag, sie unterschreibt ihn nicht. Eine um einen Monat falsche Kündigungsfri
 sonst still um ein Jahr. Gratis gehostete Modelle sind für diesen Weg gesperrt (ein Vertrag nennt
 Anbieter, Konto und oft die IBAN); die Sperre greift, bevor der Text das Gerät verlässt.
 
-Als Kommandos: `steuer contracts liste|zeige|abgleich|fristen|vorschlag` — siehe
+Als Kommandos: `steuer list_contracts`, `match_contract`, `list_contract_deadlines` und weitere — siehe
 [`app/README.md`](../../app/README.md).
 
 ## 15. Konten — Anbindungen und Import

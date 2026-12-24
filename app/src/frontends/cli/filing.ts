@@ -1,6 +1,6 @@
 /**
  * `filing` — the "erledigt" side of the Fristen system: record which statutory declarations/
- * payments have been submitted/paid, so the proactive Steuertermine (see `fristen`) stop nagging
+ * payments have been submitted/paid, so the proactive Steuertermine (`list_upcoming_deadlines`) stop nagging
  * and the annual USt reconciliation can read the year's filed Vorauszahlungen.
  *
  *   filing record --entity jumplink --kind ustva --period 2026-Q1 --filed 2026-07-05 --declared 58.17

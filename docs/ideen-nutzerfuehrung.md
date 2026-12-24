@@ -135,7 +135,7 @@ Ausdrücklich eine Rechnung, keine Empfehlung.
 **Stand:** Liquidität je Konto (`core/elster/home.ts`), offene Steuerzahlungen (`steuerzahlungen.ts`),
 Steuertermine, ESt-Berechnung und offene Posten sind da; es fehlt das Zusammenrechnen.
 **Umgesetzt:** `core/elster/frei-verfuegbar.ts` (Rechnung) + `core/presenters/frei-verfuegbar.ts` (Laden je
-Entität); Karten mit Herleitung auf der Übersicht, CLI `frei-verfuegbar`, MCP `calculate_available_funds`. Fällig =
+Entität); Karten mit Herleitung auf der Übersicht, CLI und MCP `calculate_available_funds`. Fällig =
 überfällig oder binnen 30 Tagen (App-Fenster, `FAELLIG_FENSTER_TAGE`).
 *Später (mit Idee 8):* laufende Kosten der nächsten 30/90 Tage abziehen, Kurve, Warnung vor Unterdeckung.
 **Umgesetzt (laufende Kosten):** eigener Posten „Laufende Kosten (nächste 30 Tage)" in `frei-verfuegbar.ts`, abgezogen; nur
@@ -163,7 +163,7 @@ Zeiträume ohne Auszug im Jahr. Eine fehlende CAMT-Datei verfälscht sonst die E
 ihre Buchungen bzw. die Rechnung. Kontoauszug lückenlos? in `core/elster/kontoauszug.ts`: Saldenkette,
 Auszugsnummern und Summe je CAMT-/FinTS-Auszug (Metadaten neu in `statements.json` des Stores), sonst Monate
 ohne Umsätze; ohne Salden „nicht prüfbar". Befunde mit Handlung stehen in Als Nächstes; Karten in den
-Einblicken, CLI `hinweise` / `hinweise ok <key>`, MCP `list_hints` / `mark_hint_done`, E2E `app/dev/hinweise-e2e.sh`.
+Einblicken, CLI und MCP `list_hints` / `mark_hint_done`, E2E `app/dev/hinweise-e2e.sh`.
 
 **5. Doppelt erhaltene Zahlungen fallen sofort auf.**
 *Problem:* Zahlt ein Kunde eine Rechnung zweimal, gehört ihm das Geld. Steuerlich ist die zweite Zahlung
@@ -207,8 +207,8 @@ ohne Umbuchung ergibt „Danach gilt wieder: …" (`core/elster/zu-pruefen.ts`).
 Bestätigen speichert die Kategorie als `source='rule'`-Bestätigung im Ledger — keine Übersteuerung, die EÜR bleibt
 gleich, eine spätere Änderung der Kategorie holt die Buchung zurück. **Regel aus Auswahl** (`core/elster/regel-aus-beispielen.ts`)
 zeigt jeden Treffer der echten Regelkette; abgewählte werden `ausnahmen` der Regel. Als Nächstes: eine Aufgabe
-„N Buchungen zu prüfen" ersetzt die des Hinweises Unklassifiziert. CLI `buchungen zu-pruefen` / `buchungen bestaetigen`,
-MCP `list_bookings_to_review` / `confirm_classification`, E2E `app/dev/zu-pruefen-e2e.sh`.
+„N Buchungen zu prüfen" ersetzt die des Hinweises Unklassifiziert. CLI und MCP
+`list_bookings_to_review` / `confirm_classification`, E2E `app/dev/zu-pruefen-e2e.sh`.
 
 ### Stufe B
 
@@ -227,7 +227,7 @@ App-Schwelle) und `lieferant-doppelt-bezahlt.ts` (verknüpfte Zahlungen + Rechnu
 Serien erkennt `serie.ts`, das Idee 8 weiterverwendet. Jede Prüfung meldet Befund, „ohne Befund" mit den Ausschlüssen
 oder „nicht prüfbar". Handlungen: Buchung bzw. Beleg öffnen, „Als in Ordnung markieren" (Fingerabdruck mit neuer
 IBAN bzw. allen Belegen/Zahlungen). Keine Neutralisierung der zweiten Lieferantenzahlung (siehe Abschnitt 6). Einblicke,
-Als Nächstes, CLI `hinweise`, MCP `list_hints`; Demo-Fälle Serverhaus (neue IBAN), Druckerei Hafenblick, Werbetechnik
+Als Nächstes, CLI und MCP `list_hints`; Demo-Fälle Serverhaus (neue IBAN), Druckerei Hafenblick, Werbetechnik
 Nordwind; E2E `app/dev/geld-pruefungen-e2e.sh`. Die Warnung vor der Abgabe bleibt Idee 10.
 
 **8. Laufende Kosten erkennen.** Abbuchungen im festen Abstand (Miete, Software, Versicherung) werden
@@ -242,7 +242,7 @@ neuesten Buchung. Entscheidungen (bestätigt, optional mit Abstand/Betrag korrig
 an der Entität (`laufende_kosten`, wie `hinweise_geprueft` — kein EÜR-Wert, auch für `privat`). Bestätigte zählen in Frei
 verfügbar und fallen aus Doppelte Rechnung (Rechnungen einen Abstand auseinander) und Lieferant doppelt bezahlt; eine
 Preisänderung nach der Bestätigung wird Hinweis „Preisänderung bei …". Tab **Laufende Kosten** im Buchungen-Hub, Als
-Nächstes „N laufende Kosten zu bestätigen", CLI `laufende-kosten` / `laufende-kosten entscheiden`, MCP
+Nächstes „N laufende Kosten zu bestätigen", CLI und MCP
 `list_recurring_costs` / `decide_recurring_cost`, Glossar `laufende-kosten`; Demo: Pixelkraft (Preisänderung), Hanse
 Versicherung (jährlich); E2E `app/dev/laufende-kosten-e2e.sh`.
 
@@ -262,8 +262,8 @@ Konfigurations-Anpassung hängt. Steuerlich: Minderung der Kategorie und der Vor
 (§ 11 EStG, § 17 Abs. 1 Satz 2 und 8 UStG), Vorjahr bleibt unverändert; Kategorie und Satz werden beim „Ja"
 eingefroren (`references/tax-sources.md`, „Erstattungen"). Herkunft „via Erstattung zu Buchung vom …", Rücknahme mit
 „Danach gilt wieder: …". Buchungsdetail und Zu prüfen fragen „Gehört das zu dieser Zahlung?"; Als Nächstes zeigt
-„N Erstattungen zuordnen", und die Zu-prüfen-Aufgabe zählt diese Eingänge nicht mit. CLI `buchungen erstattungen` /
-`buchungen erstattung`, MCP `list_refunds` / `link_refund` / `reject_refund_candidate`, Glossar `erstattung`; Demo Büromöbel
+„N Erstattungen zuordnen", und die Zu-prüfen-Aufgabe zählt diese Eingänge nicht mit. CLI und MCP
+`list_refunds` / `link_refund` / `reject_refund_candidate`, Glossar `erstattung`; Demo Büromöbel
 Kranich (volle Erstattung), Messebau Ostsee (Teilerstattung); E2E `app/dev/erstattungen-e2e.sh`.
 
 **10. Prüfungen vor der Abgabe** (Hinweise beim Erstellen von USt-VA und Jahreserklärung):
@@ -290,7 +290,7 @@ Büroeinrichtung, Bürobedarf, Sonstiges oder unklassifiziert, nicht im Anlageve
 EStG). „Ins Anlageverzeichnis" öffnet „Wirtschaftsgut erfassen" vorbelegt und speichert die Buchungen am Gut
 (`buchung_ids`), dann ist der Hinweis weg. „Vor der Abgabe klären" (`vor-abgabe.ts`) im Abgabe-Schritt und in der
 USt-VA-Ansicht zeigt diese Befunde und die Warnungen der Geld-Prüfungen (Idee 7) mit Buchungen und Handlungen — keine
-Sperre; Einblicke, Als Nächstes, CLI `hinweise --vor-abgabe`, MCP `list_hints` (`beforeFiling`). Grenzen, Kleinunternehmer-
+Sperre; Einblicke, Als Nächstes, CLI und MCP `list_hints` (`beforeFiling`). Grenzen, Kleinunternehmer-
 Entscheidung und Schwellen in `references/tax-sources.md`, „Prüfungen vor der Abgabe"; Glossar `gwg`, `anlagegut-kandidat`,
 `reverse-charge`. Demo: Nordlys Analytics (dänische IBAN), Technikhaus Nord (Workstation), Copyshop Möwe und Fotostudio Kranz
 (Belege ohne USt); E2E `app/dev/vor-abgabe-e2e.sh`.
@@ -298,7 +298,7 @@ Entscheidung und Schwellen in `references/tax-sources.md`, „Prüfungen vor der
 **11. Dokumentregeln ohne KI.** Mit Paperless: dessen eigene Zuordnung (Korrespondent, Dokumenttyp,
 Tags) nutzen und in der App bloß anzeigen, welche gegriffen hat. Mit eingebautem DMS: „Als Regel
 merken" auch für Belege — Absender → Dokumenttyp, Kategorie —, dieselbe Regelmaschine wie bei Buchungen.
-**Umgesetzt:** Eingebautes DMS: `core/dokumentregeln/regeln.ts` (rein: Muster als Teilstring aus Absender, Titel, Dateiname und PDF-Text, stabile `id`, `ausnahmen`, Herkunft) und `core/actions/dokumentregeln.ts`; Regeln stehen in `elster.klassifizierung.beleg_regeln` neben den Buchungsregeln (gleiche Manifest-Mechanik, gleiche Sicherung), das Ergebnis samt Herkunft am Beleg im Ledger (`documents.category`, `rule_origin`, Schema v20). Eine Regel füllt nur leere Felder (Korrespondent, Dokumenttyp, Kategorie, Richtung) und greift einmal beim Hinzufügen (`storeReceipt`), nach dem Lesen einer E-Rechnung und vor jeder KI; die KI (`analyzeReceipt`) lässt Regelfelder aus. Von Hand geändert gewinnt: das Feld verlässt die Herkunft. „Zurücknehmen“ leert die Regelwerte, sagt „Danach gilt: …“ und trägt den Beleg in `ausnahmen` ein. Paperless: `paperless/zuordnung.ts` rechnet die Regeln des Korrespondenten, Dokumenttyps und der Tags (Verfahren any/all/literal/regex) gegen den Text nach — Paperless speichert nicht, welche Regel gegriffen hat, darum „vermutlich“; unscharf und automatisch sind nicht nachrechenbar und werden so benannt. Oberflächen: „Als Regel merken“ im Beleg-Dialog, Herkunftszeile im Beleg-Eingang und in der Belegliste, Regeleditor in den Einstellungen, CLI `belege …` und `paperless zuordnung`, MCP `list_document_rules` / `get_document_origin` / `add_document_rule` / `remove_document_rule`, Glossar `dokumentregel`, E2E `app/dev/dokumentregel-e2e.sh`.
+**Umgesetzt:** Eingebautes DMS: `core/dokumentregeln/regeln.ts` (rein: Muster als Teilstring aus Absender, Titel, Dateiname und PDF-Text, stabile `id`, `ausnahmen`, Herkunft) und `core/actions/dokumentregeln.ts`; Regeln stehen in `elster.klassifizierung.beleg_regeln` neben den Buchungsregeln (gleiche Manifest-Mechanik, gleiche Sicherung), das Ergebnis samt Herkunft am Beleg im Ledger (`documents.category`, `rule_origin`, Schema v20). Eine Regel füllt nur leere Felder (Korrespondent, Dokumenttyp, Kategorie, Richtung) und greift einmal beim Hinzufügen (`storeReceipt`), nach dem Lesen einer E-Rechnung und vor jeder KI; die KI (`analyzeReceipt`) lässt Regelfelder aus. Von Hand geändert gewinnt: das Feld verlässt die Herkunft. „Zurücknehmen“ leert die Regelwerte, sagt „Danach gilt: …“ und trägt den Beleg in `ausnahmen` ein. Paperless: `paperless/zuordnung.ts` rechnet die Regeln des Korrespondenten, Dokumenttyps und der Tags (Verfahren any/all/literal/regex) gegen den Text nach — Paperless speichert nicht, welche Regel gegriffen hat, darum „vermutlich“; unscharf und automatisch sind nicht nachrechenbar und werden so benannt. Oberflächen: „Als Regel merken“ im Beleg-Dialog, Herkunftszeile im Beleg-Eingang und in der Belegliste, Regeleditor in den Einstellungen, CLI `paperless zuordnung`, CLI und MCP `list_document_rules` / `get_document_origin` / `add_document_rule` / `remove_document_rule`, Glossar `dokumentregel`, E2E `app/dev/dokumentregel-e2e.sh`.
 
 **12. Offene Forderungen.** Je Kunde: Zahlungsdatum minus Fälligkeit (Mittel, schlimmster Fall, Trend);
 offene Posten nach Alter; **Mahnung in Stufen** (freundlich → bestimmt → förmlich) als Entwurf, nie
@@ -354,8 +354,8 @@ aufgeteilten Zahlung: erbt Kategorie und Satz des größten betrieblichen Teils,
 Erstattung wird erst nach „Verknüpfung lösen" aufgeteilt. Neben dem pauschalen Privatanteil (`adjustments.privatanteile`)
 ist die Aufteilung der Weg je Buchung; mit privatem Teil warnt die App vor doppelter Erfassung, wenn beides eingetragen
 ist. „Aufteilung aufheben" sagt „Danach gilt wieder: …". Oberflächen: „Aufteilen" im Buchungsdetail (Rest live,
-Prüfsatz, Vorlage Bewirtung), Teile in Buchungsdetail und Herleitung, CLI `buchungen aufteilen` / `buchungen aufteilungen`,
-MCP `list_splits` / `save_split`, Glossar `splitbuchung`; Quellen in `references/tax-sources.md`,
+Prüfsatz, Vorlage Bewirtung), Teile in Buchungsdetail und Herleitung, CLI und MCP
+`list_splits` / `save_split`, Glossar `splitbuchung`; Quellen in `references/tax-sources.md`,
 „Splitbuchung". Demo: Versandhaus Möwenpost (Büro + privat), Gasthaus Leuchtturm (Bewirtung); E2E
 `app/dev/splitbuchung-e2e.sh`.
 
@@ -392,7 +392,7 @@ E2E `app/dev/projekte-e2e.sh`, Bilder `docs/screenshots/projekt-auswahl.png` und
 
 **15. Belege aus einem Mail-Ordner holen.** Für das eingebaute DMS: einen IMAP-Ordner beobachten,
 Anhänge landen im Beleg-Eingang. Paperless kann das selbst (Mail-Regeln); dort nichts bauen.
-**Umgesetzt:** Eingebautes DMS: `core/actions/mail-eingang.ts` holt über einen eigenen, schreibgeschützten IMAP-Client (`core/clients/imap/`, ~250 Zeilen über Gio-TLS-Sockets; `@curlew/imap` ist nicht veröffentlicht, imapflow & Co. brauchen Node-Streams) die neuen Nachrichten eines Ordners. Der Ordner wird mit `EXAMINE` geöffnet und Texte mit `BODY.PEEK` gelesen — nichts wird markiert, verschoben oder gelöscht, und es gibt keine Option dafür. Nur PDF und E-Rechnungs-XML gelten als Beleg (`mail-eingang/anhaenge.ts`; Inline-Bilder, Signaturen, Kalender und XML ohne Rechnung nicht). Der Import geht durch `storeReceipt`, also greifen E-Rechnung lesen (Idee 2) und Dokumentregeln (Idee 11) vor jeder KI; doppelte Dateien erkennt der Inhalts-Hash des DMS (SHA-256 = Beleg-ID), auch nach neuer Nummerierung. Herkunft am Beleg („aus Mail von Name, 12.05.2026“, `documents.origin`, Schema v24): nur Absender und Datum, nie Betreff oder Text. Fortsetzung je Entität in `mail_eingang_state` (UIDVALIDITY + höchste verarbeitete UID + einzeilige Zählung des letzten Laufs): ändert sich die UIDVALIDITY, gelten die gemerkten UIDs nicht mehr und der Ordner wird neu geprüft; ein Fehler beim Speichern lässt den Zeiger vor der Nachricht stehen. Postfach (`dms.mailEingang`: Server, Port, TLS, Benutzer, Ordner, Absenderfilter, „beim Start“) im Manifest, Passwort nur im Schlüsselbund (`secret-tool`, wie die ELSTER-PIN; ohne Schlüsselbund `STEUER_MAIL_EINGANG_PASSWORD`); ohne TLS nur zu `localhost`. Abruf auf Knopfdruck und optional einmal beim App-Start, kein Hintergrunddienst; höchstens 100 Nachrichten je Lauf. Mit Paperless wird nichts geholt, stattdessen der Hinweis auf Paperless’ Mail-Regeln. Oberflächen: Einstellungen „Belege aus Mail“ (Felder, Passwort, „Jetzt abrufen“, Ergebniszeile), Beleg-Eingang („N neue Belege aus Mail“, Zeile „Herkunft“), CLI `belege mail-konfig|mail-passwort|mail-abruf [--dry-run] [--json]`, MCP `show_mail_config` (lesend) / `mail_fetch` (schreibend), Glossar `belege-aus-mail`, E2E `app/dev/belege-mail-e2e.sh` mit echtem IMAP-Stub, Bild `docs/screenshots/belege-mail-eingang.png`. Die Dateiauswahl der App nimmt jetzt auch `.xml` (E-Rechnung).
+**Umgesetzt:** Eingebautes DMS: `core/actions/mail-eingang.ts` holt über einen eigenen, schreibgeschützten IMAP-Client (`core/clients/imap/`, ~250 Zeilen über Gio-TLS-Sockets; `@curlew/imap` ist nicht veröffentlicht, imapflow & Co. brauchen Node-Streams) die neuen Nachrichten eines Ordners. Der Ordner wird mit `EXAMINE` geöffnet und Texte mit `BODY.PEEK` gelesen — nichts wird markiert, verschoben oder gelöscht, und es gibt keine Option dafür. Nur PDF und E-Rechnungs-XML gelten als Beleg (`mail-eingang/anhaenge.ts`; Inline-Bilder, Signaturen, Kalender und XML ohne Rechnung nicht). Der Import geht durch `storeReceipt`, also greifen E-Rechnung lesen (Idee 2) und Dokumentregeln (Idee 11) vor jeder KI; doppelte Dateien erkennt der Inhalts-Hash des DMS (SHA-256 = Beleg-ID), auch nach neuer Nummerierung. Herkunft am Beleg („aus Mail von Name, 12.05.2026“, `documents.origin`, Schema v24): nur Absender und Datum, nie Betreff oder Text. Fortsetzung je Entität in `mail_eingang_state` (UIDVALIDITY + höchste verarbeitete UID + einzeilige Zählung des letzten Laufs): ändert sich die UIDVALIDITY, gelten die gemerkten UIDs nicht mehr und der Ordner wird neu geprüft; ein Fehler beim Speichern lässt den Zeiger vor der Nachricht stehen. Postfach (`dms.mailEingang`: Server, Port, TLS, Benutzer, Ordner, Absenderfilter, „beim Start“) im Manifest, Passwort nur im Schlüsselbund (`secret-tool`, wie die ELSTER-PIN; ohne Schlüsselbund `STEUER_MAIL_EINGANG_PASSWORD`); ohne TLS nur zu `localhost`. Abruf auf Knopfdruck und optional einmal beim App-Start, kein Hintergrunddienst; höchstens 100 Nachrichten je Lauf. Mit Paperless wird nichts geholt, stattdessen der Hinweis auf Paperless’ Mail-Regeln. Oberflächen: Einstellungen „Belege aus Mail“ (Felder, Passwort, „Jetzt abrufen“, Ergebniszeile), Beleg-Eingang („N neue Belege aus Mail“, Zeile „Herkunft“), CLI und MCP `show_mail_config` (lesend) / `mail_fetch` (schreibend), Glossar `belege-aus-mail`, E2E `app/dev/belege-mail-e2e.sh` mit echtem IMAP-Stub, Bild `docs/screenshots/belege-mail-eingang.png`. Die Dateiauswahl der App nimmt jetzt auch `.xml` (E-Rechnung).
 
 ## 5. Verworfen oder eingefaltet — mit Grund
 

@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eu.jumplink.Steuererklaerung\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/steuererklaerung/issues\n"
-"POT-Creation-Date: 2026-12-24 16:45+0100\n"
+"POT-Creation-Date: 2026-12-24 17:06+0100\n"
 "PO-Revision-Date: 2026-10-09 19:00+0200\n"
 "Last-Translator: Steuererklärung contributors\n"
 "Language-Team: German\n"
@@ -164,8 +164,8 @@ msgstr "API-Token"
 #: src/frontends/desktop/views/projekt-form-dialog.ts:174
 #: src/frontends/desktop/views/rechnung-detail-dialog.ts:490
 #: src/frontends/desktop/views/umbuchen-dialog.ts:217
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:104
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:385
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:103
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:384
 #: src/frontends/desktop/views/wiederkehrend-dialog.ts:194
 #: src/frontends/desktop/views/zeit-projekt-dialog.ts:42
 msgid "Save"
@@ -2050,36 +2050,44 @@ msgstr "Der Tag \"Neu\" existiert im DMS nicht; ohne ihn hochgeladen."
 msgid "This DMS cannot ingest documents."
 msgstr "Dieses DMS kann keine Dokumente aufnehmen."
 
-#: src/core/actions/fristen-reminder.ts:58
+#: src/core/actions/fristen-reminder.ts:60
 msgid "{n} deadline"
 msgid_plural "{n} deadlines"
 msgstr[0] "{n} Frist"
 msgstr[1] "{n} Fristen"
 
-#: src/core/actions/fristen-reminder.ts:59
+#: src/core/actions/fristen-reminder.ts:61
 msgid ", {n} overdue"
 msgstr ", {n} überfällig"
 
-#: src/core/actions/fristen-reminder.ts:60
+#: src/core/actions/fristen-reminder.ts:62
 msgid ", {n} in {days} days or sooner"
 msgstr ", {n} in {days} Tagen oder früher"
 
-#: src/core/actions/fristen-reminder.ts:63
-#: src/core/actions/fristen-reminder.ts:85
+#: src/core/actions/fristen-reminder.ts:65
+#: src/core/actions/fristen-reminder.ts:87
 msgid "OVERDUE"
 msgstr "ÜBERFÄLLIG"
 
-#: src/core/actions/fristen-reminder.ts:63
+#: src/core/actions/fristen-reminder.ts:65
 msgid "due soon"
 msgstr "bald fällig"
 
-#: src/core/actions/fristen-reminder.ts:67
+#: src/core/actions/fristen-reminder.ts:69
 msgid "… and {n} more"
 msgstr "… und {n} weitere"
 
-#: src/core/actions/fristen-reminder.ts:85
+#: src/core/actions/fristen-reminder.ts:87
 msgid "[Open]"
 msgstr "[Offen]"
+
+#: src/core/actions/fristen-reminder.ts:109
+msgid "[Tax]"
+msgstr "[Steuer]"
+
+#: src/core/actions/fristen-reminder.ts:119
+msgid "[Tax payment]"
+msgstr "[Steuerzahlung]"
 
 #: src/core/actions/invoices/payment-link.ts:23
 msgid "There is no transaction {id} on the accounts of this entity."
@@ -5590,7 +5598,9 @@ msgstr "Nicht mehr das Hauptgerät"
 msgid ""
 "{device} is the main device now. This device changes nothing until you join "
 "it or take over again."
-msgstr "{device} ist jetzt das Hauptgerät. Dieses Gerät ändert nichts mehr, bis du seine Daten übernimmst oder es wieder zum Hauptgerät machst."
+msgstr ""
+"{device} ist jetzt das Hauptgerät. Dieses Gerät ändert nichts mehr, bis du "
+"seine Daten übernimmst oder es wieder zum Hauptgerät machst."
 
 #: src/frontends/desktop/device-text.ts:22
 #: src/frontends/desktop/device-text.ts:67
@@ -5715,7 +5725,9 @@ msgstr "Vom Hauptgerät nicht übernommen."
 msgid ""
 "Only here: made before the main device changed. Enter it again if it is "
 "still needed."
-msgstr "Nur hier: entstanden, bevor das Hauptgerät gewechselt hat. Gib es erneut ein, falls du es noch brauchst."
+msgstr ""
+"Nur hier: entstanden, bevor das Hauptgerät gewechselt hat. Gib es erneut "
+"ein, falls du es noch brauchst."
 
 #: src/frontends/desktop/device-text.ts:128
 msgid "Waits until the main device is reachable."
@@ -5838,12 +5850,15 @@ msgstr "Die Integritätsprüfung der Kopie {dest} ist fehlgeschlagen: {verdict}"
 #: src/frontends/desktop/error-detail-text.ts:73
 msgid ""
 "It cannot be read whether this is the main device, so nothing is changed."
-msgstr "Es lässt sich nicht lesen, ob das hier das Hauptgerät ist. Deshalb wird nichts geändert."
+msgstr ""
+"Es lässt sich nicht lesen, ob das hier das Hauptgerät ist. Deshalb wird "
+"nichts geändert."
 
 #: src/frontends/desktop/error-detail-text.ts:75
 msgid ""
 "This device holds a copy. This step is only possible on the main device."
-msgstr "Dieses Gerät hat eine Kopie. Dieser Schritt geht nur auf dem Hauptgerät."
+msgstr ""
+"Dieses Gerät hat eine Kopie. Dieser Schritt geht nur auf dem Hauptgerät."
 
 #: src/frontends/desktop/error-detail-text.ts:77
 msgid "Newer data is on its way. Wait until it is here."
@@ -5863,21 +5878,28 @@ msgstr "Dieses Gerät ist gesperrt. Kopple es zuerst neu."
 
 #: src/frontends/desktop/error-detail-text.ts:85
 msgid "The received data was damaged on the way. The transfer is tried again."
-msgstr "Die empfangenen Daten sind unterwegs beschädigt worden. Die Übertragung wird wiederholt."
+msgstr ""
+"Die empfangenen Daten sind unterwegs beschädigt worden. Die Übertragung wird "
+"wiederholt."
 
 #: src/frontends/desktop/error-detail-text.ts:87
 msgid "The main device runs a newer version of the app. Update this one first."
-msgstr "Auf dem Hauptgerät läuft eine neuere Version der App. Aktualisiere zuerst dieses Gerät."
+msgstr ""
+"Auf dem Hauptgerät läuft eine neuere Version der App. Aktualisiere zuerst "
+"dieses Gerät."
 
 #: src/frontends/desktop/error-detail-text.ts:89
 msgid "The other device holds other data or follows another main device."
-msgstr "Das andere Gerät hat andere Daten oder gehört zu einem anderen Hauptgerät."
+msgstr ""
+"Das andere Gerät hat andere Daten oder gehört zu einem anderen Hauptgerät."
 
 #: src/frontends/desktop/error-detail-text.ts:91
 msgid ""
 "The other device holds only a copy itself. Use the data of the main device "
 "or of a server."
-msgstr "Das andere Gerät hat selbst nur eine Kopie. Nimm die Daten des Hauptgeräts oder eines Servers."
+msgstr ""
+"Das andere Gerät hat selbst nur eine Kopie. Nimm die Daten des Hauptgeräts "
+"oder eines Servers."
 
 #: src/frontends/desktop/error-detail-text.ts:93
 msgid "The main device is not reachable. This step needs it."
@@ -5887,7 +5909,9 @@ msgstr "Das Hauptgerät ist nicht erreichbar. Dieser Schritt braucht es."
 msgid ""
 "The main device has not answered. It may still do this; look there before "
 "you repeat it."
-msgstr "Das Hauptgerät hat nicht geantwortet. Vielleicht führt es den Schritt noch aus; sieh dort nach, bevor du ihn wiederholst."
+msgstr ""
+"Das Hauptgerät hat nicht geantwortet. Vielleicht führt es den Schritt noch "
+"aus; sieh dort nach, bevor du ihn wiederholst."
 
 #: src/frontends/desktop/error-detail-text.ts:97
 msgid "This change no longer exists."
@@ -5907,7 +5931,9 @@ msgstr "Die Geräteliste lässt sich nicht lesen."
 
 #: src/frontends/desktop/error-detail-text.ts:105
 msgid "The list of devices is being changed by another process. Try again."
-msgstr "Die Geräteliste wird gerade von einem anderen Prozess geändert. Versuche es noch einmal."
+msgstr ""
+"Die Geräteliste wird gerade von einem anderen Prozess geändert. Versuche es "
+"noch einmal."
 
 #: src/frontends/desktop/error-detail-text.ts:107
 msgid "This device is not paired."
@@ -5937,11 +5963,15 @@ msgstr "Das ist der Code dieses Geräts selbst."
 msgid ""
 "Pairing did not work. Are both devices in the same network, and is the code "
 "still valid?"
-msgstr "Das Koppeln hat nicht geklappt. Sind beide Geräte im selben Netz, und gilt der Code noch?"
+msgstr ""
+"Das Koppeln hat nicht geklappt. Sind beide Geräte im selben Netz, und gilt "
+"der Code noch?"
 
 #: src/frontends/desktop/error-detail-text.ts:121
 msgid "A pairing code is already shown in another window or terminal."
-msgstr "In einem anderen Fenster oder Terminal wird schon ein Kopplungscode angezeigt."
+msgstr ""
+"In einem anderen Fenster oder Terminal wird schon ein Kopplungscode "
+"angezeigt."
 
 #: src/frontends/desktop/error-detail-text.ts:123
 msgid "The device service does not answer. Try again in a moment."
@@ -7329,7 +7359,7 @@ msgstr ""
 #: src/frontends/desktop/views/umbuchen-dialog.ts:140
 #: src/frontends/desktop/views/umbuchen-dialog.ts:148
 #: src/frontends/desktop/views/vertrag-detail-dialog.ts:144
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:175
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:174
 msgid "Category"
 msgstr "Kategorie"
 
@@ -7977,9 +8007,9 @@ msgstr "Gesellschafter"
 
 #: src/frontends/desktop/views/einstellungen/abschluss.ts:282
 #: src/frontends/desktop/views/laufende-kosten-view.ts:295
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:201
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:398
-#: src/frontends/desktop/views/vertrag-labels.ts:160
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:200
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:397
+#: src/frontends/desktop/views/vertrag-labels.ts:159
 msgid "Amount (€)"
 msgstr "Betrag (€)"
 
@@ -8266,7 +8296,7 @@ msgstr "Angaben für die Anlage-EÜR / Steuererklärung."
 #: src/frontends/desktop/views/setup-assistant.ts:275
 #: src/frontends/desktop/views/setup-assistant.ts:351
 #: src/frontends/desktop/views/setup-assistant.ts:608
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:168
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:167
 msgid "Name"
 msgstr "Name"
 
@@ -8491,8 +8521,8 @@ msgstr "Wie ausgehende Rechnungen dieser Entität erzeugt werden."
 
 #: src/frontends/desktop/views/einstellungen/dms-invoicing.ts:154
 #: src/frontends/desktop/views/vertrag-detail-dialog.ts:142
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:170
-#: src/frontends/desktop/views/vertrag-labels.ts:158
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:169
+#: src/frontends/desktop/views/vertrag-labels.ts:157
 msgid "Provider"
 msgstr "Anbieter"
 
@@ -8620,7 +8650,10 @@ msgid ""
 "From now on your data is changed on this device. {device} stops as soon as "
 "the two meet. What was changed there and has not arrived here is not "
 "included."
-msgstr "Ab jetzt werden deine Daten auf diesem Gerät geändert. {device} hört damit auf, sobald sich die beiden verbinden. Was dort geändert wurde und hier nicht angekommen ist, fehlt."
+msgstr ""
+"Ab jetzt werden deine Daten auf diesem Gerät geändert. {device} hört damit "
+"auf, sobald sich die beiden verbinden. Was dort geändert wurde und hier "
+"nicht angekommen ist, fehlt."
 
 #: src/frontends/desktop/views/einstellungen/geraete.ts:122
 msgid "From now on your data is changed on this device."
@@ -8664,7 +8697,9 @@ msgstr "Diese Änderung verwerfen?"
 
 #: src/frontends/desktop/views/einstellungen/geraete.ts:160
 msgid "{change} is dropped, together with waiting changes that build on it."
-msgstr "„{change}“ wird verworfen, zusammen mit wartenden Änderungen, die darauf aufbauen."
+msgstr ""
+"„{change}“ wird verworfen, zusammen mit wartenden Änderungen, die darauf "
+"aufbauen."
 
 #: src/frontends/desktop/views/einstellungen/geraete.ts:166
 msgid "Discarded"
@@ -8684,7 +8719,9 @@ msgstr "Weitere Adresse (Host:Port)"
 #: src/frontends/desktop/views/einstellungen/geraete.ts:192
 msgid ""
 "For a VPN or a port forward. In the same network the devices find each other."
-msgstr "Für ein VPN oder eine Portweiterleitung. Im selben Netz finden sich die Geräte von selbst."
+msgstr ""
+"Für ein VPN oder eine Portweiterleitung. Im selben Netz finden sich die "
+"Geräte von selbst."
 
 #: src/frontends/desktop/views/einstellungen/geraete.ts:201
 msgid "Use the data of this device …"
@@ -8706,7 +8743,9 @@ msgstr "{device} sperren?"
 msgid ""
 "It is no longer let in until you pair it again. It keeps the data it already "
 "has."
-msgstr "Es wird nicht mehr zugelassen, bis du es neu koppelst. Die Daten, die es schon hat, behält es."
+msgstr ""
+"Es wird nicht mehr zugelassen, bis du es neu koppelst. Die Daten, die es "
+"schon hat, behält es."
 
 #: src/frontends/desktop/views/einstellungen/geraete.ts:231
 msgid "Revoke"
@@ -9703,7 +9742,9 @@ msgstr "Geräte"
 msgid ""
 "Use the same data on several devices, without a cloud. One of them is the "
 "main device; the others hold a copy."
-msgstr "Nutze dieselben Daten auf mehreren Geräten, ohne Cloud. Eines davon ist das Hauptgerät, die anderen haben eine Kopie."
+msgstr ""
+"Nutze dieselben Daten auf mehreren Geräten, ohne Cloud. Eines davon ist das "
+"Hauptgerät, die anderen haben eine Kopie."
 
 #: src/frontends/desktop/views/einstellungen-view.blp:52
 msgid "Clarity"
@@ -10627,7 +10668,7 @@ msgstr "Buchung aktualisiert"
 #: src/frontends/desktop/views/herleitung-dialog.ts:464
 #: src/frontends/desktop/views/projekt-detail-dialog.ts:294
 #: src/frontends/desktop/views/vertrag-detail-dialog.ts:442
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:391
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:390
 msgid "Could not save"
 msgstr "Konnte nicht speichern"
 
@@ -10989,13 +11030,17 @@ msgstr "Rechnungen nicht verfügbar"
 msgid ""
 "Issued and unpaid, but not sent from the app. Check whether the customer has "
 "the invoice."
-msgstr "Ausgestellt und unbezahlt, aber nicht aus der App gesendet. Prüfe, ob der Kunde die Rechnung hat."
+msgstr ""
+"Ausgestellt und unbezahlt, aber nicht aus der App gesendet. Prüfe, ob der "
+"Kunde die Rechnung hat."
 
 #: src/frontends/desktop/views/invoices-overview-view.ts:188
 msgid ""
 "The bank shows the full amount, but the invoice still counts as unpaid. Mark "
 "it as paid."
-msgstr "Der volle Betrag ist auf dem Konto eingegangen, die Rechnung gilt aber noch als unbezahlt. Markiere sie als bezahlt."
+msgstr ""
+"Der volle Betrag ist auf dem Konto eingegangen, die Rechnung gilt aber noch "
+"als unbezahlt. Markiere sie als bezahlt."
 
 #: src/frontends/desktop/views/invoices-overview-view.ts:195
 msgid "Sent and paid"
@@ -11034,7 +11079,9 @@ msgstr "Zeitraum {from} – {to}"
 #: src/frontends/desktop/views/invoices-overview-view.ts:293
 msgid ""
 "Recorded time that is on no invoice, and drafts that are not issued yet."
-msgstr "Erfasste Zeit, die auf keiner Rechnung steht, und Entwürfe, die noch nicht ausgestellt sind."
+msgstr ""
+"Erfasste Zeit, die auf keiner Rechnung steht, und Entwürfe, die noch nicht "
+"ausgestellt sind."
 
 #: src/frontends/desktop/views/invoices-overview-view.ts:296
 msgid "Everything is billed"
@@ -11255,7 +11302,7 @@ msgstr "Belege → Paperless"
 #: src/frontends/desktop/views/kontakt-form-dialog.ts:110
 #: src/frontends/desktop/views/projekt-form-dialog.ts:165
 #: src/frontends/desktop/views/rechnung-form-dialog.ts:426
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:377
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:376
 msgid "Saving …"
 msgstr "Speichere …"
 
@@ -12358,7 +12405,9 @@ msgstr "Kopplungscode"
 msgid ""
 "Enter this code on the other device, under Settings → Devices. It is good "
 "for one device until {time}."
-msgstr "Gib diesen Code auf dem anderen Gerät ein, unter Einstellungen → Geräte. Er gilt für ein Gerät bis {time} Uhr."
+msgstr ""
+"Gib diesen Code auf dem anderen Gerät ein, unter Einstellungen → Geräte. Er "
+"gilt für ein Gerät bis {time} Uhr."
 
 #: src/frontends/desktop/views/pairing-dialogs.ts:77
 #: src/frontends/desktop/views/pairing-dialogs.ts:162
@@ -12367,7 +12416,9 @@ msgstr "Mit {device} gekoppelt"
 
 #: src/frontends/desktop/views/pairing-dialogs.ts:81
 msgid "The code has expired. Close this and show a new one."
-msgstr "Der Code ist abgelaufen. Schließe das Fenster und lass dir einen neuen anzeigen."
+msgstr ""
+"Der Code ist abgelaufen. Schließe das Fenster und lass dir einen neuen "
+"anzeigen."
 
 #: src/frontends/desktop/views/pairing-dialogs.ts:97
 msgid "Copy code"
@@ -12385,7 +12436,9 @@ msgstr "Kopplungscode als QR-Code"
 msgid ""
 "On the other device open Settings → Devices and show a pairing code. On a "
 "server run “steuer serve --pair”."
-msgstr "Öffne auf dem anderen Gerät Einstellungen → Geräte und lass einen Kopplungscode anzeigen. Auf einem Server: „steuer serve --pair“."
+msgstr ""
+"Öffne auf dem anderen Gerät Einstellungen → Geräte und lass einen "
+"Kopplungscode anzeigen. Auf einem Server: „steuer serve --pair“."
 
 #: src/frontends/desktop/views/pairing-dialogs.ts:136
 msgid "Pair"
@@ -12406,7 +12459,12 @@ msgid ""
 "\n"
 "A server is always on, keeps older copies and passes the data on to your "
 "other devices."
-msgstr "Dieses Gerät zeigt dann eine Kopie von dessen Daten. Was jetzt hier ist, wird erst gesichert und dann ersetzt.\n\nEin Server ist immer an, behält ältere Kopien und gibt die Daten an deine anderen Geräte weiter."
+msgstr ""
+"Dieses Gerät zeigt dann eine Kopie von dessen Daten. Was jetzt hier ist, "
+"wird erst gesichert und dann ersetzt.\n"
+"\n"
+"Ein Server ist immer an, behält ältere Kopien und gibt die Daten an deine "
+"anderen Geräte weiter."
 
 #: src/frontends/desktop/views/pairing-dialogs.ts:190
 msgid "As a server"
@@ -13569,7 +13627,7 @@ msgstr "Vorlage"
 #: src/frontends/desktop/views/rechnung-versand-dialog.ts:62
 #: src/frontends/desktop/views/rechnung-versand-dialog.ts:316
 #: src/frontends/desktop/views/vertrag-detail-dialog.ts:147
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:182
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:181
 msgid "Note"
 msgstr "Hinweis"
 
@@ -14937,7 +14995,7 @@ msgstr "fehlende, zurückgebuchte oder geänderte Abbuchungen"
 #: src/frontends/desktop/views/vertraege-view.ts:186
 #: src/frontends/desktop/views/vertraege-view.ts:206
 #: src/frontends/desktop/views/vertraege-view.ts:277
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:94
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:93
 msgid "New contract"
 msgstr "Neuer Vertrag"
 
@@ -15017,7 +15075,7 @@ msgstr "Fristen exportiert"
 
 #: src/frontends/desktop/views/vertrag-detail-dialog.ts:66
 #: src/frontends/desktop/views/vertrag-detail-dialog.ts:125
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:167
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:166
 msgid "Contract"
 msgstr "Vertrag"
 
@@ -15043,18 +15101,18 @@ msgid "no amount recorded"
 msgstr "kein Betrag erfasst"
 
 #: src/frontends/desktop/views/vertrag-detail-dialog.ts:143
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:174
-#: src/frontends/desktop/views/vertrag-labels.ts:159
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:173
+#: src/frontends/desktop/views/vertrag-labels.ts:158
 msgid "Contract number"
 msgstr "Vertragsnummer"
 
 #: src/frontends/desktop/views/vertrag-detail-dialog.ts:145
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:216
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:215
 msgid "Paid from"
 msgstr "Bezahlt von"
 
 #: src/frontends/desktop/views/vertrag-detail-dialog.ts:146
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:223
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:222
 msgid "Payment method"
 msgstr "Zahlungsweise"
 
@@ -15063,7 +15121,7 @@ msgid "{n} payments · {first} to {last}"
 msgstr "{n} Zahlungen · {first} bis {last}"
 
 #: src/frontends/desktop/views/vertrag-detail-dialog.ts:178
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:236
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:235
 msgid "Term and notice period"
 msgstr "Laufzeit und Kündigungsfrist"
 
@@ -15077,7 +15135,7 @@ msgid "Notice deadline"
 msgstr "Kündigungsfrist"
 
 #: src/frontends/desktop/views/vertrag-detail-dialog.ts:185
-#: src/frontends/desktop/views/vertrag-labels.ts:109
+#: src/frontends/desktop/views/vertrag-labels.ts:108
 msgid "{n} day left"
 msgid_plural "{n} days left"
 msgstr[0] "noch {n} Tag"
@@ -15112,9 +15170,9 @@ msgid "Term"
 msgstr "Laufzeit"
 
 #: src/frontends/desktop/views/vertrag-detail-dialog.ts:209
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:256
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:402
-#: src/frontends/desktop/views/vertrag-labels.ts:165
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:255
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:401
+#: src/frontends/desktop/views/vertrag-labels.ts:164
 msgid "Notice period"
 msgstr "Kündigungsfrist"
 
@@ -15299,19 +15357,19 @@ msgstr "Vertrag archiviert"
 msgid "Could not archive"
 msgstr "Konnte nicht archivieren"
 
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:41
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:40
 msgid "(not stated)"
 msgstr "(nicht angegeben)"
 
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:94
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:93
 msgid "Edit contract"
 msgstr "Vertrag bearbeiten"
 
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:121
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:120
 msgid "Take the data from a document"
 msgstr "Die Daten aus einem Dokument übernehmen"
 
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:123
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:122
 msgid ""
 "Reads term, notice period and price off a document in the document store and "
 "offers them field by field. Only Save writes anything."
@@ -15320,32 +15378,32 @@ msgstr ""
 "Dokumentenspeicher und schlägt sie Feld für Feld vor. Geschrieben wird erst "
 "beim Speichern."
 
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:126
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:125
 msgid "Document (reference)"
 msgstr "Dokument (Referenz)"
 
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:127
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:126
 msgid "The reference in the document store, e.g. paperless:42."
 msgstr "Die Referenz im Dokumentenspeicher, z. B. paperless:42."
 
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:163
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:162
 msgid "Fields filled in — check them and save"
 msgstr "Felder eingetragen — prüfen und speichern"
 
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:173
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:172
 msgid "As it appears on bank statements — that is how debits are matched."
 msgstr ""
 "So, wie er auf Kontoauszügen steht — darüber werden Abbuchungen erkannt."
 
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:177
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:176
 msgid "Status"
 msgstr "Status"
 
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:198
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:197
 msgid "Payment"
 msgstr "Zahlung"
 
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:199
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:198
 msgid ""
 "What it costs and how often. The monthly figure in the list is derived from "
 "these two."
@@ -15353,17 +15411,17 @@ msgstr ""
 "Was er kostet und wie oft. Der Monatsbetrag in der Liste wird aus diesen "
 "beiden abgeleitet."
 
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:203
-#: src/frontends/desktop/views/vertrag-labels.ts:161
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:202
+#: src/frontends/desktop/views/vertrag-labels.ts:160
 msgid "Interval"
 msgstr "Intervall"
 
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:209
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:399
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:208
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:398
 msgid "Tolerance (€)"
 msgstr "Toleranz (€)"
 
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:213
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:212
 msgid ""
 "How far a debit may differ from the amount and still count as the expected "
 "payment."
@@ -15371,11 +15429,11 @@ msgstr ""
 "Wie weit eine Abbuchung vom Betrag abweichen darf und trotzdem als die "
 "erwartete Zahlung gilt."
 
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:221
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:220
 msgid "No accounts imported yet"
 msgstr "Noch keine Konten importiert"
 
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:238
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:237
 msgid ""
 "The notice deadline is derived from these, never stored — a start date and a "
 "notice period are what it takes."
@@ -15383,56 +15441,56 @@ msgstr ""
 "Die Kündigungsfrist wird hieraus abgeleitet, nie gespeichert — es braucht "
 "ein Startdatum und eine Kündigungsfrist."
 
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:241
-#: src/frontends/desktop/views/vertrag-labels.ts:162
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:240
+#: src/frontends/desktop/views/vertrag-labels.ts:161
 msgid "Start (YYYY-MM-DD)"
 msgstr "Beginn (JJJJ-MM-TT)"
 
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:243
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:400
-#: src/frontends/desktop/views/vertrag-labels.ts:163
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:242
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:399
+#: src/frontends/desktop/views/vertrag-labels.ts:162
 msgid "Initial term (months)"
 msgstr "Erstlaufzeit (Monate)"
 
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:247
-#: src/frontends/desktop/views/vertrag-labels.ts:167
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:246
+#: src/frontends/desktop/views/vertrag-labels.ts:166
 msgid "Renews automatically"
 msgstr "Verlängert sich automatisch"
 
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:248
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:247
 msgid "Off: the contract ends with its term, with no notice needed."
 msgstr "Aus: Der Vertrag endet mit seiner Laufzeit, ohne Kündigung."
 
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:252
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:401
-#: src/frontends/desktop/views/vertrag-labels.ts:164
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:251
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:400
+#: src/frontends/desktop/views/vertrag-labels.ts:163
 msgid "Renewal (months)"
 msgstr "Verlängerung (Monate)"
 
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:255
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:254
 msgid "Empty: it runs indefinitely and can be cancelled at any time."
 msgstr "Leer: Er läuft unbefristet und ist jederzeit kündbar."
 
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:258
-#: src/frontends/desktop/views/vertrag-labels.ts:166
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:257
+#: src/frontends/desktop/views/vertrag-labels.ts:165
 msgid "Notice period unit"
 msgstr "Einheit der Kündigungsfrist"
 
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:263
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:262
 msgid "End (YYYY-MM-DD)"
 msgstr "Ende (JJJJ-MM-TT)"
 
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:264
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:263
 msgid "Set once the end is known — after giving notice or for a fixed term."
 msgstr ""
 "Setzen, sobald das Ende feststeht — nach einer Kündigung oder bei fester "
 "Laufzeit."
 
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:281
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:280
 msgid "Recognising the debits"
 msgstr "Abbuchungen erkennen"
 
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:283
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:282
 msgid ""
 "Which bookings belong to this contract. A creditor ID or mandate reference "
 "is the strongest match and holds even when the debit moves to another "
@@ -15442,218 +15500,218 @@ msgstr ""
 "sind der stärkste Treffer und gelten auch, wenn die Abbuchung auf ein "
 "anderes Konto umzieht."
 
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:286
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:285
 msgid "SEPA creditor ID"
 msgstr "SEPA-Creditor-ID"
 
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:287
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:286
 msgid "Mandate reference"
 msgstr "Mandatsreferenz"
 
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:288
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:287
 msgid "Provider IBAN"
 msgstr "IBAN des Anbieters"
 
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:289
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:288
 msgid "Extra text to match"
 msgstr "Zusätzlicher Suchtext"
 
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:291
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:290
 msgid "DMS correspondent"
 msgstr "Korrespondent im DMS"
 
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:295
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:294
 msgid "The reference of the sender in the document store, e.g. paperless:42."
 msgstr "Die Referenz des Absenders im Dokumentenspeicher, z. B. paperless:42."
 
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:325
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:324
 msgid "The contract needs a name."
 msgstr "Der Vertrag braucht einen Namen."
 
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:337
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:336
 msgid "“{field}” is not a number."
 msgstr "„{field}“ ist keine Zahl."
 
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:345
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:344
 msgid "A notice period needs both a number and a unit."
 msgstr "Eine Kündigungsfrist braucht eine Zahl und eine Einheit."
 
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:381
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:380
 msgid "Contract updated"
 msgstr "Vertrag aktualisiert"
 
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:381
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:380
 msgid "Contract created"
 msgstr "Vertrag angelegt"
 
-#: src/frontends/desktop/views/vertrag-labels.ts:29
+#: src/frontends/desktop/views/vertrag-labels.ts:28
 msgctxt "payment interval"
 msgid "monthly"
 msgstr "monatlich"
 
-#: src/frontends/desktop/views/vertrag-labels.ts:30
+#: src/frontends/desktop/views/vertrag-labels.ts:29
 msgctxt "payment interval"
 msgid "quarterly"
 msgstr "vierteljährlich"
 
-#: src/frontends/desktop/views/vertrag-labels.ts:31
+#: src/frontends/desktop/views/vertrag-labels.ts:30
 msgctxt "payment interval"
 msgid "half-yearly"
 msgstr "halbjährlich"
 
-#: src/frontends/desktop/views/vertrag-labels.ts:32
+#: src/frontends/desktop/views/vertrag-labels.ts:31
 msgctxt "payment interval"
 msgid "yearly"
 msgstr "jährlich"
 
-#: src/frontends/desktop/views/vertrag-labels.ts:36
+#: src/frontends/desktop/views/vertrag-labels.ts:35
 msgctxt "notice period unit"
 msgid "days"
 msgstr "Tage"
 
-#: src/frontends/desktop/views/vertrag-labels.ts:37
+#: src/frontends/desktop/views/vertrag-labels.ts:36
 msgctxt "notice period unit"
 msgid "weeks"
 msgstr "Wochen"
 
-#: src/frontends/desktop/views/vertrag-labels.ts:38
+#: src/frontends/desktop/views/vertrag-labels.ts:37
 msgctxt "notice period unit"
 msgid "months"
 msgstr "Monate"
 
-#: src/frontends/desktop/views/vertrag-labels.ts:42
+#: src/frontends/desktop/views/vertrag-labels.ts:41
 msgctxt "payment method"
 msgid "Direct debit"
 msgstr "Lastschrift"
 
-#: src/frontends/desktop/views/vertrag-labels.ts:43
+#: src/frontends/desktop/views/vertrag-labels.ts:42
 msgctxt "payment method"
 msgid "Bank transfer"
 msgstr "Überweisung"
 
-#: src/frontends/desktop/views/vertrag-labels.ts:44
+#: src/frontends/desktop/views/vertrag-labels.ts:43
 msgctxt "payment method"
 msgid "Card"
 msgstr "Karte"
 
-#: src/frontends/desktop/views/vertrag-labels.ts:45
+#: src/frontends/desktop/views/vertrag-labels.ts:44
 msgctxt "payment method"
 msgid "PayPal"
 msgstr "PayPal"
 
-#: src/frontends/desktop/views/vertrag-labels.ts:46
+#: src/frontends/desktop/views/vertrag-labels.ts:45
 msgctxt "payment method"
 msgid "Other"
 msgstr "Sonstiges"
 
-#: src/frontends/desktop/views/vertrag-labels.ts:50
+#: src/frontends/desktop/views/vertrag-labels.ts:49
 msgctxt "contract status"
 msgid "Active"
 msgstr "Aktiv"
 
-#: src/frontends/desktop/views/vertrag-labels.ts:51
+#: src/frontends/desktop/views/vertrag-labels.ts:50
 msgctxt "contract status"
 msgid "Cancelled"
 msgstr "Gekündigt"
 
-#: src/frontends/desktop/views/vertrag-labels.ts:52
+#: src/frontends/desktop/views/vertrag-labels.ts:51
 msgctxt "contract status"
 msgid "Ended"
 msgstr "Beendet"
 
-#: src/frontends/desktop/views/vertrag-labels.ts:53
+#: src/frontends/desktop/views/vertrag-labels.ts:52
 msgctxt "contract status"
 msgid "Archived"
 msgstr "Archiviert"
 
-#: src/frontends/desktop/views/vertrag-labels.ts:66
+#: src/frontends/desktop/views/vertrag-labels.ts:65
 msgctxt "booking matched by"
 msgid "creditor ID"
 msgstr "Creditor-ID"
 
-#: src/frontends/desktop/views/vertrag-labels.ts:67
+#: src/frontends/desktop/views/vertrag-labels.ts:66
 msgctxt "booking matched by"
 msgid "mandate reference"
 msgstr "Mandatsreferenz"
 
-#: src/frontends/desktop/views/vertrag-labels.ts:68
+#: src/frontends/desktop/views/vertrag-labels.ts:67
 msgctxt "booking matched by"
 msgid "contract number"
 msgstr "Vertragsnummer"
 
-#: src/frontends/desktop/views/vertrag-labels.ts:69
+#: src/frontends/desktop/views/vertrag-labels.ts:68
 msgctxt "booking matched by"
 msgid "IBAN"
 msgstr "IBAN"
 
-#: src/frontends/desktop/views/vertrag-labels.ts:70
+#: src/frontends/desktop/views/vertrag-labels.ts:69
 msgctxt "booking matched by"
 msgid "provider name"
 msgstr "Name des Anbieters"
 
-#: src/frontends/desktop/views/vertrag-labels.ts:71
+#: src/frontends/desktop/views/vertrag-labels.ts:70
 msgctxt "booking matched by"
 msgid "matching text"
 msgstr "Suchtext"
 
-#: src/frontends/desktop/views/vertrag-labels.ts:75
+#: src/frontends/desktop/views/vertrag-labels.ts:74
 msgctxt "document role"
 msgid "Contract"
 msgstr "Vertrag"
 
-#: src/frontends/desktop/views/vertrag-labels.ts:76
+#: src/frontends/desktop/views/vertrag-labels.ts:75
 msgctxt "document role"
 msgid "Invoice"
 msgstr "Rechnung"
 
-#: src/frontends/desktop/views/vertrag-labels.ts:77
+#: src/frontends/desktop/views/vertrag-labels.ts:76
 msgctxt "document role"
 msgid "Notice of termination"
 msgstr "Kündigung"
 
-#: src/frontends/desktop/views/vertrag-labels.ts:78
+#: src/frontends/desktop/views/vertrag-labels.ts:77
 msgctxt "document role"
 msgid "Confirmation"
 msgstr "Bestätigung"
 
-#: src/frontends/desktop/views/vertrag-labels.ts:79
+#: src/frontends/desktop/views/vertrag-labels.ts:78
 msgctxt "document role"
 msgid "Other"
 msgstr "Sonstiges"
 
-#: src/frontends/desktop/views/vertrag-labels.ts:93
+#: src/frontends/desktop/views/vertrag-labels.ts:92
 msgid "give notice by {date} → ends {end}"
 msgstr "kündigen bis {date} → Ende {end}"
 
-#: src/frontends/desktop/views/vertrag-labels.ts:99
+#: src/frontends/desktop/views/vertrag-labels.ts:98
 msgid "cancellable any time, earliest on {date}"
 msgstr "jederzeit kündbar, frühestens zum {date}"
 
-#: src/frontends/desktop/views/vertrag-labels.ts:110
+#: src/frontends/desktop/views/vertrag-labels.ts:109
 msgid "any time"
 msgstr "jederzeit"
 
-#: src/frontends/desktop/views/vertrag-labels.ts:118
+#: src/frontends/desktop/views/vertrag-labels.ts:117
 msgid "{date}: payment missing"
 msgstr "{date}: Zahlung fehlt"
 
-#: src/frontends/desktop/views/vertrag-labels.ts:119
+#: src/frontends/desktop/views/vertrag-labels.ts:118
 msgid "{date}: payment of {amount} € missing"
 msgstr "{date}: Zahlung von {amount} € fehlt"
 
-#: src/frontends/desktop/views/vertrag-labels.ts:125
+#: src/frontends/desktop/views/vertrag-labels.ts:124
 msgid "{date}: {amount} € returned"
 msgstr "{date}: {amount} € zurückgebucht"
 
-#: src/frontends/desktop/views/vertrag-labels.ts:128
+#: src/frontends/desktop/views/vertrag-labels.ts:127
 msgid "no account data since {date} — refresh the import"
 msgstr "keine Kontodaten seit {date} — Import aktualisieren"
 
-#: src/frontends/desktop/views/vertrag-labels.ts:130
+#: src/frontends/desktop/views/vertrag-labels.ts:129
 msgid "{date}: amount changed to {amount} € instead of {expected} €"
 msgstr "{date}: Betrag geändert auf {amount} € statt {expected} €"
 
-#: src/frontends/desktop/views/vertrag-labels.ts:144
+#: src/frontends/desktop/views/vertrag-labels.ts:143
 msgid ""
 "A price increase can open a special right to cancel — check the provider’s "
 "notice and its deadline."
@@ -15661,19 +15719,19 @@ msgstr ""
 "Eine Preiserhöhung kann ein Sonderkündigungsrecht auslösen — Mitteilung des "
 "Anbieters und deren Frist prüfen."
 
-#: src/frontends/desktop/views/vertrag-labels.ts:173
+#: src/frontends/desktop/views/vertrag-labels.ts:172
 msgid "not stated"
 msgstr "nicht angegeben"
 
-#: src/frontends/desktop/views/vertrag-labels.ts:176
+#: src/frontends/desktop/views/vertrag-labels.ts:175
 msgid "yes"
 msgstr "ja"
 
-#: src/frontends/desktop/views/vertrag-labels.ts:176
+#: src/frontends/desktop/views/vertrag-labels.ts:175
 msgid "no"
 msgstr "nein"
 
-#: src/frontends/desktop/views/vertrag-labels.ts:180
+#: src/frontends/desktop/views/vertrag-labels.ts:179
 msgid "{n} month"
 msgid_plural "{n} months"
 msgstr[0] "{n} Monat"
