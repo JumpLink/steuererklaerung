@@ -63,11 +63,11 @@ function commandName(command: CommandModule['command']): string {
 }
 
 /**
- * Strip the positional arguments from a command string: `bank-account <id>` → `bank-account`.
+ * Strip the positional arguments from a command string: `document <id>` → `document`.
  *
- * The user types `qonto bank-account <id>`, but the COMMAND is `qonto bank-account` — the `<id>` is
+ * The user types `paperless document <id>`, but the COMMAND is `paperless document` — the `<id>` is
  * the command's argument, not a second level of the tree. The same holds for the optional form
- * (`transactions [bank-account-id]`) and for the variadic one (`ids..`).
+ * (`[id]`) and for the variadic one (`ids..`).
  */
 function withoutArguments(name: string): string {
     return name.split(/\s+/)[0] ?? name;

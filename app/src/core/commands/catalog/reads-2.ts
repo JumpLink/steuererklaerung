@@ -988,11 +988,7 @@ export const READ_ACTIONS_2 = {
 
     // ── The Qonto lookups ────────────────────────────────────────────────────────────────────
 
-    /**
-     * The outgoing invoices of Qonto — the invoices the company sent.
-     *
-     * The CLI's `qonto invoices` calls the same `qontoClientInvoices`.
-     */
+    /** The outgoing invoices of Qonto — the invoices the company sent. */
     list_qonto_invoices: defineCatalogAction({
         group: 'qonto',
         name: 'list_qonto_invoices',

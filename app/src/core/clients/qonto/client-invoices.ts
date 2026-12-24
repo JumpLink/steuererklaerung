@@ -76,7 +76,6 @@ export interface InvoiceSpec {
     /** Own IBAN the customer pays to (required by Qonto). */
     iban: string;
     number?: string;
-    status?: 'draft' | 'unpaid';
     header?: string;
     footer?: string;
     terms_and_conditions?: string;
@@ -117,7 +116,8 @@ export function buildClientInvoiceBody(clientId: string, spec: InvoiceSpec): Cre
         due_date: dueDate,
         currency,
         payment_methods: { iban: spec.iban.replace(/\s+/g, '') },
-        status: spec.status ?? 'draft',
+        // Always a draft: "unpaid" would issue the invoice for good, and that is what finalizing is for.
+        status: 'draft',
         ...(spec.number ? { number: spec.number } : {}),
         ...(spec.header ? { header: spec.header } : {}),
         ...(spec.footer ? { footer: spec.footer } : {}),

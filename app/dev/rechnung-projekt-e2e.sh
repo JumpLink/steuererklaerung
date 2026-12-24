@@ -6,7 +6,7 @@
 #
 # The demo GbR has a second project „Buchungssystem Segelschule" for the customer „Segelschule Nordwind": a
 # paid flat-fee invoice (600 € net, no hours behind it) and 6,75 tracked hours, none billed. The run
-#   1. creates a DRAFT from the project's open hours with the CLI (`invoices self create --projekt --zeiten`;
+#   1. creates a DRAFT from the project's open hours with the CLI (`save_outgoing_invoice_draft --projectId --withTime`;
 #      the form's customer/rate fields cannot be typed over the devtools plane): the lines are there, the
 #      three entries are only reserved (time_entries.invoice_id still empty);
 #   2. opens the draft: the project row says „direkt zugeordnet"; „Festschreiben" bills the entries — only now;
@@ -126,9 +126,10 @@ cli seed_demo > "$T/seed.log" || { tail -5 "$T/seed.log"; fail "seed_demo"; }
 
 # ── 1. A draft from the project's open hours ────────────────────────────────────────────────────────
 cat > "$T/spec.json" <<'JSON'
-{"contactId":"demo-c-segelschule","issueDate":"2026-10-09","dueDate":"2026-10-23","currency":"EUR","iban":"DE89370400440532013000","items":[]}
+{"input":{"contactId":"demo-c-segelschule","issueDate":"2026-10-09","dueDate":"2026-10-23","currency":"EUR","iban":"DE89370400440532013000","items":[]}}
 JSON
-cli invoices self create "$T/spec.json" --entity gbr --projekt "$PID" --zeiten --stundensatz 90 --ust 0.19 > "$T/create.log" \
+cli save_outgoing_invoice_draft --entityId gbr --input @"$T/spec.json" --projectId "$PID" \
+  --withTime '{"hourlyRate":90,"vatRate":0.19}' > "$T/create.log" \
   || { tail -5 "$T/create.log"; fail "create draft from hours"; }
 DRAFT="$(sql "SELECT id FROM invoices WHERE status='draft' AND contact_id='demo-c-segelschule'")"
 [ "$DRAFT" != none ] || fail "no draft was created"

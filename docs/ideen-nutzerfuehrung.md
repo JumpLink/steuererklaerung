@@ -113,7 +113,7 @@ ganz. Quellen: `references/tax-sources.md`, Abschnitt „§14 UStG — E-Rechnun
 1. **E-Rechnung lesen** — reine XML-Datei (XRechnung) oder PDF mit eingebetteter XML (ZUGFeRD/Factur-X).
    Die Felder stehen dann exakt in der Datei, ohne Raten. **Stand:** umgesetzt in `core/invoices/e-rechnung/`
    — CII (Gegenrichtung zu `core/invoices/cii-xml.ts`) und UBL (Invoice, CreditNote), der Anhang eines PDFs
-   wird in reinem TypeScript herausgelöst. CLI: `invoices e-rechnung lesen <datei>`.
+   wird in reinem TypeScript herausgelöst. CLI: `read_e_invoice --path <datei>`.
 2. **Bei hybriden Rechnungen gilt das XML**, nicht das PDF. Weichen die beiden ab (Betrag, USt), wird das
    ein Hinweis.
 3. **Kein gültiges E-Rechnungsformat → sagen.** Die ZUGFeRD-Profile MINIMUM und BASIC-WL sind keine
@@ -323,8 +323,7 @@ nicht verfolgt) 180 Tage vorher und danach als „vermutlich verjährt“. Schwe
 `references/tax-sources.md`, „Offene Forderungen“. Oberflächen: Rechnungen ist jetzt ein Tab-Hub mit **Offene Forderungen**
 (Alter, Rechnungen mit Mahnstufe und Verjährung, „Mahnung entwerfen“ mit Stufenwahl, Kopieren, Textdatei, Mailentwurf,
 „Als versandt markieren“, Zahlungsverhalten); Als Nächstes „N Forderungen überfällig“ (ohne die Rechnungen, die schon der
-Verjährungs-Hinweis trägt) und der Hinweis in Einblicke und Als Nächstes; CLI `invoices self forderungen [--json]` und
-`invoices self mahnung <id> [--stufe] [--versandt]`; MCP `list_receivables` (lesend, auch mit Entwurfstext) und
+Verjährungs-Hinweis trägt) und der Hinweis in Einblicke und Als Nächstes; CLI und MCP `list_receivables` (lesend, auch mit Entwurfstext) und
 `mark_reminder_sent` (schreibend); Glossar `mahnstufe`, `verjaehrung`; Demo-Fälle Gasthof Strandperle (zahlt
 zunehmend später), Leuchtfeuer Medien (Forderung von 2023), Hafenkontor Wartung Q1 (über 90 Tage), Seeblick Speisekarte
 (400 € angezahlt) und vier Rechnungen relativ zum Seed-Tag für alle Altersstufen; E2E `app/dev/forderungen-e2e.sh`.

@@ -40,7 +40,6 @@
  */
 
 import { mkdirSync, statSync } from 'node:fs';
-import { join } from 'node:path';
 
 import { z } from 'zod';
 
@@ -134,9 +133,9 @@ function fintsAccountNames(only?: string): string[] {
     }
 }
 
-/** The output directory of a file-producing action: the caller's path, else the export directory. */
+/** The directory a download goes into: the one the caller names, else the export directory. */
 function outputDirFor(outputPath: string | undefined): string {
-    const dir = outputPath ? join(outputPath, '..') : exportDir();
+    const dir = outputPath ?? exportDir();
     mkdirSync(dir, { recursive: true });
     return dir;
 }
@@ -698,15 +697,14 @@ const GAP_ACTIONS_3B = {
     // ── The Qonto invoice ──────────────────────────────────────────────────────────────────────
 
     /**
-     * Update a Qonto DRAFT invoice in place. The CLI's `qonto invoice update` calls the same
-     * `qontoUpdateInvoice`. A draft reaches nobody, so — like creating one — no approval.
+     * Update a Qonto DRAFT invoice in place. A draft reaches nobody, so — like creating one — no approval.
      */
     update_qonto_invoice: defineCatalogAction({
         group: 'qonto',
         name: 'update_qonto_invoice',
         description:
             'Update an existing Qonto DRAFT invoice in place from { client, invoice }. The line items are replaced in full. The customer is matched by name. Nothing is sent. Use dryRun to see the rebuilt payload without changing the draft. Writes the Qonto instance.',
-        schemaVersion: 1,
+        schemaVersion: 2,
         input: z.object({
             invoiceId: z.string().min(1).describe('The id of the Qonto draft invoice to update.'),
             client: s.qontoClientSchema.describe('The customer to bill, matched by name.'),

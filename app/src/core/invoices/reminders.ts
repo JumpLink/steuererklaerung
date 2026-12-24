@@ -62,7 +62,7 @@ export function buildIcs(entries: Array<RecurringDueEntry & { leadDays?: number 
             what,
             `Leistungszeitraum ${e.period.start} – ${e.period.end}`,
             e.lastInvoiceNumber ? `Letzte Rechnung ${e.lastInvoiceNumber}` : '',
-            `Erstellen: steuer invoices recurring create ${e.id}`,
+            `Erstellen: steuer create_recurring_invoice_draft --id ${e.id}`,
         ]
             .filter(Boolean)
             .join('\n');

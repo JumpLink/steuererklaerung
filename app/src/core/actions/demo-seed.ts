@@ -255,12 +255,28 @@ export async function seedDemo(options: { force?: boolean } = {}): Promise<DemoS
     // The refusal comes BEFORE the first write: a seed into a filled workspace would overwrite rows.
     assertSeedTargetEmpty(storeDir, target.ledgerPath, options.force === true);
     mkdirSync(storeDir, { recursive: true });
-    // Point BOTH the NDJSON store and the SQLite ledger at the demo dir for this one-shot command,
-    // matching applyDemoEnv() so contacts/invoices/DMS metadata land in app/demo/ledger.db (where the
-    // demo web app reads them) — never in the user's real store.
+    // Point BOTH the NDJSON store and the SQLite ledger at the demo dir while seeding, matching
+    // applyDemoEnv() so contacts/invoices/DMS metadata land in app/demo/ledger.db (where the demo web app
+    // reads them) — never in the user's real store. Put back afterwards: an MCP server or the desktop
+    // that seeds the demo goes on working on the user's own books.
+    const before = { data: process.env.TRANSACTIONS_DATA_DIR, ledger: process.env.LEDGER_DB_PATH };
     process.env.TRANSACTIONS_DATA_DIR = storeDir;
     process.env.LEDGER_DB_PATH = target.ledgerPath;
+    try {
+        return await writeDemo(storeDir);
+    } finally {
+        restoreEnv('TRANSACTIONS_DATA_DIR', before.data);
+        restoreEnv('LEDGER_DB_PATH', before.ledger);
+    }
+}
 
+function restoreEnv(name: string, value: string | undefined): void {
+    if (value === undefined) delete process.env[name];
+    else process.env[name] = value;
+}
+
+/** Write the demo data into the store and the ledger the environment names. */
+async function writeDemo(storeDir: string): Promise<DemoSeedResult> {
     // ── transactions (NDJSON) ──
     const data = buildDemoTransactions();
     const accounts = data.map((a) => {

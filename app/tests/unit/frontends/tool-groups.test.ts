@@ -248,7 +248,11 @@ export default async () => {
                 routeWritesThroughCommands(server, { dbPath, device: 'device-test', origin: 'mcp' });
                 registerCatalogTools(server, 'invoices');
 
-                const result = (await handlers['send_recurring_invoice_email']({ id: 'schedule-1' })) as {
+                const result = (await handlers['send_recurring_invoice_email']({
+                    id: 'schedule-1',
+                    to: 'kunde@example.invalid',
+                    digest: 'd',
+                })) as {
                     content: { text: string }[];
                 };
                 const payload = JSON.parse(result.content[0].text) as { status?: string };
@@ -257,7 +261,11 @@ export default async () => {
                 expect(readJournal(dbPath).length).toBe(0);
 
                 // The approved run goes through the router's own handle: one row.
-                await router.invoke('send_recurring_invoice_email', { id: 'schedule-1' });
+                await router.invoke('send_recurring_invoice_email', {
+                    id: 'schedule-1',
+                    to: 'kunde@example.invalid',
+                    digest: 'd',
+                });
                 expect(readJournal(dbPath).length).toBe(1);
             });
         });

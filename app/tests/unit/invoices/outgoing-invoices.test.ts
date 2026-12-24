@@ -58,11 +58,10 @@ export default async () => {
             expect(input.dueDate).toBe('2026-07-01');
         });
 
-        await it('passes status, number, header/footer, terms and Leistungszeitraum through', async () => {
+        await it('passes number, header/footer, terms and Leistungszeitraum through', async () => {
             const input = buildOneOffCreateInput(
                 spec({
                     iban: 'x',
-                    status: 'unpaid',
                     number: 'RE-1',
                     header: 'H',
                     footer: 'F',
@@ -72,7 +71,6 @@ export default async () => {
                 }),
                 view(),
             );
-            expect(input.status).toBe('unpaid');
             expect(input.number).toBe('RE-1');
             expect(input.header).toBe('H');
             expect(input.footer).toBe('F');

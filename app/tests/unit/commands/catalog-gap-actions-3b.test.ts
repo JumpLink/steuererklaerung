@@ -551,6 +551,85 @@ export default async () => {
             await expect(call).rejects.toThrow(/does not fit the schema of update_qonto_invoice/);
         });
 
+        await it('refuses to issue an invoice in the disguise of a draft, and a field it does not know', async () => {
+            useDemoManifest();
+            const input = {
+                client: { name: 'Demo GmbH' },
+                invoice: {
+                    issue_date: '2025-01-31',
+                    items: [{ title: 'Beratung', quantity: 1, unit_price: 100, vat_rate: 19 }],
+                },
+            };
+            const issued = { ...input, invoice: { ...input.invoice, status: 'unpaid' } };
+            await expect(runAction('create_outgoing_invoice_draft', { ...issued, dryRun: true }, RUN)).rejects.toThrow(
+                /finalize_qonto_invoice/,
+            );
+            await expect(
+                runAction('update_qonto_invoice', { ...issued, invoiceId: 'd', dryRun: true }, RUN),
+            ).rejects.toThrow(/finalize_qonto_invoice/);
+            const typo = { ...input, client: { ...input.client, adress: {} } };
+            await expect(runAction('create_outgoing_invoice_draft', { ...typo, dryRun: true }, RUN)).rejects.toThrow(
+                /adress/,
+            );
+        });
+
+        await it('searches the Qonto transactions of an account named by its IBAN', async () => {
+            useDemoManifest();
+            process.env.QONTO_ENV = 'production';
+            process.env.QONTO_SIGN_IN = 'org-id';
+            process.env.QONTO_SECRET_KEY = 'secret';
+            const urls: string[] = [];
+            vi.stubGlobal('fetch', async (input: unknown) => {
+                urls.push(decodeURIComponent(String(input)));
+                return { ok: true, status: 200, text: async () => JSON.stringify({ transactions: [], meta: {} }) };
+            });
+            try {
+                const run = CATALOG['search_qonto_transactions'].run as (input: unknown) => Promise<{ count: number }>;
+                expect((await run({ iban: 'DE89 3704 0044 0532 0130 00' })).count).toBe(0);
+                expect(urls[0]).toContain('iban=DE89370400440532013000');
+                await expect(run({ iban: 'DE89370400440532013000', bankAccountId: 'acc-1' })).rejects.toThrow(
+                    /not by both/,
+                );
+                expect(urls).toHaveLength(1);
+            } finally {
+                vi.unstubAllGlobals();
+                for (const name of ['QONTO_ENV', 'QONTO_SIGN_IN', 'QONTO_SECRET_KEY']) delete process.env[name];
+            }
+        });
+
+        // ── The recurring schedules ────────────────────────────────────────────────────────────────
+
+        await it('attaches a schedule to a project of its customer, checks without writing, and detaches it', async () => {
+            const path = useDemoManifest((e) => ({
+                ...e,
+                projects: [
+                    { id: 'p-own', name: 'Eigenes', contactId: 'c_a' },
+                    { id: 'p-foreign', name: 'Fremdes', contactId: 'c_b' },
+                ],
+                recurring: [
+                    {
+                        id: `hosting-${e.id}`,
+                        customer: { name: 'Demo Kunde', contactId: 'c_a' },
+                        nextPeriod: { start: '2027-01-01', end: '2027-12-31' },
+                        items: [{ title: 'Hosting', unitPrice: 100 }],
+                    },
+                ],
+            }));
+            const entityId = (JSON.parse(readFileSync(path, 'utf8')) as { entities: { id: string }[] }).entities[0].id;
+            const set = (projectId: string | null, dryRun?: boolean) =>
+                runAction('set_schedule_project', { entityId, id: `hosting-${entityId}`, projectId, dryRun }, RUN);
+            const stored = () => readFileSync(path, 'utf8').includes('"projectId": "p-own"');
+
+            await set('p-own', true);
+            expect(stored()).toBe(false);
+            await set('p-own');
+            expect(stored()).toBe(true);
+            await expect(set('p-foreign')).rejects.toThrow(/different customer/);
+            expect(stored()).toBe(true);
+            await set(null);
+            expect(stored()).toBe(false);
+        });
+
         // ── The approval-gated writes ──────────────────────────────────────────────────────────────
 
         await it('queues the invoice mail under the approval instead of sending it', async () => {

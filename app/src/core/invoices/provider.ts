@@ -62,8 +62,6 @@ export interface CreateInvoiceInput {
     buyerReference?: string;
     /** Explicit invoice number (only when automatic numbering is disabled). */
     number?: string;
-    /** Lifecycle to create in: "draft" (default — editable, not sent) or "unpaid" (finalized). */
-    status?: 'draft' | 'unpaid';
     header?: string;
     footer?: string;
     /** Zahlungsbedingungen / AGB text printed on the invoice. */
@@ -356,7 +354,6 @@ export class QontoOutgoingInvoiceProvider implements OutgoingInvoiceProvider {
             due_date: input.dueDate,
             currency: input.currency,
             iban: input.iban,
-            status: input.status ?? 'draft',
             ...(input.number ? { number: input.number } : {}),
             ...(input.header ? { header: input.header } : {}),
             ...(input.footer ? { footer: input.footer } : {}),

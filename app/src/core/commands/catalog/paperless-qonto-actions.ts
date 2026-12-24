@@ -214,6 +214,7 @@ const ACTIONS = {
                 .optional()
                 .describe('Only transactions with (true) or without (false) attachments.'),
             bankAccountId: z.string().optional().describe('Bank account id (the default account when omitted).'),
+            iban: z.string().optional().describe('The account by its IBAN instead of its id.'),
         }),
         effects: 'read',
         network: true,
@@ -236,7 +237,7 @@ const ACTIONS = {
         name: 'create_outgoing_invoice_draft',
         description:
             "Create a DRAFT outgoing (customer) invoice through the entity's configured invoicing back-end (Qonto today). Never sends — a person reviews and sends it. The Qonto back-end finds or creates the customer by name. Use dryRun to preview the resolved payload and any validation problems without creating anything. Writes the invoicing back-end.",
-        schemaVersion: 1,
+        schemaVersion: 2,
         input: z.object({
             entityId: z
                 .string()

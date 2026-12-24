@@ -59,7 +59,6 @@ export function buildOneOffCreateInput(invoice: InvoiceSpec, view: EntityInvoici
         dueDate,
         currency,
         iban,
-        ...(invoice.status ? { status: invoice.status } : {}),
         ...(invoice.number ? { number: invoice.number } : {}),
         ...(invoice.header ? { header: invoice.header } : {}),
         ...(invoice.footer ? { footer: invoice.footer } : {}),

@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eu.jumplink.Steuererklaerung\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/steuererklaerung/issues\n"
-"POT-Creation-Date: 2026-12-24 18:27+0100\n"
+"POT-Creation-Date: 2026-12-24 19:13+0100\n"
 "PO-Revision-Date: 2026-10-09 19:00+0200\n"
 "Last-Translator: Steuererklärung contributors\n"
 "Language-Team: German\n"
@@ -2169,39 +2169,39 @@ msgstr[1] "{count} Fehler"
 msgid "Error: {message}"
 msgstr "Fehler: {message}"
 
-#: src/core/actions/outgoing-invoices.ts:192
+#: src/core/actions/outgoing-invoices.ts:191
 msgid "{provider} does not support this: {what}."
 msgstr "{provider} unterstützt das nicht: {what}."
 
-#: src/core/actions/outgoing-invoices.ts:212
+#: src/core/actions/outgoing-invoices.ts:211
 msgid "the detail view"
 msgstr "Detailansicht"
 
-#: src/core/actions/outgoing-invoices.ts:243
+#: src/core/actions/outgoing-invoices.ts:242
 msgid "editing a draft"
 msgstr "Entwurf bearbeiten"
 
-#: src/core/actions/outgoing-invoices.ts:264
+#: src/core/actions/outgoing-invoices.ts:263
 msgid "deleting a draft"
 msgstr "Entwurf löschen"
 
-#: src/core/actions/outgoing-invoices.ts:280
+#: src/core/actions/outgoing-invoices.ts:279
 msgid "finalizing"
 msgstr "Festschreiben"
 
-#: src/core/actions/outgoing-invoices.ts:299
+#: src/core/actions/outgoing-invoices.ts:298
 msgid "marking as paid"
 msgstr "Als bezahlt markieren"
 
-#: src/core/actions/outgoing-invoices.ts:315
+#: src/core/actions/outgoing-invoices.ts:314
 msgid "cancelling"
 msgstr "Stornieren"
 
-#: src/core/actions/outgoing-invoices.ts:326
+#: src/core/actions/outgoing-invoices.ts:325
 msgid "fetching the PDF"
 msgstr "PDF abrufen"
 
-#: src/core/actions/outgoing-invoices.ts:351
+#: src/core/actions/outgoing-invoices.ts:350
 msgid "the XRechnung export"
 msgstr "XRechnung exportieren"
 
@@ -2269,13 +2269,18 @@ msgstr ""
 "Das Muster „{pattern}“ gibt es für mehrere Projekte ({projects}) — Projekt "
 "angeben."
 
-#: src/core/actions/qonto.ts:81
+#: src/core/actions/qonto.ts:83
+msgid "Name the account by its id or by its IBAN, not by both."
+msgstr ""
+"Gib das Konto entweder über die ID oder über die IBAN an, nicht über beides."
+
+#: src/core/actions/qonto.ts:86
 msgid "No bankAccountId given and QONTO_DEFAULT_BANK_ACCOUNT_ID is not set."
 msgstr ""
 "Es wurde keine bankAccountId angegeben und QONTO_DEFAULT_BANK_ACCOUNT_ID ist "
 "nicht gesetzt."
 
-#: src/core/actions/qonto.ts:248
+#: src/core/actions/qonto.ts:254
 msgid ""
 "The send is in no mail history. Name the entity that bills through Qonto to "
 "keep it there."
@@ -2283,36 +2288,75 @@ msgstr ""
 "Der Versand steht in keinem Verlauf. Gib die Entität an, die über Qonto "
 "abrechnet, damit er dort vermerkt wird."
 
-#: src/core/actions/qonto.ts:311
+#: src/core/actions/qonto.ts:317
 msgid "“{entity}” does not bill through Qonto."
 msgstr "„{entity}“ rechnet nicht über Qonto ab."
 
-#: src/core/actions/recurring-invoice-mail.ts:82
-#: src/core/actions/recurring-invoices.ts:371
-msgid ""
-"There is no issued invoice for “{id}” yet. Create one first: steuer invoices "
-"recurring create {id}"
-msgstr ""
-"Zu „{id}“ gibt es noch keine ausgestellte Rechnung. Erst erstellen: steuer "
-"invoices recurring create {id}"
-
-#: src/core/actions/recurring-invoice-mail.ts:111
+#: src/core/actions/recurring-invoice-mail.ts:105
 msgid "Not ready to send: unknown placeholders {list}. Fix the template."
 msgstr ""
 "Nicht versandfertig: unbekannte Platzhalter {list}. Vorlage korrigieren."
 
-#: src/core/actions/recurring-invoice-mail.ts:118
+#: src/core/actions/recurring-invoice-mail.ts:111
 msgid "The schedule has no e-mail address for the customer."
 msgstr "Für den Kunden ist im Terminplan keine E-Mail-Adresse hinterlegt."
 
-#: src/core/actions/recurring-invoice-mail.ts:122
+#: src/core/actions/recurring-invoice-mail.ts:113
+msgid ""
+"The mail is not the one that was previewed any more. Look at the preview "
+"again."
+msgstr "Die Mail hat sich seit der Vorschau geändert. Sieh dir die Vorschau noch einmal an."
+
+#: src/core/actions/recurring-invoice-mail.ts:116
 #: src/frontends/desktop/views/rechnung-versand-dialog.ts:334
 msgid "The sending account is not set up."
 msgstr "Das Versandkonto ist nicht eingerichtet."
 
-#: src/core/actions/recurring-invoice-mail.ts:126
+#: src/core/actions/recurring-invoice-mail.ts:118
 msgid "There is no password for the sending account in the keyring."
 msgstr "Für das Versandkonto liegt kein Passwort im Schlüsselbund."
+
+#: src/core/actions/recurring-invoice-mail.ts:120
+msgid ""
+"The schedule does not know which invoice in the back-end it issued, so there "
+"is no PDF."
+msgstr ""
+"Der Terminplan kennt die Rechnung im Abrechnungssystem nicht, deshalb fehlt "
+"das PDF."
+
+#: src/core/actions/recurring-invoice-mail.ts:143
+msgid "The mail did not go out."
+msgstr "Die Mail ging nicht raus."
+
+#: src/core/actions/recurring-invoice-mail.ts:170
+msgid "The back-end does not know this invoice."
+msgstr "Das Abrechnungssystem kennt diese Rechnung nicht."
+
+#: src/core/actions/recurring-invoice-mail.ts:172
+msgid "The invoice is still a draft. Finalize it before it is mailed."
+msgstr ""
+"Die Rechnung ist noch ein Entwurf. Schreibe sie fest, bevor du sie "
+"verschickst."
+
+#: src/core/actions/recurring-invoice-mail.ts:173
+msgid "The invoice is cancelled and is not mailed."
+msgstr "Die Rechnung ist storniert und wird nicht verschickt."
+
+#: src/core/actions/recurring-invoice-mail.ts:178
+msgid ""
+"The schedule still names invoice {old}, the back-end names it {new}. "
+"Reconcile the recurring invoices first."
+msgstr ""
+"Der Terminplan nennt noch die Rechnung {old}, das Abrechnungssystem nennt "
+"sie {new}. Gleiche zuerst die wiederkehrenden Rechnungen ab."
+
+#: src/core/actions/recurring-invoices.ts:387
+msgid ""
+"There is no issued invoice for “{id}” yet. Create one first: steuer "
+"create_recurring_invoice_draft --id {id}"
+msgstr ""
+"Für „{id}“ gibt es noch keine ausgestellte Rechnung. Erstelle zuerst eine: "
+"steuer create_recurring_invoice_draft --id {id}"
 
 #: src/core/actions/recurring-schedules.ts:40
 msgid "No free id found for “{base}”."
@@ -4871,7 +4915,7 @@ msgstr ""
 msgid "The invoice is not due yet."
 msgstr "Die Rechnung ist noch nicht fällig."
 
-#: src/core/invoices/provider.ts:249
+#: src/core/invoices/provider.ts:247
 msgid ""
 "Qonto bills one of its own clients. Create the draft from a recurring "
 "invoice or a specification, or in Qonto."
@@ -4879,7 +4923,7 @@ msgstr ""
 "Qonto stellt Rechnungen nur an die eigenen Kunden aus. Erstelle den Entwurf "
 "aus einer wiederkehrenden Rechnung oder einer Vorgabe, oder in Qonto."
 
-#: src/core/invoices/provider.ts:251
+#: src/core/invoices/provider.ts:249
 msgid ""
 "The form cannot edit a Qonto draft. Update it with a specification, or edit "
 "it in Qonto."
@@ -4887,7 +4931,7 @@ msgstr ""
 "Das Formular kann einen Qonto-Entwurf nicht bearbeiten. Ändere ihn mit einer "
 "Vorgabe oder in Qonto."
 
-#: src/core/invoices/provider.ts:253
+#: src/core/invoices/provider.ts:251
 msgid ""
 "Qonto’s API cannot link the bank transaction that settled an invoice. The "
 "app keeps that link in its own books."
@@ -4895,18 +4939,18 @@ msgstr ""
 "Die Qonto-API kann die Buchung nicht verknüpfen, mit der eine Rechnung "
 "bezahlt wurde. Die App merkt sich diese Verknüpfung selbst."
 
-#: src/core/invoices/provider.ts:255
+#: src/core/invoices/provider.ts:253
 msgid ""
 "The app cancels open Qonto invoices only; a paid one is cancelled in Qonto."
 msgstr ""
 "Die App storniert nur offene Qonto-Rechnungen; eine bezahlte stornierst du "
 "in Qonto."
 
-#: src/core/invoices/provider.ts:256
+#: src/core/invoices/provider.ts:254
 msgid "The app does not create an XRechnung for Qonto invoices."
 msgstr "Für Qonto-Rechnungen erstellt die App keine XRechnung."
 
-#: src/core/invoices/provider.ts:258
+#: src/core/invoices/provider.ts:256
 msgid ""
 "Qonto’s API does not tell whether or to whom it sent an invoice. The app "
 "only knows what it sent itself."
@@ -4914,50 +4958,50 @@ msgstr ""
 "Die Qonto-API sagt nicht, ob und an wen Qonto eine Rechnung verschickt hat. "
 "Die App kennt nur, was sie selbst gesendet hat."
 
-#: src/core/invoices/provider.ts:290
+#: src/core/invoices/provider.ts:288
 msgid "Issue date (issueDate) is missing."
 msgstr "Ausstellungsdatum (issueDate) fehlt."
 
-#: src/core/invoices/provider.ts:291
+#: src/core/invoices/provider.ts:289
 msgid "Due date (dueDate) is missing."
 msgstr "Fälligkeitsdatum (dueDate) fehlt."
 
-#: src/core/invoices/provider.ts:292
+#: src/core/invoices/provider.ts:290
 msgid "Currency (currency) is missing."
 msgstr "Währung (currency) fehlt."
 
-#: src/core/invoices/provider.ts:294
+#: src/core/invoices/provider.ts:292
 msgid "At least one invoice item is required."
 msgstr "Mindestens eine Rechnungsposition ist erforderlich."
 
-#: src/core/invoices/provider.ts:299
+#: src/core/invoices/provider.ts:297
 msgid "Item {n}: the title is missing."
 msgstr "Position {n}: Titel fehlt."
 
-#: src/core/invoices/provider.ts:302
+#: src/core/invoices/provider.ts:300
 msgid "Item {n}: invalid quantity “{value}”."
 msgstr "Position {n}: ungültige Menge „{value}“."
 
-#: src/core/invoices/provider.ts:307
+#: src/core/invoices/provider.ts:305
 msgid "Item {n}: invalid unit price “{value}”."
 msgstr "Position {n}: ungültiger Einzelpreis „{value}“."
 
-#: src/core/invoices/provider.ts:312
+#: src/core/invoices/provider.ts:310
 msgid "Item {n}: invalid VAT rate “{value}”."
 msgstr "Position {n}: ungültiger USt-Satz „{value}“."
 
-#: src/core/invoices/provider.ts:327
+#: src/core/invoices/provider.ts:325
 msgid ""
 "Qonto back-end: no payment IBAN configured (invoicing.iban or QONTO_IBAN)."
 msgstr ""
 "Qonto-Provider: keine Zahlungs-IBAN konfiguriert (invoicing.iban bzw. "
 "QONTO_IBAN)."
 
-#: src/core/invoices/provider.ts:332
+#: src/core/invoices/provider.ts:330
 msgid "Item {n}: title longer than {max} characters (Qonto limit)."
 msgstr "Position {n}: Titel länger als {max} Zeichen (Qonto-Limit)."
 
-#: src/core/invoices/provider.ts:346
+#: src/core/invoices/provider.ts:344
 msgid ""
 "Qonto back-end: customer.qontoClientId is missing. Create the customer in "
 "Qonto (or put the client id into recurring-invoices.json) before you create "
@@ -4967,7 +5011,7 @@ msgstr ""
 "anlegen (oder die Client-ID in die recurring-invoices.json eintragen), bevor "
 "die Rechnung erstellt wird."
 
-#: src/core/invoices/provider.ts:352
+#: src/core/invoices/provider.ts:350
 msgid ""
 "Invoice invalid:\n"
 "- {problems}"
@@ -4975,14 +5019,14 @@ msgstr ""
 "Rechnung ungültig:\n"
 "- {problems}"
 
-#: src/core/invoices/provider.ts:392
+#: src/core/invoices/provider.ts:389
 msgid ""
 "A draft has no final PDF yet. The invoice has to be finalised in Qonto first."
 msgstr ""
 "Ein Entwurf hat noch kein endgültiges PDF. Die Rechnung muss erst in Qonto "
 "abgeschlossen werden."
 
-#: src/core/invoices/provider.ts:397
+#: src/core/invoices/provider.ts:394
 msgid ""
 "Qonto has not generated the PDF for this invoice yet (that takes a few "
 "seconds after finalising). Please try again in a moment."
@@ -4990,19 +5034,19 @@ msgstr ""
 "Qonto hat das PDF dieser Rechnung noch nicht erzeugt (das dauert nach dem "
 "Abschließen einige Sekunden). Bitte gleich noch einmal versuchen."
 
-#: src/core/invoices/provider.ts:404
+#: src/core/invoices/provider.ts:401
 msgid "The invoice file at Qonto is not a PDF ({type})."
 msgstr "Die Rechnungsdatei bei Qonto ist kein PDF ({type})."
 
-#: src/core/invoices/provider.ts:420
+#: src/core/invoices/provider.ts:417
 msgid "Only a draft can be deleted."
 msgstr "Nur ein Entwurf lässt sich löschen."
 
-#: src/core/invoices/provider.ts:431
+#: src/core/invoices/provider.ts:428
 msgid "Only an open invoice can be marked as paid."
 msgstr "Nur eine offene Rechnung lässt sich als bezahlt markieren."
 
-#: src/core/invoices/provider.ts:434
+#: src/core/invoices/provider.ts:431
 msgid "The payment date is in the future."
 msgstr "Das Zahlungsdatum liegt in der Zukunft."
 

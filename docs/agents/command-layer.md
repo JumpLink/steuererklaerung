@@ -136,10 +136,10 @@ states it is in:
 | `generated` | the MCP server **generates** a tool from the catalog action: same name, same description, same zod input schema, same effects. |
 | `exempt: '<reason>'` | the action is deliberately **not** exposed. The reason is written down in the table. |
 
-The table has **313 entries** — one per catalog action (172 writes and 141 reads), and a test fails if
+The table has **315 entries** — one per catalog action (173 writes and 142 reads), and a test fails if
 an action is missing from it or an entry points at nothing. The current split:
 
-- **285 `generated`** — the rest, including the read actions.
+- **287 `generated`** — the rest, including the read actions.
 - **28 `exempt`** — `pair_device`, `update_device`, `revoke_device`, `join_device`, `become_main_device`, `discard_pending_change`, `sign_off_filing`, `submit_filing`, `save_entity_dms`, `connect_qonto`,
   `connect_fints`, `save_app_settings`, `patch_user_settings`, `decide_approval_request`,
   `acknowledge_privacy`, `save_entity_invoicing`, `save_eric_home`, `save_keystore_path`,
@@ -344,7 +344,7 @@ read must never ask the person for permission to look.
 ### The network flag of a read (step 2d, slice 2)
 
 A read is not automatically a local one: `elster ustva report` asks Paperless for the invoices, and
-`qonto statements` asks Qonto for the transactions. The MCP specification has an annotation for
+`list_qonto_statements` asks Qonto for the transactions. The MCP specification has an annotation for
 exactly this — `openWorldHint` — and the client is meant to rely on it.
 
 So a read says **on its own action** whether it leaves the machine:
@@ -443,7 +443,7 @@ the CLI calls**:
 |---|---|---|---|
 | `ledger_init` | `ledger init` | `local` | — |
 | `ledger_import` | `ledger import` | `local` | refuses without `force` |
-| `seed_demo` | `demo seed` | `local` | refuses a foreign target without `force` |
+| `seed_demo` | `demo seed` | `external` | refuses a foreign target without `force` |
 | `config_migrate` | `config migrate` | `local` | **`personOnly`** |
 | `est_intake_haushalt` | `elster est intake-haushalt` | `local` | — |
 | `est_intake_kinderbetreuung` | `elster est intake-kinderbetreuung` | `local` | — |
@@ -457,7 +457,7 @@ the CLI calls**:
 | `financing_max_loan` | `finanzierung tragbar` | `read` | — |
 | `reconcile_store_batch` | `reconcile store` | `local` | — |
 | `import_time_csv` | `time import` | `local` | — |
-| `outgoing_invoice_pdf` | `invoices self pdf` | `local` | — |
+| `outgoing_invoice_pdf` | `invoices self pdf` | `external` | — |
 | `outgoing_invoice_xml` | `invoices self xml` | `local` | — |
 | `notify_deadlines` | `fristen notify` | `local` | — |
 
@@ -572,8 +572,10 @@ actions, each one the **same core function the CLI calls**:
 Three of them carry a decision worth spelling out:
 
 - **`send_recurring_invoice_email`** really **sends**: it goes out through the entity's SMTP
-  account, with the password from the keyring. The caller names only the **schedule** — never the
-  recipient, never a body. Because a mail leaves the app, the action is `approval`-gated.
+  account, with the password from the keyring. The caller picks neither the recipient nor
+  the text: it repeats the `to` and the `digest` of `preview_recurring_invoice_email`, so the approval
+  shows where the mail goes, and a mail that changed since is refused. The mail goes the desktop's way: PDF attached, copy in the Sent folder, entry in the mail history; a draft or
+  a cancelled invoice is refused. Because a mail leaves the app, the action is `approval`-gated.
 - **`create_backup`** runs the **configured** backup: the configured directory and the configured
   recipient, both from the settings. The caller chooses neither, so an agent cannot send a copy of
   the data to an address of its choosing. It is `external`, because it writes outside the data
@@ -613,7 +615,7 @@ The table has one row per **hand-written** CLI leaf command, and shrinks with th
 commands need no row (see `cli-from-catalog.md`). The CLI column of the tables above keeps the name a
 command had when its action was made. The current split:
 
-- **114 `catalog`** — the command goes through a catalog action.
+- **72 `catalog`** — the command goes through a catalog action.
 - **0 `tool`** — every command has a catalog action now.
 - **3 `exempt`** — `mcp`, `web` and `serve`, all `local-file`.
 - **0 `gap`** — none left.
@@ -766,8 +768,8 @@ household budget, the scenarios). The **filing** was the fourth. The consolidati
 way: the reminders joined the **invoices**, the bank statements joined the **transactions**, the
 backups joined the **workspace**.
 
-The catalog holds **313 actions** now: **172 writes** (94 `local`, 78 `external`) and **141 reads**
-(66 with `network: true`, 75 with `network: false`). The coverage table has **313 entries** — 285
+The catalog holds **315 actions** now: **173 writes** (93 `local`, 80 `external`) and **142 reads**
+(66 with `network: true`, 76 with `network: false`). The coverage table has **315 entries** — 287
 `generated`, 28 `exempt`.
 
 ### Still open

@@ -112,6 +112,16 @@ export function camtContentId(accountKey: string, tx: FintsRawTx, seq?: number):
 
 const isUsable = (s: string | undefined): s is string => !!s && s !== 'NOTPROVIDED';
 
+/**
+ * The day of a date the bank really gave. A CAMT entry without a value date arrives as the epoch
+ * (1970-01-01), which is no date of any booking. The content ids keep hashing the raw value, so the
+ * bookings already in a store keep their ids.
+ */
+function givenDay(date: string | Date | undefined): string | undefined {
+  const day = toIsoDate(date);
+  return day === '1970-01-01' ? undefined : day;
+}
+
 /** Shared field mapping for bank bookings without a native id (FinTS, CAMT file import). */
 function bankTx(
   source: 'fints' | 'camt',
@@ -125,8 +135,8 @@ function bankTx(
     source,
     accountKey,
     iban,
-    bookingDate: toIsoDate(tx.entryDate) ?? toIsoDate(tx.valueDate) ?? '',
-    valueDate: toIsoDate(tx.valueDate),
+    bookingDate: givenDay(tx.entryDate) ?? givenDay(tx.valueDate) ?? '',
+    valueDate: givenDay(tx.valueDate),
     amount: typeof tx.amount === 'number' ? tx.amount : 0,
     currency: tx.currency ?? 'EUR',
     counterparty: tx.remoteName || undefined,

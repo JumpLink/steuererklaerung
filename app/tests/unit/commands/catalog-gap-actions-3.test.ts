@@ -13,7 +13,7 @@
  *   - a FILE-producing action names the file it wrote, with its size — and never carries the body.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from '@gjsify/unit';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -251,7 +251,24 @@ export default async () => {
             process.env.LEDGER_DB_PATH = foreignLedger;
             try {
                 await expect(runAction('seed_demo', {}, RUN)).rejects.toThrow(/force/);
+                // An empty target is filled, although the command journals into that very ledger.
+                process.env.LEDGER_DB_PATH = join(target, 'empty.db');
+                const seeded = (await runAction('seed_demo', {}, RUN)) as { invoices: number; ledgerPath: string };
+                expect(seeded.invoices).toBeGreaterThan(0);
+                expect(seeded.ledgerPath).toBe(join(target, 'empty.db'));
+
+                // Outside the demo mode the demo's own folder is the target, and the process stays on its books.
+                const demoCopy = join(target, 'demo');
+                mkdirSync(demoCopy);
+                cpSync(join(demoDir(), 'steuererklaerung.json'), join(demoCopy, 'steuererklaerung.json'));
+                process.env.STEUER_DEMO_DIR = demoCopy;
+                delete process.env.STEUER_DEMO;
+                process.env.LEDGER_DB_PATH = foreignLedger;
+                const own = (await runAction('seed_demo', {}, RUN)) as { ledgerPath: string };
+                expect(own.ledgerPath).toBe(join(demoCopy, 'ledger.db'));
+                expect(process.env.LEDGER_DB_PATH).toBe(foreignLedger);
             } finally {
+                delete process.env.STEUER_DEMO_DIR;
                 if (previousDemo === undefined) delete process.env.STEUER_DEMO;
                 else process.env.STEUER_DEMO = previousDemo;
                 if (previousData === undefined) delete process.env.TRANSACTIONS_DATA_DIR;
