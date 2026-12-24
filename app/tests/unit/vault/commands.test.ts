@@ -8,8 +8,9 @@ import { withStoreWrites } from '@steuererklaerung/store';
 
 import { CATALOG } from '../../../src/core/commands/catalog/index.ts';
 import { uuidv7 } from '../../../src/core/commands/envelope.ts';
+import { revokeDevice } from '../../../src/core/devices/index.ts';
 import { becomeMainDevice, discardChange, syncStatus } from '../../../src/core/vault/index.ts';
-import { packChange, unpackChange } from '../../../src/core/vault/outbox.ts';
+import { Outbox, packChange, unpackChange } from '../../../src/core/vault/outbox.ts';
 import { buildsOn } from '../../../src/core/vault/send.ts';
 import { Machine, until } from '../../helpers/vault-machine.ts';
 
@@ -151,6 +152,24 @@ export default async () => {
             await phone.start();
             expect(await until(() => phone.pending.length === 0)).toBe(true);
             expect(phone.contacts().length).toBe(3);
+        });
+
+        await it('drops what a server holds for a device that was revoked', async () => {
+            const main = await machine('main');
+            main.contact('c1', 'Erika Muster');
+            const server = await joined('server', main, 'server');
+            const phone = await joined('phone', server);
+            await main.stop();
+            expect(await until(() => !server.node!.connected(main.id))).toBe(true);
+            await save(phone, 'Vom verlorenen Telefon');
+            expect(await until(() => phone.pending[0]?.state === 'sent')).toBe(true);
+            await phone.stop();
+            revokeDevice(phone.id, server.files);
+            await main.start();
+            expect(await until(() => server.node!.connected(main.id))).toBe(true);
+            const held = new Outbox(server.files.dir);
+            expect(await until(() => held.list().length === 0)).toBe(true);
+            expect(main.contacts()).toStrictEqual(['Erika Muster']);
         });
 
         await it('does not repeat what the main device was doing when it stopped', async () => {

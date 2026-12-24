@@ -18,6 +18,7 @@ export async function startInstance({ vault, ...options }: InstanceOptions): Pro
         ...vault,
         dir: files.dir,
         identity: () => files.identity(),
+        revoked: (id) => files.read().get(id)?.revokedAt !== undefined,
         log: options.log,
     });
     const node = new DeviceNode({ ...options, files, services: [sync] });

@@ -317,6 +317,11 @@ core, with tests.
   secondary cannot issue a numbered invoice offline.
 - A secondary's edits are provisional until answered. The UI must show *pending*, *conflict* and
   *rejected* clearly; that UI is step 3c (#294).
+- **A paired device speaks for the person.** The main device believes where a command says it came from
+  (the app, the CLI, an assistant), so the approval of an assistant's write is asked on the device
+  where the assistant runs. This is the same boundary as on the main device itself, where a CLI call
+  counts as the person's. What must never be done from elsewhere (sign-off, submission, period locks)
+  does not travel at all. A revoked device is refused, also for what a server still holds for it.
 - A server that relays a command is trusted like any paired device: the journal names it beside the
   device the command came from, but that device does not sign the command.
 - Two clients never sync with each other directly.

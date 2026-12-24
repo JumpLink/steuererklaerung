@@ -78,6 +78,8 @@ export interface CommandExchangeOptions {
     target: () => Channel | null;
     /** The actions another device may ask for. */
     action: (name: string) => ActionDefinition | undefined;
+    /** Whether the person revoked this device. The node only checks who is connected. */
+    revoked: (deviceId: string) => boolean;
     /** The books changed, or a state has to be fetched again. */
     changed: () => void;
     log: (line: string) => void;
@@ -144,6 +146,7 @@ export class CommandExchange {
         if (message.envelope.id !== id) throw new RpcError('bad-request', 'The change has another id.');
         const state = this.#state;
         if (message.vaultId !== state.vaultId) return refused('The change belongs to other books.');
+        if (message.from && this.#options.revoked(message.from)) return refused('The device was revoked.');
         if (mayChangeBooks(state)) {
             const via = message.from ? `${message.from} via ${channel.device.id}` : channel.device.id;
             return short(await this.#run(message, via), (line) => this.#options.log(line));
@@ -257,6 +260,11 @@ export class CommandExchange {
         for (const entry of this.#outbox.list()) {
             if (this.#stopped) return;
             if (entry.state !== 'queued' && entry.state !== 'sent') continue;
+            // Revoked since it handed the change over: it goes nowhere any more.
+            if (entry.from !== null && this.#options.revoked(entry.from)) {
+                this.#outbox.remove(entry.envelope.id);
+                continue;
+            }
             const state = this.#state;
             if (mayChangeBooks(state)) {
                 await this.#adopt(entry);

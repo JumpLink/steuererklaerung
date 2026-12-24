@@ -101,6 +101,8 @@ export interface VaultSyncOptions {
     /** The directory of the device state. */
     dir: string;
     identity: () => DeviceIdentity;
+    /** Whether the person revoked a device. */
+    revoked: (deviceId: string) => boolean;
     /** The actions another device may ask for. */
     action: (name: string) => ActionDefinition | undefined;
     sources?: () => BackupSources;
@@ -143,6 +145,7 @@ export class VaultSync implements NodeService {
             ledgerPath: () => this.#sources.ledgerPath,
             target: () => this.#pickTarget(),
             action: options.action,
+            revoked: options.revoked,
             changed: () => {
                 this.#hurry = true;
                 this.tick();
