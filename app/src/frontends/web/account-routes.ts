@@ -1,26 +1,24 @@
 /**
  * Account-connection routes (the web UI's write path): list connections, import an export
- * file, disconnect an account. All three are pure filesystem/SQLite → safe in the handler.
+ * file, disconnect an account. Every write runs through the command layer (see commands.ts).
  * After a mutation the startup year-cache is stale, so a cache rebuild is scheduled on a
  * fresh tick (it does Paperless fetches → must run OUTSIDE the request handler); the client
  * polls GET /api/accounts/rebuild.
  */
 
 import type { Hono } from 'hono';
-import { type AccountSyncReport, syncTransactions } from '../../core/actions/transactions.ts';
+import type { AccountSyncReport } from '../../core/actions/transactions.ts';
 import {
     type EntityAccounts,
     type FintsConnect,
     type ImportFormat,
+    type ImportResult,
     type QontoConnect,
     type RemoveMode,
-    connectFints,
-    connectQonto,
     detectFormat,
     listConnections,
-    removeConnection,
-    runImport,
 } from '../../core/actions/accounts.ts';
+import { runWebAction, webErrorText } from './commands.ts';
 
 export interface AccountRouteDeps {
     entities: EntityAccounts[];
@@ -44,7 +42,7 @@ function runJob(state: JobState, fn: () => Promise<void>): void {
                 state.status = 'done';
             } catch (e) {
                 state.status = 'error';
-                state.error = e instanceof Error ? e.message : String(e);
+                state.error = webErrorText(e);
             }
         })();
     }, 0);
@@ -74,12 +72,16 @@ export function registerAccountRoutes(app: Hono, deps: AccountRouteDeps): void {
         if (!body.contentBase64) return c.json({ error: 'Keine Datei übergeben.' }, 400);
         if (body.contentBase64.length > MAX_UPLOAD_B64) return c.json({ error: 'Datei zu groß (max. ~22 MB).' }, 413);
         try {
-            const bytes = Buffer.from(body.contentBase64, 'base64');
-            const result = await runImport(format, body.filename ?? 'upload', bytes, { full: body.full });
+            const result = await runWebAction<ImportResult>('import_account_file', {
+                format,
+                filename: body.filename || 'upload',
+                bytesBase64: body.contentBase64,
+                full: body.full,
+            });
             scheduleRebuild();
             return c.json({ ...result, rebuilding: true });
         } catch (e) {
-            return c.json({ error: e instanceof Error ? e.message : String(e) }, 500);
+            return c.json({ error: webErrorText(e) }, 500);
         }
     });
 
@@ -93,11 +95,14 @@ export function registerAccountRoutes(app: Hono, deps: AccountRouteDeps): void {
         if (!body.accountKey) return c.json({ error: 'Kein Konto angegeben.' }, 400);
         const mode: RemoveMode = body.mode === 'stop-sync' ? 'stop-sync' : 'delete-all';
         try {
-            const r = await removeConnection(body.accountKey, mode);
+            const r = await runWebAction<{ mode: RemoveMode; transactions: number }>('remove_connection', {
+                accountKey: body.accountKey,
+                mode,
+            });
             if (mode === 'delete-all') scheduleRebuild();
             return c.json({ ...r, rebuilding: mode === 'delete-all' });
         } catch (e) {
-            return c.json({ error: e instanceof Error ? e.message : String(e) }, 500);
+            return c.json({ error: webErrorText(e) }, 500);
         }
     });
 
@@ -111,9 +116,15 @@ export function registerAccountRoutes(app: Hono, deps: AccountRouteDeps): void {
         }
         if (!b.login || !b.secretKey) return c.json({ error: 'Login und SecretKey sind erforderlich.' }, 400);
         try {
-            return c.json({ ok: true, ...connectQonto(b as QontoConnect) });
+            const answer = await runWebAction<{ env: string }>('connect_qonto', {
+                login: b.login,
+                secretKey: b.secretKey,
+                env: b.env,
+                bankAccountId: b.bankAccountId,
+            });
+            return c.json({ ok: true, ...answer });
         } catch (e) {
-            return c.json({ error: e instanceof Error ? e.message : String(e) }, 500);
+            return c.json({ error: webErrorText(e) }, 500);
         }
     });
 
@@ -127,9 +138,18 @@ export function registerAccountRoutes(app: Hono, deps: AccountRouteDeps): void {
         if (!b.name || !b.url || !b.blz || !b.user_id || !b.product_id || !b.pin)
             return c.json({ error: 'Name, URL, BLZ, Benutzer, Produkt-ID und PIN sind erforderlich.' }, 400);
         try {
-            return c.json({ ok: true, ...connectFints(b as FintsConnect) });
+            const answer = await runWebAction<{ name: string }>('connect_fints', {
+                name: b.name,
+                url: b.url,
+                blz: b.blz,
+                userId: b.user_id,
+                productId: b.product_id,
+                productVersion: b.product_version,
+                pin: b.pin,
+            });
+            return c.json({ ok: true, ...answer });
         } catch (e) {
-            return c.json({ error: e instanceof Error ? e.message : String(e) }, 500);
+            return c.json({ error: webErrorText(e) }, 500);
         }
     });
 
@@ -146,8 +166,11 @@ export function registerAccountRoutes(app: Hono, deps: AccountRouteDeps): void {
         }
         sync.reports = [];
         runJob(sync, async () => {
-            const { reports } = await syncTransactions(body.account ? { account: body.account } : {});
-            sync.reports = reports;
+            // A bank that asks for a TAN asks at the terminal the server runs in.
+            const { accounts } = await runWebAction<{ accounts: AccountSyncReport[] }>('sync_transactions', {
+                account: body.account || undefined,
+            });
+            sync.reports = accounts;
             scheduleRebuild(); // new transactions → refresh the tax views
         });
         return c.json({ started: true });

@@ -24,7 +24,6 @@ import {
     loadConnections,
 } from '../../../core/presenters/konten.ts';
 import { checkApiConnections } from '../../../core/actions/check-apis.ts';
-import { syncTransactions } from '../../../core/actions/transactions.ts';
 import { runAction } from '../../../core/commands/catalog/run.ts';
 import { appSession } from '../data/session.ts';
 import { clearYearCache } from '../data/assistent.ts';
@@ -843,10 +842,14 @@ export class BhKontenView extends Adw.Bin {
         btn.set_sensitive(false);
         btn.set_label(_('Syncing …'));
         try {
-            const { reports } = await syncTransactions({ account: accountSyncScope(a) });
+            const { accounts } = (await runAction(
+                'sync_transactions',
+                { account: accountSyncScope(a) },
+                { origin: 'desktop' },
+            )) as { accounts: AccountSyncReport[] };
             appSession().invalidate(); // new transactions → the tax/EÜR aggregate + assistant caches are stale
             clearYearCache();
-            showToast(syncSummary(a, reports), 5);
+            showToast(syncSummary(a, accounts), 5);
             this.reloadConnections(); // rebuilds the cards (fresh, enabled button) → no manual restore
         } catch (err) {
             btn.set_sensitive(true);

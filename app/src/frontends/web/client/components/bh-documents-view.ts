@@ -22,6 +22,7 @@ function iconFor(mime: string | null): string {
 export class BhDocumentsView extends HTMLElement {
     private docs: DmsDocument[] = [];
     private dmsKind: DocumentsResponse['dmsKind'] = 'builtin';
+    private canAnalyze = false;
     private filter: Filter = 'all';
     private query = '';
     private entity = '';
@@ -37,6 +38,7 @@ export class BhDocumentsView extends HTMLElement {
             const res = await api.documents(this.entity, this.year);
             this.docs = res.documents;
             this.dmsKind = res.dmsKind;
+            this.canAnalyze = res.canAnalyze;
             this.render();
         } catch (err) {
             this.innerHTML = `<adw-card class="bh-error">Fehler: ${esc(err instanceof Error ? err.message : err)}</adw-card>`;
@@ -312,7 +314,7 @@ export class BhDocumentsView extends HTMLElement {
         const ocr = d.ocrText
             ? `<details class="bh-ocr"><summary>Volltext (KI)</summary><pre>${esc(d.ocrText)}</pre></details>`
             : '';
-        const canAi = this.dmsKind === 'builtin';
+        const canAi = this.canAnalyze;
         const overlay = this
             .mountOverlay(`<div class="bh-modal" role="dialog" aria-modal="true" aria-labelledby="bh-d-t">
         <header class="bh-modal-head"><h2 id="bh-d-t">${esc(d.title || '(ohne Titel)')}</h2>

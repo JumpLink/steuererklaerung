@@ -20,9 +20,9 @@ invoice numbers, locked periods and three `AUTOINCREMENT` tables. Merging two wr
 for these rules needs one authority. No transport reaches every network, so the design must not
 depend on a direct peer connection.
 
-Today there is no command layer: `app/src/core/actions` holds named functions, frontends call them
-directly, and some writers bypass them (research note, "Prerequisite"). The transaction store is
-NDJSON rewritten whole without a lock, and gjsify has no `flock`.
+When this was decided there was no command layer: `app/src/core/actions` held named functions,
+frontends called them directly, and some writers bypassed them (research note, "Prerequisite"). The
+transaction store is NDJSON rewritten whole without a lock, and gjsify has no `flock`.
 
 ## Decision
 
@@ -188,9 +188,10 @@ device and a merge of locked periods, for a case one person rarely has.
     The browser keeps no copy and holds no device keys; its writes are local commands of that
     primary. A browser that works offline and syncs itself would be a secondary of its own kind
     (browser storage, WebCrypto) and is not planned.
-20. **Exposing the web UI needs authentication and TLS first.** `steuer web` exists today, binds to
-    `127.0.0.1` on purpose and has no login (`app/src/frontends/web/server.ts:10-11,56`), because
-    it shows figures and tax ids. Before it may listen on a network address it needs a login (per
+20. **Exposing the web UI needs authentication and TLS first.** `steuer web` binds to `127.0.0.1` on
+    purpose, because it shows figures and tax ids. It asks for the token of its start
+    (`app/src/frontends/web/session-token.ts`), which keeps other programs and other users of the
+    computer out. That is no login for a network. Before it may listen on a network address it needs a login (per
     person, not a shared token in a URL), TLS (its own certificate or behind the person's reverse
     proxy) and a rule that keeps the sync port and the web port apart in what they accept.
 21. **Android** runs the same core through NativeScript (`docs/android/target-gap.md`). A phone is
@@ -265,22 +266,22 @@ device and a merge of locked periods, for a case one person rarely has.
        anyway and record BOTH versions. That belongs to the sync merge of § 14 — it needs the
        sync's three-way merge, not a hash compare. Until then a conflict is a conflict: the
        caller re-reads the row and sends the command again.
-   - **1d — split into three.** The CLI and the desktop write through the layer too (point 18).
-     `steuer commands` already reads the journal; the CLI's own writes are the next to go through
-     it. The one desktop slice is **done**; the CLI and the MCP tool names follow.
+   - **1d — done.** Every frontend writes through the layer (point 18).
      - **1d-desktop — done.** The catalog of core write actions
        (`app/src/core/commands/catalog/`) and the `runAction` helper. Every desktop write call
        site goes through `runAction` — with three named exceptions (see
        `docs/agents/command-layer.md`). The catalog is the ONE source for every frontend: it
        carries an English `description` per action and a `.describe()` per input field, so the
        MCP server can expose every entry as a tool later.
-     - **1d-cli — next.** The CLI's own writes go through the same catalog, with origin `cli`.
-     - **1d-mcp-names — later.** The MCP server keeps its own tool-named actions for now; a later
-       sub-step maps every MCP tool onto the canonical catalog name. The journal replays by command
-       id (`envelope.id`), so the rows written under a tool name stay replayable under the
-       canonical name — the journal does NOT key on the action name.
-   - **1e — later.** The DMS provider, the manifest and the settings write behind the layer, and
-     the transaction store gets its lock (or moves into the ledger).
+     - **1d-cli — done.** The CLI is generated from the same catalog, with origin `cli`
+       ([cli-from-catalog](../agents/cli-from-catalog.md)).
+     - **1d-mcp-names — done.** Every MCP tool is a catalog action under its catalog name. The
+       journal replays by command id (`envelope.id`), so the rows written under an older tool name
+       stay replayable.
+     - **1d-web — done.** The web UI writes through `runWebAction`, with origin `web`. A test
+       (`writes-through-commands.test.ts`) fails when the desktop or the web imports a core writer.
+   - **1e — in progress.** What is left: the transaction store gets its lock (or moves into the
+     ledger).
 2. **Device keys, pairing, registry, revocation — done.** `app/src/core/devices/` on top of
    `@gjsify/peer`; the actions `list_devices`, `pair_device`, `update_device`, `revoke_device`; the
    headless `steuer serve`. What it settles:

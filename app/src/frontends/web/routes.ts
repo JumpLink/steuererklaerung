@@ -10,11 +10,11 @@ import {
     type AppSettings,
     assistantOffered,
     isAssistantEnabled,
-    saveAppSettings,
+    loadAppSettings,
     parseAppSettings,
 } from '../../core/config/index.ts';
-import { updateUserSettings } from '../../core/config/user-settings.ts';
-import { applyProposal, type EstIntakeProposal } from '../../core/actions/elster/est-intake-topics.ts';
+import type { EstIntakeProposal } from '../../core/actions/elster/est-intake-topics.ts';
+import { runWebAction, webErrorText } from './commands.ts';
 import type { McpGroupTools } from '../mcp/server.ts';
 import { TaxModuleOffError, capabilities, type Capabilities, type Capability } from '../../core/countries/index.ts';
 export type { McpGroupTools, McpToolInfo } from '../mcp/server.ts';
@@ -115,7 +115,6 @@ export function registerApiRoutes(
     app: Hono,
     cache: Cache,
     meta: MetaInfo,
-    settings: AppSettings,
     mcpCatalog: McpGroupTools[] = [],
     cacheReady?: Map<string, Promise<void>>,
 ): void {
@@ -130,12 +129,12 @@ export function registerApiRoutes(
 
     // Read + write the app settings (assistant on/off, externally-exposed MCP groups,
     // write access). The assistant switch is per user (settings.json, see isAssistantEnabled) and
-    // takes effect immediately; the MCP part persists to steuererklaerung.json AND updates the
-    // in-memory copy (it applies on the MCP server's next start — it is a separate process).
-    const withAssistant = (): AppSettings => ({
-        ...settings,
-        assistant: { ...settings.assistant, enabled: isAssistantEnabled() },
-    });
+    // takes effect immediately; the rest goes to steuererklaerung.json (the MCP part applies on the MCP
+    // server's next start). Read afresh each time: the app and the CLI write the same file.
+    const withAssistant = (): AppSettings => {
+        const settings = loadAppSettings();
+        return { ...settings, assistant: { ...settings.assistant, enabled: isAssistantEnabled() } };
+    };
     app.get('/api/settings', (c) => c.json(withAssistant()));
     app.post('/api/settings', async (c) => {
         let body: unknown;
@@ -151,18 +150,18 @@ export function registerApiRoutes(
             return c.json({ error: `Ungültige Einstellungen: ${err instanceof Error ? err.message : err}` }, 400);
         }
         try {
-            // The manifest keeps its own (legacy) assistant flag; the decision goes to the user.
-            saveAppSettings({ ...next, assistant: settings.assistant });
+            // The manifest keeps its own (legacy) assistant flag; the decision goes to the user. Only what
+            // changed is written: on a copy of the books the person's own switch still works.
+            const now = loadAppSettings();
+            const settings = { ...next, assistant: now.assistant };
+            if (JSON.stringify(settings) !== JSON.stringify(now)) await runWebAction('save_app_settings', { settings });
             // A build without the assistant never writes the preference — the person's own value
             // stays as they left it, whatever a client posts.
             if (assistantOffered() && next.assistant.enabled !== isAssistantEnabled())
-                updateUserSettings((s) => {
-                    s.aiAssistant = next.assistant.enabled;
-                });
+                await runWebAction('patch_user_settings', { patch: { aiAssistant: next.assistant.enabled } });
         } catch (err) {
-            return c.json({ error: err instanceof Error ? err.message : String(err) }, 500);
+            return c.json({ error: webErrorText(err) }, 500);
         }
-        settings.mcp = next.mcp;
         return c.json(withAssistant());
     });
 
@@ -240,7 +239,7 @@ export function registerApiRoutes(
                 } catch (err) {
                     jobs.set(id, {
                         status: 'error',
-                        error: err instanceof Error ? err.message : String(err),
+                        error: webErrorText(err),
                         at: now(),
                     });
                 }
@@ -278,10 +277,14 @@ export function registerApiRoutes(
         if (!proposal?.topicId) return c.json({ error: 'Kein Vorschlag übergeben.' }, 400);
         const year = Number(body.year) || entity.defaultYear;
         try {
-            const v = applyProposal(proposal, { entityId: entity.id, year });
+            const v = await runWebAction<{ ergebnis: string; hinweise: string[] }>('apply_proposal', {
+                proposal,
+                entityId: entity.id,
+                year,
+            });
             return c.json({ ergebnis: v.ergebnis, hinweise: v.hinweise });
         } catch (err) {
-            return c.json({ error: err instanceof Error ? err.message : String(err) }, 500);
+            return c.json({ error: webErrorText(err) }, 500);
         }
     });
 }

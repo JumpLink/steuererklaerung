@@ -8,11 +8,12 @@
 
 import type { Hono } from 'hono';
 import { entityOf, type MetaInfo } from './routes.ts';
-import { type IssuerConfig, loadEntityInvoicing, saveEntityInvoicing } from '../../core/config/index.ts';
-import { createRecurringInvoiceDraft, recurringDashboard } from '../../core/actions/recurring-invoices.ts';
+import { type IssuerConfig, loadEntityInvoicing } from '../../core/config/index.ts';
+import { recurringDashboard } from '../../core/actions/recurring-invoices.ts';
 import { loadOutgoingInvoices } from '../../core/presenters/rechnungen.ts';
 import type { CreateRecurringResult } from '../../core/actions/recurring-invoices.ts';
 import type { OutgoingInvoiceSummary } from '../../core/invoices/provider.ts';
+import { runWebAction, webErrorText } from './commands.ts';
 
 export interface RecurringRouteDeps {
     meta: MetaInfo;
@@ -46,7 +47,7 @@ export function registerRecurringRoutes(app: Hono, deps: RecurringRouteDeps): vo
             const entries = recurringDashboard({ entityId: entity?.id, today, actionableOnly });
             return c.json({ entries });
         } catch (e) {
-            return c.json({ error: e instanceof Error ? e.message : String(e) }, 500);
+            return c.json({ error: webErrorText(e) }, 500);
         }
     });
 
@@ -74,16 +75,19 @@ export function registerRecurringRoutes(app: Hono, deps: RecurringRouteDeps): vo
         if (!entity) return c.json({ error: 'Keine Entität konfiguriert.' }, 404);
         const type = body.type === 'self' ? 'self' : 'qonto';
         try {
-            saveEntityInvoicing(entity.id, {
-                type,
-                iban: body.iban,
-                paymentTermsDays: body.paymentTermsDays,
-                selfNumberPrefix: body.selfNumberPrefix,
-                selfIssuer: body.selfIssuer,
+            await runWebAction('save_entity_invoicing', {
+                entityId: entity.id,
+                update: {
+                    type,
+                    iban: body.iban,
+                    paymentTermsDays: body.paymentTermsDays,
+                    selfNumberPrefix: body.selfNumberPrefix,
+                    selfIssuer: body.selfIssuer,
+                },
             });
             return c.json({ ok: true });
         } catch (e) {
-            return c.json({ error: e instanceof Error ? e.message : String(e) }, 500);
+            return c.json({ error: webErrorText(e) }, 500);
         }
     });
 
@@ -96,10 +100,13 @@ export function registerRecurringRoutes(app: Hono, deps: RecurringRouteDeps): vo
         setTimeout(() => {
             void (async () => {
                 try {
-                    const result = await createRecurringInvoiceDraft(id, { dryRun });
+                    const result = await runWebAction<CreateRecurringResult>('create_recurring_invoice_draft', {
+                        id,
+                        dryRun,
+                    });
                     jobs.set(jobId, { status: 'done', result });
                 } catch (e) {
-                    jobs.set(jobId, { status: 'error', error: e instanceof Error ? e.message : String(e) });
+                    jobs.set(jobId, { status: 'error', error: webErrorText(e) });
                 }
             })();
         }, 0);
@@ -127,7 +134,7 @@ export function registerRecurringRoutes(app: Hono, deps: RecurringRouteDeps): vo
                     const invoices = await loadOutgoingInvoices(entity.id, status);
                     listJobs.set(jobId, { status: 'done', invoices });
                 } catch (e) {
-                    listJobs.set(jobId, { status: 'error', error: e instanceof Error ? e.message : String(e) });
+                    listJobs.set(jobId, { status: 'error', error: webErrorText(e) });
                 }
             })();
         }, 0);

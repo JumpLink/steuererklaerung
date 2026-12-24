@@ -1,20 +1,13 @@
 /**
- * Contacts (parties) routes: list/create/update/delete read & write the local SQLite store (safe in
- * the handler — no network), while `import` PULLS from Qonto/Paperless and therefore runs on a
- * deferred setTimeout job (outbound fetch deadlocks inside the running GJS libsoup server), polled
- * exactly like the recurring-create + chat routes.
+ * Contacts (parties) routes. Every write runs through the command layer (see commands.ts); `import` asks
+ * Qonto/Paperless and can take long, so the client polls for it like for the recurring-create + chat routes.
  */
 
 import type { Hono } from 'hono';
 import { entityOf, type MetaInfo } from './routes.ts';
 import type { ContactInput } from '@steuererklaerung/store';
-import {
-    importContacts,
-    type ImportContactsResult,
-    listEntityContacts,
-    removeContact,
-    saveContact,
-} from '../../core/actions/contacts.ts';
+import { type ImportContactsResult, listEntityContacts } from '../../core/actions/contacts.ts';
+import { runWebAction, webErrorText } from './commands.ts';
 
 export interface ContactsRouteDeps {
     meta: MetaInfo;
@@ -66,7 +59,7 @@ export function registerContactsRoutes(app: Hono, deps: ContactsRouteDeps): void
         try {
             return c.json({ contacts: listEntityContacts(entity.id) });
         } catch (e) {
-            return c.json({ error: e instanceof Error ? e.message : String(e) }, 500);
+            return c.json({ error: webErrorText(e) }, 500);
         }
     });
 
@@ -81,22 +74,22 @@ export function registerContactsRoutes(app: Hono, deps: ContactsRouteDeps): void
             return c.json({ error: 'Ungültiger Request-Body.' }, 400);
         }
         try {
-            const contact = saveContact(bodyToInput(entity.id, body));
+            const contact = await runWebAction('save_contact', { ...bodyToInput(entity.id, body) });
             return c.json({ contact });
         } catch (e) {
-            return c.json({ error: e instanceof Error ? e.message : String(e) }, 500);
+            return c.json({ error: webErrorText(e) }, 500);
         }
     });
 
     // ── Delete ────────────────────────────────────────────────────────────────────────────
-    app.post('/api/contacts/:id/delete', (c) => {
+    app.post('/api/contacts/:id/delete', async (c) => {
         const entity = entityOf(meta, c.req.query('entity'));
         if (!entity) return c.json({ error: 'Keine Entität konfiguriert.' }, 404);
         try {
-            removeContact(entity.id, c.req.param('id'));
+            await runWebAction('remove_contact', { entityId: entity.id, id: c.req.param('id') });
             return c.json({ ok: true });
         } catch (e) {
-            return c.json({ error: e instanceof Error ? e.message : String(e) }, 500);
+            return c.json({ error: webErrorText(e) }, 500);
         }
     });
 
@@ -109,10 +102,10 @@ export function registerContactsRoutes(app: Hono, deps: ContactsRouteDeps): void
         setTimeout(() => {
             void (async () => {
                 try {
-                    const result = await importContacts({ entityId: entity.id });
+                    const result = await runWebAction<ImportContactsResult>('import_contacts', { entityId: entity.id });
                     importJobs.set(jobId, { status: 'done', result });
                 } catch (e) {
-                    importJobs.set(jobId, { status: 'error', error: e instanceof Error ? e.message : String(e) });
+                    importJobs.set(jobId, { status: 'error', error: webErrorText(e) });
                 }
             })();
         }, 0);

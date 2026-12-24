@@ -21,6 +21,7 @@ import { migrate, openLedger, rowHash, upsertContact, listCommands } from '@steu
 
 import { writeManifestFixture } from '../../helpers/manifest-fixture.ts';
 import { CATALOG, listCatalogActions } from '../../../src/core/commands/catalog/index.ts';
+import { exportDir, exportPath } from '../../../src/core/commands/catalog/export-files.ts';
 import { clearActions } from '../../../src/core/commands/registry.ts';
 import { resetDeviceIdCache } from '../../../src/core/commands/device.ts';
 import { clearCatalogToolTiers } from '../../../src/core/actions/assistant/write-tiers.ts';
@@ -154,6 +155,10 @@ export default async () => {
             const zve = (await handlers.record_zve({ jahr: 2025, betrag: 1000 })) as ToolResult;
             expect(zve.isError).toBe(true);
             expect(journalRows(dbPath).length).toBe(1);
+        });
+
+        await it('keeps a derived file in the export directory, whatever its id says', async () => {
+            expect(exportPath('../../ledger.db/x.pdf')).toBe(`${exportDir()}/.._.._ledger.db_x.pdf`);
         });
 
         await it('refuses a path from an agent and writes nothing', async () => {

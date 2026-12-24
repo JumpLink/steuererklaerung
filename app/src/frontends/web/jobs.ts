@@ -3,6 +3,8 @@
  * libsoup server, so whatever may reach a remote service starts on the next tick and the client polls.
  */
 
+import { webErrorText } from './commands.ts';
+
 export type JobState<T> = { status: 'running' } | { status: 'done'; result: T } | { status: 'error'; error: string };
 
 export class JobBoard {
@@ -16,8 +18,7 @@ export class JobBoard {
         setTimeout(() => {
             void work().then(
                 (result) => this.#jobs.set(jobId, { status: 'done', result }),
-                (err: unknown) =>
-                    this.#jobs.set(jobId, { status: 'error', error: err instanceof Error ? err.message : String(err) }),
+                (err: unknown) => this.#jobs.set(jobId, { status: 'error', error: webErrorText(err) }),
             );
         }, 0);
         return { jobId };

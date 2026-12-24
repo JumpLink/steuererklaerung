@@ -58,7 +58,7 @@ The app includes an MCP server through which an external AI assistant of your ch
 
 Once connected, tool results (bookings, documents, figures from the groups you enabled) go to that AI client and from there to its provider. Which provider that is, and how it handles the data, depends on the client you chose. The server can be switched off and limited per tool group. Tools that change data are blocked unless the setting `mcp.allowWrite` is on, which is off by default ([app-settings.ts](https://github.com/JumpLink/steuererklaerung/blob/main/app/src/core/config/schema/app-settings.ts)).
 
-By default the server talks to the AI client directly on your computer (stdio). The optional HTTP mode ([server.ts](https://github.com/JumpLink/steuererklaerung/blob/main/app/src/frontends/mcp/server.ts)) is bound to a local address and has no login, so use it only on a computer and network you trust. The web review interface is also bound to the local address `127.0.0.1` by default and has no login ([server.ts](https://github.com/JumpLink/steuererklaerung/blob/main/app/src/frontends/web/server.ts)).
+By default the server talks to the AI client directly on your computer (stdio). The optional HTTP mode ([server.ts](https://github.com/JumpLink/steuererklaerung/blob/main/app/src/frontends/mcp/server.ts)) is bound to a local address and has no login, so use it only on a computer and network you trust. The web review interface is also bound to the local address `127.0.0.1` by default. It opens only with a token that is new at every start and is part of the address the terminal prints ([server.ts](https://github.com/JumpLink/steuererklaerung/blob/main/app/src/frontends/web/server.ts)).
 
 ## 7. Installation
 

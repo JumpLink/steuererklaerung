@@ -29,8 +29,8 @@
  *
  * **A source that needs the person is reported, not waited for.** `sync_transactions` pulls from
  * Qonto (unattended) and from FinTS (which may want a TAN). An agent cannot answer a TAN prompt,
- * so the FinTS accounts are NOT synced: they are reported as `needsPerson`. The agent never waits
- * for a prompt it cannot answer. On the CLI the terminal asks, so there they are synced as well.
+ * so for it the FinTS accounts are NOT synced: they are reported as `needsPerson`. When the person
+ * starts the sync, in a window or at the terminal, they are synced as well.
  *
  * ## The files
  *
@@ -77,6 +77,7 @@ import { syncTransactions } from '../../actions/transactions.ts';
 import { importProtokolle } from '../../actions/filing-import.ts';
 import { matchQontoPaperless } from '../../actions/sync/match-qonto-paperless.ts';
 import { runAutoMatch } from '../../actions/sync/auto-match.ts';
+import { givenByPerson } from '../envelope.ts';
 import { defineCatalogAction } from './group.ts';
 import { exportDir, fileSize, summarize } from './export-files.ts';
 
@@ -202,9 +203,9 @@ const GAP_ACTIONS_3B = {
             // The stored password is keyed by the entity, not by the server. Pointing a mailbox
             // that has one at another server (or re-creating a removed setup) would hand the
             // person's password to that server on the next fetch — so the connection fields
-            // change only while no password is stored, or stay exactly as they are. The person at
-            // the terminal may change them: it is their password.
-            const byPerson = context?.origin === 'cli';
+            // change only while no password is stored, or stay exactly as they are. The person may
+            // change them: it is their password.
+            const byPerson = givenByPerson(context?.origin);
             const sameConnection =
                 old !== null &&
                 old !== undefined &&
@@ -714,14 +715,14 @@ const GAP_ACTIONS_3B = {
      * Pull the new transactions of every source into the local store.
      *
      * Qonto runs unattended. FinTS may want a TAN — and an agent cannot answer a TAN prompt, so
-     * the FinTS accounts are **not** synced: they are reported as `needsPerson` and the person
-     * syncs them themselves. The action never waits for a prompt it cannot answer.
+     * for an agent the FinTS accounts are **not** synced: they are reported as `needsPerson` and the
+     * person syncs them themselves. The action never waits for a prompt nobody can answer.
      */
     sync_transactions: defineCatalogAction({
         group: 'transactions',
         name: 'sync_transactions',
         description:
-            'Pull the new transactions of every source into the local store. Qonto runs unattended; the FinTS accounts are synced on the command line only, where the terminal asks for a TAN; everywhere else they are reported as needsPerson, because an agent cannot answer the bank. The answer names every account with the fetched, added and updated counts. Writes the local store.',
+            'Pull the new transactions of every source into the local store. Qonto runs unattended. The FinTS accounts are synced only when the person starts the sync, because the bank may ask for a TAN; for an agent they are reported as needsPerson. The answer names every account with the fetched, added and updated counts. Writes the local store.',
         schemaVersion: 1,
         input: z.object({
             account: z
@@ -733,17 +734,18 @@ const GAP_ACTIONS_3B = {
             full: z.boolean().optional().describe('Ignore the cursor and pull the whole available history.'),
         }),
         effects: 'external',
+        waitsForPerson: true,
         run: async (input, context) => {
-            // Off the terminal the FinTS accounts are NOT even asked: the bank may want a TAN, and
-            // an agent cannot answer it. They are named as needing the person instead.
-            const atTerminal = context?.origin === 'cli';
+            // For an agent the FinTS accounts are NOT even asked: the bank may want a TAN, and an
+            // agent cannot answer it. They are named as needing the person instead.
+            const byPerson = givenByPerson(context?.origin);
             const { reports } = await syncTransactions({
                 account: input.account,
                 from: input.from,
                 full: input.full,
-                skipFints: !atTerminal,
+                skipFints: !byPerson,
             });
-            const needsPerson = atTerminal || input.account === 'qonto' ? [] : fintsAccountNames(input.account);
+            const needsPerson = byPerson || input.account === 'qonto' ? [] : fintsAccountNames(input.account);
             return {
                 accounts: reports.map((r) => ({
                     accountKey: r.accountKey,

@@ -7,6 +7,9 @@
  * why (outbound libsoup fetch deadlocks inside the running GJS server). Without a
  * manifest the server falls back to a single default entity (its prior behaviour).
  *
+ * Whoever may use it: guard.ts (only its own pages) and session-token.ts (only with the token of this
+ * start). What it changes goes through the command layer: commands.ts.
+ *
  * Serves the built frontend (dist/web) + the cache as JSON. Bound to 127.0.0.1 (the UI
  * surfaces figures + partner Steuer-IdNr — never exposed). Awaits forever so the GJS
  * GLib loop (index.ts) keeps serving, like the MCP stdio server.
@@ -20,7 +23,6 @@ import { isDemoMode } from '../../core/config/demo.ts';
 import { ensureDemoSeeded } from '../../core/actions/demo-seed.ts';
 import type { ElsterConfig } from '../../core/config/index.ts';
 import type { EstConfig } from '../../core/config/index.ts';
-import { loadAppSettings } from '../../core/config/index.ts';
 import { createPresenterSession } from '../../core/presenters/session.ts';
 import { toEntityAccounts } from '../../core/presenters/konten.ts';
 import type { EntityModel } from '../../core/presenters/workspace.ts';
@@ -41,7 +43,8 @@ import { registerApiRoutes, type EntityMeta, type MetaInfo } from './routes.ts';
 import { registerAccountRoutes } from './account-routes.ts';
 import { registerDocumentRoutes } from './document-routes.ts';
 import { registerRecurringRoutes } from './recurring-routes.ts';
-import { ownPagesOnly } from './guard.ts';
+import { isLoopback, ownPagesOnly } from './guard.ts';
+import { openAddress, sessionOnly, sessionToken } from './session-token.ts';
 import { registerInvoiceRoutes } from './invoice-routes.ts';
 import { registerContactsRoutes } from './contacts-routes.ts';
 import { registerReportPdfRoutes } from './report-pdf-routes.ts';
@@ -57,6 +60,7 @@ export interface StartWebServerOptions {
 
 export async function startWebServer(options: StartWebServerOptions = {}): Promise<void> {
     const { port = 3000, host = '127.0.0.1', allowedHosts = [] } = options;
+    const token = sessionToken();
     // In --demo mode, make sure the shipped demo workspace is fully populated
     // (contacts/invoices/Belege, not just the auto-imported NDJSON transactions)
     // so the review + invoice views aren't empty out of the box.
@@ -190,8 +194,6 @@ export async function startWebServer(options: StartWebServerOptions = {}): Promi
         : (process.env.PAPERLESS_BASE_URL ?? '').replace(/\/api\/?$/, '').replace(/\/$/, '') || null;
     const meta: MetaInfo = { entities: entityMetas, defaultEntity, paperlessUrl };
 
-    const settings = loadAppSettings(); // mutable: the settings UI updates it at runtime
-
     // The full MCP tool catalogue (every group's tools + descriptions), computed once for
     // the settings UI. Independent of the enabled/allowWrite toggles.
     let mcpCatalog: McpGroupTools[] = [];
@@ -216,7 +218,8 @@ export async function startWebServer(options: StartWebServerOptions = {}): Promi
 
     const app = new Hono();
     app.use('*', ownPagesOnly([host, ...allowedHosts]));
-    registerApiRoutes(app, cache, meta, settings, mcpCatalog, cacheReady);
+    app.use('*', sessionOnly(token, port));
+    registerApiRoutes(app, cache, meta, mcpCatalog, cacheReady);
     // Served from the background fill (below); await so the first request waits for the fill instead
     // of seeing empty data.
     app.get('/api/open-items', async (c) => {
@@ -310,8 +313,13 @@ export async function startWebServer(options: StartWebServerOptions = {}): Promi
 
     serve({ fetch: app.fetch, port, hostname: host }, (info) => {
         console.error(
-            `[web] steuererklaerung review UI on http://${host}:${info.port} — Entitäten: ${entityMetas.map((e) => e.id).join(', ')}`,
+            `[web] steuererklaerung review UI on ${openAddress(host, info.port, token)} — Entitäten: ${entityMetas.map((e) => e.id).join(', ')}`,
         );
+        if (!isLoopback(host)) {
+            console.error(
+                '[web] Der Server ist im Netz erreichbar und überträgt unverschlüsselt. Außerhalb eines vertrauten Netzes gehört ein Proxy mit TLS davor.',
+            );
+        }
     });
 
     // Background fills (server already listening; started HERE, outside any request handler, so the

@@ -133,6 +133,11 @@ export interface ActionGuards {
     onCopy?: 'here' | 'live' | 'offline';
     /** How an `offline` action is made ready to run twice: now on the copy, later on the main device. */
     offline?: OfflineRules;
+    /**
+     * True when the call may wait minutes for the person (a TAN on the phone). Other commands do not
+     * wait behind it. For `external` actions only: a `local` one holds the ledger's transaction.
+     */
+    waitsForPerson?: boolean;
     /** MCP `destructiveHint`: the write deletes or overwrites data. Default false. */
     destructive?: boolean;
     /** MCP `idempotentHint`: calling it again with the same input changes nothing more. Default false. */
@@ -412,6 +417,9 @@ export function defineAction<Shape extends z.ZodRawShape>(
             `The action ${definition.name} is not a read, so it does not need a network flag: a write says through its effects that it may reach the network.`,
         );
     }
+    if (definition.waitsForPerson && definition.effects !== 'external') {
+        throw new Error(`The action ${definition.name} waits for the person, so its effects have to be external.`);
+    }
     const travels = definition.onCopy === 'live' || definition.onCopy === 'offline';
     if (travels && (definition.personOnly || definition.neverUnattended || hasSecretField(definition.input))) {
         throw new Error(`The action ${definition.name} may not be sent to the main device: it needs the person there.`);
@@ -472,6 +480,7 @@ export function defineAction<Shape extends z.ZodRawShape>(
         defaultEntityKind: definition.defaultEntityKind,
         precondition: definition.precondition,
         selfQueueing: definition.selfQueueing,
+        waitsForPerson: definition.waitsForPerson,
         onCopy: definition.onCopy,
         offline: definition.offline,
         neverUnattended: definition.neverUnattended,

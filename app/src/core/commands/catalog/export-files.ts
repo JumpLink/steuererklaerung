@@ -13,9 +13,9 @@ export function exportDir(): string {
     return `${defaultDataDir()}/exports`;
 }
 
-/** The path of a derived file without a path of its own. */
+/** The path of a derived file without a path of its own. A name built from an id cannot leave the folder. */
 export function exportPath(name: string): string {
-    return `${exportDir()}/${name}`;
+    return `${exportDir()}/${name.replace(/[/\\]/g, '_')}`;
 }
 
 /** Create the folder a file goes into. */

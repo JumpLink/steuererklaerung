@@ -41,6 +41,7 @@ const APPROVAL = [
 /** The writes never offered to an agent: only the person runs them. Keep sorted. */
 const NEVER_OFFERED = [
     'acknowledge_privacy',
+    'analyze_receipt',
     'apply_entity_setup',
     'config_migrate',
     'connect_fints',

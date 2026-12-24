@@ -16,7 +16,8 @@
  */
 
 import { loadAppSettings } from './accessors.ts';
-import { assistantOffered } from './assistant-offered.ts';
+import { assistantNotOfferedMessage, assistantOffered } from './assistant-offered.ts';
+import { _ } from '../lib/i18n.ts';
 import { getManifestPath } from './manifest.ts';
 import { loadUserSettings, type UserSettings } from './user-settings.ts';
 
@@ -32,4 +33,11 @@ export function isAssistantEnabled(
         // No (readable) manifest: the behaviour from before the switch existed — available.
         return true;
     }
+}
+
+/** Why an AI step is refused while {@link isAssistantEnabled} says no, and what to do instead. */
+export function assistantOffMessage(): string {
+    return assistantOffered()
+        ? _('The AI assistant is switched off. Switch it on under Settings → General, or enter the values by hand.')
+        : `${assistantNotOfferedMessage()} ${_('Enter the values by hand.')}`;
 }

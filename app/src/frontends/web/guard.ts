@@ -1,6 +1,6 @@
 /**
- * Only the app's own pages may use the web server. It listens on the person's own machine without a
- * login, but every website open in the same browser can send requests there too:
+ * Only the app's own pages may use the web server. It listens on the person's own machine, and every
+ * website open in the same browser can send requests there too, with the session's cookie:
  *
  * - The `Host` must be `localhost`, an IP address or a name the server was started with. Any other name
  *   may be a foreign one that resolves to this machine and would read the figures (DNS rebinding); an
@@ -27,6 +27,11 @@ function hostnameOf(host: string): string | null {
     } catch {
         return null;
     }
+}
+
+/** Is this bind address one only this computer reaches? */
+export function isLoopback(host: string): boolean {
+    return host === 'localhost' || host === '::1' || host.startsWith('127.');
 }
 
 function knownHost(host: string | undefined, ownNames: readonly string[]): boolean {

@@ -41,6 +41,11 @@ export function uuidv7(now: Date = new Date()): UuidV7 {
 /** Where a command came from — the same set the journal stores. */
 export type CommandOrigin = 'mcp' | 'assistant' | 'cli' | 'desktop' | 'web';
 
+/** True when a person gave the command. An agent did, or nobody knows, when this is false. */
+export function givenByPerson(origin: CommandOrigin | undefined): boolean {
+    return origin === 'cli' || origin === 'desktop' || origin === 'web';
+}
+
 /**
  * A row a command wants to change, with the hash the issuing device saw (ADR 0006 point 7).
  *

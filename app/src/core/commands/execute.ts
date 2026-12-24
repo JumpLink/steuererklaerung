@@ -185,7 +185,10 @@ function serialise<T>(fn: () => Promise<T>): Promise<T> {
  */
 export async function executeCommand(envelope: CommandEnvelope, deps: CommandDeps = {}): Promise<CommandResult> {
     const action = deps.action ?? getAction(envelope.action);
-    if (!action || action.effects === 'read' || mayChangeBooks()) return serialise(() => runCommand(envelope, deps));
+    if (!action || action.effects === 'read' || mayChangeBooks()) {
+        if (action?.waitsForPerson) return runCommand(envelope, deps);
+        return serialise(() => runCommand(envelope, deps));
+    }
     if (action.onCopy === 'here') return serialise(() => runCommand(envelope, { ...deps, journal: noJournal }));
     const { supersededBy } = readVaultState();
     if (action.onCopy && !supersededBy) {

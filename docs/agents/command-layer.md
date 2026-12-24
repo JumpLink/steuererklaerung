@@ -50,9 +50,9 @@ router's own handle, reaches the guard, and from there the command layer — exa
 tool never enters it at all.
 
 The **desktop** does (step 1d-desktop) — see the next section. The **MCP tool names** are the
-catalog names since step 2c. The **CLI** is next (step 1d-cli): it is generated from the catalog,
-see [cli-from-catalog.md](cli-from-catalog.md). The **web** has not started. `steuer commands`
-already *reads* the journal.
+catalog names since step 2c. The **CLI** is generated from the catalog,
+see [cli-from-catalog.md](cli-from-catalog.md). The **web** writes through `runWebAction`
+(`src/frontends/web/commands.ts`). `steuer list_command_journal` reads the journal.
 
 ## The catalog and `runAction` (step 1d-desktop)
 
@@ -136,11 +136,11 @@ states it is in:
 | `generated` | the MCP server **generates** a tool from the catalog action: same name, same description, same zod input schema, same effects. |
 | `exempt: '<reason>'` | the action is deliberately **not** exposed. The reason is written down in the table. |
 
-The table has **326 entries** — one per catalog action (179 writes and 147 reads), and a test fails if
+The table has **327 entries** — one per catalog action (180 writes and 147 reads), and a test fails if
 an action is missing from it or an entry points at nothing. The current split:
 
 - **298 `generated`** — the rest, including the read actions.
-- **28 `exempt`** — `pair_device`, `update_device`, `revoke_device`, `join_device`, `become_main_device`, `discard_pending_change`, `sign_off_filing`, `submit_filing`, `save_entity_dms`, `connect_qonto`,
+- **29 `exempt`** — `analyze_receipt`, `pair_device`, `update_device`, `revoke_device`, `join_device`, `become_main_device`, `discard_pending_change`, `sign_off_filing`, `submit_filing`, `save_entity_dms`, `connect_qonto`,
   `connect_fints`, `save_app_settings`, `patch_user_settings`, `decide_approval_request`,
   `acknowledge_privacy`, `save_entity_invoicing`, `save_eric_home`, `save_keystore_path`,
   `apply_entity_setup`, `patch_entity_section`, `restore_backup`, `config_migrate`,
@@ -536,9 +536,9 @@ Seven decisions worth spelling out:
 - **Two writes wait for the person.** `send_qonto_invoice` sends a mail to a customer and
   `merge_duplicate_invoices` moves documents to the trash — both `approval: true` with a reason.
   The merge also keeps a `dryRun`, so the groups can be listed before anything is changed.
-- **A TAN is the person's, so off the terminal the FinTS accounts are not asked.** On the CLI the
-  terminal asks for the TAN, so `sync_transactions` syncs every account there. Everywhere else it runs the
-  Qonto sync and **skips** the FinTS accounts entirely — the bank is not even asked — and names
+- **A TAN is the person's, so for an agent the FinTS accounts are not asked.** When the person starts
+  `sync_transactions` (CLI, desktop, web: `givenByPerson`), it syncs every account, and other commands do
+  not wait behind it (`waitsForPerson`). For an agent it runs the Qonto sync and **skips** the FinTS accounts entirely — the bank is not even asked — and names
   them in `needsPerson`. The core gained a `skipFints` option for it, because a sync that stalls
   on a dialog nobody is there to answer is worse than one that says what is left to do.
 - **A file-producing action names its file.** `download_inwx_invoices` writes into the caller's
@@ -658,9 +658,9 @@ household budget, the scenarios). The **filing** was the fourth. The consolidati
 way: the reminders joined the **invoices**, the bank statements joined the **transactions**, the
 backups joined the **workspace**.
 
-The catalog holds **326 actions** now: **179 writes** (94 `local`, 85 `external`) and **147 reads**
-(69 with `network: true`, 78 with `network: false`). The coverage table has **326 entries** — 298
-`generated`, 28 `exempt`.
+The catalog holds **327 actions** now: **180 writes** (94 `local`, 86 `external`) and **147 reads**
+(69 with `network: true`, 78 with `network: false`). The coverage table has **327 entries** — 298
+`generated`, 29 `exempt`.
 
 ### Still open
 

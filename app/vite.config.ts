@@ -10,11 +10,15 @@ export default defineConfig({
     server: {
         port: 5173,
         // The server answers its own origin only (guard.ts), and in development the page has another one.
+        // Start both with the same STEUER_WEB_TOKEN, so the page needs no session of its own.
         proxy: {
             '/api': {
                 target: 'http://127.0.0.1:3000',
                 changeOrigin: true,
-                headers: { origin: 'http://127.0.0.1:3000' },
+                headers: {
+                    origin: 'http://127.0.0.1:3000',
+                    authorization: `Bearer ${process.env.STEUER_WEB_TOKEN ?? ''}`,
+                },
             },
         },
     },
