@@ -2,5 +2,6 @@
 
 export * from './instance.ts';
 export * from './manage.ts';
+export * from './progress.ts';
 export * from './state.ts';
 export * from './sync.ts';

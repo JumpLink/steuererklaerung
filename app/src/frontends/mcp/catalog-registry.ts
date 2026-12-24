@@ -109,7 +109,7 @@ function toolShape(name: string): z.ZodRawShape {
  * the value it sent was used. The refusal says which field it was, so the caller learns that the
  * secret comes from the store instead.
  */
-function toActionInput(name: string, args: Record<string, unknown>): Record<string, unknown> {
+export function toActionInput(name: string, args: Record<string, unknown>): Record<string, unknown> {
     const input: Record<string, unknown> = { ...args };
     for (const field of binaryFieldsOf(name)) {
         const encoded = input[`${field}Base64`];

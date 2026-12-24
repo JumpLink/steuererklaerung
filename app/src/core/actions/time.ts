@@ -56,6 +56,8 @@ export function toHours(seconds: number): number {
 }
 
 export interface StartTimeInput {
+    /** The id of the new entry; made when it is missing. */
+    id?: string;
     entityId: string;
     project: string;
     projectId?: string | null;
@@ -73,6 +75,7 @@ export function startTracking(input: StartTimeInput): TimeEntry {
         startTimeEntry(
             db,
             {
+                id: input.id,
                 entityId: input.entityId,
                 project: input.project,
                 projectId: input.projectId ?? null,

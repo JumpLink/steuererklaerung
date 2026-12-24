@@ -672,6 +672,7 @@ const timeEntryFields = z.object({
 
 /** The start of the timer. */
 export const startTrackingInput = z.object({
+    id: z.string().min(1).optional().describe('The id of the new entry. Omit to have one made.'),
     entityId: entityIdSchema.describe('The entity (workspace) this write belongs to, by its id in the manifest.'),
     project: z.string().describe('The project the work belongs to (its name).'),
     projectId: z

@@ -70,6 +70,20 @@ export interface ActionPrecondition {
     key: { column: string; input: string }[];
 }
 
+/** What makes the two runs of an `offline` action give the same rows. */
+export interface OfflineRules {
+    /** Where the input carries the id of a new row, and how such an id starts. Filled when empty. */
+    newId?: { path: string; prefix: string };
+    /** Write down what the action would otherwise take from the moment it runs (a time, "the running one"). */
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- the registry holds actions of every input type
+    stamp?: (input: any, now: Date) => unknown;
+    /** False when this call reaches another system and so cannot run on a copy. */
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- the registry holds actions of every input type
+    applies?: (input: any) => boolean;
+    /** The row whose change by somebody else is a conflict. Default: the action's `precondition`. */
+    row?: ActionPrecondition;
+}
+
 /**
  * What an action guards, declared ON the action — the one place a guard is written. A frontend
  * reads these fields and never keeps a second list keyed by a tool name.
@@ -106,9 +120,17 @@ export interface ActionGuards {
      *   - `here`: it changes nothing in the books (this device's own settings, keys and backups, a
      *     file written for the person), so it runs on this device and leaves no journal row.
      *
-     * Unset, the write is refused there: it would change a copy that the next state replaces.
+     *   - `live`: it is sent to the main device and runs there, with the main device's credentials.
+     *     Without a connection it is refused.
+     *   - `offline`: like `live`, but the change also shows on the copy at once and waits there for
+     *     the main device. For drafts and notes only, never for what gives a number, sends or books.
+     *
+     * Unset, the write is refused there. An action with a secret, a person-only one and one that reads
+     * or writes a file on this device cannot be `live` or `offline`.
      */
-    onCopy?: 'here';
+    onCopy?: 'here' | 'live' | 'offline';
+    /** How an `offline` action is made ready to run twice: now on the copy, later on the main device. */
+    offline?: OfflineRules;
     /** MCP `destructiveHint`: the write deletes or overwrites data. Default false. */
     destructive?: boolean;
     /** MCP `idempotentHint`: calling it again with the same input changes nothing more. Default false. */
@@ -259,6 +281,12 @@ export interface ActionDefinition extends ActionGuards {
      */
     journalAnswer?: (answer: unknown) => unknown;
     /**
+     * The action's own form of an input the transport reshaped (the MCP server carries bytes as
+     * base64). Needed when the main device runs the action and not the transport's `run`.
+     */
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- the registry holds actions of every input type
+    ownInput?: (input: any) => Record<string, unknown>;
+    /**
      * The work itself. Its result is the command's answer.
      *
      * The input is `any` here on purpose: the registry looks an action up by NAME and does not
@@ -366,6 +394,13 @@ export function defineAction<Shape extends z.ZodRawShape>(
             `The action ${definition.name} is not a read, so it does not need a network flag: a write says through its effects that it may reach the network.`,
         );
     }
+    const travels = definition.onCopy === 'live' || definition.onCopy === 'offline';
+    if (travels && (definition.personOnly || definition.neverUnattended || hasSecretField(definition.input))) {
+        throw new Error(`The action ${definition.name} may not be sent to the main device: it needs the person there.`);
+    }
+    if (definition.offline && definition.onCopy !== 'offline') {
+        throw new Error(`The action ${definition.name} has rules for offline use but does not allow it.`);
+    }
     // The guards belong to a write: a read changes nothing, so there is nothing to be destructive
     // about and no row to precondition.
     if (
@@ -418,6 +453,7 @@ export function defineAction<Shape extends z.ZodRawShape>(
         precondition: definition.precondition,
         selfQueueing: definition.selfQueueing,
         onCopy: definition.onCopy,
+        offline: definition.offline,
         neverUnattended: definition.neverUnattended,
         destructive: definition.destructive,
         idempotent: definition.idempotent,

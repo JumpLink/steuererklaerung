@@ -38,7 +38,7 @@ import type { LedgerDatabase } from '../ledger/db.ts';
 /**
  * The tables whose rows can be hashed, with the columns that identify a row.
  *
- * The key columns are the table's PRIMARY KEY. `contacts` and `contracts` are keyed by `id`;
+ * The key columns are the table's PRIMARY KEY. Most are keyed by `id`;
  * `filings` has the composite key (entity_id, kind, period) — a filing is the registration of
  * one declaration of one entity for one period.
  */
@@ -46,6 +46,8 @@ export const HASHABLE_TABLES: Readonly<Record<string, readonly string[]>> = {
     contacts: ['id'],
     contracts: ['id'],
     filings: ['entity_id', 'kind', 'period'],
+    invoices: ['id'],
+    time_entries: ['id'],
 };
 
 /** The key columns of a hashable table, or `null` when the table is not hashable. */

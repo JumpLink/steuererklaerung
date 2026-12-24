@@ -38,6 +38,8 @@ export interface OutgoingInvoiceDraft {
 
 /** Provider-agnostic input for creating one invoice from a recurring schedule. */
 export interface CreateInvoiceInput {
+    /** The id of a new draft (self back-end); made when it is missing. */
+    id?: string;
     /** Resolved Qonto client id to bill (required by the Qonto back-end). */
     clientId?: string;
     /** Contact-master id to bill (the self back-end resolves the §14 recipient from it). */

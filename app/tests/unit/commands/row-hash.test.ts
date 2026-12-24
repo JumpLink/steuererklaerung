@@ -155,7 +155,13 @@ export default async () => {
         });
 
         await it('names only tables whose rows are hashable', () => {
-            expect(Object.keys(HASHABLE_TABLES).sort()).toStrictEqual(['contacts', 'contracts', 'filings']);
+            expect(Object.keys(HASHABLE_TABLES).sort()).toStrictEqual([
+                'contacts',
+                'contracts',
+                'filings',
+                'invoices',
+                'time_entries',
+            ]);
             expect(HASHABLE_TABLES.contacts).toStrictEqual(['id']);
             expect(HASHABLE_TABLES.contracts).toStrictEqual(['id']);
             expect(HASHABLE_TABLES.filings).toStrictEqual(['entity_id', 'kind', 'period']);

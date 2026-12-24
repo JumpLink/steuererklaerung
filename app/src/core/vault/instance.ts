@@ -1,9 +1,10 @@
+import { CATALOG } from '../commands/catalog/index.ts';
 import { DeviceFiles } from '../devices/files.ts';
 import { DeviceNode, type DeviceNodeOptions } from '../devices/node.ts';
 import { VaultSync, type VaultSyncOptions } from './sync.ts';
 
 export type InstanceOptions = Omit<DeviceNodeOptions, 'services'> & {
-    vault?: Pick<VaultSyncOptions, 'sources' | 'backup'>;
+    vault?: Partial<Pick<VaultSyncOptions, 'sources' | 'backup' | 'action'>>;
 };
 
 /**
@@ -12,7 +13,14 @@ export type InstanceOptions = Omit<DeviceNodeOptions, 'services'> & {
  */
 export async function startInstance({ vault, ...options }: InstanceOptions): Promise<DeviceNode> {
     const files = options.files ?? new DeviceFiles();
-    const sync = new VaultSync({ ...vault, dir: files.dir, identity: () => files.identity(), log: options.log });
+    const sync = new VaultSync({
+        action: (name) => CATALOG[name],
+        ...vault,
+        dir: files.dir,
+        identity: () => files.identity(),
+        revoked: (id) => files.read().get(id)?.revokedAt !== undefined,
+        log: options.log,
+    });
     const node = new DeviceNode({ ...options, files, services: [sync] });
     await node.start();
     return node;

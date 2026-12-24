@@ -46,7 +46,8 @@ import { uuidv7 } from '../../core/commands/envelope.ts';
 import { deviceId } from '../../core/commands/device.ts';
 import type { PreconditionConflict } from '../../core/commands/preconditions.ts';
 import { defineAction, registerAction, getAction, type CommandContext } from '../../core/commands/registry.ts';
-import { mcpError } from './types.ts';
+import { mcpError, mcpSuccess } from './types.ts';
+import { toActionInput } from './catalog-registry.ts';
 import { generatedCatalogAction } from './catalog-tools.ts';
 import {
     EXPECTED_ROW_HASH_DESCRIPTION,
@@ -180,6 +181,8 @@ export function routeWritesThroughCommands(server: McpServer, opts: CommandLayer
                   // error) keeps its writes and is journalled as `rejected`. The catalog's own
                   // action has no `rejection`, so the tool's shape decides.
                   rejection: toolRejection,
+                  ownInput: (input: unknown) =>
+                      toActionInput(name, (guarded ? stripPreconditionField(input) : input) as Record<string, unknown>),
               }
             : defineAction({
                   name,
@@ -208,7 +211,7 @@ export function routeWritesThroughCommands(server: McpServer, opts: CommandLayer
                     device,
                     epoch: currentEpoch(),
                     action: name,
-                    schema: 1,
+                    schema: action.schemaVersion,
                     input: args,
                     origin,
                     preconditions: guarded ? preconditionsOf(name, args) : undefined,
@@ -221,6 +224,8 @@ export function routeWritesThroughCommands(server: McpServer, opts: CommandLayer
             // and try again — instead of a success-looking answer that changed nothing.
             const conflict = conflictOf(result.answer);
             if (conflict) return mcpError(conflictText(conflict));
+            // The main device ran the action itself, so its answer is not in the MCP shape yet.
+            if (result.elsewhere) return mcpSuccess(result.answer);
             // The command's answer IS the handler's result — the caller sees what it saw before.
             return (result.answer ?? null) as unknown;
         });

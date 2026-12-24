@@ -512,6 +512,7 @@ export const ELSTER_ACTIONS = {
             decidedBy: z.string().optional().describe('Who decided — a person id, "cli", "mcp" or a model id.'),
         }),
         effects: 'external',
+        onCopy: 'live',
         idempotent: true,
         run: (input, context) =>
             erstattungVerknuepfenFor(
@@ -545,6 +546,7 @@ export const ELSTER_ACTIONS = {
             decidedBy: z.string().optional().describe('Who decided — a person id, "cli", "mcp" or a model id.'),
         }),
         effects: 'external',
+        onCopy: 'live',
         idempotent: true,
         run: (input, context) =>
             erstattungAblehnenFor(
@@ -586,6 +588,7 @@ export const ELSTER_ACTIONS = {
                 .describe('The corrected amount, in EUR. Only with the status confirmed.'),
         }),
         effects: 'local',
+        onCopy: 'live',
         idempotent: true,
         run: (input) => {
             if (input.status !== 'confirmed' && (input.interval != null || input.amount != null)) {

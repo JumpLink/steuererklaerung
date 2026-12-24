@@ -39,6 +39,10 @@ const VaultStateSchema = z.object({
     mainId: z.string().nullable(),
     /** The device this one joined, a main device or a server. Null on the main device. */
     joinedAt: z.string().nullable(),
+    /** The books this device led before it joined: what it had not passed on yet is offered to the new main device. */
+    formerVaultId: z.string().nullable(),
+    /** The copy no longer shows what was received, so the same state is taken over once more. */
+    stale: z.boolean(),
     /** Set while a device that joined still holds its own books, because no state has arrived. */
     ownBooks: z.boolean(),
     /** The state of the books held here: counted up by the main device, taken over by the others. */
@@ -60,7 +64,12 @@ export type VaultErrorCode =
     | 'bad-snapshot'
     | 'newer-app'
     | 'other-books'
-    | 'joined-client';
+    | 'joined-client'
+    | 'not-connected'
+    | 'no-answer'
+    | 'unknown-change'
+    | 'already-sent'
+    | 'busy';
 
 /** A sync operation that failed for a reason worth telling the person. */
 export class VaultError extends Error {
@@ -86,6 +95,8 @@ export const ALONE: VaultState = {
     epoch: FIRST_EPOCH,
     mainId: null,
     joinedAt: null,
+    formerVaultId: null,
+    stale: false,
     ownBooks: true,
     version: 0,
     contentId: null,

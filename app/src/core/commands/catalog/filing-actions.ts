@@ -177,6 +177,7 @@ const FILING_ACTIONS = {
                 .describe('The Säumniszuschlag or other Nebenleistung (§240 AO) in EUR, signed — not USt.'),
         }),
         effects: 'external',
+        onCopy: 'live',
         requiresCapability: 'taxFiling',
         run: async (input) => {
             const result = await recordWebFiling({

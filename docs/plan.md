@@ -12,26 +12,16 @@ One step is one pull request with its tests, its docs and the German catalogue w
 | Step | Content | State |
 |---|---|---|
 | 3a | Roles, `join_device` (backup first), states from the main device or a server, `become_main_device`, a read-only store on a copy | done |
-| 3b | Writes from a copy | next |
-| 3c | The desktop app: the same instance in the background, a devices page | after 3b |
+| 3b | Writes from a copy | done |
+| 3c | The desktop app: the same instance in the background, a devices page | next |
 | 3d | Pair another device while `steuer serve` runs | with 3c |
 
-**3b in detail**
+**3c in detail**
 
-- An action says with `onCopy` what it does on a copy: `here` (this device's own), `live` (sent to the
-  main device while one is reachable) or `offline` (may also be queued). Unset stays refused. `live`
-  and `offline` are never allowed for an action with a secret, a sign-off or a path on this device.
-- `offline` covers drafts and notes only: outgoing invoice drafts of the built-in back-end, contacts,
-  time entries. Nothing that gives a number, sends, books, locks or submits.
-- Every command goes through an outbox file per command beside the device state, so the app, the CLI
-  and the MCP server behave alike and only the running node talks to the network.
-- The main device runs a received command with `executeCommand`. It refuses person-only and
-  approval-gated actions that an assistant issued on another device.
-- A queued command is applied to the copy as *pending* and applied again after each state. It leaves
-  the outbox when the journal of a received state names it; a conflict or a refusal stays visible
-  until the person dismisses it. A command that builds on a refused one is held back.
-- A server queues for its clients while the main device is off.
-- What a former main device changed after its last state is offered to the new one as commands.
+- The app starts the same `startInstance` as `steuer serve`, unless one already runs for these books.
+- A page for the devices: pair (QR code), rename, revoke, join, take over, the state of the copy, what
+  waits and what was refused, with *discard*.
+- The open views reload after a received state and after a change of another device.
 
 **Later:** states as deltas, less data on a phone, a storage mailbox (folder, WebDAV, S3), WebRTC.
 

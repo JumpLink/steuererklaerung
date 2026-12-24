@@ -32,6 +32,16 @@ export function assertStoreWritable(): void {
   if (storeIsReadOnly()) throw new StoreReadOnlyError();
 }
 
+/** Like {@link withStoreWrites}, for work that waits in between. */
+export async function withStoreWritesAsync<T>(fn: () => Promise<T>): Promise<T> {
+  allowed++;
+  try {
+    return await fn();
+  } finally {
+    allowed--;
+  }
+}
+
 /** Run a synchronous write that belongs to THIS device (the approval queue) or takes a state over. */
 export function withStoreWrites<T>(fn: () => T): T {
   allowed++;

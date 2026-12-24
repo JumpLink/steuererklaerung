@@ -1,0 +1,431 @@
+/**
+ * Changes on their way between two devices (ADR 0006, step 3b): the part of the node that empties
+ * the outbox of a copy, passes changes on as a server and runs them as the main device.
+ *
+ * A change keeps its command id on the whole way, and the main device answers a known id from its
+ * journal. So everything here may be repeated: after a lost connection the same change is sent again.
+ */
+
+import { existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
+import { join } from 'node:path';
+
+import { RpcError, type BlobDecision, type Channel } from '@gjsify/peer';
+import {
+    appendCommand,
+    getCommandById,
+    listCommands,
+    openLedger,
+    type CommandJournalEntry,
+} from '@steuererklaerung/store';
+import { z } from 'zod';
+
+import type { CommandEnvelope } from '../commands/envelope.ts';
+import { executeCommand, runWithoutJournal } from '../commands/execute.ts';
+import type { ActionDefinition } from '../commands/registry.ts';
+import { writePrivate } from '../lib/private-file.ts';
+import { OPEN, Outbox, packChange, unpackChange, withVaultLock, type OutboxEntry } from './outbox.ts';
+import { buildsOn, needsPersonThere, prepareOffline, touchedIds, withdraw } from './send.ts';
+import { mayChangeBooks, readVaultState, vaultStatePath, writeVaultState } from './state.ts';
+
+export const METHOD_COMMAND = 'vault.command';
+const BLOB_PREFIX = 'command/';
+/** A change may carry a receipt; larger files belong into the document server. */
+const MAX_COMMAND_BYTES = 64 * 1024 * 1024;
+/** An answer travels in one message, and a message holds 1 MiB. */
+const MAX_ANSWER_CHARS = 512 * 1024;
+/** How long the other side may take: the action may fetch from a bank. */
+const ANSWER_MS = 10 * 60_000;
+const PUMP_MS = 250;
+/** Send again this long after a lost connection, or after a server said it keeps the change. */
+const RETRY_MS = 5_000;
+const ASK_AGAIN_MS = 60_000;
+/** How long an answer waits for a process that asked and is gone. */
+const SETTLED_KEPT_MS = 60 * 60_000;
+
+const MessageSchema = z.object({
+    vaultId: z.string().min(1),
+    /** The client a server passes this on for. */
+    from: z.string().max(64).nullable(),
+    kind: z.enum(['live', 'offline']),
+    dependsOn: z.array(z.uuid()),
+    envelope: z.object({
+        id: z.uuid(),
+        action: z.string().min(1),
+        schema: z.number().int(),
+        epoch: z.number().int(),
+        input: z.record(z.string(), z.unknown()),
+        origin: z.enum(['mcp', 'assistant', 'cli', 'desktop', 'web']),
+        createdAt: z.string().optional(),
+        preconditions: z
+            .array(z.object({ table: z.string(), key: z.string(), hash: z.string().nullable() }))
+            .optional(),
+    }),
+});
+type Message = z.infer<typeof MessageSchema>;
+
+const ReplySchema = z.object({
+    /** `refused`: it never ran, and no journal says so. `kept`: a server holds it for the main device. */
+    status: z.enum(['accepted', 'conflict', 'rejected', 'refused', 'kept']),
+    answer: z.unknown(),
+});
+type Reply = z.infer<typeof ReplySchema>;
+
+export interface CommandExchangeOptions {
+    /** The directory of the device state. */
+    dir: string;
+    ledgerPath: () => string;
+    /** The device that takes changes: the main device, else a server. Null while none is connected. */
+    target: () => Channel | null;
+    /** The actions another device may ask for. */
+    action: (name: string) => ActionDefinition | undefined;
+    /** Whether the person revoked this device. The node only checks who is connected. */
+    revoked: (deviceId: string) => boolean;
+    /** The books changed, or a state has to be fetched again. */
+    changed: () => void;
+    log: (line: string) => void;
+}
+
+const messageOf = (err: unknown): string => (err instanceof Error ? err.message : String(err));
+const refused = (answer: string): Reply => ({ status: 'refused', answer });
+const pause = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
+
+export class CommandExchange {
+    readonly #options: CommandExchangeOptions;
+    readonly #outbox: Outbox;
+    readonly #received = new Map<string, string>();
+    readonly #running = new Map<string, Promise<Reply>>();
+    /** Changes a server holds, and when to ask it again. The ones behind them go on. */
+    readonly #kept = new Map<string, number>();
+    #retryAt = 0;
+    readonly #timer: ReturnType<typeof setInterval>;
+    #pumping: Promise<void> | undefined;
+    #stopped = false;
+
+    constructor(options: CommandExchangeOptions) {
+        this.#options = options;
+        this.#outbox = new Outbox(options.dir);
+        this.#timer = setInterval(() => this.#pump(), PUMP_MS);
+    }
+
+    stop(): void {
+        this.#stopped = true;
+        clearInterval(this.#timer);
+        rmSync(join(this.#options.dir, 'received'), { recursive: true, force: true });
+    }
+
+    get #state(): ReturnType<typeof readVaultState> {
+        return readVaultState(vaultStatePath(this.#options.dir));
+    }
+
+    // ── Receiving ──────────────────────────────────────────────────────────────────────────────
+
+    /** Take a file that holds a change. Null when the file is something else. */
+    offered(name: string): BlobDecision | null {
+        if (!name.startsWith(BLOB_PREFIX)) return null;
+        const dir = join(this.#options.dir, 'received');
+        mkdirSync(dir, { recursive: true, mode: 0o700 });
+        return { accept: true, dir, maxBytes: MAX_COMMAND_BYTES };
+    }
+
+    stored(channel: Channel, name: string, path: string): void {
+        this.#received.set(`${channel.device.id} ${name}`, path);
+    }
+
+    async answer(params: unknown, channel: Channel): Promise<Reply> {
+        const { id } = z.object({ id: z.uuid() }).parse(params);
+        const key = `${channel.device.id} ${BLOB_PREFIX}${id}`;
+        const path = this.#received.get(key);
+        if (!path) throw new RpcError('gone', 'The change did not arrive.');
+        this.#received.delete(key);
+        let message: Message;
+        try {
+            message = MessageSchema.parse(unpackChange(readFileSync(path, 'utf-8')));
+        } finally {
+            rmSync(path, { force: true });
+        }
+        if (message.envelope.id !== id) throw new RpcError('bad-request', 'The change has another id.');
+        const state = this.#state;
+        if (message.vaultId !== state.vaultId) return refused('The change belongs to other books.');
+        if (message.from && this.#options.revoked(message.from)) return refused('The device was revoked.');
+        if (mayChangeBooks(state)) {
+            const via = message.from ? `${message.from} via ${channel.device.id}` : channel.device.id;
+            return short(await this.#run(message, via), (line) => this.#options.log(line));
+        }
+        // Not a refusal: the sender asks the real main device once it knows it.
+        if (state.role !== 'server') throw new RpcError('not-main', 'This device does not change the books.');
+        return this.#passOn({ ...message, from: channel.device.id });
+    }
+
+    /** Run a change of another device, on the main device. The same one sent twice runs once. */
+    #run(message: Message, device: string): Promise<Reply> {
+        const { id } = message.envelope;
+        const running = this.#running.get(id) ?? this.#runOnce(message, device).finally(() => this.#running.delete(id));
+        this.#running.set(id, running);
+        return running;
+    }
+
+    async #runOnce({ envelope, dependsOn }: Message, device: string): Promise<Reply> {
+        const known = this.#journalled(envelope.id);
+        if (known) return { status: known.status, answer: known.answer };
+        const action = this.#options.action(envelope.action);
+        if (!action || (action.onCopy !== 'live' && action.onCopy !== 'offline')) {
+            return refused(`The main device does not take this from another device: ${envelope.action}.`);
+        }
+        if (action.schemaVersion !== envelope.schema) {
+            return refused('The devices run different versions of the app. Update them first.');
+        }
+        if (needsPersonThere(action, envelope.origin)) {
+            return refused(`The assistant can only do this on the main device: ${action.name}.`);
+        }
+        if (envelope.input.path !== undefined) return refused('A file path means nothing on another device.');
+        if (dependsOn.some((id) => this.#journalled(id)?.status !== 'accepted')) {
+            return refused('It builds on a change that was not accepted.');
+        }
+        const command = { ...envelope, device };
+        // Its journal row follows the action, so a crash in between leaves only this note.
+        const note = join(this.#options.dir, 'running', envelope.id);
+        if (existsSync(note)) {
+            const answer = 'The main device was interrupted while it did this. Check there whether it was done.';
+            this.#journalRefusal(command, answer);
+            rmSync(note, { force: true });
+            return { status: 'rejected', answer };
+        }
+        if (action.effects === 'external') writePrivate(note, action.name);
+        try {
+            const { entry, answer } = await executeCommand(command, { action, dbPath: this.#options.ledgerPath() });
+            return { status: entry.status, answer };
+        } catch (err) {
+            return { status: 'rejected', answer: messageOf(err) };
+        } finally {
+            rmSync(note, { force: true });
+            this.#options.changed();
+        }
+    }
+
+    #journalRefusal(command: CommandEnvelope, answer: string): void {
+        const at = new Date().toISOString();
+        const db = openLedger(this.#options.ledgerPath());
+        try {
+            const { preconditions: _checked, ...row } = command;
+            appendCommand(db, { ...row, createdAt: row.createdAt ?? at, status: 'rejected', answer }, at);
+        } finally {
+            db.close();
+        }
+    }
+
+    /** Hold a change of a client until the main device answered it. */
+    async #passOn(message: Message): Promise<Reply> {
+        const { id } = message.envelope;
+        const known = this.#journalled(id);
+        if (known) return { status: known.status, answer: known.answer };
+        const held = this.#outbox.get(id);
+        if (held && held.from !== message.from) return refused('Another device sent this change.');
+        if (!held) {
+            const envelope = { ...message.envelope, device: message.from! };
+            this.#outbox.put({ ...message, envelope, touches: [], state: 'queued', answer: null });
+        }
+        for (const until = Date.now() + ANSWER_MS; ; await pause(PUMP_MS)) {
+            const entry = this.#outbox.get(id);
+            const journalled = entry ? null : this.#journalled(id);
+            if (journalled) return { status: journalled.status, answer: journalled.answer };
+            if (!entry) return refused('The server no longer holds this change.');
+            if (entry.state === 'accepted') return { status: 'accepted', answer: entry.answer };
+            if (entry.state === 'conflict' || entry.state === 'rejected') {
+                this.#outbox.remove(id);
+                return { status: entry.state, answer: entry.answer };
+            }
+            if (this.#options.target() && Date.now() < until && !this.#stopped) continue;
+            if (
+                entry.kind === 'live' &&
+                entry.state === 'queued' &&
+                (await withdraw(this.#outbox, id, this.#options.dir))
+            ) {
+                return refused('The main device is not connected to the server.');
+            }
+            return { status: 'kept', answer: null };
+        }
+    }
+
+    // ── Sending ────────────────────────────────────────────────────────────────────────────────
+
+    #pump(): void {
+        if (this.#pumping || this.#stopped) return;
+        this.#pumping = this.#sendAll()
+            .catch((err: unknown) => this.#options.log(`changes were not sent: ${messageOf(err)}`))
+            .finally(() => (this.#pumping = undefined));
+    }
+
+    /** One after the other: a later change may build on an earlier one. */
+    async #sendAll(): Promise<void> {
+        for (const entry of this.#outbox.list()) {
+            if (this.#stopped) return;
+            if (entry.state !== 'queued' && entry.state !== 'sent') continue;
+            // Revoked since it handed the change over: it goes nowhere any more.
+            if (entry.from !== null && this.#options.revoked(entry.from)) {
+                this.#outbox.remove(entry.envelope.id);
+                continue;
+            }
+            const state = this.#state;
+            if (mayChangeBooks(state)) {
+                await this.#adopt(entry);
+                continue;
+            }
+            const channel = this.#options.target();
+            if (!channel || this.#retryAt > Date.now()) return;
+            if ((this.#kept.get(entry.envelope.id) ?? 0) > Date.now()) continue;
+            if (entry.vaultId !== state.vaultId) {
+                this.#outbox.update(entry.envelope.id, {
+                    state: 'rejected',
+                    answer: 'The change was made in other books.',
+                });
+                continue;
+            }
+            if (!(await this.#send(entry, channel))) return;
+        }
+    }
+
+    /** False when the ones behind it have to wait. */
+    async #send(entry: OutboxEntry, channel: Channel): Promise<boolean> {
+        const { id } = entry.envelope;
+        const { dir } = this.#options;
+        // Under the lock, so nobody takes it back while it goes out.
+        const taken = await withVaultLock(dir, async () => {
+            if (!this.#outbox.get(id)) return false;
+            this.#outbox.update(id, { state: 'sent' });
+            return true;
+        });
+        if (!taken) return true;
+        const { vaultId, from, kind, dependsOn, envelope } = entry;
+        let reply: Reply;
+        try {
+            const message = new TextEncoder().encode(packChange({ vaultId, from, kind, dependsOn, envelope }));
+            await channel.sendBlob({ name: `${BLOB_PREFIX}${id}`, size: message.length }, message);
+            reply = ReplySchema.parse(await channel.request(METHOD_COMMAND, { id }, ANSWER_MS));
+        } catch (err) {
+            this.#retryAt = Date.now() + RETRY_MS;
+            this.#options.log(`${channel.device.name}: a change was not taken yet: ${messageOf(err)}`);
+            return false;
+        }
+        if (reply.status === 'kept') {
+            this.#kept.set(id, Date.now() + ASK_AGAIN_MS);
+            return true;
+        }
+        this.#kept.delete(id);
+        await withVaultLock(dir, async () => {
+            const refusal = reply.status === 'refused';
+            this.#outbox.update(id, {
+                state: refusal ? 'rejected' : (reply.status as 'accepted'),
+                answer: reply.answer,
+            });
+            // Shown here, but no journal will name it: only the received state takes it away again.
+            if (refusal && kind === 'offline' && from === null) this.#fetchAgain();
+        });
+        return true;
+    }
+
+    #fetchAgain(): void {
+        const path = vaultStatePath(this.#options.dir);
+        writeVaultState({ ...readVaultState(path), stale: true }, path);
+        this.#options.changed();
+    }
+
+    /** This device became the main device: what clients left here runs now, by the same rules. */
+    async #adopt(entry: OutboxEntry): Promise<void> {
+        const { id } = entry.envelope;
+        if (entry.from === null || entry.vaultId !== this.#state.vaultId) return;
+        const reply = await this.#run(entry as OutboxEntry & Message, entry.from);
+        this.#outbox.remove(id);
+        this.#options.log(`a change held for a client was ${reply.status}`);
+    }
+
+    // ── After a received state ─────────────────────────────────────────────────────────────────
+
+    /**
+     * Compare the outbox with the journal of the state just taken over, and show the changes again
+     * that are not in it. The caller holds the vault lock.
+     */
+    async settle(): Promise<void> {
+        for (const entry of this.#outbox.list()) {
+            const { id } = entry.envelope;
+            const row = this.#journalled(id);
+            if (row?.status === 'accepted') {
+                // Somebody may be waiting for the answer of a live change of this device.
+                if (entry.kind === 'live' && entry.from === null) {
+                    if (entry.state !== 'settled') this.#outbox.update(id, { state: 'settled', answer: row.answer });
+                    else if (Date.now() - Date.parse(entry.changedAt) > SETTLED_KEPT_MS) this.#outbox.remove(id);
+                } else this.#outbox.remove(id);
+            } else if (row && OPEN.includes(entry.state)) {
+                this.#outbox.update(id, { state: row.status, answer: row.answer });
+            } else if (!row && entry.kind === 'offline' && entry.from === null && OPEN.includes(entry.state)) {
+                await this.#showAgain(entry.envelope);
+            }
+        }
+    }
+
+    /**
+     * Note what this device changed as the main device and the new one never got. What it created goes
+     * out as a change. The rest is only shown: nobody knows any more what a changed row looked like.
+     */
+    keepUnshared(receivedLedger: string, vaultId: string): void {
+        const known = new Set(journalOf(receivedLedger).map((row) => row.id));
+        const sent: OutboxEntry[] = [];
+        for (const row of journalOf(this.#options.ledgerPath())) {
+            if (known.has(row.id) || row.status !== 'accepted') continue;
+            const action = this.#options.action(row.action);
+            if (action?.onCopy === 'here') continue;
+            const given = row.input as Record<string, unknown>;
+            const created = (row.answer as { id?: unknown } | null)?.id;
+            const id = typeof created === 'string' ? created : undefined;
+            const input = action ? prepareOffline(action, given, new Date(row.createdAt), id) : given;
+            const dependsOn = buildsOn(sent, input);
+            const creates = !!action?.offline?.newId && input !== given && id !== undefined;
+            const goes = action?.onCopy === 'offline' && input.path === undefined && (creates || dependsOn.length > 0);
+            const entry = this.#outbox.put({
+                envelope: { ...row, input, preconditions: [] },
+                vaultId,
+                from: null,
+                kind: 'offline',
+                touches: action ? touchedIds(action, input) : [],
+                dependsOn,
+                state: goes ? 'queued' : 'not-shared',
+                answer: null,
+            });
+            if (goes) sent.push(entry);
+        }
+    }
+
+    async #showAgain(envelope: CommandEnvelope): Promise<void> {
+        const action = this.#options.action(envelope.action);
+        try {
+            // Without its preconditions: whether it still fits is for the main device to say.
+            await runWithoutJournal({ ...envelope, preconditions: [] }, { action, dbPath: this.#options.ledgerPath() });
+        } catch (err) {
+            this.#options.log(`a waiting change does not fit the received state: ${messageOf(err)}`);
+        }
+    }
+
+    #journalled(id: string): CommandJournalEntry | null {
+        const db = openLedger(this.#options.ledgerPath());
+        try {
+            return getCommandById(db, id);
+        } finally {
+            db.close();
+        }
+    }
+}
+
+/** The whole journal, oldest first. */
+function journalOf(ledgerPath: string): CommandJournalEntry[] {
+    const db = openLedger(ledgerPath);
+    try {
+        return listCommands(db, { limit: Number.MAX_SAFE_INTEGER });
+    } finally {
+        db.close();
+    }
+}
+
+function short(reply: Reply, log: (line: string) => void): Reply {
+    if ((JSON.stringify(reply.answer) ?? '').length <= MAX_ANSWER_CHARS) return reply;
+    log('an answer was too long to send, so it was left out');
+    return { ...reply, answer: null };
+}

@@ -101,6 +101,7 @@ import devicesManage from './unit/devices/manage.test.ts';
 import devicesNode from './unit/devices/node.test.ts';
 import vaultSync from './unit/vault/sync.test.ts';
 import vaultGuard from './unit/vault/guard.test.ts';
+import vaultCommands from './unit/vault/commands.test.ts';
 import secretFieldsArchiveKey from './unit/commands/secret-fields-archive-key.test.ts';
 import commandNesting from './unit/commands/nesting.test.ts';
 import setupGaps from './unit/actions/setup-gaps.test.ts';
@@ -371,6 +372,7 @@ run({
     devicesNode,
     vaultSync,
     vaultGuard,
+    vaultCommands,
     secretFieldsArchiveKey,
     commandNesting,
     setupGaps,

@@ -9,7 +9,7 @@
 import { z } from 'zod';
 
 import { listDevices, pairWithCode, revokeDevice, updateDevice } from '../../devices/manage.ts';
-import { becomeMainDevice, joinDevice, syncStatus } from '../../vault/manage.ts';
+import { becomeMainDevice, discardChange, joinDevice, pendingChanges, syncStatus } from '../../vault/manage.ts';
 import type { ActionDefinition } from '../registry.ts';
 import { defineCatalogAction } from './group.ts';
 
@@ -93,6 +93,31 @@ const ACTIONS: ActionDefinition[] = [
         effects: 'read',
         network: false,
         run: () => syncStatus(),
+    }),
+    defineCatalogAction({
+        group: 'workspace',
+        name: 'list_pending_changes',
+        description:
+            'List the changes made on this device that the main device has not confirmed yet, or refused: what was entered, the state (queued, sent, accepted, conflict, rejected, not-shared) and the reason of a refusal. Empty on the main device. Read-only: nothing is written and nothing is journaled.',
+        schemaVersion: 1,
+        input: z.object({}),
+        effects: 'read',
+        network: false,
+        run: () => pendingChanges(),
+    }),
+    defineCatalogAction({
+        group: 'workspace',
+        name: 'discard_pending_change',
+        description:
+            'Drop a change that waits for the main device or that it refused, together with the waiting ones that build on it. A change that is already on its way cannot be dropped. Returns the ids of the dropped changes.',
+        schemaVersion: 1,
+        input: z.object({ id: z.uuid().describe('The id of the change, from list_pending_changes.') }),
+        effects: 'external',
+        onCopy: 'here',
+        personOnly: true,
+        personOnlyReason: 'It gives up work the person entered on this device.',
+        destructive: true,
+        run: (input) => discardChange(input.id),
     }),
     defineCatalogAction({
         group: 'workspace',

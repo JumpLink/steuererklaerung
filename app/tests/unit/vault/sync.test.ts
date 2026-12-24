@@ -1,133 +1,13 @@
 /** The books on several devices: joining, following, a server in between, taking over. Loopback only. */
 import { afterEach, beforeEach, describe, expect, it } from '@gjsify/unit';
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { join } from 'node:path';
 
-import { enqueueApproval, listApprovals, migrate, openLedger, upsertContact } from '@steuererklaerung/store';
+import { enqueueApproval, listApprovals } from '@steuererklaerung/store';
 
-import type { BackupSources } from '../../../src/core/actions/backup.ts';
-import { DeviceFiles, type DeviceNode, pairWithCode } from '../../../src/core/devices/index.ts';
-import {
-    becomeMainDevice,
-    joinDevice,
-    readVaultState,
-    startInstance,
-    syncStatus,
-    vaultStatePath,
-    writeVaultState,
-    type VaultState,
-} from '../../../src/core/vault/index.ts';
-
-const AT = '2026-01-01T00:00:00.000Z';
-
-async function until(check: () => boolean): Promise<boolean> {
-    for (let i = 0; i < 200; i++) {
-        if (check()) return true;
-        await new Promise((resolve) => setTimeout(resolve, 25));
-    }
-    return check();
-}
-
-/** One device: its keys, its books in a directory of its own, and its running node. */
-class Machine {
-    readonly files: DeviceFiles;
-    readonly sources: BackupSources;
-    readonly log: string[] = [];
-    backups = 0;
-    node: DeviceNode | undefined;
-
-    constructor(readonly dir: string) {
-        this.files = new DeviceFiles(join(dir, 'devices'), undefined);
-        this.sources = {
-            manifestPath: join(dir, 'config', 'steuererklaerung.json'),
-            storeDir: join(dir, 'store'),
-            ledgerPath: join(dir, 'store', 'ledger.db'),
-        };
-        mkdirSync(this.sources.storeDir, { recursive: true });
-        mkdirSync(dirname(this.sources.manifestPath), { recursive: true });
-    }
-
-    async start(): Promise<this> {
-        this.node = await startInstance({
-            files: this.files,
-            appVersion: '1.0.0',
-            port: 0,
-            host: '127.0.0.1',
-            addresses: (port) => [`127.0.0.1:${port}`],
-            beacon: false,
-            link: { baseDelayMs: 25, watch: async () => () => undefined },
-            refreshMs: 25,
-            log: (line) => this.log.push(line),
-            vault: { sources: () => this.sources, backup: async () => void this.backups++ },
-        });
-        return this;
-    }
-
-    async stop(): Promise<void> {
-        await this.node?.stop();
-        this.node = undefined;
-    }
-
-    get id(): string {
-        return this.files.identity().deviceId;
-    }
-
-    get state(): VaultState {
-        return readVaultState(vaultStatePath(this.files.dir));
-    }
-
-    async pairWith(other: Machine): Promise<void> {
-        const offer = other.node!.openPairing();
-        await pairWithCode(offer.uri, this.files);
-        await offer.done;
-    }
-
-    join(other: Machine, role: 'client' | 'server' = 'client'): Promise<unknown> {
-        return joinDevice(other.id, role, { files: this.files, backup: async () => ({ path: '/backup' }) });
-    }
-
-    /** Restart with a state somebody made up from what this device knows of the main device. */
-    async claim(main: Machine, change: Partial<VaultState>): Promise<void> {
-        await this.stop();
-        writeVaultState({ ...main.state, ...change }, vaultStatePath(this.files.dir));
-        await this.start();
-    }
-
-    ledger<T>(fn: (db: ReturnType<typeof openLedger>) => T): T {
-        const db = openLedger(this.sources.ledgerPath);
-        try {
-            migrate(db);
-            return fn(db);
-        } finally {
-            db.close();
-        }
-    }
-
-    contact(id: string, name: string): void {
-        this.ledger((db) => {
-            db.prepare("INSERT OR IGNORE INTO entities(id, name) VALUES('muster', 'Muster')").run();
-            upsertContact(db, { id, entityId: 'muster', name }, AT);
-        });
-    }
-
-    contacts(): string[] {
-        return this.ledger((db) => db.prepare('SELECT name FROM contacts ORDER BY name').all()).map(
-            (row) => (row as { name: string }).name,
-        );
-    }
-
-    write(path: string, content: string): void {
-        const file = join(this.dir, path);
-        mkdirSync(dirname(file), { recursive: true });
-        writeFileSync(file, content);
-    }
-
-    read(path: string): string | null {
-        const file = join(this.dir, path);
-        return existsSync(file) ? readFileSync(file, 'utf-8') : null;
-    }
-}
+import { becomeMainDevice, joinDevice, syncStatus } from '../../../src/core/vault/index.ts';
+import { AT, Machine, until } from '../../helpers/vault-machine.ts';
 
 export default async () => {
     await describe('the books on several devices', async () => {

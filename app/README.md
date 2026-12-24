@@ -673,8 +673,13 @@ Die Bücher führt genau ein **Hauptgerät**. Alle anderen halten eine Kopie: ei
 Arbeiten, ein **Server**, der immer läuft, ältere Stände sichert und die Bücher weitergibt. Ohne
 Beitritt ist jede Instanz ihr eigenes Hauptgerät.
 
-**Stand:** Kopien folgen dem Hauptgerät, sind aber noch **schreibgeschützt**. Die Fenster-App startet
-den Dienst noch nicht selbst ([Plan](../docs/plan.md)).
+**Ändern auf einer Kopie:** Die Änderung führt das Hauptgerät aus, direkt oder über den Server; dafür
+muss eine Verbindung bestehen. **Kontakte, Zeiten und eigene Rechnungsentwürfe** gehen auch ohne: Sie
+erscheinen sofort und gehen raus, sobald das Hauptgerät erreichbar ist. Hat sich dort inzwischen
+dasselbe geändert, bleibt die Änderung als Konflikt stehen, bis du sie verwirfst. Unterschreiben, an
+ELSTER senden, Jahre sperren, Bankabruf und KI-Läufe gehen nur am Hauptgerät.
+
+**Stand:** Die Fenster-App startet den Dienst noch nicht selbst ([Plan](../docs/plan.md)).
 
 | Command | Description |
 |---------|-------------|
@@ -686,7 +691,9 @@ den Dienst noch nicht selbst ([Plan](../docs/plan.md)).
 | `revoke_device --device <name>` | Gerät sperren. Es behält, was es schon hat. |
 | `join_device --device <name>` | Die Bücher dieses Geräts übernehmen, `--role client` (Default) oder `server`. Sichert zuerst, was hier liegt, und ersetzt es dann. |
 | `get_sync_status` | Rolle, Hauptgerät, Stand und der letzte Fehler. |
-| `become_main_device` | Dieses Gerät zum Hauptgerät machen. Was das bisherige nach seinem letzten Stand geändert hat, fehlt hier. |
+| `list_pending_changes` | Änderungen von hier, die das Hauptgerät noch nicht hat oder abgelehnt hat, mit Grund. |
+| `discard_pending_change --id <id>` | Eine solche Änderung verwerfen, samt denen, die darauf aufbauen. |
+| `become_main_device` | Dieses Gerät zum Hauptgerät machen. Tritt das bisherige danach bei, kommt nach, was es seit seinem letzten Stand neu angelegt hat; der Rest steht dort unter `list_pending_changes`. |
 
 Im lokalen Netz finden sich die Geräte selbst (UDP 47616). `STEUER_DEVICE_NAME` setzt den
 angezeigten Namen, `STEUER_DEVICE_KEY_FILE` den Pfad der Schlüsseldatei. Je Datenverzeichnis läuft ein
