@@ -937,6 +937,7 @@ define(
         effects: 'external',
         run: (input) =>
             classifyDocuments({
+                documentIds: input.documentIds,
                 documentTypeId: input.documentTypeId,
                 unclassified: input.unclassified,
                 onlyWrong: input.onlyWrong,
@@ -2145,7 +2146,7 @@ define(
         description:
             'List the recurring invoices that are due: the schedules that are overdue or fall due within the reminder window, with their amounts and due dates. Read-only: nothing is written and nothing is journaled. Returns the due schedules as data.',
         schemaVersion: 1,
-        input: s.recurringDashboardInput,
+        input: s.recurringDashboardInput.omit({ actionableOnly: true }),
         effects: 'read',
         network: false,
         run: (input) =>

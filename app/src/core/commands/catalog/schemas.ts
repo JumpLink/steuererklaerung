@@ -259,11 +259,10 @@ export const reconcileRecurringInput = z.object({
 
 /** The classification run over the DMS documents. */
 export const classifyDocumentsInput = z.object({
-    entityId: z
-        .string()
+    documentIds: z
+        .array(z.coerce.number().int())
         .optional()
-        .describe('The entity (workspace) this write belongs to, by its id in the manifest.'),
-    documentIds: z.array(z.string()).optional().describe('The documents to classify. Omit for all of them.'),
+        .describe('The Paperless ids of the documents to classify. Omit for all of them.'),
     /** Only documents of this Paperless document type. */
     documentTypeId: z.number().optional().describe('Only documents of this Paperless document type (its numeric id).'),
     /** Only documents without a document type. */

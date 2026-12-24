@@ -148,6 +148,20 @@ export default async () => {
             expect((error as AiJobError).kind).toBe('cancelled');
         });
 
+        await it('classifyDocuments looks only at the documents it was given', async () => {
+            const page = (results: unknown[]) => response(200, { count: results.length, results, next: null });
+            vi.stubGlobal(
+                'fetch',
+                vi.fn(async (url: string) =>
+                    url.includes('/api/document_types/')
+                        ? page([{ id: 1, name: 'Invoice' }])
+                        : page([{ id: 42, document_type: 1, title: 'Doc', content: '', tags: [] }]),
+                ),
+            );
+            expect((await classifyDocuments({ documentIds: [7] })).skipped).toBe(0);
+            expect((await classifyDocuments({ documentIds: [42] })).skipped).toBe(1);
+        });
+
         await it('reviewMetadata rethrows cancelled when the signal aborts mid-run', async () => {
             vi.stubGlobal(
                 'fetch',

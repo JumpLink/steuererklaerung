@@ -32,6 +32,8 @@ const ClassificationResultSchema = z.object({
 export type ClassificationResult = z.output<typeof ClassificationResultSchema>;
 
 export interface ClassifyDocumentsOptions {
+    /** Only these documents; the other filters narrow them further. */
+    documentIds?: readonly number[];
     /** Only process documents of this type (e.g. to re-classify all incoming invoices). */
     documentTypeId?: number;
     /** Only process documents without a document type. */
@@ -82,7 +84,8 @@ export async function classifyDocuments(options: ClassifyDocumentsOptions = {}):
     const typeMap = new Map(allTypes.map((t) => [t.id, t]));
 
     // Collect candidate documents (full objects, not just IDs — avoids double-fetch)
-    const docs = await collectDocuments(options);
+    const wanted = options.documentIds && new Set(options.documentIds);
+    const docs = (await collectDocuments(options)).filter((doc) => !wanted || wanted.has(doc.id));
 
     const result: ClassifyDocumentsResult = {
         processed: 0,

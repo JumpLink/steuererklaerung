@@ -87,7 +87,15 @@ const ACTIONS = {
             input: z.record(z.string(), z.unknown()).describe('The data of the draft: CreateInvoiceInput.'),
             id: z.string().optional().describe('The draft to update; omit to create one.'),
             path: manifestPathField,
-            projectId: z.string().optional().describe('Assign the invoice to this project.'),
+            projectId: z
+                .string()
+                .nullable()
+                .optional()
+                .describe('Assign the invoice to this project; null clears the assignment.'),
+            timeEntryIds: z
+                .array(z.string())
+                .optional()
+                .describe('The open time entries behind the lines of `input`: the draft reserves them.'),
             withTime: z
                 .object({
                     hourlyRate: z.number().describe('The net hourly rate — asked of the person, never guessed.'),
@@ -107,7 +115,9 @@ const ACTIONS = {
         effects: 'external',
         run: (input) =>
             createOutgoingInvoiceDraft(input.entityId, input.input as unknown as CreateInvoiceInput, {
+                id: input.id,
                 projectId: input.projectId,
+                timeEntryIds: input.timeEntryIds,
                 withTime: input.withTime,
                 path: input.path,
             }),

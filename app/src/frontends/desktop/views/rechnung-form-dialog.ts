@@ -431,10 +431,8 @@ export class BhRechnungFormDialog {
                     entityId: this.entity.id,
                     input,
                     id: this.editId ?? undefined,
-                    links: {
-                        projectId: this.selectedProject()?.id ?? null,
-                        ...(this.timeEntryIds ? { timeEntryIds: this.timeEntryIds } : {}),
-                    },
+                    projectId: this.selectedProject()?.id ?? null,
+                    timeEntryIds: this.timeEntryIds,
                 },
                 { origin: 'desktop' },
             );
