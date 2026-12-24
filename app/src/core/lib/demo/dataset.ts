@@ -2,7 +2,7 @@
  * Deterministic sample data for the fictional demo company "Fischer & Weber GbR" (+ the "Privat"
  * household), mirroring the v2 design mock.
  *
- * Pure + reproducible — NO Math.random / Date.now — so `steuer demo seed` regenerates the
+ * Pure + reproducible — NO Math.random / Date.now — so `steuer seed_demo` regenerates the
  * committed `app/demo/transactions-data/*.ndjson` byte-for-byte. Every name, amount, IBAN and date
  * is fictional; nothing here is real financial data. Accounts use the real store key prefixes
  * (`qonto:`/`paypal:`/`camt:`/`fints:`) so the isolated demo workspace behaves as a faithful replica.

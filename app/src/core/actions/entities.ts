@@ -1,7 +1,7 @@
 /**
  * Entity lifecycle actions — create a workspace, add / rename / remove an entity.
  *
- * These are the shared actions behind `steuer config init|add-entity|rename-entity|remove-entity`,
+ * These are the shared actions behind `apply_entity_setup`, `update_entity` and `remove_entity`,
  * the first-run assistant and the entity switcher's management rows. They wrap the pure config
  * lifecycle (`core/config/lifecycle.ts`) and add the one thing that layer must not reach for
  * itself: the SQLite ledger, whose GoBD Festschreibung vetoes removing an entity whose books are
@@ -65,7 +65,7 @@ function assertEntityRemovable(entity: ManifestEntity): void {
 }
 
 /**
- * Create the very first manifest with one entity — the action behind `config init` and the last
+ * Create the very first manifest with one entity — the last
  * step of the first-run assistant. Refuses to overwrite an existing configuration.
  */
 export function initWorkspace(entity: NewEntityInput, path: string = getManifestPath()): Manifest {

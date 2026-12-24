@@ -59,6 +59,7 @@ export function defineCatalogAction<Shape extends z.ZodRawShape>(
         personOnlyReason?: string;
         agentOmitsSecrets?: boolean;
         agentOmittedFields?: string[];
+        terminalOnly?: boolean;
         approval?: boolean;
         approvalReason?: string;
         rejection?: (answer: unknown) => string | null;

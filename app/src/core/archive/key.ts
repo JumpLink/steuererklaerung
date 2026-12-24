@@ -91,7 +91,7 @@ function toKeyring(secrets: SecretStore | null | undefined, identities: string[]
 /** Make the archive key: set the recipient, write the passphrase-protected identity file. */
 export async function initArchiveKey(opts: KeyOptions): Promise<KeyResult> {
     if (loadUserSettings().backup.recipient) {
-        throw new BackupError('Es gibt schon einen Archivschlüssel — `backup key rotate` erneuert ihn.', {
+        throw new BackupError('Es gibt schon einen Archivschlüssel — `rotate_archive_key` erneuert ihn.', {
             code: 'backup-key-exists',
         });
     }
@@ -139,7 +139,7 @@ export function keyringIdentities(secrets: SecretStore | null | undefined = secr
 /** A new archive key for new backups; the old identities stay in the file. */
 export async function rotateArchiveKey(opts: KeyOptions & { newPassphrase?: string }): Promise<KeyResult> {
     if (!loadUserSettings().backup.recipient) {
-        throw new BackupError('Es gibt noch keinen Archivschlüssel — `backup key init` legt ihn an.', {
+        throw new BackupError('Es gibt noch keinen Archivschlüssel — `init_archive_key` legt ihn an.', {
             code: 'backup-no-recipient',
         });
     }

@@ -144,7 +144,7 @@ function accountScopeFor(entityId: string | undefined, accountKeys: string[] | u
     return resolved;
 }
 
-/** Filename-safe timestamp for the backup file — the CLI's `formatNow`. */
+/** Filename-safe timestamp for the backup file. */
 function formatNow(date: Date): string {
     return date.toISOString().replace(/[:.]/g, '-');
 }
@@ -166,7 +166,6 @@ const GAP_ACTIONS_3 = {
 
     /**
      * Create the SQLite ledger and seed its master data (the entities and the chart of accounts).
-     * The CLI's `ledger init` calls the same `ledgerInit`.
      */
     ledger_init: defineCatalogAction({
         group: 'workspace',
@@ -180,8 +179,7 @@ const GAP_ACTIONS_3 = {
     }),
 
     /**
-     * Import every RAW transaction of the NDJSON store into the ledger. The CLI's `ledger import`
-     * calls the same `ledgerImportFromStore`.
+     * Import every RAW transaction of the NDJSON store into the ledger.
      *
      * The import **overwrites** the ledger's rows for the accounts it touches — that is what an
      * import is. So it refuses when the ledger already holds transactions, unless the caller says
@@ -217,8 +215,7 @@ const GAP_ACTIONS_3 = {
     // ── The workspace ─────────────────────────────────────────────────────────────────────────────
 
     /**
-     * Seed the fictional demo workspace ("Fischer & Weber GbR"). The CLI's `demo seed` calls the
-     * same `seedDemo`.
+     * Seed the fictional demo workspace ("Fischer & Weber GbR").
      *
      * The seed writes into the **demo directory**, never into the person's own store. It refuses
      * when the target already holds rows of its own, unless the caller says `force: true`.
@@ -237,7 +234,7 @@ const GAP_ACTIONS_3 = {
     }),
 
     /**
-     * The `config migrate` action — it moves the scattered config files into ONE manifest.
+     * Move the scattered config files into ONE manifest.
      *
      * It is **person-only** (criterion c): it changes **where the configuration lives**, and it
      * writes a backup next to the old files. An agent that may decide where the person's books
@@ -247,7 +244,7 @@ const GAP_ACTIONS_3 = {
         group: 'workspace',
         name: 'config_migrate',
         description:
-            'Migrate the scattered configuration files into ONE manifest: the registry and its satellites become a single v1 manifest, and a timestamped backup of the old files stays next to them. The path of the manifest to migrate is the one the app resolves — the same file the CLI’s `config migrate` migrates.',
+            'Migrate the scattered configuration files into ONE manifest: the registry and its satellites become a single v1 manifest, and a timestamped backup of the old files stays next to them. The path of the manifest to migrate is the one the app resolves.',
         schemaVersion: 1,
         input: z.object({
             dryRun: z

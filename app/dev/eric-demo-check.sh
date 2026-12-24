@@ -72,7 +72,7 @@ cli() { ( cd "$T" && env -i "${ENV[@]}" "$GJSIFY" run "$APP/dist/steuer.gjs.mjs"
 # The extra Bewirtung of 2025 (invented, like everything in the demo).
 echo '{"id":"demo-qonto-eric-1","source":"qonto","accountKey":"qonto:demo-fw-geschaeft","iban":"DE89370400440532013000","bookingDate":"2025-11-14","valueDate":"2025-11-14","amount":-119,"currency":"EUR","counterparty":"Restaurant Kombüse","purpose":"Bewirtung Projektabschluss Hafenkontor","category":"Bewirtung"}' \
   >> "$T/demo/transactions-data/qonto_demo-fw-geschaeft.ndjson"
-cli demo seed > "$T/seed.log" || { tail -5 "$T/seed.log"; exit 1; }
+cli seed_demo > "$T/seed.log" || { tail -5 "$T/seed.log"; exit 1; }
 cli link_refund --transactionId demo-qonto-153 --originalTransactionId demo-qonto-152 --entityId gbr --year 2026 > /dev/null
 cli link_refund --transactionId demo-qonto-151 --originalTransactionId demo-qonto-150 --entityId gbr --year 2026 > /dev/null
 cli save_split --transactionId demo-qonto-160 --bewirtung --despiteFiling --entityId gbr --year 2026 > /dev/null

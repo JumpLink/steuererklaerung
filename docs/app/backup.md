@@ -8,8 +8,8 @@ kopiert genau das in einen eigenen Ordner. Code: `app/src/core/actions/backup.ts
 
 - **App:** Einstellungen → **Sicherung** → „Jetzt sichern". Dort stehen auch Zeitpunkt und Ort der
   letzten Sicherung, der Sicherungsordner und wie viele Sicherungen behalten werden (Standard 10).
-- **CLI:** `steuer backup create [--dir <ordner>] [--keep <n>]` und `steuer backup list`.
-- **Automatisch:** bevor eine Migration die Konfiguration umschreibt (`config migrate`, oder ein
+- **CLI:** `steuer create_backup [--root <ordner>] [--keep <n>] [--encrypt]` und `steuer list_backups`.
+- **Automatisch:** bevor eine Migration die Konfiguration umschreibt (`config_migrate`, oder ein
   Speichern, das ein älteres Manifest auf die aktuelle Schema-Version hebt). Schlägt diese Sicherung fehl, bricht die Migration ab.
 - **Assistent:** vor der ersten Änderung einer Assistenten-Sitzung, einmal je Sitzung. Schlägt sie fehl, macht der Assistent in dieser Sitzung keine Änderung — ohne Sicherung gibt es keine Ausnahme.
 
@@ -17,7 +17,7 @@ Die App sichert im Hintergrund: „Jetzt sichern" startet einen Kindprozess
 (`<app> --internal-backup manual`, `app/src/frontends/desktop/background-backup.ts`), das Fenster
 bleibt bedienbar, der Knopf ist gesperrt und zeigt einen Spinner, bis eine Meldung Erfolg oder
 Fehler nennt. Die CLI sichert weiterhin synchron. `--internal-backup` ist ein internes Protokoll
-und kein Kommando — zum Tippen ist `steuer backup create` da.
+und kein Kommando — zum Tippen ist `steuer create_backup` da.
 
 Es läuft immer nur eine Sicherung: CLI, App und die Sicherung vor einer Migration nehmen dieselbe
 Sperre `$XDG_DATA_HOME/steuererklaerung/backup.lock` (Prozess-ID, Startzeit, Anlass). Ein zweiter
@@ -59,21 +59,21 @@ post-quantum-hybrid). Ohne Archivschlüssel bleibt alles beim Ordner.
 ### Einrichten
 
 ```
-steuer backup key init [--dir <ordner>] [--keyring]
+steuer init_archive_key [--dir <ordner>] [--keyring] [--stdin passphrase]
 ```
 
 - erzeugt den Schlüssel und trägt nur den **Empfänger** in die Benutzereinstellungen ein
   (`settings.json`, Abschnitt `backup.recipient`; kein Geheimnis). Eine Instanz ohne UI braucht nur
   diesen Wert, um Sicherungen zu schreiben, die sie selbst nicht lesen kann.
-- schlägt eine **Passphrase** aus sechs zufälligen Wörtern vor (EFF-Wortliste); Enter übernimmt sie,
-  oder eine eigene tippen. Abgelehnt werden: weniger als 12 Zeichen, weniger als 6 verschiedene
+- erzeugt eine **Passphrase** aus sechs zufälligen Wörtern (EFF-Wortliste) und nennt sie einmal in der
+  Antwort (`generatedPassphrase`). Mit `--stdin passphrase` gibst du eine eigene ein. Abgelehnt werden: weniger als 12 Zeichen, weniger als 6 verschiedene
   Zeichen, nur Ziffern, Buchstaben- oder Tastaturreihen, gängige Passwörter.
-- druckt das **Wiederherstellungsblatt** (Schlüssel im Klartext, Kennung, QR-Code): ausdrucken und
-  sicher aufbewahren.
+- nennt in der Antwort, was auf das **Wiederherstellungsblatt** gehört: den Schlüssel (`identity`) und die
+  Kennung (`fingerprint`). Ausdrucken und sicher aufbewahren, nie digital ablegen.
 - legt neben die Sicherungen `steuer-archive-key.age`, die mit der Passphrase geschützte
   Schlüsseldatei. `--keyring` legt zusätzlich eine Kopie im Schlüsselbund ab.
 
-`steuer backup key rotate` erzeugt einen neuen Schlüssel für neue Sicherungen; die Schlüsseldatei
+`steuer rotate_archive_key` erzeugt einen neuen Schlüssel für neue Sicherungen; die Schlüsseldatei
 behält die alten, ältere Sicherungen bleiben lesbar. Die Kennung (Kurz-Hash des Empfängers) steht auf dem Blatt. Die Oberfläche zum Einrichten und die
 Anzeige der Kennung in den Einstellungen folgen später.
 
@@ -91,10 +91,11 @@ Anzeige der Kennung in den Einstellungen folgen später.
 ### Wiederherstellen
 
 ```
-steuer backup restore <datei.steuer-backup.tar.age> --identity-file <schlüsseldatei> [--keyring] [--data-dir <leer>]
+steuer restore_backup --file <datei.steuer-backup.tar.age> --identityFile <schlüsseldatei> --stdin passphrase [--dataDir <leer>]
 ```
 
-Die Passphrase wird abgefragt (nie als Argument). Das Ziel muss **leer** sein; sonst bricht der
+Mit `--stdin passphrase` wird die Passphrase am Terminal verdeckt abgefragt (nie als Argument). Statt der
+Schlüsseldatei geht `--keyring`. Das Ziel muss **leer** sein; sonst bricht der
 Befehl ab, die aktuellen Daten werden nicht angefasst oder verschoben.
 
 **Ohne die App**, mit dem Standardwerkzeug `age` und `tar` (Schlüssel aus dem Blatt in eine Datei):
@@ -121,5 +122,5 @@ eine Aktion, bei der ein falscher Klick den neueren Stand kostet. So geht es:
    - ggf. `ledger.db` → nach `LEDGER_DB_PATH`.
    Keine `ledger.db-wal`/`-shm` vom alten Stand daneben liegen lassen.
 4. **`.env` prüfen** — sie war nicht in der Sicherung und gilt unverändert weiter.
-5. **Starten und prüfen,** z. B. `steuer backup list` und eine Buchungsansicht. Erst danach den
+5. **Starten und prüfen,** z. B. `steuer list_backups` und eine Buchungsansicht. Erst danach den
    beiseitegelegten Stand löschen.

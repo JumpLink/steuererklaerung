@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eu.jumplink.Steuererklaerung\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/steuererklaerung/issues\n"
-"POT-Creation-Date: 2026-12-24 18:08+0100\n"
+"POT-Creation-Date: 2026-12-24 18:17+0100\n"
 "PO-Revision-Date: 2026-10-09 19:00+0200\n"
 "Last-Translator: Steuererklärung contributors\n"
 "Language-Team: German\n"
@@ -2488,7 +2488,8 @@ msgstr ""
 
 #: src/core/config/bmf-import.ts:166
 msgid "Name the year to load, or give the saved CSV."
-msgstr "Nenne das Jahr, das geladen werden soll, oder gib die gespeicherte CSV an."
+msgstr ""
+"Nenne das Jahr, das geladen werden soll, oder gib die gespeicherte CSV an."
 
 #: src/core/config/schema/project.ts:62
 msgid "Recurring item “{id}”: project “{project}” does not exist."
@@ -5782,12 +5783,12 @@ msgstr "Unterwegs zum Hauptgerät."
 #: src/frontends/desktop/error-detail-text.ts:25
 msgid ""
 "No configuration found at {path} (looked for {file}, then the old name "
-"{legacy}). Run the setup assistant, or \"steuer config migrate\" to merge "
+"{legacy}). Run the setup assistant, or \"steuer config_migrate\" to merge "
 "old configurations."
 msgstr ""
 "Keine Konfiguration unter {path} gefunden (gesucht wurde {file}, ersatzweise "
 "der alte Name {legacy}). Starte den Einrichtungsassistenten oder führe "
-"„steuer config migrate“ aus, um alte Konfigurationen zusammenzuführen."
+"„steuer config_migrate“ aus, um alte Konfigurationen zusammenzuführen."
 
 #: src/frontends/desktop/error-detail-text.ts:31
 msgid "There is no configuration at {path} to save to."
@@ -5805,10 +5806,10 @@ msgstr "{name} ist kein gültiges JSON: {error}"
 #: src/frontends/desktop/error-detail-text.ts:38
 msgid ""
 "{name} has not been migrated to configuration format v{version} yet. Run "
-"\"steuer config migrate\"."
+"\"steuer config_migrate\"."
 msgstr ""
 "{name} ist noch nicht auf das Konfigurationsformat v{version} migriert. "
-"Führe „steuer config migrate“ aus."
+"Führe „steuer config_migrate“ aus."
 
 #: src/frontends/desktop/error-detail-text.ts:42
 msgid ""

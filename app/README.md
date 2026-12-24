@@ -43,12 +43,12 @@ fallback is what makes the installed app usable at all: launched from the GNOME 
 directory is `/` or `$HOME`, where the old lookup found nothing and reported "kein Manifest
 gefunden". `STEUER_WORKSPACE` and `TRANSACTIONS_DATA_DIR` still override everything.
 
-**Starting from nothing:** `config init --id <id> --name "<Name>"` writes the first manifest
-(creating the directory if needed) and refuses to overwrite an existing one. Further entities with
-`config add-entity`; `config rename-entity` and `config remove-entity` maintain the registry —
+**Starting from nothing:** `steuer apply_entity_setup --draft '{"name": "Muster GbR", "kind": "gbr"}'`
+writes the first manifest (creating the directory if needed), and further entities into an existing one.
+`update_entity` and `remove_entity` maintain the registry —
 removal is guarded by the GoBD lock and un-lists the entity without deleting any of its data.
 
-**First-time upgrade** from the old split files: run `config migrate` once — it assembles the v1
+**First-time upgrade** from the old split files: run `steuer config_migrate` once — it assembles the v1
 manifest, writes a timestamped `steuererklaerung.json.bak-<ts>` backup and **never deletes or modifies**
 the source files.
 
@@ -63,15 +63,15 @@ are `STEUER_WORKSPACE` and `STEUER_DEMO`). Not affected by the rename, and there
 transaction store (`transactions-data/`), the SQLite ledger (`ledger.db`) and `.env` — none of them
 ever carried the project name.
 
-| Subcommand | Description |
-|------------|-------------|
-| `config init --id <id> --name <name> [--kind] [--accounts]` | Write the FIRST manifest with one entity. Refuses to overwrite an existing configuration. |
-| `config add-entity --id <id> --name <name> [--kind] [--accounts]` | Add another entity to the manifest. |
-| `config rename-entity <id> [--new-id] [--name] [--kind] [--accounts]` | Change an entity's id, display name, kind or account globs. |
-| `config remove-entity <id>` | Un-list an entity (GoBD-guarded; transactions, receipts and filings are kept). |
-| `config migrate [--dry-run]` | Assemble `steuererklaerung.json` v1 from the legacy config files (backup written, originals kept). `--dry-run` previews the merged manifest without writing anything. |
-| `config validate` | Load + schema-validate the manifest, report problems. |
-| `config show [--entity <id>]` | Print the resolved config with secrets redacted (one entity, or the whole manifest). |
+| Command | Description |
+|---------|-------------|
+| `apply_entity_setup` | Add an entity: `--draft '{"name": …, "id": …, "kind": "einzelunternehmen\|gbr\|privat", "accounts": [...]}'`. Only the name is required; without an `id` one is derived from it. |
+| `update_entity` | Change the display name, kind or accounts: `--id <id> --patch '{"name": …}'`. The id stays, because bookings and receipts carry it. |
+| `remove_entity` | Un-list an entity (GoBD-guarded; transactions, receipts and filings are kept). |
+| `config_migrate [--dryRun]` | Assemble `steuererklaerung.json` v1 from the legacy config files (backup written, originals kept). `--dryRun` previews the merged manifest without writing anything. |
+| `validate_config` | Load + schema-validate the manifest, report problems. |
+| `show_config [--entityId <id>]` | Print the resolved config with secrets redacted (one entity, or the whole manifest). |
+| `check_apis` | Whether Paperless, Qonto, INWX and FinTS answer; `ok` in the answer is the verdict. |
 
 ## Commands
 
@@ -93,14 +93,6 @@ German commands below, which are being replaced area by area
   runs). Person-only actions are offered. A write lands in the command journal with origin `cli`.
 - **A secret** (PIN, password, token) is never a flag and never taken inside `--input`: it is
   asked for without echo, or read from standard input with `--stdin <field>`.
-
-### check-apis
-
-Test connectivity to all three APIs. Exit 0 if all OK, 1 otherwise.
-
-```bash
-gjsify run start check-apis
-```
 
 ### qonto
 
@@ -630,13 +622,13 @@ Multi-Statement-String — gjsifys `exec()`-Splitter verträgt eingebettete SQL-
 
 | Subcommand | Description |
 |------------|-------------|
-| `ledger init` | Schema anlegen + Stammdaten seeden (3 Entitäten + Kontenrahmen). Idempotent. |
-| `ledger import` | Jede RAW-Buchung aus dem NDJSON-Store ins Hauptbuch übernehmen (idempotenter Upsert). Schreibt **keine** Klassifizierungen. |
-| `ledger status` | Inhalt anzeigen: Schema-Version, Stammdaten- + Buchungszahlen je Konto/Entität. |
+| `ledger_init` | Schema anlegen + Stammdaten seeden (3 Entitäten + Kontenrahmen). Idempotent. |
+| `ledger_import` | Jede RAW-Buchung aus dem NDJSON-Store ins Hauptbuch übernehmen (idempotenter Upsert). Schreibt **keine** Klassifizierungen. |
+| `ledger_status` | Inhalt anzeigen: Schema-Version, Stammdaten- + Buchungszahlen je Konto/Entität. |
 
-### commands
+### Kommando-Journal
 
-**Kommando-Journal** — die Spur aller Schreibvorgänge, die die App verarbeitet hat (ADR 0006,
+Die Spur aller Schreibvorgänge, die die App verarbeitet hat (ADR 0006,
 Punkt 5). Jeder Schreibvorgang läuft als *Kommando*: ein UUIDv7 als Id, die Eingabe gegen das
 Schema der Aktion geprüft, die Aktion ausgeführt, eine Zeile im Journal — `accepted` mit der
 Antwort oder `rejected` mit dem Grund.
@@ -646,9 +638,7 @@ Die Eingaben tragen Steuernummern, Beträge und Belegverweise; eine Liste, die p
 Daten ins Terminal schreibt, landet im Screenshot. `get_command_journal_entry --id <id>` holt **einen** Eintrag mit
 seinen Argumenten — das ist der bewusste Weg dorthin.
 
-| Subcommand | Description |
-|------------|-------------|
-| `commands list` | Die letzten Kommandos (älteste zuerst). Optionen: `--limit <n>` (Default 50), `--json`. |
+`list_command_journal [--limit <n>]` nennt die letzten Kommandos, älteste zuerst (Standard 100).
 
 Die Herkunft (`origin`) sagt, wer geschrieben hat: `mcp` (ein externer Agent am MCP-Server),
 `assistant` (der eingebaute Assistent), `cli`, `desktop`, `web`. Ohne Ledger gibt es keine Zeilen.

@@ -94,7 +94,7 @@ export async function runConfiguredBackup(
     const recipient = settings.backup.recipient;
     if (!recipient) {
         if (opts.encrypt) {
-            throw new BackupError('--encrypt braucht einen Archivschlüssel — erst `backup key init`.', {
+            throw new BackupError('Verschlüsseln braucht einen Archivschlüssel — erst `init_archive_key`.', {
                 code: 'backup-no-recipient',
             });
         }

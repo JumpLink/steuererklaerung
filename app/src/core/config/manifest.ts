@@ -38,7 +38,7 @@ export const LEGACY_MANIFEST_FILENAME = 'buchhaltung.json';
 
 /** Hint appended to every "not migrated yet" error so the user knows the exact next step. */
 const MIGRATE_HINT =
-    'Führe „steuer config migrate" aus, um die Alt-Configs zu einem steuererklaerung.json v1 zusammenzuführen.';
+    'Führe „steuer config_migrate" aus, um die Alt-Configs zu einem steuererklaerung.json v1 zusammenzuführen.';
 
 /**
  * Emit `notice` to stderr exactly once per process, keyed by `key`.
@@ -153,7 +153,7 @@ export function loadManifest(path = getManifestPath()): Manifest {
         // build a second, parallel data set.
         // A distinct TYPE, because "there is no manifest yet" is the FIRST-RUN condition, not a
         // failure: on a fresh installation it is the normal state, and the remedy is the setup
-        // assistant. Only a terminal can act on `steuer config migrate`, so the hint stays in the
+        // assistant. Only a terminal can act on `steuer config_migrate`, so the hint stays in the
         // message for the CLI while a GUI asks `isManifestMissing` and opens the assistant instead.
         throw new ManifestMissingError(
             `Kein Manifest unter ${path} gefunden (gesucht wurde ${MANIFEST_FILENAME}, ersatzweise ` +

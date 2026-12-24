@@ -88,10 +88,10 @@ gibt es gar keine, erscheint die Hinweisseite.
   (`request_submission`, die App fragt die PIN), deine Passwörter, PINs und Schlüssel, die
   Einstellung der Autonomie selbst und die Bankabfrage mit ihrer TAN.
 - **Freigaben.** Eine Anfrage erscheint in der App (Hinweis „Der Assistent bittet um Freigabe“)
-  oder im Terminal: `steuer approvals list | show | approve | reject`. Sie verfällt nach 24
-  Stunden. Eine **Übermittlung an ELSTER** löst der Agent nur aus (`request_submission`); die
+  oder im Terminal: `steuer list_approval_requests --status pending`, `get_approval_request --id …` und
+  `decide_approval_request --id … --decision approved|rejected`. Sie verfällt nach 24 Stunden. Eine **Übermittlung an ELSTER** löst der Agent nur aus (`request_submission`); die
   App zeigt die Zusammenfassung, fragt die Zertifikats-PIN selbst und sendet. Die PIN sieht der
-  Agent nie. `approve` funktioniert nur an einem echten Terminal, auch bei anderen Anfragen,
+  Agent nie. `decide_approval_request` läuft nur an einem echten Terminal und fragt dort nach, `--yes` ersetzt das nicht,
   damit der Agent seine eigene Anfrage nicht über eine Shell freigeben kann.
 - **Eigenes Datenverzeichnis.** lotsman schreibt seine Sitzungen **nicht** nach
   `$XDG_DATA_HOME/lotsman`, sondern in ein Unterverzeichnis des Datenverzeichnisses *dieser* App

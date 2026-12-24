@@ -21,9 +21,6 @@ import { hideBin } from 'yargs/helpers';
 import type { CommandModule } from 'yargs';
 
 import {
-    approvalsCommand,
-    backupCommand,
-    checkApisCommand,
     qontoCommand,
     paperlessCommand,
     syncCommand,
@@ -35,11 +32,7 @@ import {
     camtExportCommand,
     transactionsCommand,
     reconcileCommand,
-    ledgerCommand,
     webCommand,
-    demoCommand,
-    configCommand,
-    commandsCommand,
     serveCommand,
 } from './index.ts';
 import { catalogCommands, catalogHelp } from './catalog-commands.ts';
@@ -60,7 +53,6 @@ import { APP_VERSION } from '../desktop/constants.ts';
  * would be invisible, because the parity test would compare the table with the wrong tree.
  */
 export const CLI_COMMAND_MODULES: CommandModule[] = [
-    checkApisCommand,
     qontoCommand,
     qontoExportCommand,
     paperlessCommand,
@@ -72,13 +64,7 @@ export const CLI_COMMAND_MODULES: CommandModule[] = [
     camtExportCommand,
     transactionsCommand,
     reconcileCommand,
-    ledgerCommand,
     webCommand,
-    demoCommand,
-    configCommand,
-    approvalsCommand,
-    backupCommand,
-    commandsCommand,
     serveCommand,
 ];
 

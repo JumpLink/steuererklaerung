@@ -203,7 +203,7 @@ define(
         name: 'update_entity',
         group: 'workspace',
         description:
-            'Update an entity in the manifest (the workspace registry): its display name, its tax numbers, its notes. Merges — fields you leave out are preserved. Returns the updated entity.',
+            'Update an entity in the manifest (the workspace registry): its display name, its kind, its accounts. The id stays, because the bookings carry it. Merges — fields you leave out are preserved. Returns the updated entity.',
         schemaVersion: 1,
         input: s.updateEntityInput,
         effects: 'local',
@@ -1681,6 +1681,7 @@ define(
         personOnly: true,
         personOnlyReason:
             "It decides the assistant's own approval requests, so an agent could approve the writes it queued itself. Only the person decides a request.",
+        terminalOnly: true,
         effects: 'local',
         onCopy: 'here',
         run: (input) => decideApprovalRequest(input.id, input.decision),
@@ -1696,14 +1697,14 @@ define(
         name: 'apply_entity_setup',
         group: 'workspace',
         description:
-            'Write a new entity into the manifest: its name, its kind (private or business), the accounts it takes over and its per-entity sections. One validated write — on failure nothing lands on disk. Returns the id of the new entity.',
-        schemaVersion: 1,
+            'Write a new entity into the manifest: its name, its kind (private or business), the accounts it takes over and its per-entity sections. Creates the manifest when there is none yet. Only the name is required. One validated write — on failure nothing lands on disk. Returns the id of the new entity.',
+        schemaVersion: 2,
         input: s.entitySetupInput,
         personOnly: true,
         personOnlyReason:
             'It writes a new entity with its accounts and its sections — a new workspace where the data goes.',
         effects: 'local',
-        run: (input) => applyEntitySetup(input.draft as never, input.path ?? getManifestPath()),
+        run: (input) => applyEntitySetup(input.draft, input.path ?? getManifestPath()),
     }),
 );
 
@@ -2349,12 +2350,14 @@ define(
         name: 'create_backup',
         group: 'workspace',
         description:
-            'Back up now: the manifest, the invoices, the transaction store and the ledger go into an archive in the CONFIGURED backup folder. The folder, the retention and the archive key are the person’s own settings — the caller chooses none of them. With a configured key the archive is encrypted to it. Returns the archive’s path and what it holds.',
-        schemaVersion: 1,
+            'Back up now: the manifest, the invoices, the transaction store and the ledger go into an archive in the CONFIGURED backup folder. The folder, the retention and the archive key come from the person’s settings. With a configured key the archive is encrypted to it; `encrypt` refuses when there is none. Returns the archive’s path and what it holds.',
+        schemaVersion: 2,
         input: s.createBackupInput,
         effects: 'external',
         onCopy: 'here',
-        run: (input) => runConfiguredBackup({ reason: input.reason }),
+        // Where the books are copied to and which old copies go is the person's call.
+        agentOmittedFields: ['root', 'keep'],
+        run: (input) => runConfiguredBackup(input),
     }),
 );
 

@@ -101,7 +101,7 @@ export class DmsUnsupportedError extends ConfigError {
  * There is no manifest yet — the FIRST-RUN condition, not a failure.
  *
  * On a fresh installation it is the normal state of the world, and the remedy is the setup
- * assistant, not the `steuer config migrate` the message names for a terminal. Measured on a real
+ * assistant, not the `steuer config_migrate` the message names for a terminal. Measured on a real
  * package install: the assistant opened correctly, and behind it the Übersicht showed the CLI
  * command as its whole explanation.
  */

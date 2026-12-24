@@ -1,4 +1,3 @@
-export * from './check-apis.ts';
 export * from './qonto.ts';
 export * from './paperless/index.ts';
 export * from './sync/index.ts';
@@ -10,11 +9,5 @@ export * from './qonto-export.ts';
 export * from './camt-export.ts';
 export * from './transactions.ts';
 export * from './reconcile.ts';
-export * from './ledger.ts';
 export * from './web.ts';
-export * from './demo.ts';
-export * from './config.ts';
-export * from './approvals.ts';
-export * from './backup.ts';
-export * from './commands.ts';
 export * from './serve.ts';

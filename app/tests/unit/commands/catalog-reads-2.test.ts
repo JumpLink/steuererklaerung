@@ -23,7 +23,7 @@ import { join } from 'node:path';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 
-import { listCommands, migrate, openLedger, upsertAccount } from '@steuererklaerung/store';
+import { ledgerDbPath, listCommands, migrate, openLedger, upsertAccount } from '@steuererklaerung/store';
 import type { UnifiedTransaction } from '@steuererklaerung/store';
 
 import { writeManifestFixture, type FixtureEntity } from '../../helpers/manifest-fixture.ts';
@@ -244,9 +244,16 @@ export default async () => {
             expect(JSON.stringify(config)).not.toContain('"token":');
         });
 
-        await it('reads the command journal as data', async () => {
-            const journal = (await runAction('list_command_journal', { limit: 10 }, RUN)) as unknown[];
-            expect(Array.isArray(journal)).toBe(true);
+        await it('lists the last commands of the journal, and never their arguments', async () => {
+            for (const name of ['Erste', 'Zweite', 'Dritte']) {
+                await runAction('save_contact', { entityId: 'privat', name, iban: 'DE00' }, RUN);
+            }
+            const journal = (await runAction('list_command_journal', { limit: 2 }, RUN)) as { seq: number }[];
+            const last = readJournal(ledgerDbPath())
+                .slice(-2)
+                .map((row) => row.seq);
+            expect(journal.map((row) => row.seq)).toStrictEqual(last);
+            expect(JSON.stringify(journal)).not.toContain('DE00');
         });
 
         await it('reads the projects of an entity', async () => {

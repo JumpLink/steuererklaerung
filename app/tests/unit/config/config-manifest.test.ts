@@ -64,7 +64,7 @@ export default async () => {
         });
 
         await it('loadManifest FAILS LOUD on a not-yet-migrated legacy registry (hints at migrate)', async () => {
-            expect(() => loadManifest(join(dir, 'steuererklaerung.json'))).toThrow(/config migrate|migrate/);
+            expect(() => loadManifest(join(dir, 'steuererklaerung.json'))).toThrow(/config_migrate/);
         });
 
         await it('(a) round-trip: resolved elster/est/paperless equal what the OLD loaders produce', async () => {

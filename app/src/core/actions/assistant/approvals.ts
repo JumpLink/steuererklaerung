@@ -157,7 +157,7 @@ export function completeApprovalRequest(
     return withDb(opts, (db) => completeApproval(db, id, status, result, nowOf(opts).toISOString()));
 }
 
-/** Pending requests, newest first — what the desktop dialog and `steuer approvals list` show. */
+/** Pending requests, newest first — what the desktop dialog shows. */
 export function pendingApprovals(opts: ApprovalStoreOptions = {}): ApprovalRecord[] {
     return listApprovalRequests('pending', opts);
 }

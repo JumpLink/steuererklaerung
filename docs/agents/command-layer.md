@@ -612,7 +612,7 @@ The table has one row per **hand-written** CLI leaf command, and shrinks with th
 commands need no row (see `cli-from-catalog.md`). The CLI column of the tables above keeps the name a
 command had when its action was made. The current split:
 
-- **165 `catalog`** — the command goes through a catalog action.
+- **143 `catalog`** — the command goes through a catalog action.
 - **0 `tool`** — every command has a catalog action now.
 - **3 `exempt`** — `mcp`, `web` and `serve`, all `local-file`.
 - **0 `gap`** — none left.
@@ -925,8 +925,8 @@ interaction**, and the agent only asks.
    minus anything secret (`stripSecrets`), plus a note that the bank parameters were saved locally
    (balance/transactions/sync save the banking data exactly like the CLI).
 
-There is **no bare approve** for this kind: `decideApprovalRequest` refuses it, and so does
-`steuer approvals approve` ("the app must run it"); `reject` works everywhere. A cancelled TAN
+There is **no bare approve** for this kind: `decideApprovalRequest` refuses it from every frontend;
+rejecting works everywhere. A cancelled TAN
 dialog or a bank error completes the row as `failed` with a one-line, bank-safe message (the PIN
 and anything `pin=…` blanked, no protocol dump). `request_bank_fetch` is a self-queueing tool
 (`SELF_QUEUEING_TOOLS`), not an approval tool: the request **is** the approval.
@@ -1078,8 +1078,8 @@ command the person enters the secret for again.
 
 ## Reading the journal
 
-`steuer commands list [--limit N] [--json]` shows seq, time, origin, action and status — **never
-the input**. The inputs carry tax numbers, amounts and document references, and a listing that
+`steuer list_command_journal [--limit N]` shows seq, time, origin, action and status — **never
+the input**, for an agent as well. The inputs carry tax numbers, amounts and document references, and a listing that
 dumps them into a terminal ends up in a screenshot. `steuer get_command_journal_entry --id <id>`
 prints **one** entry with its input — the deliberate way to see it.
 

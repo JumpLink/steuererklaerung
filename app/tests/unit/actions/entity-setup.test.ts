@@ -26,6 +26,7 @@ import {
     newEntitySetupDraft,
     nextEntitySetupPage,
 } from '../../../src/core/actions/entity-setup.ts';
+import { runAction } from '../../../src/core/commands/catalog/run.ts';
 import { loadManifest } from '../../../src/core/config/index.ts';
 import { writeManifestFixture } from '../../helpers/manifest-fixture.ts';
 
@@ -209,6 +210,18 @@ export default async () => {
             expect(created?.dms?.paperless?.token).toBe('tok-1');
             // The exact key moved; the glob stays with its owner.
             expect(after.entities.find((e) => e.id === 'muster')?.accounts).toStrictEqual(['qonto:*']);
+        });
+
+        await it('creates a manifest from a name alone, and takes the id the person names', async () => {
+            const fresh = join(dir, 'new', 'steuererklaerung.json');
+            const add = (draft: object) => runAction('apply_entity_setup', { draft, path: fresh }, { origin: 'cli' });
+            expect(await add({ name: 'Muster GbR' })).toBe('muster-gbr');
+            expect(await add({ name: 'Zweite Firma', id: 'zwei', kind: 'gbr' })).toBe('zwei');
+            await expect(add({ name: 'Dritte', id: 'zwei' })).rejects.toThrow(/zwei/);
+            expect(loadManifest(fresh).entities.map((e) => [e.id, e.kind])).toStrictEqual([
+                ['muster-gbr', 'einzelunternehmen'],
+                ['zwei', 'gbr'],
+            ]);
         });
 
         await it('assigns an account and reports a glob that still matches', async () => {

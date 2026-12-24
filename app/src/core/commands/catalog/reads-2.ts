@@ -126,7 +126,6 @@ export const READ_ACTIONS_2 = {
 
     /**
      * The approval requests the assistant queued — the writes waiting for the person's nod.
-     * The CLI's `approvals list` calls the same `listApprovalRequests`.
      */
     list_approval_requests: defineCatalogAction({
         group: 'workspace',
@@ -146,7 +145,7 @@ export const READ_ACTIONS_2 = {
     }),
 
     /**
-     * One approval request, by id. The CLI's `approvals show` calls the same `getApprovalRequest`.
+     * One approval request, by id.
      */
     get_approval_request: defineCatalogAction({
         group: 'workspace',
@@ -166,16 +165,22 @@ export const READ_ACTIONS_2 = {
 
     /**
      * The journal of the commands that ran: what was written, by whom, when, and whether it
-     * succeeded. The CLI's `commands list` calls the same `commandJournal`.
+     * succeeded.
      */
     list_command_journal: defineCatalogAction({
         group: 'workspace',
         name: 'list_command_journal',
         description:
-            'Read the command journal: every write that ran, with its action, its origin, its result and the time it ran. Read-only: nothing is written and nothing is journaled. Returns the entries as data.',
+            'Read the last commands of the journal, oldest first: which write ran, from where, when, and whether it was accepted. Never the arguments — get_command_journal_entry shows one command with them. Read-only: nothing is written and nothing is journaled.',
         schemaVersion: 1,
         input: z.object({
-            limit: z.number().int().min(1).max(1000).optional().describe('How many rows to return at most.'),
+            limit: z
+                .number()
+                .int()
+                .min(1)
+                .max(1000)
+                .optional()
+                .describe('How many of the last rows to return. Default 100.'),
         }),
         effects: 'read',
         network: false,
@@ -331,8 +336,7 @@ export const READ_ACTIONS_2 = {
     // ── The ledger ───────────────────────────────────────────────────────────────────────────
 
     /**
-     * The state of the ledger: the accounts, the transactions, the periods. The CLI's
-     * `ledger status` calls the same `ledgerStatusReport`.
+     * The state of the ledger: the accounts, the transactions, the periods.
      */
     ledger_status: defineCatalogAction({
         group: 'workspace',
@@ -373,8 +377,7 @@ export const READ_ACTIONS_2 = {
     }),
 
     /**
-     * The resolved configuration, with the secrets redacted. The CLI's `config show` calls the
-     * same `loadManifest` + `resolveEntity` and redacts with the same `redactSecrets`.
+     * The resolved configuration, with the secrets redacted.
      */
     show_config: defineCatalogAction({
         group: 'workspace',
@@ -403,7 +406,7 @@ export const READ_ACTIONS_2 = {
     }),
 
     /**
-     * The schema check of the configuration. The CLI's `config validate` checks the same manifest.
+     * The schema check of the configuration.
      */
     validate_config: defineCatalogAction({
         group: 'workspace',
@@ -444,7 +447,7 @@ export const READ_ACTIONS_2 = {
     // ── The API probe ────────────────────────────────────────────────────────────────────────
 
     /**
-     * Whether the configured back-ends answer. The CLI's `check-apis` calls the same probes.
+     * Whether the configured back-ends answer.
      */
     check_apis: defineCatalogAction({
         group: 'workspace',

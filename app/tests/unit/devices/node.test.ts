@@ -46,8 +46,11 @@ async function dial(port: number, files: DeviceFiles): Promise<TLSSocket> {
 
 /** Ask for the WebSocket and wait for the answer; false when the connection was closed instead. */
 function upgrade(socket: TLSSocket): Promise<boolean> {
+    // The other side may have closed already; then no event comes any more.
+    if (socket.destroyed || socket.readableEnded) return Promise.resolve(false);
     const answer = new Promise<boolean>((resolve) => {
         socket.once('data', (data: Uint8Array) => resolve(new TextDecoder().decode(data).includes(' 101 ')));
+        socket.once('end', () => resolve(false));
         socket.once('close', () => resolve(false));
     });
     socket.write(

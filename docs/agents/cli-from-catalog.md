@@ -45,6 +45,8 @@ The CLI is **the person at the terminal**. So:
   the terminal the person *is* deciding. Instead, an action with `approval: true` or
   `destructive: true` asks `y/N` on a TTY; `--yes` answers it; without a TTY and without `--yes`
   the call is refused (exit `3`).
+- **`terminalOnly`** is stricter: the question is asked on a terminal, and `--yes` does not answer it.
+  `decide_approval_request` has it, because an agent with a shell would otherwise approve its own requests.
 - **`personOnly` actions are offered** — they exist for exactly this caller.
 - **A secret field is never a flag** (it would land in the shell history). The fields
   `secretFieldsOf()` names are read from the TTY without echo, or from stdin with `--stdin
@@ -121,9 +123,10 @@ Like step 2c, one PR per area, each green on its own:
    lets the number fall.
 2. **The exempt rows** become actions (table above), so the generator covers them.
 3. **One PR per area** deletes the German commands of that area and switches every consumer in
-   the repo (`app/dev/*.sh`, `docs/app/`, READMEs, AGENTS.md). Gone so far: `belege`, `bmf-kurse`,
-   `buchungen`, `contacts`, `contracts`, `filing`, `finanzierung`, `fristen`, `frei-verfuegbar`,
-   `hinweise`, `laufende-kosten`, `projects`, `time`, `umsatz-aufstellung`, `zve`.
+   the repo (`app/dev/*.sh`, `docs/app/`, READMEs, AGENTS.md). Gone so far: `approvals`,
+   `backup`, `belege`, `bmf-kurse`, `buchungen`, `check-apis`, `commands`, `config`, `contacts`,
+   `contracts`, `demo`, `filing`, `finanzierung`, `fristen`, `frei-verfuegbar`, `hinweise`,
+   `laufende-kosten`, `ledger`, `projects`, `time`, `umsatz-aufstellung`, `zve`.
 4. **The tear-down**: the hand-written command modules, `parity.ts` (the CLI *is* the catalog
    then), the ratchet.
 

@@ -224,6 +224,13 @@ export interface ActionDefinition extends ActionGuards {
      */
     personOnlyReason?: string;
     /**
+     * True when the CLI runs this action only on a terminal, after a y/N that `--yes` cannot answer.
+     *
+     * The other person-only actions may run from a script the person wrote. This one may not: an agent
+     * with a shell would otherwise decide its own approval requests.
+     */
+    terminalOnly?: boolean;
+    /**
      * True when an AGENT may call this action although its input carries a secret — because the
      * agent's tool does NOT carry that secret.
      *
@@ -340,6 +347,8 @@ export function defineAction<Shape extends z.ZodRawShape>(
         personOnly?: boolean;
         /** Why only the person may run it. REQUIRED when `personOnly` is set. */
         personOnlyReason?: string;
+        /** True when the CLI runs it only on a terminal — see {@link ActionDefinition.terminalOnly}. */
+        terminalOnly?: boolean;
         /** True when an agent may call this action although its input carries a secret — see {@link ActionDefinition.agentOmitsSecrets}. */
         agentOmitsSecrets?: boolean;
         /** The fields the agent's tool drops besides the secrets — see {@link ActionDefinition.agentOmittedFields}. */
@@ -442,6 +451,7 @@ export function defineAction<Shape extends z.ZodRawShape>(
         primaryOnly: definition.primaryOnly,
         personOnly: definition.personOnly,
         personOnlyReason: definition.personOnlyReason,
+        terminalOnly: definition.terminalOnly,
         agentOmitsSecrets: definition.agentOmitsSecrets,
         agentOmittedFields: definition.agentOmittedFields,
         approval: definition.approval,
