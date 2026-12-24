@@ -22,10 +22,14 @@ import {
 } from './time-invoice.ts';
 import { reconcileAfterFinalize } from './recurring-invoices.ts';
 import { clearRechnungProjekt, setRechnungProjekt } from './rechnung-projekt.ts';
+import { entityAccountKeys } from './entity-accounts.ts';
+import { linkedPayment, linkInvoicePayment, requireCredit } from './invoices/payment-link.ts';
 import { requireInvoicingBackend } from '../invoices/backend-gate.ts';
+import { _, fmt } from '../lib/i18n.ts';
 import {
     type CreateInvoiceInput,
     type InvoiceCapabilities,
+    type InvoiceCapabilityNote,
     makeOutgoingInvoiceProvider,
     type OutgoingInvoiceDetail,
     type OutgoingInvoiceDraft,
@@ -183,8 +187,11 @@ export function getInvoiceCapabilities(
     return { providerType: provider.type, providerName: provider.name, capabilities: provider.capabilities };
 }
 
-function unsupported(provider: OutgoingInvoiceProvider, what: string): Error {
-    return new Error(`Provider „${provider.name}" unterstützt ${what} nicht.`);
+/** The refusal of a missing capability, with the back-end's reason where it gives one. */
+function unsupported(provider: OutgoingInvoiceProvider, what: string, capability?: InvoiceCapabilityNote): Error {
+    const refusal = fmt(_('{provider} does not support this: {what}.'), { provider: provider.name, what });
+    const reason = capability ? provider.capabilities.notes[capability] : undefined;
+    return new Error(reason ? `${refusal} ${reason}` : refusal);
 }
 
 /** List issued invoices for an entity (newest first). */
@@ -202,8 +209,11 @@ export async function getOutgoingInvoice(
     path?: string,
 ): Promise<OutgoingInvoiceDetail | null> {
     const provider = providerFor(entityId, path);
-    if (!provider.getInvoice) throw unsupported(provider, 'die Detailansicht');
-    return provider.getInvoice(id);
+    if (!provider.getInvoice) throw unsupported(provider, _('the detail view'));
+    const detail = await provider.getInvoice(id);
+    // Qonto does not know the settling transaction; the app keeps that link itself.
+    if (detail && !detail.paidTxId) return { ...detail, paidTxId: linkedPayment(entityId, id) };
+    return detail;
 }
 
 /** Project and time entries a draft is saved with (self back-end for the time entries). */
@@ -230,7 +240,7 @@ export async function saveOutgoingInvoiceDraft(
     }
     let draft: OutgoingInvoiceDraft;
     if (id) {
-        if (!provider.updateDraft) throw unsupported(provider, 'das Bearbeiten von Entwürfen');
+        if (!provider.updateDraft) throw unsupported(provider, _('editing a draft'), 'editDraft');
         draft = await provider.updateDraft(id, input);
     } else {
         draft = await provider.createDraft(input);
@@ -251,7 +261,7 @@ export async function saveOutgoingInvoiceDraft(
 /** Delete a DRAFT invoice; its reserved time entries stay open. */
 export async function deleteOutgoingInvoiceDraft(entityId: string, id: string, path?: string): Promise<void> {
     const provider = providerFor(entityId, path);
-    if (!provider.deleteDraft) throw unsupported(provider, 'das Löschen von Entwürfen');
+    if (!provider.deleteDraft) throw unsupported(provider, _('deleting a draft'), 'deleteDraft');
     await provider.deleteDraft(id);
     releaseTimeOfDraft(entityId, id);
     clearRechnungProjekt(entityId, id);
@@ -267,7 +277,7 @@ export async function finalizeOutgoingInvoice(
     path?: string,
 ): Promise<OutgoingInvoiceSummary> {
     const provider = providerFor(entityId, path);
-    if (!provider.finalize) throw unsupported(provider, 'das Festschreiben');
+    if (!provider.finalize) throw unsupported(provider, _('finalizing'), 'finalize');
     checkTimeBeforeFinalize(entityId, id);
     const summary = await provider.finalize(id);
     settleTimeOnFinalize(entityId, id);
@@ -276,15 +286,23 @@ export async function finalizeOutgoingInvoice(
     return summary;
 }
 
-/** Mark an open invoice paid (optionally linking the settling transaction). */
+/**
+ * Mark an open invoice paid, optionally linking the credit that settled it. Without a date the credit's
+ * booking date counts. The same credit may settle several invoices: mark each of them with it.
+ */
 export async function markOutgoingInvoicePaid(
     entityId: string,
     id: string,
     opts: { txId?: string; paidAt?: string; path?: string } = {},
 ): Promise<OutgoingInvoiceSummary> {
     const provider = providerFor(entityId, opts.path);
-    if (!provider.markPaid) throw unsupported(provider, 'die Zahlungsmarkierung');
-    return provider.markPaid(id, { txId: opts.txId, paidAt: opts.paidAt });
+    if (!provider.markPaid) throw unsupported(provider, _('marking as paid'), 'markPaid');
+    // Looked up even when the date is given, so a mistyped id is refused instead of linked.
+    const credit = opts.txId ? requireCredit(entityAccountKeys(entityId, opts.path), opts.txId) : null;
+    const paidAt = opts.paidAt ?? credit?.bookingDate.slice(0, 10);
+    const summary = await provider.markPaid(id, { txId: opts.txId, paidAt });
+    if (opts.txId && provider.type === 'qonto') linkInvoicePayment(entityId, id, opts.txId);
+    return summary;
 }
 
 /** Cancel an invoice via a storno counter-invoice. */
@@ -294,7 +312,7 @@ export async function cancelOutgoingInvoice(
     opts: { reason?: string; path?: string } = {},
 ): Promise<{ storno: OutgoingInvoiceSummary; original: OutgoingInvoiceSummary }> {
     const provider = providerFor(entityId, opts.path);
-    if (!provider.cancel) throw unsupported(provider, 'das Stornieren');
+    if (!provider.cancel) throw unsupported(provider, _('cancelling'), 'cancelStorno');
     return provider.cancel(id, { reason: opts.reason });
 }
 
@@ -305,7 +323,7 @@ export async function getOutgoingInvoicePdf(
     path?: string,
 ): Promise<OutgoingInvoiceFile | null> {
     const provider = providerFor(entityId, path);
-    if (!provider.getPdf) throw unsupported(provider, 'den PDF-Abruf');
+    if (!provider.getPdf) throw unsupported(provider, _('fetching the PDF'), 'pdf');
     return provider.getPdf(id);
 }
 
@@ -330,6 +348,6 @@ export async function getOutgoingInvoiceXml(
     path?: string,
 ): Promise<OutgoingInvoiceFile | null> {
     const provider = providerFor(entityId, path);
-    if (!provider.getXml) throw unsupported(provider, 'den XRechnung-Export');
+    if (!provider.getXml) throw unsupported(provider, _('the XRechnung export'), 'xml');
     return provider.getXml(id);
 }

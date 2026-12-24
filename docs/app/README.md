@@ -117,6 +117,21 @@ denselben Grund als Fehler und legen nichts an. Lösung: unter Einstellungen →
 zuordnen oder das Rechnungs-Backend auf „Selbst" stellen. Ist nichts eingestellt, wählt die App das Backend
 selbst: Qonto mit Qonto-Konto, sonst das eigene.
 
+**Qonto-Rechnungen verwalten:** Das Detail zeigt Positionen, Beträge und Empfänger auch für Qonto. Dort und per
+CLI/MCP kannst du
+
+- eine offene Rechnung **als bezahlt markieren**, auf Wunsch mit der Buchung, die sie bezahlt hat. Ohne Datum gilt
+  das Buchungsdatum. Ein Zahlungseingang kann mehrere Rechnungen begleichen: markiere jede mit derselben Buchung.
+  Die Qonto-API kennt kein Feld für die Buchung, deshalb merkt sich die App die Verknüpfung selbst (Tabelle
+  `invoice_payments`).
+- eine offene Rechnung **stornieren**: Die App bucht in Qonto eine Gutschrift über den vollen Betrag, Qonto setzt
+  die Rechnung dann auf storniert. `cancel_qonto_invoice` zeigt die Gutschrift erst als Vorschau und bucht nur mit
+  `confirm`. Bezahlte Rechnungen, Anzahlungs- und Teilrechnungen, Lastschriften und Rechnungen mit festem Rabatt
+  lehnt die App ab, weil sie sie nicht genau spiegeln kann; die stornierst du in Qonto.
+- einen **Entwurf löschen**.
+
+`get_invoice_capabilities` nennt unter `notes` je Lücke den Grund.
+
 **Per E-Mail senden:** Im Detail jeder abgeschlossenen Rechnung (Qonto wie eigenes Backend) schickt die App
 die Rechnung über den SMTP-Zugang der Entität, mit dem PDF im Anhang, nach Vorschau und Bestätigung. Das
 Versandkonto richtest du einmal unter Einstellungen → Anbindungen → E-Mail-Versand ein (Server, Port,
@@ -137,7 +152,9 @@ vermerkt, auch ein Fehlschlag mit seiner Ursache: Zeitpunkt, Von, An, Betreff, M
 Text, kein Anhang, keine Zugangsdaten. Der Versanddialog zeigt „Achtung: schon gesendet am …" und listet die
 bisherigen Versendungen. Ob Qonto selbst eine Rechnung per Mail verschickt hat, gibt die Qonto-API nicht her
 (Rechnungsobjekt: [Doku](https://docs.qonto.com/api-reference/business-api/expense-management/client-quotes-notes/client-invoices/retrieve-a-client-invoice)),
-deshalb zeigt die App nur, was sie selbst gesendet hat.
+deshalb zeigt die App nur, was sie selbst gesendet hat, und schreibt bei Qonto-Rechnungen nicht „nicht gesendet“.
+`send_qonto_invoice` (Versand durch Qonto, mit Freigabe) trägt jeden Versuch in denselben Verlauf ein und nennt in
+der Vorschau frühere Versendungen.
 
 **Mailvorlagen:** Unter Einstellungen → Anbindungen → E-Mail-Vorlagen legst du benannte Vorlagen an
 (z. B. „Hosting", „Dienstleistung"), je mit Betreff und Text für Du und optional für Sie (leer = Du-Text). Eine

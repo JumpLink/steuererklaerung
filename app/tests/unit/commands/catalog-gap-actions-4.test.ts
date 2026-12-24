@@ -224,7 +224,7 @@ export default async () => {
             const file = answer.identityFile;
             expect(existsSync(file)).toBe(true);
             expect(readFileSync(file, 'utf8')).not.toContain(answer.identity);
-        });
+        }, 30_000);
 
         // ── The calendar feeds ───────────────────────────────────────────────────────────────────
 

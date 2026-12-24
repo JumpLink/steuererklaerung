@@ -25,6 +25,7 @@ import {
     type TimeEntry,
 } from '@steuererklaerung/store';
 import type { InvoiceItemSpec } from '../clients/qonto/client-invoices.ts';
+import { localDay } from '../lib/dates.ts';
 import { formatDuration, toHours } from './time.ts';
 import { withLedger } from './ledger-scope.ts';
 
@@ -172,13 +173,6 @@ export interface TimeLines {
     performanceEnd: string;
     entryIds: string[];
     net: number;
-}
-
-/** Local calendar day of an ISO timestamp: an entry started at 00:30 local time belongs to that day, not to the UTC one. */
-export function localDay(iso: string): string {
-    const d = new Date(iso);
-    const pad = (n: number) => String(n).padStart(2, '0');
-    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
 
 /**

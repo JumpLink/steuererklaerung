@@ -51,6 +51,7 @@ export * from "./project-links/types.ts";
 export * from "./project-links/repo.ts";
 export * from "./invoice-projects/types.ts";
 export * from "./invoice-projects/repo.ts";
+export * from "./invoice-payments/repo.ts";
 
 // Belege aus einem Mail-Ordner: where the last fetch stopped (UID + UIDVALIDITY) and what it said
 export * from "./mail-eingang/types.ts";

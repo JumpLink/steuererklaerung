@@ -146,6 +146,25 @@ async function applyEstIntake(
 /** `?entity=…&year=…` — every data endpoint is scoped to one firm + year. */
 const q = (entity: string, year: number) => `entity=${encodeURIComponent(entity)}&year=${year}`;
 
+const invoiceUrl = (entity: string, id: string, action: string): string =>
+    `/api/invoices/${encodeURIComponent(id)}/${action}?entity=${encodeURIComponent(entity)}`;
+
+/**
+ * Wait for an invoice job (≤ ~2 min). The first looks come quickly, because the app's own back-end
+ * answers at once; only Qonto takes longer.
+ */
+async function invoiceJob<T>(start: Promise<{ jobId: string }>): Promise<T> {
+    const { jobId } = await start;
+    const deadline = Date.now() + 120_000;
+    for (let wait = 50; Date.now() < deadline; wait = Math.min(wait * 2, 1000)) {
+        await sleep(wait);
+        const job = await get<{ status: string; result?: T; error?: string }>(`/api/invoice-jobs/${jobId}`);
+        if (job.status === 'done') return job.result as T;
+        if (job.status === 'error') throw new Error(job.error || 'Die Aktion ist fehlgeschlagen.');
+    }
+    throw new Error('Zeitüberschreitung: Es kam keine Antwort.');
+}
+
 export const api = {
     meta: () => get<Meta>('/api/meta'),
     transactions: (entity: string, year: number) => get<TransactionsResponse>(`/api/transactions?${q(entity, year)}`),
@@ -313,11 +332,9 @@ export const api = {
     /** The entity back-end + its capabilities (which invoice actions the UI shows). */
     invoiceCapabilities: (entity: string) =>
         get<InvoiceCapabilitiesInfo>(`/api/invoicing/capabilities?entity=${encodeURIComponent(entity)}`),
-    /** Full detail for one invoice (self back-end; local, so a plain GET). */
+    /** Full detail for one invoice. */
     invoiceDetail: (entity: string, id: string) =>
-        get<OutgoingInvoiceDetail>(
-            `/api/invoices/${encodeURIComponent(id)}/detail?entity=${encodeURIComponent(entity)}`,
-        ),
+        invoiceJob<OutgoingInvoiceDetail>(get(invoiceUrl(entity, id, 'detail'))),
     /** URL to open/download the invoice PDF (self renders bytes; Qonto → use inv.url instead). */
     invoicePdfUrl: (entity: string, id: string) =>
         `/api/invoices/${encodeURIComponent(id)}/pdf?entity=${encodeURIComponent(entity)}`,
@@ -330,54 +347,27 @@ export const api = {
     /** URL to download one quarter's USt-VA as the plain ISO-8859-15 XML for the Mein-ELSTER XML-Import. */
     ustvaXmlUrl: (entity: string, year: number, quarter: number) =>
         `/api/ustva/xml?${q(entity, year)}&quarter=${quarter}`,
-    /** Create or (with id) update a draft: POST then poll the job (a Qonto create is outbound). */
-    saveInvoiceDraft: async (
-        entity: string,
-        input: CreateInvoiceInput,
-        id?: string,
-    ): Promise<OutgoingInvoiceDraft> => {
-        const { jobId } = await post<{ jobId: string }>(
-            `/api/invoices/draft?entity=${encodeURIComponent(entity)}`,
-            { id, input },
-        );
-        for (let i = 0; i < 120; i++) {
-            await sleep(1000);
-            const job = await get<{ status: string; draft?: OutgoingInvoiceDraft; error?: string }>(
-                `/api/invoices/draft/${jobId}`,
-            );
-            if (job.status === 'done' && job.draft) return job.draft;
-            if (job.status === 'error') throw new Error(job.error || 'Der Entwurf konnte nicht gespeichert werden.');
-        }
-        throw new Error('Zeitüberschreitung — der Entwurf wurde nicht rechtzeitig gespeichert.');
-    },
-    /** Festschreiben one invoice (self, local) — assigns the number and archives PDF + XML. */
+    /** Create or (with id) update a draft. */
+    saveInvoiceDraft: (entity: string, input: CreateInvoiceInput, id?: string) =>
+        invoiceJob<OutgoingInvoiceDraft>(
+            post(`/api/invoices/draft?entity=${encodeURIComponent(entity)}`, { id, input }),
+        ),
+    /** Festschreiben one invoice: assigns the number and freezes it. */
     finalizeInvoice: (entity: string, id: string) =>
-        post<{ invoice: OutgoingInvoiceSummary }>(
-            `/api/invoices/${encodeURIComponent(id)}/finalize?entity=${encodeURIComponent(entity)}`,
-            {},
-        ).then((r) => r.invoice),
+        invoiceJob<OutgoingInvoiceSummary>(post(invoiceUrl(entity, id, 'finalize'), {})),
     /** Candidate bank transactions that likely settled an open invoice. */
     paymentCandidates: (entity: string, id: string) =>
-        get<{ candidates: PaymentCandidate[] }>(
-            `/api/invoices/${encodeURIComponent(id)}/payment-candidates?entity=${encodeURIComponent(entity)}`,
-        ).then((r) => r.candidates),
-    /** Mark an open invoice paid (self, local), optionally linking the settling transaction. */
+        invoiceJob<PaymentCandidate[]>(get(invoiceUrl(entity, id, 'payment-candidates'))),
+    /** Mark an open invoice paid, optionally linking the settling transaction. */
     markInvoicePaid: (entity: string, id: string, opts: { paidOn?: string; txId?: string }) =>
-        post<{ invoice: OutgoingInvoiceSummary }>(
-            `/api/invoices/${encodeURIComponent(id)}/mark-paid?entity=${encodeURIComponent(entity)}`,
-            opts,
-        ).then((r) => r.invoice),
-    /** Delete a DRAFT invoice (self, local). */
+        invoiceJob<OutgoingInvoiceSummary>(post(invoiceUrl(entity, id, 'mark-paid'), opts)),
+    /** Delete a DRAFT invoice. */
     deleteInvoiceDraft: (entity: string, id: string) =>
-        post<{ ok: boolean }>(
-            `/api/invoices/${encodeURIComponent(id)}/delete?entity=${encodeURIComponent(entity)}`,
-            {},
-        ),
-    /** Cancel an invoice via a storno counter-invoice (self, local). */
+        invoiceJob<void>(post(invoiceUrl(entity, id, 'delete'), {})),
+    /** Cancel an invoice via a storno counter-invoice. */
     cancelInvoice: (entity: string, id: string, reason?: string) =>
-        post<{ storno: OutgoingInvoiceSummary; original: OutgoingInvoiceSummary }>(
-            `/api/invoices/${encodeURIComponent(id)}/cancel?entity=${encodeURIComponent(entity)}`,
-            { reason },
+        invoiceJob<{ storno: OutgoingInvoiceSummary; original: OutgoingInvoiceSummary }>(
+            post(invoiceUrl(entity, id, 'cancel'), { reason }),
         ),
 
     // ── Contacts (parties) ──────────────────────────────────────────────────────────────

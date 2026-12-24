@@ -121,6 +121,9 @@ import classificationRules from './unit/actions/classification-rules.test.ts';
 import recurringPeriod from './unit/actions/recurring-period.test.ts';
 import recurringEmail from './unit/actions/recurring-email.test.ts';
 import qontoFinalize from './unit/actions/qonto-finalize.test.ts';
+import qontoInvoiceLifecycle from './unit/actions/qonto-invoice-lifecycle.test.ts';
+import webGuard from './unit/web/guard.test.ts';
+import qontoMapping from './unit/invoices/qonto-mapping.test.ts';
 import reconcileInvoices from './unit/invoices/reconcile.test.ts';
 import recurringSchedules from './unit/actions/recurring-schedules.test.ts';
 import sendInvoiceEmail from './unit/actions/send-invoice-email.test.ts';
@@ -394,6 +397,9 @@ run({
     recurringPeriod,
     recurringEmail,
     qontoFinalize,
+    qontoInvoiceLifecycle,
+    qontoMapping,
+    webGuard,
     reconcileInvoices,
     recurringSchedules,
     sendInvoiceEmail,

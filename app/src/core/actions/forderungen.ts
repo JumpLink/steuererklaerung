@@ -39,9 +39,10 @@ import type { ForderungenHinweisDaten } from '../invoices/forderungen-hinweis.ts
 import { type MahnungEntwurf, mahnungEntwurf } from '../invoices/mahnung-text.ts';
 import { normalizeInvoiceStatus } from '../invoices/status.ts';
 import { referenceMatches } from '../lib/transactions/reconcile.ts';
-import { entityAccountKeys } from './invoice-payments.ts';
+import { entityAccountKeys } from './entity-accounts.ts';
 import { listOutgoingInvoicesFor } from './outgoing-invoices.ts';
 import { withLedger } from './ledger-scope.ts';
+import { localDay } from '../lib/dates.ts';
 
 export interface ForderungenUebersicht extends Forderungen {
     alter: AltersUebersicht;
@@ -53,12 +54,6 @@ export interface ForderungenOptions {
     today?: string;
     path?: string;
 }
-
-// The owner's calendar day, not UTC's: right after local midnight toISOString() is still yesterday.
-const heute = (): string => {
-    const d = new Date();
-    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-};
 
 /** Reminder history of an entity. READ-ONLY: no ledger yet means no reminder was ever recorded. */
 function ladeMahnungen(entityId: string): ForderungMahnung[] {
@@ -120,7 +115,7 @@ async function ladeEingaben(
 
 /** Open items by age + per-customer payment behaviour for one entity. */
 export async function loadForderungen(entityId: string, opts: ForderungenOptions = {}): Promise<ForderungenUebersicht> {
-    const today = opts.today ?? heute();
+    const today = opts.today ?? localDay();
     const { rechnungen, zahlungen } = await ladeEingaben(entityId, opts);
     const forderungen = offenePosten(rechnungen, zahlungen, ladeMahnungen(entityId), today);
     return {
@@ -192,7 +187,7 @@ export async function entwerfeMahnung(
     stufe: number | undefined,
     opts: ForderungenOptions & { record?: boolean } = {},
 ): Promise<MahnungEntwurfErgebnis> {
-    const today = opts.today ?? heute();
+    const today = opts.today ?? localDay();
     const { rechnungen, zahlungen } = await ladeEingaben(entityId, opts);
     const mahnungen = ladeMahnungen(entityId);
     const posten = findePosten(offenePosten(rechnungen, zahlungen, mahnungen, today), rechnungId);
@@ -242,7 +237,7 @@ export async function markiereMahnungVersandt(
     stufe: number,
     opts: ForderungenOptions & { datum?: string } = {},
 ): Promise<{ rechnungId: string; nummer: string | null; stufe: ReminderStage; versandtAm: string }> {
-    const today = opts.today ?? heute();
+    const today = opts.today ?? localDay();
     const gewaehlt = pruefeStufe(stufe);
     const datum = opts.datum ?? today;
     if (!/^\d{4}-\d{2}-\d{2}$/.test(datum)) throw new Error(`Datum „${datum}" ist kein YYYY-MM-DD.`);

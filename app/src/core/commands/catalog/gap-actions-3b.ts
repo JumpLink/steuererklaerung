@@ -733,7 +733,7 @@ const GAP_ACTIONS_3B = {
         group: 'qonto',
         name: 'send_qonto_invoice',
         description:
-            "Send a finalized Qonto invoice to the customer by email. The mail goes out to somebody who did not give the order, so the call waits for the person's approval before it sends. Without confirm the answer is the preview of the exact payload — the recipients, the subject and the body. Writes the Qonto instance.",
+            "Send a finalized Qonto invoice to the customer by email. The mail goes out to somebody who did not give the order, so the call waits for the person's approval before it sends. Without confirm the answer is the preview of the exact payload — the recipients, the subject and the body, with the earlier sends the app knows of (`alreadySent`). Every send goes into the invoice's mail history. Writes the Qonto instance.",
         schemaVersion: 1,
         input: z.object({
             invoiceId: z.string().min(1).describe('The id of the finalized Qonto invoice.'),
@@ -741,6 +741,12 @@ const GAP_ACTIONS_3B = {
             subject: z.string().min(1).describe('The subject of the mail.'),
             body: z.string().optional().describe('The text of the mail. Omit for an empty body.'),
             copyToSelf: z.boolean().optional().describe('Send a copy to the own mailbox. Default true.'),
+            entityId: z
+                .string()
+                .optional()
+                .describe(
+                    'The entity of the invoice, for its mail history. Needed only when several bill through Qonto.',
+                ),
             confirm: z.boolean().optional().describe('Actually send the mail. Without it the answer is the preview.'),
         }),
         effects: 'external',
@@ -756,13 +762,15 @@ const GAP_ACTIONS_3B = {
                     body: input.body,
                     copyToSelf: input.copyToSelf ?? true,
                 },
-                { confirm: input.confirm },
+                { confirm: input.confirm, entityId: input.entityId },
             );
             return {
                 sent: result.sent,
                 invoiceId: result.invoiceId,
                 note: 'sent' in result ? result.note : undefined,
                 body: result.body,
+                alreadySent: result.alreadySent,
+                logError: result.logError ?? undefined,
             };
         },
     }),

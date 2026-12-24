@@ -9,11 +9,7 @@ One step is one pull request with its tests, its docs and the German catalogue w
 
 ## 1. Sync between instances (#293)
 
-| Step | Content | State |
-|---|---|---|
-| 3a | Roles, `join_device` (backup first), states from the main device or a server, `become_main_device`, a read-only store on a copy | done |
-| 3b | Writes from a copy | done |
-| 3c | The desktop app: the same instance in the background, the devices in the settings, pairing while `steuer serve` runs | done |
+The roles, joining, writing from a copy and the desktop app are done; the ADR describes them.
 
 **Later:** states as deltas, less data on a phone, a storage mailbox (folder, WebDAV, S3), WebRTC.
 
@@ -21,9 +17,6 @@ One step is one pull request with its tests, its docs and the German catalogue w
 
 | Issue | Content |
 |---|---|
-| #329 | Capabilities say what works (`createDraft`); send date and recipient, if the API has them |
-| #327 | Mark paid and link the credit; where the API lacks it, the capability says why |
-| #328 | Cancel a finalized invoice (Stornorechnung) |
 | #330 | One view per entity: sent, next due, still to bill, open and paid |
 
 ## 3. One command surface

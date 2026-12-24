@@ -25,6 +25,7 @@ const CATALOG_DIR = join(ROOT, 'src/core/commands/catalog');
 /** The writes the person decides, at every autonomy level above `full`. Keep sorted. */
 const APPROVAL = [
     'cancel_outgoing_invoice',
+    'cancel_qonto_invoice',
     'finalize_outgoing_invoice',
     'finalize_qonto_invoice',
     'lock_period',

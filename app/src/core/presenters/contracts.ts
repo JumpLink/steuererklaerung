@@ -25,7 +25,7 @@ import {
     type ContractMatch,
     type ContractSummary,
 } from '../actions/contracts.ts';
-import { entityAccountKeys } from '../actions/invoice-payments.ts';
+import { entityAccountKeys } from '../actions/entity-accounts.ts';
 import type { ContractFinding, NoticeDeadline } from '../contracts/contracts.ts';
 
 export {

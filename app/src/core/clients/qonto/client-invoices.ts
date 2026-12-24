@@ -6,9 +6,16 @@
  * Default here is `draft` so a human reviews and sends from the Qonto UI.
  */
 
-import { get, listAll, patch, post } from './request.ts';
+import { deleteRequest, get, listAll, patch, post } from './request.ts';
 import { shiftDate } from '@steuererklaerung/shared';
-import type { ClientInvoice, ClientInvoiceItem, CreateClientInvoiceBody, SendClientInvoiceBody } from './types.ts';
+import type {
+    ClientInvoice,
+    ClientInvoiceItem,
+    CreateClientInvoiceBody,
+    CreateCreditNoteBody,
+    CreditNote,
+    SendClientInvoiceBody,
+} from './types.ts';
 
 function idempotencyKey(): string {
     return crypto.randomUUID();
@@ -235,4 +242,33 @@ export async function finalizeClientInvoice(invoiceId: string): Promise<ClientIn
         { 'X-Qonto-Idempotency-Key': idempotencyKey() },
     );
     return res?.client_invoice ?? (await getClientInvoice(invoiceId));
+}
+
+/** Delete a DRAFT client invoice; Qonto refuses any other. */
+export async function deleteClientInvoice(invoiceId: string): Promise<void> {
+    await deleteRequest<unknown>(`client_invoices/${invoiceId}`);
+}
+
+/**
+ * Mark an open client invoice paid on `paidAt` (YYYY-MM-DD, not in the future); on a paid one this
+ * changes the date. The API has no field for the bank transaction that settled it.
+ */
+export async function markClientInvoicePaid(invoiceId: string, paidAt: string): Promise<ClientInvoice> {
+    const res = await post<{ client_invoice?: ClientInvoice } | undefined>(
+        `client_invoices/${invoiceId}/mark_as_paid`,
+        { paid_at: paidAt },
+        { 'X-Qonto-Idempotency-Key': idempotencyKey() },
+    );
+    return res?.client_invoice ?? (await getClientInvoice(invoiceId));
+}
+
+/**
+ * Book a credit note against a client invoice. When it covers the whole amount, Qonto cancels the
+ * invoice by itself. Irreversible.
+ */
+export async function createCreditNote(body: CreateCreditNoteBody): Promise<CreditNote> {
+    const res = await post<{ credit_note: CreditNote }>('credit_notes', body, {
+        'X-Qonto-Idempotency-Key': idempotencyKey(),
+    });
+    return res.credit_note;
 }

@@ -238,6 +238,7 @@ export default async () => {
                 'lock_period',
                 'finalize_outgoing_invoice',
                 'cancel_outgoing_invoice',
+                'cancel_qonto_invoice',
                 'finalize_qonto_invoice',
                 'send_qonto_invoice',
                 'merge_duplicate_invoices',

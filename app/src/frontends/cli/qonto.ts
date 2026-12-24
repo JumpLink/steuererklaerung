@@ -302,6 +302,10 @@ export const qontoCommand: CommandModule = {
                                         default: true,
                                         describe: 'Send a copy to yourself (use --no-cc to disable)',
                                     })
+                                    .option('entity', {
+                                        type: 'string',
+                                        describe: 'Entity whose mail history records the send (if several use Qonto)',
+                                    })
                                     .option('confirm', {
                                         type: 'boolean',
                                         default: false,
@@ -324,7 +328,7 @@ export const qontoCommand: CommandModule = {
                                     return qontoSendInvoice(
                                         id,
                                         { sendTo: to, subject, body, copyToSelf: cc !== false },
-                                        { confirm },
+                                        { confirm, entityId: pickArgv<string>(raw, 'entity') },
                                     );
                                 });
                             },

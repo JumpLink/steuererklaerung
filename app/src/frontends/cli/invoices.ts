@@ -5,6 +5,7 @@ import { listProviderInvoices } from '../../core/actions/invoices/list.ts';
 import { downloadProviderInvoices } from '../../core/actions/invoices/download.ts';
 import { importProviderInvoices } from '../../core/actions/invoices/import.ts';
 import { readEInvoiceFile } from '../../core/actions/invoices/e-rechnung.ts';
+import { readOutgoingInvoice } from '../../core/actions/invoices/invoice-read.ts';
 import { updateProviderInvoices } from '../../core/actions/invoices/update.ts';
 import { readFileSync, writeFileSync } from 'node:fs';
 import {
@@ -12,7 +13,6 @@ import {
     deleteOutgoingInvoiceDraft,
     finalizeOutgoingInvoice,
     getInvoiceCapabilities,
-    getOutgoingInvoice,
     getOutgoingInvoicePdf,
     getOutgoingInvoicePdfBytes,
     getOutgoingInvoiceXml,
@@ -493,7 +493,7 @@ const selfCommand: CommandModule = {
                 builder: (y2) => y2.positional('id', { type: 'string' }).option('entity', entityOption.entity),
                 handler: (argv) => {
                     const raw = argv as Record<string, unknown>;
-                    runAndExit(async () => getOutgoingInvoice(String(raw.entity), String(raw.id)));
+                    runAndExit(async () => readOutgoingInvoice(String(raw.entity), String(raw.id)));
                 },
             })
             .command({
