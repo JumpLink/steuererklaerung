@@ -33,6 +33,7 @@ import { applyDemoEnv } from '../../core/config/demo.ts';
 import { loadUserSettings } from '../../core/config/user-settings.ts';
 import { setFinTSInteraction } from '../../core/clients/fints/interaction.ts';
 import { applyPathEnv } from '../../core/paths.ts';
+import { guardStore } from '../../core/vault/state.ts';
 import { ensureDemoSeeded } from '../../core/actions/demo-seed.ts';
 import { runCli } from '../cli/main.ts';
 import { BACKUP_RESULT_PREFIX } from './background-backup.ts';
@@ -74,6 +75,7 @@ installMigrationBackup(blockingEncryptedBackup);
 // cwd `/` or `$HOME` and finds no manifest at all. Strictly additive — an existing installation
 // (a manifest in cwd, an override, a store beside the module) is left exactly as it was.
 applyPathEnv();
+guardStore();
 if (mode === 'cli') {
     // `steuererklaerung --help`, `… --version`, `… elster plan 2025`, `… backup list`: the whole
     // `steuer` CLI, headless, from the packaged binary. Called from this SYNCHRONOUS stack on

@@ -17,6 +17,7 @@ import '../i18n-init.ts';
 
 import * as Comlink from 'comlink';
 import { createPresenterSession, type PresenterSession } from '../../../core/presenters/session.ts';
+import { guardStore } from '../../../core/vault/state.ts';
 import { guard, type ReadApi } from './protocol.ts';
 import {
     absendenQuery,
@@ -31,6 +32,8 @@ import {
     steuererklaerungQuery,
     transaktionenQuery,
 } from './queries.ts';
+
+guardStore();
 
 let session: PresenterSession | undefined;
 const sess = (): PresenterSession => (session ??= createPresenterSession());

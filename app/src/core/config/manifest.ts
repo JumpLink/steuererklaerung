@@ -14,6 +14,9 @@
 
 import { existsSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
+
+import { assertStoreWritable } from '@steuererklaerung/store';
+
 import { ConfigError, ManifestMissingError } from '../lib/errors.ts';
 import {
     ManifestTooNewError,
@@ -219,6 +222,7 @@ export function manifestRevision(path: string = getManifestPath()): string | nul
 
 /** Write `raw` to `path` atomically: serialise to a sibling tmp file, then rename over the target. */
 export function writeManifestAtomic(path: string, raw: unknown): void {
+    assertStoreWritable();
     const tmp = `${path}.tmp`;
     writeFileSync(tmp, `${JSON.stringify(raw, null, 2)}\n`);
     renameSync(tmp, path);

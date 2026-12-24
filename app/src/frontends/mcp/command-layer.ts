@@ -40,7 +40,8 @@ import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 
 import { isAssistantServer } from '../../core/actions/assistant/change-log.ts';
-import { CURRENT_EPOCH, executeCommand } from '../../core/commands/execute.ts';
+import { executeCommand } from '../../core/commands/execute.ts';
+import { currentEpoch } from '../../core/vault/state.ts';
 import { uuidv7 } from '../../core/commands/envelope.ts';
 import { deviceId } from '../../core/commands/device.ts';
 import type { PreconditionConflict } from '../../core/commands/preconditions.ts';
@@ -205,7 +206,7 @@ export function routeWritesThroughCommands(server: McpServer, opts: CommandLayer
                 {
                     id: uuidv7(opts.now?.() ?? new Date()),
                     device,
-                    epoch: CURRENT_EPOCH,
+                    epoch: currentEpoch(),
                     action: name,
                     schema: 1,
                     input: args,

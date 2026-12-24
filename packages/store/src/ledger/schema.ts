@@ -619,6 +619,8 @@ export function migrate(db: LedgerDatabase): void {
       for (const stmt of upgrade.statements) execUpgradeStatement(db, stmt);
     });
   }
+  // Only when it differs: every read migrates first, and a read must not write.
+  if (schemaVersion(db) === SCHEMA_VERSION) return;
   db.prepare(
     `INSERT INTO schema_meta(key, value) VALUES('schema_version', ?)
      ON CONFLICT(key) DO UPDATE SET value = excluded.value`,

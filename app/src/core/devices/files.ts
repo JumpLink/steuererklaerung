@@ -13,13 +13,14 @@
  * {@link devicesAppId} gives them a channel of their own: neither may ever meet the real books.
  */
 
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 
 import { DeviceList, loadIdentity, loadOrCreateIdentity, type DeviceIdentity } from '@gjsify/peer';
 
 import { APP_ID_NOW, buildProfile } from '../build-profile.ts';
 import { isDemoMode } from '../config/demo.ts';
+import { writePrivate } from '../lib/private-file.ts';
 import { takeProcessLock } from '../lib/process-lock.ts';
 import { userDataDir } from '../paths.ts';
 
@@ -60,14 +61,6 @@ export function devicesDir(): string {
     return join(userDataDir(), `devices${suffix}`);
 }
 
-/** Write a file so that a reader sees the old or the new content, never half of it. */
-function writePrivate(path: string, content: string): void {
-    mkdirSync(dirname(path), { recursive: true, mode: 0o700 });
-    const part = `${path}.${process.pid}.tmp`;
-    writeFileSync(part, content, { mode: 0o600 });
-    renameSync(part, path);
-}
-
 /** What the running node last said about one paired device. */
 export interface DevicePresence {
     id: string;
@@ -82,6 +75,7 @@ export interface DevicePresence {
 export const PRESENCE_FRESH_MS = 20_000;
 
 export class DeviceFiles {
+    readonly dir: string;
     readonly identityFile: string;
     readonly listFile: string;
     readonly presenceFile: string;
@@ -90,6 +84,7 @@ export class DeviceFiles {
     readonly #listLock: string;
 
     constructor(dir: string = devicesDir(), identityFile: string | undefined = process.env.STEUER_DEVICE_KEY_FILE) {
+        this.dir = dir;
         this.identityFile = identityFile || join(dir, 'identity.json');
         this.listFile = join(dir, 'devices.json');
         this.presenceFile = join(dir, 'presence.json');

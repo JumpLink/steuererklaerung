@@ -9,11 +9,12 @@
  * The store holds private + business financial data — the directory is gitignored.
  */
 
-import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { TxSource, UnifiedTransaction } from './unified.ts';
 import { dedupeKey } from './unified.ts';
+import { writeStoreFile } from './write-file.ts';
 
 const CURSORS_FILE = 'cursors.json';
 
@@ -189,7 +190,7 @@ export function upsertAccount(accountKey: string, incoming: UnifiedTransaction[]
     a.bookingDate < b.bookingDate ? -1 : a.bookingDate > b.bookingDate ? 1 : 0,
   );
   const file = join(getStoreDir(), accountFileName(accountKey));
-  writeFileSync(file, all.map((t) => JSON.stringify(t)).join('\n') + (all.length ? '\n' : ''));
+  writeStoreFile(file, all.map((t) => JSON.stringify(t)).join('\n') + (all.length ? '\n' : ''));
   // Refresh the parse cache with what we just wrote (covers coarse mtime granularity).
   ndjsonCache.set(file, { mtimeMs: statSync(file).mtimeMs, txs: all });
   return { added, updated, total: all.length };
@@ -265,7 +266,7 @@ export function undoImport(batchId: string): UndoImportResult {
 
     for (const t of all) if (t.importBatch === batchId) ids.push(t.id);
     accounts.push(...new Set(all.filter((t) => t.importBatch === batchId).map((t) => t.accountKey)));
-    writeFileSync(file, keep.map((t) => JSON.stringify(t)).join('\n') + (keep.length ? '\n' : ''));
+    writeStoreFile(file, keep.map((t) => JSON.stringify(t)).join('\n') + (keep.length ? '\n' : ''));
     ndjsonCache.set(file, { mtimeMs: statSync(file).mtimeMs, txs: keep });
   }
   return { batchId, ids, accounts: [...new Set(accounts)].sort() };
@@ -307,5 +308,5 @@ export function readCursors(): Record<string, AccountCursor> {
 
 export function writeCursors(cursors: Record<string, AccountCursor>): void {
   ensureDir();
-  writeFileSync(join(getStoreDir(), CURSORS_FILE), `${JSON.stringify(cursors, null, 2)}\n`);
+  writeStoreFile(join(getStoreDir(), CURSORS_FILE), `${JSON.stringify(cursors, null, 2)}\n`);
 }

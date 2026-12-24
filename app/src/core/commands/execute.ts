@@ -68,6 +68,7 @@ import { deviceId } from './device.ts';
 import { checkPreconditions, type PreconditionConflict, type PreconditionConflictAnswer } from './preconditions.ts';
 import { getAction, type ActionDefinition, type CommandContext } from './registry.ts';
 import { SECRET_FIELD } from './secret-fields.ts';
+import { mayChangeBooks, readVaultState, VaultError } from '../vault/state.ts';
 
 export interface CommandDeps {
     /** Where the ledger lives. Defaults to the app's ledger. */
@@ -109,6 +110,19 @@ export interface CommandResult {
 const defaultJournal = {
     append: appendCommand,
     getById: getCommandById,
+};
+
+/** On a copy of the books the journal is the main device's; what a device does for itself is not in it. */
+const noJournal: NonNullable<CommandDeps['journal']> = {
+    append: (_db, input, appliedAt) => ({
+        ...input,
+        seq: 0,
+        baseSeq: input.baseSeq ?? null,
+        input: input.input ?? {},
+        answer: input.answer ?? null,
+        appliedAt,
+    }),
+    getById: () => null,
 };
 
 /**
@@ -166,6 +180,16 @@ function serialise<T>(fn: () => Promise<T>): Promise<T> {
  * between "the action said no" and "the action never ran".
  */
 export async function executeCommand(envelope: CommandEnvelope, deps: CommandDeps = {}): Promise<CommandResult> {
+    const action = deps.action ?? getAction(envelope.action);
+    if (action && action.effects !== 'read' && !mayChangeBooks()) {
+        if (action.onCopy !== 'here') {
+            const why = readVaultState().supersededBy
+                ? 'Another device took over as the main device, so this one no longer changes the books.'
+                : 'This device holds a copy of the books.';
+            throw new VaultError('not-main', `${why} Do this on the main device: ${action.name}.`);
+        }
+        return serialise(() => runCommand(envelope, { ...deps, journal: noJournal }));
+    }
     return serialise(() => runCommand(envelope, deps));
 }
 
@@ -459,12 +483,3 @@ function journalEntry(
         createdAt: envelope.createdAt ?? now.toISOString(),
     };
 }
-
-/**
- * The epoch every command is issued under.
- *
- * The epoch guards against two primaries (ADR 0006 point 13): it increases when a device is
- * promoted. There is no promotion yet, so every instance is the primary of its own vault and the
- * epoch is 0. The constant lives here so the promotion work has one place to change.
- */
-export const CURRENT_EPOCH = 0;

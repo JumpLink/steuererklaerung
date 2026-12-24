@@ -8,6 +8,9 @@ import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 
+import { ledgerDbPath } from './path.ts';
+import { storeIsReadOnly } from './read-only.ts';
+
 export type LedgerDatabase = DatabaseSync;
 
 /**
@@ -29,6 +32,7 @@ export function openLedger(path: string): DatabaseSync {
   // WAL + FK enforcement; WAL is a no-op for in-memory DBs (tests).
   db.exec('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;');
   db.exec(`PRAGMA busy_timeout = ${BUSY_TIMEOUT_MS};`);
+  if (path === ledgerDbPath() && storeIsReadOnly()) db.exec('PRAGMA query_only = ON;');
   return db;
 }
 

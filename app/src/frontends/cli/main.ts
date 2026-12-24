@@ -63,6 +63,7 @@ import { applyDemoEnv } from '../../core/config/demo.ts';
 import { setFinTSInteraction } from '../../core/clients/fints/interaction.ts';
 import { terminalFinTSInteraction } from './fints-interaction.ts';
 import { applyPathEnv } from '../../core/paths.ts';
+import { guardStore } from '../../core/vault/state.ts';
 import { APP_VERSION } from '../desktop/constants.ts';
 
 /**
@@ -171,6 +172,7 @@ export function runCli(): void {
     // installation (a manifest in cwd, an override, a store beside the module) is left exactly as
     // it was.
     applyPathEnv();
+    guardStore();
     // The terminal answers the bank's TAN/PIN questions. Registered here rather than inside the
     // FinTS client so the same session code can serve a window (see core/clients/fints/interaction.ts).
     setFinTSInteraction(terminalFinTSInteraction);

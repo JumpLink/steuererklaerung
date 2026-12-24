@@ -51,6 +51,8 @@ const NEVER_OFFERED = [
     'patch_user_settings',
     'restore_backup',
     'revoke_device',
+    'join_device',
+    'become_main_device',
     'rotate_archive_key',
     'save_app_settings',
     'save_entity_dms',

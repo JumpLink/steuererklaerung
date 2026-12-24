@@ -27,6 +27,7 @@ import {
     listApprovals,
     migrate,
     openLedger,
+    withStoreWrites,
 } from '@steuererklaerung/store';
 
 import { userDataDir } from '../../paths.ts';
@@ -53,14 +54,17 @@ export function approvalSignalPath(): string {
     return join(userDataDir(), APPROVAL_SIGNAL_FILE);
 }
 
+/** The queue belongs to this device, so it is written on a device that only holds a copy too. */
 function withDb<T>(opts: ApprovalStoreOptions, fn: (db: LedgerDatabase) => T): T {
-    const db = openLedger(opts.dbPath ?? ledgerDbPath());
-    try {
-        migrate(db);
-        return fn(db);
-    } finally {
-        db.close();
-    }
+    return withStoreWrites(() => {
+        const db = openLedger(opts.dbPath ?? ledgerDbPath());
+        try {
+            migrate(db);
+            return fn(db);
+        } finally {
+            db.close();
+        }
+    });
 }
 
 const nowOf = (opts: ApprovalStoreOptions): Date => (opts.now ?? (() => new Date()))();

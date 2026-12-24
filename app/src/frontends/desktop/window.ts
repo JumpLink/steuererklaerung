@@ -63,6 +63,7 @@ import { lastSectionStore, resolveLastSection } from './last-section.ts';
 import { BhAssistentPanel } from './assistent-panel.ts';
 import { BhLotsmanPanel } from './lotsman-panel.ts';
 import { lotsmanEmbedPlan } from '../../core/actions/assistant/lotsman-embed.ts';
+import { mayChangeBooks } from '../../core/vault/state.ts';
 import { registerWithheldCatalogTools } from '../mcp/catalog-registry.ts';
 import { currentMcpInstallation } from './self-launch.ts';
 
@@ -750,7 +751,7 @@ export class MainWindow extends Adw.ApplicationWindow {
      * is only the one result line in the settings (the fetch records it); nothing interrupts the person.
      */
     private fetchMailOnStart(): void {
-        if (this.mailFetchedOnStart || !this.workspace) return;
+        if (this.mailFetchedOnStart || !this.workspace || !mayChangeBooks()) return;
         this.mailFetchedOnStart = true;
         const wanted = this.workspace.entities.filter((e) => {
             try {

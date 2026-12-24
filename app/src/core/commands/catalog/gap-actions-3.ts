@@ -521,6 +521,7 @@ const GAP_ACTIONS_3 = {
                 .describe('The file to write the PDF to. Omit for a name in the workspace’s export directory.'),
         }),
         effects: 'local',
+        onCopy: 'here',
         run: async (input) => {
             const entity = entityFor(input.entityId, 'privat');
             const config = resolveEntityEst(entity.id);
@@ -570,6 +571,7 @@ const GAP_ACTIONS_3 = {
                 .describe('The store account keys to sum. Omit for the entity’s own accounts.'),
         }),
         effects: 'local',
+        onCopy: 'here',
         run: async (input) => {
             const entity = entityFor(input.entityId);
             const elster = resolveEntityElster(entity.id);
@@ -859,6 +861,7 @@ const GAP_ACTIONS_3 = {
                 .describe('The file to write the PDF to. Omit for a name in the workspace’s export directory.'),
         }),
         effects: 'local',
+        onCopy: 'here',
         run: async (input) => {
             const entity = entityFor(input.entityId);
             const file = await getOutgoingInvoicePdfBytes(entity.id, input.id);
@@ -908,6 +911,7 @@ const GAP_ACTIONS_3 = {
                 .describe('The file to write the XML to. Omit for a name in the workspace’s export directory.'),
         }),
         effects: 'local',
+        onCopy: 'here',
         run: async (input) => {
             const entity = entityFor(input.entityId);
             const file = await getOutgoingInvoiceXml(entity.id, input.id);
@@ -964,6 +968,7 @@ const GAP_ACTIONS_3 = {
         // Local and without approval: the notification stays on this machine, and an approval
         // request would itself notify the person — asking with a notification whether to notify.
         effects: 'local',
+        onCopy: 'here',
         run: async (input) => {
             const items = await listOpenItems();
             const reminder = buildFristenReminder(items, { leadDays: input.leadDays });

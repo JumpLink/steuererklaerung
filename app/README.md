@@ -669,7 +669,12 @@ Die Herkunft (`origin`) sagt, wer geschrieben hat: `mcp` (ein externer Agent am 
 **Ohne Fenster laufen** — auf einem Server oder NAS, damit sich gekoppelte Geräte verbinden können
 (ADR 0006). Der Prozess läuft bis zu einem Signal (`SIGTERM`), passt also in eine systemd-Unit.
 
-**Stand:** Koppeln, Verbinden und Sperren funktionieren. Daten werden noch **nicht** abgeglichen.
+Die Bücher führt genau ein **Hauptgerät**. Alle anderen halten eine Kopie: ein **Client** zum
+Arbeiten, ein **Server**, der immer läuft, ältere Stände sichert und die Bücher weitergibt. Ohne
+Beitritt ist jede Instanz ihr eigenes Hauptgerät.
+
+**Stand:** Kopien folgen dem Hauptgerät, sind aber noch **schreibgeschützt**. Die Fenster-App startet
+den Dienst noch nicht selbst ([Plan](../docs/plan.md)).
 
 | Command | Description |
 |---------|-------------|
@@ -679,6 +684,9 @@ Die Herkunft (`origin`) sagt, wer geschrieben hat: `mcp` (ein externer Agent am 
 | `list_devices` | Gekoppelte Geräte, mit Verbindung, App-Version und letztem Kontakt. |
 | `update_device --device <name>` | `--name`, `--addAddress host:port` (VPN, Portweiterleitung), `--removeAddress`. |
 | `revoke_device --device <name>` | Gerät sperren. Es behält, was es schon hat. |
+| `join_device --device <name>` | Die Bücher dieses Geräts übernehmen, `--role client` (Default) oder `server`. Sichert zuerst, was hier liegt, und ersetzt es dann. |
+| `get_sync_status` | Rolle, Hauptgerät, Stand und der letzte Fehler. |
+| `become_main_device` | Dieses Gerät zum Hauptgerät machen. Was das bisherige nach seinem letzten Stand geändert hat, fehlt hier. |
 
 Im lokalen Netz finden sich die Geräte selbst (UDP 47616). `STEUER_DEVICE_NAME` setzt den
 angezeigten Namen, `STEUER_DEVICE_KEY_FILE` den Pfad der Schlüsseldatei. Je Datenverzeichnis läuft ein

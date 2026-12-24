@@ -335,6 +335,7 @@ const GAP_ACTIONS_4 = {
         personOnlyReason:
             "The archive key opens every backup of the person's books. Creating it hands out the identity and a passphrase — only the person holds those.",
         effects: 'external',
+        onCopy: 'here',
         journalAnswer: keyJournalAnswer,
         run: async (input) => {
             const generated = !input.passphrase;
@@ -363,6 +364,7 @@ const GAP_ACTIONS_4 = {
         personOnlyReason:
             "It replaces the key new backups are encrypted to and hands out the new identity — the person's own secret.",
         effects: 'external',
+        onCopy: 'here',
         journalAnswer: keyJournalAnswer,
         run: (input) =>
             rotateArchiveKey({
@@ -490,6 +492,7 @@ const GAP_ACTIONS_4 = {
         schemaVersion: 1,
         input: z.object({ out: z.string().min(1).describe('The file to write (.ics). An existing file is replaced.') }),
         effects: 'local',
+        onCopy: 'here',
         approval: true,
         approvalReason: 'It writes a file at a path the caller names, replacing what is there.',
         run: async (input) => {
@@ -512,6 +515,7 @@ const GAP_ACTIONS_4 = {
             out: z.string().min(1).optional().describe('The file to write (.ics). Omit to get the text back.'),
         }),
         effects: 'local',
+        onCopy: 'here',
         approval: true,
         approvalReason: 'It can write a file at a path the caller names, replacing what is there.',
         run: (input) => {
@@ -543,6 +547,7 @@ const GAP_ACTIONS_4 = {
         }),
         // Like notify_deadlines: the notification stays on this machine.
         effects: 'local',
+        onCopy: 'here',
         run: (input) => notifyRecurringInvoices(input),
     }),
 };
