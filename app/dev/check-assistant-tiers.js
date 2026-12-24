@@ -46,9 +46,11 @@ const NEVER_OFFERED = [
     'delete_mailbox_password',
     'init_archive_key',
     'manage_elster_pin',
+    'pair_device',
     'patch_entity_section',
     'patch_user_settings',
     'restore_backup',
+    'revoke_device',
     'rotate_archive_key',
     'save_app_settings',
     'save_entity_dms',
@@ -59,6 +61,7 @@ const NEVER_OFFERED = [
     'setup_eric',
     'sign_off_filing',
     'submit_filing',
+    'update_device',
 ];
 
 const actions = [];

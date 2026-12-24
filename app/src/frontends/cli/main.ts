@@ -55,6 +55,7 @@ import {
     projectsCommand,
     zveCommand,
     commandsCommand,
+    serveCommand,
 } from './index.ts';
 import { catalogCommands, catalogHelp } from './catalog-commands.ts';
 import { installMigrationBackup } from '../../core/actions/backup.ts';
@@ -107,6 +108,7 @@ export const CLI_COMMAND_MODULES: CommandModule[] = [
     approvalsCommand,
     backupCommand,
     commandsCommand,
+    serveCommand,
 ];
 
 /** The names the hand-written commands hold at the top level — a generated command may not take one. */
