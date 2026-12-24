@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eu.jumplink.Steuererklaerung\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/steuererklaerung/issues\n"
-"POT-Creation-Date: 2026-12-24 16:19+0100\n"
+"POT-Creation-Date: 2026-12-24 16:45+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1990,13 +1990,13 @@ msgstr ""
 msgid "No bankAccountId given and QONTO_DEFAULT_BANK_ACCOUNT_ID is not set."
 msgstr ""
 
-#: src/core/actions/qonto.ts:247
+#: src/core/actions/qonto.ts:248
 msgid ""
 "The send is in no mail history. Name the entity that bills through Qonto to "
 "keep it there."
 msgstr ""
 
-#: src/core/actions/qonto.ts:310
+#: src/core/actions/qonto.ts:311
 msgid "“{entity}” does not bill through Qonto."
 msgstr ""
 
@@ -2561,6 +2561,8 @@ msgstr ""
 #: src/frontends/desktop/views/fristen-view.ts:166
 #: src/frontends/desktop/views/fristen-view.ts:213
 #: src/frontends/desktop/views/fristen-view.ts:253
+#: src/frontends/desktop/views/invoices-overview-view.ts:63
+#: src/frontends/desktop/views/invoices-overview-view.ts:274
 #: src/frontends/desktop/views/rechnungen-view.ts:689
 msgid "due {date}"
 msgstr ""
@@ -4152,6 +4154,7 @@ msgid "View receivables"
 msgstr ""
 
 #: src/core/invoices/forderungen.ts:116
+#: src/frontends/desktop/views/invoices-overview-view.ts:312
 msgctxt "receivables"
 msgid "No customer"
 msgstr ""
@@ -4434,6 +4437,7 @@ msgid "due soon"
 msgstr ""
 
 #: src/core/invoices/status.ts:44
+#: src/frontends/desktop/views/invoices-overview-view.ts:300
 msgctxt "invoice status"
 msgid "Draft"
 msgstr ""
@@ -4453,6 +4457,7 @@ msgid "Overdue"
 msgstr ""
 
 #: src/core/invoices/status.ts:50
+#: src/frontends/desktop/views/invoices-overview-view.ts:203
 #: src/frontends/desktop/views/rechnungen-view.ts:86
 #: src/frontends/desktop/views/rechnungen-view.ts:526
 msgctxt "invoice status"
@@ -4792,7 +4797,7 @@ msgstr ""
 #: src/frontends/desktop/assistent-panel.blp:30
 #: src/frontends/desktop/lotsman-panel.blp:26
 #: src/frontends/desktop/views/einstellungen-view.blp:61
-#: src/frontends/desktop/views/tab-hub.ts:209
+#: src/frontends/desktop/views/tab-hub.ts:210
 #: src/frontends/desktop/window.blp:248
 msgid "Assistant"
 msgstr ""
@@ -5410,6 +5415,7 @@ msgstr ""
 
 #: src/frontends/desktop/nav.ts:54
 #: src/frontends/desktop/views/rechnung-detail-dialog.ts:556
+#: src/frontends/desktop/views/tab-hub.ts:234
 msgid "Overview"
 msgstr ""
 
@@ -5436,7 +5442,7 @@ msgstr ""
 
 #: src/frontends/desktop/nav.ts:57
 #: src/frontends/desktop/views/projekt-detail-dialog.ts:172
-#: src/frontends/desktop/views/tab-hub.ts:232
+#: src/frontends/desktop/views/tab-hub.ts:233
 msgid "Invoices"
 msgstr ""
 
@@ -6263,6 +6269,7 @@ msgid "Review"
 msgstr ""
 
 #: src/frontends/desktop/views/assistant-approvals.ts:134
+#: src/frontends/desktop/views/invoices-overview-view.ts:260
 #: src/frontends/desktop/views/konto-hinzufuegen-dialog.ts:539
 #: src/frontends/desktop/views/setup-assistant.ts:79
 #: src/frontends/desktop/views/setup-assistant.ts:205
@@ -6437,6 +6444,7 @@ msgstr ""
 #: src/frontends/desktop/views/forderungen-view.blp:33
 #: src/frontends/desktop/views/herleitung-dialog.blp:40
 #: src/frontends/desktop/views/home-view.blp:32
+#: src/frontends/desktop/views/invoices-overview-view.blp:32
 #: src/frontends/desktop/views/kontakte-view.blp:46
 #: src/frontends/desktop/views/konten-view.blp:32
 #: src/frontends/desktop/views/laufende-kosten-view.blp:48
@@ -6530,6 +6538,7 @@ msgid "Could not determine candidate transactions"
 msgstr ""
 
 #: src/frontends/desktop/views/beleg-eingang-view.ts:361
+#: src/frontends/desktop/views/invoices-overview-view.ts:163
 #: src/frontends/desktop/views/util.ts:584
 msgid "Try again"
 msgstr ""
@@ -9348,12 +9357,14 @@ msgid ""
 msgstr ""
 
 #: src/frontends/desktop/views/forderungen-view.ts:125
+#: src/frontends/desktop/views/invoices-overview-view.ts:145
 #: src/frontends/desktop/views/zeiten-view.ts:55
 msgid "Open"
 msgstr ""
 
 #: src/frontends/desktop/views/forderungen-view.ts:127
 #: src/frontends/desktop/views/forderungen-view.ts:157
+#: src/frontends/desktop/views/invoices-overview-view.ts:43
 #: src/frontends/desktop/views/projekt-detail-dialog.ts:109
 #: src/frontends/desktop/views/projekte-view.ts:169
 #: src/frontends/desktop/views/rechnungen-view.ts:517
@@ -9365,6 +9376,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: src/frontends/desktop/views/forderungen-view.ts:130
+#: src/frontends/desktop/views/invoices-overview-view.ts:140
 msgid "Overdue"
 msgstr ""
 
@@ -9422,6 +9434,7 @@ msgid "not due yet"
 msgstr ""
 
 #: src/frontends/desktop/views/forderungen-view.ts:213
+#: src/frontends/desktop/views/invoices-overview-view.ts:62
 msgid "no due date"
 msgstr ""
 
@@ -9450,6 +9463,7 @@ msgid "Draft a reminder: {invoice}"
 msgstr ""
 
 #: src/frontends/desktop/views/forderungen-view.ts:252
+#: src/frontends/desktop/views/invoices-overview-view.ts:187
 msgid "Presumably already paid"
 msgstr ""
 
@@ -10058,6 +10072,137 @@ msgstr ""
 msgid "Liquidity"
 msgstr ""
 
+#: src/frontends/desktop/views/invoices-overview-view.blp:22
+#: src/frontends/desktop/views/rechnungen-view.blp:35
+msgid "Loading invoices …"
+msgstr ""
+
+#: src/frontends/desktop/views/invoices-overview-view.ts:41
+msgid "{n} h"
+msgstr ""
+
+#: src/frontends/desktop/views/invoices-overview-view.ts:45
+#: src/frontends/desktop/views/rechnungen-view.ts:319
+msgid "{n} day overdue"
+msgid_plural "{n} days overdue"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/frontends/desktop/views/invoices-overview-view.ts:53
+msgid "sending failed on {date}: {error}"
+msgstr ""
+
+#: src/frontends/desktop/views/invoices-overview-view.ts:53
+msgid "unknown error"
+msgstr ""
+
+#: src/frontends/desktop/views/invoices-overview-view.ts:55
+msgid "sent on {date} to {address}"
+msgstr ""
+
+#: src/frontends/desktop/views/invoices-overview-view.ts:56
+msgid "sent on {date}"
+msgstr ""
+
+#: src/frontends/desktop/views/invoices-overview-view.ts:61
+#: src/frontends/desktop/views/rechnungen-view.ts:688
+msgid "issued {date}"
+msgstr ""
+
+#: src/frontends/desktop/views/invoices-overview-view.ts:94
+msgid "The invoices overview could not be loaded"
+msgstr ""
+
+#: src/frontends/desktop/views/invoices-overview-view.ts:134
+#: src/frontends/desktop/views/invoices-overview-view.ts:173
+msgid "No sending recorded"
+msgstr ""
+
+#: src/frontends/desktop/views/invoices-overview-view.ts:137
+msgid "issued and unpaid"
+msgstr ""
+
+#: src/frontends/desktop/views/invoices-overview-view.ts:149
+#: src/frontends/desktop/views/invoices-overview-view.ts:292
+msgid "Still to bill"
+msgstr ""
+
+#: src/frontends/desktop/views/invoices-overview-view.ts:151
+msgid "and {n} draft"
+msgid_plural "and {n} drafts"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/frontends/desktop/views/invoices-overview-view.ts:157
+msgid "Issued invoices"
+msgstr ""
+
+#: src/frontends/desktop/views/invoices-overview-view.ts:161
+#: src/frontends/desktop/views/rechnungen-view.ts:427
+msgid "Invoices not available"
+msgstr ""
+
+#: src/frontends/desktop/views/invoices-overview-view.ts:176
+msgid ""
+"Issued and unpaid, but not sent from the app. Check whether the customer has "
+"the invoice."
+msgstr ""
+
+#: src/frontends/desktop/views/invoices-overview-view.ts:188
+msgid ""
+"The bank shows the full amount, but the invoice still counts as unpaid. Mark "
+"it as paid."
+msgstr ""
+
+#: src/frontends/desktop/views/invoices-overview-view.ts:195
+msgid "Sent and paid"
+msgstr ""
+
+#: src/frontends/desktop/views/invoices-overview-view.ts:200
+msgid "No sent invoice is open"
+msgstr ""
+
+#: src/frontends/desktop/views/invoices-overview-view.ts:205
+msgid "{invoices} since {date}"
+msgstr ""
+
+#: src/frontends/desktop/views/invoices-overview-view.ts:218
+msgid "Without a number"
+msgstr ""
+
+#: src/frontends/desktop/views/invoices-overview-view.ts:252
+msgid "Next recurring invoices"
+msgstr ""
+
+#: src/frontends/desktop/views/invoices-overview-view.ts:257
+msgid "Nothing is due soon"
+msgstr ""
+
+#: src/frontends/desktop/views/invoices-overview-view.ts:262
+msgid "{n} invoice, on {date}"
+msgid_plural "{n} invoices, the first on {date}"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/frontends/desktop/views/invoices-overview-view.ts:280
+msgid "period {from} – {to}"
+msgstr ""
+
+#: src/frontends/desktop/views/invoices-overview-view.ts:293
+msgid ""
+"Recorded time that is on no invoice, and drafts that are not issued yet."
+msgstr ""
+
+#: src/frontends/desktop/views/invoices-overview-view.ts:296
+msgid "Everything is billed"
+msgstr ""
+
+#: src/frontends/desktop/views/invoices-overview-view.ts:315
+msgid "{n} time entry"
+msgid_plural "{n} time entries"
+msgstr[0] ""
+msgstr[1] ""
+
 #: src/frontends/desktop/views/kontakte-view.blp:36
 msgid "Loading contacts …"
 msgstr ""
@@ -10088,7 +10233,7 @@ msgstr ""
 
 #: src/frontends/desktop/views/kontakte-view.ts:52
 #: src/frontends/desktop/views/rechnungen-view.ts:82
-#: src/frontends/desktop/views/tab-hub.ts:225
+#: src/frontends/desktop/views/tab-hub.ts:226
 #: src/frontends/desktop/views/transactions-view.ts:57
 #: src/frontends/desktop/views/vertraege-view.ts:63
 msgid "All"
@@ -10987,7 +11132,7 @@ msgid "Recurring costs could not be loaded"
 msgstr ""
 
 #: src/frontends/desktop/views/laufende-kosten-view.ts:132
-#: src/frontends/desktop/views/tab-hub.ts:227
+#: src/frontends/desktop/views/tab-hub.ts:228
 msgid "Recurring costs"
 msgstr ""
 
@@ -12135,10 +12280,6 @@ msgstr ""
 msgid "XRechnung not available"
 msgstr ""
 
-#: src/frontends/desktop/views/rechnungen-view.blp:35
-msgid "Loading invoices …"
-msgstr ""
-
 #: src/frontends/desktop/views/rechnungen-view.blp:53
 msgid "No Qonto account"
 msgstr ""
@@ -12223,12 +12364,6 @@ msgstr ""
 msgid "Recurring item “{id}” not found."
 msgstr ""
 
-#: src/frontends/desktop/views/rechnungen-view.ts:319
-msgid "{n} day overdue"
-msgid_plural "{n} days overdue"
-msgstr[0] ""
-msgstr[1] ""
-
 #: src/frontends/desktop/views/rechnungen-view.ts:323
 msgid "today"
 msgstr ""
@@ -12268,10 +12403,6 @@ msgstr ""
 
 #: src/frontends/desktop/views/rechnungen-view.ts:396
 msgid "Loading invoices from the back end …"
-msgstr ""
-
-#: src/frontends/desktop/views/rechnungen-view.ts:427
-msgid "Invoices not available"
 msgstr ""
 
 #: src/frontends/desktop/views/rechnungen-view.ts:542
@@ -12333,10 +12464,6 @@ msgstr ""
 
 #: src/frontends/desktop/views/rechnungen-view.ts:643
 msgid "Create invoice"
-msgstr ""
-
-#: src/frontends/desktop/views/rechnungen-view.ts:688
-msgid "issued {date}"
 msgstr ""
 
 #: src/frontends/desktop/views/rechnungen-view.ts:699
@@ -13253,36 +13380,36 @@ msgstr ""
 msgid "Not Now"
 msgstr ""
 
-#: src/frontends/desktop/views/tab-hub.ts:208
+#: src/frontends/desktop/views/tab-hub.ts:209
 msgid "Tax return"
 msgstr ""
 
-#: src/frontends/desktop/views/tab-hub.ts:211
+#: src/frontends/desktop/views/tab-hub.ts:212
 msgid "Annexes"
 msgstr ""
 
-#: src/frontends/desktop/views/tab-hub.ts:213
+#: src/frontends/desktop/views/tab-hub.ts:214
 msgid "Tax account"
 msgstr ""
 
-#: src/frontends/desktop/views/tab-hub.ts:218
+#: src/frontends/desktop/views/tab-hub.ts:219
 msgid "Inbox"
 msgstr ""
 
-#: src/frontends/desktop/views/tab-hub.ts:219
+#: src/frontends/desktop/views/tab-hub.ts:220
 msgid "Open receipts"
 msgstr ""
 
-#: src/frontends/desktop/views/tab-hub.ts:220
+#: src/frontends/desktop/views/tab-hub.ts:221
 msgid "All receipts"
 msgstr ""
 
-#: src/frontends/desktop/views/tab-hub.ts:226
+#: src/frontends/desktop/views/tab-hub.ts:227
 #: src/frontends/desktop/views/zu-pruefen-view.ts:324
 msgid "To review"
 msgstr ""
 
-#: src/frontends/desktop/views/tab-hub.ts:233
+#: src/frontends/desktop/views/tab-hub.ts:235
 msgid "Outstanding invoices"
 msgstr ""
 

@@ -132,6 +132,19 @@ CLI/MCP kannst du
 
 `get_invoice_capabilities` nennt unter `notes` je Lücke den Grund.
 
+**Übersicht je Entität:** Der Tab „Übersicht" unter Rechnungen und `get_invoices_overview` (CLI, MCP) beantworten vier
+Fragen: Was ging wann an wen raus? Welche wiederkehrende Rechnung kommt als Nächstes? Welche Arbeit steht noch auf
+keiner Rechnung? Was ist offen, was bezahlt?
+
+- Eine ausgestellte, unbezahlte Rechnung ohne vermerkten Versand steht ganz oben. Die App kennt nur, was sie selbst
+  gesendet hat; bei Post oder Versand aus der Qonto-Oberfläche musst du selbst nachsehen.
+- „Vermutlich schon bezahlt" heißt: Der Betrag ist mit der Rechnungsnummer auf dem Konto eingegangen, das Backend
+  führt sie noch als unbezahlt. Sie zählt nicht als offen. Nennt ein Zahlungseingang mehrere Rechnungen, gilt er für
+  jede davon, wenn er genau ihrer Summe entspricht; sonst für keine.
+- Offene Zeit hat Stunden, aber keinen Betrag, weil die App keinen Stundensatz speichert.
+- Ist das Backend nicht erreichbar, zeigt die Übersicht den Grund und trotzdem die wiederkehrenden Rechnungen und die
+  offene Zeit.
+
 **Per E-Mail senden:** Im Detail jeder abgeschlossenen Rechnung (Qonto wie eigenes Backend) schickt die App
 die Rechnung über den SMTP-Zugang der Entität, mit dem PDF im Anhang, nach Vorschau und Bestätigung. Das
 Versandkonto richtest du einmal unter Einstellungen → Anbindungen → E-Mail-Versand ein (Server, Port,

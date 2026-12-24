@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eu.jumplink.Steuererklaerung\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/steuererklaerung/issues\n"
-"POT-Creation-Date: 2026-12-24 16:19+0100\n"
+"POT-Creation-Date: 2026-12-24 16:45+0100\n"
 "PO-Revision-Date: 2026-10-09 19:00+0200\n"
 "Last-Translator: Steuererklärung contributors\n"
 "Language-Team: German\n"
@@ -2273,13 +2273,15 @@ msgstr ""
 "Es wurde keine bankAccountId angegeben und QONTO_DEFAULT_BANK_ACCOUNT_ID ist "
 "nicht gesetzt."
 
-#: src/core/actions/qonto.ts:247
+#: src/core/actions/qonto.ts:248
 msgid ""
 "The send is in no mail history. Name the entity that bills through Qonto to "
 "keep it there."
-msgstr "Der Versand steht in keinem Verlauf. Gib die Entität an, die über Qonto abrechnet, damit er dort vermerkt wird."
+msgstr ""
+"Der Versand steht in keinem Verlauf. Gib die Entität an, die über Qonto "
+"abrechnet, damit er dort vermerkt wird."
 
-#: src/core/actions/qonto.ts:310
+#: src/core/actions/qonto.ts:311
 msgid "“{entity}” does not bill through Qonto."
 msgstr "„{entity}“ rechnet nicht über Qonto ab."
 
@@ -2913,6 +2915,8 @@ msgstr "nicht berechenbar, weil kein Betrag erfasst ist — nicht abgezogen"
 #: src/frontends/desktop/views/fristen-view.ts:166
 #: src/frontends/desktop/views/fristen-view.ts:213
 #: src/frontends/desktop/views/fristen-view.ts:253
+#: src/frontends/desktop/views/invoices-overview-view.ts:63
+#: src/frontends/desktop/views/invoices-overview-view.ts:274
 #: src/frontends/desktop/views/rechnungen-view.ts:689
 msgid "due {date}"
 msgstr "fällig {date}"
@@ -4713,6 +4717,7 @@ msgid "View receivables"
 msgstr "Forderungen ansehen"
 
 #: src/core/invoices/forderungen.ts:116
+#: src/frontends/desktop/views/invoices-overview-view.ts:312
 msgctxt "receivables"
 msgid "No customer"
 msgstr "Ohne Kunde"
@@ -5026,6 +5031,7 @@ msgid "due soon"
 msgstr "bald fällig"
 
 #: src/core/invoices/status.ts:44
+#: src/frontends/desktop/views/invoices-overview-view.ts:300
 msgctxt "invoice status"
 msgid "Draft"
 msgstr "Entwurf"
@@ -5045,6 +5051,7 @@ msgid "Overdue"
 msgstr "Überfällig"
 
 #: src/core/invoices/status.ts:50
+#: src/frontends/desktop/views/invoices-overview-view.ts:203
 #: src/frontends/desktop/views/rechnungen-view.ts:86
 #: src/frontends/desktop/views/rechnungen-view.ts:526
 msgctxt "invoice status"
@@ -5410,7 +5417,7 @@ msgstr "Prüf-Plugins: {count}"
 #: src/frontends/desktop/assistent-panel.blp:30
 #: src/frontends/desktop/lotsman-panel.blp:26
 #: src/frontends/desktop/views/einstellungen-view.blp:61
-#: src/frontends/desktop/views/tab-hub.ts:209
+#: src/frontends/desktop/views/tab-hub.ts:210
 #: src/frontends/desktop/window.blp:248
 msgid "Assistant"
 msgstr "Assistent"
@@ -5583,9 +5590,7 @@ msgstr "Nicht mehr das Hauptgerät"
 msgid ""
 "{device} is the main device now. This device changes nothing until you join "
 "it or take over again."
-msgstr ""
-"{device} ist jetzt das Hauptgerät. Dieses Gerät ändert nichts mehr, bis du "
-"seine Daten übernimmst oder es wieder zum Hauptgerät machst."
+msgstr "{device} ist jetzt das Hauptgerät. Dieses Gerät ändert nichts mehr, bis du seine Daten übernimmst oder es wieder zum Hauptgerät machst."
 
 #: src/frontends/desktop/device-text.ts:22
 #: src/frontends/desktop/device-text.ts:67
@@ -5710,9 +5715,7 @@ msgstr "Vom Hauptgerät nicht übernommen."
 msgid ""
 "Only here: made before the main device changed. Enter it again if it is "
 "still needed."
-msgstr ""
-"Nur hier: entstanden, bevor das Hauptgerät gewechselt hat. Gib es erneut "
-"ein, falls du es noch brauchst."
+msgstr "Nur hier: entstanden, bevor das Hauptgerät gewechselt hat. Gib es erneut ein, falls du es noch brauchst."
 
 #: src/frontends/desktop/device-text.ts:128
 msgid "Waits until the main device is reachable."
@@ -5835,15 +5838,12 @@ msgstr "Die Integritätsprüfung der Kopie {dest} ist fehlgeschlagen: {verdict}"
 #: src/frontends/desktop/error-detail-text.ts:73
 msgid ""
 "It cannot be read whether this is the main device, so nothing is changed."
-msgstr ""
-"Es lässt sich nicht lesen, ob das hier das Hauptgerät ist. Deshalb wird "
-"nichts geändert."
+msgstr "Es lässt sich nicht lesen, ob das hier das Hauptgerät ist. Deshalb wird nichts geändert."
 
 #: src/frontends/desktop/error-detail-text.ts:75
 msgid ""
 "This device holds a copy. This step is only possible on the main device."
-msgstr ""
-"Dieses Gerät hat eine Kopie. Dieser Schritt geht nur auf dem Hauptgerät."
+msgstr "Dieses Gerät hat eine Kopie. Dieser Schritt geht nur auf dem Hauptgerät."
 
 #: src/frontends/desktop/error-detail-text.ts:77
 msgid "Newer data is on its way. Wait until it is here."
@@ -5863,28 +5863,21 @@ msgstr "Dieses Gerät ist gesperrt. Kopple es zuerst neu."
 
 #: src/frontends/desktop/error-detail-text.ts:85
 msgid "The received data was damaged on the way. The transfer is tried again."
-msgstr ""
-"Die empfangenen Daten sind unterwegs beschädigt worden. Die Übertragung wird "
-"wiederholt."
+msgstr "Die empfangenen Daten sind unterwegs beschädigt worden. Die Übertragung wird wiederholt."
 
 #: src/frontends/desktop/error-detail-text.ts:87
 msgid "The main device runs a newer version of the app. Update this one first."
-msgstr ""
-"Auf dem Hauptgerät läuft eine neuere Version der App. Aktualisiere zuerst "
-"dieses Gerät."
+msgstr "Auf dem Hauptgerät läuft eine neuere Version der App. Aktualisiere zuerst dieses Gerät."
 
 #: src/frontends/desktop/error-detail-text.ts:89
 msgid "The other device holds other data or follows another main device."
-msgstr ""
-"Das andere Gerät hat andere Daten oder gehört zu einem anderen Hauptgerät."
+msgstr "Das andere Gerät hat andere Daten oder gehört zu einem anderen Hauptgerät."
 
 #: src/frontends/desktop/error-detail-text.ts:91
 msgid ""
 "The other device holds only a copy itself. Use the data of the main device "
 "or of a server."
-msgstr ""
-"Das andere Gerät hat selbst nur eine Kopie. Nimm die Daten des Hauptgeräts "
-"oder eines Servers."
+msgstr "Das andere Gerät hat selbst nur eine Kopie. Nimm die Daten des Hauptgeräts oder eines Servers."
 
 #: src/frontends/desktop/error-detail-text.ts:93
 msgid "The main device is not reachable. This step needs it."
@@ -5894,9 +5887,7 @@ msgstr "Das Hauptgerät ist nicht erreichbar. Dieser Schritt braucht es."
 msgid ""
 "The main device has not answered. It may still do this; look there before "
 "you repeat it."
-msgstr ""
-"Das Hauptgerät hat nicht geantwortet. Vielleicht führt es den Schritt noch "
-"aus; sieh dort nach, bevor du ihn wiederholst."
+msgstr "Das Hauptgerät hat nicht geantwortet. Vielleicht führt es den Schritt noch aus; sieh dort nach, bevor du ihn wiederholst."
 
 #: src/frontends/desktop/error-detail-text.ts:97
 msgid "This change no longer exists."
@@ -5916,9 +5907,7 @@ msgstr "Die Geräteliste lässt sich nicht lesen."
 
 #: src/frontends/desktop/error-detail-text.ts:105
 msgid "The list of devices is being changed by another process. Try again."
-msgstr ""
-"Die Geräteliste wird gerade von einem anderen Prozess geändert. Versuche es "
-"noch einmal."
+msgstr "Die Geräteliste wird gerade von einem anderen Prozess geändert. Versuche es noch einmal."
 
 #: src/frontends/desktop/error-detail-text.ts:107
 msgid "This device is not paired."
@@ -5948,15 +5937,11 @@ msgstr "Das ist der Code dieses Geräts selbst."
 msgid ""
 "Pairing did not work. Are both devices in the same network, and is the code "
 "still valid?"
-msgstr ""
-"Das Koppeln hat nicht geklappt. Sind beide Geräte im selben Netz, und gilt "
-"der Code noch?"
+msgstr "Das Koppeln hat nicht geklappt. Sind beide Geräte im selben Netz, und gilt der Code noch?"
 
 #: src/frontends/desktop/error-detail-text.ts:121
 msgid "A pairing code is already shown in another window or terminal."
-msgstr ""
-"In einem anderen Fenster oder Terminal wird schon ein Kopplungscode "
-"angezeigt."
+msgstr "In einem anderen Fenster oder Terminal wird schon ein Kopplungscode angezeigt."
 
 #: src/frontends/desktop/error-detail-text.ts:123
 msgid "The device service does not answer. Try again in a moment."
@@ -6095,6 +6080,7 @@ msgstr ""
 
 #: src/frontends/desktop/nav.ts:54
 #: src/frontends/desktop/views/rechnung-detail-dialog.ts:556
+#: src/frontends/desktop/views/tab-hub.ts:234
 msgid "Overview"
 msgstr "Übersicht"
 
@@ -6121,7 +6107,7 @@ msgstr "alle Konten"
 
 #: src/frontends/desktop/nav.ts:57
 #: src/frontends/desktop/views/projekt-detail-dialog.ts:172
-#: src/frontends/desktop/views/tab-hub.ts:232
+#: src/frontends/desktop/views/tab-hub.ts:233
 msgid "Invoices"
 msgstr "Rechnungen"
 
@@ -6976,6 +6962,7 @@ msgid "Review"
 msgstr "Ansehen"
 
 #: src/frontends/desktop/views/assistant-approvals.ts:134
+#: src/frontends/desktop/views/invoices-overview-view.ts:260
 #: src/frontends/desktop/views/konto-hinzufuegen-dialog.ts:539
 #: src/frontends/desktop/views/setup-assistant.ts:79
 #: src/frontends/desktop/views/setup-assistant.ts:205
@@ -7154,6 +7141,7 @@ msgstr "Berechne Auswertungen …"
 #: src/frontends/desktop/views/forderungen-view.blp:33
 #: src/frontends/desktop/views/herleitung-dialog.blp:40
 #: src/frontends/desktop/views/home-view.blp:32
+#: src/frontends/desktop/views/invoices-overview-view.blp:32
 #: src/frontends/desktop/views/kontakte-view.blp:46
 #: src/frontends/desktop/views/konten-view.blp:32
 #: src/frontends/desktop/views/laufende-kosten-view.blp:48
@@ -7247,6 +7235,7 @@ msgid "Could not determine candidate transactions"
 msgstr "Buchungs-Kandidaten konnten nicht ermittelt werden"
 
 #: src/frontends/desktop/views/beleg-eingang-view.ts:361
+#: src/frontends/desktop/views/invoices-overview-view.ts:163
 #: src/frontends/desktop/views/util.ts:584
 msgid "Try again"
 msgstr "Erneut versuchen"
@@ -8631,10 +8620,7 @@ msgid ""
 "From now on your data is changed on this device. {device} stops as soon as "
 "the two meet. What was changed there and has not arrived here is not "
 "included."
-msgstr ""
-"Ab jetzt werden deine Daten auf diesem Gerät geändert. {device} hört damit "
-"auf, sobald sich die beiden verbinden. Was dort geändert wurde und hier "
-"nicht angekommen ist, fehlt."
+msgstr "Ab jetzt werden deine Daten auf diesem Gerät geändert. {device} hört damit auf, sobald sich die beiden verbinden. Was dort geändert wurde und hier nicht angekommen ist, fehlt."
 
 #: src/frontends/desktop/views/einstellungen/geraete.ts:122
 msgid "From now on your data is changed on this device."
@@ -8678,9 +8664,7 @@ msgstr "Diese Änderung verwerfen?"
 
 #: src/frontends/desktop/views/einstellungen/geraete.ts:160
 msgid "{change} is dropped, together with waiting changes that build on it."
-msgstr ""
-"„{change}“ wird verworfen, zusammen mit wartenden Änderungen, die darauf "
-"aufbauen."
+msgstr "„{change}“ wird verworfen, zusammen mit wartenden Änderungen, die darauf aufbauen."
 
 #: src/frontends/desktop/views/einstellungen/geraete.ts:166
 msgid "Discarded"
@@ -8700,9 +8684,7 @@ msgstr "Weitere Adresse (Host:Port)"
 #: src/frontends/desktop/views/einstellungen/geraete.ts:192
 msgid ""
 "For a VPN or a port forward. In the same network the devices find each other."
-msgstr ""
-"Für ein VPN oder eine Portweiterleitung. Im selben Netz finden sich die "
-"Geräte von selbst."
+msgstr "Für ein VPN oder eine Portweiterleitung. Im selben Netz finden sich die Geräte von selbst."
 
 #: src/frontends/desktop/views/einstellungen/geraete.ts:201
 msgid "Use the data of this device …"
@@ -8724,9 +8706,7 @@ msgstr "{device} sperren?"
 msgid ""
 "It is no longer let in until you pair it again. It keeps the data it already "
 "has."
-msgstr ""
-"Es wird nicht mehr zugelassen, bis du es neu koppelst. Die Daten, die es "
-"schon hat, behält es."
+msgstr "Es wird nicht mehr zugelassen, bis du es neu koppelst. Die Daten, die es schon hat, behält es."
 
 #: src/frontends/desktop/views/einstellungen/geraete.ts:231
 msgid "Revoke"
@@ -9723,9 +9703,7 @@ msgstr "Geräte"
 msgid ""
 "Use the same data on several devices, without a cloud. One of them is the "
 "main device; the others hold a copy."
-msgstr ""
-"Nutze dieselben Daten auf mehreren Geräten, ohne Cloud. Eines davon ist das "
-"Hauptgerät, die anderen haben eine Kopie."
+msgstr "Nutze dieselben Daten auf mehreren Geräten, ohne Cloud. Eines davon ist das Hauptgerät, die anderen haben eine Kopie."
 
 #: src/frontends/desktop/views/einstellungen-view.blp:52
 msgid "Clarity"
@@ -10200,12 +10178,14 @@ msgstr ""
 "steht sie hier."
 
 #: src/frontends/desktop/views/forderungen-view.ts:125
+#: src/frontends/desktop/views/invoices-overview-view.ts:145
 #: src/frontends/desktop/views/zeiten-view.ts:55
 msgid "Open"
 msgstr "Offen"
 
 #: src/frontends/desktop/views/forderungen-view.ts:127
 #: src/frontends/desktop/views/forderungen-view.ts:157
+#: src/frontends/desktop/views/invoices-overview-view.ts:43
 #: src/frontends/desktop/views/projekt-detail-dialog.ts:109
 #: src/frontends/desktop/views/projekte-view.ts:169
 #: src/frontends/desktop/views/rechnungen-view.ts:517
@@ -10217,6 +10197,7 @@ msgstr[0] "{n} Rechnung"
 msgstr[1] "{n} Rechnungen"
 
 #: src/frontends/desktop/views/forderungen-view.ts:130
+#: src/frontends/desktop/views/invoices-overview-view.ts:140
 msgid "Overdue"
 msgstr "Überfällig"
 
@@ -10277,6 +10258,7 @@ msgid "not due yet"
 msgstr "noch nicht fällig"
 
 #: src/frontends/desktop/views/forderungen-view.ts:213
+#: src/frontends/desktop/views/invoices-overview-view.ts:62
 msgid "no due date"
 msgstr "ohne Fälligkeit"
 
@@ -10305,6 +10287,7 @@ msgid "Draft a reminder: {invoice}"
 msgstr "Mahnung entwerfen: {invoice}"
 
 #: src/frontends/desktop/views/forderungen-view.ts:252
+#: src/frontends/desktop/views/invoices-overview-view.ts:187
 msgid "Presumably already paid"
 msgstr "Vermutlich schon bezahlt"
 
@@ -10932,6 +10915,137 @@ msgstr "Keine Ausgaben erfasst"
 msgid "Liquidity"
 msgstr "Liquidität"
 
+#: src/frontends/desktop/views/invoices-overview-view.blp:22
+#: src/frontends/desktop/views/rechnungen-view.blp:35
+msgid "Loading invoices …"
+msgstr "Lade Rechnungen …"
+
+#: src/frontends/desktop/views/invoices-overview-view.ts:41
+msgid "{n} h"
+msgstr "{n} Std."
+
+#: src/frontends/desktop/views/invoices-overview-view.ts:45
+#: src/frontends/desktop/views/rechnungen-view.ts:319
+msgid "{n} day overdue"
+msgid_plural "{n} days overdue"
+msgstr[0] "seit {n} Tag"
+msgstr[1] "seit {n} Tagen"
+
+#: src/frontends/desktop/views/invoices-overview-view.ts:53
+msgid "sending failed on {date}: {error}"
+msgstr "Versand am {date} fehlgeschlagen: {error}"
+
+#: src/frontends/desktop/views/invoices-overview-view.ts:53
+msgid "unknown error"
+msgstr "unbekannter Fehler"
+
+#: src/frontends/desktop/views/invoices-overview-view.ts:55
+msgid "sent on {date} to {address}"
+msgstr "gesendet am {date} an {address}"
+
+#: src/frontends/desktop/views/invoices-overview-view.ts:56
+msgid "sent on {date}"
+msgstr "gesendet am {date}"
+
+#: src/frontends/desktop/views/invoices-overview-view.ts:61
+#: src/frontends/desktop/views/rechnungen-view.ts:688
+msgid "issued {date}"
+msgstr "ausgestellt {date}"
+
+#: src/frontends/desktop/views/invoices-overview-view.ts:94
+msgid "The invoices overview could not be loaded"
+msgstr "Die Rechnungsübersicht konnte nicht geladen werden"
+
+#: src/frontends/desktop/views/invoices-overview-view.ts:134
+#: src/frontends/desktop/views/invoices-overview-view.ts:173
+msgid "No sending recorded"
+msgstr "Kein Versand vermerkt"
+
+#: src/frontends/desktop/views/invoices-overview-view.ts:137
+msgid "issued and unpaid"
+msgstr "ausgestellt und unbezahlt"
+
+#: src/frontends/desktop/views/invoices-overview-view.ts:149
+#: src/frontends/desktop/views/invoices-overview-view.ts:292
+msgid "Still to bill"
+msgstr "Noch abzurechnen"
+
+#: src/frontends/desktop/views/invoices-overview-view.ts:151
+msgid "and {n} draft"
+msgid_plural "and {n} drafts"
+msgstr[0] "und {n} Entwurf"
+msgstr[1] "und {n} Entwürfe"
+
+#: src/frontends/desktop/views/invoices-overview-view.ts:157
+msgid "Issued invoices"
+msgstr "Ausgestellte Rechnungen"
+
+#: src/frontends/desktop/views/invoices-overview-view.ts:161
+#: src/frontends/desktop/views/rechnungen-view.ts:427
+msgid "Invoices not available"
+msgstr "Rechnungen nicht verfügbar"
+
+#: src/frontends/desktop/views/invoices-overview-view.ts:176
+msgid ""
+"Issued and unpaid, but not sent from the app. Check whether the customer has "
+"the invoice."
+msgstr "Ausgestellt und unbezahlt, aber nicht aus der App gesendet. Prüfe, ob der Kunde die Rechnung hat."
+
+#: src/frontends/desktop/views/invoices-overview-view.ts:188
+msgid ""
+"The bank shows the full amount, but the invoice still counts as unpaid. Mark "
+"it as paid."
+msgstr "Der volle Betrag ist auf dem Konto eingegangen, die Rechnung gilt aber noch als unbezahlt. Markiere sie als bezahlt."
+
+#: src/frontends/desktop/views/invoices-overview-view.ts:195
+msgid "Sent and paid"
+msgstr "Gesendet und bezahlt"
+
+#: src/frontends/desktop/views/invoices-overview-view.ts:200
+msgid "No sent invoice is open"
+msgstr "Keine gesendete Rechnung ist offen"
+
+#: src/frontends/desktop/views/invoices-overview-view.ts:205
+msgid "{invoices} since {date}"
+msgstr "{invoices} seit {date}"
+
+#: src/frontends/desktop/views/invoices-overview-view.ts:218
+msgid "Without a number"
+msgstr "Ohne Nummer"
+
+#: src/frontends/desktop/views/invoices-overview-view.ts:252
+msgid "Next recurring invoices"
+msgstr "Nächste wiederkehrende Rechnungen"
+
+#: src/frontends/desktop/views/invoices-overview-view.ts:257
+msgid "Nothing is due soon"
+msgstr "Demnächst ist nichts fällig"
+
+#: src/frontends/desktop/views/invoices-overview-view.ts:262
+msgid "{n} invoice, on {date}"
+msgid_plural "{n} invoices, the first on {date}"
+msgstr[0] "{n} Rechnung, am {date}"
+msgstr[1] "{n} Rechnungen, die erste am {date}"
+
+#: src/frontends/desktop/views/invoices-overview-view.ts:280
+msgid "period {from} – {to}"
+msgstr "Zeitraum {from} – {to}"
+
+#: src/frontends/desktop/views/invoices-overview-view.ts:293
+msgid ""
+"Recorded time that is on no invoice, and drafts that are not issued yet."
+msgstr "Erfasste Zeit, die auf keiner Rechnung steht, und Entwürfe, die noch nicht ausgestellt sind."
+
+#: src/frontends/desktop/views/invoices-overview-view.ts:296
+msgid "Everything is billed"
+msgstr "Alles ist abgerechnet"
+
+#: src/frontends/desktop/views/invoices-overview-view.ts:315
+msgid "{n} time entry"
+msgid_plural "{n} time entries"
+msgstr[0] "{n} Zeiteintrag"
+msgstr[1] "{n} Zeiteinträge"
+
 #: src/frontends/desktop/views/kontakte-view.blp:36
 msgid "Loading contacts …"
 msgstr "Lade Kontakte …"
@@ -10962,7 +11076,7 @@ msgstr "Organisation"
 
 #: src/frontends/desktop/views/kontakte-view.ts:52
 #: src/frontends/desktop/views/rechnungen-view.ts:82
-#: src/frontends/desktop/views/tab-hub.ts:225
+#: src/frontends/desktop/views/tab-hub.ts:226
 #: src/frontends/desktop/views/transactions-view.ts:57
 #: src/frontends/desktop/views/vertraege-view.ts:63
 msgid "All"
@@ -11915,7 +12029,7 @@ msgid "Recurring costs could not be loaded"
 msgstr "Laufende Kosten konnten nicht geladen werden"
 
 #: src/frontends/desktop/views/laufende-kosten-view.ts:132
-#: src/frontends/desktop/views/tab-hub.ts:227
+#: src/frontends/desktop/views/tab-hub.ts:228
 msgid "Recurring costs"
 msgstr "Laufende Kosten"
 
@@ -12244,9 +12358,7 @@ msgstr "Kopplungscode"
 msgid ""
 "Enter this code on the other device, under Settings → Devices. It is good "
 "for one device until {time}."
-msgstr ""
-"Gib diesen Code auf dem anderen Gerät ein, unter Einstellungen → Geräte. Er "
-"gilt für ein Gerät bis {time} Uhr."
+msgstr "Gib diesen Code auf dem anderen Gerät ein, unter Einstellungen → Geräte. Er gilt für ein Gerät bis {time} Uhr."
 
 #: src/frontends/desktop/views/pairing-dialogs.ts:77
 #: src/frontends/desktop/views/pairing-dialogs.ts:162
@@ -12255,9 +12367,7 @@ msgstr "Mit {device} gekoppelt"
 
 #: src/frontends/desktop/views/pairing-dialogs.ts:81
 msgid "The code has expired. Close this and show a new one."
-msgstr ""
-"Der Code ist abgelaufen. Schließe das Fenster und lass dir einen neuen "
-"anzeigen."
+msgstr "Der Code ist abgelaufen. Schließe das Fenster und lass dir einen neuen anzeigen."
 
 #: src/frontends/desktop/views/pairing-dialogs.ts:97
 msgid "Copy code"
@@ -12275,9 +12385,7 @@ msgstr "Kopplungscode als QR-Code"
 msgid ""
 "On the other device open Settings → Devices and show a pairing code. On a "
 "server run “steuer serve --pair”."
-msgstr ""
-"Öffne auf dem anderen Gerät Einstellungen → Geräte und lass einen "
-"Kopplungscode anzeigen. Auf einem Server: „steuer serve --pair“."
+msgstr "Öffne auf dem anderen Gerät Einstellungen → Geräte und lass einen Kopplungscode anzeigen. Auf einem Server: „steuer serve --pair“."
 
 #: src/frontends/desktop/views/pairing-dialogs.ts:136
 msgid "Pair"
@@ -12298,12 +12406,7 @@ msgid ""
 "\n"
 "A server is always on, keeps older copies and passes the data on to your "
 "other devices."
-msgstr ""
-"Dieses Gerät zeigt dann eine Kopie von dessen Daten. Was jetzt hier ist, "
-"wird erst gesichert und dann ersetzt.\n"
-"\n"
-"Ein Server ist immer an, behält ältere Kopien und gibt die Daten an deine "
-"anderen Geräte weiter."
+msgstr "Dieses Gerät zeigt dann eine Kopie von dessen Daten. Was jetzt hier ist, wird erst gesichert und dann ersetzt.\n\nEin Server ist immer an, behält ältere Kopien und gibt die Daten an deine anderen Geräte weiter."
 
 #: src/frontends/desktop/views/pairing-dialogs.ts:190
 msgid "As a server"
@@ -13119,10 +13222,6 @@ msgstr "XRechnung gespeichert"
 msgid "XRechnung not available"
 msgstr "XRechnung nicht verfügbar"
 
-#: src/frontends/desktop/views/rechnungen-view.blp:35
-msgid "Loading invoices …"
-msgstr "Lade Rechnungen …"
-
 #: src/frontends/desktop/views/rechnungen-view.blp:53
 msgid "No Qonto account"
 msgstr "Kein Qonto-Konto"
@@ -13209,12 +13308,6 @@ msgstr "{n} gesamt"
 msgid "Recurring item “{id}” not found."
 msgstr "Wiederkehrender Posten „{id}\" nicht gefunden."
 
-#: src/frontends/desktop/views/rechnungen-view.ts:319
-msgid "{n} day overdue"
-msgid_plural "{n} days overdue"
-msgstr[0] "seit {n} Tag"
-msgstr[1] "seit {n} Tagen"
-
 #: src/frontends/desktop/views/rechnungen-view.ts:323
 msgid "today"
 msgstr "heute"
@@ -13255,10 +13348,6 @@ msgstr "Entwurf fehlgeschlagen"
 #: src/frontends/desktop/views/rechnungen-view.ts:396
 msgid "Loading invoices from the back end …"
 msgstr "Lade Rechnungen aus dem Back-End …"
-
-#: src/frontends/desktop/views/rechnungen-view.ts:427
-msgid "Invoices not available"
-msgstr "Rechnungen nicht verfügbar"
 
 #: src/frontends/desktop/views/rechnungen-view.ts:542
 #: src/frontends/desktop/views/rechnungen-view.ts:560
@@ -13328,10 +13417,6 @@ msgstr ""
 #: src/frontends/desktop/views/rechnungen-view.ts:643
 msgid "Create invoice"
 msgstr "Rechnung anlegen"
-
-#: src/frontends/desktop/views/rechnungen-view.ts:688
-msgid "issued {date}"
-msgstr "ausgestellt {date}"
 
 #: src/frontends/desktop/views/rechnungen-view.ts:699
 #: src/frontends/desktop/views/rechnung-versand-dialog.ts:444
@@ -14295,36 +14380,36 @@ msgstr ""
 msgid "Not Now"
 msgstr "Jetzt nicht"
 
-#: src/frontends/desktop/views/tab-hub.ts:208
+#: src/frontends/desktop/views/tab-hub.ts:209
 msgid "Tax return"
 msgstr "Erklärung"
 
-#: src/frontends/desktop/views/tab-hub.ts:211
+#: src/frontends/desktop/views/tab-hub.ts:212
 msgid "Annexes"
 msgstr "Anlagen"
 
-#: src/frontends/desktop/views/tab-hub.ts:213
+#: src/frontends/desktop/views/tab-hub.ts:214
 msgid "Tax account"
 msgstr "Steuerkonto"
 
-#: src/frontends/desktop/views/tab-hub.ts:218
+#: src/frontends/desktop/views/tab-hub.ts:219
 msgid "Inbox"
 msgstr "Eingang"
 
-#: src/frontends/desktop/views/tab-hub.ts:219
+#: src/frontends/desktop/views/tab-hub.ts:220
 msgid "Open receipts"
 msgstr "Offene Belege"
 
-#: src/frontends/desktop/views/tab-hub.ts:220
+#: src/frontends/desktop/views/tab-hub.ts:221
 msgid "All receipts"
 msgstr "Alle Belege"
 
-#: src/frontends/desktop/views/tab-hub.ts:226
+#: src/frontends/desktop/views/tab-hub.ts:227
 #: src/frontends/desktop/views/zu-pruefen-view.ts:324
 msgid "To review"
 msgstr "Zu prüfen"
 
-#: src/frontends/desktop/views/tab-hub.ts:233
+#: src/frontends/desktop/views/tab-hub.ts:235
 msgid "Outstanding invoices"
 msgstr "Offene Forderungen"
 
@@ -16734,6 +16819,12 @@ msgstr "ELSTER"
 #: data/eu.jumplink.Steuererklaerung.metainfo.xml:123
 msgid "EÜR"
 msgstr "EÜR"
+
+#~ msgid "no sending recorded"
+#~ msgstr "kein Versand vermerkt"
+
+#~ msgid "Not sent"
+#~ msgstr "Nicht gesendet"
 
 #~ msgid ""
 #~ "Several entities bill through Qonto: name the entity to keep the send in "

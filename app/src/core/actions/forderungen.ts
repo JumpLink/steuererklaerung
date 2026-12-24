@@ -37,6 +37,7 @@ import {
 import { invoicingBlock } from '../invoices/backend-gate.ts';
 import type { ForderungenHinweisDaten } from '../invoices/forderungen-hinweis.ts';
 import { type MahnungEntwurf, mahnungEntwurf } from '../invoices/mahnung-text.ts';
+import type { OutgoingInvoiceSummary } from '../invoices/provider.ts';
 import { normalizeInvoiceStatus } from '../invoices/status.ts';
 import { referenceMatches } from '../lib/transactions/reconcile.ts';
 import { entityAccountKeys } from './entity-accounts.ts';
@@ -69,9 +70,9 @@ function ladeMahnungen(entityId: string): ForderungMahnung[] {
 
 /**
  * The credits that quote an invoice's number in their purpose — the same signal the Doppelzahlung
- * detector uses. A credit that names SEVERAL invoices is a combined payment and cannot be split, so
- * it counts for none of them (an invoice is then simply chased for the full amount rather than
- * wrongly cleared).
+ * detector uses. A credit that names SEVERAL invoices is a combined payment. When it is exactly their
+ * sum, each of them is paid in full. Any other amount cannot be split, so it counts for none of them (an
+ * invoice is then simply chased for the full amount rather than wrongly cleared).
  */
 export function zahlungenZuRechnungen(
     rechnungen: readonly ForderungRechnung[],
@@ -82,17 +83,26 @@ export function zahlungenZuRechnungen(
     for (const c of credits) {
         if (!(c.amount > 0)) continue;
         const treffer = nummerierte.filter((r) => referenceMatches(r.number ?? undefined, c));
-        if (treffer.length !== 1) continue;
-        out.push({ rechnungId: treffer[0].id, date: c.bookingDate, amount: c.amount });
+        const summe = treffer.reduce((s, r) => s + Math.round(r.gross * 100), 0);
+        if (treffer.length === 1) {
+            out.push({ rechnungId: treffer[0].id, date: c.bookingDate, amount: c.amount });
+        } else if (summe === Math.round(c.amount * 100)) {
+            for (const r of treffer) out.push({ rechnungId: r.id, date: c.bookingDate, amount: r.gross });
+        }
     }
     return out;
 }
 
-async function ladeEingaben(
-    entityId: string,
-    opts: ForderungenOptions,
-): Promise<{ rechnungen: ForderungRechnung[]; zahlungen: ForderungZahlung[] }> {
-    const liste = await listOutgoingInvoicesFor(entityId, { path: opts.path });
+interface Eingaben {
+    rechnungen: ForderungRechnung[];
+    zahlungen: ForderungZahlung[];
+}
+
+async function ladeEingaben(entityId: string, opts: ForderungenOptions): Promise<Eingaben> {
+    return eingabenAus(entityId, await listOutgoingInvoicesFor(entityId, { path: opts.path }), opts);
+}
+
+function eingabenAus(entityId: string, liste: readonly OutgoingInvoiceSummary[], opts: ForderungenOptions): Eingaben {
     const rechnungen: ForderungRechnung[] = [];
     for (const inv of liste) {
         const status = normalizeInvoiceStatus(inv.status);
@@ -111,6 +121,16 @@ async function ladeEingaben(
     }
     const credits = searchAccountKeys(entityAccountKeys(entityId, opts.path), {});
     return { rechnungen, zahlungen: zahlungenZuRechnungen(rechnungen, credits) };
+}
+
+/** The open items of an invoice list the caller already fetched. */
+export function forderungenAusListe(
+    entityId: string,
+    liste: readonly OutgoingInvoiceSummary[],
+    opts: ForderungenOptions = {},
+): Forderungen {
+    const { rechnungen, zahlungen } = eingabenAus(entityId, liste, opts);
+    return offenePosten(rechnungen, zahlungen, ladeMahnungen(entityId), opts.today ?? localDay());
 }
 
 /** Open items by age + per-customer payment behaviour for one entity. */

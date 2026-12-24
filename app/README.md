@@ -209,6 +209,7 @@ web + native UIs.
 | `invoices self suggest-paid <id>` | Suggest the bank transaction that settled this invoice |
 | `invoices self doppelzahlung` | List credits that look like a double / excess payment + open refunds |
 | `invoices self doppelzahlung-entscheiden <tx>` | Decide one: `--ist-doppelzahlung`, `--in-ordnung`, `--andere-rechnung=<id>` `--rueckzahlung=<txId>` or `--rueckzahlung-extern=<YYYY-MM-DD>` |
+| `get_invoices_overview --entity-id <id>` | One picture of an entity's invoicing: what was sent, when and to whom (issued but never sent comes first), the next recurring invoices, recorded time and drafts still to bill, and invoices the bank shows as paid while the back-end says unpaid |
 | `invoices self forderungen` | Open outgoing invoices by age, per-customer payment behaviour (mean / worst / trend), Mahnstufe and presumed Verjährung; `--json` for raw output |
 | `invoices self mahnung <id>` | Draft a reminder text (`--stufe 1-3`, default the next) — prints it, sends NOTHING. `--versandt --stufe N [--datum]` records that YOU sent that stage |
 

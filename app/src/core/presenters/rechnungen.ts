@@ -50,6 +50,9 @@ export type {
     OutgoingInvoiceFile,
     OutgoingInvoiceSummary,
 } from '../invoices/provider.ts';
+export { loadInvoicesOverview } from '../actions/invoices/overview.ts';
+export type { InvoicesOverview, IssuedOverview } from '../actions/invoices/overview.ts';
+export type { OverviewDraft, OverviewInvoice, UnbilledWork } from '../invoices/overview.ts';
 export { entscheideDoppelzahlung };
 export type { DoppelzahlungVerdachtDetail, OffeneRueckzahlung, RueckzahlungKandidat };
 export type { DoppelzahlungEntscheidung } from '../actions/invoices/doppelzahlung.ts';

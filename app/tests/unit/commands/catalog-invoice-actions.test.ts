@@ -91,6 +91,7 @@ export default async () => {
                 'list_duplicate_payments',
                 'get_invoice_project',
                 'list_receivables',
+                'get_invoices_overview',
             ]) {
                 expect(CATALOG[name].effects).toBe('read');
             }
