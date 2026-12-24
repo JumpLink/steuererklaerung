@@ -38,6 +38,8 @@ export interface FlagSpec {
     describe: string;
     /** True when the schema refuses the field being absent. */
     required: boolean;
+    /** True when the field takes `null`: the word `null` on the command line is that value. */
+    nullable: boolean;
 }
 
 type Def = Record<string, unknown> & { type?: string };
@@ -149,6 +151,7 @@ export function flagSpecsOf(action: { input: z.ZodObject<z.ZodRawShape> }): Flag
         kind: binary.has(name) && !isStructure(field) ? ({ kind: 'binary' } as FlagKind) : kindOf(field),
         describe: descriptionOf(field),
         required: !(field as z.ZodType).safeParse(undefined).success,
+        nullable: (field as z.ZodType).safeParse(null).success,
     }));
 }
 
@@ -160,6 +163,7 @@ export function helpOf(spec: FlagSpec): string {
     if (spec.kind.kind === 'binary') hints.push('path of a file');
     if (spec.kind.kind === 'array') hints.push(spec.kind.item === 'number' ? 'numbers, repeatable' : 'repeatable');
     if (spec.kind.kind === 'enum') hints.push(spec.kind.choices.join('|'));
+    if (spec.nullable && spec.kind.kind !== 'json') hints.push('or null');
     if (spec.required) hints.push('required');
     const suffix = hints.length ? ` (${hints.join(', ')})` : '';
     return `${spec.describe}${suffix}`.trim();

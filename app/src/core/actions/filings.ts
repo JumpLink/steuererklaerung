@@ -52,7 +52,7 @@ export function attachFilingDocument(input: FilingDocumentInput): FilingDocument
         if (!getFiling(db, input.entityId, input.kind, input.period)) {
             throw new Error(
                 `Kein Register-Eintrag für ${input.entityId} · ${input.kind} · ${input.period} — ` +
-                    `erst die Einreichung erfassen (filing record / record_filing), dann das Dokument zuordnen.`,
+                    `erst die Einreichung erfassen (record_filing), dann das Dokument zuordnen.`,
             );
         }
         return addFilingDocument(db, input, nowIso());

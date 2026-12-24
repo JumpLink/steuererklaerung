@@ -320,7 +320,7 @@ define(
         name: 'remove_project',
         group: 'projects',
         description:
-            'Remove one project from an entity by id. The invoices and time entries that reference it keep their data but lose the link.',
+            'Remove one project from an entity by id. Refuses while a recurring invoice still uses it. Time entries keep the project name.',
         schemaVersion: 1,
         input: s.removeProjectInput,
         effects: 'local',
@@ -1735,11 +1735,13 @@ define(
         name: 'import_bmf_rates',
         group: 'workspace',
         description:
-            'Fetch the official exchange rates of the tax administration (BMF) for one year and write them into the local rates file. Returns how many rates were added and updated.',
-        schemaVersion: 1,
+            'Fetch the official exchange rates of the tax administration (BMF) for one year, or read them from its saved CSV, and write them into the local rates file. With dryRun, nothing is written. Returns the year, the currencies and how many rates were added and updated.',
+        schemaVersion: 2,
         input: s.bmfRatesInput,
+        // The rates decide the tax: an agent may fetch the official ones, never bring its own.
+        agentOmittedFields: ['csv'],
         effects: 'external',
-        run: (input) => importBmfRates(input.year),
+        run: (input) => importBmfRates(input),
     }),
 );
 

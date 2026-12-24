@@ -612,7 +612,7 @@ The table has one row per **hand-written** CLI leaf command, and shrinks with th
 commands need no row (see `cli-from-catalog.md`). The CLI column of the tables above keeps the name a
 command had when its action was made. The current split:
 
-- **201 `catalog`** — the command goes through a catalog action.
+- **165 `catalog`** — the command goes through a catalog action.
 - **0 `tool`** — every command has a catalog action now.
 - **3 `exempt`** — `mcp`, `web` and `serve`, all `local-file`.
 - **0 `gap`** — none left.

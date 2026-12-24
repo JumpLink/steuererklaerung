@@ -202,7 +202,7 @@ export const READ_ACTIONS_2 = {
     // ── The projects ─────────────────────────────────────────────────────────────────────────
 
     /**
-     * The projects of an entity. The CLI's `projects list` calls the same `listProjects`.
+     * The projects of an entity.
      */
     list_projects: defineCatalogAction({
         group: 'projects',
@@ -219,13 +219,13 @@ export const READ_ACTIONS_2 = {
     }),
 
     /**
-     * One project, by id. The CLI's `projects show` calls the same `getProject`.
+     * One project, by id.
      */
     get_project: defineCatalogAction({
         group: 'projects',
         name: 'get_project',
         description:
-            'Read one project by its id: its name, its customer, its status, its budget and its time entries. Read-only: nothing is written and nothing is journaled. Returns the project as data.',
+            'Read one project by its id: its name, its customer, its domains and the person to address. Read-only: nothing is written and nothing is journaled. Returns the project as data.',
         schemaVersion: 1,
         input: z.object({
             entityId: entityIdSchema,
@@ -238,7 +238,6 @@ export const READ_ACTIONS_2 = {
 
     /**
      * The project's own assignment rules — the patterns that decide which bookings belong to it.
-     * The CLI's `projects rules` calls the same `loadProjektRegeln`.
      */
     list_project_rules: defineCatalogAction({
         group: 'projects',
@@ -257,7 +256,7 @@ export const READ_ACTIONS_2 = {
     // ── The time tracking ────────────────────────────────────────────────────────────────────
 
     /**
-     * The time entries. The CLI's `time list` calls the same `listTime`.
+     * The time entries.
      */
     list_time_entries: defineCatalogAction({
         group: 'projects',
@@ -287,7 +286,7 @@ export const READ_ACTIONS_2 = {
     }),
 
     /**
-     * The time summary per project. The CLI's `time report` calls the same `timeSummary`.
+     * The time summary per project.
      */
     time_report: defineCatalogAction({
         group: 'projects',
@@ -313,8 +312,7 @@ export const READ_ACTIONS_2 = {
     }),
 
     /**
-     * The timer that is running right now. The CLI's `time status` calls the same
-     * `currentTracking`.
+     * The timer that is running right now.
      */
     current_time_tracking: defineCatalogAction({
         group: 'projects',

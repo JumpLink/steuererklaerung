@@ -341,8 +341,7 @@ export const ELSTER_ACTIONS = {
     }),
 
     /**
-     * The project result of one entity-year — the same core function the CLI's `projects result`
-     * calls.
+     * The project result of one entity-year.
      */
     show_project_result: defineCatalogAction({
         group: 'elster',

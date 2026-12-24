@@ -598,8 +598,7 @@ const GAP_ACTIONS_3 = {
     // ── The projects ───────────────────────────────────────────────────────────────────────────────
 
     /**
-     * Suggest which recurring invoice belongs to which project. The CLI's `projects suggest` calls
-     * the same `suggestProjects`.
+     * Suggest which recurring invoice belongs to which project.
      */
     suggest_projects: defineCatalogAction({
         group: 'projects',
@@ -794,8 +793,7 @@ const GAP_ACTIONS_3 = {
     // ── The time tracking ─────────────────────────────────────────────────────────────────────────
 
     /**
-     * Import the time entries of the old tracker from its CSV. The CLI's `time import` calls the
-     * same `parseLegacyTimeCsv` and `importTimeRows`.
+     * Import the time entries of the old tracker from its CSV.
      *
      * The rows carry the old tracker's own ids, so an import is **idempotent**: a row that is
      * already there is left alone, never overwritten.

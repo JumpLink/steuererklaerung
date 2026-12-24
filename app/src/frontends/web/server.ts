@@ -250,7 +250,7 @@ export async function startWebServer(options: StartWebServerOptions = {}): Promi
         const q = (ustvaCache.get(key) ?? []).find((x) => x.quarter === quarter);
         if (!q) return c.json({ error: 'Für dieses Quartal liegen keine Daten vor.' }, 503);
         if (q.missingBmfRates.length > 0) {
-            return c.json({ error: 'Fehlende BMF-Umrechnungskurse — mit `bmf-kurse import` ergänzen.' }, 409);
+            return c.json({ error: 'Fehlende BMF-Umrechnungskurse — mit `steuer import_bmf_rates` ergänzen.' }, 409);
         }
         const { filename, bytes } = buildUstvaPortalUpload(q.aggregate, elster, year, quarter);
         return new Response(new Uint8Array(bytes), {

@@ -407,11 +407,6 @@ export function customerContacts(entityId: string): Contact[] {
     return withLedger((db) => listContacts(db, entityId).filter((c) => c.isCustomer));
 }
 
-/** Look up one entry by id (for the frontends' edit paths). */
-export function findTimeEntry(id: string): TimeEntry | null {
-    return withLedger((db) => getTimeEntry(db, id));
-}
-
 // --- Projects ---------------------------------------------------------------------------------
 
 /** What a time entry stores about its project: the label, the manifest project's id and its customer. */

@@ -253,7 +253,7 @@ export class BhZeitenView extends Adw.Bin {
         }
         const description = this._description_entry.get_text().trim();
         try {
-            // Same resolution as `time start --project`: a project fills in its name and customer,
+            // Same resolution as `start_tracking`: a project fills in its name and customer,
             // a free label that names one project exactly is linked too.
             const target = resolveTimeProject(this.entity.id, label, null, this.model?.projectList);
             // A label already worked for keeps its customer — otherwise every new entry would have

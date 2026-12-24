@@ -21,6 +21,8 @@ desktop but not the CLI until someone wrote a command for it.
 - **The action's zod schema validates**, nothing else. The CLI does not repeat a check.
 - **Output is the action's answer as JSON** on stdout, indented. No per-command tables: a second
   presentation path is what this step removes. Errors go to stderr.
+- **`null` is a value.** A field that takes `null` reads the word `null` as that value:
+  `--projectId null` is "no project". Any other field takes it as text.
 - **A number is read without guessing.** The decimal mark is a point; `4,4` and `232.000` are refused,
   because the one is no number and the other would silently be 232.
 - **Exit codes**: `0` done, `1` the action failed, `2` the input did not validate, `3` refused (a
@@ -119,9 +121,9 @@ Like step 2c, one PR per area, each green on its own:
    lets the number fall.
 2. **The exempt rows** become actions (table above), so the generator covers them.
 3. **One PR per area** deletes the German commands of that area and switches every consumer in
-   the repo (`app/dev/*.sh`, `docs/app/`, READMEs, AGENTS.md). Gone so far: `belege`, `buchungen`,
-   `contracts`, `finanzierung`, `fristen`, `frei-verfuegbar`, `hinweise`, `laufende-kosten`,
-   `umsatz-aufstellung`.
+   the repo (`app/dev/*.sh`, `docs/app/`, READMEs, AGENTS.md). Gone so far: `belege`, `bmf-kurse`,
+   `buchungen`, `contacts`, `contracts`, `filing`, `finanzierung`, `fristen`, `frei-verfuegbar`,
+   `hinweise`, `laufende-kosten`, `projects`, `time`, `umsatz-aufstellung`, `zve`.
 4. **The tear-down**: the hand-written command modules, `parity.ts` (the CLI *is* the catalog
    then), the ratchet.
 

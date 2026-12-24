@@ -687,7 +687,7 @@ export async function submitFiling(opts: SubmitFilingOptions): Promise<SubmitFil
                 // the gap on its own.
                 registerNote = fmt(
                     _(
-                        'Careful: the filing went through, but it could not be written to the register ({error}). Please add it with `filing record`.',
+                        'Careful: the filing went through, but it could not be written to the register ({error}). Please add it with `record_filing`.',
                     ),
                     { error: err instanceof Error ? err.message : String(err) },
                 );

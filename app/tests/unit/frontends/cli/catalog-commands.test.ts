@@ -238,6 +238,13 @@ export default async () => {
             expect(ran).toStrictEqual([{ entityId: 'e1', year: -5, ids: [1, 2.5] }]);
         });
 
+        await it('reads null for a field that takes it, and as text for one that does not', async () => {
+            const h = harness(dbPath);
+            const args = ['--entityId', 'null', '--year', '2026', '--note', 'null'];
+            expect(await run(probe, args, h)).toBe(EXIT_DONE);
+            expect(ran).toStrictEqual([{ entityId: 'null', year: 2026, note: null }]);
+        });
+
         await it('turns flags into the input and answers as indented JSON', async () => {
             const h = harness(dbPath);
             const code = await run(

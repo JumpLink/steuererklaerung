@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eu.jumplink.Steuererklaerung\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/steuererklaerung/issues\n"
-"POT-Creation-Date: 2026-12-24 18:03+0100\n"
+"POT-Creation-Date: 2026-12-24 18:08+0100\n"
 "PO-Revision-Date: 2026-10-09 19:00+0200\n"
 "Last-Translator: Steuererklärung contributors\n"
 "Language-Team: German\n"
@@ -1468,16 +1468,16 @@ msgstr "Kein ELSTER-Zertifikat konfiguriert."
 #: src/core/actions/elster/submit.ts:690
 msgid ""
 "Careful: the filing went through, but it could not be written to the "
-"register ({error}). Please add it with `filing record`."
+"register ({error}). Please add it with `record_filing`."
 msgstr ""
 "Achtung: die Abgabe ist durch, konnte aber nicht ins Register geschrieben "
-"werden ({error}). Bitte mit `filing record` nachtragen."
+"werden ({error}). Bitte mit `record_filing` nachtragen."
 
 #: src/core/actions/elster/submit.ts:707
 msgid "Live submission successful. Transferticket: {ticket}"
 msgstr "Echt-Versand erfolgreich. Transferticket: {ticket}"
 
-#: src/core/actions/elster/submit.ts:708 src/core/actions/projects.ts:194
+#: src/core/actions/elster/submit.ts:708 src/core/actions/projects.ts:183
 msgid "(none)"
 msgstr "(keine)"
 
@@ -2227,39 +2227,39 @@ msgstr ""
 msgid "The name is required."
 msgstr "Der Name ist erforderlich."
 
-#: src/core/actions/projects.ts:164
-msgid "There is no contact “{id}” for {entity} (see `contacts list`)."
-msgstr "Kontakt „{id}“ gibt es für {entity} nicht (siehe `contacts list`)."
+#: src/core/actions/projects.ts:153
+msgid "There is no contact “{id}” for {entity} (see `list_contacts`)."
+msgstr "Kontakt „{id}“ gibt es für {entity} nicht (siehe `list_contacts`)."
 
-#: src/core/actions/projects.ts:196
+#: src/core/actions/projects.ts:185
 msgid "There is no project “{id}” for {entity}. Known: {known}."
 msgstr "Projekt „{id}“ gibt es für {entity} nicht. Bekannt: {known}."
 
-#: src/core/actions/projects.ts:205 src/core/actions/projects.ts:240
+#: src/core/actions/projects.ts:194 src/core/actions/projects.ts:229
 msgid "A project needs a name."
 msgstr "Ein Projekt braucht einen Namen."
 
-#: src/core/actions/projects.ts:210
+#: src/core/actions/projects.ts:199
 msgid "The project id “{id}” is already taken."
 msgstr "Projekt-Id „{id}“ ist schon vergeben."
 
-#: src/core/actions/projects.ts:236 src/core/actions/projects.ts:267
-#: src/core/actions/projekt-zuordnung.ts:136 src/core/presenters/projekt.ts:235
+#: src/core/actions/projects.ts:225 src/core/actions/projects.ts:256
+#: src/core/actions/projekt-zuordnung.ts:136 src/core/presenters/projekt.ts:234
 msgid "There is no project “{id}” for {entity}."
 msgstr "Projekt „{id}“ gibt es für {entity} nicht."
 
-#: src/core/actions/projects.ts:271
+#: src/core/actions/projects.ts:260
 msgid ""
 "The project “{id}” is still used by {by} — detach the project there first."
 msgstr ""
 "Projekt „{id}“ wird noch von {by} verwendet — dort zuerst das Projekt lösen."
 
-#: src/core/actions/projects.ts:298 src/core/actions/recurring-schedules.ts:112
+#: src/core/actions/projects.ts:287 src/core/actions/recurring-schedules.ts:112
 #: src/core/actions/recurring-schedules.ts:123
 msgid "No recurring item “{id}” for {entity}."
 msgstr "Kein wiederkehrender Posten „{id}“ für {entity}."
 
-#: src/core/actions/projects.ts:352
+#: src/core/actions/projects.ts:341
 msgid "no customer contact (customer.contactId)"
 msgstr "kein Kunden-Kontakt (customer.contactId)"
 
@@ -2368,11 +2368,11 @@ msgstr "Kein Zeiteintrag mit der Id {id}"
 msgid "There already is a time entry with the id {id}."
 msgstr "Einen Zeiteintrag mit der Id {id} gibt es schon."
 
-#: src/core/actions/time.ts:442 src/core/actions/time.ts:483
+#: src/core/actions/time.ts:437 src/core/actions/time.ts:478
 msgid "Project “{project}” belongs to contact {owner}, not to {contact}."
 msgstr "Projekt „{project}“ gehört zu Kontakt {owner}, nicht zu {contact}."
 
-#: src/core/actions/time.ts:479
+#: src/core/actions/time.ts:474
 msgid "There is no project “{project}” for {entity}."
 msgstr "Projekt „{project}“ gibt es für {entity} nicht."
 
@@ -2475,6 +2475,20 @@ msgstr ""
 #: src/core/config/assistant-offered.ts:37
 msgid "This version has no built-in AI assistant."
 msgstr "Diese Version hat keinen eingebauten KI-Assistenten."
+
+#: src/core/config/bmf-import.ts:130
+msgid ""
+"The BMF website did not send the CSV, probably because it blocks automatic "
+"downloads. Save the file in a browser and import it with `steuer "
+"import_bmf_rates --csv <file>`."
+msgstr ""
+"Die BMF-Seite hat die CSV nicht geliefert, wahrscheinlich weil sie "
+"automatische Downloads sperrt. Speichere die Datei im Browser und importiere "
+"sie mit `steuer import_bmf_rates --csv <Datei>`."
+
+#: src/core/config/bmf-import.ts:166
+msgid "Name the year to load, or give the saved CSV."
+msgstr "Nenne das Jahr, das geladen werden soll, oder gib die gespeicherte CSV an."
 
 #: src/core/config/schema/project.ts:62
 msgid "Recurring item “{id}”: project “{project}” does not exist."
@@ -3960,7 +3974,7 @@ msgstr "via Regel „{rule}“"
 msgid "Then this applies: by hand no project."
 msgstr "Danach gilt: manuell kein Projekt."
 
-#: src/core/elster/projekt-ergebnis.ts:148 src/core/presenters/projekt.ts:320
+#: src/core/elster/projekt-ergebnis.ts:148 src/core/presenters/projekt.ts:319
 msgid "Then this applies: no project."
 msgstr "Danach gilt: kein Projekt."
 
@@ -5315,47 +5329,47 @@ msgstr "Kein Hinweis „{key}“ für {entity} {year}. Vorhanden: {known}"
 msgid "The amount has to be greater than 0."
 msgstr "Der Betrag muss größer als 0 sein."
 
-#: src/core/presenters/projekt.ts:157
+#: src/core/presenters/projekt.ts:156
 msgid "(unknown project {id})"
 msgstr "(unbekanntes Projekt {id})"
 
-#: src/core/presenters/projekt.ts:238
+#: src/core/presenters/projekt.ts:237
 msgid "No booking selected."
 msgstr "Keine Buchung gewählt."
 
-#: src/core/presenters/projekt.ts:247
+#: src/core/presenters/projekt.ts:246
 msgid "does not belong to {entity} {year}"
 msgstr "gehört nicht zu {entity} {year}"
 
-#: src/core/presenters/projekt.ts:249 src/core/presenters/projekt.ts:391
+#: src/core/presenters/projekt.ts:248 src/core/presenters/projekt.ts:390
 msgid "is not an expense"
 msgstr "ist keine Ausgabe"
 
-#: src/core/presenters/projekt.ts:251
+#: src/core/presenters/projekt.ts:250
 msgid "has no part {n}"
 msgstr "hat keinen Teil {n}"
 
-#: src/core/presenters/projekt.ts:256
+#: src/core/presenters/projekt.ts:255
 msgid "None of the bookings is an expense of this year ({reasons})."
 msgstr "Keine der Buchungen ist eine Ausgabe dieses Jahres ({reasons})."
 
-#: src/core/presenters/projekt.ts:268
+#: src/core/presenters/projekt.ts:267
 msgid "A rule applies to the whole booking, not to one part."
 msgstr "Eine Regel gilt für die ganze Buchung, nicht für einen Teil."
 
-#: src/core/presenters/projekt.ts:390
+#: src/core/presenters/projekt.ts:389
 msgid "no common pattern"
 msgstr "kein gemeinsames Muster"
 
-#: src/core/presenters/projekt.ts:392
+#: src/core/presenters/projekt.ts:391
 msgid "has an assignment of its own — that wins"
 msgstr "hat eine eigene Zuordnung — die gewinnt"
 
-#: src/core/presenters/projekt.ts:398
+#: src/core/presenters/projekt.ts:397
 msgid "does not contain “{pattern}”"
 msgstr "enthält „{pattern}“ nicht"
 
-#: src/core/presenters/projekt.ts:399
+#: src/core/presenters/projekt.ts:398
 msgid "an earlier rule claims it first"
 msgstr "eine frühere Regel greift zuerst"
 

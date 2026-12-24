@@ -5,7 +5,7 @@
 // A command module that nobody imports is not a compile error, not a lint error and not a test
 // failure: the file type-checks, the bundle builds, and `steuer --help` simply does not list it.
 // The only way to notice is to want the command and be told "Unknown command" — which is how
-// `time` sat fully implemented (store, core actions, CLI module, even `time bill`) but
+// `time` sat fully implemented (store, core actions, CLI module, even the billing) but
 // unreachable from 2026-08 until 2026-09-10. Written, tested, shipped, invisible.
 //
 // Runs over source text rather than the built bundle, so it fails in `check` before anything is
@@ -84,7 +84,7 @@ for (const [spec, path] of surfaceModules()) {
 // hand-written leaf commands may only go away. The parity table has one row per hand-written leaf
 // (a unit test keeps its keys equal to the real command tree); the generated commands have no row
 // and do not count. Lower the constant when a PR deletes commands — never raise it.
-const MAX_HANDWRITTEN_LEAF_COMMANDS = 204;
+const MAX_HANDWRITTEN_LEAF_COMMANDS = 168;
 const parity = withoutComments(readFileSync(join(CLI_DIR, 'parity.ts'), 'utf8'));
 const table = parity.slice(parity.indexOf('export const CLI_PARITY'), parity.indexOf('export const MAX_PARITY_GAPS'));
 const leaves = [...table.matchAll(/^ {4}('[^']+'|"[^"]+"|[A-Za-z_]+): /gm)].length;

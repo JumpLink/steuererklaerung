@@ -104,17 +104,6 @@ export interface ProjectContactPersonPatch {
     formality?: 'du' | 'sie' | null;
 }
 
-/** The `--formality` values of the CLI: a form, or `inherit` to drop the project's own and take the contract's. */
-export const FORMALITY_ARGS = ['du', 'sie', 'inherit'] as const;
-
-/** `inherit` → `null` (clear), a form → itself, absent → `undefined` (keep). */
-export function formalityFromArg(value: string | undefined): ProjectContactPersonPatch['formality'] {
-    if (value === undefined) return undefined;
-    if (value === 'inherit') return null;
-    if (value === 'du' || value === 'sie') return value;
-    throw new Error(`Anredeform „${value}" unbekannt (${FORMALITY_ARGS.join(', ')}).`);
-}
-
 export interface ProjectInput {
     /** Defaults to a slug of the name, made unique. */
     id?: string;
@@ -161,7 +150,7 @@ function knownContactIds(entityId: string, opts: ProjectActionOptions): Readonly
 function assertContact(entityId: string, contactId: string, opts: ProjectActionOptions): void {
     if (!knownContactIds(entityId, opts).has(contactId)) {
         throw new Error(
-            fmt(_('There is no contact “{id}” for {entity} (see `contacts list`).'), {
+            fmt(_('There is no contact “{id}” for {entity} (see `list_contacts`).'), {
                 id: contactId,
                 entity: entityId,
             }),

@@ -556,13 +556,15 @@ export const projectInput = z.object({
                         .string()
                         .nullable()
                         .optional()
-                        .describe("The greeting to use ('Hallo' or 'Guten Tag')."),
+                        .describe("How the person is named in the greeting, e.g. 'Silke' or 'Frau Muster'."),
                     firstName: z.string().nullable().optional().describe("The person's first name."),
                     formality: z
                         .enum(['du', 'sie'])
                         .nullable()
                         .optional()
-                        .describe("Whether the contact is addressed with 'du' or 'Sie'."),
+                        .describe(
+                            "How the person is addressed: 'du' or 'sie'. Null takes the form of the recurring invoice.",
+                        ),
                 })
                 .optional()
                 .describe('The person at the contact.'),
@@ -610,13 +612,15 @@ export const projectPatchInput = z.object({
                         .string()
                         .nullable()
                         .optional()
-                        .describe("The greeting to use ('Hallo' or 'Guten Tag')."),
+                        .describe("How the person is named in the greeting, e.g. 'Silke' or 'Frau Muster'."),
                     firstName: z.string().nullable().optional().describe("The person's first name."),
                     formality: z
                         .enum(['du', 'sie'])
                         .nullable()
                         .optional()
-                        .describe("Whether the contact is addressed with 'du' or 'Sie'."),
+                        .describe(
+                            "How the person is addressed: 'du' or 'sie'. Null takes the form of the recurring invoice.",
+                        ),
                 })
                 .optional()
                 .describe('The person at the contact.'),
@@ -986,7 +990,18 @@ export const userSettingsInput = z.object({
 
 /** The import of the official BMF exchange rates. */
 export const bmfRatesInput = z.object({
-    year: z.number().int().describe('The year to fetch the exchange rates for, as a four-digit number.'),
+    year: z
+        .number()
+        .int()
+        .optional()
+        .describe('The year to fetch the rates for, as a four-digit number. Required unless `csv` is given.'),
+    csv: z
+        .instanceof(Uint8Array)
+        .optional()
+        .describe(
+            "The BMF's yearly CSV, saved by hand. Use it when the website refuses the download; the file names its own year.",
+        ),
+    dryRun: z.boolean().optional().describe('Only report what the CSV holds; write nothing.'),
 });
 
 /** The import of an uploaded bank export file. */

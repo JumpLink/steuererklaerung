@@ -1,5 +1,5 @@
 /**
- * `filing import-protokoll` orchestration: read Übertragungsprotokoll PDFs and record each as a
+ * `import_filing_protocols` orchestration: read Übertragungsprotokoll PDFs and record each as a
  * filing. The pure planning ({@link planProtokollImport}) is separate from the PDF text extraction
  * and the register write so it stays testable.
  */
