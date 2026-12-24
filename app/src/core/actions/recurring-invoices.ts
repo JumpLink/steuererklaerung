@@ -442,12 +442,9 @@ function mailDigest(
     setup: InvoiceMailSetup,
     draft: { subject: string; text: string },
 ): string {
-    const { host, port, username, from } = setup.account ?? {};
-    const parts = [entityId, last.providerId, last.number, host, port, username, from, setup.recipient];
-    return createHash('sha256')
-        .update(JSON.stringify([...parts, draft.subject, draft.text]))
-        .digest('hex')
-        .slice(0, 16);
+    // The whole account: its servers and their security decide where the mail, its copy and the password go.
+    const parts = [entityId, last.providerId, last.number, setup.account, setup.recipient, draft.subject, draft.text];
+    return createHash('sha256').update(JSON.stringify(parts)).digest('hex').slice(0, 16);
 }
 
 /** The sends of the invoice the app knows of, newest first; a send from before the history counts too. */

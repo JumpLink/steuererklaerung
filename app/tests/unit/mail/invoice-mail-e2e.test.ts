@@ -233,6 +233,7 @@ export default async () => {
             security: 'none',
             username: 'demo@example.invalid',
             from: 'studio@example.invalid',
+            imap: { host: 'imap.example.invalid', port: 993, security: 'tls' },
         });
         const copies: string[] = [];
         const ports = (over: Partial<RecurringMailPorts> = {}): RecurringMailPorts => ({
@@ -289,6 +290,9 @@ export default async () => {
                 ['test@example.invalid', 'other@example.invalid'],
                 ['"unitPrice": 100', '"unitPrice": 900'],
                 ['studio@example.invalid', 'somebody@example.invalid'],
+                ['"security": "none"', '"security": "starttls"'],
+                ['imap.example.invalid', 'imap.elsewhere.invalid'],
+                ['"security": "tls"', '"security": "none"'],
             ];
             for (const [from, to] of changes) {
                 expect(manifest).toContain(from);
