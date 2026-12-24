@@ -41,6 +41,7 @@ import { registerApiRoutes, type EntityMeta, type MetaInfo } from './routes.ts';
 import { registerAccountRoutes } from './account-routes.ts';
 import { registerDocumentRoutes } from './document-routes.ts';
 import { registerRecurringRoutes } from './recurring-routes.ts';
+import { ownPagesOnly } from './guard.ts';
 import { registerInvoiceRoutes } from './invoice-routes.ts';
 import { registerContactsRoutes } from './contacts-routes.ts';
 import { registerReportPdfRoutes } from './report-pdf-routes.ts';
@@ -212,6 +213,7 @@ export async function startWebServer(options: StartWebServerOptions = {}): Promi
     }
 
     const app = new Hono();
+    app.use('*', ownPagesOnly(host));
     registerApiRoutes(app, cache, meta, settings, mcpCatalog, cacheReady);
     // Served from the background fill (below); await so the first request waits for the fill instead
     // of seeing empty data.

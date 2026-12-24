@@ -1,11 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach } from '@gjsify/unit';
 import { writeFileSync, mkdtempSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
-import {
-    getInvoiceCapabilities,
-    markOutgoingInvoicePaid,
-    cancelOutgoingInvoice,
-} from '../../../src/core/actions/outgoing-invoices.ts';
+import { getInvoiceCapabilities, getOutgoingInvoiceXml } from '../../../src/core/actions/outgoing-invoices.ts';
 
 export default async () => {
     await describe('invoice actions (capability gating)', async () => {
@@ -43,7 +39,8 @@ export default async () => {
             const q = getInvoiceCapabilities('q', path);
             expect(q.providerType).toBe('qonto');
             expect(q.capabilities.finalize).toBe(true);
-            expect(q.capabilities.createDraft).toBe(false); // Qonto form create is not offered
+            expect(q.capabilities.createDraft).toBe(true);
+            expect(q.capabilities.createForm).toBe(false); // the form knows contacts, not Qonto's clients
 
             const s = getInvoiceCapabilities('s', path);
             expect(s.providerType).toBe('self');
@@ -51,17 +48,16 @@ export default async () => {
             expect(s.capabilities.cancelStorno).toBe(true);
         });
 
-        await it('throws a uniform "unterstützt … nicht" for an unsupported action on Qonto', async () => {
-            const grab = async (fn: () => Promise<unknown>): Promise<string> => {
-                try {
-                    await fn();
-                    return '';
-                } catch (e) {
-                    return e instanceof Error ? e.message : String(e);
-                }
-            };
-            expect(await grab(() => markOutgoingInvoicePaid('q', 'x', { path }))).toContain('unterstützt');
-            expect(await grab(() => cancelOutgoingInvoice('q', 'x', { path }))).toContain('unterstützt');
+        await it('refuses what the back-end cannot do with its reason', async () => {
+            let message = '';
+            try {
+                await getOutgoingInvoiceXml('q', 'x', path);
+            } catch (e) {
+                message = e instanceof Error ? e.message : String(e);
+            }
+            expect(message).toBe(
+                `Qonto does not support this: the XRechnung export. ${getInvoiceCapabilities('q', path).capabilities.notes.xml}`,
+            );
         });
     });
 };

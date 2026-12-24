@@ -26,7 +26,9 @@ import { buchungZeile, type HinweisDoppelzahlung } from '../../elster/hinweise.t
 import { rankRueckzahlungKandidaten } from '../../invoices/doppelzahlung-text.ts';
 import { referenceMatches } from '../../lib/transactions/reconcile.ts';
 import { normalizeInvoiceStatus } from '../../invoices/status.ts';
-import { entityAccountKeys } from '../invoice-payments.ts';
+import { entityAccountKeys } from '../entity-accounts.ts';
+import { linkedPayments } from './payment-link.ts';
+import type { OutgoingInvoiceSummary } from '../../invoices/provider.ts';
 import { getOutgoingInvoice, listOutgoingInvoicesFor, markOutgoingInvoicePaid } from '../outgoing-invoices.ts';
 
 /** One suspicion with the facts a person needs to decide (dates + amounts of the suspicious credits). */
@@ -62,6 +64,7 @@ async function loadInvoices(
     path?: string,
 ): Promise<DoppelzahlungInvoice[]> {
     const list = await listOutgoingInvoicesFor(entityId, { path });
+    const links = linkedPayments(entityId);
     const out: DoppelzahlungInvoice[] = [];
     for (const inv of list) {
         const status = normalizeInvoiceStatus(inv.status);
@@ -76,11 +79,7 @@ async function loadInvoices(
                     referenceMatches(inv.number ?? undefined, c),
             );
         if (relevant) {
-            try {
-                paidTxId = (await getOutgoingInvoice(entityId, inv.id, path))?.paidTxId ?? null;
-            } catch {
-                paidTxId = null; // a back-end without detail view: treated as paid without a linked tx
-            }
+            paidTxId = await settlingTx(entityId, inv, links, path);
         }
         out.push({
             id: inv.id,
@@ -93,6 +92,23 @@ async function loadInvoices(
         });
     }
     return out;
+}
+
+/** The credit an invoice was marked paid with: the app's own link, else the back-end's detail. */
+async function settlingTx(
+    entityId: string,
+    inv: OutgoingInvoiceSummary,
+    links: Map<string, string>,
+    path?: string,
+): Promise<string | null> {
+    const linked = links.get(inv.id);
+    // Qonto has nothing to add to the app's own link, so it is not asked for every paid invoice.
+    if (linked || inv.provider === 'qonto') return linked ?? null;
+    try {
+        return (await getOutgoingInvoice(entityId, inv.id, path))?.paidTxId ?? null;
+    } catch {
+        return null;
+    }
 }
 
 function decidedTxIds(entityId: string, path?: string): Set<string> {

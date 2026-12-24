@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eu.jumplink.Steuererklaerung\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/steuererklaerung/issues\n"
-"POT-Creation-Date: 2026-12-18 16:36+0100\n"
+"POT-Creation-Date: 2026-12-24 16:19+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -202,7 +202,7 @@ msgstr ""
 #: src/core/actions/classification-rules.ts:48
 #: src/frontends/desktop/views/setup-assistant.ts:65
 #: src/frontends/desktop/views/setup-assistant.ts:485
-#: src/frontends/desktop/window.ts:939 src/frontends/desktop/window.ts:970
+#: src/frontends/desktop/window.ts:940 src/frontends/desktop/window.ts:971
 msgid "Private"
 msgstr ""
 
@@ -1810,6 +1810,14 @@ msgstr ""
 msgid "[Open]"
 msgstr ""
 
+#: src/core/actions/invoices/payment-link.ts:23
+msgid "There is no transaction {id} on the accounts of this entity."
+msgstr ""
+
+#: src/core/actions/invoices/payment-link.ts:24
+msgid "Transaction {id} is not a payment received."
+msgstr ""
+
 #: src/core/actions/link-candidates.ts:109
 msgid "Pass transactionId or documentId."
 msgstr ""
@@ -1883,6 +1891,42 @@ msgstr[1] ""
 msgid "Error: {message}"
 msgstr ""
 
+#: src/core/actions/outgoing-invoices.ts:192
+msgid "{provider} does not support this: {what}."
+msgstr ""
+
+#: src/core/actions/outgoing-invoices.ts:212
+msgid "the detail view"
+msgstr ""
+
+#: src/core/actions/outgoing-invoices.ts:243
+msgid "editing a draft"
+msgstr ""
+
+#: src/core/actions/outgoing-invoices.ts:264
+msgid "deleting a draft"
+msgstr ""
+
+#: src/core/actions/outgoing-invoices.ts:280
+msgid "finalizing"
+msgstr ""
+
+#: src/core/actions/outgoing-invoices.ts:299
+msgid "marking as paid"
+msgstr ""
+
+#: src/core/actions/outgoing-invoices.ts:315
+msgid "cancelling"
+msgstr ""
+
+#: src/core/actions/outgoing-invoices.ts:326
+msgid "fetching the PDF"
+msgstr ""
+
+#: src/core/actions/outgoing-invoices.ts:351
+msgid "the XRechnung export"
+msgstr ""
+
 #: src/core/actions/paperless/link-documents.ts:47
 msgid "sourceDocumentId and targetDocumentId must differ."
 msgstr ""
@@ -1942,8 +1986,18 @@ msgid ""
 "project."
 msgstr ""
 
-#: src/core/actions/qonto.ts:71
+#: src/core/actions/qonto.ts:81
 msgid "No bankAccountId given and QONTO_DEFAULT_BANK_ACCOUNT_ID is not set."
+msgstr ""
+
+#: src/core/actions/qonto.ts:247
+msgid ""
+"The send is in no mail history. Name the entity that bills through Qonto to "
+"keep it there."
+msgstr ""
+
+#: src/core/actions/qonto.ts:310
+msgid "“{entity}” does not bill through Qonto."
 msgstr ""
 
 #: src/core/actions/recurring-invoice-mail.ts:82
@@ -4205,73 +4259,156 @@ msgstr ""
 msgid "The invoice is not due yet."
 msgstr ""
 
-#: src/core/invoices/provider.ts:260
+#: src/core/invoices/provider.ts:249
+msgid ""
+"Qonto bills one of its own clients. Create the draft from a recurring "
+"invoice or a specification, or in Qonto."
+msgstr ""
+
+#: src/core/invoices/provider.ts:251
+msgid ""
+"The form cannot edit a Qonto draft. Update it with a specification, or edit "
+"it in Qonto."
+msgstr ""
+
+#: src/core/invoices/provider.ts:253
+msgid ""
+"Qonto’s API cannot link the bank transaction that settled an invoice. The "
+"app keeps that link in its own books."
+msgstr ""
+
+#: src/core/invoices/provider.ts:255
+msgid ""
+"The app cancels open Qonto invoices only; a paid one is cancelled in Qonto."
+msgstr ""
+
+#: src/core/invoices/provider.ts:256
+msgid "The app does not create an XRechnung for Qonto invoices."
+msgstr ""
+
+#: src/core/invoices/provider.ts:258
+msgid ""
+"Qonto’s API does not tell whether or to whom it sent an invoice. The app "
+"only knows what it sent itself."
+msgstr ""
+
+#: src/core/invoices/provider.ts:290
 msgid "Issue date (issueDate) is missing."
 msgstr ""
 
-#: src/core/invoices/provider.ts:261
+#: src/core/invoices/provider.ts:291
 msgid "Due date (dueDate) is missing."
 msgstr ""
 
-#: src/core/invoices/provider.ts:262
+#: src/core/invoices/provider.ts:292
 msgid "Currency (currency) is missing."
 msgstr ""
 
-#: src/core/invoices/provider.ts:264
+#: src/core/invoices/provider.ts:294
 msgid "At least one invoice item is required."
 msgstr ""
 
-#: src/core/invoices/provider.ts:269
+#: src/core/invoices/provider.ts:299
 msgid "Item {n}: the title is missing."
 msgstr ""
 
-#: src/core/invoices/provider.ts:272
+#: src/core/invoices/provider.ts:302
 msgid "Item {n}: invalid quantity “{value}”."
 msgstr ""
 
-#: src/core/invoices/provider.ts:277
+#: src/core/invoices/provider.ts:307
 msgid "Item {n}: invalid unit price “{value}”."
 msgstr ""
 
-#: src/core/invoices/provider.ts:282
+#: src/core/invoices/provider.ts:312
 msgid "Item {n}: invalid VAT rate “{value}”."
 msgstr ""
 
-#: src/core/invoices/provider.ts:332
+#: src/core/invoices/provider.ts:327
 msgid ""
 "Qonto back-end: no payment IBAN configured (invoicing.iban or QONTO_IBAN)."
 msgstr ""
 
-#: src/core/invoices/provider.ts:337
+#: src/core/invoices/provider.ts:332
 msgid "Item {n}: title longer than {max} characters (Qonto limit)."
 msgstr ""
 
-#: src/core/invoices/provider.ts:351
+#: src/core/invoices/provider.ts:346
 msgid ""
 "Qonto back-end: customer.qontoClientId is missing. Create the customer in "
 "Qonto (or put the client id into recurring-invoices.json) before you create "
 "the invoice."
 msgstr ""
 
-#: src/core/invoices/provider.ts:357
+#: src/core/invoices/provider.ts:352
 msgid ""
 "Invoice invalid:\n"
 "- {problems}"
 msgstr ""
 
-#: src/core/invoices/provider.ts:397
+#: src/core/invoices/provider.ts:392
 msgid ""
 "A draft has no final PDF yet. The invoice has to be finalised in Qonto first."
 msgstr ""
 
-#: src/core/invoices/provider.ts:402
+#: src/core/invoices/provider.ts:397
 msgid ""
 "Qonto has not generated the PDF for this invoice yet (that takes a few "
 "seconds after finalising). Please try again in a moment."
 msgstr ""
 
-#: src/core/invoices/provider.ts:409
+#: src/core/invoices/provider.ts:404
 msgid "The invoice file at Qonto is not a PDF ({type})."
+msgstr ""
+
+#: src/core/invoices/provider.ts:420
+msgid "Only a draft can be deleted."
+msgstr ""
+
+#: src/core/invoices/provider.ts:431
+msgid "Only an open invoice can be marked as paid."
+msgstr ""
+
+#: src/core/invoices/provider.ts:434
+msgid "The payment date is in the future."
+msgstr ""
+
+#: src/core/invoices/qonto-mapping.ts:176
+msgid "Invoice {number} already has a credit note in Qonto."
+msgstr ""
+
+#: src/core/invoices/qonto-mapping.ts:181
+msgid "A draft is not cancelled but deleted: it has no legal effect yet."
+msgstr ""
+
+#: src/core/invoices/qonto-mapping.ts:183
+msgid "Invoice {number} is already cancelled."
+msgstr ""
+
+#: src/core/invoices/qonto-mapping.ts:187
+msgid ""
+"Invoice {number} is paid. The app only cancels open Qonto invoices; book the "
+"credit note in Qonto, where you also decide about the refund."
+msgstr ""
+
+#: src/core/invoices/qonto-mapping.ts:195
+msgid ""
+"Qonto collects invoice {number} by direct debit, which a credit note does "
+"not stop. Cancel it in Qonto."
+msgstr ""
+
+#: src/core/invoices/qonto-mapping.ts:200
+msgid "Qonto did not return the line items of invoice {number}."
+msgstr ""
+
+#: src/core/invoices/qonto-mapping.ts:204
+msgid ""
+"Invoice {number} is a deposit or partial invoice, or has a fixed discount or "
+"deduction. The app cannot mirror that exactly, so cancel it in Qonto."
+msgstr ""
+
+#: src/core/invoices/qonto-mapping.ts:225
+msgid "The reason may have at most {max} characters."
 msgstr ""
 
 #: src/core/invoices/recurring.ts:235
@@ -5174,7 +5311,7 @@ msgstr ""
 #: src/frontends/desktop/views/rechnung-detail-dialog.ts:489
 #: src/frontends/desktop/views/vertrag-vorschlag-dialog.ts:76
 #: src/frontends/desktop/widgets/ai-job-dialog.ts:79
-#: src/frontends/desktop/window.ts:346
+#: src/frontends/desktop/window.ts:347
 msgid "Cancel"
 msgstr ""
 
@@ -7131,7 +7268,7 @@ msgstr ""
 
 #: src/frontends/desktop/views/einstellungen/allgemein.ts:42
 #: src/frontends/desktop/views/welcome.ts:239
-#: src/frontends/desktop/window.ts:860
+#: src/frontends/desktop/window.ts:861
 msgid "Use my own data"
 msgstr ""
 
@@ -8755,7 +8892,7 @@ msgid ""
 msgstr ""
 
 #: src/frontends/desktop/views/einstellungen-view.blp:42
-#: src/frontends/desktop/window.ts:849
+#: src/frontends/desktop/window.ts:850
 msgid "Devices"
 msgstr ""
 
@@ -11853,7 +11990,7 @@ msgstr ""
 msgid "Email history"
 msgstr ""
 
-#: src/frontends/desktop/views/rechnung-detail-dialog.ts:535
+#: src/frontends/desktop/views/rechnung-detail-dialog.ts:536
 msgid "Not sent by email yet."
 msgstr ""
 
@@ -12207,7 +12344,7 @@ msgstr ""
 msgid "Sending failed"
 msgstr ""
 
-#: src/frontends/desktop/views/rechnungen-view.ts:700
+#: src/frontends/desktop/views/rechnungen-view.ts:701
 msgid "not sent"
 msgstr ""
 
@@ -12705,7 +12842,7 @@ msgid "Dauerfristverlängerung: every VAT return is due one month later."
 msgstr ""
 
 #: src/frontends/desktop/views/setup-assistant.ts:441
-#: src/frontends/desktop/window.ts:939 src/frontends/desktop/window.ts:970
+#: src/frontends/desktop/window.ts:940 src/frontends/desktop/window.ts:971
 msgid "Business"
 msgstr ""
 
@@ -15195,56 +15332,56 @@ msgstr ""
 msgid "About Steuererklärung"
 msgstr ""
 
-#: src/frontends/desktop/window.ts:340
+#: src/frontends/desktop/window.ts:341
 msgid "Switch to the demo?"
 msgstr ""
 
-#: src/frontends/desktop/window.ts:340
+#: src/frontends/desktop/window.ts:341
 msgid "Switch to your own data?"
 msgstr ""
 
-#: src/frontends/desktop/window.ts:343
+#: src/frontends/desktop/window.ts:344
 msgid ""
 "The app restarts with fictional sample data. Your own data is not changed."
 msgstr ""
 
-#: src/frontends/desktop/window.ts:344
+#: src/frontends/desktop/window.ts:345
 msgid "The app restarts with your own data. The demo data stays separate."
 msgstr ""
 
-#: src/frontends/desktop/window.ts:347
+#: src/frontends/desktop/window.ts:348
 msgid "Restart"
 msgstr ""
 
-#: src/frontends/desktop/window.ts:361
+#: src/frontends/desktop/window.ts:362
 msgid "Please restart the app yourself to switch."
 msgstr ""
 
-#: src/frontends/desktop/window.ts:840
+#: src/frontends/desktop/window.ts:841
 msgid "Data could not be loaded completely: {error}"
 msgstr ""
 
-#: src/frontends/desktop/window.ts:858
+#: src/frontends/desktop/window.ts:859
 msgid "Demo data"
 msgstr ""
 
-#: src/frontends/desktop/window.ts:858
+#: src/frontends/desktop/window.ts:859
 msgid "Demo data – fictional examples, no real financial data"
 msgstr ""
 
-#: src/frontends/desktop/window.ts:860
+#: src/frontends/desktop/window.ts:861
 msgid "My data"
 msgstr ""
 
-#: src/frontends/desktop/window.ts:903
+#: src/frontends/desktop/window.ts:904
 msgid "Setup is not finished: no business or private tax return is set up yet."
 msgstr ""
 
-#: src/frontends/desktop/window.ts:904
+#: src/frontends/desktop/window.ts:905
 msgid "Setup is not finished: “{entity}” has no bank account yet."
 msgstr ""
 
-#: src/frontends/desktop/window.ts:1096
+#: src/frontends/desktop/window.ts:1097
 msgid ""
 "“{view}” — this view is being ported to native Adwaita widgets step by step. "
 "It is already available in the web interface (steuer web)."

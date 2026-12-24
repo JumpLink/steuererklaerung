@@ -1512,7 +1512,7 @@ define(
         name: 'mark_outgoing_invoice_paid',
         group: 'invoices',
         description:
-            'Mark an open outgoing invoice as paid, optionally linking the settling transaction. Returns the invoice with its new status.',
+            'Mark an open outgoing invoice as paid, optionally linking the credit that settled it (its booking date then counts as the payment date unless one is given). One credit may settle several invoices: call this once per invoice with the same txId. Qonto cannot hold the link, so for a Qonto invoice the app keeps it in its own books. Returns the invoice with its new status.',
         schemaVersion: 1,
         input: s.markInvoicePaidInput,
         effects: 'external',
@@ -1533,7 +1533,7 @@ define(
         name: 'cancel_outgoing_invoice',
         group: 'invoices',
         description:
-            'Cancel an outgoing invoice by booking a storno counter-invoice. Returns the storno and the original invoice.',
+            'Cancel an outgoing invoice by booking a storno counter-invoice (in Qonto a credit note; open Qonto invoices only). Returns the storno with its number and the original invoice. For a preview of a Qonto credit note use cancel_qonto_invoice.',
         schemaVersion: 1,
         input: s.cancelInvoiceInput,
         effects: 'external',

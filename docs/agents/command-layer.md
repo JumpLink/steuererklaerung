@@ -798,6 +798,7 @@ The catalog holds **313 actions** now: **172 writes** (96 `local`, 76 `external`
   answers keep their snake_case keys. `finalize_qonto_invoice` now carries `approval` (it was
   an autonomous hand-written tool): a finalized invoice has its number and is legally issued, so
   the person decides, as for `send_qonto_invoice` and `cancel_outgoing_invoice`.
+  `cancel_qonto_invoice` (#328) follows the same pattern: preview by default, `confirm`, `approval`.
 
   PR 4 is done. Renames: `dms_list_inbox` → `list_dms_inbox`, `dms_get_document` → `get_dms_document`,
   `dms_list_{document_types,correspondents,tags}` → `list_dms_{…}`, `dms_propose_metadata` →

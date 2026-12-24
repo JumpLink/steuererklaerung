@@ -9,17 +9,21 @@
 import {
     buildClientInvoiceBody,
     createClientInvoice,
+    createCreditNote,
+    deleteClientInvoice,
     getClientInvoice,
     finalizeClientInvoice,
     type InvoiceItemSpec,
     listClientInvoices,
+    markClientInvoicePaid,
     normalizeAmount,
     normalizeVatRate,
 } from '../clients/qonto/client-invoices.ts';
 import { downloadAttachmentContent, getAttachment } from '../clients/qonto/attachments.ts';
-import type { ClientInvoice } from '../clients/qonto/types.ts';
 import type { EntityInvoicingConfig } from '../config/index.ts';
+import { localDay } from '../lib/dates.ts';
 import { requireInvoicingBackend } from './backend-gate.ts';
+import { buildCancellation, creditNoteSummary, qontoDetail, qontoSummary } from './qonto-mapping.ts';
 import { buildSelfProvider } from './self-provider.ts';
 import { _, fmt } from '../lib/i18n.ts';
 
@@ -116,24 +120,31 @@ export interface ListOutgoingInvoicesOptions {
  * capability means the matching optional method on {@link OutgoingInvoiceProvider} is absent.
  */
 export interface InvoiceCapabilities {
-    /**
-     * Whether the entity supports creating an invoice via the interactive, contact-based invoice
-     * FORM (the "Neue Rechnung" button). Qonto is false: its create needs a resolved Qonto client
-     * id + IBAN, not the form's contactId shape — the recurring/one-off path calls
-     * provider.createDraft directly and does not consult this flag.
-     */
+    /** Whether a draft can be created: from a schedule, a specification or a command. */
     createDraft: boolean;
+    /**
+     * Whether the contact-based invoice form ("New invoice") can create one. Qonto bills one of its own
+     * clients, which the form does not know, so its drafts come from schedules and commands.
+     */
+    createForm: boolean;
     /** Whether a draft can be edited in place (requires provider.updateDraft). */
     editDraft: boolean;
     deleteDraft: boolean;
     finalize: boolean;
     markPaid: boolean;
     cancelStorno: boolean;
+    /** Whether an invoice that is already paid can be cancelled too. */
+    cancelPaid: boolean;
     /** How a PDF is obtained: 'hosted' (a URL, Qonto), 'local' (rendered bytes, self), or none. */
     pdf: 'hosted' | 'local' | null;
     /** Whether a structured e-invoice (XRechnung) can be produced. */
     xml: boolean;
+    /** Why something is missing or works only in part, one sentence each. */
+    notes: Partial<Record<InvoiceCapabilityNote, string>>;
 }
+
+/** What a note explains: a capability, or the back-end's own send history. */
+export type InvoiceCapabilityNote = Exclude<keyof InvoiceCapabilities, 'notes'> | 'sendLog';
 
 /** One line item on a detailed invoice view. */
 export interface OutgoingInvoiceItemView {
@@ -220,30 +231,49 @@ export interface OutgoingInvoiceProvider {
     getXml?(id: string): Promise<OutgoingInvoiceFile | null>;
 }
 
-/** Capability presets. */
-export const QONTO_CAPABILITIES: InvoiceCapabilities = {
-    // The interactive contact-based form + in-place edit are NOT supported by Qonto (its create
-    // needs a Qonto client id + IBAN, and it has no updateDraft) — so the UIs must not offer
-    // "Neue Rechnung"/"Bearbeiten" for a Qonto entity. Recurring/one-off creation still works via
-    // the direct provider.createDraft call, which does not consult these flags.
-    createDraft: false,
-    editDraft: false,
-    deleteDraft: false,
-    finalize: true,
-    markPaid: false,
-    cancelStorno: false,
-    pdf: 'hosted',
-    xml: false,
-};
+/** What the Qonto back-end can do. A function, so the notes follow the language of the frontend. */
+export function qontoCapabilities(): InvoiceCapabilities {
+    return {
+        createDraft: true,
+        createForm: false,
+        editDraft: false,
+        deleteDraft: true,
+        finalize: true,
+        markPaid: true,
+        cancelStorno: true,
+        cancelPaid: false,
+        pdf: 'hosted',
+        xml: false,
+        notes: {
+            createForm: _(
+                'Qonto bills one of its own clients. Create the draft from a recurring invoice or a specification, or in Qonto.',
+            ),
+            editDraft: _('The form cannot edit a Qonto draft. Update it with a specification, or edit it in Qonto.'),
+            markPaid: _(
+                'Qonto’s API cannot link the bank transaction that settled an invoice. The app keeps that link in its own books.',
+            ),
+            cancelPaid: _('The app cancels open Qonto invoices only; a paid one is cancelled in Qonto.'),
+            xml: _('The app does not create an XRechnung for Qonto invoices.'),
+            sendLog: _(
+                'Qonto’s API does not tell whether or to whom it sent an invoice. The app only knows what it sent itself.',
+            ),
+        },
+    };
+}
+
+/** What the app's own back-end can do. */
 export const SELF_CAPABILITIES: InvoiceCapabilities = {
     createDraft: true,
+    createForm: true,
     editDraft: true,
     deleteDraft: true,
     finalize: true,
     markPaid: true,
     cancelStorno: true,
+    cancelPaid: true,
     pdf: 'local',
     xml: true,
+    notes: {},
 };
 
 /** Qonto caps each line-item title at 40 characters (Positions-Titel). */
@@ -285,46 +315,11 @@ export function commonInvoiceProblems(input: CreateInvoiceInput): string[] {
     return problems;
 }
 
-/** Parse a Qonto money string ("128.52") into a number, or null if absent/invalid. */
-function parseMoney(value: string | undefined): number | null {
-    if (value == null) return null;
-    const n = Number.parseFloat(value);
-    return Number.isFinite(n) ? n : null;
-}
-
-/** Display name from the invoice's embedded client (company name, else "First Last"). */
-function invoiceClientName(client: ClientInvoice['client']): string | null {
-    if (!client) return null;
-    if (client.name?.trim()) return client.name.trim();
-    const full = [client.first_name, client.last_name].filter(Boolean).join(' ').trim();
-    return full || null;
-}
-
-/** One Qonto client invoice as the provider-neutral summary. */
-function qontoSummary(inv: ClientInvoice): OutgoingInvoiceSummary {
-    return {
-        id: inv.id,
-        number: inv.number ?? null,
-        status: inv.status ?? 'draft',
-        // The list endpoint embeds the full client object (no flat client_id) — read both.
-        clientId: inv.client?.id ?? inv.client_id ?? null,
-        customerName: invoiceClientName(inv.client),
-        issueDate: inv.issue_date ?? null,
-        dueDate: inv.due_date ?? null,
-        total: parseMoney(inv.total_amount?.value),
-        currency: inv.total_amount?.currency ?? inv.currency ?? null,
-        url: inv.invoice_url ?? null,
-        performanceStart: inv.performance_start_date ?? null,
-        performanceEnd: inv.performance_end_date ?? null,
-        provider: 'qonto',
-    };
-}
-
 /** Qonto back-end: drafts a client invoice via POST /v2/client_invoices (status=draft). */
 export class QontoOutgoingInvoiceProvider implements OutgoingInvoiceProvider {
     readonly name = 'Qonto';
     readonly type = 'qonto' as const;
-    readonly capabilities = QONTO_CAPABILITIES;
+    readonly capabilities = qontoCapabilities();
 
     validate(input: CreateInvoiceInput): string[] {
         const problems = commonInvoiceProblems(input);
@@ -415,6 +410,46 @@ export class QontoOutgoingInvoiceProvider implements OutgoingInvoiceProvider {
         return { kind: 'bytes', bytes: new Uint8Array(bytes), filename: `${name}.pdf` };
     }
 
+    async getInvoice(id: string): Promise<OutgoingInvoiceDetail | null> {
+        return qontoDetail(await getClientInvoice(id));
+    }
+
+    /** Delete a draft. The status is read first, so another invoice fails with a clear sentence. */
+    async deleteDraft(id: string): Promise<void> {
+        const inv = await getClientInvoice(id);
+        if (inv.status !== 'draft') throw new Error(_('Only a draft can be deleted.'));
+        await deleteClientInvoice(id);
+    }
+
+    /**
+     * Mark an open invoice paid. One that is paid already keeps its date unless `paidAt` names
+     * another. `txId` is not Qonto's business: the action layer keeps that link.
+     */
+    async markPaid(id: string, opts: { txId?: string; paidAt?: string } = {}): Promise<OutgoingInvoiceSummary> {
+        const inv = await getClientInvoice(id);
+        if (inv.status !== 'unpaid' && inv.status !== 'paid')
+            throw new Error(_('Only an open invoice can be marked as paid.'));
+        if (inv.status === 'paid' && !opts.paidAt) return qontoSummary(inv);
+        const paidAt = opts.paidAt ?? localDay();
+        if (paidAt > localDay()) throw new Error(_('The payment date is in the future.'));
+        return qontoSummary(await markClientInvoicePaid(id, paidAt));
+    }
+
+    /**
+     * Cancel an open invoice with a credit note over its whole amount; Qonto then cancels the invoice
+     * by itself. The invoice is read again afterwards, so the answer says what really happened; if that
+     * fails, the credit note is booked all the same and its number must not get lost with the error.
+     */
+    async cancel(
+        id: string,
+        opts: { reason?: string } = {},
+    ): Promise<{ storno: OutgoingInvoiceSummary; original: OutgoingInvoiceSummary }> {
+        const invoice = await getClientInvoice(id);
+        const note = await createCreditNote(buildCancellation(invoice, { issueDate: localDay(), reason: opts.reason }));
+        const original = qontoSummary(await getClientInvoice(id).catch(() => invoice));
+        return { storno: creditNoteSummary(note, original), original };
+    }
+
     /** Draft -> unpaid via Qonto's finalize endpoint: the final number is assigned there. */
     async finalize(id: string): Promise<OutgoingInvoiceSummary> {
         return qontoSummary(await finalizeClientInvoice(id));
@@ -422,9 +457,8 @@ export class QontoOutgoingInvoiceProvider implements OutgoingInvoiceProvider {
 
     /** Qonto hosts the PDF — return its URL (the UI opens it) rather than bytes. */
     async getPdf(id: string): Promise<OutgoingInvoiceFile | null> {
-        const list = await this.listInvoices();
-        const inv = list.find((i) => i.id === id);
-        return inv?.url ? { kind: 'url', url: inv.url } : null;
+        const url = (await getClientInvoice(id)).invoice_url;
+        return url ? { kind: 'url', url } : null;
     }
 }
 

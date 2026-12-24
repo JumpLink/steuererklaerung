@@ -166,7 +166,7 @@ export class BhRechnungDetailDialog {
             })
             .catch(() => {
                 if (tok !== this.token.current) return;
-                // Qonto has no item detail — show a summary-only content page instead of an error.
+                // Offline or a failed request: what the list already knows is better than an error page.
                 this.fillSummaryOnly();
             });
     }
@@ -531,9 +531,9 @@ export class BhRechnungDetailDialog {
             return null;
         }
         const group = new Adw.PreferencesGroup({ title: _('Email history') });
-        if (!history.length) {
-            group.set_description(_('Not sent by email yet.'));
-        }
+        const unknown = this.caps.notes.sendLog;
+        if (unknown) group.set_description(markup(unknown));
+        else if (!history.length) group.set_description(_('Not sent by email yet.'));
         for (const h of history) {
             group.add(
                 new Adw.ActionRow({
@@ -578,7 +578,7 @@ export class BhRechnungDetailDialog {
             group.add(this.buttonRow(_('Delete draft'), () => void this.deleteDraft(), 'destructive-action'));
         if (norm === 'open' && this.caps.markPaid)
             group.add(this.buttonRow(_('Mark as paid'), () => this.openPaidDialog()));
-        if ((norm === 'open' || norm === 'paid') && this.caps.cancelStorno)
+        if (this.caps.cancelStorno && (norm === 'open' || (norm === 'paid' && this.caps.cancelPaid)))
             group.add(this.buttonRow(_('Cancel invoice'), () => void this.storno(), 'destructive-action'));
         if (this.caps.pdf === 'local' && !isDraft)
             group.add(this.buttonRow(_('Open PDF'), () => void this.openPdf(false)));

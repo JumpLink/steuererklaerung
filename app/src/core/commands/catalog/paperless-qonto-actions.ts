@@ -20,7 +20,12 @@ import {
     uploadPaperlessDocumentView,
 } from '../../actions/paperless/view.ts';
 import { createOutgoingInvoiceDraft } from '../../actions/outgoing-invoices.ts';
-import { qontoFinalizeInvoice, qontoSearchTransactions, qontoTransactionDetail } from '../../actions/qonto.ts';
+import {
+    qontoCancelInvoice,
+    qontoFinalizeInvoice,
+    qontoSearchTransactions,
+    qontoTransactionDetail,
+} from '../../actions/qonto.ts';
 import {
     matchTransactionToDocument,
     pushDocumentToQonto,
@@ -294,6 +299,35 @@ const ACTIONS = {
             'Finalizing gives the invoice its number and issues it legally; it cannot be undone — the person decides.',
         run: (input) =>
             qontoFinalizeInvoice(input.invoiceId, { confirm: input.confirm === true, entityId: input.entityId }),
+    }),
+
+    cancel_qonto_invoice: defineCatalogAction({
+        group: 'qonto',
+        name: 'cancel_qonto_invoice',
+        description:
+            "Cancel an OPEN Qonto client invoice with a credit note (Stornorechnung) over its whole amount; Qonto then sets the invoice to canceled. IRREVERSIBLE, so the call waits for the person's approval before it runs. Previews the credit note by default; pass confirm=true to book it. Returns the number of the credit note. Refuses drafts, paid invoices and invoices the app cannot mirror exactly. Does not send anything. Writes the Qonto instance.",
+        schemaVersion: 1,
+        input: z.object({
+            entityId: z.string().min(1).describe('The entity that bills through Qonto.'),
+            invoiceId: z.string().min(1).describe('The id of the open client invoice.'),
+            reason: z
+                .string()
+                .optional()
+                .describe('Why the invoice is cancelled, printed on the credit note (at most 500 characters).'),
+            confirm: z.boolean().optional().describe('true = really cancel; omitted or false = preview only.'),
+        }),
+        effects: 'external',
+        onCopy: 'live',
+        destructive: true,
+        approval: true,
+        approvalReason:
+            'It books a Stornorechnung in the business’s name and the cancellation cannot be taken back, so the person decides.',
+        run: (input) =>
+            qontoCancelInvoice(input.invoiceId, {
+                entityId: input.entityId,
+                reason: input.reason,
+                confirm: input.confirm === true,
+            }),
     }),
 
     // ── Across the two systems ───────────────────────────────────────────────────────────────

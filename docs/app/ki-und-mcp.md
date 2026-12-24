@@ -80,7 +80,7 @@ gibt es gar keine, erscheint die Hinweisseite.
   (Claude, Cursor …), deren Konfiguration unverändert bleibt. `mcp.groups` begrenzt weiterhin
   nach Bereich. Vier Stufen ([ADR 0008](../adr/0008-assistant-autonomy-and-approvals.md)):
   das meiste läuft selbstständig (mit Sicherung und Änderungsprotokoll); `lock_period`,
-  `cancel_outgoing_invoice`, `finalize_outgoing_invoice`, `finalize_qonto_invoice`,
+  `cancel_outgoing_invoice`, `cancel_qonto_invoice`, `finalize_outgoing_invoice`, `finalize_qonto_invoice`,
   `send_qonto_invoice` und `request_submission` warten auf **Freigabe**; `submit_filing` und
   `sign_off_filing` sieht der Agent nie. Bei *Schreiben bestätigen* wartet jedes Schreiben auf
   Freigabe. Bei *Ohne Rückfrage* laufen auch die Schritte der Freigabe-Stufe sofort (mit Sicherung

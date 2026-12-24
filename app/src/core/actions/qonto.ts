@@ -24,15 +24,25 @@ import {
     getDefaultBankAccountId,
     listTransactionAttachments,
 } from '../clients/qonto/index.ts';
+import { recordInvoiceMail } from '@steuererklaerung/store';
+import { hasQontoAccount, loadManifest, resolveInvoicingType } from '../config/index.ts';
+import { requireInvoicingBackend } from '../invoices/backend-gate.ts';
+import { buildCancellation } from '../invoices/qonto-mapping.ts';
+import { normalizeInvoiceStatus } from '../invoices/status.ts';
+import { localDay } from '../lib/dates.ts';
+import { withLedger } from './ledger-scope.ts';
+import { cancelOutgoingInvoice } from './outgoing-invoices.ts';
 import { reconcileAfterFinalize } from './recurring-invoices.ts';
+import { loadInvoiceMailHistory } from './send-invoice-email.ts';
 import { checkTimeBeforeFinalize, settleTimeOnFinalize } from './time-invoice.ts';
-import { _ } from '../lib/i18n.ts';
+import { _, fmt } from '../lib/i18n.ts';
 import type {
     ListTransactionsParams,
     ListStatementsParams,
     ListClientInvoicesParams,
     CreateClientBody,
     InvoiceSpec,
+    SendClientInvoiceBody,
     SendInvoiceSpec,
 } from '../clients/qonto/index.ts';
 
@@ -174,19 +184,131 @@ export async function qontoUpdateInvoice(invoiceId: string, input: CreateInvoice
 /**
  * Send a finalized invoice by email. Outward-facing: only sends when opts.confirm is true,
  * otherwise returns a preview of the exact payload so a human can approve it first.
+ *
+ * Qonto's API never tells whether or to whom an invoice was sent, so every attempt goes into the app's
+ * own mail history, and the preview names the earlier ones.
  */
-export async function qontoSendInvoice(invoiceId: string, spec: SendInvoiceSpec, opts: { confirm?: boolean } = {}) {
+export async function qontoSendInvoice(
+    invoiceId: string,
+    spec: SendInvoiceSpec,
+    opts: { confirm?: boolean; entityId?: string; path?: string } = {},
+) {
     const body = buildSendInvoiceBody(spec);
+    const entityId = qontoEntity(opts.entityId, opts.path);
     if (!opts.confirm) {
         return {
             sent: false,
             note: 'Preview only — re-run with --confirm to actually send this email.',
             invoiceId,
             body,
+            logError: null,
+            alreadySent: entityId ? sentBefore(entityId, invoiceId) : [],
         };
     }
-    const result = await sendClientInvoice(invoiceId, body);
-    return { sent: true, invoiceId, body, result };
+    const record = (attempt: { result: 'sent' | 'failed'; error: string | null }) =>
+        recordQontoMail(entityId, invoiceId, body, attempt);
+    let result: unknown;
+    try {
+        result = await sendClientInvoice(invoiceId, body);
+    } catch (err) {
+        await record({ result: 'failed', error: err instanceof Error ? err.message : String(err) });
+        throw err;
+    }
+    const logError = await record({ result: 'sent', error: null });
+    return { sent: true, invoiceId, body, result, logError };
+}
+
+/** The entity whose mail history a send belongs to: the given one, else the only one that bills through Qonto. */
+function qontoEntity(entityId: string | undefined, path?: string): string | null {
+    if (entityId) {
+        requireQontoEntity(entityId, path);
+        return entityId;
+    }
+    const billing = loadManifest(path).entities.filter(
+        (e) => hasQontoAccount(e.accounts) && resolveInvoicingType(e.invoicing?.type, e.accounts) === 'qonto',
+    );
+    return billing.length === 1 ? billing[0].id : null;
+}
+
+/** The successful sends of an invoice, newest first. */
+function sentBefore(entityId: string, invoiceId: string): { at: string; to: string[] }[] {
+    return loadInvoiceMailHistory(entityId, invoiceId)
+        .filter((m) => m.result === 'sent')
+        .map(({ at, to }) => ({ at, to }));
+}
+
+/** Append one attempt. Returns why it could not be written instead of throwing: the mail is out already. */
+async function recordQontoMail(
+    entityId: string | null,
+    invoiceId: string,
+    body: SendClientInvoiceBody,
+    attempt: { result: 'sent' | 'failed'; error: string | null },
+): Promise<string | null> {
+    if (!entityId)
+        return _('The send is in no mail history. Name the entity that bills through Qonto to keep it there.');
+    // Only for display, so an invoice that cannot be read does not lose the entry.
+    const number = await getClientInvoice(invoiceId).then(
+        (inv) => inv.number ?? null,
+        () => null,
+    );
+    try {
+        withLedger((db) =>
+            recordInvoiceMail(db, {
+                entityId,
+                invoiceId,
+                invoiceNumber: number,
+                at: new Date().toISOString(),
+                from: 'Qonto',
+                to: body.send_to,
+                subject: body.email_title,
+                messageId: null,
+                ...attempt,
+            }),
+        );
+        return null;
+    } catch (err) {
+        return err instanceof Error ? err.message : String(err);
+    }
+}
+
+/**
+ * Cancel an open Qonto invoice with a credit note (Stornorechnung) over its whole amount. It cannot be
+ * taken back, so it only runs when opts.confirm is true; otherwise it returns the credit note that would
+ * be booked.
+ */
+export async function qontoCancelInvoice(
+    invoiceId: string,
+    opts: { reason?: string; confirm?: boolean; entityId: string; path?: string },
+) {
+    requireQontoEntity(opts.entityId, opts.path);
+    if (!opts.confirm) {
+        const invoice = await getClientInvoice(invoiceId);
+        return {
+            cancelled: false,
+            note: 'Preview only — re-run with --confirm to book the credit note. This cannot be undone.',
+            invoiceId,
+            number: invoice.number ?? null,
+            total: invoice.total_amount ?? null,
+            creditNote: buildCancellation(invoice, { issueDate: localDay(), reason: opts.reason }),
+        };
+    }
+    const { storno, original } = await cancelOutgoingInvoice(opts.entityId, invoiceId, opts);
+    const cancelled = normalizeInvoiceStatus(original.status) === 'cancelled';
+    return {
+        cancelled,
+        note: cancelled ? null : 'The credit note is booked, but Qonto does not show the invoice as cancelled yet.',
+        invoiceId,
+        number: original.number,
+        status: original.status,
+        creditNote: storno,
+        nextStep:
+            'Once both PDFs are in the document archive, link them: link_documents with the credit note as the source and relation "cancels".',
+    };
+}
+
+function requireQontoEntity(entityId: string, path?: string): void {
+    if (requireInvoicingBackend(entityId, path).type !== 'qonto')
+        throw new Error(fmt(_('“{entity}” does not bill through Qonto.'), { entity: entityId }));
 }
 
 /**

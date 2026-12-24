@@ -131,7 +131,7 @@ export class BhRechnungenView extends HTMLElement {
             ? this.entries.map((e) => this.row(e)).join('')
             : `<p class="bh-muted bh-set-note">Noch keine wiederkehrenden Rechnungen. Pflege sie in <code>recurring-invoices.json</code>.</p>`;
 
-        const newBtn = this.capabilities?.createDraft
+        const newBtn = this.capabilities?.createForm
             ? `<button class="adw-button suggested-action" data-el="new-invoice">Neue Rechnung</button>`
             : '';
 

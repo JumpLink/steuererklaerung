@@ -5,9 +5,9 @@
  * the entity's own accounts. Read-only; the caller passes the chosen txId to markOutgoingInvoicePaid.
  */
 
-import { searchAccountKeys, transactionsSummary } from '@steuererklaerung/store';
-import { loadManifest, resolveWorkspaceEntities } from '../config/index.ts';
+import { searchAccountKeys } from '@steuererklaerung/store';
 import { findStoreMatches } from '../lib/transactions/reconcile.ts';
+import { entityAccountKeys } from './entity-accounts.ts';
 import { getOutgoingInvoice } from './outgoing-invoices.ts';
 
 /** One candidate settling transaction for an open invoice. */
@@ -20,13 +20,6 @@ export interface PaymentCandidate {
     /** Match score (higher = better) + why, from the reconcile engine. */
     score: number;
     reasons: string[];
-}
-
-/** The store account keys that belong to one workspace entity. */
-export function entityAccountKeys(entityId: string, path?: string): string[] {
-    const storeKeys = transactionsSummary().accounts.map((a) => a.accountKey);
-    const resolved = resolveWorkspaceEntities(storeKeys, loadManifest(path));
-    return resolved.find((e) => e.id === entityId)?.accountKeys ?? [];
 }
 
 /**

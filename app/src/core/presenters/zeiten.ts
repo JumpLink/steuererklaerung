@@ -11,6 +11,7 @@
  * labels and formats the day heading from {@link TimeDay.relative} / {@link TimeDay.day}.
  */
 
+import { localDay } from '../lib/dates.ts';
 import type { Project } from '../config/index.ts';
 import { formatDuration, timeProjectLabel } from '../actions/time.ts';
 import type { TimeEntry } from '@steuererklaerung/store';
@@ -48,11 +49,6 @@ export interface TimeDay {
 }
 
 const pad = (n: number) => String(n).padStart(2, '0');
-
-/** Local calendar day of a timestamp — an entry started at 23:30 belongs to that evening. */
-export function localDay(d: Date): string {
-    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-}
 
 /** The billing status of one entry. */
 export function timeRowStatus(entry: Pick<TimeEntry, 'invoiceId' | 'billable'>): TimeRowStatus {

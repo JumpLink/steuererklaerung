@@ -93,7 +93,7 @@ export class BhInvoiceDetail extends HTMLElement {
         const seq = ++this.loadSeq;
         const body = this.querySelector('[data-el="body"]') as HTMLElement | null;
         if (!body) return;
-        // Only the self back-end exposes item-level detail; for Qonto we show the summary + PDF link.
+        // Without the detail (offline, a failed request) the summary and the PDF link remain.
         let detail: OutgoingInvoiceDetail | null = null;
         try {
             detail = await api.invoiceDetail(this.entity, summary.id);
@@ -333,14 +333,14 @@ export class BhInvoiceDetail extends HTMLElement {
       ${this.actionBar(d.status, caps, d)}`;
     }
 
-    /** Qonto (no item detail): show a hint + the hosted PDF link. */
+    /** The detail could not be loaded: what the list knows + the hosted PDF link. */
     private renderSummaryOnly(inv: OutgoingInvoiceSummary, caps: InvoiceCapabilities): string {
         const info =
             this.def('Rechnungsdatum', deDate(inv.issueDate)) +
             this.def('Fällig bis', deDate(inv.dueDate)) +
             this.def('Betrag', eur(inv.total));
         return `${this.section('Übersicht', info)}
-      <p class="bh-muted bh-set-note">Für dieses Back-End sind keine Positionsdetails verfügbar.</p>
+      <p class="bh-muted bh-set-note">Die Positionen konnten nicht geladen werden.</p>
       ${this.actionBar(inv.status, caps, inv)}`;
     }
 
@@ -376,7 +376,7 @@ export class BhInvoiceDetail extends HTMLElement {
         if (norm === 'open' && caps.markPaid) {
             buttons.push(`<button class="adw-button" data-action="mark-paid">Als bezahlt markieren</button>`);
         }
-        if ((norm === 'open' || norm === 'paid') && caps.cancelStorno) {
+        if (caps.cancelStorno && (norm === 'open' || (norm === 'paid' && caps.cancelPaid))) {
             buttons.push(`<button class="adw-button destructive-action" data-action="cancel">Stornieren</button>`);
         }
         return buttons.length ? `<div class="bh-invoice-actions">${buttons.join('')}</div>` : '';

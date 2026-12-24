@@ -340,7 +340,7 @@ export class BhRechnungenView extends Adw.Bin {
         // A paused/cancelled schedule stays read-only; the rest get a one-click "draft from template"
         // button. This uses the recurring path (createRecurringInvoiceDraft → provider.createDraft
         // directly), so it works for the Qonto back-end too — unlike the form-based "Neue Rechnung",
-        // which the createDraft capability gates off for Qonto. So gate on status, not capabilities.
+        // which the createForm capability gates off for Qonto. So gate on status, not capabilities.
         if (e.status !== 'paused' && e.status !== 'cancelled') {
             const btn = new Gtk.Button({
                 label: _('Create draft'),
@@ -538,7 +538,7 @@ export class BhRechnungenView extends Adw.Bin {
      */
     headerActions(): ViewAction[] {
         const actions: ViewAction[] = [];
-        if (this.capabilities?.createDraft) {
+        if (this.capabilities?.createForm) {
             actions.push({ label: _('New invoice'), primary: true, run: () => this.newInvoice() });
         }
         if (this.paperlessReady) {
@@ -555,7 +555,7 @@ export class BhRechnungenView extends Adw.Bin {
     private buildHeaderSuffix(): Gtk.Box {
         const box = new Gtk.Box({ spacing: 8, valign: Gtk.Align.CENTER });
         box.append(chipScroller(this.buildFilterToggle()));
-        if (this.capabilities?.createDraft) {
+        if (this.capabilities?.createForm) {
             const btn = new Gtk.Button({
                 label: _('New invoice'),
                 cssClasses: ['suggested-action'],
@@ -697,7 +697,8 @@ export class BhRechnungenView extends Adw.Bin {
             const mail = this.mailStatus.get(inv.id);
             if (mail?.result === 'sent') row.add_suffix(this.badge(_('sent'), 'success'));
             else if (mail) row.add_suffix(this.badge(_('Sending failed'), 'error'));
-            else row.add_suffix(this.badge(_('not sent'), 'dim-label'));
+            // A back-end may send on its own without telling (Qonto): then "not sent" would be a guess.
+            else if (!this.capabilities?.notes.sendLog) row.add_suffix(this.badge(_('not sent'), 'dim-label'));
         }
         row.add_suffix(this.badge(invoiceStatusLabel(disp), STATUS_CSS[disp]));
         row.add_suffix(new Gtk.Image({ iconName: 'go-next-symbolic', cssClasses: ['dim-label'] }));

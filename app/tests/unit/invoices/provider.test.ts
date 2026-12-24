@@ -71,15 +71,16 @@ export default async () => {
     });
 
     await describe('provider capabilities', async () => {
-        await it('exposes Qonto capabilities (hosted PDF, finalize only; no form create/edit/markPaid/storno)', async () => {
+        await it('says what Qonto can do, and why the rest is missing or works only in part', async () => {
             const caps = new QontoOutgoingInvoiceProvider().capabilities;
             expect(caps.pdf).toBe('hosted');
-            // The interactive form + edit are Qonto-incompatible → must be false so the UIs hide them.
-            expect(caps.createDraft).toBe(false);
-            expect(caps.editDraft).toBe(false);
-            expect(caps.finalize).toBe(true);
-            expect(caps.markPaid).toBe(false);
-            expect(caps.cancelStorno).toBe(false);
+            // Drafts are created from schedules and commands; only the contact-based form is not offered.
+            expect([caps.createDraft, caps.createForm, caps.editDraft]).toStrictEqual([true, false, false]);
+            expect([caps.finalize, caps.markPaid, caps.cancelStorno]).toStrictEqual([true, true, true]);
+            const missing = Object.entries(caps).filter(([, value]) => value === false);
+            for (const [name] of missing) expect(Object.keys(caps.notes)).toContain(name);
+            expect(caps.notes.markPaid).toContain('cannot link');
+            expect(caps.notes.sendLog).toContain('does not tell');
         });
 
         await it('exposes self capabilities (local PDF + XML, full lifecycle)', async () => {

@@ -28,13 +28,10 @@ import { findPaymentCandidates } from '../../actions/invoice-payments.ts';
 import { decideDuplicatePayment, listDuplicatePayments } from '../../actions/invoices/doppelzahlung-view.ts';
 import { createOutgoingInvoiceDraft } from '../../actions/invoices/draft-create.ts';
 import { readEInvoiceForAgent } from '../../actions/invoices/e-invoice-read.ts';
+import { readOutgoingInvoice } from '../../actions/invoices/invoice-read.ts';
 import { getInvoiceProjectFor } from '../../actions/invoices/project-assignment.ts';
 import { entwerfeMahnung, loadForderungen } from '../../actions/forderungen.ts';
-import {
-    getInvoiceCapabilities,
-    getOutgoingInvoice,
-    listOutgoingInvoicesFor,
-} from '../../actions/outgoing-invoices.ts';
+import { getInvoiceCapabilities, listOutgoingInvoicesFor } from '../../actions/outgoing-invoices.ts';
 import type { CreateInvoiceInput } from '../../invoices/provider.ts';
 import { defineCatalogAction } from './group.ts';
 
@@ -148,7 +145,7 @@ const ACTIONS = {
         group: 'invoices',
         name: 'get_invoice_capabilities',
         description:
-            "The entity's invoicing back-end (qonto|self) and what it supports. UIs and agents gate their actions on this. Read-only.",
+            "The entity's invoicing back-end (qonto|self) and what it supports; `notes` says why something is missing or works only in part. UIs and agents gate their actions on this. Read-only.",
         schemaVersion: 1,
         input: z.object({ entityId: entityField }),
         effects: 'read',
@@ -177,19 +174,19 @@ const ACTIONS = {
         group: 'invoices',
         name: 'get_outgoing_invoice',
         description:
-            'The full detail of one outgoing invoice: its items, its totals, its recipient and its lifecycle. Read-only.',
+            'The full detail of one outgoing invoice: its items, its totals, its recipient, its lifecycle and the mails the app sent it with (when, to whom). `mailsNote` says what the back-end cannot tell about other sends. Read-only.',
         schemaVersion: 1,
         input: z.object({ entityId: entityField, id: invoiceIdField }),
         effects: 'read',
         network: true,
-        run: (input) => getOutgoingInvoice(input.entityId, input.id),
+        run: (input) => readOutgoingInvoice(input.entityId, input.id),
     }),
 
     suggest_paid_invoices: defineCatalogAction({
         group: 'invoices',
         name: 'suggest_paid_invoices',
         description:
-            'The bank credit that likely paid one open, self-issued invoice: the amount ≈ gross, the date on/after the issue date, the number in the purpose. Read-only — you decide, then mark the invoice paid.',
+            'The bank credit that likely paid one open invoice: the amount ≈ gross, the date on/after the issue date, the number in the purpose. Read-only — you decide, then mark the invoice paid.',
         schemaVersion: 1,
         input: z.object({ entityId: entityField, id: invoiceIdField }),
         effects: 'read',

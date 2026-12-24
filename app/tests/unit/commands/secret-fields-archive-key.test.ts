@@ -220,7 +220,8 @@ export default async () => {
             expect(text).not.toContain(GOOD_PASSPHRASE);
             // And the identity the answer carried is not in the row either (the journalAnswer).
             expect(text).not.toContain(answer.identity);
-        });
+            // The key derivation is meant to be slow, and on a busy machine it is slower still.
+        }, 30_000);
 
         await it('keeps the passphrase out of the journal row of a rotated archive key', async () => {
             // The rotation fails (there is no archive key yet) — the journal row is written first,

@@ -42,7 +42,7 @@ import {
 } from '../contracts/contracts.ts';
 import { _, fmt } from '../lib/i18n.ts';
 import { buildIcs } from './ics.ts';
-import { entityAccountKeys } from './invoice-payments.ts';
+import { entityAccountKeys } from './entity-accounts.ts';
 import { todayIso } from './recurring-invoices.ts';
 import { withLedger } from './ledger-scope.ts';
 

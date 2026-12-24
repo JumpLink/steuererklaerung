@@ -167,6 +167,17 @@ export interface ClientInvoiceItem {
     unit_price: { value: string; currency: string };
     /** Decimal string (e.g. "0.19" for 19%). */
     vat_rate: string;
+    discount?: QontoDiscount | null;
+    /** Why no VAT is charged (Qonto's own code). */
+    vat_exemption_reason?: string | null;
+}
+
+/** A discount on an item or on the whole document. */
+export interface QontoDiscount {
+    /** percentage | absolute. */
+    type?: string;
+    /** A percentage is a fraction: "0.2" is 20 %. */
+    value?: string;
 }
 
 /** Body for POST /v2/client_invoices. */
@@ -212,15 +223,61 @@ export interface ClientInvoice {
         first_name?: string;
         last_name?: string;
         email?: string;
+        vat_number?: string;
+        billing_address?: QontoAddress;
     };
+    /** Where Qonto mails the invoice to. */
+    contact_email?: string;
+    /** standard | deposit | partial | balance. */
+    invoice_type?: string;
     issue_date?: string;
     due_date?: string;
     currency?: string;
     total_amount?: { value: string; currency: string };
+    vat_amount?: { value: string; currency: string };
+    items?: ClientInvoiceItem[];
+    discount?: QontoDiscount | null;
+    /** Italian and Spanish extras; an invoice that has one is not cancelled by the app. */
+    welfare_fund?: object | null;
+    withholding_tax?: object | null;
+    /** Always present in Qonto's answers, zero when unused. */
+    stamp_duty_amount?: string | null;
+    header?: string;
+    footer?: string;
+    terms_and_conditions?: string;
+    /** One entry on current invoices. */
+    payment_methods?: { type?: string; iban?: string }[];
+    /** When it was paid (date-time); null while it is open. */
+    paid_at?: string | null;
+    /** The credit notes booked against it. */
+    credit_notes_ids?: string[];
     invoice_url?: string;
     /** The invoice file for GET /v2/attachments/:id; absent while Qonto still generates it. */
     attachment_id?: string;
     /** Service period (the single `performance_date` is deprecated by Qonto). */
     performance_start_date?: string;
     performance_end_date?: string;
+}
+
+/** Body for POST /v2/credit_notes: item quantities are negative. */
+export interface CreateCreditNoteBody {
+    invoice_id: string;
+    issue_date: string;
+    currency: string;
+    /** Max 500 chars. */
+    reason: string;
+    items: ClientInvoiceItem[];
+    discount?: QontoDiscount;
+    [key: string]: unknown;
+}
+
+/** A Qonto credit note; its amounts are negative. */
+export interface CreditNote {
+    id: string;
+    invoice_id?: string;
+    number?: string;
+    issue_date?: string;
+    currency?: string;
+    total_amount?: { value: string; currency: string };
+    credit_note_url?: string;
 }

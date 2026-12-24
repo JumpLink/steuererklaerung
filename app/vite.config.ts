@@ -9,7 +9,14 @@ export default defineConfig({
     plugins: [...gjsifyBrowser()],
     server: {
         port: 5173,
-        proxy: { '/api': 'http://127.0.0.1:3000' },
+        // The server answers its own origin only (guard.ts), and in development the page has another one.
+        proxy: {
+            '/api': {
+                target: 'http://127.0.0.1:3000',
+                changeOrigin: true,
+                headers: { origin: 'http://127.0.0.1:3000' },
+            },
+        },
     },
     build: {
         outDir: '../../../../dist/web',

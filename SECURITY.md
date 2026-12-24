@@ -83,7 +83,9 @@ in den Einstellungen abschaltbar, pro Werkzeuggruppe freigebbar, und **schreiben
 Werkzeuge sind hinter `mcp.allowWrite` gesperrt**, das standardmäßig aus ist. Er lauscht
 auf stdio; im HTTP-Modus per Voreinstellung nur auf `127.0.0.1` (eine andere Adresse nur
 ausdrücklich per `--host`). Die Web-Oberfläche bindet sich ebenfalls per Voreinstellung an
-`127.0.0.1` — beide haben keine Authentifizierung und gehören nicht ins offene Netz.
+`127.0.0.1` — beide haben keine Authentifizierung und gehören nicht ins offene Netz. Die
+Web-Oberfläche beantwortet nur Anfragen an ihre eigene Adresse und nimmt Änderungen nur von ihren
+eigenen Seiten an, damit eine fremde Webseite im selben Browser sie nicht bedienen kann.
 
 ### ELSTER und ERiC
 

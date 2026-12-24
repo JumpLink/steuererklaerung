@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eu.jumplink.Steuererklaerung\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/steuererklaerung/issues\n"
-"POT-Creation-Date: 2026-12-18 16:36+0100\n"
+"POT-Creation-Date: 2026-12-24 16:19+0100\n"
 "PO-Revision-Date: 2026-10-09 19:00+0200\n"
 "Last-Translator: Steuererklärung contributors\n"
 "Language-Team: German\n"
@@ -206,7 +206,7 @@ msgstr ""
 #: src/core/actions/classification-rules.ts:48
 #: src/frontends/desktop/views/setup-assistant.ts:65
 #: src/frontends/desktop/views/setup-assistant.ts:485
-#: src/frontends/desktop/window.ts:939 src/frontends/desktop/window.ts:970
+#: src/frontends/desktop/window.ts:940 src/frontends/desktop/window.ts:971
 msgid "Private"
 msgstr "Privat"
 
@@ -2081,6 +2081,14 @@ msgstr "… und {n} weitere"
 msgid "[Open]"
 msgstr "[Offen]"
 
+#: src/core/actions/invoices/payment-link.ts:23
+msgid "There is no transaction {id} on the accounts of this entity."
+msgstr "Auf den Konten dieser Entität gibt es keine Buchung {id}."
+
+#: src/core/actions/invoices/payment-link.ts:24
+msgid "Transaction {id} is not a payment received."
+msgstr "Die Buchung {id} ist kein Zahlungseingang."
+
 #: src/core/actions/link-candidates.ts:109
 msgid "Pass transactionId or documentId."
 msgstr "transactionId oder documentId angeben."
@@ -2159,6 +2167,42 @@ msgstr[1] "{count} Fehler"
 msgid "Error: {message}"
 msgstr "Fehler: {message}"
 
+#: src/core/actions/outgoing-invoices.ts:192
+msgid "{provider} does not support this: {what}."
+msgstr "{provider} unterstützt das nicht: {what}."
+
+#: src/core/actions/outgoing-invoices.ts:212
+msgid "the detail view"
+msgstr "Detailansicht"
+
+#: src/core/actions/outgoing-invoices.ts:243
+msgid "editing a draft"
+msgstr "Entwurf bearbeiten"
+
+#: src/core/actions/outgoing-invoices.ts:264
+msgid "deleting a draft"
+msgstr "Entwurf löschen"
+
+#: src/core/actions/outgoing-invoices.ts:280
+msgid "finalizing"
+msgstr "Festschreiben"
+
+#: src/core/actions/outgoing-invoices.ts:299
+msgid "marking as paid"
+msgstr "Als bezahlt markieren"
+
+#: src/core/actions/outgoing-invoices.ts:315
+msgid "cancelling"
+msgstr "Stornieren"
+
+#: src/core/actions/outgoing-invoices.ts:326
+msgid "fetching the PDF"
+msgstr "PDF abrufen"
+
+#: src/core/actions/outgoing-invoices.ts:351
+msgid "the XRechnung export"
+msgstr "XRechnung exportieren"
+
 #: src/core/actions/paperless/link-documents.ts:47
 msgid "sourceDocumentId and targetDocumentId must differ."
 msgstr "sourceDocumentId und targetDocumentId müssen verschieden sein."
@@ -2223,11 +2267,21 @@ msgstr ""
 "Das Muster „{pattern}“ gibt es für mehrere Projekte ({projects}) — Projekt "
 "angeben."
 
-#: src/core/actions/qonto.ts:71
+#: src/core/actions/qonto.ts:81
 msgid "No bankAccountId given and QONTO_DEFAULT_BANK_ACCOUNT_ID is not set."
 msgstr ""
 "Es wurde keine bankAccountId angegeben und QONTO_DEFAULT_BANK_ACCOUNT_ID ist "
 "nicht gesetzt."
+
+#: src/core/actions/qonto.ts:247
+msgid ""
+"The send is in no mail history. Name the entity that bills through Qonto to "
+"keep it there."
+msgstr "Der Versand steht in keinem Verlauf. Gib die Entität an, die über Qonto abrechnet, damit er dort vermerkt wird."
+
+#: src/core/actions/qonto.ts:310
+msgid "“{entity}” does not bill through Qonto."
+msgstr "„{entity}“ rechnet nicht über Qonto ab."
 
 #: src/core/actions/recurring-invoice-mail.ts:82
 #: src/core/actions/recurring-invoices.ts:371
@@ -4767,50 +4821,93 @@ msgstr ""
 msgid "The invoice is not due yet."
 msgstr "Die Rechnung ist noch nicht fällig."
 
-#: src/core/invoices/provider.ts:260
+#: src/core/invoices/provider.ts:249
+msgid ""
+"Qonto bills one of its own clients. Create the draft from a recurring "
+"invoice or a specification, or in Qonto."
+msgstr ""
+"Qonto stellt Rechnungen nur an die eigenen Kunden aus. Erstelle den Entwurf "
+"aus einer wiederkehrenden Rechnung oder einer Vorgabe, oder in Qonto."
+
+#: src/core/invoices/provider.ts:251
+msgid ""
+"The form cannot edit a Qonto draft. Update it with a specification, or edit "
+"it in Qonto."
+msgstr ""
+"Das Formular kann einen Qonto-Entwurf nicht bearbeiten. Ändere ihn mit einer "
+"Vorgabe oder in Qonto."
+
+#: src/core/invoices/provider.ts:253
+msgid ""
+"Qonto’s API cannot link the bank transaction that settled an invoice. The "
+"app keeps that link in its own books."
+msgstr ""
+"Die Qonto-API kann die Buchung nicht verknüpfen, mit der eine Rechnung "
+"bezahlt wurde. Die App merkt sich diese Verknüpfung selbst."
+
+#: src/core/invoices/provider.ts:255
+msgid ""
+"The app cancels open Qonto invoices only; a paid one is cancelled in Qonto."
+msgstr ""
+"Die App storniert nur offene Qonto-Rechnungen; eine bezahlte stornierst du "
+"in Qonto."
+
+#: src/core/invoices/provider.ts:256
+msgid "The app does not create an XRechnung for Qonto invoices."
+msgstr "Für Qonto-Rechnungen erstellt die App keine XRechnung."
+
+#: src/core/invoices/provider.ts:258
+msgid ""
+"Qonto’s API does not tell whether or to whom it sent an invoice. The app "
+"only knows what it sent itself."
+msgstr ""
+"Die Qonto-API sagt nicht, ob und an wen Qonto eine Rechnung verschickt hat. "
+"Die App kennt nur, was sie selbst gesendet hat."
+
+#: src/core/invoices/provider.ts:290
 msgid "Issue date (issueDate) is missing."
 msgstr "Ausstellungsdatum (issueDate) fehlt."
 
-#: src/core/invoices/provider.ts:261
+#: src/core/invoices/provider.ts:291
 msgid "Due date (dueDate) is missing."
 msgstr "Fälligkeitsdatum (dueDate) fehlt."
 
-#: src/core/invoices/provider.ts:262
+#: src/core/invoices/provider.ts:292
 msgid "Currency (currency) is missing."
 msgstr "Währung (currency) fehlt."
 
-#: src/core/invoices/provider.ts:264
+#: src/core/invoices/provider.ts:294
 msgid "At least one invoice item is required."
 msgstr "Mindestens eine Rechnungsposition ist erforderlich."
 
-#: src/core/invoices/provider.ts:269
+#: src/core/invoices/provider.ts:299
 msgid "Item {n}: the title is missing."
 msgstr "Position {n}: Titel fehlt."
 
-#: src/core/invoices/provider.ts:272
+#: src/core/invoices/provider.ts:302
 msgid "Item {n}: invalid quantity “{value}”."
 msgstr "Position {n}: ungültige Menge „{value}“."
 
-#: src/core/invoices/provider.ts:277
+#: src/core/invoices/provider.ts:307
 msgid "Item {n}: invalid unit price “{value}”."
 msgstr "Position {n}: ungültiger Einzelpreis „{value}“."
 
-#: src/core/invoices/provider.ts:282
+#: src/core/invoices/provider.ts:312
 msgid "Item {n}: invalid VAT rate “{value}”."
 msgstr "Position {n}: ungültiger USt-Satz „{value}“."
 
-#: src/core/invoices/provider.ts:332
+#: src/core/invoices/provider.ts:327
 msgid ""
 "Qonto back-end: no payment IBAN configured (invoicing.iban or QONTO_IBAN)."
 msgstr ""
 "Qonto-Provider: keine Zahlungs-IBAN konfiguriert (invoicing.iban bzw. "
 "QONTO_IBAN)."
 
-#: src/core/invoices/provider.ts:337
+#: src/core/invoices/provider.ts:332
 msgid "Item {n}: title longer than {max} characters (Qonto limit)."
 msgstr "Position {n}: Titel länger als {max} Zeichen (Qonto-Limit)."
 
-#: src/core/invoices/provider.ts:351
+#: src/core/invoices/provider.ts:346
 msgid ""
 "Qonto back-end: customer.qontoClientId is missing. Create the customer in "
 "Qonto (or put the client id into recurring-invoices.json) before you create "
@@ -4820,7 +4917,7 @@ msgstr ""
 "anlegen (oder die Client-ID in die recurring-invoices.json eintragen), bevor "
 "die Rechnung erstellt wird."
 
-#: src/core/invoices/provider.ts:357
+#: src/core/invoices/provider.ts:352
 msgid ""
 "Invoice invalid:\n"
 "- {problems}"
@@ -4828,14 +4925,14 @@ msgstr ""
 "Rechnung ungültig:\n"
 "- {problems}"
 
-#: src/core/invoices/provider.ts:397
+#: src/core/invoices/provider.ts:392
 msgid ""
 "A draft has no final PDF yet. The invoice has to be finalised in Qonto first."
 msgstr ""
 "Ein Entwurf hat noch kein endgültiges PDF. Die Rechnung muss erst in Qonto "
 "abgeschlossen werden."
 
-#: src/core/invoices/provider.ts:402
+#: src/core/invoices/provider.ts:397
 msgid ""
 "Qonto has not generated the PDF for this invoice yet (that takes a few "
 "seconds after finalising). Please try again in a moment."
@@ -4843,9 +4940,68 @@ msgstr ""
 "Qonto hat das PDF dieser Rechnung noch nicht erzeugt (das dauert nach dem "
 "Abschließen einige Sekunden). Bitte gleich noch einmal versuchen."
 
-#: src/core/invoices/provider.ts:409
+#: src/core/invoices/provider.ts:404
 msgid "The invoice file at Qonto is not a PDF ({type})."
 msgstr "Die Rechnungsdatei bei Qonto ist kein PDF ({type})."
+
+#: src/core/invoices/provider.ts:420
+msgid "Only a draft can be deleted."
+msgstr "Nur ein Entwurf lässt sich löschen."
+
+#: src/core/invoices/provider.ts:431
+msgid "Only an open invoice can be marked as paid."
+msgstr "Nur eine offene Rechnung lässt sich als bezahlt markieren."
+
+#: src/core/invoices/provider.ts:434
+msgid "The payment date is in the future."
+msgstr "Das Zahlungsdatum liegt in der Zukunft."
+
+#: src/core/invoices/qonto-mapping.ts:176
+msgid "Invoice {number} already has a credit note in Qonto."
+msgstr "Zur Rechnung {number} gibt es in Qonto schon eine Gutschrift."
+
+#: src/core/invoices/qonto-mapping.ts:181
+msgid "A draft is not cancelled but deleted: it has no legal effect yet."
+msgstr ""
+"Einen Entwurf stornierst du nicht, du löschst ihn: Er ist noch nicht wirksam."
+
+#: src/core/invoices/qonto-mapping.ts:183
+msgid "Invoice {number} is already cancelled."
+msgstr "Die Rechnung {number} ist schon storniert."
+
+#: src/core/invoices/qonto-mapping.ts:187
+msgid ""
+"Invoice {number} is paid. The app only cancels open Qonto invoices; book the "
+"credit note in Qonto, where you also decide about the refund."
+msgstr ""
+"Die Rechnung {number} ist bezahlt. Die App storniert nur offene Qonto-"
+"Rechnungen; erstelle die Gutschrift in Qonto, dort entscheidest du auch über "
+"die Rückzahlung."
+
+#: src/core/invoices/qonto-mapping.ts:195
+msgid ""
+"Qonto collects invoice {number} by direct debit, which a credit note does "
+"not stop. Cancel it in Qonto."
+msgstr ""
+"Qonto zieht die Rechnung {number} per Lastschrift ein, und eine Gutschrift "
+"hält das nicht auf. Storniere sie in Qonto."
+
+#: src/core/invoices/qonto-mapping.ts:200
+msgid "Qonto did not return the line items of invoice {number}."
+msgstr "Qonto hat die Positionen der Rechnung {number} nicht geliefert."
+
+#: src/core/invoices/qonto-mapping.ts:204
+msgid ""
+"Invoice {number} is a deposit or partial invoice, or has a fixed discount or "
+"deduction. The app cannot mirror that exactly, so cancel it in Qonto."
+msgstr ""
+"Die Rechnung {number} ist eine Anzahlungs- oder Teilrechnung oder enthält "
+"einen festen Rabatt oder Abzug. Das kann die App nicht genau spiegeln, "
+"storniere sie deshalb in Qonto."
+
+#: src/core/invoices/qonto-mapping.ts:225
+msgid "The reason may have at most {max} characters."
+msgstr "Der Grund darf höchstens {max} Zeichen haben."
 
 #: src/core/invoices/recurring.ts:235
 msgid "{n} invoice open, {amount}"
@@ -5427,7 +5583,9 @@ msgstr "Nicht mehr das Hauptgerät"
 msgid ""
 "{device} is the main device now. This device changes nothing until you join "
 "it or take over again."
-msgstr "{device} ist jetzt das Hauptgerät. Dieses Gerät ändert nichts mehr, bis du seine Daten übernimmst oder es wieder zum Hauptgerät machst."
+msgstr ""
+"{device} ist jetzt das Hauptgerät. Dieses Gerät ändert nichts mehr, bis du "
+"seine Daten übernimmst oder es wieder zum Hauptgerät machst."
 
 #: src/frontends/desktop/device-text.ts:22
 #: src/frontends/desktop/device-text.ts:67
@@ -5552,7 +5710,9 @@ msgstr "Vom Hauptgerät nicht übernommen."
 msgid ""
 "Only here: made before the main device changed. Enter it again if it is "
 "still needed."
-msgstr "Nur hier: entstanden, bevor das Hauptgerät gewechselt hat. Gib es erneut ein, falls du es noch brauchst."
+msgstr ""
+"Nur hier: entstanden, bevor das Hauptgerät gewechselt hat. Gib es erneut "
+"ein, falls du es noch brauchst."
 
 #: src/frontends/desktop/device-text.ts:128
 msgid "Waits until the main device is reachable."
@@ -5675,12 +5835,15 @@ msgstr "Die Integritätsprüfung der Kopie {dest} ist fehlgeschlagen: {verdict}"
 #: src/frontends/desktop/error-detail-text.ts:73
 msgid ""
 "It cannot be read whether this is the main device, so nothing is changed."
-msgstr "Es lässt sich nicht lesen, ob das hier das Hauptgerät ist. Deshalb wird nichts geändert."
+msgstr ""
+"Es lässt sich nicht lesen, ob das hier das Hauptgerät ist. Deshalb wird "
+"nichts geändert."
 
 #: src/frontends/desktop/error-detail-text.ts:75
 msgid ""
 "This device holds a copy. This step is only possible on the main device."
-msgstr "Dieses Gerät hat eine Kopie. Dieser Schritt geht nur auf dem Hauptgerät."
+msgstr ""
+"Dieses Gerät hat eine Kopie. Dieser Schritt geht nur auf dem Hauptgerät."
 
 #: src/frontends/desktop/error-detail-text.ts:77
 msgid "Newer data is on its way. Wait until it is here."
@@ -5700,21 +5863,28 @@ msgstr "Dieses Gerät ist gesperrt. Kopple es zuerst neu."
 
 #: src/frontends/desktop/error-detail-text.ts:85
 msgid "The received data was damaged on the way. The transfer is tried again."
-msgstr "Die empfangenen Daten sind unterwegs beschädigt worden. Die Übertragung wird wiederholt."
+msgstr ""
+"Die empfangenen Daten sind unterwegs beschädigt worden. Die Übertragung wird "
+"wiederholt."
 
 #: src/frontends/desktop/error-detail-text.ts:87
 msgid "The main device runs a newer version of the app. Update this one first."
-msgstr "Auf dem Hauptgerät läuft eine neuere Version der App. Aktualisiere zuerst dieses Gerät."
+msgstr ""
+"Auf dem Hauptgerät läuft eine neuere Version der App. Aktualisiere zuerst "
+"dieses Gerät."
 
 #: src/frontends/desktop/error-detail-text.ts:89
 msgid "The other device holds other data or follows another main device."
-msgstr "Das andere Gerät hat andere Daten oder gehört zu einem anderen Hauptgerät."
+msgstr ""
+"Das andere Gerät hat andere Daten oder gehört zu einem anderen Hauptgerät."
 
 #: src/frontends/desktop/error-detail-text.ts:91
 msgid ""
 "The other device holds only a copy itself. Use the data of the main device "
 "or of a server."
-msgstr "Das andere Gerät hat selbst nur eine Kopie. Nimm die Daten des Hauptgeräts oder eines Servers."
+msgstr ""
+"Das andere Gerät hat selbst nur eine Kopie. Nimm die Daten des Hauptgeräts "
+"oder eines Servers."
 
 #: src/frontends/desktop/error-detail-text.ts:93
 msgid "The main device is not reachable. This step needs it."
@@ -5724,7 +5894,9 @@ msgstr "Das Hauptgerät ist nicht erreichbar. Dieser Schritt braucht es."
 msgid ""
 "The main device has not answered. It may still do this; look there before "
 "you repeat it."
-msgstr "Das Hauptgerät hat nicht geantwortet. Vielleicht führt es den Schritt noch aus; sieh dort nach, bevor du ihn wiederholst."
+msgstr ""
+"Das Hauptgerät hat nicht geantwortet. Vielleicht führt es den Schritt noch "
+"aus; sieh dort nach, bevor du ihn wiederholst."
 
 #: src/frontends/desktop/error-detail-text.ts:97
 msgid "This change no longer exists."
@@ -5744,7 +5916,9 @@ msgstr "Die Geräteliste lässt sich nicht lesen."
 
 #: src/frontends/desktop/error-detail-text.ts:105
 msgid "The list of devices is being changed by another process. Try again."
-msgstr "Die Geräteliste wird gerade von einem anderen Prozess geändert. Versuche es noch einmal."
+msgstr ""
+"Die Geräteliste wird gerade von einem anderen Prozess geändert. Versuche es "
+"noch einmal."
 
 #: src/frontends/desktop/error-detail-text.ts:107
 msgid "This device is not paired."
@@ -5774,11 +5948,15 @@ msgstr "Das ist der Code dieses Geräts selbst."
 msgid ""
 "Pairing did not work. Are both devices in the same network, and is the code "
 "still valid?"
-msgstr "Das Koppeln hat nicht geklappt. Sind beide Geräte im selben Netz, und gilt der Code noch?"
+msgstr ""
+"Das Koppeln hat nicht geklappt. Sind beide Geräte im selben Netz, und gilt "
+"der Code noch?"
 
 #: src/frontends/desktop/error-detail-text.ts:121
 msgid "A pairing code is already shown in another window or terminal."
-msgstr "In einem anderen Fenster oder Terminal wird schon ein Kopplungscode angezeigt."
+msgstr ""
+"In einem anderen Fenster oder Terminal wird schon ein Kopplungscode "
+"angezeigt."
 
 #: src/frontends/desktop/error-detail-text.ts:123
 msgid "The device service does not answer. Try again in a moment."
@@ -5805,7 +5983,7 @@ msgstr "Kein Fenster offen, in dem die Bank gefragt werden könnte."
 #: src/frontends/desktop/views/rechnung-detail-dialog.ts:489
 #: src/frontends/desktop/views/vertrag-vorschlag-dialog.ts:76
 #: src/frontends/desktop/widgets/ai-job-dialog.ts:79
-#: src/frontends/desktop/window.ts:346
+#: src/frontends/desktop/window.ts:347
 msgid "Cancel"
 msgstr "Abbrechen"
 
@@ -7835,7 +8013,7 @@ msgstr "Eigene Daten"
 
 #: src/frontends/desktop/views/einstellungen/allgemein.ts:42
 #: src/frontends/desktop/views/welcome.ts:239
-#: src/frontends/desktop/window.ts:860
+#: src/frontends/desktop/window.ts:861
 msgid "Use my own data"
 msgstr "Eigene Daten verwenden"
 
@@ -8453,7 +8631,10 @@ msgid ""
 "From now on your data is changed on this device. {device} stops as soon as "
 "the two meet. What was changed there and has not arrived here is not "
 "included."
-msgstr "Ab jetzt werden deine Daten auf diesem Gerät geändert. {device} hört damit auf, sobald sich die beiden verbinden. Was dort geändert wurde und hier nicht angekommen ist, fehlt."
+msgstr ""
+"Ab jetzt werden deine Daten auf diesem Gerät geändert. {device} hört damit "
+"auf, sobald sich die beiden verbinden. Was dort geändert wurde und hier "
+"nicht angekommen ist, fehlt."
 
 #: src/frontends/desktop/views/einstellungen/geraete.ts:122
 msgid "From now on your data is changed on this device."
@@ -8497,7 +8678,9 @@ msgstr "Diese Änderung verwerfen?"
 
 #: src/frontends/desktop/views/einstellungen/geraete.ts:160
 msgid "{change} is dropped, together with waiting changes that build on it."
-msgstr "„{change}“ wird verworfen, zusammen mit wartenden Änderungen, die darauf aufbauen."
+msgstr ""
+"„{change}“ wird verworfen, zusammen mit wartenden Änderungen, die darauf "
+"aufbauen."
 
 #: src/frontends/desktop/views/einstellungen/geraete.ts:166
 msgid "Discarded"
@@ -8517,7 +8700,9 @@ msgstr "Weitere Adresse (Host:Port)"
 #: src/frontends/desktop/views/einstellungen/geraete.ts:192
 msgid ""
 "For a VPN or a port forward. In the same network the devices find each other."
-msgstr "Für ein VPN oder eine Portweiterleitung. Im selben Netz finden sich die Geräte von selbst."
+msgstr ""
+"Für ein VPN oder eine Portweiterleitung. Im selben Netz finden sich die "
+"Geräte von selbst."
 
 #: src/frontends/desktop/views/einstellungen/geraete.ts:201
 msgid "Use the data of this device …"
@@ -8539,7 +8724,9 @@ msgstr "{device} sperren?"
 msgid ""
 "It is no longer let in until you pair it again. It keeps the data it already "
 "has."
-msgstr "Es wird nicht mehr zugelassen, bis du es neu koppelst. Die Daten, die es schon hat, behält es."
+msgstr ""
+"Es wird nicht mehr zugelassen, bis du es neu koppelst. Die Daten, die es "
+"schon hat, behält es."
 
 #: src/frontends/desktop/views/einstellungen/geraete.ts:231
 msgid "Revoke"
@@ -9528,7 +9715,7 @@ msgstr ""
 "von Hand, siehe Handbuch."
 
 #: src/frontends/desktop/views/einstellungen-view.blp:42
-#: src/frontends/desktop/window.ts:849
+#: src/frontends/desktop/window.ts:850
 msgid "Devices"
 msgstr "Geräte"
 
@@ -9536,7 +9723,9 @@ msgstr "Geräte"
 msgid ""
 "Use the same data on several devices, without a cloud. One of them is the "
 "main device; the others hold a copy."
-msgstr "Nutze dieselben Daten auf mehreren Geräten, ohne Cloud. Eines davon ist das Hauptgerät, die anderen haben eine Kopie."
+msgstr ""
+"Nutze dieselben Daten auf mehreren Geräten, ohne Cloud. Eines davon ist das "
+"Hauptgerät, die anderen haben eine Kopie."
 
 #: src/frontends/desktop/views/einstellungen-view.blp:52
 msgid "Clarity"
@@ -12055,7 +12244,9 @@ msgstr "Kopplungscode"
 msgid ""
 "Enter this code on the other device, under Settings → Devices. It is good "
 "for one device until {time}."
-msgstr "Gib diesen Code auf dem anderen Gerät ein, unter Einstellungen → Geräte. Er gilt für ein Gerät bis {time} Uhr."
+msgstr ""
+"Gib diesen Code auf dem anderen Gerät ein, unter Einstellungen → Geräte. Er "
+"gilt für ein Gerät bis {time} Uhr."
 
 #: src/frontends/desktop/views/pairing-dialogs.ts:77
 #: src/frontends/desktop/views/pairing-dialogs.ts:162
@@ -12064,7 +12255,9 @@ msgstr "Mit {device} gekoppelt"
 
 #: src/frontends/desktop/views/pairing-dialogs.ts:81
 msgid "The code has expired. Close this and show a new one."
-msgstr "Der Code ist abgelaufen. Schließe das Fenster und lass dir einen neuen anzeigen."
+msgstr ""
+"Der Code ist abgelaufen. Schließe das Fenster und lass dir einen neuen "
+"anzeigen."
 
 #: src/frontends/desktop/views/pairing-dialogs.ts:97
 msgid "Copy code"
@@ -12082,7 +12275,9 @@ msgstr "Kopplungscode als QR-Code"
 msgid ""
 "On the other device open Settings → Devices and show a pairing code. On a "
 "server run “steuer serve --pair”."
-msgstr "Öffne auf dem anderen Gerät Einstellungen → Geräte und lass einen Kopplungscode anzeigen. Auf einem Server: „steuer serve --pair“."
+msgstr ""
+"Öffne auf dem anderen Gerät Einstellungen → Geräte und lass einen "
+"Kopplungscode anzeigen. Auf einem Server: „steuer serve --pair“."
 
 #: src/frontends/desktop/views/pairing-dialogs.ts:136
 msgid "Pair"
@@ -12103,7 +12298,12 @@ msgid ""
 "\n"
 "A server is always on, keeps older copies and passes the data on to your "
 "other devices."
-msgstr "Dieses Gerät zeigt dann eine Kopie von dessen Daten. Was jetzt hier ist, wird erst gesichert und dann ersetzt.\n\nEin Server ist immer an, behält ältere Kopien und gibt die Daten an deine anderen Geräte weiter."
+msgstr ""
+"Dieses Gerät zeigt dann eine Kopie von dessen Daten. Was jetzt hier ist, "
+"wird erst gesichert und dann ersetzt.\n"
+"\n"
+"Ein Server ist immer an, behält ältere Kopien und gibt die Daten an deine "
+"anderen Geräte weiter."
 
 #: src/frontends/desktop/views/pairing-dialogs.ts:190
 msgid "As a server"
@@ -12770,7 +12970,7 @@ msgstr "Rückzahlung erfasst"
 msgid "Email history"
 msgstr "E-Mail-Verlauf"
 
-#: src/frontends/desktop/views/rechnung-detail-dialog.ts:535
+#: src/frontends/desktop/views/rechnung-detail-dialog.ts:536
 msgid "Not sent by email yet."
 msgstr "Noch nicht per E-Mail gesendet."
 
@@ -13138,7 +13338,7 @@ msgstr "ausgestellt {date}"
 msgid "Sending failed"
 msgstr "Versand fehlgeschlagen"
 
-#: src/frontends/desktop/views/rechnungen-view.ts:700
+#: src/frontends/desktop/views/rechnungen-view.ts:701
 msgid "not sent"
 msgstr "nicht gesendet"
 
@@ -13665,7 +13865,7 @@ msgid "Dauerfristverlängerung: every VAT return is due one month later."
 msgstr "Jede Voranmeldung ist einen Monat später fällig."
 
 #: src/frontends/desktop/views/setup-assistant.ts:441
-#: src/frontends/desktop/window.ts:939 src/frontends/desktop/window.ts:970
+#: src/frontends/desktop/window.ts:940 src/frontends/desktop/window.ts:971
 msgid "Business"
 msgstr "Unternehmen"
 
@@ -16265,62 +16465,62 @@ msgstr "Entität einrichten …"
 msgid "About Steuererklärung"
 msgstr "Über Steuererklärung"
 
-#: src/frontends/desktop/window.ts:340
+#: src/frontends/desktop/window.ts:341
 msgid "Switch to the demo?"
 msgstr "Zur Demo wechseln?"
 
-#: src/frontends/desktop/window.ts:340
+#: src/frontends/desktop/window.ts:341
 msgid "Switch to your own data?"
 msgstr "Zu eigenen Daten wechseln?"
 
-#: src/frontends/desktop/window.ts:343
+#: src/frontends/desktop/window.ts:344
 msgid ""
 "The app restarts with fictional sample data. Your own data is not changed."
 msgstr ""
 "Die App startet mit erfundenen Beispieldaten neu. Deine eigenen Daten "
 "bleiben unverändert."
 
-#: src/frontends/desktop/window.ts:344
+#: src/frontends/desktop/window.ts:345
 msgid "The app restarts with your own data. The demo data stays separate."
 msgstr ""
 "Die App startet mit deinen eigenen Daten neu. Die Demodaten bleiben getrennt."
 
-#: src/frontends/desktop/window.ts:347
+#: src/frontends/desktop/window.ts:348
 msgid "Restart"
 msgstr "Neu starten"
 
-#: src/frontends/desktop/window.ts:361
+#: src/frontends/desktop/window.ts:362
 msgid "Please restart the app yourself to switch."
 msgstr "Bitte starte die App selbst neu, um zu wechseln."
 
-#: src/frontends/desktop/window.ts:840
+#: src/frontends/desktop/window.ts:841
 msgid "Data could not be loaded completely: {error}"
 msgstr "Daten konnten nicht vollständig geladen werden: {error}"
 
-#: src/frontends/desktop/window.ts:858
+#: src/frontends/desktop/window.ts:859
 msgid "Demo data"
 msgstr "Demodaten"
 
-#: src/frontends/desktop/window.ts:858
+#: src/frontends/desktop/window.ts:859
 msgid "Demo data – fictional examples, no real financial data"
 msgstr "Demodaten – fiktive Beispieldaten, keine echten Finanzdaten"
 
-#: src/frontends/desktop/window.ts:860
+#: src/frontends/desktop/window.ts:861
 msgid "My data"
 msgstr "Eigene Daten"
 
-#: src/frontends/desktop/window.ts:903
+#: src/frontends/desktop/window.ts:904
 msgid "Setup is not finished: no business or private tax return is set up yet."
 msgstr ""
 "Die Einrichtung ist nicht abgeschlossen: Es ist noch kein Betrieb und keine "
 "private Steuererklärung eingerichtet."
 
-#: src/frontends/desktop/window.ts:904
+#: src/frontends/desktop/window.ts:905
 msgid "Setup is not finished: “{entity}” has no bank account yet."
 msgstr ""
 "Die Einrichtung ist nicht abgeschlossen: „{entity}“ hat noch kein Bankkonto."
 
-#: src/frontends/desktop/window.ts:1096
+#: src/frontends/desktop/window.ts:1097
 msgid ""
 "“{view}” — this view is being ported to native Adwaita widgets step by step. "
 "It is already available in the web interface (steuer web)."
@@ -16534,6 +16734,13 @@ msgstr "ELSTER"
 #: data/eu.jumplink.Steuererklaerung.metainfo.xml:123
 msgid "EÜR"
 msgstr "EÜR"
+
+#~ msgid ""
+#~ "Several entities bill through Qonto: name the entity to keep the send in "
+#~ "its history."
+#~ msgstr ""
+#~ "Mehrere Entitäten rechnen über Qonto ab: Gib die Entität an, damit der "
+#~ "Versand in ihrem Verlauf steht."
 
 #~ msgid "Make main device …"
 #~ msgstr "Zum Hauptgerät machen …"

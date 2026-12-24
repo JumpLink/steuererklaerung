@@ -19,7 +19,7 @@
 
 import { type LedgerDatabase, withTransaction } from "./db.ts";
 
-export const SCHEMA_VERSION = 29;
+export const SCHEMA_VERSION = 30;
 
 /**
  * The `classifications` DDL (schema v6). Defined once so the fresh-database baseline
@@ -366,6 +366,12 @@ const STATEMENTS: readonly string[] = [
      entity_id TEXT NOT NULL, invoice_id TEXT NOT NULL, project_id TEXT NOT NULL,
      decided_at TEXT NOT NULL, decided_by TEXT,
      PRIMARY KEY (entity_id, invoice_id))`,
+  // --- Rechnung ↔ Zahlung (schema v30) ---
+  // The bank credit that settled an invoice of a back-end that cannot hold the link itself (Qonto).
+  // Both ids are soft refs; one credit may settle several invoices.
+  `CREATE TABLE IF NOT EXISTS invoice_payments (
+     entity_id TEXT NOT NULL, invoice_id TEXT NOT NULL, tx_id TEXT NOT NULL, decided_at TEXT NOT NULL,
+     PRIMARY KEY (entity_id, invoice_id))`,
   // The time entries a DRAFT invoice reserves. They stay open (unbilled) until the invoice is finalized;
   // deleting the draft drops the reservation and leaves the entries open.
   `CREATE TABLE IF NOT EXISTS invoice_time_links (
@@ -567,6 +573,7 @@ const UPGRADES: ReadonlyArray<{ to: number; statements: readonly string[] }> = [
   // by `CREATE TABLE IF NOT EXISTS` in STATEMENTS (which migrate() runs on every open, for fresh
   // AND existing databases), so per this file's doctrine it needs no UPGRADES entry; the
   // SCHEMA_VERSION bump to 29 records the addition. Existing rows are untouched.
+  // v29 → v30: add `invoice_payments` (which credit settled a Qonto invoice). Purely additive.
 ];
 
 /** True when the database carries no schema yet (fresh file or :memory:). */
