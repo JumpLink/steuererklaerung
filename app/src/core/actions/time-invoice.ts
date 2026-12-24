@@ -26,6 +26,7 @@ import {
 } from '@steuererklaerung/store';
 import type { InvoiceItemSpec } from '../clients/qonto/client-invoices.ts';
 import { localDay } from '../lib/dates.ts';
+import { _, fmt } from '../lib/i18n.ts';
 import { formatDuration, toHours } from './time.ts';
 import { withLedger } from './ledger-scope.ts';
 
@@ -109,6 +110,13 @@ export function buildTimeInvoice(
     options: Pick<BillTimeOptions, 'hourlyRate' | 'vatRate' | 'roundToMinutes'>,
 ): TimeInvoiceDraft {
     if (entries.length === 0) throw new Error('Keine offenen, abrechenbaren Zeiten für diese Auswahl.');
+    if (!(options.hourlyRate > 0)) throw new Error(_('The hourly rate must be greater than zero.'));
+    // 19 instead of 0.19 would be 1900 % VAT.
+    if (!(options.vatRate >= 0 && options.vatRate <= 1)) {
+        throw new Error(
+            fmt(_('{rate} is not a VAT rate. Write it as a fraction, e.g. 0.19.'), { rate: options.vatRate }),
+        );
+    }
 
     const byProject = new Map<string, TimeEntry[]>();
     for (const e of entries) {

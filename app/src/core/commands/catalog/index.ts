@@ -48,6 +48,7 @@ import {
     addTimeEntry,
     assignTimeProject,
     removeTimeEntry,
+    resolveTimeProject,
     startTracking,
     stopTracking,
     updateTimeEntry,
@@ -385,6 +386,20 @@ define(
     }),
 );
 
+/**
+ * What an entry stores for the project the caller names: a known project brings its name, its id and
+ * its customer. A caller that passes `projectId` (null included) has resolved it already.
+ */
+function timeTarget(input: {
+    entityId: string;
+    project: string;
+    projectId?: string | null;
+    contactId?: string | null;
+}) {
+    if (input.projectId !== undefined) return {};
+    return resolveTimeProject(input.entityId, input.project, input.contactId);
+}
+
 // ── The invoice from the booked hours ─────────────────────────────────────────────────────────────
 // The invoice draft is written in the ledger, the time entries are consumed there too. `local`.
 
@@ -394,8 +409,8 @@ define(
         name: 'create_invoice_from_time',
         group: 'projects',
         description:
-            'Turn booked time entries into an outgoing invoice draft (the entries are marked as invoiced). Returns the draft and the ids of the consumed time entries.',
-        schemaVersion: 1,
+            'Turn the open, billable time entries of a customer into an outgoing invoice draft, one line per project. The entries are reserved for the draft and count as billed once it is finalized; deleting the draft frees them. Returns the draft, its lines and the reserved entries.',
+        schemaVersion: 2,
         input: s.billTimeInput,
         effects: 'local',
         onCopy: 'live',
@@ -412,13 +427,13 @@ define(
         name: 'start_tracking',
         group: 'projects',
         description:
-            'Start a running time entry for an entity. A new entry starts now; an already running entry is closed first. Returns the running entry.',
+            'Start a running time entry for an entity, now or at the time you name. Refuses while another entry of the entity is running: stop that one first. Returns the running entry.',
         schemaVersion: 1,
         input: s.startTrackingInput,
         effects: 'local',
         onCopy: 'offline',
         offline: { newId: { path: 'id', prefix: 't_' }, stamp: stampStart, row: TIME_ENTRY },
-        run: (input) => startTracking(input as never),
+        run: (input) => startTracking({ ...input, ...timeTarget(input) }),
     }),
 );
 
@@ -449,7 +464,7 @@ define(
         effects: 'local',
         onCopy: 'offline',
         offline: { newId: { path: 'id', prefix: 't_' }, row: TIME_ENTRY },
-        run: (input) => addTimeEntry(input as never),
+        run: (input) => addTimeEntry({ ...input, ...timeTarget(input) }),
     }),
 );
 
@@ -459,8 +474,8 @@ define(
         name: 'update_time_entry',
         group: 'projects',
         description:
-            'Update one time entry by id. Merges — fields you leave out are preserved. Returns the updated entry.',
-        schemaVersion: 1,
+            'Update one time entry by id. Merges — fields you leave out are preserved. Refuses an entry that is on an invoice. Returns the updated entry.',
+        schemaVersion: 2,
         input: s.updateTimeEntryInput,
         effects: 'local',
         onCopy: 'offline',
@@ -474,7 +489,7 @@ define(
     defineCatalogAction({
         name: 'remove_time_entry',
         group: 'projects',
-        description: 'Remove one time entry by id. Irreversible.',
+        description: 'Remove one time entry by id. Refuses an entry that is on an invoice. Irreversible.',
         schemaVersion: 1,
         input: s.removeTimeEntryInput,
         effects: 'local',
@@ -2153,7 +2168,7 @@ define(
         name: 'record_zve',
         group: 'filing',
         description:
-            "Record (or replace) one year's assessed income tax (zvE) as read off a Bescheid. The value is written to the ledger and shows up in the zvE list from then on. Returns the recorded row.",
+            "Record (or replace) one year's zu versteuerndes Einkommen (zvE, the taxable income, not the tax) as read off a Bescheid. The value is written to the ledger and shows up in the zvE list from then on. Returns the recorded row.",
         schemaVersion: 1,
         input: s.recordZvEInput,
         effects: 'local',
@@ -2177,7 +2192,7 @@ define(
         name: 'remove_zve',
         group: 'filing',
         description:
-            "Remove one year's recorded assessed income tax (zvE) — the row a wrong Bescheid left behind. Returns whether a row was removed.",
+            "Remove one year's recorded taxable income (zvE) — the row a wrong Bescheid left behind. Returns whether a row was removed.",
         schemaVersion: 1,
         input: s.removeZvEInput,
         effects: 'local',
@@ -2194,7 +2209,7 @@ define(
         name: 'suggest_zve',
         group: 'filing',
         description:
-            'Propose an assessed income tax (zvE) from the OCR text of a Paperless Bescheid: the proposed amount, the tax year and the matching lines verbatim. Reads only — nothing is written, and a person confirms the figure before it is recorded.',
+            'Propose the taxable income (zvE) from the OCR text of a Paperless Bescheid: the proposed amount, the tax year and the matching lines verbatim. Reads only — nothing is written, and a person confirms the figure before it is recorded.',
         schemaVersion: 1,
         input: s.suggestZvEInput,
         effects: 'read',

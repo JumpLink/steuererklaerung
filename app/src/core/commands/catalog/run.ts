@@ -54,7 +54,8 @@ export interface RunActionOptions {
 /**
  * Run the named action with the given input, through the command layer.
  *
- * The action's answer comes back as it is. An action that throws throws here, unchanged.
+ * The action's answer comes back as it is. An action that throws throws here, unchanged, and an input
+ * that does not fit the action's schema throws too.
  *
  * ## A READ is not a command
  *
@@ -107,6 +108,11 @@ export async function runAction(name: string, input: unknown, opts: RunActionOpt
         context: opts.context,
         action,
     });
+    // The input did not fit, so the action never ran. A caller reads an answer as success: throw,
+    // as the read above does. A failure the action itself reported is its answer.
+    if (result.entry.status === 'rejected' && !action.rejection?.(result.answer)) {
+        throw new Error(String(result.answer));
+    }
     return result.answer;
 }
 

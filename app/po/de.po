@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eu.jumplink.Steuererklaerung\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/steuererklaerung/issues\n"
-"POT-Creation-Date: 2026-12-24 16:45+0100\n"
+"POT-Creation-Date: 2026-12-24 17:06+0100\n"
 "PO-Revision-Date: 2026-10-09 19:00+0200\n"
 "Last-Translator: Steuererklärung contributors\n"
 "Language-Team: German\n"
@@ -2324,19 +2324,35 @@ msgstr ""
 "Dokument {id} hat keine qonto_transaction_id. Gib qontoTransactionId von "
 "Hand an oder ordne die Transaktion zuerst zu."
 
-#: src/core/actions/time.ts:354 src/core/actions/time.ts:400
-msgid "Project “{project}” belongs to contact {owner}, not to {contact}."
-msgstr "Projekt „{project}“ gehört zu Kontakt {owner}, nicht zu {contact}."
+#: src/core/actions/time-invoice.ts:113
+msgid "The hourly rate must be greater than zero."
+msgstr "Der Stundensatz muss größer als null sein."
 
-#: src/core/actions/time.ts:387
+#: src/core/actions/time-invoice.ts:116
+msgid "{rate} is not a VAT rate. Write it as a fraction, e.g. 0.19."
+msgstr "{rate} ist kein USt-Satz. Schreib ihn als Bruch, z. B. 0.19."
+
+#: src/core/actions/time.ts:69
+msgid "“{value}” is not a point in time. Write it like 2026-08-12 14:00."
+msgstr "„{value}“ ist kein Zeitpunkt. Schreib ihn so: 2026-08-12 14:00."
+
+#: src/core/actions/time.ts:77
+msgid "The end {end} is before the start {start}."
+msgstr "Das Ende {end} liegt vor dem Beginn {start}."
+
+#: src/core/actions/time.ts:145
 msgid "No time entry with the id {id}"
 msgstr "Kein Zeiteintrag mit der Id {id}"
 
-#: src/core/actions/time.ts:390
+#: src/core/actions/time.ts:148
 msgid "Entry {id} is on invoice {invoice} and stays unchanged."
 msgstr "Eintrag {id} steht auf Rechnung {invoice} und bleibt unverändert."
 
-#: src/core/actions/time.ts:396
+#: src/core/actions/time.ts:416 src/core/actions/time.ts:457
+msgid "Project “{project}” belongs to contact {owner}, not to {contact}."
+msgstr "Projekt „{project}“ gehört zu Kontakt {owner}, nicht zu {contact}."
+
+#: src/core/actions/time.ts:453
 msgid "There is no project “{project}” for {entity}."
 msgstr "Projekt „{project}“ gibt es für {entity} nicht."
 
@@ -5590,7 +5606,9 @@ msgstr "Nicht mehr das Hauptgerät"
 msgid ""
 "{device} is the main device now. This device changes nothing until you join "
 "it or take over again."
-msgstr "{device} ist jetzt das Hauptgerät. Dieses Gerät ändert nichts mehr, bis du seine Daten übernimmst oder es wieder zum Hauptgerät machst."
+msgstr ""
+"{device} ist jetzt das Hauptgerät. Dieses Gerät ändert nichts mehr, bis du "
+"seine Daten übernimmst oder es wieder zum Hauptgerät machst."
 
 #: src/frontends/desktop/device-text.ts:22
 #: src/frontends/desktop/device-text.ts:67
@@ -5715,7 +5733,9 @@ msgstr "Vom Hauptgerät nicht übernommen."
 msgid ""
 "Only here: made before the main device changed. Enter it again if it is "
 "still needed."
-msgstr "Nur hier: entstanden, bevor das Hauptgerät gewechselt hat. Gib es erneut ein, falls du es noch brauchst."
+msgstr ""
+"Nur hier: entstanden, bevor das Hauptgerät gewechselt hat. Gib es erneut "
+"ein, falls du es noch brauchst."
 
 #: src/frontends/desktop/device-text.ts:128
 msgid "Waits until the main device is reachable."
@@ -5838,12 +5858,15 @@ msgstr "Die Integritätsprüfung der Kopie {dest} ist fehlgeschlagen: {verdict}"
 #: src/frontends/desktop/error-detail-text.ts:73
 msgid ""
 "It cannot be read whether this is the main device, so nothing is changed."
-msgstr "Es lässt sich nicht lesen, ob das hier das Hauptgerät ist. Deshalb wird nichts geändert."
+msgstr ""
+"Es lässt sich nicht lesen, ob das hier das Hauptgerät ist. Deshalb wird "
+"nichts geändert."
 
 #: src/frontends/desktop/error-detail-text.ts:75
 msgid ""
 "This device holds a copy. This step is only possible on the main device."
-msgstr "Dieses Gerät hat eine Kopie. Dieser Schritt geht nur auf dem Hauptgerät."
+msgstr ""
+"Dieses Gerät hat eine Kopie. Dieser Schritt geht nur auf dem Hauptgerät."
 
 #: src/frontends/desktop/error-detail-text.ts:77
 msgid "Newer data is on its way. Wait until it is here."
@@ -5863,21 +5886,28 @@ msgstr "Dieses Gerät ist gesperrt. Kopple es zuerst neu."
 
 #: src/frontends/desktop/error-detail-text.ts:85
 msgid "The received data was damaged on the way. The transfer is tried again."
-msgstr "Die empfangenen Daten sind unterwegs beschädigt worden. Die Übertragung wird wiederholt."
+msgstr ""
+"Die empfangenen Daten sind unterwegs beschädigt worden. Die Übertragung wird "
+"wiederholt."
 
 #: src/frontends/desktop/error-detail-text.ts:87
 msgid "The main device runs a newer version of the app. Update this one first."
-msgstr "Auf dem Hauptgerät läuft eine neuere Version der App. Aktualisiere zuerst dieses Gerät."
+msgstr ""
+"Auf dem Hauptgerät läuft eine neuere Version der App. Aktualisiere zuerst "
+"dieses Gerät."
 
 #: src/frontends/desktop/error-detail-text.ts:89
 msgid "The other device holds other data or follows another main device."
-msgstr "Das andere Gerät hat andere Daten oder gehört zu einem anderen Hauptgerät."
+msgstr ""
+"Das andere Gerät hat andere Daten oder gehört zu einem anderen Hauptgerät."
 
 #: src/frontends/desktop/error-detail-text.ts:91
 msgid ""
 "The other device holds only a copy itself. Use the data of the main device "
 "or of a server."
-msgstr "Das andere Gerät hat selbst nur eine Kopie. Nimm die Daten des Hauptgeräts oder eines Servers."
+msgstr ""
+"Das andere Gerät hat selbst nur eine Kopie. Nimm die Daten des Hauptgeräts "
+"oder eines Servers."
 
 #: src/frontends/desktop/error-detail-text.ts:93
 msgid "The main device is not reachable. This step needs it."
@@ -5887,7 +5917,9 @@ msgstr "Das Hauptgerät ist nicht erreichbar. Dieser Schritt braucht es."
 msgid ""
 "The main device has not answered. It may still do this; look there before "
 "you repeat it."
-msgstr "Das Hauptgerät hat nicht geantwortet. Vielleicht führt es den Schritt noch aus; sieh dort nach, bevor du ihn wiederholst."
+msgstr ""
+"Das Hauptgerät hat nicht geantwortet. Vielleicht führt es den Schritt noch "
+"aus; sieh dort nach, bevor du ihn wiederholst."
 
 #: src/frontends/desktop/error-detail-text.ts:97
 msgid "This change no longer exists."
@@ -5907,7 +5939,9 @@ msgstr "Die Geräteliste lässt sich nicht lesen."
 
 #: src/frontends/desktop/error-detail-text.ts:105
 msgid "The list of devices is being changed by another process. Try again."
-msgstr "Die Geräteliste wird gerade von einem anderen Prozess geändert. Versuche es noch einmal."
+msgstr ""
+"Die Geräteliste wird gerade von einem anderen Prozess geändert. Versuche es "
+"noch einmal."
 
 #: src/frontends/desktop/error-detail-text.ts:107
 msgid "This device is not paired."
@@ -5937,11 +5971,15 @@ msgstr "Das ist der Code dieses Geräts selbst."
 msgid ""
 "Pairing did not work. Are both devices in the same network, and is the code "
 "still valid?"
-msgstr "Das Koppeln hat nicht geklappt. Sind beide Geräte im selben Netz, und gilt der Code noch?"
+msgstr ""
+"Das Koppeln hat nicht geklappt. Sind beide Geräte im selben Netz, und gilt "
+"der Code noch?"
 
 #: src/frontends/desktop/error-detail-text.ts:121
 msgid "A pairing code is already shown in another window or terminal."
-msgstr "In einem anderen Fenster oder Terminal wird schon ein Kopplungscode angezeigt."
+msgstr ""
+"In einem anderen Fenster oder Terminal wird schon ein Kopplungscode "
+"angezeigt."
 
 #: src/frontends/desktop/error-detail-text.ts:123
 msgid "The device service does not answer. Try again in a moment."
@@ -8620,7 +8658,10 @@ msgid ""
 "From now on your data is changed on this device. {device} stops as soon as "
 "the two meet. What was changed there and has not arrived here is not "
 "included."
-msgstr "Ab jetzt werden deine Daten auf diesem Gerät geändert. {device} hört damit auf, sobald sich die beiden verbinden. Was dort geändert wurde und hier nicht angekommen ist, fehlt."
+msgstr ""
+"Ab jetzt werden deine Daten auf diesem Gerät geändert. {device} hört damit "
+"auf, sobald sich die beiden verbinden. Was dort geändert wurde und hier "
+"nicht angekommen ist, fehlt."
 
 #: src/frontends/desktop/views/einstellungen/geraete.ts:122
 msgid "From now on your data is changed on this device."
@@ -8664,7 +8705,9 @@ msgstr "Diese Änderung verwerfen?"
 
 #: src/frontends/desktop/views/einstellungen/geraete.ts:160
 msgid "{change} is dropped, together with waiting changes that build on it."
-msgstr "„{change}“ wird verworfen, zusammen mit wartenden Änderungen, die darauf aufbauen."
+msgstr ""
+"„{change}“ wird verworfen, zusammen mit wartenden Änderungen, die darauf "
+"aufbauen."
 
 #: src/frontends/desktop/views/einstellungen/geraete.ts:166
 msgid "Discarded"
@@ -8684,7 +8727,9 @@ msgstr "Weitere Adresse (Host:Port)"
 #: src/frontends/desktop/views/einstellungen/geraete.ts:192
 msgid ""
 "For a VPN or a port forward. In the same network the devices find each other."
-msgstr "Für ein VPN oder eine Portweiterleitung. Im selben Netz finden sich die Geräte von selbst."
+msgstr ""
+"Für ein VPN oder eine Portweiterleitung. Im selben Netz finden sich die "
+"Geräte von selbst."
 
 #: src/frontends/desktop/views/einstellungen/geraete.ts:201
 msgid "Use the data of this device …"
@@ -8706,7 +8751,9 @@ msgstr "{device} sperren?"
 msgid ""
 "It is no longer let in until you pair it again. It keeps the data it already "
 "has."
-msgstr "Es wird nicht mehr zugelassen, bis du es neu koppelst. Die Daten, die es schon hat, behält es."
+msgstr ""
+"Es wird nicht mehr zugelassen, bis du es neu koppelst. Die Daten, die es "
+"schon hat, behält es."
 
 #: src/frontends/desktop/views/einstellungen/geraete.ts:231
 msgid "Revoke"
@@ -9703,7 +9750,9 @@ msgstr "Geräte"
 msgid ""
 "Use the same data on several devices, without a cloud. One of them is the "
 "main device; the others hold a copy."
-msgstr "Nutze dieselben Daten auf mehreren Geräten, ohne Cloud. Eines davon ist das Hauptgerät, die anderen haben eine Kopie."
+msgstr ""
+"Nutze dieselben Daten auf mehreren Geräten, ohne Cloud. Eines davon ist das "
+"Hauptgerät, die anderen haben eine Kopie."
 
 #: src/frontends/desktop/views/einstellungen-view.blp:52
 msgid "Clarity"
@@ -10989,13 +11038,17 @@ msgstr "Rechnungen nicht verfügbar"
 msgid ""
 "Issued and unpaid, but not sent from the app. Check whether the customer has "
 "the invoice."
-msgstr "Ausgestellt und unbezahlt, aber nicht aus der App gesendet. Prüfe, ob der Kunde die Rechnung hat."
+msgstr ""
+"Ausgestellt und unbezahlt, aber nicht aus der App gesendet. Prüfe, ob der "
+"Kunde die Rechnung hat."
 
 #: src/frontends/desktop/views/invoices-overview-view.ts:188
 msgid ""
 "The bank shows the full amount, but the invoice still counts as unpaid. Mark "
 "it as paid."
-msgstr "Der volle Betrag ist auf dem Konto eingegangen, die Rechnung gilt aber noch als unbezahlt. Markiere sie als bezahlt."
+msgstr ""
+"Der volle Betrag ist auf dem Konto eingegangen, die Rechnung gilt aber noch "
+"als unbezahlt. Markiere sie als bezahlt."
 
 #: src/frontends/desktop/views/invoices-overview-view.ts:195
 msgid "Sent and paid"
@@ -11034,7 +11087,9 @@ msgstr "Zeitraum {from} – {to}"
 #: src/frontends/desktop/views/invoices-overview-view.ts:293
 msgid ""
 "Recorded time that is on no invoice, and drafts that are not issued yet."
-msgstr "Erfasste Zeit, die auf keiner Rechnung steht, und Entwürfe, die noch nicht ausgestellt sind."
+msgstr ""
+"Erfasste Zeit, die auf keiner Rechnung steht, und Entwürfe, die noch nicht "
+"ausgestellt sind."
 
 #: src/frontends/desktop/views/invoices-overview-view.ts:296
 msgid "Everything is billed"
@@ -12358,7 +12413,9 @@ msgstr "Kopplungscode"
 msgid ""
 "Enter this code on the other device, under Settings → Devices. It is good "
 "for one device until {time}."
-msgstr "Gib diesen Code auf dem anderen Gerät ein, unter Einstellungen → Geräte. Er gilt für ein Gerät bis {time} Uhr."
+msgstr ""
+"Gib diesen Code auf dem anderen Gerät ein, unter Einstellungen → Geräte. Er "
+"gilt für ein Gerät bis {time} Uhr."
 
 #: src/frontends/desktop/views/pairing-dialogs.ts:77
 #: src/frontends/desktop/views/pairing-dialogs.ts:162
@@ -12367,7 +12424,9 @@ msgstr "Mit {device} gekoppelt"
 
 #: src/frontends/desktop/views/pairing-dialogs.ts:81
 msgid "The code has expired. Close this and show a new one."
-msgstr "Der Code ist abgelaufen. Schließe das Fenster und lass dir einen neuen anzeigen."
+msgstr ""
+"Der Code ist abgelaufen. Schließe das Fenster und lass dir einen neuen "
+"anzeigen."
 
 #: src/frontends/desktop/views/pairing-dialogs.ts:97
 msgid "Copy code"
@@ -12385,7 +12444,9 @@ msgstr "Kopplungscode als QR-Code"
 msgid ""
 "On the other device open Settings → Devices and show a pairing code. On a "
 "server run “steuer serve --pair”."
-msgstr "Öffne auf dem anderen Gerät Einstellungen → Geräte und lass einen Kopplungscode anzeigen. Auf einem Server: „steuer serve --pair“."
+msgstr ""
+"Öffne auf dem anderen Gerät Einstellungen → Geräte und lass einen "
+"Kopplungscode anzeigen. Auf einem Server: „steuer serve --pair“."
 
 #: src/frontends/desktop/views/pairing-dialogs.ts:136
 msgid "Pair"
@@ -12406,7 +12467,12 @@ msgid ""
 "\n"
 "A server is always on, keeps older copies and passes the data on to your "
 "other devices."
-msgstr "Dieses Gerät zeigt dann eine Kopie von dessen Daten. Was jetzt hier ist, wird erst gesichert und dann ersetzt.\n\nEin Server ist immer an, behält ältere Kopien und gibt die Daten an deine anderen Geräte weiter."
+msgstr ""
+"Dieses Gerät zeigt dann eine Kopie von dessen Daten. Was jetzt hier ist, "
+"wird erst gesichert und dann ersetzt.\n"
+"\n"
+"Ein Server ist immer an, behält ältere Kopien und gibt die Daten an deine "
+"anderen Geräte weiter."
 
 #: src/frontends/desktop/views/pairing-dialogs.ts:190
 msgid "As a server"
