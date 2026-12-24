@@ -69,6 +69,8 @@ export type { Contact, ContactInput };
 export type { ImportContactsResult };
 export interface DocumentsResponse {
     dmsKind: 'builtin' | 'paperless';
+    /** The AI may read a receipt here: built-in DMS, and the assistant is on. */
+    canAnalyze: boolean;
     documents: DmsDocument[];
 }
 /** Filters for the Belege list (all optional; empty values are dropped). */

@@ -9,7 +9,7 @@
 import Adw from '@girs/adw-1';
 import Gtk from '@girs/gtk-4.0';
 
-import { setupPaperlessFields } from '../../../../core/actions/paperless/setup.ts';
+import { runAction } from '../../../../core/commands/catalog/run.ts';
 import { loadDms, saveDms, loadInvoicing, saveInvoicing, type IssuerConfig } from '../../data/settings.ts';
 import type { AppEntity } from '../../entities.ts';
 import { _, _n, _p, fmt } from '../../i18n.ts';
@@ -71,7 +71,7 @@ export function buildDmsGroup(host: SettingsHost, entity: AppEntity): Adw.Prefer
 }
 
 /**
- * The one door to `setupPaperlessFields` outside the CLI.
+ * The one door to `setup_paperless_fields` outside the CLI.
  *
  * Without the document types and custom fields registered in Paperless, the Beleg pipeline and the
  * USt-VA aggregate both refuse to run — and until now the only way to create them was
@@ -90,8 +90,9 @@ function buildSetupRow(host: SettingsHost): Adw.ActionRow {
     button.connect('clicked', () => {
         button.set_sensitive(false);
         button.set_label(_('Setting up …'));
-        setupPaperlessFields()
-            .then((result) => {
+        runAction('setup_paperless_fields', {}, { origin: 'desktop' })
+            .then((answer) => {
+                const result = answer as { updated: boolean; lines: string[] };
                 const created = result.lines.filter((l) => l.startsWith('Created')).length;
                 host.banner(
                     result.updated

@@ -30,6 +30,7 @@ import { demoDir } from '../../../src/core/config/demo.ts';
 
 /** Where a write runs: the temp ledger of this test, as the desktop would. */
 const RUN = { origin: 'desktop' as const };
+const AGENT = { origin: 'mcp' as const };
 
 /** The journal's rows, read straight from the ledger. */
 function readJournal(dbPath: string) {
@@ -296,16 +297,16 @@ export default async () => {
             // The password is keyed by the entity, not by the server: pointing the mailbox at
             // another server would hand the password to that server on the next fetch.
             useDemoManifest();
-            await runAction('setup_mailbox', { host: 'imap.example.invalid', username: 'post@example.invalid' }, RUN);
+            await runAction('setup_mailbox', { host: 'imap.example.invalid', username: 'post@example.invalid' }, AGENT);
             vi.stubEnv('STEUER_MAIL_EINGANG_PASSWORD', 'demo-password');
 
             await expect(
-                runAction('setup_mailbox', { host: 'imap.other.invalid', username: 'post@example.invalid' }, RUN),
+                runAction('setup_mailbox', { host: 'imap.other.invalid', username: 'post@example.invalid' }, AGENT),
             ).rejects.toThrow(/password is stored/);
-            await expect(runAction('setup_mailbox', { port: 143 }, RUN)).rejects.toThrow(/password is stored/);
+            await expect(runAction('setup_mailbox', { port: 143 }, AGENT)).rejects.toThrow(/password is stored/);
 
             // The folder and the filter are not part of the connection — they may change.
-            const result = (await runAction('setup_mailbox', { folder: 'Belege' }, RUN)) as {
+            const result = (await runAction('setup_mailbox', { folder: 'Belege' }, AGENT)) as {
                 host: string | null;
                 folder: string | null;
             };
@@ -313,22 +314,22 @@ export default async () => {
             expect(result.folder).toBe('Belege');
         });
 
-        await it('lets the person at the terminal change the server of their mailbox', async () => {
+        await it('lets the person change the server of their mailbox', async () => {
             useDemoManifest();
             vi.stubEnv('STEUER_MAIL_EINGANG_PASSWORD', 'demo-password');
             const input = { host: 'imap.example.invalid', username: 'post@example.invalid' };
-            const result = (await runAction('setup_mailbox', input, { ...RUN, origin: 'cli' })) as { host: string };
-            expect(result.host).toBe('imap.example.invalid');
-            await expect(runAction('setup_mailbox', { port: 143 }, { ...RUN, origin: 'mcp' })).rejects.toThrow(
-                /password is stored/,
-            );
+            for (const origin of ['cli', 'desktop'] as const) {
+                const result = (await runAction('setup_mailbox', input, { ...RUN, origin })) as { host: string };
+                expect(result.host).toBe('imap.example.invalid');
+            }
+            await expect(runAction('setup_mailbox', { port: 143 }, AGENT)).rejects.toThrow(/password is stored/);
         });
 
         await it('refuses to re-create a removed mailbox while a password is stored', async () => {
             useDemoManifest();
             vi.stubEnv('STEUER_MAIL_EINGANG_PASSWORD', 'demo-password');
             await expect(
-                runAction('setup_mailbox', { host: 'imap.example.invalid', username: 'post@example.invalid' }, RUN),
+                runAction('setup_mailbox', { host: 'imap.example.invalid', username: 'post@example.invalid' }, AGENT),
             ).rejects.toThrow(/password is stored/);
         });
 
@@ -489,7 +490,7 @@ export default async () => {
             // A manifest with a FinTS account: the bank may want a TAN.
             useManifestWithFints();
 
-            const result = (await runAction('sync_transactions', {}, RUN)) as {
+            const result = (await runAction('sync_transactions', {}, AGENT)) as {
                 accounts: unknown[];
                 needsPerson: string[];
             };
@@ -502,20 +503,22 @@ export default async () => {
             expect(rows.some((r) => r.action === 'sync_transactions')).toBe(true);
         });
 
-        await it('syncs the FinTS accounts on the command line, where the terminal can ask', async () => {
+        await it('syncs the FinTS accounts when the person starts it', async () => {
             useManifestWithFints();
-            const result = (await runAction(
-                'sync_transactions',
-                { account: 'musterbank' },
-                { ...RUN, origin: 'cli' },
-            )) as {
-                accounts: { source: string; error?: string }[];
-                needsPerson: string[];
-            };
-            expect(result.needsPerson).toStrictEqual([]);
-            // No terminal is attached here, so the bank's question is refused and not waited for.
-            expect(result.accounts.map((a) => a.source)).toStrictEqual(['fints']);
-            expect(result.accounts[0].error).toBeTruthy();
+            for (const origin of ['cli', 'desktop', 'web'] as const) {
+                const result = (await runAction(
+                    'sync_transactions',
+                    { account: 'musterbank' },
+                    { ...RUN, origin },
+                )) as {
+                    accounts: { source: string; error?: string }[];
+                    needsPerson: string[];
+                };
+                expect(result.needsPerson).toStrictEqual([]);
+                // No terminal is attached here, so the bank's question is refused and not waited for.
+                expect(result.accounts.map((a) => a.source)).toStrictEqual(['fints']);
+                expect(result.accounts[0].error).toBeTruthy();
+            }
         });
 
         // ── The filing protocol import ─────────────────────────────────────────────────────────────

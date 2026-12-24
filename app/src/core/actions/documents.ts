@@ -25,6 +25,7 @@ import {
     type DmsOrigin,
     type DmsProvider,
 } from '@steuererklaerung/dms';
+import { assistantOffMessage, isAssistantEnabled } from '../config/assistant-preference.ts';
 import { getLogger } from '../lib/logger.ts';
 import { eInvoiceToReceiptMetadata, readEInvoice } from '../invoices/e-rechnung/index.ts';
 import { behalteRegelFelder, type DokumentRegel } from '../dokumentregeln/regeln.ts';
@@ -191,6 +192,7 @@ async function applyRulesBestEffort(
  * the receipt's rule origin are held back from the model's answer.
  */
 export async function analyzeReceipt(provider: DmsProvider, id: string): Promise<AnalyzeResult> {
+    if (!isAssistantEnabled()) throw new Error(assistantOffMessage());
     const doc = await provider.get(id);
     return analyzeDocument(provider, id, { keep: doc?.ruleOrigin?.fields ?? [] });
 }

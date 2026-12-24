@@ -10,14 +10,8 @@ import Gtk from '@girs/gtk-4.0';
 
 import { mailEingangStatus, paperlessMailHint, type AbrufErgebnis } from '../../../../core/actions/mail-eingang.ts';
 import { runAction } from '../../../../core/commands/catalog/run.ts';
-import type { MailEingangConfig } from '../../../../core/config/index.ts';
-import { loadMailEingang, saveMailEingang } from '../../../../core/config/index.ts';
-import {
-    clearMailEingangPassword,
-    hasStoredMailEingangPassword,
-    lookupMailEingangPassword,
-    storeMailEingangPassword,
-} from '../../../../core/mail/mail-eingang-secret.ts';
+import { loadMailEingang } from '../../../../core/config/index.ts';
+import { hasStoredMailEingangPassword, lookupMailEingangPassword } from '../../../../core/mail/mail-eingang-secret.ts';
 import { appSession } from '../../data/session.ts';
 import { loadDms } from '../../data/settings.ts';
 import type { AppEntity } from '../../entities.ts';
@@ -78,21 +72,21 @@ export function buildBelegeMailGroup(host: SettingsHost, entity: AppEntity, pare
     for (const row of [hostRow, portRow, securityRow, userRow, passwordRow, folderRow, senderRow, startRow])
         group.add(row);
 
-    const accountConfig = (): MailEingangConfig => {
+    const mailbox = () => {
         const server = hostRow.get_text().trim();
         const username = userRow.get_text().trim();
         const port = Number.parseInt(portRow.get_text().trim(), 10);
         if (!server || !username) throw new Error(_('Server and user are required.'));
         if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error(_('The port is invalid.'));
-        const sender = senderRow.get_text().trim();
         return {
+            entityId: entity.id,
             host: server,
             port,
             security: SECURITY[securityRow.get_selected()],
             username,
             folder: folderRow.get_text().trim() || 'INBOX',
-            ...(sender ? { sender } : {}),
-            ...(startRow.get_active() ? { onStart: true } : {}),
+            sender: senderRow.get_text().trim(),
+            onStart: startRow.get_active(),
         };
     };
 
@@ -100,19 +94,22 @@ export function buildBelegeMailGroup(host: SettingsHost, entity: AppEntity, pare
     save.add_css_class('suggested-action');
     save.connect('activated', () => {
         if (host.isFilling()) return;
-        let config: MailEingangConfig;
+        let input: ReturnType<typeof mailbox>;
         try {
-            config = accountConfig();
+            input = mailbox();
         } catch (err) {
             void errorDialog(parent, _('Mailbox not saved'), errorText(err));
             return;
         }
-        host.saveWith(() => {
-            saveMailEingang(entity.id, config);
-            const typed = passwordRow.get_text();
-            if (!typed) return;
-            if (!storeMailEingangPassword(entity.id, typed))
-                throw new Error(_('The password could not be saved in the keyring.'));
+        host.saveWith(async () => {
+            const password = passwordRow.get_text();
+            await runAction('setup_mailbox', input, { origin: 'desktop' });
+            if (!password) return;
+            await runAction('save_mailbox_password', { entityId: entity.id, password }, { origin: 'desktop' }).catch(
+                () => {
+                    throw new Error(_('The password could not be saved in the keyring.'));
+                },
+            );
             storedPassword = true;
             passwordRow.set_text('');
             passwordRow.set_title(_('Password (saved)'));
@@ -160,10 +157,13 @@ export function buildBelegeMailGroup(host: SettingsHost, entity: AppEntity, pare
             showToast(_('No password is saved'));
             return;
         }
-        clearMailEingangPassword(entity.id);
-        storedPassword = hasStoredMailEingangPassword(entity.id);
-        passwordRow.set_title(_('Password'));
-        showToast(storedPassword ? _('The password could not be deleted') : _('Password deleted'));
+        void runAction('delete_mailbox_password', { entityId: entity.id }, { origin: 'desktop' })
+            .then((answer) => {
+                storedPassword = (answer as { passwordStillStored: boolean }).passwordStillStored;
+                passwordRow.set_title(storedPassword ? _('Password (saved)') : _('Password'));
+                showToast(storedPassword ? _('The password could not be deleted') : _('Password deleted'));
+            })
+            .catch((err: unknown) => errorDialog(parent, _('The password could not be deleted'), errorText(err)));
     });
     group.add(forget);
     return group;

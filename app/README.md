@@ -496,8 +496,12 @@ Bei Zeiten trägt der Eintrag bei einem eindeutigen Treffer die Projekt-Id und d
 **Review-UI** (Hono auf GJS + Adwaita-Web-Components, an `127.0.0.1` gebunden):
 Transaktionen + Belege, Steuer-Übersicht (EÜR · USt · GewSt · Feststellung), **Auswertungen
 (monatliche BWA)** und geleistete Steuerzahlungen — gespiegelt aus denselben Actions wie
-CLI/MCP. Multi-Entity über `steuererklaerung.json`: `gjsify run start web` und dann `http://127.0.0.1:3000`.
-Überwiegend read-only; der **Konten**-Tab ist der erste Schreibpfad (Import + Anbindungen).
+CLI/MCP. Multi-Entity über `steuererklaerung.json`: `gjsify run start web`, dann die Adresse öffnen,
+die das Terminal ausgibt. Sie enthält ein Token, das nur bis zum nächsten Start gilt; ohne das Token
+antwortet der Server nicht. Ein Dienst setzt es selbst mit `STEUER_WEB_TOKEN` (mindestens 24 Zeichen),
+ein Skript schickt es als `Authorization: Bearer …`. Wer mit `vite` entwickelt, startet beide mit
+demselben `STEUER_WEB_TOKEN`. Alles, was die Oberfläche ändert, läuft wie überall durch die
+Befehlsschicht und steht im Journal (`steuer list_command_journal`, Herkunft `web`).
 
 **Native GNOME-App (parallel zur Web-UI):** dieselbe Informationsarchitektur, aber mit nativen
 GTK-4/libadwaita-Widgets statt Adwaita-Web-Components — der erste Schritt zur vollständig nativen
@@ -514,7 +518,7 @@ FinTS-Zugang → `.env` + den `fints`-Abschnitt von `steuererklaerung.json`) sam
 sind reines Dateisystem/SQLite → sicher im Handler; der Live-Sync (Netz) und der
 Cache-Neuaufbau danach laufen im `setTimeout(0)`-Job (außerhalb des Handlers → deadlock-sicher),
 den der Client pollt. Schreib-Tools/Credentials bleiben localhost-only; `.env` wird nie
-committet. (FinTS-Erstanmeldung inkl. TAN weiterhin im Terminal: `request_bank_fetch --operation sync`.)
+committet. (Fragt die Bank nach einer TAN, fragt das Terminal, in dem `steuer web` läuft. FinTS-Erstanmeldung inkl. TAN weiterhin im Terminal: `request_bank_fetch --operation sync`.)
 
 Die **BWA** (`/api/bwa`, `src/core/elster/bwa.ts`) ist eine monatliche betriebswirtschaftliche
 Auswertung aus den klassifizierten Buchungen (Umsatz → Wareneinsatz → Rohertrag →

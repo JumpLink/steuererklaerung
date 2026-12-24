@@ -3,7 +3,7 @@ import type { CommandModule } from 'yargs';
 export const webCommand: CommandModule = {
     command: 'web',
     describe:
-        'Start the read-only review web UI (transactions + Belege, Steuer-Übersicht). Multi-entity via the consolidated steuererklaerung.json manifest.',
+        'Start the web UI of the workspace (transactions, receipts, invoices, tax overview). Open the address it prints; the token in it is valid until the server stops.',
     builder: (y) =>
         y
             .option('port', { type: 'number', default: 3000, describe: 'HTTP port (localhost only)' })

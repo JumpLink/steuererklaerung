@@ -124,6 +124,9 @@ import qontoFinalize from './unit/actions/qonto-finalize.test.ts';
 import qontoInvoiceLifecycle from './unit/actions/qonto-invoice-lifecycle.test.ts';
 import invoicesOverviewAction from './unit/actions/invoices-overview.test.ts';
 import webGuard from './unit/web/guard.test.ts';
+import webSessionToken from './unit/web/session-token.test.ts';
+import webWrites from './unit/web/writes.test.ts';
+import writesThroughCommands from './unit/frontends/writes-through-commands.test.ts';
 import qontoMapping from './unit/invoices/qonto-mapping.test.ts';
 import reconcileInvoices from './unit/invoices/reconcile.test.ts';
 import recurringSchedules from './unit/actions/recurring-schedules.test.ts';
@@ -407,6 +410,9 @@ run({
     invoicesOverviewAction,
     qontoMapping,
     webGuard,
+    webSessionToken,
+    webWrites,
+    writesThroughCommands,
     reconcileInvoices,
     recurringSchedules,
     sendInvoiceEmail,

@@ -5,16 +5,10 @@
  */
 
 import type { Hono } from 'hono';
+import { runWebAction, webErrorText } from './commands.ts';
 import { JobBoard } from './jobs.ts';
 import { entityOf, type MetaInfo } from './routes.ts';
-import {
-    cancelOutgoingInvoice,
-    deleteOutgoingInvoiceDraft,
-    finalizeOutgoingInvoice,
-    getInvoiceCapabilities,
-    markOutgoingInvoicePaid,
-    saveOutgoingInvoiceDraft,
-} from '../../core/actions/outgoing-invoices.ts';
+import { getInvoiceCapabilities } from '../../core/actions/outgoing-invoices.ts';
 import {
     loadInvoiceDetail,
     loadInvoicePdf,
@@ -38,7 +32,7 @@ export function registerInvoiceRoutes(app: Hono, deps: InvoiceRouteDeps): void {
         try {
             return c.json(getInvoiceCapabilities(entity.id));
         } catch (e) {
-            return c.json({ error: e instanceof Error ? e.message : String(e) }, 500);
+            return c.json({ error: webErrorText(e) }, 500);
         }
     });
 
@@ -80,7 +74,7 @@ export function registerInvoiceRoutes(app: Hono, deps: InvoiceRouteDeps): void {
                 },
             });
         } catch (e) {
-            return c.json({ error: e instanceof Error ? e.message : String(e) }, 501);
+            return c.json({ error: webErrorText(e) }, 501);
         }
     });
 
@@ -99,7 +93,7 @@ export function registerInvoiceRoutes(app: Hono, deps: InvoiceRouteDeps): void {
                 },
             });
         } catch (e) {
-            return c.json({ error: e instanceof Error ? e.message : String(e) }, 501);
+            return c.json({ error: webErrorText(e) }, 501);
         }
     });
 
@@ -113,7 +107,11 @@ export function registerInvoiceRoutes(app: Hono, deps: InvoiceRouteDeps): void {
         } catch {
             return c.json({ error: 'Ungültiger Request-Body.' }, 400);
         }
-        return c.json(jobs.start(() => saveOutgoingInvoiceDraft(entity.id, body.input, body.id)));
+        return c.json(
+            jobs.start(() =>
+                runWebAction('save_outgoing_invoice_draft', { entityId: entity.id, input: body.input, id: body.id }),
+            ),
+        );
     });
 
     // ── Festschreiben ────────────────────────────────────────────────────────────────────
@@ -121,7 +119,7 @@ export function registerInvoiceRoutes(app: Hono, deps: InvoiceRouteDeps): void {
         const entity = entityOf(meta, c.req.query('entity'));
         if (!entity) return c.json({ error: 'Keine Entität konfiguriert.' }, 404);
         const id = c.req.param('id');
-        return c.json(jobs.start(() => finalizeOutgoingInvoice(entity.id, id)));
+        return c.json(jobs.start(() => runWebAction('finalize_outgoing_invoice', { entityId: entity.id, id })));
     });
 
     // ── Suggest the settling transaction ─────────────────────────────────────────────────
@@ -140,7 +138,14 @@ export function registerInvoiceRoutes(app: Hono, deps: InvoiceRouteDeps): void {
         // An empty body is fine: then today counts, or the booking date of the transaction.
         const body: { paidOn?: string; txId?: string } = await c.req.json().catch(() => ({}));
         return c.json(
-            jobs.start(() => markOutgoingInvoicePaid(entity.id, id, { paidAt: body.paidOn, txId: body.txId })),
+            jobs.start(() =>
+                runWebAction('mark_outgoing_invoice_paid', {
+                    entityId: entity.id,
+                    id,
+                    paidAt: body.paidOn || undefined,
+                    txId: body.txId || undefined,
+                }),
+            ),
         );
     });
 
@@ -149,7 +154,7 @@ export function registerInvoiceRoutes(app: Hono, deps: InvoiceRouteDeps): void {
         const entity = entityOf(meta, c.req.query('entity'));
         if (!entity) return c.json({ error: 'Keine Entität konfiguriert.' }, 404);
         const id = c.req.param('id');
-        return c.json(jobs.start(() => deleteOutgoingInvoiceDraft(entity.id, id)));
+        return c.json(jobs.start(() => runWebAction('delete_outgoing_invoice_draft', { entityId: entity.id, id })));
     });
 
     // ── Cancel via storno ────────────────────────────────────────────────────────────────
@@ -158,6 +163,8 @@ export function registerInvoiceRoutes(app: Hono, deps: InvoiceRouteDeps): void {
         if (!entity) return c.json({ error: 'Keine Entität konfiguriert.' }, 404);
         const id = c.req.param('id');
         const body: { reason?: string } = await c.req.json().catch(() => ({}));
-        return c.json(jobs.start(() => cancelOutgoingInvoice(entity.id, id, { reason: body.reason })));
+        return c.json(
+            jobs.start(() => runWebAction('cancel_outgoing_invoice', { entityId: entity.id, id, reason: body.reason })),
+        );
     });
 }

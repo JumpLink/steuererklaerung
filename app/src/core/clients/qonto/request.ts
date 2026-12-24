@@ -100,6 +100,8 @@ function getConfig(): QontoConfig {
  * Build full URL for a path relative to baseUrl/v2/
  */
 function url(path: string, baseUrl: string): string {
+    // The path holds ids a caller named. `..`, `?` or `#` in one would address something else.
+    if (!/^[\w./-]+$/.test(path) || path.split('/').includes('..')) throw new Error(`Invalid Qonto id in ${path}`);
     const normalized = path.replace(/^\//, '');
     return `${baseUrl}/v2/${normalized}`;
 }

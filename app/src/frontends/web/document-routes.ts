@@ -10,12 +10,11 @@
 
 import type { Context, Hono } from 'hono';
 import type { Cache } from '../../core/presenters/year-snapshot.ts';
-import { recordClassificationDecision } from '../../core/actions/classifications.ts';
-import { analyzeReceipt, storeReceipt } from '../../core/actions/documents.ts';
 import { resolveYCReady, entityOf, type MetaInfo } from './routes.ts';
 import { type DmsProvider, type DmsDocument, type AnalyzeResult } from '@steuererklaerung/dms';
 import { filterDocuments } from '../../core/presenters/belege.ts';
-import { loadEntityDms, saveEntityDms } from '../../core/config/index.ts';
+import { isAssistantEnabled, loadEntityDms } from '../../core/config/index.ts';
+import { runWebAction, webErrorText } from './commands.ts';
 
 export interface DocumentRouteDeps {
     cache: Cache;
@@ -70,7 +69,7 @@ export function registerDocumentRoutes(app: Hono, deps: DocumentRouteDeps): void
                     rebuild.status = 'done';
                 } catch (e) {
                     rebuild.status = 'error';
-                    rebuild.error = e instanceof Error ? e.message : String(e);
+                    rebuild.error = webErrorText(e);
                 } finally {
                     rebuilding = false;
                 }
@@ -98,7 +97,11 @@ export function registerDocumentRoutes(app: Hono, deps: DocumentRouteDeps): void
             direction: c.req.query('direction'),
             linked: c.req.query('linked'),
         });
-        return c.json({ dmsKind: r.yc.dmsKind, documents });
+        return c.json({
+            dmsKind: r.yc.dmsKind,
+            canAnalyze: r.yc.dmsKind === 'builtin' && isAssistantEnabled(),
+            documents,
+        });
     });
 
     // ── Detail (cache read) ─────────────────────────────────────────────────────────────
@@ -217,9 +220,9 @@ export function registerDocumentRoutes(app: Hono, deps: DocumentRouteDeps): void
             // Every rule about WHAT may be stored and WHEN it is dated lives in the shared action,
             // so the native app cannot store a file this route would refuse. Only the transport
             // (base64 decode, status codes) stays here.
-            const doc = await storeReceipt(sel.provider, {
-                bytes: Buffer.from(body.contentBase64, 'base64'),
-                filename: body.filename ?? 'beleg',
+            const doc = await runWebAction<DmsDocument>('store_receipt', {
+                bytes: new Uint8Array(Buffer.from(body.contentBase64, 'base64')),
+                filename: body.filename || 'beleg',
                 mimeType: body.mimeType,
                 viewYear: Number(c.req.query('year')) || undefined,
                 linkTxId: body.linkTxId,
@@ -228,7 +231,7 @@ export function registerDocumentRoutes(app: Hono, deps: DocumentRouteDeps): void
             scheduleRebuild(sel.entityId);
             return c.json({ ok: true, id: doc.id, rebuilding: true });
         } catch (e) {
-            return c.json({ error: e instanceof Error ? e.message : String(e) }, 500);
+            return c.json({ error: webErrorText(e) }, 500);
         }
     });
 
@@ -245,18 +248,20 @@ export function registerDocumentRoutes(app: Hono, deps: DocumentRouteDeps): void
         if (!sel || !sel.provider.link) return c.json({ error: 'Verknüpfen ist nur im eingebauten DMS möglich.' }, 400);
         if (!txId) return c.json({ error: 'Keine Buchung angegeben.' }, 400);
         try {
-            await sel.provider.link(c.req.param('id'), txId);
+            await runWebAction('link_document_to_transaction', {
+                entityId: sel.entityId,
+                documentId: c.req.param('id'),
+                txId,
+            });
             scheduleRebuild(sel.entityId);
             return c.json({ ok: true, rebuilding: true });
         } catch (e) {
-            return c.json({ error: e instanceof Error ? e.message : String(e) }, 500);
+            return c.json({ error: webErrorText(e) }, 500);
         }
     });
 
     // ── Record a classification decision after linking (accept the AI reading, or override Kategorie) ──
-    // recordClassificationDecision is a LOCAL SQLite write (ledger.db), NO outbound fetch → safe inline
-    // in the handler (unlike the Paperless routes that defer + poll). Only the EÜR/USt recompute is
-    // deferred via scheduleRebuild. category === undefined = ACCEPT (no override); a label = OVERRIDE.
+    // Only the EÜR/USt recompute is deferred via scheduleRebuild. category === undefined = ACCEPT (no override); a label = OVERRIDE.
     app.post('/api/documents/:id/decision', async (c) => {
         const sel = providerFor(c);
         if (!sel) return c.json({ error: 'Keine Entität konfiguriert.' }, 404);
@@ -270,7 +275,7 @@ export function registerDocumentRoutes(app: Hono, deps: DocumentRouteDeps): void
         if (!txId) return c.json({ error: 'Keine Buchung angegeben.' }, 400);
         const documentId = Number.isFinite(Number(c.req.param('id'))) ? Number(c.req.param('id')) : null;
         try {
-            recordClassificationDecision({
+            await runWebAction('record_classification_decision', {
                 transactionId: txId,
                 category: body.category ?? undefined,
                 note: body.note ?? undefined,
@@ -281,7 +286,7 @@ export function registerDocumentRoutes(app: Hono, deps: DocumentRouteDeps): void
             scheduleRebuild(sel.entityId);
             return c.json({ ok: true, rebuilding: true });
         } catch (e) {
-            return c.json({ error: e instanceof Error ? e.message : String(e) }, 500);
+            return c.json({ error: webErrorText(e) }, 500);
         }
     });
 
@@ -313,13 +318,16 @@ export function registerDocumentRoutes(app: Hono, deps: DocumentRouteDeps): void
         setTimeout(() => {
             void (async () => {
                 try {
-                    job.result = await analyzeReceipt(sel.provider, id);
+                    job.result = await runWebAction<AnalyzeResult>('analyze_receipt', {
+                        entityId: sel.entityId,
+                        id,
+                    });
                     job.status = 'done';
                     job.at = Date.now();
                     scheduleRebuild(sel.entityId);
                 } catch (e) {
                     job.status = 'error';
-                    job.error = e instanceof Error ? e.message : String(e);
+                    job.error = webErrorText(e);
                     job.at = Date.now();
                 }
             })();
@@ -351,12 +359,15 @@ export function registerDocumentRoutes(app: Hono, deps: DocumentRouteDeps): void
         if (!entity) return c.json({ error: 'Keine Entität konfiguriert.' }, 404);
         const type = body.type === 'paperless' ? 'paperless' : 'builtin';
         try {
-            saveEntityDms(entity.id, { type, paperlessUrl: body.paperlessUrl, paperlessToken: body.paperlessToken });
+            await runWebAction('save_entity_dms', {
+                entityId: entity.id,
+                update: { type, paperlessUrl: body.paperlessUrl, paperlessToken: body.paperlessToken },
+            });
             deps.reloadDms(entity.id); // switch the live provider before the rebuild reads it
             scheduleRebuild(entity.id);
             return c.json({ ok: true, rebuilding: true });
         } catch (e) {
-            return c.json({ error: e instanceof Error ? e.message : String(e) }, 500);
+            return c.json({ error: webErrorText(e) }, 500);
         }
     });
 }

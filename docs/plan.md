@@ -15,7 +15,7 @@ The roles, joining, writing from a copy and the desktop app are done; the ADR de
 
 ## 2. One command surface
 
-- Step 1e of ADR 0006: the DMS provider, the manifest and the settings write behind the command layer.
+- Step 1e of ADR 0006: a lock for the transaction store, or its move into the ledger.
 
 ## 3. Backlog
 

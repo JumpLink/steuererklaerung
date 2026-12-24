@@ -223,6 +223,35 @@ export default async () => {
             expect(order).toStrictEqual(['start-1', 'ende-1', 'start-2', 'ende-2']);
         });
 
+        await it('lets other commands pass while one waits for the person', async () => {
+            const order: string[] = [];
+            let answer = () => {};
+            const action = (name: string, run: () => Promise<unknown>, waitsForPerson?: boolean) =>
+                registerAction(
+                    defineAction({
+                        name,
+                        description: 'A test action.',
+                        schemaVersion: 1,
+                        input: z.object({}),
+                        effects: 'external',
+                        waitsForPerson,
+                        run,
+                    }),
+                );
+            action(
+                'test_tan',
+                () => new Promise<void>((resolve) => (answer = resolve)).then(() => order.push('tan')),
+                true,
+            );
+            action('test_write', async () => order.push('write'));
+
+            const waiting = executeCommand(envelope('test_tan', {}), deps());
+            await executeCommand(envelope('test_write', {}), deps());
+            answer();
+            await waiting;
+            expect(order).toStrictEqual(['write', 'tan']);
+        });
+
         await it('does not let a failed command block the next one', async () => {
             let ran = 0;
             registerAction(
