@@ -66,14 +66,34 @@ export function listDevices(files: DeviceFiles = new DeviceFiles()): DeviceOverv
     };
 }
 
-/** A device by its id, a unique start of it, or its exact name. */
+/**
+ * A name another device gave itself, safe to print: no control, format or line characters (a
+ * terminal escape, a reversed text direction), and not longer than a row can show.
+ */
+export function cleanName(name: string): string {
+    const clean = name
+        .replace(/[\p{C}\p{Zl}\p{Zp}]/gu, '')
+        .trim()
+        .slice(0, 64);
+    return clean || 'unnamed device';
+}
+
+/** A start of an id shorter than this is not taken as one: it would match by accident. */
+const MIN_ID_START = 6;
+
+/**
+ * A device by its id, a unique start of it (six characters or more), or its exact name. A query that
+ * fits the id of one device and the name of another is refused, never decided: the caller may be
+ * about to revoke it.
+ */
 export function findDevice(list: DeviceList, query: string): Device {
     const q = query.trim().toLowerCase();
     const devices = list.list();
     const exact = devices.find((d) => d.id === q);
     if (exact) return exact;
-    const byId = q === '' ? [] : devices.filter((d) => d.id.startsWith(q));
-    const found = byId.length > 0 ? byId : devices.filter((d) => d.name.toLowerCase() === q);
+    const found = devices.filter(
+        (d) => (q.length >= MIN_ID_START && d.id.startsWith(q)) || (q !== '' && d.name.toLowerCase() === q),
+    );
     if (found.length === 1) return found[0];
     if (found.length === 0) throw new DeviceError('unknown-device', `There is no paired device "${query}".`);
     throw new DeviceError(
@@ -114,7 +134,7 @@ export function updateDevice(
         const device = file.devices.find((d) => d.id === id)!;
         if (change.name !== undefined) {
             if (change.name.trim() === '') throw new DeviceError('empty-name', 'A device needs a name.');
-            device.name = change.name.trim();
+            device.name = cleanName(change.name);
         }
         return {
             list: DeviceList.fromJSON(file),
@@ -137,7 +157,7 @@ export function storePairedDevice(device: Device, files: DeviceFiles): void {
     files.change((list) => {
         list.add({
             id: device.id,
-            name: device.name,
+            name: cleanName(device.name),
             fingerprint: device.fingerprint,
             publicKey: device.publicKey,
             addresses: device.addresses,
@@ -185,5 +205,5 @@ export async function pairWithCode(
         await endpoint.close().catch(() => undefined);
     }
     storePairedDevice(device, files);
-    return { id: device.id, name: device.name };
+    return { id: device.id, name: cleanName(device.name) };
 }

@@ -116,12 +116,32 @@ export default async () => {
         });
 
         await it('finds a device by a unique start of its id, never by a guess', async () => {
-            paired('abc1', 'Phone');
-            paired('abd2', 'Phone');
-            expect(revokeDevice('abc', files).id).toBe('abc1');
-            expect(await codeOf(() => revokeDevice('ab', files))).toBe('ambiguous-device');
+            paired('abcdef1', 'Phone');
+            paired('abcdef2', 'Phone');
+            paired('xyzxyz3', 'Tablet');
+            expect(updateDevice('xyzxyz', {}, files).id).toBe('xyzxyz3');
+            expect(await codeOf(() => revokeDevice('abcdef', files))).toBe('ambiguous-device');
+            // Too short to mean an id.
+            expect(await codeOf(() => revokeDevice('xyz', files))).toBe('unknown-device');
             expect(await codeOf(() => revokeDevice('Phone', files))).toBe('ambiguous-device');
             expect(await codeOf(() => revokeDevice('', files))).toBe('unknown-device');
+        });
+
+        await it('refuses a query that is the name of one device and the id of another', async () => {
+            paired('laptop7', 'Phone');
+            paired('xyzxyz3', 'laptop');
+            expect(await codeOf(() => revokeDevice('laptop', files))).toBe('ambiguous-device');
+            expect(listDevices(files).devices.some((d) => d.revoked)).toBe(false);
+            expect(revokeDevice('laptop7', files).id).toBe('laptop7');
+        });
+
+        await it('stores a name without anything a terminal would act on', async () => {
+            paired('abc1', '\u001b[2JPhone\u202e\n' + 'x'.repeat(200));
+            const { name } = listDevices(files).devices[0];
+            expect(name.startsWith('[2JPhonexxx')).toBe(true);
+            expect(name.length).toBe(64);
+            paired('abc1', '\u0007');
+            expect(listDevices(files).devices[0].name).toBe('unnamed device');
         });
 
         await it('keeps a revoked device in the list', async () => {

@@ -32,7 +32,7 @@ import { SCHEMA_VERSION } from '@steuererklaerung/store';
 
 import { takeProcessLock } from '../lib/process-lock.ts';
 import { DeviceError, DeviceFiles, devicesAppId, type DevicePresence } from './files.ts';
-import { deviceName, storePairedDevice } from './manage.ts';
+import { cleanName, deviceName, storePairedDevice } from './manage.ts';
 
 /**
  * The port an instance listens on. Fixed, so the address in a pairing code still works after a
@@ -94,12 +94,15 @@ export function ownAddresses(port: number): string[] {
 
 const messageOf = (err: unknown): string => (err instanceof Error ? err.message : String(err));
 
+/** An app version as another device may state it: it is printed and shown, so nothing else passes. */
+const VERSION = /^[0-9A-Za-z.+-]{1,64}$/;
+
 /** The hello of another device, or null when it is not one. */
 export function parseHello(value: unknown): DeviceHello | null {
     const v = value as Partial<DeviceHello> | null;
     if (typeof v !== 'object' || v === null) return null;
     if (!Number.isInteger(v.protocol) || !Number.isInteger(v.ledgerSchema)) return null;
-    if (typeof v.appVersion !== 'string' || v.appVersion.length > 100) return null;
+    if (typeof v.appVersion !== 'string' || !VERSION.test(v.appVersion)) return null;
     return { protocol: v.protocol!, appVersion: v.appVersion, ledgerSchema: v.ledgerSchema! };
 }
 
@@ -117,7 +120,7 @@ export class DeviceNode {
     #beacon: BeaconService | undefined;
     #timer: ReturnType<typeof setInterval> | undefined;
     #release: (() => void) | undefined;
-    #pairing: { session: PairingSession; paired: (device: Device) => void } | undefined;
+    #pairing: { session: PairingSession; paired: (device: Device) => void; end: () => void } | undefined;
     #presence = { said: '', at: 0 };
     #port = 0;
 
@@ -152,7 +155,7 @@ export class DeviceNode {
                 name: deviceName(),
                 devices: this.#devices,
                 pairing: () => this.#pairing?.session,
-                handler: (method) => this.#answer(method),
+                handler: (method, _params, { device }) => this.#answer(method, device),
             });
             this.#endpoint.on('channel', (channel: Channel) => void this.#greet(channel));
             this.#endpoint.on('paired', (device: Device) => this.#onPaired(device));
@@ -173,7 +176,7 @@ export class DeviceNode {
     async stop(): Promise<void> {
         if (!this.#release) return;
         clearInterval(this.#timer);
-        this.#pairing = undefined;
+        this.#pairing?.end();
         this.#beacon?.stop();
         for (const link of this.#links.values()) link.stop();
         this.#links.clear();
@@ -191,7 +194,11 @@ export class DeviceNode {
         if (this.#pairing?.session.state === 'open') {
             throw new DeviceError('pairing-open', 'A pairing code is already open.');
         }
+        // A device that is already connected holds the session itself, so forgetting the session here
+        // would not stop it. Ending the offer therefore expires the session.
+        let ended = false;
         const session = new PairingSession({
+            now: () => (ended ? Number.POSITIVE_INFINITY : Date.now()),
             app: devicesAppId(),
             deviceId: this.#identity.deviceId,
             fingerprint: this.#identity.fingerprint,
@@ -200,17 +207,26 @@ export class DeviceNode {
         });
         let finish!: (device: { id: string; name: string } | null) => void;
         const done = new Promise<{ id: string; name: string } | null>((resolve) => (finish = resolve));
-        const pairing = { session, paired: (device: Device) => finish({ id: device.id, name: device.name }) };
+        const end = (): void => {
+            ended = true;
+            if (this.#pairing === pairing) this.#pairing = undefined;
+            finish(null);
+        };
+        const pairing = {
+            session,
+            end,
+            paired: (device: Device) => finish({ id: device.id, name: cleanName(device.name) }),
+        };
         this.#pairing = pairing;
-        // A burned or expired session says nothing by itself, and `stop` takes the pairing away.
+        // A burned or expired session says nothing by itself.
         const watch = setInterval(() => {
-            if (this.#pairing !== pairing || session.state === 'burned' || session.state === 'expired') finish(null);
+            if (session.state === 'burned' || session.state === 'expired') end();
         }, 250);
         void done.then(() => {
             clearInterval(watch);
             if (this.#pairing === pairing) this.#pairing = undefined;
         });
-        return { uri: session.uri, expiresAt: new Date(Date.now() + PAIRING_TTL_MS), done, cancel: () => finish(null) };
+        return { uri: session.uri, expiresAt: new Date(Date.now() + PAIRING_TTL_MS), done, cancel: end };
     }
 
     /** Whether a channel to this device is open. */
@@ -260,6 +276,8 @@ export class DeviceNode {
             if (device.revokedAt !== undefined) {
                 link?.stop();
                 this.#links.delete(device.id);
+                // A connection that was still in its handshake when the device was revoked.
+                this.#endpoint.channelFor(device.id)?.close('revoked');
             } else if (!link) {
                 const added = new PeerLink(this.#endpoint, device.id, {
                     ...this.#options.link,
@@ -296,19 +314,31 @@ export class DeviceNode {
     }
 
     #onPaired(device: Device): void {
+        const name = cleanName(device.name);
+        const pairing = this.#pairing;
         try {
+            if (!pairing) throw new Error('the pairing code was cancelled');
             storePairedDevice(device, this.#files);
         } catch (err) {
             // Not stored means not paired: the other side's next connection is refused.
             this.#devices.revoke(device.id);
-            this.#log(`${device.name} was not paired: ${messageOf(err)}`);
+            this.#log(`${name} was not paired: ${messageOf(err)}`);
+            pairing?.end();
             return;
         }
+        this.#devices.add({ ...device, name });
         this.#link();
-        this.#pairing?.paired(device);
+        pairing.paired(device);
     }
 
-    #answer(method: string): unknown {
+    /** Whether the device may talk to this one now, by the list and not by what the channel remembers. */
+    #trusts(deviceId: string): boolean {
+        const device = this.#devices.get(deviceId);
+        return device !== undefined && device.revokedAt === undefined;
+    }
+
+    #answer(method: string, device: Device): unknown {
+        if (!this.#trusts(device.id)) throw new RpcError('forbidden', 'This device is revoked.');
         if (method === METHOD_HELLO) return this.#hello();
         throw new RpcError('unknown-method', `There is no method ${method}.`);
     }
@@ -322,7 +352,10 @@ export class DeviceNode {
     }
 
     async #greet(channel: Channel): Promise<void> {
-        const { id, name } = channel.device;
+        const { id } = channel.device;
+        // The certificate was checked before the handshake ended; the device may be revoked since.
+        if (!this.#trusts(id)) return channel.close('revoked');
+        const name = cleanName(channel.device.name);
         channel.once('close', () => this.#writePresence());
         this.#writePresence();
         try {
@@ -359,7 +392,8 @@ export class DeviceNode {
         }
     }
 
+    /** A line may quote the other device (its name, its error), so nothing a terminal acts on passes. */
     #log(line: string): void {
-        this.#options.log?.(line);
+        this.#options.log?.(line.replace(/[\p{C}\p{Zl}\p{Zp}]/gu, ' '));
     }
 }
