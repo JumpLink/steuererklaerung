@@ -24,6 +24,21 @@ import { findProjectLinkErrors } from './project.ts';
 /** The manifest format version. Bump only on a breaking structural change to the manifest. */
 export const MANIFEST_VERSION = 1 as const;
 
+/**
+ * A tax section without an `entity_id` belongs to the entity it stands in. Without this the schema's
+ * default would file it under another business, whose prepayments and documents the report then reads.
+ */
+function withOwnEntityId(raw: unknown): unknown {
+    if (raw === null || typeof raw !== 'object') return raw;
+    const entity: Record<string, unknown> = { ...raw };
+    for (const key of ['elster', 'est']) {
+        const section = entity[key];
+        if (section === null || typeof section !== 'object' || 'entity_id' in section) continue;
+        entity[key] = { ...section, entity_id: entity.id };
+    }
+    return entity;
+}
+
 export const ManifestSchema = z
     .object({
         /** Manifest marker — always 1 for this format. A legacy registry steuererklaerung.json has no `version`. */
@@ -35,7 +50,9 @@ export const ManifestSchema = z
         /** Global FinTS/HBCI bank accounts (PIN never stored here — it lives in the environment). */
         fints: FinTSSectionSchema.optional(),
         /** The entity registry — at least one entity, each with its inline elster/est/recurring sections. */
-        entities: z.array(ManifestEntitySchema).min(1, 'manifest must list at least one entity'),
+        entities: z
+            .array(z.preprocess(withOwnEntityId, ManifestEntitySchema))
+            .min(1, 'manifest must list at least one entity'),
     })
     .superRefine((manifest, ctx) => {
         // A contract pointing at a missing project or one of another customer would otherwise render the

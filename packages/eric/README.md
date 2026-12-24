@@ -29,7 +29,7 @@ license allows shipping ERiC together with your own software as one product
   repo into the ship payload). Forks and self-builds provide their own.
 - Each user downloads ERiC themselves (developer registration + license
   acceptance) from <https://www.elster.de/eportal/infoseite/entwickler> and runs
-  `steuererklaerung-cli elster setup`, or points `ERIC_HOME` at an existing install.
+  `steuererklaerung setup_eric`, or points `ERIC_HOME` at an existing install.
 - ERiC versions **expire** — keep yours current (the Finanzamt rejects outdated
   ones).
 
@@ -108,7 +108,7 @@ a developer and accepts the licence. We ship only our wrapper.
 
 | Audience | How ERiC arrives | Notes |
 |---|---|---|
-| **Dev / contributor** | `steuer elster setup` (or `ERIC_HOME=…`) → gitignored `app/elster/runtime/`; then `gjsify run -w @steuererklaerung/eric build:meson` to compile the binding | **Optional.** App, EÜR/USt/GewSt/Feststellung compute, XML generation, Datenblätter and the full test suite run *without* ERiC; only `validate-eric`/submit need it, and the loader degrades to an actionable message (no crash). |
+| **Dev / contributor** | `steuer setup_eric` (or `ERIC_HOME=…`) → gitignored `app/elster/runtime/`; then `gjsify run -w @steuererklaerung/eric build:meson` to compile the binding | **Optional.** App, EÜR/USt/GewSt/Feststellung compute, XML generation, Datenblätter and the full test suite run *without* ERiC; only `validate_*_eric` and `submit_filing` need it, and the loader degrades to an actionable message (no crash). |
 | **CI** | not needed for the default build/test; an ERiC-exercising job pulls it from a CI secret, never the repo | keep ERiC-dependent tests guarded by `isEricAvailable()` |
 | **End user (Flatpak)** | in-app first-run setup — see below | |
 

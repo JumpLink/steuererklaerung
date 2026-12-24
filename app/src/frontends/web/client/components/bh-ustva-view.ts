@@ -1,6 +1,6 @@
 // <bh-ustva-view> — read-only USt-VA (Umsatzsteuer-Voranmeldung) review, one adw-card per quarter
 // with data: the headline Kennzahlen (Kz 81 · USt · Kz 66 · Kz 83 Zahllast) and, behind a
-// <details>, the included in-/outgoing documents. Mirrors the CLI/MCP `elster ustva` report and the
+// <details>, the included in-/outgoing documents. Mirrors the action `ustva_report` and the
 // native app's USt-VA view (Ist-Versteuerung, BMF-Umrechnung).
 
 import { api } from '../lib/api.ts';

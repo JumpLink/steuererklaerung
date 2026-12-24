@@ -64,7 +64,7 @@ export ERIC_HOME=/path/to/eric/runtime          # your ERiC install (not in the 
 gjsify run -w @steuererklaerung/eric build:meson         # build the typelib (needs meson+valac)
 # gjsify run auto-detects the @steuererklaerung/eric typelib; the external ERiC .so
 # libs come from ERIC_HOME (gjsify run appends its paths to an inherited one):
-LD_LIBRARY_PATH="$ERIC_HOME/lib:$ERIC_HOME/lib/plugins" gjsify run start elster ustva validate-eric --xml out.xml
+LD_LIBRARY_PATH="$ERIC_HOME/lib:$ERIC_HOME/lib/plugins" gjsify run start validate_ustva_eric --year 2025 --xmlPath out.xml
 ```
 
 ### Mail, contacts and calendar → Curlew

@@ -78,3 +78,9 @@ export function defineCatalogAction<Shape extends z.ZodRawShape>(
         group: definition.group,
     });
 }
+
+/** The `rejection` of an action whose answer says itself whether it worked: `{ ok, message }`. */
+export function notOkRejection(answer: unknown): string | null {
+    const { ok, message } = answer as { ok: boolean; message: string };
+    return ok ? null : message;
+}

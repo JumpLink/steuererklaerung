@@ -50,41 +50,43 @@ als CAMT-Export vorliegt und nicht mehr über die Qonto-API erreichbar ist.
    `gjsify run start get_store_reconciliation_status --year <jahr>` → Buchungen ohne Beleg / Belege ohne Zahlung,
    inkl. belegfreier Buchungen (Übertrag, Gebühren, Privatentnahme).
 5. **EÜR-Zahlen + Vollständigkeit:**
-   `gjsify run start elster euer report --year <jahr>` (beleg-getrieben) → Summen je Kategorie + Kennzahlen-Blatt.
-   `gjsify run start elster euer report --year <jahr> --by transactions` (**transaktions-getrieben**) → summiert
+   `gjsify run start euer_report --year <jahr> --by documents` (beleg-getrieben) → Summen je Kategorie + Kennzahlen.
+   `gjsify run start euer_report --year <jahr>` (**transaktions-getrieben**, die Voreinstellung) → summiert
    **jede** Bankbuchung (Beleg liefert Netto/USt, EUR-Betrag aus der Buchung → Fremdwährung gelöst),
    kategorisiert beleglose Posten per Regel und weist **unklassifizierte Buchungen als echte Lücken** aus.
    Der transaktions-getriebene Modus ist die eigentliche **Vollständigkeitsprüfung**: erst wenn dort keine
    Buchung mehr „unklar" ist, ist die EÜR vollständig. Abgrenzung der Firma über die Konten
-   (`--account-key`, Default: alle `camt:`-Konten = das geschlossene Unternehmen).
+   (`--accountKeys`, Default: die Konten der Entität).
 
 ### Formular-Output — Stand
 
-Jedes Formular hat `report` (Zusammenfassung, `--pdf` = Prüf-Datenblatt), `generate-xml` und
-`validate-eric`. Stand 2026-07-15: **alle fünf sind ERiC-validiert**.
+Jedes Formular hat `<formular>_report` (Zusammenfassung), `generate_<formular>_xml` (das XML, wie ERiC es
+prüft und sendet) und `validate_<formular>_eric`. `write_pruefblatt --form <formular>` schreibt das
+Prüf-Datenblatt als PDF, `write_filing_xml --form <formular>` die XML-Datei. Die fünf betrieblichen
+Formulare waren am 2026-07-15 **ERiC-validiert**.
 
 | Erklärung | XML | Abgabeweg |
 |-----------|-----|-----------|
-| **USt-VA** (Voranmeldung) | ✅ `elster ustva generate-xml` | **XML-Upload** in Mein ELSTER (als einziges Formular unterstützt das Portal den Import). |
-| **Anlage EÜR** | ✅ `elster euer generate-xml` (`EUER_2025`) | Web-Formular; bei einer GbR fährt sie *innerhalb* der Feststellung mit. |
-| **USt-Jahreserklärung** | ✅ `elster uste generate-xml` (`USt_2025`) | Web-Formular aus dem Prüf-Datenblatt. |
-| **Gewerbesteuererklärung** | ✅ `elster gewst generate-xml` (`GewSt_2025`) | Web-Formular. |
-| **Feststellungserklärung** (GbR) | ✅ `elster feststellung generate-xml` (`FEIN_90_2025`) | Web-Formular (ESt 1 B). |
-| **Einkommensteuer** (privat) | ❌ offen (Schema `E10`, siehe [references/elster-schemas.md](../references/elster-schemas.md)) | Web-Formular; `elster est report` liefert die Schätzung. |
+| **USt-VA** (Voranmeldung) | ✅ `write_filing_xml --form ustva` | **XML-Upload** in Mein ELSTER (als einziges Formular unterstützt das Portal den Import). |
+| **Anlage EÜR** | ✅ `generate_euer_xml` (`EUER_2025`) | Web-Formular; bei einer GbR fährt sie *innerhalb* der Feststellung mit. |
+| **USt-Jahreserklärung** | ✅ `generate_uste_xml` (`USt_2025`) | Web-Formular aus dem Prüf-Datenblatt. |
+| **Gewerbesteuererklärung** | ✅ `generate_gewst_xml` (`GewSt_2025`) | Web-Formular. |
+| **Feststellungserklärung** (GbR) | ✅ `generate_feststellung_xml` (`FEIN_90_2025`) | Web-Formular (ESt 1 B). |
+| **Einkommensteuer** (privat) | ✅ `generate_est_xml` (Schema `E10`, siehe [references/elster-schemas.md](../references/elster-schemas.md)) | Web-Formular; `est_report` liefert die Schätzung. |
 
 > ⚠ **Warum trotz XML das Web-Formular?** Der Portal-Import akzeptiert nur die USt-VA; der direkte
-> ERiC-Versand (`elster submit`) war beim Schreiben dieser Notiz mangels **Hersteller-ID** gesperrt; die Release-Builds
+> ERiC-Versand (`submit_filing`) war beim Schreiben dieser Notiz mangels **Hersteller-ID** gesperrt; die Release-Builds
 > tragen inzwischen eine eigene (Stand: [eric.md](../agents/eric.md)). Das XML dient hier als
-> *Plausibilitätsprüfung* (`validate-eric`) und Grundlage des Prüf-Datenblatts — eingetragen wird
+> *Plausibilitätsprüfung* (`validate_<formular>_eric`) und Grundlage des Prüf-Datenblatts — eingetragen wird
 > von Hand. Siehe Memory `elster-manual-xml-upload`.
 
-> ⚠ Die Kz-Zuordnung der Anlage EÜR (SKR03 → Kennzahl) in `elster euer report` ist **Best-Effort** —
+> ⚠ Die Kz-Zuordnung der Anlage EÜR (SKR03 → Kennzahl) in `euer_report` ist **Best-Effort** —
 > vor Abgabe gegen das offizielle Anlage-EÜR-Formular prüfen.
 
 > ⚠ **Zahlen immer aus einem frischen Build.** `app/dist/*.mjs` sind Artefakte und veralten still;
 > ein altes Bundle liefert plausibel aussehende, falsche Beträge. Vor jeder Abgabe neu bauen
 > (`npx gjsify build src/index.ts --app node --outfile dist/steuer.node.mjs --external koffi`;
-> die `--pdf`-Prüfblätter brauchen den `--app gjs`-Build wegen Cairo/Pango).
+> die Prüfblätter brauchen den `--app gjs`-Build wegen Cairo/Pango).
 
 ### Anlagenverzeichnis (AfA)
 

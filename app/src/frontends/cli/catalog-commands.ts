@@ -81,6 +81,15 @@ class CliFailure extends Error {
 const invalid = (message: string) => new CliFailure(EXIT_INVALID, message);
 const refused = (message: string) => new CliFailure(EXIT_REFUSED, message);
 
+/** What a schema refused, one line per field: `von: Invalid string: …`. */
+function refusedFields(error: z.ZodError): CliFailure {
+    return invalid(
+        error.issues
+            .map((issue) => [issue.path.map(String).join('.'), issue.message].filter(Boolean).join(': '))
+            .join('\n'),
+    );
+}
+
 function messageOf(err: unknown): string {
     return err instanceof Error ? err.message : String(err);
 }
@@ -259,7 +268,7 @@ async function runChecked(action: ActionDefinition, argv: Record<string, unknown
         placeholders[name] = isStringArrayField(shape[name]) ? ['x'] : 'x';
     }
     const early = action.input.safeParse({ ...input, ...placeholders });
-    if (!early.success) throw invalid(early.error.message);
+    if (!early.success) throw refusedFields(early.error);
 
     // The confirmation that stands in for the approval queue.
     if (needsConfirmation(action) && (action.terminalOnly || argv.yes !== true)) {
@@ -338,7 +347,7 @@ async function runChecked(action: ActionDefinition, argv: Record<string, unknown
     }
 
     const checked = action.input.safeParse(input);
-    if (!checked.success) throw invalid(checked.error.message);
+    if (!checked.success) throw refusedFields(checked.error);
 
     if (action.requiresCapability) {
         try {
@@ -416,7 +425,8 @@ export function catalogCommandOf(action: ActionDefinition, deps: () => CliDeps =
             if (needsConfirmation(action) && !action.terminalOnly) {
                 options.yes = { type: 'boolean', describe: 'Answer the confirmation with yes.' };
             }
-            return y
+            // yargs keeps `--version` for the program's own; an action's field of that name wins here.
+            return ('version' in options ? y.version(false) : y)
                 .parserConfiguration({ 'dot-notation': false })
                 .usage(`$0 ${action.name} [flags]\n\n${action.description}`)
                 .options(options as never);

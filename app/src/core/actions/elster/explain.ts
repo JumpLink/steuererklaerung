@@ -29,7 +29,6 @@ import {
     type MatchedRule,
 } from '../../elster/euer-transactions.ts';
 import type { EuerCategoryTotal } from '../../elster/euer-aggregate.ts';
-import { herkunftText } from '../../elster/zu-pruefen.ts';
 import { _, _n, fmt as tfmt } from '../../lib/i18n.ts';
 
 /** Which family of figures a ref addresses. Only `euer` for now; extensible (ustva/bwa/steuerkonto). */
@@ -302,10 +301,10 @@ export function resolveEuerFigure(
                 tfmt(
                     ref.kind === 'income'
                         ? _(
-                              'No income category for “{id}” in {year}. Available refs: elster explain --year {year} --list.',
+                              'No income category for “{id}” in {year}. `explain_figure` with `list` names the ones there are.',
                           )
                         : _(
-                              'No expense category for “{id}” in {year}. Available refs: elster explain --year {year} --list.',
+                              'No expense category for “{id}” in {year}. `explain_figure` with `list` names the ones there are.',
                           ),
                     { id: ref.id, year: agg.year },
                 ),
@@ -464,6 +463,8 @@ export interface ExplainOptions {
     accountKeys?: string[];
     /** ELSTER config → folds in AfA/§24/Privatanteil so the figures match the authoritative EÜR. */
     elster?: ElsterConfig;
+    /** The entity keeps its documents in the app, so Paperless is not asked. */
+    noPaperless?: boolean;
     /** Human entity id, echoed into the explanation meta. */
     entity?: string;
 }
@@ -481,6 +482,7 @@ export async function explainFigure(
     const agg = await euerReportByTransactions(config, parsed.year, {
         accountKeys: opts.accountKeys,
         elster: opts.elster,
+        noPaperless: opts.noPaperless,
         detail: true,
     });
     return resolveEuerFigure(agg, parsed, { entity: opts.entity });
@@ -490,72 +492,13 @@ export async function explainFigure(
 export async function listFigures(
     config: SyncConfig,
     year: number,
-    opts: { accountKeys?: string[]; elster?: ElsterConfig } = {},
+    opts: Pick<ExplainOptions, 'accountKeys' | 'elster' | 'noPaperless'> = {},
 ): Promise<FigureRefListing[]> {
     const agg = await euerReportByTransactions(config, year, {
         accountKeys: opts.accountKeys,
         elster: opts.elster,
+        noPaperless: opts.noPaperless,
         detail: true,
     });
     return listEuerFigureRefs(agg);
-}
-
-/** Print a human-readable Herleitung: the figure, its formula, children, and the contributing rows. */
-export function printFigureExplanation(ex: FigureExplanation): void {
-    console.log(`\nHerleitung — ${ex.label}`);
-    console.log('='.repeat(72));
-    console.log(`  Ref:     ${ex.refString}`);
-    console.log(`  Wert:    ${fmt(ex.value)} €`);
-    console.log(`  Formel:  ${ex.formula}`);
-    if (!ex.meta.adjustmentsApplied) {
-        console.log(
-            '  ⚠ vorläufig: ohne Jahresabschluss-Anpassungen (AfA/§24/Privatanteil) — mit --config/ELSTER_CONFIG ausführen.',
-        );
-    }
-
-    if (ex.children.length > 0) {
-        console.log('\nZusammensetzung:');
-        for (const c of ex.children) {
-            console.log(`  ${c.op} ${fmt(c.value).padStart(12)} €   ${c.label}${c.ref ? `   [${c.ref}]` : ''}`);
-        }
-    }
-
-    const m = ex.provenanceMix;
-    console.log(
-        `\nBuchungen (${ex.contributors.length}) — via Beleg: ${m.document} · via Regel: ${m.rule} · unklassifiziert: ${m.unclassified}${m.manual ? ` · manuell: ${m.manual}` : ''}`,
-    );
-    for (const r of ex.contributors) {
-        const cp = (r.counterparty ?? '').slice(0, 24).padEnd(24);
-        const prov =
-            r.provenance.source === 'document'
-                ? `Beleg${r.provenance.documentId != null ? ` #${r.provenance.documentId}` : ''}`
-                : r.provenance.source === 'rule'
-                  ? r.provenance.matchedRule
-                      ? herkunftText(r.provenance)
-                      : `Regel: ${r.provenance.rule ?? '—'}`
-                  : r.provenance.source === 'manual'
-                    ? `manuell${r.provenance.decidedBy ? ` (${r.provenance.decidedBy})` : ''}${r.provenance.note ? ` — ${r.provenance.note}` : ''}`
-                    : 'UNKLAR';
-        console.log(`  ${r.date}  ${fmt(r.net).padStart(11)} €  ${cp}  ${prov}`);
-    }
-    console.log('');
-}
-
-/** Print the available FigureRefs for a year (for `--list`). */
-export function printFigureList(refs: FigureRefListing[], year: number): void {
-    console.log(`\nVerfügbare Kennzahlen (FigureRefs) — EÜR ${year}`);
-    console.log('='.repeat(72));
-    const section = (title: string, kind: FigureKind) => {
-        const rows = refs.filter((r) => r.kind === kind);
-        if (rows.length === 0) return;
-        console.log(`\n${title}:`);
-        for (const r of rows) {
-            const cnt = r.count != null ? ` (${r.count})` : '';
-            console.log(`  ${r.ref.padEnd(34)} ${fmt(r.value).padStart(12)} €   ${r.label}${cnt}`);
-        }
-    };
-    section('Betriebseinnahmen', 'income');
-    section('Betriebsausgaben', 'expense');
-    section('Summen', 'total');
-    console.log('');
 }

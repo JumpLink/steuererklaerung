@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # ERiC-Prüfung der Demodaten: every return the app builds from the demo workspace, through the local
-# ERiC plausibility check — validate only, NOTHING is sent (`validate-eric` calls ERiC without the send
-# flag; there is no `submit` in here).
+# ERiC plausibility check — validate only, NOTHING is sent (`validate_*_eric` calls ERiC without the send
+# flag; there is no `submit_filing` in here).
 #
 #   app/dev/eric-demo-check.sh [out-dir]     (build first: gjsify run build:gjs; needs ERiC, see
 #                                             app/elster/README.md — without it the script says so and exits 0)
@@ -11,7 +11,7 @@
 # the ESt years the demo has no Lohnsteuerbescheinigung for. Exit 1 on any FAIL.
 #
 # Beyond the shipped demo, the copy gets what the E2Es add by hand: both Erstattungen linked, the
-# Bewirtung of June 2026 split 70/30 (Q2/2026 is filed, hence --trotz-abgabe), and one extra Bewirtung
+# Bewirtung of June 2026 split 70/30 (Q2/2026 is filed, hence --despiteFiling), and one extra Bewirtung
 # in November 2025 — the Anlage EÜR 2026 has no ERiC plugin yet, so the Bewirtung lines (Zeile 63)
 # can only be checked in 2025.
 #
@@ -85,7 +85,7 @@ check() {
   cli "$@" > "$log" || true
   local msg
   msg="$( (grep -oE '<Text>[^<]*' "$log" || true) | head -1 | sed 's/<Text>//' | cut -c1-110)"
-  if grep -q 'ERiC validation passed' "$log"; then
+  if grep -q '"valid": true' "$log"; then
     printf '%-24s pass  %s\n' "$label" "$msg"
   elif grep -qE 'Datenartversion ist unbekannt|Anlage FE 1|fehlende/nicht abbildbare|Keine privaten ESt-Konstanten' "$log"; then
     printf '%-24s n/a   %s\n' "$label" "$(grep -m1 -oE 'Datenartversion ist unbekannt|Anlage FE 1[^.]*|Keine privaten ESt-Konstanten für VZ [0-9]+|jahre\[[0-9]+\][^)]*' "$log" || true)"
@@ -98,14 +98,14 @@ check() {
 }
 
 for y in 2024 2025 2026; do
-  check "EÜR $y" elster euer validate-eric --entity gbr --year "$y"
-  check "USt-Jahr $y" elster uste validate-eric --entity gbr --year "$y"
-  check "GewSt $y" elster gewst validate-eric --entity gbr --year "$y"
-  check "Feststellung $y" elster feststellung validate-eric --entity gbr --year "$y"
-  check "ESt privat $y" elster est validate-eric --entity privat --year "$y"
+  check "EÜR $y" validate_euer_eric --entityId gbr --year "$y"
+  check "USt-Jahr $y" validate_uste_eric --entityId gbr --year "$y"
+  check "GewSt $y" validate_gewst_eric --entityId gbr --year "$y"
+  check "Feststellung $y" validate_feststellung_eric --entityId gbr --year "$y"
+  check "ESt privat $y" validate_est_eric --entityId privat --year "$y"
 done
 for yq in 2024:1 2024:4 2025:1 2025:2 2025:3 2025:4 2026:1 2026:2 2026:3; do
-  check "USt-VA ${yq%:*} Q${yq#*:}" elster ustva validate-eric --entity gbr --year "${yq%:*}" --quarter "${yq#*:}"
+  check "USt-VA ${yq%:*} Q${yq#*:}" validate_ustva_eric --entityId gbr --year "${yq%:*}" --quarter "${yq#*:}"
 done
 
 [ "$FAILS" -eq 0 ] && echo "eric-demo-check: no return failed" || echo "eric-demo-check: $FAILS return(s) failed"

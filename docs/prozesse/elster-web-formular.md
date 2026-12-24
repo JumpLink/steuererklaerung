@@ -5,7 +5,7 @@ Tooling dabei *nicht* liefert, und welche Werte man **nicht** blind aus der Conf
 
 Warum überhaupt von Hand: der Portal-XML-Import kann nur die USt-VA, und der direkte ERiC-Versand
 war beim Schreiben mangels **Hersteller-ID** gesperrt (die Release-Builds tragen inzwischen eine eigene, Stand in [eric.md](../agents/eric.md); siehe [jahresabschluss.md](jahresabschluss.md) und Memory
-`elster-manual-xml-upload`). Das XML dient als Plausi-Prüfung (`validate-eric`) und als Grundlage
+`elster-manual-xml-upload`). Das XML dient als Plausi-Prüfung (`validate_<formular>_eric`) und als Grundlage
 des Prüfblatts — eingetragen wird im Browser.
 
 ## Ablauf
@@ -65,11 +65,11 @@ zum Verwechseln ähnlich sehen. Das Schema unterscheidet sie inzwischen ausdrüc
 
 | Lücke | Wirkung | Wo |
 |---|---|---|
-| **Prüfblatt rechnet nicht wie das Formular.** Wir summieren die tatsächlichen USt-Beträge je Beleg; die Jahreserklärung leitet die Steuer aus der **auf volle Euro abgerundeten** Bemessungsgrundlage je Steuersatz ab. | Cent-Differenz in Zahllast + Abschlusszahlung. Maßgeblich ist das Formular. | `elster uste report` sollte BMG (abgerundet) **und** die daraus abgeleitete Steuer je Satz ausweisen. |
+| **Prüfblatt rechnet nicht wie das Formular.** Wir summieren die tatsächlichen USt-Beträge je Beleg; die Jahreserklärung leitet die Steuer aus der **auf volle Euro abgerundeten** Bemessungsgrundlage je Steuersatz ab. | Cent-Differenz in Zahllast + Abschlusszahlung. Maßgeblich ist das Formular. | `uste_report` sollte BMG (abgerundet) **und** die daraus abgeleitete Steuer je Satz ausweisen. |
 | ~~**Kz 81 ist ein Sammelposten**~~ — **GESCHLOSSEN.** Der Report weist jetzt Zeile 22 / 23 / 24 getrennt aus (`lieferungenSonstLeistungen_19` / `wertabgabeLieferung_19` / `wertabgabeSonstige_19`), und das XML emittiert `Unent_Wertabgaben`. | — | — |
 | ~~**Betriebsaufgabe fehlte umsatzsteuerlich**~~ — **GESCHLOSSEN.** Die Entnahme ins Privatvermögen ist eine Lieferung nach §3 Abs. 1b Nr. 1 UStG; BMG = Wiederbeschaffungswert (§10 Abs. 4 Nr. 1) = der gemeine Wert des Aufgabegewinns. `uste-aggregate` kannte die Aufgabe nicht → die USt darauf fehlte still. | Die Abschlusszahlung des Aufgabejahres war um die USt auf den Entnahmewert zu niedrig. | Neu: `usteEntnahme()` + `anlageverzeichnis.vorsteuerabzug` (ohne Vorsteuerabzug beim Kauf keine Entnahmebesteuerung). |
 | **§13b-Steuer wird im Formular nicht berechnet.** ELSTER rechnet Zeile 22 automatisch, Zeile 65/67 aber nicht — die Steuer muss man selbst eintragen. | Beide §13b-Seiten (geschuldete USt + Vorsteuer) müssen **denselben** Betrag tragen, sonst verschiebt sich die Zahllast. §13b ist sonst ein Nullsummenspiel. | Prüfblatt sollte die §13b-Steuer je Zeile aus der gerundeten BMG ausweisen. |
-| ~~**Vorauszahlungssoll ist geraten.**~~ — **ADRESSIERT.** Der Report beschriftet die Herkunft von Z119 klar („aus UNSEREM Filing-Register … gegen das ELSTER-Steuerkonto abgleichen"), und `elster crosscheck` markiert automatisch jede Abweichung zwischen dem im Register Σ-angemeldeten und den berechneten Quartalen (steuererklaerung b974cfe). | Weiterhin manuell: der Abgleich gegen das **amtliche Soll des Finanzamts** (ELSTER-Steuerkonto) ist NICHT automatisch — der Report weist nur das eigene Register aus. | — |
+| ~~**Vorauszahlungssoll ist geraten.**~~ — **ADRESSIERT.** Der Report beschriftet die Herkunft von Z119 klar („aus UNSEREM Filing-Register … gegen das ELSTER-Steuerkonto abgleichen"), und `compute_cross_checks` markiert automatisch jede Abweichung zwischen dem im Register Σ-angemeldeten und den berechneten Quartalen (steuererklaerung b974cfe). | Weiterhin manuell: der Abgleich gegen das **amtliche Soll des Finanzamts** (ELSTER-Steuerkonto) ist NICHT automatisch — der Report weist nur das eigene Register aus. | — |
 | ~~**Filing-Register wird nicht gepflegt.**~~ — **ADRESSIERT.** Das Register führt jetzt die 2025er Feststellung/GewSt/USt-Jahr-Abgaben mit Transfertickets; `list_filings` und die Crosschecks laufen gegen den aktuellen Stand. | — | Nach jeder Abgabe Transferticket + Status erfassen. |
 | **W-IdNr fehlt.** Die UStE 2025 gibt einen (advisorischen) Hinweis „Bitte geben Sie Ihre Wirtschafts-Identifikationsnummer an". | Kein Fehler, senden geht. Die W-IdNr muss man beim BZSt / in Mein ELSTER nachsehen — **nicht** die USt-IdNr eintragen (siehe „Config-Werte" oben). | — |
 
@@ -78,18 +78,18 @@ zum Verwechseln ähnlich sehen. Das Schema unterscheidet sie inzwischen ausdrüc
 Beim Ausfüllen brauchte es Daten, die weder CLI noch MCP herausgeben — sie mussten mit `python3`
 direkt aus `elster-config-gbr.json` gelesen werden. Das ist umständlich und fehleranfällig:
 
-- **Stammdaten-Abruf**: `elster stammdaten --entity <e>` bzw. ein MCP-Tool, das Name, Art,
-  Anschrift (getrennt!), Steuernummer, Finanzamt, USt-IdNr/W-IdNr, Rechtsform,
-  `business_end_date` und Versteuerungsart (ist/soll) liefert.
-- **Anpassungen sichtbar machen** — **ERLEDIGT.** `elster uste report --vordruck` zeigt jetzt einen
-  Abschnitt „Stille Anpassungen": `adjustments.privatanteile` → UStE Zeile 24 (§3 Abs. 9a UStG,
+- **Stammdaten-Abruf** — **ERLEDIGT.** `read_master_data --entityId <e>` (Kommando und MCP-Tool) liefert
+  Name, Art, Anschrift (getrennt!), Steuernummer, Finanzamt, USt-IdNr/W-IdNr, Rechtsform,
+  `business_end_date` und Versteuerungsart (ist/soll).
+- **Anpassungen sichtbar machen** — **ERLEDIGT.** `uste_report` zeigt jetzt unter `anpassungen` die
+  stillen Anpassungen: `adjustments.privatanteile` → UStE Zeile 24 (§3 Abs. 9a UStG,
   sonstige Leistung), die Betriebsaufgabe-Entnahme aus dem `anlageverzeichnis` → Zeile 23
   (§3 Abs. 1b UStG, Lieferung) und die `sonderbetriebsausgaben` → Feststellung (Anlage FE, kein
   USt-Bezug) — je mit betroffener Zeile und §-Grund. Beispiel: ein Telefon-Privatanteil steht
   in **Zeile 24** (sonstige Leistung §3 Abs. 9a) — eine *Lieferung* müsste in Zeile 23. Nur Anzeige;
   die Beträge stecken bereits in den berechneten Zahlen.
-- **Formularzeilen-Mapping** — **ERLEDIGT.** `elster uste report --vordruck` (auch `--vordruck --json`)
-  gibt je Zahl die **Vordruckzeile** des Jahresformulars aus (Zeile 22/23/24/25/37/65/67/68/79/83/87/
+- **Formularzeilen-Mapping** — **ERLEDIGT.** `uste_report` gibt unter `vordruck`
+  je Zahl die **Vordruckzeile** des Jahresformulars aus (Zeile 22/23/24/25/37/65/67/68/79/83/87/
   118/119/120) statt der USt-VA-Kennzahlen. Die Zeilen sind eine reine, jahres-geschlüsselte Tabelle
   im Kern (`app/src/core/elster/vordruck-lines.ts`), **maschinell aus der lokalen ERiC-
   `Jahresdokumentation_50_2025.xml`** (Worksheet „USt2A - Felder", Spalte „Vordruckzeile") extrahiert

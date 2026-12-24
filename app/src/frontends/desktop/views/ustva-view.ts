@@ -3,8 +3,8 @@
  *
  * Shows every quarter of the reporting year that has USt-relevant documents: the headline
  * Kennzahlen (Kz 81 steuerpfl. Umsätze 19 %, Umsatzsteuer, Kz 66 Vorsteuer, Kz 83 Zahllast) and,
- * behind an expander, the included in-/outgoing documents — so the figures the CLI `elster ustva
- * generate-xml` writes can be cross-checked before upload to Mein ELSTER.
+ * behind an expander, the included in-/outgoing documents — so the figures of the file `write_filing_xml`
+ * writes can be cross-checked before upload to Mein ELSTER.
  *
  * Above the quarters, „Vor der Abgabe klären" lists the findings to look at before filing (Idee 10).
  *

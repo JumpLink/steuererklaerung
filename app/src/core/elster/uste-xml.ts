@@ -5,11 +5,8 @@
  * `<E50 …/ust/e50/v2025>` → `<USt2A>` (Allg, Umsaetze, Abz_VoSt, Berech_USt) +
  * `<Vorsatz>`. The annual USt is computed from the declared net revenue at the
  * standard rates and reconciled against the prepaid Voranmeldungen; ERiC validateXml
- * is the backstop (`elster uste validate-eric`). DatenArt `USt`, token `USt_<year>`.
+ * is the backstop (`validate_uste_eric`). DatenArt `USt`, token `USt_<year>`.
  */
-
-import { mkdirSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
 
 import type { ElsterConfig } from '../config/index.ts';
 import type { UsteAggregate } from './uste-aggregate.ts';
@@ -245,23 +242,4 @@ export function buildUsteEds(agg: UsteAggregate, config: ElsterConfig, betrieb: 
         empfaenger: bufaFromElsterSteuernummer(steuernr13),
         nutzdaten: buildUsteNutzdaten(agg, betrieb, steuernr13, dauer),
     });
-}
-
-export function getUsteOutputFilename(entityId: string, year: number): string {
-    return `uste-${entityId}-${year}.xml`;
-}
-
-/** Write the USt-Jahreserklärung EDS XML to the configured output directory. */
-export function writeUsteXml(
-    agg: UsteAggregate,
-    config: ElsterConfig,
-    betrieb: EuerBetrieb,
-    outputPath?: string,
-): string {
-    const xml = buildUsteEds(agg, config, betrieb);
-    const dir = config.output_directory;
-    const filename = outputPath ?? join(dir, getUsteOutputFilename(config.entity_id, agg.year));
-    mkdirSync(dir, { recursive: true });
-    writeFileSync(filename, xml, 'utf-8');
-    return filename;
 }

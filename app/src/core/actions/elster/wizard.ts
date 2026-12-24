@@ -351,7 +351,7 @@ export function assembleTaxReturnPlan(inp: TaxReturnPlanInputs): TaxReturnPlan {
     const checks: string[] = [];
     if (inp.betriebsaufgabeSchaetzung)
         checks.push(_('Confirm the gemeine Werte of the Betriebsaufgabe (§16/§34 — an estimate).'));
-    checks.push(_('Spot-check the classification (`elster euer report --detail`).'));
+    checks.push(_('Spot-check the classification of the bookings.'));
     checks.push(_('Reconcile the figures against the prior year / the tax adviser’s reference.'));
     if (inp.gewst?.result.messbetrag === 0)
         checks.push(_('GewSt-Messbetrag 0 € (below the Freibetrag) — the return is filed all the same.'));
@@ -439,21 +439,6 @@ export async function buildTaxReturnPlan(
         hasBetrieb: !!elster.betrieb,
         betriebsaufgabeSchaetzung: !!elster.adjustments?.betriebsaufgabe,
     });
-}
-
-const STATUS_ICON: Record<StepStatus, string> = { ok: '✓', warn: '⚠', blocked: '✗', info: 'ℹ' };
-
-/** Print the plan as a readable stepper (CLI headless view; the app/web render the same model). */
-export function printTaxReturnPlan(plan: TaxReturnPlan): void {
-    console.log(`\nSteuererklärungs-Assistent — ${plan.entityId} ${plan.year}`);
-    console.log('='.repeat(64));
-    plan.steps.forEach((s, i) => {
-        console.log(`\n${i + 1}. ${STATUS_ICON[s.status]} ${s.title} — ${s.headline}`);
-        for (const d of s.details) console.log(`     ${d}`);
-    });
-    console.log(
-        `\n${plan.ready ? '✓ Abgabebereit' : '✗ Noch nicht abgabebereit'} · ${plan.forms.filter((f) => f.canExport).length}/${plan.forms.length} Formulare exportierbar\n`,
-    );
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

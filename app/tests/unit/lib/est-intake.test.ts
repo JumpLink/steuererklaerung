@@ -20,7 +20,7 @@ import {
 export default async () => {
     await describe('ESt-Intake — §24b deriveEntlastungAlleinerziehende', async () => {
         await it('0 Monate wenn nicht alleinerziehend', async () => {
-            expect(deriveEntlastungAlleinerziehende({ alleinstehendMitKind: false }).monate).toBe(0);
+            expect(deriveEntlastungAlleinerziehende({ alleinstehendMitKind: false }, 2025).monate).toBe(0);
         });
 
         await it('0 Monate (+ Hinweis) wenn eine andere volljährige Person im Haushalt wohnt', async () => {
@@ -28,7 +28,7 @@ export default async () => {
                 alleinstehendMitKind: true,
                 von: '2025-01',
                 andererVolljaehrigerImHaushalt: true,
-            });
+            }, 2025);
             expect(d.monate).toBe(0);
             expect(d.hinweise.some((h) => h.includes('alleinstehend'))).toBe(true);
         });
@@ -38,24 +38,40 @@ export default async () => {
                 alleinstehendMitKind: true,
                 von: '2025-11',
                 kindIdnr: '11122233344',
-            });
+            }, 2025);
             expect(d.monate).toBe(2);
             expect(d.kind_idnr).toBe('11122233344');
         });
 
         await it('ganzjährig (keine Monatsgrenzen) → 12', async () => {
-            expect(deriveEntlastungAlleinerziehende({ alleinstehendMitKind: true }).monate).toBe(12);
+            expect(deriveEntlastungAlleinerziehende({ alleinstehendMitKind: true }, 2025).monate).toBe(12);
         });
 
         await it('ein einzelner Monat (von = bis)', async () => {
             expect(
-                deriveEntlastungAlleinerziehende({ alleinstehendMitKind: true, von: '2025-08', bis: '2025-08' }).monate,
+                deriveEntlastungAlleinerziehende({ alleinstehendMitKind: true, von: '2025-08', bis: '2025-08' }, 2025).monate,
             ).toBe(1);
         });
 
+        await it('eine Trennung aus einem früheren Jahr deckt das ganze Jahr ab', async () => {
+            const relief = (von: string, bis?: string) =>
+                deriveEntlastungAlleinerziehende({ alleinstehendMitKind: true, von, bis }, 2025).monate;
+            expect(relief('2023-11')).toBe(12);
+            expect(relief('2023-11', '2025-04')).toBe(4);
+            expect(relief('2023-02', '2024-10')).toBe(0);
+            expect(relief('2026-01')).toBe(0);
+            expect(relief('2025-06', '2025-03')).toBe(4);
+        });
+
+        await it('weist einen unlesbaren Monat ab, statt ihn zu raten', async () => {
+            expect(() =>
+                deriveEntlastungAlleinerziehende({ alleinstehendMitKind: true, von: 'November' }, 2025),
+            ).toThrow('November');
+        });
+
         await it('reicht weitere_kinder durch (ganze Zahl, nie negativ)', async () => {
-            expect(deriveEntlastungAlleinerziehende({ alleinstehendMitKind: true, weitereKinder: 2 }).weitere_kinder).toBe(2);
-            expect(deriveEntlastungAlleinerziehende({ alleinstehendMitKind: true, weitereKinder: -3 }).weitere_kinder).toBe(0);
+            expect(deriveEntlastungAlleinerziehende({ alleinstehendMitKind: true, weitereKinder: 2 }, 2025).weitere_kinder).toBe(2);
+            expect(deriveEntlastungAlleinerziehende({ alleinstehendMitKind: true, weitereKinder: -3 }, 2025).weitere_kinder).toBe(0);
         });
 
         await it('exponiert die Frageliste für GUI/AI (mit Verzweigung)', async () => {

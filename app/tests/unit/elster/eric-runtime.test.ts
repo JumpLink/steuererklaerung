@@ -1,6 +1,6 @@
 /**
  * The platform table, the slim-runtime filter, the load preparation and the pure-JS JAR extraction
- * behind `steuererklaerung elster setup` and the bundled ERiC. Everything runs against fixtures in
+ * behind `steuererklaerung setup_eric` and the bundled ERiC. Everything runs against fixtures in
  * a temp directory, so every platform branch is checked from any host.
  */
 

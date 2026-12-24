@@ -22,7 +22,7 @@ import desktopCommandWrites from './unit/frontends/desktop/command-writes.test.t
 import desktopReadClient from './unit/desktop/read-client.test.ts';
 import desktopReadQueries from './unit/desktop/read-queries.test.ts';
 import cliInterrupt from './unit/frontends/cli/interrupt.test.ts';
-import cliParity from './unit/frontends/cli-parity.test.ts';
+import withheldActions from './unit/frontends/withheld-actions.test.ts';
 import toolGroups from './unit/frontends/tool-groups.test.ts';
 import tierMap from './unit/assistant/tier-map.test.ts';
 import paperlessCancel from './unit/core/actions/paperless/cancel.test.ts';
@@ -87,6 +87,7 @@ import actionGuardsSuite from './unit/commands/action-guards.test.ts';
 import catalogReadsSuite from './unit/commands/catalog-reads.test.ts';
 import catalogReads2Suite from './unit/commands/catalog-reads-2.test.ts';
 import catalogXmlReadsSuite from './unit/commands/catalog-xml-reads.test.ts';
+import elsterFormActionsSuite from './unit/commands/elster-form-actions.test.ts';
 import catalogParityActions from './unit/commands/catalog-parity-actions.test.ts';
 import catalogDmsDocumentActions from './unit/commands/catalog-dms-document-actions.test.ts';
 import catalogInvoiceActions from './unit/commands/catalog-invoice-actions.test.ts';
@@ -216,7 +217,7 @@ import submitFiling from './unit/elster/submit.test.ts';
 import stammdaten from './unit/elster/stammdaten.test.ts';
 import filingKeys from './unit/elster/filing-keys.test.ts';
 import webFiling from './unit/elster/web-filing.test.ts';
-import parseElsterArgsTest from './unit/elster/parse-elster-args.test.ts';
+import withPeriodTest from './unit/elster/with-period.test.ts';
 import edsEnvelope from './unit/elster/eds-envelope.test.ts';
 import storeRoot from './unit/lib/store-root.test.ts';
 import kontoabfrage from './unit/elster/kontoabfrage.test.ts';
@@ -368,6 +369,7 @@ run({
     catalogReadsSuite,
     catalogReads2Suite,
     catalogXmlReadsSuite,
+    elsterFormActionsSuite,
     catalogParityActions,
     catalogDmsDocumentActions,
     catalogInvoiceActions,
@@ -498,7 +500,7 @@ run({
     stammdaten,
     filingKeys,
     webFiling,
-    parseElsterArgsTest,
+    withPeriodTest,
     edsEnvelope,
     storeRoot,
     kontoabfrage,
@@ -600,7 +602,7 @@ run({
     desktopReadClient,
     desktopReadQueries,
     cliInterrupt,
-    cliParity,
+    withheldActions,
     toolGroups,
     tierMap,
     paperlessCancel,

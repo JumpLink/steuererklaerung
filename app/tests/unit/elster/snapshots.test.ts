@@ -38,7 +38,6 @@ function elster(over: Partial<ElsterConfig> = {}): ElsterConfig {
         tax_number: '18/815/08152',
         schema_version: 2025,
         period: { year: 2025, quarter: 1 },
-        output_directory: '/tmp/out',
         ust_dauerfristverlaengerung: false,
         taxation_basis: 'ist',
         test_mode: true,
@@ -143,7 +142,6 @@ export default async () => {
             const noisy = computeFingerprintFromInputs(
                 inputs([tx()], [], {
                     elster: elster({
-                        output_directory: '/somewhere/else',
                         test_mode: false,
                         schema_version: 2099,
                         period: { year: 2025, quarter: 4 },

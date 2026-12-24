@@ -12,7 +12,7 @@
  * The XML declares the INPUTS of the assessment (Lohnsteuerbescheinigung, Vorsorge,
  * Sonderausgaben, Werbungskosten, §35a) — never a computed tax; the Finanzamt computes.
  * Everything comes from the merged {@link EstInputs} (est-config over transaction
- * aggregate) so the declared figures reconcile with `elster est report` by construction.
+ * aggregate) so the declared figures reconcile with `est_report` by construction.
  *
  * Betragsformat — two kinds, PER Kennzahl (from the XSD type, not guessed):
  *  - `Ganzzahl…` (GeldBetragOhneCent): whole euros, `775,00` would be INVALID. Amounts
@@ -43,9 +43,6 @@
  * Kinderbetreuungskosten (`KBK`). The XML amounts are the PAID Aufwendungen — the deductible
  * shares (30 % Schulgeld, 80 % Betreuung from VZ 2025) are computed by the Finanzamt.
  */
-
-import { mkdirSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
 
 import type { EstConfig, EstJahr, EstKind, EstKindJahr } from '../config/index.ts';
 import { estJahr, estKindJahr } from '../config/index.ts';
@@ -908,23 +905,4 @@ export function buildEstEds(config: EstConfig, inputs: EstInputs, aggregate: Est
         nutzdatenLieferant: config.person.name,
         nutzdaten,
     });
-}
-
-export function getEstOutputFilename(entityId: string, year: number): string {
-    return `est-${entityId}-${year}.xml`;
-}
-
-/** Write the Einkommensteuererklärung EDS XML to the configured output directory. */
-export function writeEstXml(
-    config: EstConfig,
-    inputs: EstInputs,
-    aggregate: EstTxAggregate,
-    outputPath?: string,
-): string {
-    const xml = buildEstEds(config, inputs, aggregate);
-    const dir = config.output_directory;
-    const filename = outputPath || join(dir, getEstOutputFilename(config.entity_id, inputs.year));
-    mkdirSync(dir, { recursive: true });
-    writeFileSync(filename, xml, 'utf-8');
-    return filename;
 }

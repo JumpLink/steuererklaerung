@@ -56,10 +56,11 @@ adjustments the bookkeeping reports read. So the switch has to be a separate fie
    categorisation, receipts, invoices, projects, contacts, time, the EÜR-based bookkeeping
    reports and accounts keep working, because the `elster` section stays loaded.
 4. **The edges refuse instead of hiding silently.**
-   - CLI: the `elster` group and `zve` fail with a message naming the entity and how to turn the
-     module back on. `elster euer report`, `explain`, `reclassify` and `setup` stay available:
+   - CLI: an action that carries `requiresCapability` fails with a message naming the entity and how to
+     turn the module back on. `euer_report`, `explain_figure`, `record_classification_decision_with_log`
+     and `setup_eric` stay available:
      they are the bookkeeping view and categorisation, or touch no entity. `build_revenue_listing`
-     (a revenue listing) and `bmf-kurse` (global exchange rates, no entity) are not guarded.
+     (a revenue listing) and `import_bmf_rates` (global exchange rates, no entity) are not guarded.
    - MCP: tools stay registered and refuse **per call** when the resolved entity has the module
      off — `entity` from the call, else the same default the tool uses (privat for
      `elster_zve`). One server serves a mixed workspace, so filtering at registration would hide

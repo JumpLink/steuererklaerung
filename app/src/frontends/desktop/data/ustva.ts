@@ -1,5 +1,5 @@
 /**
- * USt-VA data for the native app — the same Umsatzsteuer-Voranmeldung the CLI `elster ustva report`
+ * USt-VA data for the native app — the same Umsatzsteuer-Voranmeldung the action `ustva_report`
  * surfaces, computed by the shared `aggregateUstvaYear` helper (Ist-Versteuerung) with no HTTP in
  * between. Like the EÜR read (data/euer.ts) this is async and fetches Paperless per quarter.
  */

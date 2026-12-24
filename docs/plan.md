@@ -15,8 +15,6 @@ The roles, joining, writing from a copy and the desktop app are done; the ADR de
 
 ## 2. One command surface
 
-- Remove the German CLI commands area by area in favour of the generated ones, and lower the ratchet
-  in the same pull request. The last one removes `parity.ts`.
 - Step 1e of ADR 0006: the DMS provider, the manifest and the settings write behind the command layer.
 
 ## 3. Backlog

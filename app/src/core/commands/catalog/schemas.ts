@@ -16,7 +16,9 @@
 import { z } from 'zod';
 
 import { IMPORT_FORMATS } from '../../actions/accounts.ts';
+import { FILING_FORMS } from '../../actions/elster/filing-keys.ts';
 import { EstKindSchema } from '../../config/schema/est.ts';
+import { monthSchema, quarterSchema } from './report-scope.ts';
 
 /** A calendar day as text. */
 export const isoDay = z
@@ -383,26 +385,34 @@ export const removeConnectionInput = z.object({
     mode: z.enum(['delete-all', 'stop-sync']).describe("What to do with the account's data."),
 });
 
+/** The returns that can be filed. */
+export const filingFormSchema = z
+    .enum(FILING_FORMS)
+    .describe('The return: ustva, euer, uste, gewst, feststellung or est (the private income tax return).');
+
+/** What a USt-VA period means wherever a snapshot is picked by it. */
+export const PERIOD_HELP =
+    'USt-VA only: which period, e.g. "2025-Q1" or "2025-03". Omit for the annual forms. Without it a USt-VA resolves to the NEWEST snapshot of that form — after a later quarter was captured, that is the wrong one.';
+
 /** The filing snapshot. */
 export const createSnapshotInput = z.object({
     entityId: z.string().min(1).describe('The entity (workspace) this write belongs to, by its id in the manifest.'),
     year: z.number().int().describe('The tax year, as a four-digit number.'),
-    formType: z.string().min(1).describe("The ELSTER form's type, for example 'ESt_5'."),
-    quarter: z.number().optional().describe('The quarter of a quarterly return (1 to 4).'),
-    month: z.number().optional().describe('The month of a monthly return (1 to 12).'),
-    berichtigt: z.boolean().optional().describe('True for a corrected return.'),
+    formType: filingFormSchema,
+    quarter: quarterSchema,
+    month: monthSchema,
+    berichtigt: z
+        .boolean()
+        .optional()
+        .describe('USt-VA only: capture a berichtigte Anmeldung (Kz 10 = 1) for a period that was filed already.'),
 });
 
 /** The human release of a snapshot. */
 export const signOffInput = z.object({
     entityId: z.string().min(1).describe('The entity (workspace) this write belongs to, by its id in the manifest.'),
     year: z.number().int().describe('The tax year, as a four-digit number.'),
-    formType: z.string().min(1).describe("The ELSTER form's type, for example 'ESt_5'."),
-    period: z
-        .string()
-        .nullable()
-        .optional()
-        .describe("The filing period, as the ELSTER form names it (for example '2025-01' for a quarter)."),
+    formType: filingFormSchema,
+    period: z.string().nullable().optional().describe(PERIOD_HELP),
     snapshotId: z.string().optional().describe('The id of the filing snapshot to sign or submit.'),
     signedBy: z.string().optional().describe('Who signed the prepared return.'),
     note: z.string().optional().describe('A free-text note.'),
@@ -412,23 +422,23 @@ export const signOffInput = z.object({
 export const submitFilingInput = z.object({
     entityId: z.string().min(1).describe('The entity (workspace) this write belongs to, by its id in the manifest.'),
     year: z.number().int().describe('The tax year, as a four-digit number.'),
-    formType: z.string().min(1).describe("The ELSTER form's type, for example 'ESt_5'."),
-    period: z
-        .string()
-        .nullable()
-        .optional()
-        .describe("The filing period, as the ELSTER form names it (for example '2025-01' for a quarter)."),
+    formType: filingFormSchema,
+    period: z.string().nullable().optional().describe(PERIOD_HELP),
     mode: z
         .enum(['test', 'live'])
         .describe(
             "'test' sends with the test flag, and ELSTER discards it. 'live' is the real transmission and also needs allowLive.",
         ),
     keystorePath: z.string().optional().describe('The path of the ELSTER keystore (the .pfx file).'),
-    /** The keystore PIN — used for this call only, never stored. */
-    pin: z.string().describe('The keystore PIN — used for this call only, never stored.'),
+    pin: z
+        .string()
+        .optional()
+        .describe(
+            'The keystore PIN, used for this call only and never stored. A live transmission always needs it. A test without it uses the one from ELSTER_PIN or the keyring.',
+        ),
     snapshotId: z.string().optional().describe('The id of the filing snapshot to sign or submit.'),
     allowLive: z.boolean().optional().describe('True to allow the LIVE transmission (not only the test one).'),
-    isCorrection: z.boolean().optional().describe('True for a corrected return.'),
+    isCorrection: z.boolean().optional().describe('True when this send corrects a return that was filed already.'),
     submittedBy: z.string().optional().describe('Who submitted the return.'),
 });
 
@@ -1092,19 +1102,16 @@ export const decideApprovalInput = z.object({
 
 /** The privacy acknowledgement. */
 export const acknowledgePrivacyInput = z.object({
-    version: z.string().min(1).describe('The version of the notice the person acknowledged.'),
+    version: z
+        .string()
+        .min(1)
+        .optional()
+        .describe('The version of the notice the person read, as `showOnly` returns it. Needed to confirm.'),
     now: z
         .string()
         .min(1)
         .optional()
         .describe('When the person confirmed, as an ISO timestamp. Omit for the current time.'),
-    /**
-     * Only SHOW the notice, confirm nothing.
-     *
-     * The German `elster datenschutz` printed the notice and said whether it was confirmed already;
-     * only `--bestaetigen` recorded the confirmation. `showOnly` is that first half — and it
-     * returns the notice together with the confirmation that is already on file.
-     */
     showOnly: z
         .boolean()
         .optional()
@@ -1252,17 +1259,6 @@ export const ericHomeInput = z.object({
     entityId: entityIdSchema.describe('The entity (workspace) the setting belongs to.'),
     ericHome: z.string().describe('The folder the ERiC runtime uses. A blank value clears it.'),
     path: manifestPathSchema.describe("The manifest file to write to. Omit for the app's own manifest."),
-    /**
-     * Also report the ERiC in use.
-     *
-     * The German `elster eric` did both: it saved the folder (when asked) and then showed the
-     * ERiC that would be used. `showStatus` makes the second half reachable without a second
-     * action — and absent it the action saves the folder exactly as before.
-     */
-    showStatus: z
-        .boolean()
-        .optional()
-        .describe('Also report the ERiC in use: its version, its folder and whether it is out of date.'),
 });
 
 /** The ELSTER certificate file of an entity. */

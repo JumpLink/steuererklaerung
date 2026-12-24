@@ -19,7 +19,7 @@
 import type { Manifest } from '../../config/index.ts';
 import { loadManifest } from '../../config/index.ts';
 import { searchTransactions, searchAccountKeys } from '../transactions.ts';
-import { round2, fmtDe as fmt } from '../../lib/money.ts';
+import { round2 } from '../../lib/money.ts';
 
 export type SteuerArt = 'USt' | 'GewSt' | 'ESt' | 'Sonstige';
 
@@ -221,39 +221,4 @@ export function steuerkontoReport(scope: SteuerkontoScope, year: number, account
         entities: Object.fromEntries(scope.entities.map((e) => [e.taxNumber, e.label])),
         internalReserve: { count: internalReserveCount, out: internalReserveOut },
     };
-}
-
-/** Print the tax-payment overview. */
-export function printSteuerkonto(report: SteuerkontoReport): void {
-    console.log(`\nSteuer-Zahlungsübersicht ${report.year} — tatsächliche Flüsse über die Konten (best-effort)`);
-    console.log('='.repeat(80));
-    console.log('Hinweis: kein amtlicher FA-Steuerkonto-Stand — Abgleich gegen Mein ELSTER empfohlen.\n');
-    for (const g of report.groups) {
-        const tag = g.netto >= 0 ? `Erstattung netto ${fmt(g.netto)} €` : `gezahlt netto ${fmt(-g.netto)} €`;
-        console.log(
-            `▸ ${g.entity} · ${g.art}  —  ${tag}  (gezahlt ${fmt(g.gezahlt)} € / erstattet ${fmt(g.erstattet)} €, ${g.items.length} Buchungen)`,
-        );
-        const byYear = new Map<string, number>();
-        for (const it of g.items) {
-            const k = it.bezugsjahr ? `Bezug ${it.bezugsjahr}` : 'Bezug ?';
-            byYear.set(k, round2((byYear.get(k) ?? 0) + it.amount));
-        }
-        for (const [k, v] of [...byYear.entries()].sort()) console.log(`    ${k}: ${fmt(v)} €`);
-    }
-    if (report.internalReserve.count > 0) {
-        console.log(
-            `\nℹ ${report.internalReserve.count} interne Umbuchungen zwischen eigenen Konten (z. B. „Gewerbesteuer Vorauszahlung" aufs Steuerkonto-Unterkonto, ${fmt(report.internalReserve.out)} € raus / gegengebucht → netto 0). KEINE Steuerzahlung an eine Behörde — ignoriert.`,
-        );
-    }
-    // The attribution is only as complete as the manifest: a Steuernummer nobody configured
-    // cannot be matched, so say so instead of silently pooling those payments.
-    if (report.groups.some((g) => g.entity === UNKNOWN_ENTITY)) {
-        console.log(
-            `\nℹ Buchungen unter „${UNKNOWN_ENTITY}" tragen keine der konfigurierten Steuernummern` +
-                `${Object.keys(report.entities).length ? ` (${Object.keys(report.entities).join(', ')})` : ' (keine konfiguriert)'}.` +
-                ' Fehlt eine Entität, ihre Steuernummer in steuererklaerung.json ergänzen' +
-                ' (`elster.tax_number` bzw. `est.person.steuernummer`).',
-        );
-    }
-    console.log('');
 }

@@ -339,17 +339,14 @@ export default async () => {
 
         // ── The superset growths ────────────────────────────────────────────────────────────────
 
-        await it('saves the ERiC home exactly as before when the new field is absent', async () => {
-            // The growth must be a SUPERSET: without `showStatus` the answer is the updated config,
-            // exactly what the action returned before the growth.
+        await it('saves the ERiC home in the manifest, a blank value clears it', async () => {
             useDemoManifest();
             const entity = defaultEntity();
             const answer = (await runAction('save_eric_home', { entityId: entity, ericHome: '' }, RUN)) as Record<
                 string,
                 unknown
             >;
-            expect(Object.keys(answer)).not.toContain('status');
-            expect(Object.keys(answer)).not.toContain('config');
+            expect(answer.eric_home ?? '').toBe('');
             // The ERiC folder was written to the manifest (a blank value clears it).
             const manifest = JSON.parse(readFileSync(join(manifestDir, 'steuererklaerung.json'), 'utf8')) as {
                 entities: { id: string; elster?: { eric_home?: string } }[];
@@ -358,7 +355,7 @@ export default async () => {
             expect(own?.elster?.eric_home ?? '').toBe('');
         });
 
-        await it('reports the ERiC in use when the new field says so', async () => {
+        await it('reports the ERiC in use, read through the folder of the entity', async () => {
             useDemoManifest();
             const entity = defaultEntity();
             // The probe goes through the injectable seam — no native library loads in a test.
@@ -384,14 +381,17 @@ export default async () => {
                     warnings: [],
                 }) as unknown as Awaited<ReturnType<typeof ericDeps.status>>;
             try {
-                const answer = (await runAction(
-                    'save_eric_home',
-                    { entityId: entity, ericHome: '/opt/eric', showStatus: true },
-                    RUN,
-                )) as { config: Record<string, unknown>; status: { available: boolean; version: string } };
-                expect(answer.config).toBeTruthy();
-                expect(answer.status.available).toBe(true);
-                expect(answer.status.version).toBe('2026.1');
+                await runAction('save_eric_home', { entityId: entity, ericHome: '/opt/eric' }, RUN);
+                const answer = (await runAction('read_eric_status', { entityId: entity }, RUN)) as {
+                    available: boolean;
+                    version: string;
+                    label: string;
+                    warnings: string[];
+                };
+                expect(answer.available).toBe(true);
+                expect(answer.version).toBe('2026.1');
+                expect(answer.label.length).toBeGreaterThan(0);
+                expect(answer.warnings).toStrictEqual([]);
                 // The folder the entity points at is applied BEFORE the probe.
                 expect(applied).toContain('/opt/eric');
             } finally {
@@ -412,7 +412,7 @@ export default async () => {
             expect(answer.acknowledged).toBe(null);
         });
 
-        await it('records the privacy confirmation when the new field is absent', async () => {
+        await it('records the confirmation of the notice in use only', async () => {
             useDemoManifest();
             const answer = (await runAction(
                 'acknowledge_privacy',
@@ -421,6 +421,8 @@ export default async () => {
             )) as { version: string | number; acknowledgedAt: string };
             expect(String(answer.version)).toBe('1');
             expect(answer.acknowledgedAt).toBe('2026-12-18T10:00:00.000Z');
+            await expect(runAction('acknowledge_privacy', { version: '999' }, RUN)).rejects.toThrow('version');
+            await expect(runAction('acknowledge_privacy', {}, RUN)).rejects.toThrow('version');
         });
 
         await it('restores a backup with the keys the caller names, exactly as before', async () => {

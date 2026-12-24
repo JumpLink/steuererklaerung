@@ -20,7 +20,7 @@ import { hideBin } from 'yargs/helpers';
 
 import type { CommandModule } from 'yargs';
 
-import { elsterCommand, mcpCommand, webCommand, serveCommand } from './index.ts';
+import { mcpCommand, webCommand, serveCommand } from './index.ts';
 import { catalogCommands, catalogHelp } from './catalog-commands.ts';
 import { installMigrationBackup } from '../../core/actions/backup.ts';
 import { applyDemoEnv } from '../../core/config/demo.ts';
@@ -30,15 +30,8 @@ import { applyPathEnv } from '../../core/paths.ts';
 import { guardStore } from '../../core/vault/state.ts';
 import { APP_VERSION } from '../desktop/constants.ts';
 
-/**
- * The top-level command modules of the CLI, in the order the CLI registers them.
- *
- * The list is exported because the parity table (`parity.ts`) must describe the SAME tree the CLI
- * runs: a test enumerates the leaves of this list and compares them with the table. A second,
- * hand-written list of the top-level commands would drift from the one below — and the drift
- * would be invisible, because the parity test would compare the table with the wrong tree.
- */
-export const CLI_COMMAND_MODULES: CommandModule[] = [elsterCommand, mcpCommand, webCommand, serveCommand];
+/** The three commands that start a frontend. Every other command is generated from the action catalog. */
+export const CLI_COMMAND_MODULES: CommandModule[] = [mcpCommand, webCommand, serveCommand];
 
 /** The names the hand-written commands hold at the top level — a generated command may not take one. */
 const CLI_COMMAND_NAMES = CLI_COMMAND_MODULES.flatMap((m) =>
@@ -56,7 +49,7 @@ function reportError(err: unknown): void {
 const parseArgs = () =>
     yargs(hideBin(process.argv))
         .command(CLI_COMMAND_MODULES)
-        // One command per catalog action, beside the hand-written ones for the length of the series.
+        // One command per catalog action.
         .command(catalogCommands(CLI_COMMAND_NAMES))
         .epilogue(catalogHelp())
         .option('demo', {

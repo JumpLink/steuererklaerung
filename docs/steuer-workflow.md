@@ -8,8 +8,8 @@ Ablauf der steuerlichen Pflichten und Werkzeuge.
 |-------|------|
 | **Bankkonto** | Qonto (API) · FinTS/HBCI · CAMT-Export für geschlossene Konten |
 | **Belege / Dokumente** | Das eingebaute DMS oder Paperless-NGX, je Entität konfigurierbar |
-| **Buchhaltung / EÜR / USt-VA** | Diese App (`elster euer report`, `elster ustva report`) |
-| **ELSTER-XML + Plausi-Prüfung** | Diese App (`elster … generate-xml`, `validate-eric`) |
+| **Buchhaltung / EÜR / USt-VA** | Diese App (`euer_report`, `ustva_report`) |
+| **ELSTER-XML + Plausi-Prüfung** | Diese App (`generate_<formular>_xml`, `validate_<formular>_eric`) |
 | **Abgabe** | Mein ELSTER — XML-Upload für die USt-VA, sonst das Web-Formular (siehe [prozesse/elster-web-formular.md](prozesse/elster-web-formular.md)) |
 
 ## Quartalsablauf (USt-VA)
@@ -26,10 +26,10 @@ Ablauf der steuerlichen Pflichten und Werkzeuge.
    `gjsify run start merge_duplicate_invoices --direction incoming --groups '<group>'` führt die genannten zusammen
 
 4. **USt-VA-Report prüfen:**
-   `gjsify run start elster ustva report --quarter=Q1 --year=2026`
+   `gjsify run start ustva_report --quarter 1 --year 2026`
 
-5. **ELSTER-XML erzeugen:**
-   `gjsify run start elster ustva generate-xml`
+5. **Datei für Mein ELSTER schreiben:**
+   `gjsify run start write_filing_xml --form ustva --quarter 1 --year 2026` (bricht ab, solange Angaben fehlen)
 
 6. **XML in Mein ELSTER hochladen und abgeben.**
 
@@ -38,7 +38,7 @@ Fristen: siehe [fristen.md](fristen.md).
 ## EÜR / Belege ans Finanzamt
 
 > **Tooling-gestützter EÜR-Ablauf** (inkl. geschlossener Konten via CAMT-Import, `reconcile` und
-> `elster euer report`): siehe [prozesse/jahresabschluss.md](prozesse/jahresabschluss.md#tooling-gestützter-ablauf-steuererklaerung-cli).
+> `euer_report`): siehe [prozesse/jahresabschluss.md](prozesse/jahresabschluss.md#tooling-gestützter-ablauf-steuererklaerung-cli).
 
 ### Was das Finanzamt erwartet
 

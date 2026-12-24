@@ -94,10 +94,8 @@
             ]
         },
         "pfade-und-experten-uebersteuerungen": {
-            "reason": "Ausgabeverzeichnis und XSD-Pfad sind Angaben für den CLI-Lauf; in der App entscheidet der Speichern-Dialog, wohin eine Datei geht. afa_override setzt die berechnete AfA außer Kraft — eine Übersteuerung, die man begründen können muss, und deshalb bewusst kein Feld neben dem Anlagegut, sondern eine Angabe im Manifest.",
+            "reason": "Das Ausgabeverzeichnis der ESt liest niemand mehr: wohin eine Datei geht, sagen der Speichern-Dialog und `outputPath`. Es bleibt im Schema, weil sein Wegfall den Fingerabdruck jedes ESt-Snapshots änderte. afa_override setzt die berechnete AfA außer Kraft — eine Übersteuerung, die man begründen können muss, und deshalb bewusst kein Feld neben dem Anlagegut, sondern eine Angabe im Manifest.",
             "fields": [
-                "elster.ts:output_directory",
-                "elster.ts:xsd_path",
                 "est.ts:output_directory",
                 "elster.ts:afa_override"
             ]
@@ -155,7 +153,7 @@
             ]
         },
         "aufgabebilanz-nur-cli": {
-            "reason": "Die Aufgabebilanz hat heute nur die CLI (`elster aufgabebilanz report`); sie wird einmal je Betriebsaufgabe gebraucht. Die Felder klassifizieren einzelne Buchungen um bzw. tragen Steuerkonto-Stände nach — eine Ansicht dafür gehört in die Gewerbe-Aufgabe-Seite, wenn sie kommt.",
+            "reason": "Die Aufgabebilanz hat heute nur die CLI (`steuer aufgabebilanz_report`); sie wird einmal je Betriebsaufgabe gebraucht. Die Felder klassifizieren einzelne Buchungen um bzw. tragen Steuerkonto-Stände nach — eine Ansicht dafür gehört in die Gewerbe-Aufgabe-Seite, wenn sie kommt.",
             "fields": [
                 "elster.ts:kasse",
                 "elster.ts:seite",

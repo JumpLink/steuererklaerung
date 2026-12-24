@@ -1,5 +1,5 @@
 /**
- * The catalog actions of the parity gaps, slice 3 (ADR 0006 step 2d-3a).
+ * The catalog actions of the CLI gaps, slice 3 (ADR 0006 step 2d-3a).
  *
  * The second slice closed every gap that is a **read**. This one closes the gaps that are a
  * **write** — plus three that the table called "a plan, not a lookup" and that turn out to be pure
@@ -30,10 +30,10 @@
  * **A person-only action stays with the person.** `config_migrate` changes **where the config
  * lives** (criterion c): it moves the scattered files into one manifest and writes a backup next
  * to them. An agent that may decide where the person's books live governs its own ground — so it
- * is person-only, and the parity row becomes an exemption.
+ * is person-only.
  */
 
-import { mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { basename, dirname } from 'node:path';
 
 import { z } from 'zod';
@@ -51,71 +51,36 @@ import { ledgerImportFromStore, ledgerInit, ledgerStatusReport } from '../../act
 import { seedDemo } from '../../actions/demo-seed.ts';
 import { migrateConfig } from '../../config/migrate.ts';
 import { getManifestPath } from '../../config/index.ts';
-import { defaultDataDir } from '../../paths.ts';
-import {
-    applyEntlastungAlleinerziehende,
-    applyHaushalt,
-    applyKinderbetreuung,
-} from '../../actions/elster/est-intake.ts';
 import {
     getDecisionLog,
     recordClassificationDecision,
     removeClassificationDecision,
 } from '../../actions/classifications.ts';
-import { buildTaxReturnPlan } from '../../actions/elster/wizard.ts';
+import { yearAggregate } from '../../actions/elster/form-build.ts';
+import { buildEstPlan, buildTaxReturnPlan } from '../../actions/elster/wizard.ts';
 import { listProjects, matchProjectByName, suggestProjects } from '../../actions/projects.ts';
 import { listSchedules } from '../../actions/recurring-schedules.ts';
 import { periodRange, reconcileStoreBatch } from '../../actions/reconcile-store.ts';
 import { customerContacts, importTimeRows, matchProjectToContact, parseLegacyTimeCsv } from '../../actions/time.ts';
 import { getOutgoingInvoicePdfBytes, getOutgoingInvoiceXml } from '../../actions/outgoing-invoices.ts';
-import { estToSteuerblatt, writeSteuerblattPdf } from '../../actions/elster/steuerblatt-pdf.ts';
 import { exportAufgabeAnlagen } from '../../actions/elster/aufgabe-anlagen.ts';
 import { listOpenItems } from '../../actions/fristen.ts';
 import { buildFristenReminder } from '../../actions/fristen-reminder.ts';
 import { sendDesktopNotification } from '../../notify/desktop.ts';
-import { estReport } from '../../actions/elster/est.ts';
-import { loadPaperlessConfig, resolveEntityElster, resolveEntityEst } from '../../config/index.ts';
+import { loadPaperlessConfig } from '../../config/index.ts';
 import { loadManifest } from '../../config/manifest.ts';
-import { defaultEntityFor, requireEntity, resolveEntityAccounts } from '../../config/entities.ts';
-import { transactionsSummary } from '@steuererklaerung/store';
+import { defaultEntityFor, requireEntity } from '../../config/entities.ts';
 import { defineCatalogAction } from './group.ts';
+import { ensureFolderOf, exportDir, exportPath, fileSize, summarize } from './export-files.ts';
+import {
+    accountKeysSchema,
+    accountsOf,
+    businessEntitySchema,
+    elsterOf,
+    reportEntity,
+    taxYearSchema,
+} from './report-scope.ts';
 import * as s from './schemas.ts';
-
-// ── The helpers every file-producing action shares ───────────────────────────────────────────────
-
-/**
- * Where a derived file goes when the caller names no path: the workspace's **export directory**.
- *
- * `<dataDir>/exports/` — the data directory is the app's own, so the file lands beside the ledger
- * it was derived from and never in the user's documents folder. The directory is created on demand.
- */
-export function exportDir(): string {
-    return `${defaultDataDir()}/exports`;
-}
-
-/** The file name a derived file gets, when the caller names no path. */
-function exportPath(name: string): string {
-    return `${exportDir()}/${name}`;
-}
-
-/**
- * The size of a written file, in bytes — the answer says how big the file is without carrying it.
- */
-function fileSize(path: string): number {
-    try {
-        // The size is read through the filesystem, so the answer stays honest for a file that was
-        // already there (a second export over the first one).
-        return statSync(path).size;
-    } catch {
-        return 0;
-    }
-}
-
-/** A one-line summary of what was written — the agent's proof that the write happened. */
-function summarize(label: string, path: string, size: number, extra?: string): string {
-    const kb = size >= 1024 ? `${(size / 1024).toFixed(1)} kB` : `${size} B`;
-    return extra ? `${label} → ${path} (${kb}) — ${extra}` : `${label} → ${path} (${kb})`;
-}
 
 /**
  * The entity a command acts on: an explicit one wins (and fails loudly when it does not exist),
@@ -127,23 +92,6 @@ function entityFor(entityId: string | undefined, kind?: 'privat' | 'gewerbe'): {
     return { id: entity.id, kind: entity.kind };
 }
 
-/** The account scope of a filing command: the explicit keys, else the entity's own accounts. */
-function accountScopeFor(entityId: string | undefined, accountKeys: string[] | undefined): string[] | undefined {
-    if (accountKeys?.length) return accountKeys;
-    const manifest = loadManifest();
-    const entity = entityId ? manifest.entities.find((e) => e.id === entityId) : defaultEntityFor(manifest);
-    if (!entity) return undefined;
-    const storeKeys = transactionsSummary().accounts.map((a) => a.accountKey);
-    const resolved = resolveEntityAccounts(entity, storeKeys);
-    if (resolved.length === 0) {
-        throw new Error(
-            `Entity "${entity.id}" has no accounts in the store (accounts: ${entity.accounts.join(', ') || '—'}). ` +
-                'Import the transactions first, or give the account keys explicitly.',
-        );
-    }
-    return resolved;
-}
-
 /** Filename-safe timestamp for the backup file. */
 function formatNow(date: Date): string {
     return date.toISOString().replace(/[:.]/g, '-');
@@ -152,7 +100,7 @@ function formatNow(date: Date): string {
 // ── The actions ───────────────────────────────────────────────────────────────────────────────────
 
 /**
- * The catalog actions of the parity gaps, slice 3.
+ * The catalog actions of the CLI gaps, slice 3.
  *
  * They are returned as a list, not registered one by one: the catalog's own index registers them,
  * so the names live in one place and the definitions stay together.
@@ -274,137 +222,11 @@ const GAP_ACTIONS_3 = {
         },
     }),
 
-    // ── The private ESt: the intake writes ────────────────────────────────────────────────────────
-
-    /**
-     * Write the household/separation timeline of a child into the ESt config. The CLI's
-     * `elster est intake-haushalt` calls the same `applyHaushalt`.
-     */
-    est_intake_haushalt: defineCatalogAction({
-        group: 'elster',
-        name: 'est_intake_haushalt',
-        description:
-            'Write the household/separation timeline of one child into the private income tax return: the household block (KBK) and the months the child lived with you. One timeline feeds both — the §24b months are derived from it. Returns the derived months and the notes.',
-        schemaVersion: 1,
-        input: z.object({
-            entityId: s.entityIdSchema.optional().describe('The entity to write to. Default: the "privat" entity.'),
-            year: z.number().int().min(1990).max(2100).describe('The tax year the answers belong to, e.g. 2025.'),
-            kindIdnr: z.string().min(1).describe('The IdNr of the child, as it stands in the ESt config.'),
-            getrenntGelebt: z.boolean().describe('Did the parents live APART during the year (at least for a while)?'),
-            getrenntAb: z
-                .string()
-                .optional()
-                .describe('The first month of the separation ("YYYY-MM"). Empty: from January.'),
-            getrenntBis: z
-                .string()
-                .optional()
-                .describe('The last month of the separation ("YYYY-MM"). Empty: through December.'),
-            kindBeiWem: z
-                .enum(['ich', 'anderer'])
-                .optional()
-                .describe('Whom the child lived with during the separation. Default: "ich".'),
-            kindImGemeinsamenHaushalt: z
-                .boolean()
-                .optional()
-                .describe('Did the child belong to the household during a SHARED household? Default: true.'),
-            setEntlastung: z
-                .boolean()
-                .optional()
-                .describe('Also write the derived §24b months into the tax return’s single-parent block.'),
-        }),
-        effects: 'local',
-        onCopy: 'live',
-        run: (input) => {
-            const entity = entityFor(input.entityId, 'privat');
-            const derived = applyHaushalt(entity.id, input.year, input.kindIdnr, {
-                getrenntGelebt: input.getrenntGelebt,
-                getrenntAb: input.getrenntAb,
-                getrenntBis: input.getrenntBis,
-                kindBeiWem: input.kindBeiWem,
-                kindImGemeinsamenHaushalt: input.kindImGemeinsamenHaushalt,
-            });
-            if (input.setEntlastung === true) {
-                applyEntlastungAlleinerziehende(entity.id, input.year, {
-                    alleinstehendMitKind: derived.alleinstehend_monate > 0,
-                    von: derived.alleinstehend_von,
-                    bis: derived.alleinstehend_bis,
-                    kindIdnr: input.kindIdnr,
-                });
-            }
-            return {
-                entityId: entity.id,
-                year: input.year,
-                kindIdnr: input.kindIdnr,
-                alleinstehendMonate: derived.alleinstehend_monate,
-                haushalt: derived.haushalt ?? null,
-                hinweise: derived.hinweise,
-                entlastungWritten: input.setEntlastung === true,
-            };
-        },
-    }),
-
-    /**
-     * Write the childcare costs of a child into the ESt config. The CLI's
-     * `elster est intake-kinderbetreuung` calls the same `applyKinderbetreuung`.
-     */
-    est_intake_kinderbetreuung: defineCatalogAction({
-        group: 'elster',
-        name: 'est_intake_kinderbetreuung',
-        description:
-            'Write the childcare costs of one child into the private income tax return: the provider, the period, the amount and the share that is yours. The costs are deductible only ONCE per child across both parents — say who deducts them ("ich", "anderer" or "haelftig"). Returns the entry and the notes.',
-        schemaVersion: 1,
-        input: z.object({
-            entityId: s.entityIdSchema.optional().describe('The entity to write to. Default: the "privat" entity.'),
-            year: z.number().int().min(1990).max(2100).describe('The tax year the answers belong to, e.g. 2025.'),
-            kindIdnr: z.string().min(1).describe('The IdNr of the child, as it stands in the ESt config.'),
-            hatKosten: z
-                .boolean()
-                .describe('Were there deductible childcare costs (nursery, after-school club, childminder)?'),
-            dienstleister: z.string().optional().describe('The name of the provider, e.g. the nursery.'),
-            betragGesamt: z
-                .number()
-                .optional()
-                .describe('The total for the year in € — what BOTH parents paid together (the care portion only).'),
-            zeitraumVon: z.string().optional().describe('The period from, "TT.MM". Default: 01.01.'),
-            zeitraumBis: z.string().optional().describe('The period to, "TT.MM". Default: 31.12.'),
-            kindImHaushalt: z
-                .boolean()
-                .optional()
-                .describe('Did the child belong to YOUR household during the period? Default: true.'),
-            abzug: z
-                .enum(['ich', 'anderer', 'haelftig'])
-                .describe('Who deducts the costs: "ich" (all), "anderer" (none) or "haelftig" (half).'),
-        }),
-        effects: 'local',
-        onCopy: 'live',
-        run: (input) => {
-            const entity = entityFor(input.entityId, 'privat');
-            const derived = applyKinderbetreuung(entity.id, input.year, input.kindIdnr, {
-                hatKosten: input.hatKosten,
-                dienstleister: input.dienstleister,
-                betragGesamt: input.betragGesamt,
-                zeitraumVon: input.zeitraumVon,
-                zeitraumBis: input.zeitraumBis,
-                kindImHaushalt: input.kindImHaushalt,
-                abzug: input.abzug,
-            });
-            return {
-                entityId: entity.id,
-                year: input.year,
-                kindIdnr: input.kindIdnr,
-                eintrag: derived.eintrag,
-                hinweise: derived.hinweise,
-            };
-        },
-    }),
-
     /**
      * Record (or take back) the bookkeeping decision for one transaction — WITH its decision log.
      *
      * The catalog already had a `record_classification_decision` (the write without the log), and a
-     * separate `remove_classification_decision`. The CLI's `elster reclassify` does both in one
-     * go and SHOWS the log, so this action is the one the parity row points at: it records or
-     * removes the decision and always returns the log with it.
+     * separate `remove_classification_decision`. This one does both and always answers with the log.
      */
     record_classification_decision_with_log: defineCatalogAction({
         group: 'elster',
@@ -464,124 +286,59 @@ const GAP_ACTIONS_3 = {
 
     // ── The filing: the wizard, the Prüfblatt, the Aufgabebilanz ───────────────────────────────────
 
-    /**
-     * The step-by-step readiness plan for a tax year. The CLI's `elster wizard` calls the same
-     * `buildTaxReturnPlan`.
-     */
+    /** The step-by-step readiness plan for a tax year. */
     tax_return_plan: defineCatalogAction({
         group: 'filing',
         name: 'tax_return_plan',
         description:
-            'Build the step-by-step readiness plan for a tax year: which forms are complete, which are missing and which blocks the filing. Read-only: nothing is written and nothing is journaled. Returns the plan as data.',
+            'Build the step-by-step readiness plan for a tax year: which forms are complete, which are missing and what blocks the filing. For a private entity it is the plan of the income tax return. Read-only: nothing is written and nothing is journaled. Returns the plan as data.',
         schemaVersion: 1,
         input: z.object({
-            entityId: s.entityIdSchema
-                .optional()
-                .describe('The entity to plan for. Default: the default business entity.'),
-            year: z.number().int().min(1990).max(2100).describe('The tax year to plan, e.g. 2025.'),
-            accountKeys: z
-                .array(z.string())
-                .optional()
-                .describe('The store account keys to sum. Omit for the entity’s own accounts.'),
+            entityId: businessEntitySchema,
+            year: taxYearSchema,
+            accountKeys: accountKeysSchema,
         }),
         effects: 'read',
         requiresCapability: 'electronicFiling',
         network: true,
         run: async (input) => {
-            const entity = entityFor(input.entityId);
-            const elster = resolveEntityElster(entity.id);
-            if (!elster) {
-                throw new Error(`Entity "${entity.id}" has no ELSTER config (the elster section is missing).`);
-            }
-            return buildTaxReturnPlan(loadPaperlessConfig(), elster, input.year, {
-                accountKeys: accountScopeFor(entity.id, input.accountKeys),
-            });
+            const entity = reportEntity(input.entityId, 'business');
+            const accountKeys = accountsOf(entity, input.accountKeys);
+            if (entity.est) return buildEstPlan(entity.est, input.year, { accountKeys });
+            const elster = elsterOf(entity);
+            const agg = await yearAggregate({ entityId: entity.id, year: input.year, elster, accountKeys });
+            return buildTaxReturnPlan(loadPaperlessConfig(), elster, input.year, { accountKeys, agg });
         },
     }),
 
-    /**
-     * The ESt as a Prüfblatt — the datasheet the tax office uses, as a PDF file. The CLI's
-     * `elster est pruefblatt` calls the same `estToSteuerblatt` and the same `writeSteuerblattPdf`.
-     */
-    est_pruefblatt: defineCatalogAction({
-        group: 'elster',
-        name: 'est_pruefblatt',
-        description:
-            'Write the Prüfblatt of the private income tax return as a PDF: the datasheet with the income, the deductions, the tax and the refund, section by section. The file goes to the output path you name, or into the workspace’s export directory. Returns the path, the size and a one-line summary.',
-        schemaVersion: 1,
-        input: z.object({
-            entityId: s.entityIdSchema.optional().describe('The entity to report on. Default: the "privat" entity.'),
-            year: z.number().int().min(1990).max(2100).describe('The tax year the report is about, e.g. 2025.'),
-            accountKeys: z
-                .array(z.string())
-                .optional()
-                .describe('The store account keys to sum. Omit for the entity’s own accounts.'),
-            outputPath: z
-                .string()
-                .optional()
-                .describe('The file to write the PDF to. Omit for a name in the workspace’s export directory.'),
-        }),
-        effects: 'local',
-        onCopy: 'here',
-        run: async (input) => {
-            const entity = entityFor(input.entityId, 'privat');
-            const config = resolveEntityEst(entity.id);
-            if (!config) {
-                throw new Error(`Entity "${entity.id}" has no ESt config (the est section is missing).`);
-            }
-            const report = estReport(config, input.year, {
-                accountKeys: accountScopeFor(entity.id, input.accountKeys),
-            });
-            const path = input.outputPath ?? exportPath(`est-${entity.id}-${input.year}-pruefblatt.pdf`);
-            mkdirSync(dirname(path), { recursive: true });
-            await writeSteuerblattPdf(estToSteuerblatt(report, config), path);
-            const size = fileSize(path);
-            return {
-                entityId: entity.id,
-                year: input.year,
-                path,
-                size,
-                written: true,
-                summary: summarize(`ESt-Prüfblatt ${input.year}`, path, size),
-            };
-        },
-    }),
-
-    /**
-     * The three annexes of a business closure as files. The CLI's `elster aufgabebilanz export`
-     * calls the same `exportAufgabeAnlagen`.
-     */
+    /** The three annexes of a business closure as files. */
     aufgabebilanz_export: defineCatalogAction({
         group: 'elster',
         name: 'aufgabebilanz_export',
         description:
-            'Write the three annexes of a business closure as files: the transitional profit, the balance sheet and the transitional profit statement — each as a PDF and a Markdown file. The files go to the output path you name, or into the workspace’s export directory.',
+            'Write the three annexes of a business closure as files: the capital gain, the closing balance sheet and the transitional profit, each as a PDF and a Markdown file. The files go to the output path you name, or into the workspace’s export directory.',
         schemaVersion: 1,
         input: z.object({
-            entityId: s.entityIdSchema
-                .optional()
-                .describe('The entity to report on. Default: the default business entity.'),
-            year: z.number().int().min(1990).max(2100).describe('The tax year the annexes are about, e.g. 2025.'),
+            entityId: businessEntitySchema,
+            year: taxYearSchema,
             outputPath: z
                 .string()
                 .optional()
                 .describe('The directory to write the annexes into. Omit for the workspace’s export directory.'),
-            accountKeys: z
-                .array(z.string())
-                .optional()
-                .describe('The store account keys to sum. Omit for the entity’s own accounts.'),
+            accountKeys: accountKeysSchema,
         }),
-        effects: 'local',
+        effects: 'external',
+        requiresCapability: 'taxFiling',
         onCopy: 'here',
         run: async (input) => {
-            const entity = entityFor(input.entityId);
-            const elster = resolveEntityElster(entity.id);
-            if (!elster) {
-                throw new Error(`Entity "${entity.id}" has no ELSTER config (the elster section is missing).`);
-            }
+            const entity = reportEntity(input.entityId, 'business');
+            const elster = elsterOf(entity);
+            const accountKeys = accountsOf(entity, input.accountKeys);
+            const agg = await yearAggregate({ entityId: entity.id, year: input.year, elster, accountKeys });
             const outDir = input.outputPath ?? exportDir();
             const result = await exportAufgabeAnlagen(loadPaperlessConfig(), elster, input.year, outDir, {
-                accountKeys: accountScopeFor(entity.id, input.accountKeys),
+                accountKeys,
+                agg,
             });
             const size = result.files.reduce((sum, f) => sum + fileSize(f), 0);
             return {
@@ -873,7 +630,7 @@ const GAP_ACTIONS_3 = {
                 };
             }
             const path = input.outputPath ?? exportPath(`${input.id}.pdf`);
-            mkdirSync(dirname(path), { recursive: true });
+            ensureFolderOf(path);
             writeFileSync(path, file.bytes);
             const size = fileSize(path);
             return {
@@ -920,7 +677,7 @@ const GAP_ACTIONS_3 = {
                 };
             }
             const path = input.outputPath ?? exportPath(`${input.id}.xml`);
-            mkdirSync(dirname(path), { recursive: true });
+            ensureFolderOf(path);
             writeFileSync(path, file.bytes);
             const size = fileSize(path);
             return {

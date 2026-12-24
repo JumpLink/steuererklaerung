@@ -1,7 +1,7 @@
 # The CLI generated from the catalog (step 1d-cli)
 
-Issue #304. Owner decision (2026-12-14): the CLI is **generated from the action catalog**, like
-the MCP tools in step 2c. The German commands and their German flags go away; there are **no
+Issue #304. Done. Owner decision (2026-12-14): the CLI is **generated from the action catalog**, like
+the MCP tools in step 2c. The German commands and their German flags are gone; there are **no
 aliases**. One name per action, in every frontend: `steuer list_outgoing_invoices` is the MCP tool
 `list_outgoing_invoices` is the desktop's `runAction('list_outgoing_invoices', …)`.
 
@@ -60,12 +60,12 @@ The CLI is **the person at the terminal**. So:
     it is one line per field, as usual. On a terminal the identities are typed one per line and an
     empty line ends them.
 
-## The commands without an action today
+## The commands that had no action
 
-Every exempt row of the parity table is now an action. `mcp` and `web` stay frontend commands —
-they are not actions and never will be.
+They became actions of their own. `mcp`, `web` and `serve` stay frontend commands: they are not
+actions and never will be.
 
-| Today | Becomes |
+| Was | Is |
 |---|---|
 | `approvals approve` / `approvals reject` | `decide_approval_request` — one action; it rejects, and the approval of a submission refuses with the core's own message (a submission needs a PIN, and no PIN belongs into an approval action). |
 | `backup key init` | `init_archive_key` — person-only. |
@@ -75,17 +75,17 @@ they are not actions and never will be.
 | `belege mail-passwort loeschen` | `delete_mailbox_password` — person-only. |
 | `config migrate` | `config_migrate` — person-only. |
 | `elster datenschutz` | `acknowledge_privacy` — person-only, and **grown**: the new `showOnly` shows the notice without recording a confirmation. |
-| `elster eric` | `save_eric_home` — person-only, and **grown**: the new `showStatus` answers with the ERiC in use. |
+| `elster eric` | `read_eric_status` answers with the ERiC in use; `save_eric_home` (person-only) names its folder. |
 | `elster kontoabfrage` | `query_tax_account` — **the one action with `agentOmitsSecrets`**: the tool exists, its schema drops `pin` and `keystorePath`, and the PIN comes from the store (see "The secret rule" below). |
 | `elster pin` | `manage_elster_pin` — person-only, secret field. |
 | `elster setup` | `setup_eric` — person-only. |
 | `elster signoff sign` | `sign_off_filing` — person-only (existing). |
-| `elster submit` | `submit_filing` — person-only (existing); `--check` is `check_submit_readiness`, no growth. |
+| `elster submit` | `submit_filing` — person-only (existing); `--check` is `check_submit_readiness`, `--validate-only` is `validate_filing_snapshot`. A live send asks for the PIN every time and takes no stored one. |
 | `fristen ics` | `write_deadlines_ics` — `approval: true`, so the generated command asks y/N. |
 | `fristen notify` | `notify_deadlines` — the notification stays on this machine. |
 | `invoices recurring ics` | `write_recurring_invoices_ics` — `approval: true`, so the generated command asks y/N. |
 | `invoices recurring notify` | `notify_recurring_invoices` — the notification stays on this machine. |
-| `mcp`, `web` | frontend commands, unchanged. |
+| `mcp`, `web`, `serve` | frontend commands, unchanged. |
 
 Where a German command did more than its action (several files at once, a default the action
 lacks), the action grew as a **superset**, as in step 2c — never a second action for one core
@@ -114,33 +114,13 @@ store the person filled:
 `personOnly` is not exempt by this: an action that is person-only stays out of the agent's reach,
 secret or not.
 
-## The cut
-
-Like step 2c, one PR per area, each green on its own:
-
-1. **The generator.** Commands from the catalog, flags from the schemas, `--input`, the exit
-   codes, `origin: 'cli'`, `decidedBy` from the origin, the confirmation, the secret prompt. The
-   generated commands are registered **beside** the German ones for the length of the series (as
-   the generated MCP tools were in 2c), so every consumer can switch before its old command goes.
-   A ratchet in `dev/check-cli-commands.js` counts the hand-written leaf commands (246) and only
-   lets the number fall.
-2. **The exempt rows** become actions (table above), so the generator covers them.
-3. **One PR per area** deletes the German commands of that area and switches every consumer in
-   the repo (`app/dev/*.sh`, `docs/app/`, READMEs, AGENTS.md). Gone so far: `approvals`,
-   `backup`, `belege`, `bmf-kurse`, `buchungen`, `camt-export`, `check-apis`, `commands`, `config`, `contacts`,
-   `contracts`, `demo`, `filing`, `finanzierung`, `fints`, `fristen`, `frei-verfuegbar`, `hinweise`, `invoices`,
-   `laufende-kosten`, `ledger`, `paperless`, `projects`, `qonto`, `qonto-export`, `reconcile`, `sync`, `time`, `transactions`, `umsatz-aufstellung`, `zve`.
-4. **The tear-down**: the hand-written command modules, `parity.ts` (the CLI *is* the catalog
-   then), the ratchet.
-
 ## Consumers outside this repo
 
 Scheduled jobs (systemd units, cron), MCP client configurations and scripts call the CLI by its
-command names. Because the generated commands arrive in PR 1 and the German ones leave only in a
-later PR, every outside consumer can switch in between. `steuer mcp` and `steuer web` keep their
-names.
+command names and have to switch to the action names. `steuer mcp`, `steuer web` and `steuer serve` keep
+their names.
 
-## What PR 1 showed
+## Details of the generator
 
 - A field named `input`, `stdin` or `yes` (`add_project` has `input`) clashes with the command's own
   flag. The command's flag wins; such a field is given inside `--input '{"input": …}'`.

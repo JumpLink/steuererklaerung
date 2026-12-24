@@ -6,16 +6,11 @@
  * {@link computeFeststellung}.
  */
 
-import { round2, fmtDe as fmt } from '../../lib/money.ts';
+import { round2 } from '../../lib/money.ts';
 import type { SyncConfig } from '../../config/index.ts';
 import type { ElsterConfig, ElsterGesellschafter } from '../../config/index.ts';
 import { computeFeststellung, type FeststellungResult, type Gesellschafter } from '../../elster/feststellung.ts';
-import {
-    euerReportByTransactions,
-    buildEuerKennzahlen,
-    sonderbetriebsausgabenMap,
-    buildAufgabegewinn,
-} from './euer.ts';
+import { euerReportByTransactions, sonderbetriebsausgabenMap, buildAufgabegewinn } from './euer.ts';
 import type { AufgabegewinnResult } from '../../elster/betriebsaufgabe.ts';
 import type { EuerTxAggregate } from '../../elster/euer-transactions.ts';
 
@@ -52,83 +47,4 @@ export async function feststellungReport(
         aufgabe?.aufgabegewinn ?? 0,
     );
     return { result, euer, aufgabe: aufgabe ?? undefined };
-}
-
-/** Print the Datenblatt for manual entry into Mein ELSTER. */
-export function printFeststellungDatenblatt(report: FeststellungReport, elster: ElsterConfig): void {
-    const { result, euer } = report;
-    console.log(`\nFeststellungs-Datenblatt ${result.year} — gesonderte u. einheitliche Feststellung (GbR)`);
-    console.log('='.repeat(76));
-    console.log(`Steuernummer: ${elster.tax_number}`);
-
-    const hasSbv = result.allocations.some((a) => a.sonderbetriebsausgaben !== 0);
-    const hasAufgabe = result.aufgabegewinn !== 0;
-    console.log('\nGesamthand (Einkünfte aus Gewerbebetrieb):');
-    console.log(`  Laufender Gewinn lt. EÜR ${fmt(result.totalProfit).padStart(12)} €`);
-    if (hasSbv) {
-        const sbvSum = result.allocations.reduce((s, a) => s + a.sonderbetriebsausgaben, 0);
-        console.log(`  − Sonderbetriebsausgaben ${fmt(sbvSum).padStart(12)} €`);
-        console.log(`  = Festgestellte laufende Eink. ${fmt(result.festgestellteEinkuenfte).padStart(12)} €`);
-    }
-    if (hasAufgabe) {
-        const label = result.aufgabegewinn < 0 ? '+ Aufgabeverlust (§16/§34)' : '+ Aufgabegewinn (§16/§34)';
-        console.log(`  ${label.padEnd(24)} ${fmt(result.aufgabegewinn).padStart(12)} €`);
-        console.log(`  = Einkünfte aus Gewerbebetrieb ${fmt(result.einkuenfteGesamt).padStart(12)} €`);
-    }
-
-    console.log('\nAnlage FE — Verteilung auf die Beteiligten:');
-    for (const a of result.allocations) {
-        const quote = `${(a.gesellschafter.quote * 100).toFixed(2)} %`;
-        if (hasSbv || hasAufgabe) {
-            const aufg = hasAufgabe ? ` + Aufg ${fmt(a.aufgabegewinnAnteil).padStart(9)} €` : '';
-            console.log(
-                `  ${a.gesellschafter.name.padEnd(26)} ${quote.padStart(7)}  laufend ${fmt(a.laufenderAnteil).padStart(10)} € − SBA ${fmt(a.sonderbetriebsausgaben).padStart(7)} €${aufg} = ${fmt(a.gesamtAnteil).padStart(10)} €  (IdNr ${a.gesellschafter.steuerId})`,
-            );
-        } else {
-            console.log(
-                `  ${a.gesellschafter.name.padEnd(28)} Quote ${quote.padStart(8)}   Anteil ${fmt(a.profitShare).padStart(12)} €   (IdNr ${a.gesellschafter.steuerId})`,
-            );
-        }
-    }
-    if (result.rounding.residual !== 0) {
-        console.log(`  (Rundungsrest ${fmt(result.rounding.residual)} € dem größten laufenden Anteil zugeschlagen)`);
-    }
-    if (hasAufgabe && report.aufgabe) {
-        console.log(
-            `\nBetriebsaufgabe ${report.aufgabe.datum} — Entnahme Anlagevermögen (gemeiner Wert ./. Restbuchwert):`,
-        );
-        for (const a of report.aufgabe.assets) {
-            const wer = a.uebernehmer ? ` → ${a.uebernehmer}` : '';
-            console.log(
-                a.realteilung
-                    ? `  ${a.bezeichnung.padEnd(32)} Realteilung: Buchwert ${fmt(a.restbuchwert).padStart(10)} € fortgeführt (gW ${fmt(a.gemeinerWert)} €)${wer}`
-                    : `  ${a.bezeichnung.padEnd(32)} gW ${fmt(a.gemeinerWert).padStart(10)} € − RBW ${fmt(a.restbuchwert).padStart(10)} € = ${fmt(a.gewinn).padStart(10)} €${wer}`,
-            );
-        }
-        if (report.aufgabe.assets.some((a) => a.realteilung)) {
-            console.log(
-                '  ⚠ Realteilung (§16 Abs. 3 S. 2 EStG): Sperrfrist bis 3 Jahre nach Abgabe dieser Feststellungserklärung —\n' +
-                    '    wer ein solches Wirtschaftsgut vorher veräußert oder entnimmt, versteuert rückwirkend den gemeinen Wert (S. 3).',
-            );
-        }
-        if (report.aufgabe.aufgabekosten)
-            console.log(`  − Aufgabekosten ${fmt(report.aufgabe.aufgabekosten).padStart(12)} €`);
-        console.log(
-            '  ⚠ Gemeine Werte sind eine Schätzung — bitte prüfen (Aufgabegewinn ist §16/§34-begünstigt, GewSt-frei).',
-        );
-    }
-
-    console.log('\nAnlage EÜR (als Anlage zur Feststellung) — Kennzahlen:');
-    for (const k of buildEuerKennzahlen({ income: euer.income, expenses: euer.expenses, totals: euer.totals })) {
-        console.log(`  Kz ${k.kz.padEnd(5)} ${k.label.padEnd(44)} ${fmt(k.amount).padStart(12)} €`);
-    }
-
-    if (euer.coverage.unclassified.length > 0) {
-        console.log(
-            `\n⚠ ${euer.coverage.unclassified.length} unklassifizierte Buchung(en) — vor Abgabe klären (siehe \`elster euer report --by transactions --detail\`).`,
-        );
-    }
-    console.log('\nIn Mein ELSTER: Feststellung → Gesamthand-Gewinn, je Beteiligter eine Anlage FE.');
-    console.log('Kz-Beschriftung bitte gegen die ELSTER-Formularzeilen prüfen (best-effort Mapping).');
-    console.log('');
 }

@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eu.jumplink.Steuererklaerung\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/steuererklaerung/issues\n"
-"POT-Creation-Date: 2026-12-24 19:27+0100\n"
+"POT-Creation-Date: 2026-12-24 19:59+0100\n"
 "PO-Revision-Date: 2026-10-09 19:00+0200\n"
 "Last-Translator: Steuererklärung contributors\n"
 "Language-Team: German\n"
@@ -108,7 +108,7 @@ msgstr "Dokument"
 
 #: ../app-android/app/ui/beleg-eingang-view.ts:61
 #: src/core/actions/elster/wizard.ts:261 src/core/actions/elster/wizard.ts:347
-#: src/core/actions/elster/wizard.ts:526
+#: src/core/actions/elster/wizard.ts:511
 msgid "Open settings"
 msgstr "Einstellungen öffnen"
 
@@ -516,20 +516,16 @@ msgstr[1] ""
 #: src/core/actions/elster/cross-checks.ts:327
 msgid ""
 "{n} unclassified booking — it falsifies the profit, the USt and every "
-"derived figure. Settle it before filing (elster euer report --by "
-"transactions --detail)."
+"derived figure. Settle it before filing."
 msgid_plural ""
 "{n} unclassified bookings — they falsify the profit, the USt and every "
-"derived figure. Settle them before filing (elster euer report --by "
-"transactions --detail)."
+"derived figure. Settle them before filing."
 msgstr[0] ""
 "{n} unklassifizierte Buchung — sie verfälscht Gewinn, USt und alle "
-"abgeleiteten Zahlen. Vor Abgabe klären (elster euer report --by transactions "
-"--detail)."
+"abgeleiteten Zahlen. Vor der Abgabe klären."
 msgstr[1] ""
 "{n} unklassifizierte Buchungen — sie verfälschen Gewinn, USt und alle "
-"abgeleiteten Zahlen. Vor Abgabe klären (elster euer report --by transactions "
-"--detail)."
+"abgeleiteten Zahlen. Vor der Abgabe klären."
 
 #: src/core/actions/elster/cross-checks.ts:351
 msgid ""
@@ -787,11 +783,15 @@ msgstr ""
 "Falls ja, entfällt der Entlastungsbetrag für diese Zeit — dann bist du "
 "steuerlich nicht „alleinstehend\"."
 
-#: src/core/actions/elster/est-intake.ts:150
+#: src/core/actions/elster/est-intake.ts:141
+msgid "“{value}” is not a month (YYYY-MM)."
+msgstr "„{value}“ ist kein Monat (JJJJ-MM)."
+
+#: src/core/actions/elster/est-intake.ts:162
 msgid "Not a single parent → no Entlastungsbetrag (§24b)."
 msgstr "Nicht alleinerziehend → kein Entlastungsbetrag (§24b)."
 
-#: src/core/actions/elster/est-intake.ts:156
+#: src/core/actions/elster/est-intake.ts:168
 msgid ""
 "Another adult in the household → not “alleinstehend” for tax purposes → §24b "
 "does not apply for that time."
@@ -799,7 +799,7 @@ msgstr ""
 "Eine andere volljährige Person im Haushalt → steuerlich nicht "
 "„alleinstehend\" → §24b entfällt für diese Zeit."
 
-#: src/core/actions/elster/est-intake.ts:166
+#: src/core/actions/elster/est-intake.ts:177
 msgid ""
 "No child assigned — §24b requires at least one child with a Kindergeld "
 "entitlement in the household."
@@ -807,19 +807,19 @@ msgstr ""
 "Kein Kind zugeordnet — §24b verlangt mindestens ein Kind mit "
 "Kindergeldanspruch im Haushalt."
 
-#: src/core/actions/elster/est-intake.ts:170
+#: src/core/actions/elster/est-intake.ts:181
 msgid ""
 "All year → the full Entlastungsbetrag (4,260 € + 240 € per further child)."
 msgstr ""
 "Ganzjährig → voller Entlastungsbetrag (4.260 € + 240 € je weiterem Kind)."
 
-#: src/core/actions/elster/est-intake.ts:173
+#: src/core/actions/elster/est-intake.ts:184
 msgid "{n} month as a single parent → {n}/12 of the amount."
 msgid_plural "{n} months as a single parent → {n}/12 of the amount."
 msgstr[0] "{n} Monat alleinerziehend → anteilig {n}/12."
 msgstr[1] "{n} Monate alleinerziehend → anteilig {n}/12."
 
-#: src/core/actions/elster/est-intake.ts:239
+#: src/core/actions/elster/est-intake.ts:266
 msgid ""
 "Did you have childcare costs for this child (nursery, after-school club, "
 "childminder) with an invoice and a non-cash payment?"
@@ -827,11 +827,11 @@ msgstr ""
 "Hattest du für dieses Kind Betreuungskosten (Kita, Hort, Tagesmutter) mit "
 "Rechnung und unbarer Zahlung?"
 
-#: src/core/actions/elster/est-intake.ts:248
+#: src/core/actions/elster/est-intake.ts:275
 msgid "What were the total childcare costs for the year (€)?"
 msgstr "Wie hoch waren die Betreuungskosten insgesamt im Jahr (€)?"
 
-#: src/core/actions/elster/est-intake.ts:249
+#: src/core/actions/elster/est-intake.ts:276
 msgid ""
 "The full amount both parents paid together — only the care portion itself "
 "(without meals)."
@@ -839,27 +839,27 @@ msgstr ""
 "Der volle Betrag, den beide Eltern zusammen gezahlt haben — nur der reine "
 "Betreuungsanteil (ohne Verpflegung)."
 
-#: src/core/actions/elster/est-intake.ts:256
+#: src/core/actions/elster/est-intake.ts:283
 msgid "Did the child belong to your household during that period?"
 msgstr "Gehörte das Kind in dem Zeitraum zu deinem Haushalt?"
 
-#: src/core/actions/elster/est-intake.ts:263
+#: src/core/actions/elster/est-intake.ts:290
 msgid "Who deducts the costs?"
 msgstr "Wer zieht die Kosten steuerlich ab?"
 
-#: src/core/actions/elster/est-intake.ts:265
+#: src/core/actions/elster/est-intake.ts:292
 msgid "Only me"
 msgstr "Nur ich"
 
-#: src/core/actions/elster/est-intake.ts:266
+#: src/core/actions/elster/est-intake.ts:293
 msgid "Only the other parent"
 msgstr "Nur der andere Elternteil"
 
-#: src/core/actions/elster/est-intake.ts:267
+#: src/core/actions/elster/est-intake.ts:294
 msgid "Half each"
 msgstr "Hälftig (jeder die Hälfte)"
 
-#: src/core/actions/elster/est-intake.ts:270
+#: src/core/actions/elster/est-intake.ts:297
 msgid ""
 "Childcare costs are deductible only ONCE per child across both parents — the "
 "Finanzamt cross-checks both returns."
@@ -867,11 +867,11 @@ msgstr ""
 "Betreuungskosten sind nur EINMAL je Kind über beide Eltern abziehbar — das "
 "Finanzamt gleicht beide Erklärungen ab."
 
-#: src/core/actions/elster/est-intake.ts:285
+#: src/core/actions/elster/est-intake.ts:312
 msgid "No deductible childcare costs entered."
 msgstr "Keine abzugsfähigen Kinderbetreuungskosten angegeben."
 
-#: src/core/actions/elster/est-intake.ts:291
+#: src/core/actions/elster/est-intake.ts:318
 msgid ""
 "The child did not belong to your household during that period → you cannot "
 "deduct the costs (§10 Nr. 5)."
@@ -879,7 +879,7 @@ msgstr ""
 "Das Kind gehörte in dem Zeitraum nicht zu deinem Haushalt → du kannst die "
 "Kosten nicht abziehen (§10 Nr. 5)."
 
-#: src/core/actions/elster/est-intake.ts:299
+#: src/core/actions/elster/est-intake.ts:326
 msgid ""
 "The other parent deducts the costs in full → 0 € on your side (a double "
 "deduction is ruled out)."
@@ -887,7 +887,7 @@ msgstr ""
 "Der andere Elternteil zieht die Kosten voll ab → bei dir 0 € (ein "
 "Doppelabzug ist ausgeschlossen)."
 
-#: src/core/actions/elster/est-intake.ts:305
+#: src/core/actions/elster/est-intake.ts:332
 msgid ""
 "Split in half — the other parent deducts the other half; together never more "
 "than the total."
@@ -895,7 +895,7 @@ msgstr ""
 "Hälftige Aufteilung — der andere Elternteil zieht die andere Hälfte ab; "
 "zusammen nie mehr als der Gesamtbetrag."
 
-#: src/core/actions/elster/est-intake.ts:311
+#: src/core/actions/elster/est-intake.ts:338
 msgid ""
 "You deduct the costs in full → the other parent must NOT also deduct them "
 "(the Finanzamt cross-checks both returns)."
@@ -903,11 +903,11 @@ msgstr ""
 "Du ziehst die Kosten voll ab → der andere Elternteil darf sie NICHT auch "
 "abziehen (das Finanzamt gleicht beide Erklärungen ab)."
 
-#: src/core/actions/elster/est-intake.ts:343
+#: src/core/actions/elster/est-intake.ts:370
 msgid "No child with IdNr “{idnr}” in the est config."
 msgstr "Kein Kind mit IdNr '{idnr}' in der est-Config."
 
-#: src/core/actions/elster/est-intake.ts:355
+#: src/core/actions/elster/est-intake.ts:382
 msgid ""
 "The child with IdNr “{idnr}” has no entry for {year} yet. Enter the yearly "
 "Kindergeld claim for {year} first (Settings → Children)."
@@ -916,7 +916,7 @@ msgstr ""
 "zuerst den jährlichen Kindergeld-Anspruch für {year} eintragen "
 "(Einstellungen → Kinder)."
 
-#: src/core/actions/elster/est-intake.ts:428
+#: src/core/actions/elster/est-intake.ts:455
 msgid ""
 "Did you (the child’s parents) live apart during the year — at least for a "
 "while, no longer sharing a household?"
@@ -924,21 +924,21 @@ msgstr ""
 "Habt ihr (die Eltern des Kindes) im Jahr — zumindest zeitweise — getrennt "
 "gelebt, also keinen gemeinsamen Haushalt mehr geführt?"
 
-#: src/core/actions/elster/est-intake.ts:436
+#: src/core/actions/elster/est-intake.ts:463
 msgid "From which month did you live apart?"
 msgstr "Ab welchem Monat habt ihr getrennt gelebt?"
 
-#: src/core/actions/elster/est-intake.ts:437
+#: src/core/actions/elster/est-intake.ts:464
 msgid "For example the month the other parent moved out. Empty = from January."
 msgstr ""
 "z. B. der Monat, in dem der andere Elternteil ausgezogen ist. Leer = ab "
 "Januar."
 
-#: src/core/actions/elster/est-intake.ts:444
+#: src/core/actions/elster/est-intake.ts:471
 msgid "Until which month did the separation last?"
 msgstr "Bis zu welchem Monat dauerte die Trennung?"
 
-#: src/core/actions/elster/est-intake.ts:446
+#: src/core/actions/elster/est-intake.ts:473
 msgid ""
 "Empty = through the end of the year. Only fill this in if you shared a "
 "household again in the same year."
@@ -946,19 +946,19 @@ msgstr ""
 "Leer = bis Jahresende. Nur ausfüllen, wenn ihr im selben Jahr wieder einen "
 "gemeinsamen Haushalt gebildet habt."
 
-#: src/core/actions/elster/est-intake.ts:454
+#: src/core/actions/elster/est-intake.ts:481
 msgid "Who did the child live with during the separation?"
 msgstr "Bei wem lebte das Kind während der Trennung?"
 
-#: src/core/actions/elster/est-intake.ts:456
+#: src/core/actions/elster/est-intake.ts:483
 msgid "With me"
 msgstr "Bei mir"
 
-#: src/core/actions/elster/est-intake.ts:457
+#: src/core/actions/elster/est-intake.ts:484
 msgid "With the other parent"
 msgstr "Beim anderen Elternteil"
 
-#: src/core/actions/elster/est-intake.ts:459
+#: src/core/actions/elster/est-intake.ts:486
 msgid ""
 "The §24b months only count for the parent whose household the child belonged "
 "to."
@@ -966,12 +966,12 @@ msgstr ""
 "Nur beim Elternteil, zu dessen Haushalt das Kind gehörte, zählen die §24b-"
 "Monate."
 
-#: src/core/actions/elster/est-intake.ts:464
+#: src/core/actions/elster/est-intake.ts:491
 msgid "Did the child belong to your household while you shared one?"
 msgstr ""
 "Gehörte das Kind während eines gemeinsamen Haushalts zu eurem Haushalt?"
 
-#: src/core/actions/elster/est-intake.ts:465
+#: src/core/actions/elster/est-intake.ts:492
 msgid ""
 "Before/after the separation — or the whole year if you lived together. "
 "Almost always yes."
@@ -979,7 +979,7 @@ msgstr ""
 "Vor/nach der Trennung — bzw. das ganze Jahr, wenn ihr zusammengelebt habt. "
 "Fast immer ja."
 
-#: src/core/actions/elster/est-intake.ts:493
+#: src/core/actions/elster/est-intake.ts:521
 msgid ""
 "No separation during the year → a shared household throughout; §24b (single "
 "parents) does not apply."
@@ -987,14 +987,14 @@ msgstr ""
 "Keine Trennung im Jahr → durchgehend gemeinsamer Haushalt; §24b "
 "(Alleinerziehende) entfällt."
 
-#: src/core/actions/elster/est-intake.ts:507
+#: src/core/actions/elster/est-intake.ts:533
 msgid ""
 "The separation ends before it starts — the months were swapped; please check."
 msgstr ""
 "Trennungs-Ende liegt vor dem -Beginn — die Monate wurden getauscht; bitte "
 "prüfen."
 
-#: src/core/actions/elster/est-intake.ts:521
+#: src/core/actions/elster/est-intake.ts:547
 msgid ""
 "A shared household again after the separation (from month {month}) — the KBK "
 "block can only carry ONE “shared” period; please add the second one in the "
@@ -1004,7 +1004,7 @@ msgstr ""
 "Block kann nur EINEN „gemeinsam\"-Zeitraum tragen; den zweiten bitte im "
 "Einstellungen-UI ergänzen."
 
-#: src/core/actions/elster/est-intake.ts:537
+#: src/core/actions/elster/est-intake.ts:563
 msgid ""
 "The child was with the other parent during the separation → no §24b months "
 "on your side."
@@ -1012,7 +1012,7 @@ msgstr ""
 "Kind während der Trennung beim anderen Elternteil → keine §24b-Monate bei "
 "dir."
 
-#: src/core/actions/elster/est-intake.ts:546
+#: src/core/actions/elster/est-intake.ts:572
 msgid ""
 "The child was with you during the separation → {n} month as a single parent "
 "(§24b: {n}/12)."
@@ -1026,7 +1026,7 @@ msgstr[1] ""
 "Kind bei dir während der Trennung → {n} Monate alleinstehend (§24b anteilig "
 "{n}/12)."
 
-#: src/core/actions/elster/est-intake.ts:605
+#: src/core/actions/elster/est-intake.ts:631
 msgid ""
 "Did you receive or repay tax-free Lohnersatzleistungen during the year "
 "(Elterngeld, Arbeitslosengeld, Krankengeld, Mutterschaftsgeld …)?"
@@ -1034,7 +1034,7 @@ msgstr ""
 "Hast du im Jahr steuerfreie Lohnersatzleistungen bezogen oder zurückgezahlt "
 "(Elterngeld, Arbeitslosengeld, Krankengeld, Mutterschaftsgeld …)?"
 
-#: src/core/actions/elster/est-intake.ts:608
+#: src/core/actions/elster/est-intake.ts:634
 msgid ""
 "These benefits are tax-free but raise the tax rate on your remaining income "
 "(Progressionsvorbehalt §32b)."
@@ -1042,22 +1042,22 @@ msgstr ""
 "Diese Leistungen sind steuerfrei, erhöhen aber den Steuersatz auf dein "
 "übriges Einkommen (Progressionsvorbehalt §32b)."
 
-#: src/core/actions/elster/est-intake.ts:617
+#: src/core/actions/elster/est-intake.ts:643
 msgid "How much did you receive this year (€)?"
 msgstr "Wie viel hast du in diesem Jahr erhalten (€)?"
 
-#: src/core/actions/elster/est-intake.ts:618
+#: src/core/actions/elster/est-intake.ts:644
 msgid ""
 "The amount received in the calendar year. 0 if you only repaid this year."
 msgstr ""
 "Der im Kalenderjahr zugeflossene Betrag. 0, wenn du in diesem Jahr nur "
 "zurückgezahlt hast."
 
-#: src/core/actions/elster/est-intake.ts:626
+#: src/core/actions/elster/est-intake.ts:652
 msgid "How much did you repay this year (€)?"
 msgstr "Wie viel hast du in diesem Jahr zurückgezahlt (€)?"
 
-#: src/core/actions/elster/est-intake.ts:628
+#: src/core/actions/elster/est-intake.ts:654
 msgid ""
 "For example Elterngeld from last year that you repay in instalments or in "
 "full. 0 if there was no repayment."
@@ -1065,11 +1065,11 @@ msgstr ""
 "z. B. Elterngeld aus dem Vorjahr, das du in Raten oder komplett "
 "zurückzahlst. 0, wenn keine Rückzahlung."
 
-#: src/core/actions/elster/est-intake.ts:642
+#: src/core/actions/elster/est-intake.ts:668
 msgid "No Lohnersatzleistungen → no Progressionsvorbehalt (§32b)."
 msgstr "Keine Lohnersatzleistungen → kein Progressionsvorbehalt (§32b)."
 
-#: src/core/actions/elster/est-intake.ts:654
+#: src/core/actions/elster/est-intake.ts:680
 msgid ""
 "The repayment is larger (net {amount} €) → a negative Progressionsvorbehalt "
 "lowers the tax rate."
@@ -1077,7 +1077,7 @@ msgstr ""
 "Rückzahlung überwiegt (netto {amount} €) → negativer Progressionsvorbehalt "
 "senkt den Steuersatz."
 
-#: src/core/actions/elster/est-intake.ts:662
+#: src/core/actions/elster/est-intake.ts:688
 msgid ""
 "net {amount} € tax-free, but they raise the tax rate on your remaining "
 "income."
@@ -1085,13 +1085,13 @@ msgstr ""
 "netto {amount} € steuerfrei, erhöhen aber den Steuersatz auf dein übriges "
 "Einkommen."
 
-#: src/core/actions/elster/est-intake.ts:666
+#: src/core/actions/elster/est-intake.ts:692
 msgid "received and repaid cancel each other out → no effect on the tax rate."
 msgstr ""
 "erhalten und zurückgezahlt gleichen sich aus → keine Auswirkung auf den "
 "Steuersatz."
 
-#: src/core/actions/elster/est-intake.ts:667
+#: src/core/actions/elster/est-intake.ts:693
 msgid ""
 "What counts is the year of receipt/payment (§11) — repayments count in the "
 "year they are paid."
@@ -1099,81 +1099,129 @@ msgstr ""
 "Maßgeblich ist das ZUFLUSS-/ABFLUSSJAHR (§11) — Rückzahlungen zählen im Jahr "
 "der Zahlung."
 
-#: src/core/actions/elster/explain.ts:264
+#: src/core/actions/elster/explain.ts:263
 #: src/frontends/desktop/views/steuer-view.ts:212
 msgid "Business income (net)"
 msgstr "Betriebseinnahmen (netto)"
 
-#: src/core/actions/elster/explain.ts:266
+#: src/core/actions/elster/explain.ts:265
 #: src/frontends/desktop/views/steuer-view.ts:213
 msgid "Business expenses (net)"
 msgstr "Betriebsausgaben (netto)"
 
-#: src/core/actions/elster/explain.ts:268
+#: src/core/actions/elster/explain.ts:267
 msgid "Profit (income − expenses)"
 msgstr "Gewinn (Einnahmen − Ausgaben)"
 
-#: src/core/actions/elster/explain.ts:270
+#: src/core/actions/elster/explain.ts:269
 msgid "USt-Zahllast (VAT − Vorsteuer)"
 msgstr "USt-Zahllast (USt − Vorsteuer)"
 
-#: src/core/actions/elster/explain.ts:305
+#: src/core/actions/elster/explain.ts:304
 msgid ""
-"No income category for “{id}” in {year}. Available refs: elster explain --"
-"year {year} --list."
+"No income category for “{id}” in {year}. `explain_figure` with `list` names "
+"the ones there are."
 msgstr ""
-"Keine Einnahmen-Kategorie für „{id}“ in {year} gefunden. Verfügbare Refs: "
-"elster explain --year {year} --list."
+"Keine Einnahmen-Kategorie für „{id}“ in {year} gefunden. `explain_figure` "
+"mit `list` nennt die vorhandenen."
 
-#: src/core/actions/elster/explain.ts:308
+#: src/core/actions/elster/explain.ts:307
 msgid ""
-"No expense category for “{id}” in {year}. Available refs: elster explain --"
-"year {year} --list."
+"No expense category for “{id}” in {year}. `explain_figure` with `list` names "
+"the ones there are."
 msgstr ""
-"Keine Ausgaben-Kategorie für „{id}“ in {year} gefunden. Verfügbare Refs: "
-"elster explain --year {year} --list."
+"Keine Ausgaben-Kategorie für „{id}“ in {year} gefunden. `explain_figure` mit "
+"`list` nennt die vorhandenen."
 
-#: src/core/actions/elster/explain.ts:320
+#: src/core/actions/elster/explain.ts:319
 msgid "{n} category ({id})"
 msgid_plural "{n} categories ({id})"
 msgstr[0] "{n} Kategorie ({id})"
 msgstr[1] "{n} Kategorien ({id})"
 
-#: src/core/actions/elster/explain.ts:328
+#: src/core/actions/elster/explain.ts:327
 msgid "Σ {n} booking, net"
 msgid_plural "Σ {n} bookings, net"
 msgstr[0] "Σ {n} Buchung, netto"
 msgstr[1] "Σ {n} Buchungen, netto"
 
-#: src/core/actions/elster/explain.ts:366
+#: src/core/actions/elster/explain.ts:365
 msgid "Σ {n} bookings across {cats} category, net"
 msgid_plural "Σ {n} bookings across {cats} categories, net"
 msgstr[0] "Σ {n} Buchungen über {cats} Kategorie, netto"
 msgstr[1] "Σ {n} Buchungen über {cats} Kategorien, netto"
 
-#: src/core/actions/elster/explain.ts:387
+#: src/core/actions/elster/explain.ts:386
 msgid "Business income ({income}) − business expenses ({expenses})"
 msgstr "Betriebseinnahmen ({income}) − Betriebsausgaben ({expenses})"
 
-#: src/core/actions/elster/explain.ts:394
+#: src/core/actions/elster/explain.ts:393
 msgid "Business income"
 msgstr "Betriebseinnahmen"
 
-#: src/core/actions/elster/explain.ts:400
+#: src/core/actions/elster/explain.ts:399
 msgid "Business expenses"
 msgstr "Betriebsausgaben"
 
-#: src/core/actions/elster/explain.ts:417
+#: src/core/actions/elster/explain.ts:416
 msgid "USt collected ({collected}) − Vorsteuer ({input})"
 msgstr "vereinnahmte USt ({collected}) − Vorsteuer ({input})"
 
-#: src/core/actions/elster/explain.ts:422 src/core/actions/elster/wizard.ts:200
+#: src/core/actions/elster/explain.ts:421 src/core/actions/elster/wizard.ts:200
 msgid "USt collected"
 msgstr "Vereinnahmte USt"
 
-#: src/core/actions/elster/explain.ts:423
+#: src/core/actions/elster/explain.ts:422
 msgid "Vorsteuer paid"
 msgstr "Gezahlte Vorsteuer"
+
+#: src/core/actions/elster/form-build.ts:83
+msgid "{n} booking has no category yet. Settle it before you file."
+msgid_plural "{n} bookings have no category yet. Settle them before you file."
+msgstr[0] "{n} Buchung hat noch keine Kategorie. Kläre sie vor der Abgabe."
+msgstr[1] "{n} Buchungen haben noch keine Kategorie. Kläre sie vor der Abgabe."
+
+#: src/core/actions/elster/form-build.ts:100
+msgid ""
+"Outgoing invoices without a net or tax amount: {ids}. Fill them in first."
+msgstr ""
+"Ausgangsrechnungen ohne Netto- oder Steuerbetrag: {ids}. Trage die Beträge "
+"zuerst ein."
+
+#: src/core/actions/elster/form-build.ts:106
+msgid "Incoming invoices without a tax amount: {ids}. Fill them in first."
+msgstr ""
+"Eingangsrechnungen ohne Steuerbetrag: {ids}. Trage die Beträge zuerst ein."
+
+#: src/core/actions/elster/form-build.ts:114
+msgid ""
+"Document #{id} is not in the figures: there is no BMF exchange rate for "
+"{currency} in {month}. Import the rates first."
+msgstr ""
+"Dokument #{id} fehlt in den Zahlen: Für {currency} gibt es im Monat {month} "
+"keinen BMF-Umrechnungskurs. Importiere zuerst die Kurse."
+
+#: src/core/actions/elster/form-build.ts:121
+msgid "Document #{id}: the bank booked {bank} €, the invoice says {invoice} €."
+msgstr ""
+"Dokument #{id}: Die Bank hat {bank} € gebucht, auf der Rechnung stehen "
+"{invoice} €."
+
+#: src/core/actions/elster/form-build.ts:130
+msgid ""
+"Document #{id}: the invoice is in {invoice}, the booking in {bank}. The "
+"amounts were not compared."
+msgstr ""
+"Dokument #{id}: Die Rechnung ist in {invoice}, die Buchung in {bank}. Die "
+"Beträge wurden nicht verglichen."
+
+#: src/core/actions/elster/form-build.ts:140
+msgid ""
+"Linked to a booking, but without its amount or currency: {ids}. Match them "
+"with the bank again."
+msgstr ""
+"Mit einer Buchung verknüpft, aber ohne deren Betrag oder Währung: {ids}. "
+"Gleiche sie noch einmal mit der Bank ab."
 
 #: src/core/actions/elster/privacy-ack.ts:71
 msgid ""
@@ -1219,34 +1267,34 @@ msgstr ""
 "Supportfall können sie nach deiner ausdrücklichen Erlaubnis an den "
 "Softwarehersteller übermittelt werden."
 
-#: src/core/actions/elster/signoffs.ts:101
+#: src/core/actions/elster/signoffs.ts:107
 msgid ""
 "The release points at an outdated snapshot state — please release again."
 msgstr ""
 "Freigabe bezieht sich auf einen veralteten Snapshot-Stand — bitte neu "
 "freigeben."
 
-#: src/core/actions/elster/signoffs.ts:114
+#: src/core/actions/elster/signoffs.ts:120
 msgid "No filing snapshot present."
 msgstr "Kein Filing-Snapshot vorhanden."
 
-#: src/core/actions/elster/signoffs.ts:117
-#: src/core/actions/elster/signoffs.ts:169
+#: src/core/actions/elster/signoffs.ts:123
+#: src/core/actions/elster/signoffs.ts:175
 msgid "No release (sign-off) present."
 msgstr "Keine Freigabe (sign-off) vorhanden."
 
-#: src/core/actions/elster/signoffs.ts:120
+#: src/core/actions/elster/signoffs.ts:126
 msgid "The release has been revoked."
 msgstr "Freigabe wurde widerrufen."
 
-#: src/core/actions/elster/signoffs.ts:129
+#: src/core/actions/elster/signoffs.ts:135
 msgid ""
 "The data has changed since the release (drift) — capture and release again."
 msgstr ""
 "Daten haben sich seit der Freigabe geändert (Drift) — neu erfassen und "
 "freigeben."
 
-#: src/core/actions/elster/signoffs.ts:137
+#: src/core/actions/elster/signoffs.ts:143
 msgid ""
 "Release valid, but the cross-checks were not clean at the time (errors) — "
 "settle before filing."
@@ -1254,12 +1302,12 @@ msgstr ""
 "Freigabe gültig, aber die Querprüfungen waren dabei nicht sauber (Fehler) — "
 "vor der Abgabe klären."
 
-#: src/core/actions/elster/signoffs.ts:162
-#: src/core/actions/elster/submit.ts:257 src/core/actions/elster/submit.ts:432
+#: src/core/actions/elster/signoffs.ts:168
+#: src/core/actions/elster/submit.ts:234 src/core/actions/elster/submit.ts:422
 msgid "No filing snapshot present — capture a snapshot first."
 msgstr "Kein Filing-Snapshot vorhanden — zuerst einen Snapshot erfassen."
 
-#: src/core/actions/elster/signoffs.ts:164
+#: src/core/actions/elster/signoffs.ts:170
 msgid ""
 "Snapshot outdated — the underlying data has changed since it was captured; "
 "capture again."
@@ -1267,11 +1315,11 @@ msgstr ""
 "Snapshot veraltet — die zugrunde liegenden Daten haben sich seit der "
 "Erfassung geändert; neu erfassen."
 
-#: src/core/actions/elster/signoffs.ts:171
+#: src/core/actions/elster/signoffs.ts:177
 msgid "The release has been revoked — please release again."
 msgstr "Freigabe wurde widerrufen — bitte neu freigeben."
 
-#: src/core/actions/elster/signoffs.ts:181
+#: src/core/actions/elster/signoffs.ts:187
 msgid ""
 "The cross-checks were not clean at the release (errors) — settle before "
 "filing."
@@ -1279,31 +1327,35 @@ msgstr ""
 "Querprüfungen waren bei der Freigabe nicht sauber (Fehler) — vor der Abgabe "
 "klären."
 
-#: src/core/actions/elster/signoffs.ts:193
-msgid ""
-"No filing snapshot present — capture a snapshot (elster snapshot) first, "
-"then release."
+#: src/core/actions/elster/signoffs.ts:199
+msgid "No filing snapshot present — capture a snapshot first, then release."
 msgstr ""
-"Kein Filing-Snapshot vorhanden — zuerst einen Snapshot erfassen (elster "
-"snapshot), dann freigeben."
+"Kein Filing-Snapshot vorhanden — zuerst einen Snapshot erfassen, dann "
+"freigeben."
 
-#: src/core/actions/elster/signoffs.ts:198
+#: src/core/actions/elster/signoffs.ts:204
 msgid ""
 "The snapshot is outdated (the data has changed since it was captured) — "
-"capture it again before releasing (elster snapshot)."
+"capture it again before releasing."
 msgstr ""
 "Snapshot ist veraltet (Daten haben sich seit der Erfassung geändert) — vor "
-"der Freigabe neu erfassen (elster snapshot)."
+"der Freigabe neu erfassen."
 
-#: src/core/actions/elster/signoffs.ts:259
-msgid "Snapshot “{id}” does not match {wanted} (it is {actual})."
-msgstr "Snapshot „{id}“ passt nicht zu {wanted} (ist {actual})."
-
-#: src/core/actions/elster/signoffs.ts:416
+#: src/core/actions/elster/signoffs.ts:412
 msgid "Release “{id}” belongs to entity “{owner}”, not “{entity}”."
 msgstr "Freigabe „{id}“ gehört zu Entität „{owner}“, nicht „{entity}“."
 
-#: src/core/actions/elster/submit.ts:265
+#: src/core/actions/elster/snapshots.ts:184
+msgid "The figures are incomplete, so this return cannot be captured."
+msgstr ""
+"Die Zahlen sind unvollständig, deshalb lässt sich diese Erklärung nicht "
+"erfassen."
+
+#: src/core/actions/elster/snapshots.ts:333
+msgid "Snapshot “{id}” does not match {wanted} (it is {actual})."
+msgstr "Snapshot „{id}“ passt nicht zu {wanted} (ist {actual})."
+
+#: src/core/actions/elster/submit.ts:242
 msgid ""
 "The previous submission did not finish (status “submitting”) — settle the "
 "transfer by hand first, no blind retry."
@@ -1311,7 +1363,7 @@ msgstr ""
 "Vorheriger Versand nicht abgeschlossen (Status „submitting“) — Übertragung "
 "erst manuell abklären, kein blinder Retry."
 
-#: src/core/actions/elster/submit.ts:270 src/core/actions/elster/submit.ts:437
+#: src/core/actions/elster/submit.ts:247 src/core/actions/elster/submit.ts:427
 msgid ""
 "The snapshot is “superseded” (a newer one replaced it) — use the current "
 "snapshot."
@@ -1319,7 +1371,7 @@ msgstr ""
 "Snapshot ist „superseded“ (durch einen neueren ersetzt) — den aktuellen "
 "Snapshot verwenden."
 
-#: src/core/actions/elster/submit.ts:273 src/core/actions/elster/submit.ts:438
+#: src/core/actions/elster/submit.ts:250 src/core/actions/elster/submit.ts:428
 msgid ""
 "Snapshot outdated — the data has changed since it was captured; capture "
 "again."
@@ -1327,7 +1379,7 @@ msgstr ""
 "Snapshot veraltet — die Daten haben sich seit der Erfassung geändert; neu "
 "erfassen."
 
-#: src/core/actions/elster/submit.ts:278
+#: src/core/actions/elster/submit.ts:255
 msgid ""
 "No valid ELSTER Hersteller-ID (placeholder 00000) — request a 5-digit "
 "Hersteller-ID in the developer area of elster.de, store it in the settings "
@@ -1337,17 +1389,17 @@ msgstr ""
 "Hersteller-ID im Entwicklerbereich von elster.de beantragen, in den "
 "Einstellungen hinterlegen und den Snapshot neu erfassen."
 
-#: src/core/actions/elster/submit.ts:285
+#: src/core/actions/elster/submit.ts:262
 msgid ""
 "The privacy notice of the tax administration has not been confirmed yet — "
-"read and confirm it first (desktop: it appears before sending; CLI: `elster "
-"datenschutz`)."
+"read and confirm it first (the app shows it before sending; in the terminal: "
+"`steuer acknowledge_privacy`)."
 msgstr ""
 "Der Datenschutzhinweis der Finanzverwaltung wurde noch nicht bestätigt — "
-"erst lesen und bestätigen (Desktop: erscheint vor dem Versand; CLI: `elster "
-"datenschutz`)."
+"erst lesen und bestätigen (die App zeigt ihn vor dem Versand; im Terminal: "
+"`steuer acknowledge_privacy`)."
 
-#: src/core/actions/elster/submit.ts:292
+#: src/core/actions/elster/submit.ts:269
 msgid ""
 "Test submission, but the snapshot carries no Testmerker (a live artefact). "
 "Capture it again with test_mode=true."
@@ -1355,7 +1407,7 @@ msgstr ""
 "Test-Versand, aber der Snapshot trägt keinen Testmerker (Echt-Artefakt). Mit "
 "test_mode=true neu erfassen."
 
-#: src/core/actions/elster/submit.ts:299
+#: src/core/actions/elster/submit.ts:276
 msgid ""
 "Live submission, but the snapshot carries a Testmerker (it would be "
 "discarded). Capture it again with test_mode=false."
@@ -1363,7 +1415,15 @@ msgstr ""
 "Echt-Versand, aber der Snapshot trägt einen Testmerker (würde verworfen). "
 "Mit test_mode=false neu erfassen."
 
-#: src/core/actions/elster/submit.ts:309
+#: src/core/actions/elster/submit.ts:287
+msgid ""
+"This is not the newest snapshot of the period, and the release covers only "
+"the newest — send that one."
+msgstr ""
+"Das ist nicht der neueste Snapshot des Zeitraums, und die Freigabe gilt nur "
+"für den neuesten — sende diesen."
+
+#: src/core/actions/elster/submit.ts:293
 msgid ""
 "Snapshot not validated yet — validate/test it locally before the live "
 "submission (test first)."
@@ -1371,15 +1431,17 @@ msgstr ""
 "Snapshot noch nicht validiert — vor dem Echt-Versand lokal validieren / "
 "testen (test-first)."
 
-#: src/core/actions/elster/submit.ts:315
+#: src/core/actions/elster/submit.ts:299
 msgid ""
 "A snapshot for this period is already “submitted” — a second live submission "
-"is blocked. If this is meant to be a BERICHTIGUNG: --korrektur."
+"is blocked. If this is meant to be a BERICHTIGUNG, mark the send as a "
+"correction."
 msgstr ""
 "Für diesen Zeitraum ist bereits ein Snapshot „submitted“ — doppelter Echt-"
-"Versand blockiert. Wenn das eine BERICHTIGUNG sein soll: --korrektur."
+"Versand blockiert. Soll das eine BERICHTIGUNG sein, kennzeichne den Versand "
+"als Berichtigung."
 
-#: src/core/actions/elster/submit.ts:324
+#: src/core/actions/elster/submit.ts:308
 msgid ""
 "Marked as a Berichtigung, but no return for this period is recorded as "
 "“submitted” — without a first filing there is nothing to correct. Record the "
@@ -1389,31 +1451,31 @@ msgstr ""
 "„submitted“ erfasst — ohne Erstabgabe gibt es nichts zu berichtigen. Ggf. "
 "die Erstabgabe erst im Register nachtragen."
 
-#: src/core/actions/elster/submit.ts:331
+#: src/core/actions/elster/submit.ts:315
 msgid ""
 "Sent as a Berichtigung, but the snapshot does not declare one (Kz 10 "
-"missing). Capture it again with `elster snapshot --korrektur`."
+"missing). Capture it again as a berichtigte Anmeldung."
 msgstr ""
 "Als Berichtigung gesendet, aber der Snapshot weist keine aus (Kz 10 fehlt). "
-"Mit `elster snapshot --korrektur` neu erfassen."
+"Erfasse ihn neu als berichtigte Anmeldung."
 
-#: src/core/actions/elster/submit.ts:338
+#: src/core/actions/elster/submit.ts:322
 msgid ""
 "The snapshot declares a berichtigte Anmeldung (Kz 10 = 1), but the send is "
-"not marked as a correction — add --korrektur."
+"not marked as a correction."
 msgstr ""
 "Der Snapshot ist als berichtigte Anmeldung markiert (Kz 10 = 1), der Versand "
-"aber nicht als Berichtigung — --korrektur ergänzen."
+"aber nicht als Berichtigung."
 
-#: src/core/actions/elster/submit.ts:343
+#: src/core/actions/elster/submit.ts:327
 msgid "A live submission requires the explicit confirmation (allowLive)."
 msgstr "Echt-Versand erfordert die ausdrückliche Bestätigung (allowLive)."
 
-#: src/core/actions/elster/submit.ts:433
+#: src/core/actions/elster/submit.ts:423
 msgid "The snapshot is already “submitted” — nothing to validate."
 msgstr "Snapshot ist bereits „submitted“ — nichts zu validieren."
 
-#: src/core/actions/elster/submit.ts:435
+#: src/core/actions/elster/submit.ts:425
 msgid ""
 "Snapshot “submitting” (submission open) — settle it by hand first, do not re-"
 "validate."
@@ -1421,7 +1483,7 @@ msgstr ""
 "Snapshot „submitting“ (Versand offen) — erst manuell abklären, nicht neu "
 "validieren."
 
-#: src/core/actions/elster/submit.ts:504 src/core/actions/elster/submit.ts:592
+#: src/core/actions/elster/submit.ts:495 src/core/actions/elster/submit.ts:583
 msgid ""
 "ERiC library not available — install/import the system library (see the "
 "accounts view)."
@@ -1429,19 +1491,19 @@ msgstr ""
 "ERiC-Bibliothek nicht verfügbar — Systembibliothek installieren/importieren "
 "(siehe Konten-Ansicht)."
 
-#: src/core/actions/elster/submit.ts:505
+#: src/core/actions/elster/submit.ts:496
 msgid "ERiC library not available."
 msgstr "ERiC-Bibliothek nicht verfügbar."
 
-#: src/core/actions/elster/submit.ts:522
+#: src/core/actions/elster/submit.ts:513
 msgid "ERiC validation failed: {error}"
 msgstr "ERiC-Validierung fehlgeschlagen: {error}"
 
-#: src/core/actions/elster/submit.ts:523
+#: src/core/actions/elster/submit.ts:514
 msgid "(no error text)"
 msgstr "(kein Fehlertext)"
 
-#: src/core/actions/elster/submit.ts:535
+#: src/core/actions/elster/submit.ts:526
 msgid ""
 "ERiC validation passed — the snapshot is “validated” now (test-first gate "
 "satisfied)."
@@ -1449,11 +1511,11 @@ msgstr ""
 "ERiC-Validierung bestanden — Snapshot ist jetzt „validated“ (test-first-Gate "
 "erfüllt)."
 
-#: src/core/actions/elster/submit.ts:593
+#: src/core/actions/elster/submit.ts:584
 msgid "ERiC not available."
 msgstr "ERiC nicht verfügbar."
 
-#: src/core/actions/elster/submit.ts:607
+#: src/core/actions/elster/submit.ts:598
 msgid ""
 "No certificate path (.pfx) configured — store it in the settings or pass it "
 "in."
@@ -1461,11 +1523,11 @@ msgstr ""
 "Kein Zertifikatspfad (.pfx) konfiguriert — in den Einstellungen hinterlegen "
 "oder mitgeben."
 
-#: src/core/actions/elster/submit.ts:608
+#: src/core/actions/elster/submit.ts:599
 msgid "No ELSTER certificate configured."
 msgstr "Kein ELSTER-Zertifikat konfiguriert."
 
-#: src/core/actions/elster/submit.ts:690
+#: src/core/actions/elster/submit.ts:681
 msgid ""
 "Careful: the filing went through, but it could not be written to the "
 "register ({error}). Please add it with `record_filing`."
@@ -1473,26 +1535,26 @@ msgstr ""
 "Achtung: die Abgabe ist durch, konnte aber nicht ins Register geschrieben "
 "werden ({error}). Bitte mit `record_filing` nachtragen."
 
-#: src/core/actions/elster/submit.ts:707
+#: src/core/actions/elster/submit.ts:698
 msgid "Live submission successful. Transferticket: {ticket}"
 msgstr "Echt-Versand erfolgreich. Transferticket: {ticket}"
 
-#: src/core/actions/elster/submit.ts:708 src/core/actions/projects.ts:183
+#: src/core/actions/elster/submit.ts:699 src/core/actions/projects.ts:183
 msgid "(none)"
 msgstr "(keine)"
 
-#: src/core/actions/elster/submit.ts:709
+#: src/core/actions/elster/submit.ts:700
 msgid "recorded in the register."
 msgstr "im Register erfasst."
 
-#: src/core/actions/elster/submit.ts:710
+#: src/core/actions/elster/submit.ts:701
 msgid ""
 "Test submission successful (discarded at the clearing house). Snapshot "
 "validated."
 msgstr ""
 "Test-Versand erfolgreich (verworfen am Clearing-House). Snapshot validiert."
 
-#: src/core/actions/elster/submit.ts:736
+#: src/core/actions/elster/submit.ts:727
 msgid ""
 "Transfer error (the status may be unclear, code {code}) — the status stays "
 "“submitting”, please check by hand."
@@ -1500,7 +1562,7 @@ msgstr ""
 "Übertragungsfehler (Status evtl. unklar, Code {code}) — Status „submitting“ "
 "bleibt, bitte manuell prüfen."
 
-#: src/core/actions/elster/submit.ts:740
+#: src/core/actions/elster/submit.ts:731
 msgid "ERiC refused the submission (code {code}): {error}"
 msgstr "Versand von ERiC abgelehnt (Code {code}): {error}"
 
@@ -1536,11 +1598,11 @@ msgstr "USt-Abschluss {year}"
 msgid "Income tax {year}"
 msgstr "Einkommensteuer {year}"
 
-#: src/core/actions/elster/wizard.ts:169 src/core/actions/elster/wizard.ts:614
+#: src/core/actions/elster/wizard.ts:169 src/core/actions/elster/wizard.ts:599
 msgid "Taxable income (zvE)"
 msgstr "zu versteuerndes Einkommen"
 
-#: src/core/actions/elster/wizard.ts:170 src/core/actions/elster/wizard.ts:617
+#: src/core/actions/elster/wizard.ts:170 src/core/actions/elster/wizard.ts:602
 msgid "Income tax assessed"
 msgstr "Festzusetzende ESt"
 
@@ -1576,7 +1638,7 @@ msgstr "Vorsteuer"
 msgid "Abschlusszahlung"
 msgstr "Abschlusszahlung"
 
-#: src/core/actions/elster/wizard.ts:203 src/core/actions/elster/wizard.ts:618
+#: src/core/actions/elster/wizard.ts:203 src/core/actions/elster/wizard.ts:603
 #: src/frontends/desktop/views/absenden-section.ts:595
 #: src/frontends/desktop/views/erstattung-group.ts:95
 #: src/frontends/desktop/views/steuer-view.ts:313
@@ -1640,7 +1702,7 @@ msgstr "via Beleg: {byDoc} · via Regel: {byRule}"
 msgid "unclear: {date} {amount} € {counterparty}"
 msgstr "unklar: {date} {amount} € {counterparty}"
 
-#: src/core/actions/elster/wizard.ts:293 src/core/actions/elster/wizard.ts:528
+#: src/core/actions/elster/wizard.ts:293 src/core/actions/elster/wizard.ts:513
 msgid "Open bookings"
 msgstr "Buchungen öffnen"
 
@@ -1689,7 +1751,7 @@ msgstr ""
 msgid "Form previews"
 msgstr "Formular-Vorschauen"
 
-#: src/core/actions/elster/wizard.ts:327 src/core/actions/elster/wizard.ts:625
+#: src/core/actions/elster/wizard.ts:327 src/core/actions/elster/wizard.ts:610
 msgid "Forms"
 msgstr "Formulare"
 
@@ -1709,9 +1771,8 @@ msgid ""
 msgstr "Gemeine Werte der Betriebsaufgabe bestätigen (§16/§34 — Schätzung)."
 
 #: src/core/actions/elster/wizard.ts:354
-msgid "Spot-check the classification (`elster euer report --detail`)."
-msgstr ""
-"Klassifikation stichprobenartig prüfen (`elster euer report --detail`)."
+msgid "Spot-check the classification of the bookings."
+msgstr "Die Klassifikation der Buchungen stichprobenartig prüfen."
 
 #: src/core/actions/elster/wizard.ts:355
 msgid ""
@@ -1725,11 +1786,11 @@ msgid ""
 msgstr ""
 "GewSt-Messbetrag 0 € (unter Freibetrag) — Erklärung wird dennoch abgegeben."
 
-#: src/core/actions/elster/wizard.ts:360 src/core/actions/elster/wizard.ts:636
+#: src/core/actions/elster/wizard.ts:360 src/core/actions/elster/wizard.ts:621
 msgid "Cross-check"
 msgstr "Gegenprüfung"
 
-#: src/core/actions/elster/wizard.ts:361 src/core/actions/elster/wizard.ts:637
+#: src/core/actions/elster/wizard.ts:361 src/core/actions/elster/wizard.ts:622
 #: src/frontends/desktop/views/konten-view.ts:423
 msgid "Check"
 msgstr "Prüfung"
@@ -1778,7 +1839,7 @@ msgstr "Noch nicht abgabebereit — offene Schritte oben."
 msgid "Summary & filing"
 msgstr "Zusammenfassung & Abgabe"
 
-#: src/core/actions/elster/wizard.ts:401 src/core/actions/elster/wizard.ts:657
+#: src/core/actions/elster/wizard.ts:401 src/core/actions/elster/wizard.ts:642
 msgid "Filing"
 msgstr "Abgabe"
 
@@ -1790,15 +1851,15 @@ msgstr "Abgabebereit — XML für Mein ELSTER exportieren."
 msgid "Not ready to file yet."
 msgstr "Noch nicht abgabebereit."
 
-#: src/core/actions/elster/wizard.ts:479
+#: src/core/actions/elster/wizard.ts:464
 msgid "Gross wages: {gross} · Lohnsteuer withheld: {withheld}"
 msgstr "Bruttoarbeitslohn: {gross} · einbehaltene LSt: {withheld}"
 
-#: src/core/actions/elster/wizard.ts:485
+#: src/core/actions/elster/wizard.ts:470
 msgid "Einkünfte aus Gewerbebetrieb: {amount}"
 msgstr "Einkünfte aus Gewerbebetrieb: {amount}"
 
-#: src/core/actions/elster/wizard.ts:489
+#: src/core/actions/elster/wizard.ts:474
 msgid ""
 "Net plausibility: detected {detected} vs. expected {expected} ({delta}, "
 "{percent} %)"
@@ -1806,7 +1867,7 @@ msgstr ""
 "Netto-Plausibilität: erkannt {detected} vs. erwartet {expected} ({delta}, "
 "{percent} %)"
 
-#: src/core/actions/elster/wizard.ts:502
+#: src/core/actions/elster/wizard.ts:487
 msgid "{n} booking unclassified — assign it to a topic or ignore it."
 msgid_plural ""
 "{n} bookings unclassified — assign them to a topic or ignore them."
@@ -1814,11 +1875,11 @@ msgstr[0] "{n} Buchung unklassifiziert — als Thema einordnen oder ignorieren."
 msgstr[1] ""
 "{n} Buchungen unklassifiziert — als Thema einordnen oder ignorieren."
 
-#: src/core/actions/elster/wizard.ts:514
+#: src/core/actions/elster/wizard.ts:499
 msgid "Income & Lohnsteuerbescheinigung"
 msgstr "Einkünfte & Lohnsteuerbescheinigung"
 
-#: src/core/actions/elster/wizard.ts:515 src/core/actions/elster/wizard.ts:715
+#: src/core/actions/elster/wizard.ts:500 src/core/actions/elster/wizard.ts:700
 #: src/frontends/desktop/views/home-view.ts:212
 #: src/frontends/desktop/views/home-view.ts:432
 #: src/frontends/desktop/views/steuer-view.blp:61
@@ -1827,15 +1888,15 @@ msgstr "Einkünfte & Lohnsteuerbescheinigung"
 msgid "Income"
 msgstr "Einkünfte"
 
-#: src/core/actions/elster/wizard.ts:518
+#: src/core/actions/elster/wizard.ts:503
 msgid "No Lohnsteuerbescheinigung for {year} in the ESt configuration."
 msgstr "Keine Lohnsteuerbescheinigung für {year} in der ESt-Config."
 
-#: src/core/actions/elster/wizard.ts:519
+#: src/core/actions/elster/wizard.ts:504
 msgid "Gross wages {amount} recorded."
 msgstr "Bruttoarbeitslohn {amount} erfasst."
 
-#: src/core/actions/elster/wizard.ts:522
+#: src/core/actions/elster/wizard.ts:507
 msgid ""
 "Enter jahre[].bruttoarbeitslohn/lohnsteuer/soli/kirchensteuer in est-"
 "config.json."
@@ -1843,7 +1904,7 @@ msgstr ""
 "jahre[].bruttoarbeitslohn/lohnsteuer/soli/kirchensteuer in der est-"
 "config.json eintragen."
 
-#: src/core/actions/elster/wizard.ts:535
+#: src/core/actions/elster/wizard.ts:520
 msgid ""
 "Work-related expenses: employee lump sum {amount} (higher than the itemised "
 "proof)."
@@ -1851,11 +1912,11 @@ msgstr ""
 "Werbungskosten: Arbeitnehmer-Pauschbetrag {amount} (höher als der "
 "Einzelnachweis)."
 
-#: src/core/actions/elster/wizard.ts:538
+#: src/core/actions/elster/wizard.ts:523
 msgid "Work-related expenses: itemised {amount} (above the lump sum {lump})."
 msgstr "Werbungskosten: Einzelnachweis {amount} (über der Pauschale {lump})."
 
-#: src/core/actions/elster/wizard.ts:542
+#: src/core/actions/elster/wizard.ts:527
 msgid ""
 "Insurance contributions deductible: {amount} (retirement {retirement} + "
 "health/care/other {other})."
@@ -1863,20 +1924,20 @@ msgstr ""
 "Vorsorge abziehbar: {amount} (Altersvorsorge {retirement} + KV/PV/sonstige "
 "{other})."
 
-#: src/core/actions/elster/wizard.ts:547
+#: src/core/actions/elster/wizard.ts:532
 msgid "Sonderausgaben (church tax/donations): {amount}."
 msgstr "Sonderausgaben (KiSt/Spenden): {amount}."
 
-#: src/core/actions/elster/wizard.ts:554
+#: src/core/actions/elster/wizard.ts:539
 msgid "agB: {amount} above the zumutbare Belastung ({limit})."
 msgstr "agB: {amount} über der zumutbaren Belastung ({limit})."
 
-#: src/core/actions/elster/wizard.ts:558
+#: src/core/actions/elster/wizard.ts:543
 msgid "agB: {amount} entirely absorbed by the zumutbare Belastung ({limit})."
 msgstr ""
 "agB: {amount} vollständig von der zumutbaren Belastung ({limit}) aufgezehrt."
 
-#: src/core/actions/elster/wizard.ts:569
+#: src/core/actions/elster/wizard.ts:554
 msgid ""
 "§35a: {n} trade/service booking without a labour-cost share — only the "
 "labour (not the material) counts; enter it from the invoice (the payment is "
@@ -1894,15 +1955,15 @@ msgstr[1] ""
 "Arbeitslohn (nicht Material) zählt; aus der Rechnung eintragen (Zahlung ist "
 "unbar ✓)."
 
-#: src/core/actions/elster/wizard.ts:579
+#: src/core/actions/elster/wizard.ts:564
 msgid "§35a reduction: {amount} ({expired} expired)."
 msgstr "§35a-Ermäßigung: {amount} ({expired} verfallen)."
 
-#: src/core/actions/elster/wizard.ts:583
+#: src/core/actions/elster/wizard.ts:568
 msgid "§35a reduction: {amount}."
 msgstr "§35a-Ermäßigung: {amount}."
 
-#: src/core/actions/elster/wizard.ts:590
+#: src/core/actions/elster/wizard.ts:575
 msgid ""
 "Insurance candidates from bookings: {amount} — sort into basic health/care "
 "vs. other (configuration)."
@@ -1910,36 +1971,36 @@ msgstr ""
 "Versicherungs-Kandidaten aus Buchungen: {amount} — in Basis-KV/PV vs. "
 "sonstige sortieren (Config)."
 
-#: src/core/actions/elster/wizard.ts:598
+#: src/core/actions/elster/wizard.ts:583
 msgid "Deductions"
 msgstr "Abzüge"
 
-#: src/core/actions/elster/wizard.ts:600
+#: src/core/actions/elster/wizard.ts:585
 msgid "Total amount of income {total} → zvE {zve}."
 msgstr "Gesamtbetrag der Einkünfte {total} → zvE {zve}."
 
-#: src/core/actions/elster/wizard.ts:611
+#: src/core/actions/elster/wizard.ts:596
 msgid "ESt 1 A + Anlage N (estimate)"
 msgstr "ESt 1 A + Anlage N (Schätzung)"
 
-#: src/core/actions/elster/wizard.ts:615
+#: src/core/actions/elster/wizard.ts:600
 msgid "Tariff income tax"
 msgstr "tarifliche ESt"
 
-#: src/core/actions/elster/wizard.ts:616
+#: src/core/actions/elster/wizard.ts:601
 msgid "Tax reduction §35a"
 msgstr "Steuerermäßigung §35a"
 
-#: src/core/actions/elster/wizard.ts:618
+#: src/core/actions/elster/wizard.ts:603
 #: src/frontends/desktop/views/absenden-section.ts:595
 msgid "Additional payment"
 msgstr "Nachzahlung"
 
-#: src/core/actions/elster/wizard.ts:624
+#: src/core/actions/elster/wizard.ts:609
 msgid "Form preview"
 msgstr "Formular-Vorschau"
 
-#: src/core/actions/elster/wizard.ts:628
+#: src/core/actions/elster/wizard.ts:613
 msgid ""
 "ESt 1 A + Anlage N (estimate) — check PDF + E10 XML exportable; file via "
 "ELSTER direct submission (release) or the web form."
@@ -1947,11 +2008,11 @@ msgstr ""
 "ESt 1 A + Anlage N (Schätzung) — Prüf-PDF + E10-XML exportierbar; Abgabe via "
 "ELSTER-Direktversand (Freigabe) oder Web-Formular."
 
-#: src/core/actions/elster/wizard.ts:639
+#: src/core/actions/elster/wizard.ts:624
 msgid "Points that can make the assessment differ from the estimate."
 msgstr "Punkte, die den Bescheid von der Schätzung abweichen lassen können."
 
-#: src/core/actions/elster/wizard.ts:642
+#: src/core/actions/elster/wizard.ts:627
 msgid ""
 "The Finanzamt runs the Günstigerprüfungen: Kindergeld/Kinderfreibetrag "
 "(§31), capital income (§32d (6)) + Sparer-Pauschbetrag, the old insurance "
@@ -1961,7 +2022,7 @@ msgstr ""
 "Kapitalerträge (§32d Abs. 6) + Sparer-Pauschbetrag, Vorsorge-Altregelung "
 "(§10 Abs. 4a)."
 
-#: src/core/actions/elster/wizard.ts:645
+#: src/core/actions/elster/wizard.ts:630
 msgid ""
 "§35a: an invoice + a cashless payment are required (a bank payment satisfies "
 "that) — keep the receipts."
@@ -1969,50 +2030,50 @@ msgstr ""
 "§35a: Rechnung + unbare Zahlung erforderlich (Bankzahlung erfüllt das) — "
 "Belege aufbewahren."
 
-#: src/core/actions/elster/wizard.ts:647
+#: src/core/actions/elster/wizard.ts:632
 msgid "The tax assessment is what binds; these figures are an estimate."
 msgstr "Der Steuerbescheid ist verbindlich; diese Zahlen sind eine Schätzung."
 
-#: src/core/actions/elster/wizard.ts:656
+#: src/core/actions/elster/wizard.ts:641
 #: src/frontends/desktop/views/setup-assistant.ts:607
 msgid "Summary"
 msgstr "Zusammenfassung"
 
-#: src/core/actions/elster/wizard.ts:661
+#: src/core/actions/elster/wizard.ts:646
 msgid "Expected refund: {amount}"
 msgstr "Voraussichtliche Erstattung: {amount}"
 
-#: src/core/actions/elster/wizard.ts:662
+#: src/core/actions/elster/wizard.ts:647
 msgid "Expected additional payment: {amount}"
 msgstr "Voraussichtliche Nachzahlung: {amount}"
 
-#: src/core/actions/elster/wizard.ts:663
+#: src/core/actions/elster/wizard.ts:648
 msgid "Still incomplete — the Lohnsteuerbescheinigung is missing."
 msgstr "Noch unvollständig — Lohnsteuerbescheinigung fehlt."
 
-#: src/core/actions/elster/wizard.ts:665
+#: src/core/actions/elster/wizard.ts:650
 msgid ""
 "income tax assessed {assessed} − Lohnsteuer withheld {withheld} = {result}"
 msgstr "festzusetzende ESt {assessed} − einbehaltene LSt {withheld} = {result}"
 
-#: src/core/actions/elster/wizard.ts:670
+#: src/core/actions/elster/wizard.ts:655
 msgid "Soli {owed} − withheld {withheld} = {result}"
 msgstr "Soli {owed} − einbehalten {withheld} = {result}"
 
-#: src/core/actions/elster/wizard.ts:675
+#: src/core/actions/elster/wizard.ts:660
 msgid "KiSt {owed} − withheld {withheld} = {result}"
 msgstr "KiSt {owed} − einbehalten {withheld} = {result}"
 
-#: src/core/actions/elster/wizard.ts:714
+#: src/core/actions/elster/wizard.ts:699
 #: src/frontends/desktop/views/setup-assistant.ts:470
 msgid "Income tax"
 msgstr "Einkommensteuer"
 
-#: src/core/actions/elster/wizard.ts:717
+#: src/core/actions/elster/wizard.ts:702
 msgid "No income tax tariff on file for {year}."
 msgstr "Kein Einkommensteuertarif für {year} hinterlegt."
 
-#: src/core/actions/elster/wizard.ts:721
+#: src/core/actions/elster/wizard.ts:706
 msgid ""
 "The estimate exists only for documented assessment years (2025 at the "
 "moment). Add the tariff + constants for {year} to docs/references/tax-"
@@ -2209,7 +2270,9 @@ msgstr "XRechnung exportieren"
 msgid ""
 "There is no such group of duplicates (any more), so nothing was merged. Look "
 "again first: {group}"
-msgstr "Diese Gruppe doppelter Rechnungen gibt es nicht (mehr), deshalb wurde nichts zusammengeführt. Sieh zuerst noch einmal nach: {group}"
+msgstr ""
+"Diese Gruppe doppelter Rechnungen gibt es nicht (mehr), deshalb wurde nichts "
+"zusammengeführt. Sieh zuerst noch einmal nach: {group}"
 
 #: src/core/actions/paperless/link-documents.ts:47
 msgid "sourceDocumentId and targetDocumentId must differ."
@@ -2219,7 +2282,9 @@ msgstr "sourceDocumentId und targetDocumentId müssen verschieden sein."
 msgid ""
 "Required documentlink custom field(s) not set up yet. Run \"steuer "
 "setup_paperless_fields\" first."
-msgstr "Die nötigen Felder für Dokumentverknüpfungen sind noch nicht angelegt. Führe zuerst „steuer setup_paperless_fields“ aus."
+msgstr ""
+"Die nötigen Felder für Dokumentverknüpfungen sind noch nicht angelegt. Führe "
+"zuerst „steuer setup_paperless_fields“ aus."
 
 #: src/core/actions/paperless/view.ts:170
 msgid "The name is required."
@@ -5464,52 +5529,6 @@ msgstr ""
 "mit deinem Windows-Konto verschlüsselt (DPAPI) — jedes Programm unter diesem "
 "Konto kann sie lesen"
 
-#: src/frontends/cli/elster/datenschutz.ts:36
-msgid "Confirmed on {date}."
-msgstr "Bestätigt am {date}."
-
-#: src/frontends/cli/elster/datenschutz.ts:42
-msgid "Already confirmed on {date}."
-msgstr "Bereits bestätigt am {date}."
-
-#: src/frontends/cli/elster/datenschutz.ts:43
-msgid "Not confirmed yet. Run again with --bestaetigen once you have read it."
-msgstr ""
-"Noch nicht bestätigt. Nach dem Lesen erneut mit --bestaetigen ausführen."
-
-#: src/frontends/cli/elster/eric.ts:62
-msgid ""
-"The native FFI module is missing from this installation, ERiC cannot be "
-"loaded: {error}"
-msgstr ""
-"Das FFI-Modul fehlt in dieser Installation, ERiC lässt sich nicht laden: "
-"{error}"
-
-#: src/frontends/cli/elster/eric.ts:68
-msgid "ERiC cannot be loaded: {error}"
-msgstr "ERiC lässt sich nicht laden: {error}"
-
-#: src/frontends/cli/elster/eric.ts:69
-msgid "ERiC not found under {path}."
-msgstr "ERiC nicht gefunden unter {path}."
-
-#: src/frontends/cli/elster/eric.ts:73
-#: src/frontends/desktop/views/konten-view.ts:214
-msgid "ERiC version unknown"
-msgstr "ERiC-Version unbekannt"
-
-#: src/frontends/cli/elster/eric.ts:74
-msgid "Location: {path}"
-msgstr "Ort: {path}"
-
-#: src/frontends/cli/elster/eric.ts:75
-msgid "Source: {source}"
-msgstr "Quelle: {source}"
-
-#: src/frontends/cli/elster/eric.ts:76
-msgid "Check plugins: {count}"
-msgstr "Prüf-Plugins: {count}"
-
 #. TRANSLATORS: Title of the AI assistant side panel
 #. TRANSLATORS: Title of the side panel holding the external coding agent
 #. TRANSLATORS: Tooltip on the button revealing the AI assistant side panel
@@ -7028,61 +7047,61 @@ msgstr "Wirtschaftsgut erfasst"
 msgid "Recording failed"
 msgstr "Erfassen fehlgeschlagen"
 
-#: src/frontends/desktop/views/assistant-approvals.ts:44
+#: src/frontends/desktop/views/assistant-approvals.ts:63
 msgid "{form} {year} for {entity}"
 msgstr "{form} {year} für {entity}"
 
-#: src/frontends/desktop/views/assistant-approvals.ts:45
+#: src/frontends/desktop/views/assistant-approvals.ts:64
 msgid "Binding transmission."
 msgstr "Verbindliche Übermittlung."
 
-#: src/frontends/desktop/views/assistant-approvals.ts:45
+#: src/frontends/desktop/views/assistant-approvals.ts:64
 msgid "Test transmission, discarded by ELSTER."
 msgstr "Testübermittlung, wird von ELSTER verworfen."
 
 #
-#: src/frontends/desktop/views/assistant-approvals.ts:56
+#: src/frontends/desktop/views/assistant-approvals.ts:75
 msgid "Fetch the balance"
 msgstr "Kontostand abrufen"
 
-#: src/frontends/desktop/views/assistant-approvals.ts:59
+#: src/frontends/desktop/views/assistant-approvals.ts:78
 msgid "Fetch the transactions"
 msgstr "Umsätze abrufen"
 
-#: src/frontends/desktop/views/assistant-approvals.ts:62
+#: src/frontends/desktop/views/assistant-approvals.ts:81
 msgid "Synchronize with the bank"
 msgstr "Mit der Bank abgleichen"
 
-#: src/frontends/desktop/views/assistant-approvals.ts:65
+#: src/frontends/desktop/views/assistant-approvals.ts:84
 msgid "Bank connection: {account}"
 msgstr "Bankverbindung: {account}"
 
-#: src/frontends/desktop/views/assistant-approvals.ts:66
+#: src/frontends/desktop/views/assistant-approvals.ts:85
 msgid "Account: {number}"
 msgstr "Konto: {number}"
 
-#: src/frontends/desktop/views/assistant-approvals.ts:70
+#: src/frontends/desktop/views/assistant-approvals.ts:89
 msgid "Period: {from} to {to}"
 msgstr "Zeitraum: {from} bis {to}"
 
-#: src/frontends/desktop/views/assistant-approvals.ts:71
+#: src/frontends/desktop/views/assistant-approvals.ts:90
 msgid "Period: everything the bank offers"
 msgstr "Zeitraum: alles, was die Bank anbietet"
 
-#: src/frontends/desktop/views/assistant-approvals.ts:74
+#: src/frontends/desktop/views/assistant-approvals.ts:93
 msgid "The bank may ask for a TAN."
 msgstr "Die Bank fragt gegebenenfalls nach einer TAN."
 
-#: src/frontends/desktop/views/assistant-approvals.ts:110
-#: src/frontends/desktop/views/assistant-approvals.ts:156
+#: src/frontends/desktop/views/assistant-approvals.ts:129
+#: src/frontends/desktop/views/assistant-approvals.ts:180
 msgid "The assistant asks for approval"
 msgstr "Der Assistent bittet um Freigabe"
 
-#: src/frontends/desktop/views/assistant-approvals.ts:110
+#: src/frontends/desktop/views/assistant-approvals.ts:129
 msgid "Review"
 msgstr "Ansehen"
 
-#: src/frontends/desktop/views/assistant-approvals.ts:134
+#: src/frontends/desktop/views/assistant-approvals.ts:158
 #: src/frontends/desktop/views/invoices-overview-view.ts:260
 #: src/frontends/desktop/views/konto-hinzufuegen-dialog.ts:539
 #: src/frontends/desktop/views/setup-assistant.ts:79
@@ -7092,47 +7111,47 @@ msgstr "Ansehen"
 msgid "Later"
 msgstr "Später"
 
-#: src/frontends/desktop/views/assistant-approvals.ts:135
+#: src/frontends/desktop/views/assistant-approvals.ts:159
 msgid "Reject"
 msgstr "Ablehnen"
 
-#: src/frontends/desktop/views/assistant-approvals.ts:157
+#: src/frontends/desktop/views/assistant-approvals.ts:182
 msgid "Approve"
 msgstr "Freigeben"
 
-#: src/frontends/desktop/views/assistant-approvals.ts:171
+#: src/frontends/desktop/views/assistant-approvals.ts:196
 msgid "The assistant asks to submit to ELSTER"
 msgstr "Der Assistent bittet, an ELSTER zu übermitteln"
 
-#: src/frontends/desktop/views/assistant-approvals.ts:172
+#: src/frontends/desktop/views/assistant-approvals.ts:197
 msgid "Continue…"
 msgstr "Weiter…"
 
-#: src/frontends/desktop/views/assistant-approvals.ts:190
+#: src/frontends/desktop/views/assistant-approvals.ts:215
 msgid "Sent to ELSTER."
 msgstr "An ELSTER gesendet."
 
-#: src/frontends/desktop/views/assistant-approvals.ts:190
+#: src/frontends/desktop/views/assistant-approvals.ts:215
 msgid "Not sent: {reason}"
 msgstr "Nicht gesendet: {reason}"
 
-#: src/frontends/desktop/views/assistant-approvals.ts:196
+#: src/frontends/desktop/views/assistant-approvals.ts:221
 msgid "The assistant asks to call the bank"
 msgstr "Der Assistent möchte die Bank abrufen"
 
-#: src/frontends/desktop/views/assistant-approvals.ts:197
+#: src/frontends/desktop/views/assistant-approvals.ts:222
 msgid "Call the bank"
 msgstr "Bank abrufen"
 
-#: src/frontends/desktop/views/assistant-approvals.ts:205
+#: src/frontends/desktop/views/assistant-approvals.ts:230
 msgid "Calling the bank …"
 msgstr "Bank wird abgerufen …"
 
-#: src/frontends/desktop/views/assistant-approvals.ts:208
+#: src/frontends/desktop/views/assistant-approvals.ts:233
 msgid "The bank answered."
 msgstr "Die Bank hat geantwortet."
 
-#: src/frontends/desktop/views/assistant-approvals.ts:208
+#: src/frontends/desktop/views/assistant-approvals.ts:233
 msgid "Bank call failed: {reason}"
 msgstr "Bankabruf fehlgeschlagen: {reason}"
 
@@ -11452,6 +11471,10 @@ msgstr ""
 #: src/frontends/desktop/views/konten-view.ts:202
 msgid "ERiC status not available: {error}"
 msgstr "ERiC-Status nicht verfügbar: {error}"
+
+#: src/frontends/desktop/views/konten-view.ts:214
+msgid "ERiC version unknown"
+msgstr "ERiC-Version unbekannt"
 
 #: src/frontends/desktop/views/konten-view.ts:221
 msgid "found at {path} — reading version"
@@ -16968,6 +16991,46 @@ msgstr "ELSTER"
 #: data/eu.jumplink.Steuererklaerung.metainfo.xml:123
 msgid "EÜR"
 msgstr "EÜR"
+
+#~ msgid ""
+#~ "No filing snapshot present — capture a snapshot (elster snapshot) first, "
+#~ "then release."
+#~ msgstr ""
+#~ "Kein Filing-Snapshot vorhanden — zuerst einen Snapshot erfassen (elster "
+#~ "snapshot), dann freigeben."
+
+#~ msgid "Confirmed on {date}."
+#~ msgstr "Bestätigt am {date}."
+
+#~ msgid "Already confirmed on {date}."
+#~ msgstr "Bereits bestätigt am {date}."
+
+#~ msgid ""
+#~ "Not confirmed yet. Run again with --bestaetigen once you have read it."
+#~ msgstr ""
+#~ "Noch nicht bestätigt. Nach dem Lesen erneut mit --bestaetigen ausführen."
+
+#~ msgid ""
+#~ "The native FFI module is missing from this installation, ERiC cannot be "
+#~ "loaded: {error}"
+#~ msgstr ""
+#~ "Das FFI-Modul fehlt in dieser Installation, ERiC lässt sich nicht laden: "
+#~ "{error}"
+
+#~ msgid "ERiC cannot be loaded: {error}"
+#~ msgstr "ERiC lässt sich nicht laden: {error}"
+
+#~ msgid "ERiC not found under {path}."
+#~ msgstr "ERiC nicht gefunden unter {path}."
+
+#~ msgid "Location: {path}"
+#~ msgstr "Ort: {path}"
+
+#~ msgid "Source: {source}"
+#~ msgstr "Quelle: {source}"
+
+#~ msgid "Check plugins: {count}"
+#~ msgstr "Prüf-Plugins: {count}"
 
 #~ msgid "Acknowledging receipt is not supported by the FinTS library yet."
 #~ msgstr ""

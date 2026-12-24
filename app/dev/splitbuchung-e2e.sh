@@ -8,7 +8,7 @@
 # private coffee machine). The run opens the booking, „Aufteilen" starts half and half with the
 # remainder computed, adds and removes a part, and saves. The demo register holds Q2/2026 as filed, so
 # saving asks first: „Abbrechen" writes nothing, „Trotzdem aufteilen" stores both parts in the ledger.
-# After a restart the booking reads „aufgeteilt in 2 Teile" with its parts, the EÜR's Bürobedarf
+# After a restart the booking reads „Aufgeteilt in 2 Teile" with its parts, the EÜR's Bürobedarf
 # Herleitung shows it as „Teil 1 von 2", and „Aufteilung aufheben" removes the split and says what
 # applies then. With a shots-dir the pictures are written there as splitbuchung-dialog.png and
 # splitbuchung-aufgeteilt.png.
@@ -169,12 +169,12 @@ step "„Trotzdem aufteilen“ stores both parts, the remainder without an amoun
 KEEP=1 launch "${BUCHUNGEN[@]}"
 await "$MOEWE"
 click "$MOEWE" AdwActionRow
-await "aufgeteilt in 2 Teile"
+await "Aufgeteilt in 2 Teile"
 await "Teil 2 · Rest"
 await "1800 Privatentnahme · 19 % · privat, keine Vorsteuer"
 await "Danach gilt wieder: via Regel"
 await "(Auffangregel) → 4930 Bürobedarf."
-step "the booking reads „aufgeteilt in 2 Teile“ with its parts and the undo sentence"
+step "the booking reads „Aufgeteilt in 2 Teile“ with its parts and the undo sentence"
 shot aufgeteilt
 
 KEEP=1 launch STEUER_APP_VIEW=steuer STEUER_APP_TAB=euer
@@ -205,7 +205,7 @@ KEEP=1 launch "${BUCHUNGEN[@]}"
 await "$MOEWE"
 click "$MOEWE" AdwActionRow
 await "Aufteilen"
-ui texts | grep -F "aufgeteilt in 2 Teile" >&2 && fail "the booking still reads as split"
+ui texts | grep -F "Aufgeteilt in 2 Teile" >&2 && fail "the booking still reads as split"
 step "„Aufteilung aufheben“ removes the parts and the booking is one again"
 
 echo "splitbuchung e2e: all steps passed"

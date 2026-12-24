@@ -82,7 +82,7 @@ export interface ZvEOptions {
 /**
  * Resolve which entity a zvE query is about: an explicit id (fail-loud with the known-id list via
  * {@link requireEntity}), else the manifest's private entity — a Steuerbescheid is a private-side
- * document, so `privat` is the right default here, exactly as for `elster est`.
+ * document, so `privat` is the right default here, exactly as for the income tax return.
  */
 export function resolveZvEEntityId(entityId?: string): string {
     const manifest = loadManifest();

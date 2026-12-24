@@ -10,12 +10,8 @@
  * Vorsteuer (E6005001) and USt ans Finanzamt (E6005101). Setting E6005101 = the annual
  * USt-Zahllast makes the form Gewinn (Summe BEin − Summe BAus) reconcile exactly to the
  * net EÜR profit. Category → line/E-code is best-effort (verify before filing); ERiC
- * validateXml is the backstop and the local ERiC lib is the loop (`elster euer
- * validate-eric`).
+ * validateXml is the backstop and the local ERiC lib is the loop (`validate_euer_eric`).
  */
-
-import { mkdirSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
 
 import type { ElsterConfig, ElsterAnlagegut } from '../config/index.ts';
 import type { EuerTxAggregate } from './euer-transactions.ts';
@@ -415,23 +411,4 @@ export function buildEuerEds(agg: EuerTxAggregate, config: ElsterConfig, betrieb
         nutzdatenLieferant: betrieb.name,
         nutzdaten,
     });
-}
-
-export function getEuerOutputFilename(entityId: string, year: number): string {
-    return `euer-${entityId}-${year}.xml`;
-}
-
-/** Write the Anlage-EÜR EDS XML to the configured output directory. */
-export function writeEuerXml(
-    agg: EuerTxAggregate,
-    config: ElsterConfig,
-    betrieb: EuerBetrieb,
-    outputPath?: string,
-): string {
-    const xml = buildEuerEds(agg, config, betrieb);
-    const dir = config.output_directory;
-    const filename = outputPath ?? join(dir, getEuerOutputFilename(config.entity_id, agg.year));
-    mkdirSync(dir, { recursive: true });
-    writeFileSync(filename, xml, 'utf-8');
-    return filename;
 }

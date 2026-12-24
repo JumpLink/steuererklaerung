@@ -190,14 +190,6 @@ export function estReport(
     };
 }
 
-const THEME_LABEL: Record<string, string> = {
-    arbeit: 'Arbeit & Werbungskosten',
-    handwerker: 'Zuhause & Handwerker (§35a)',
-    haushaltsnah: 'Haushaltsnahe Dienstleistungen (§35a)',
-    vorsorge: 'Versicherungen & Vorsorge',
-    gesundheit: 'Gesundheit (agB)',
-    spenden: 'Spenden',
-};
 const eur = (n: number): string => `${fmt(n)} €`;
 const signedEur = (n: number): string => `${n >= 0 ? '+' : '−'}${fmt(Math.abs(n))} €`;
 
@@ -317,50 +309,4 @@ export function estWaterfall(r: EstResult): EstWaterfallRow[] {
         emphasis: 'result',
     });
     return rows;
-}
-
-/** Print the ESt estimate as a readable breakdown (headless CLI view). */
-export function printEstReport(report: EstReport): void {
-    const r = report.result;
-    console.log(`\nEinkommensteuer-Schätzung — ${report.entityId} ${report.year}`);
-    console.log('='.repeat(64));
-    console.log(`Bruttoarbeitslohn            ${eur(r.bruttoarbeitslohn).padStart(16)}`);
-    if (r.einkuenfteGewerbe > 0) console.log(`Einkünfte Gewerbebetrieb     ${eur(r.einkuenfteGewerbe).padStart(16)}`);
-    console.log(
-        `− Werbungskosten             ${eur(r.werbungskosten.angesetzt).padStart(16)}${r.werbungskosten.pauschbetragGewonnen ? '  (Pauschbetrag)' : ''}`,
-    );
-    console.log(`= Gesamtbetrag Einkünfte     ${eur(r.gesamtbetragEinkuenfte).padStart(16)}`);
-    const saExtra = [
-        r.sonderausgaben.schulgeld > 0 ? `Schulgeld ${eur(r.sonderausgaben.schulgeld)}` : '',
-        r.sonderausgaben.kinderbetreuung > 0 ? `Kinderbetreuung ${eur(r.sonderausgaben.kinderbetreuung)}` : '',
-    ].filter(Boolean);
-    console.log(
-        `− Sonderausgaben             ${eur(r.sonderausgaben.gesamt).padStart(16)}  (Vorsorge ${eur(r.sonderausgaben.vorsorgeAbziehbar)}${saExtra.length ? ' · ' + saExtra.join(' · ') : ''})`,
-    );
-    if (r.agb.abziehbar > 0) console.log(`− agB (über zumutbar)        ${eur(r.agb.abziehbar).padStart(16)}`);
-    console.log(`= zu versteuerndes Einkommen ${eur(r.zvE).padStart(16)}`);
-    console.log(`  tarifliche ESt             ${eur(r.tariflicheESt).padStart(16)}`);
-    if (r.ermaessigung34g.angesetzt > 0)
-        console.log(`− §34g-Ermäßigung (Parteien) ${eur(r.ermaessigung34g.angesetzt).padStart(16)}`);
-    console.log(
-        `− §35a-Ermäßigung            ${eur(r.ermaessigung35a.angesetzt).padStart(16)}${r.ermaessigung35a.verfallen > 0 ? `  (${eur(r.ermaessigung35a.verfallen)} verfallen)` : ''}`,
-    );
-    console.log(`= festzusetzende ESt         ${eur(r.festzusetzendeESt).padStart(16)}`);
-    console.log(
-        `  Soli / KiSt (Soll)         ${eur(r.abrechnung.soli.soll)} / ${eur(r.abrechnung.kirchensteuer.soll)}`,
-    );
-    const sign = r.erstattung >= 0 ? '+' : '−';
-    console.log(
-        `\n${r.erstattung >= 0 ? 'Voraussichtliche Erstattung' : 'Voraussichtliche Nachzahlung'}: ${sign}${eur(Math.abs(r.erstattung))}`,
-    );
-
-    console.log('\nSteuer-Themen (€-Wirkung auf die Erstattung):');
-    for (const t of report.themeImpacts) {
-        if (t.amount === 0 && t.impact === 0) continue;
-        console.log(
-            `  ${(THEME_LABEL[t.key] ?? t.key).padEnd(38)} ${eur(t.amount).padStart(12)}   Wirkung ${t.impact >= 0 ? '+' : '−'}${eur(Math.abs(t.impact))}`,
-        );
-    }
-    for (const h of r.hinweise) console.log(`  · ${h}`);
-    console.log('');
 }

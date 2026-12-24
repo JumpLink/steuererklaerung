@@ -63,9 +63,9 @@ export function resolveElsterPin(explicit: string | undefined, keystorePath: str
 
     throw new Error(
         'Keine Zertifikats-PIN gefunden. Drei Wege, keiner davon die Kommandozeile:\n' +
-            `  Schlüsselbund (bleibt gespeichert):  elster pin speichern --entity <e>\n` +
+            '  Schlüsselbund (bleibt gespeichert):  steuer manage_elster_pin --entityId <e>\n' +
             '  Umgebungsvariable (diese Shell):     export ELSTER_PIN=…\n' +
-            '  Argument (landet in der History):    --pin …',
+            '  Nur für diesen Aufruf:               --stdin pin',
     );
 }
 

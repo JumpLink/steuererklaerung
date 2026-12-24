@@ -1,5 +1,5 @@
 /**
- * The catalog actions of the last parity gaps, slice 3c (ADR 0006 step 2d-3c): the FinTS calls.
+ * The catalog actions of the last CLI gaps, slice 3c (ADR 0006 step 2d-3c): the FinTS calls.
  *
  * A FinTS call is interactive. The bank asks for a TAN inside the call, and the answer is given
  * in ONE awaited function (`FinTSInteraction.requestTan`) — it cannot be resumed later. So an

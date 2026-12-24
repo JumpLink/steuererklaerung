@@ -2,14 +2,13 @@ import { describe, it, expect } from '@gjsify/unit';
 import {
     computeSubmitReadiness,
     datenartVersionFor,
-    snapshotCoversPeriod,
-    snapshotPeriod,
     declaredAmountFromSnapshot,
     mayHaveTransmitted,
     hasPlaceholderHerstellerId,
     snapshotValidationBlocker,
     type SubmitReadinessInputs,
 } from '../../../src/core/actions/elster/submit.ts';
+import { snapshotCoversPeriod, snapshotPeriod } from '../../../src/core/actions/elster/snapshots.ts';
 import { snapshotFormsFromPlan } from '../../../src/core/actions/elster/submission-overview.ts';
 import type { FilingSnapshot, FilingSnapshotStatus } from '@steuererklaerung/store';
 import type { SubmissionGate } from '../../../src/core/actions/elster/signoffs.ts';
@@ -152,6 +151,11 @@ export default async function () {
             expect(r.ready).toBe(false);
             expect(r.blockers.join(' ')).toContain('second live submission');
         });
+        it('refuses an older snapshot: the release covers the newest one', () => {
+            const r = computeSubmitReadiness(live({ notNewest: true }));
+            expect(r.ready).toBe(false);
+            expect(r.blockers.length).toBe(1);
+        });
         it('requires the explicit allowLive opt-in', () => {
             const r = computeSubmitReadiness(live({ allowLive: false }));
             expect(r.ready).toBe(false);
@@ -162,16 +166,16 @@ export default async function () {
          * A correction is a normal part of filing — under §153 AO sometimes mandatory. The
          * double-send guard made it impossible through the tool at all: the live ESt 2025 went out
          * on 28.07.2026, a 27,08 € error was found, and the corrected return could not be sent
-         * because a `submitted` snapshot existed. `--korrektur` states the intent instead.
+         * because a `submitted` snapshot existed. `isCorrection` states the intent instead.
          */
         describe('deliberate correction of an already-filed return', () => {
             it('lets a correction through the double-send guard', () => {
                 const r = computeSubmitReadiness(live({ alreadyFiled: true, isCorrection: true }));
                 expect(r.ready).toBe(true);
             });
-            it('names the flag in the blocker, so the way out is discoverable', () => {
+            it('names the correction in the blocker, so the way out is discoverable', () => {
                 const r = computeSubmitReadiness(live({ alreadyFiled: true }));
-                expect(r.blockers.join(' ')).toContain('--korrektur');
+                expect(r.blockers.join(' ')).toContain('correction');
             });
             it('lifts ONLY that blocker — every other guard still holds', () => {
                 // The discriminator: a correction must not become a way past the release gate,
@@ -216,7 +220,7 @@ export default async function () {
                 expect(marked.ready).toBe(true);
                 const stray = computeSubmitReadiness(live({ declaresBerichtigung: true }));
                 expect(stray.ready).toBe(false);
-                expect(stray.blockers.join(' ')).toContain('--korrektur');
+                expect(stray.blockers.join(' ')).toContain('correction');
             });
         });
     });

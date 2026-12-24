@@ -37,9 +37,6 @@
  * has no handelsrechtliche Kapitalkontenentwicklung).
  */
 
-import { mkdirSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
-
 import type { ElsterConfig, ElsterGesellschafter } from '../config/index.ts';
 import type { FeststellungResult } from './feststellung.ts';
 import type { EuerBetrieb } from './euer-xml.ts';
@@ -348,23 +345,4 @@ export function buildFeststellungEds(result: FeststellungResult, config: ElsterC
         empfaenger: bufaFromElsterSteuernummer(steuernr13),
         nutzdaten: buildFeststellungNutzdaten(result, config, betrieb, steuernr13),
     });
-}
-
-export function getFeststellungOutputFilename(entityId: string, year: number): string {
-    return `feststellung-${entityId}-${year}.xml`;
-}
-
-/** Write the Feststellungserklärung EDS XML to the configured output directory. */
-export function writeFeststellungXml(
-    result: FeststellungResult,
-    config: ElsterConfig,
-    betrieb: EuerBetrieb,
-    outputPath?: string,
-): string {
-    const xml = buildFeststellungEds(result, config, betrieb);
-    const dir = config.output_directory;
-    const filename = outputPath ?? join(dir, getFeststellungOutputFilename(config.entity_id, result.year));
-    mkdirSync(dir, { recursive: true });
-    writeFileSync(filename, xml, 'utf-8');
-    return filename;
 }

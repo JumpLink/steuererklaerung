@@ -120,7 +120,7 @@ export function ericWarningText(w: EricWarning): string {
     );
 }
 
-/** Which ERiC the app is using, in words: the line the status row and `elster eric` show. */
+/** Which ERiC the app is using, in words: the line the status row shows. */
 export function ericSourceLabel(source: EricHomeSource): string {
     switch (source) {
         case 'explicit':

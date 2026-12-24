@@ -133,6 +133,8 @@ export {
     ElsterSectionSchema,
     normalizeElsterConfig,
     getPeriodDateRange,
+    periodLabel,
+    withPeriod,
     type ElsterConfig,
     type ElsterPeriod,
     type ElsterGesellschafter,

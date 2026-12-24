@@ -22,7 +22,6 @@ const makeConfig = (quotes: [number, number]): ElsterConfig =>
         tax_number: '9198011310010',
         schema_version: 2025,
         period: { year: 2025, quarter: 4 },
-        output_directory: '/tmp',
         test_mode: true,
         taxation_basis: 'ist',
         ust_dauerfristverlaengerung: false,

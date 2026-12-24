@@ -2,7 +2,7 @@
  * Period locking (GoBD Festschreibung) on the ledger `periods` table.
  *
  * A locked period marks "the books for this entity/year are final" — the gate between
- * still-classifying transactions and generating filing XML. The `generate-xml` actions
+ * still-classifying transactions and generating filing XML. The `generate_*_xml` actions
  * read {@link getPeriodStatus} and warn when a period is still open. `at` (an ISO
  * timestamp) is passed in so this stays pure/testable; the action layer supplies it.
  */

@@ -169,7 +169,7 @@ library from the Bavarian tax authority.
 
 Forks and self-builds provide ERiC themselves (developer registration in the
 [ELSTER developer area](https://www.elster.de/eportal/infoseite/entwickler), accepting the
-licence). Run `steuererklaerung elster setup` after putting the JAR for your platform into the
+licence). Run `steuererklaerung setup_eric` after putting the JAR for your platform into the
 app's `downloads` directory, or point `ERIC_HOME` at an existing install. The bundled runtime
 covers tax years 2024 and later; for older years point `ERIC_HOME` at a full ERiC. The search
 order is `ERIC_HOME`, then the bundled copy, then the per-user install.
@@ -188,7 +188,7 @@ crashing. You can also upload the generated XML to *Mein ELSTER* by hand. Detail
 
 The app does not cover every case. It was built and tried on a dissolved partnership (GbR), a
 sole proprietorship and private income tax cases; anything else is untested. Every figure can
-be expanded down to single transactions (`steuer elster explain`). The native app is marked as a preview: reading and reviewing work
+be expanded down to single transactions (`steuererklaerung explain_figure`). The native app is marked as a preview: reading and reviewing work
 everywhere, writing in few places, and filing itself runs through the CLI.
 
 ### Transparency: how this is made

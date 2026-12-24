@@ -141,7 +141,6 @@ export default async () => {
                 'est_intake_kinderbetreuung',
                 'record_classification_decision_with_log',
                 'tax_return_plan',
-                'est_pruefblatt',
                 'aufgabebilanz_export',
                 'suggest_projects',
                 'financing_loan_plan',
@@ -448,7 +447,7 @@ export default async () => {
                 RUN,
             )) as { decision: { category?: string }; log: unknown[] };
             expect(result.decision?.category).toBe('4930 Bürobedarf');
-            // The LOG comes with it — that is what the CLI's `elster reclassify` shows.
+            // The LOG comes with it — the answer shows what was decided before.
             expect(Array.isArray(result.log)).toBe(true);
             expect(result.log.length).toBeGreaterThan(0);
         });
@@ -703,12 +702,11 @@ export default async () => {
 
             const target = join(dir, 'exports', 'pruefblatt.pdf');
             const result = (await runAction(
-                'est_pruefblatt',
-                { entityId: 'privat', year: 2025, accountKeys: ['camt:privat'], outputPath: target },
+                'write_pruefblatt',
+                { form: 'est', entityId: 'privat', year: 2025, accountKeys: ['camt:privat'], outputPath: target },
                 RUN,
-            )) as { path: string; size: number; written: boolean };
+            )) as { path: string; size: number };
             expect(result.path).toBe(target);
-            expect(result.written).toBe(true);
             expect(result.size).toBeGreaterThan(0);
             expect(existsSync(target)).toBe(true);
         });
