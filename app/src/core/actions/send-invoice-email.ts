@@ -312,12 +312,16 @@ export function loadInvoiceMailHistory(entityId: string, invoiceId: string): Inv
     return withLedger((db) => listInvoiceMails(db, entityId, invoiceId));
 }
 
+/** Every attempt of an entity, newest first. */
+export function loadEntityMails(entityId: string): InvoiceMailRecord[] {
+    if (!ledgerDbExists()) return [];
+    return withLedger((db) => listEntityInvoiceMails(db, entityId));
+}
+
 /** The latest attempt per invoice id of an entity, for the list badges (one query). */
 export function loadEntityMailStatus(entityId: string): Map<string, InvoiceMailRecord> {
     const latest = new Map<string, InvoiceMailRecord>();
-    if (!ledgerDbExists()) return latest;
-    for (const rec of withLedger((db) => listEntityInvoiceMails(db, entityId)))
-        if (!latest.has(rec.invoiceId)) latest.set(rec.invoiceId, rec);
+    for (const rec of loadEntityMails(entityId)) if (!latest.has(rec.invoiceId)) latest.set(rec.invoiceId, rec);
     return latest;
 }
 

@@ -13,13 +13,7 @@ The roles, joining, writing from a copy and the desktop app are done; the ADR de
 
 **Later:** states as deltas, less data on a phone, a storage mailbox (folder, WebDAV, S3), WebRTC.
 
-## 2. Qonto and the invoices overview
-
-| Issue | Content |
-|---|---|
-| #330 | One view per entity: sent, next due, still to bill, open and paid |
-
-## 3. One command surface
+## 2. One command surface
 
 - Remove the German CLI commands area by area in favour of the generated ones, and lower the ratchet
   in the same pull request. The last one removes `parity.ts`.
@@ -27,7 +21,7 @@ The roles, joining, writing from a copy and the desktop app are done; the ADR de
   `entity`); `connect_qonto` becomes person-only like the other connections.
 - Step 1e of ADR 0006: the DMS provider, the manifest and the settings write behind the command layer.
 
-## 4. Backlog
+## 3. Backlog
 
 #295 (a host-installed Claude Code from the Flatpak), #160, #159, #158 (tax office queries, objections,
 receipts through ERiC), #63 to #66 (ELSTER mailbox and data retrieval), #55 (ARM), #60 and #61

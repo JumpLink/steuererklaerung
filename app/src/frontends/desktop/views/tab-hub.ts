@@ -30,6 +30,7 @@ import { BhZuPruefenView } from './zu-pruefen-view.ts';
 import { BhLaufendeKostenView } from './laufende-kosten-view.ts';
 import { BhRechnungenView } from './rechnungen-view.ts';
 import { BhForderungenView } from './forderungen-view.ts';
+import { BhInvoicesOverviewView } from './invoices-overview-view.ts';
 import { isSearchable } from '../shortcuts.ts';
 import { pinNaturalWidth } from '../widgets/responsive.ts';
 import { headerActionsChanged } from '../widgets/header-actions.ts';
@@ -230,5 +231,6 @@ export const makeBuchungenHub = (): BhTabHub =>
 export const makeRechnungenHub = (): BhTabHub =>
     new BhTabHub().configure([
         { id: 'rechnungen', title: _('Invoices'), make: () => new BhRechnungenView() },
+        { id: 'overview', title: _('Overview'), make: () => new BhInvoicesOverviewView() },
         { id: 'forderungen', title: _('Outstanding invoices'), make: () => new BhForderungenView() },
     ]);

@@ -122,6 +122,7 @@ import recurringPeriod from './unit/actions/recurring-period.test.ts';
 import recurringEmail from './unit/actions/recurring-email.test.ts';
 import qontoFinalize from './unit/actions/qonto-finalize.test.ts';
 import qontoInvoiceLifecycle from './unit/actions/qonto-invoice-lifecycle.test.ts';
+import invoicesOverviewAction from './unit/actions/invoices-overview.test.ts';
 import webGuard from './unit/web/guard.test.ts';
 import qontoMapping from './unit/invoices/qonto-mapping.test.ts';
 import reconcileInvoices from './unit/invoices/reconcile.test.ts';
@@ -239,6 +240,7 @@ import ledger from './unit/lib/ledger.test.ts';
 import invoiceMailLog from './unit/lib/invoice-mail-log.test.ts';
 import invoiceReminders from './unit/lib/invoice-reminders.test.ts';
 import forderungen from './unit/invoices/forderungen.test.ts';
+import invoicesOverview from './unit/invoices/overview.test.ts';
 import sqliteBinding from './unit/lib/sqlite-binding.test.ts';
 import contacts from './unit/lib/contacts.test.ts';
 import classifications from './unit/lib/classifications.test.ts';
@@ -398,6 +400,7 @@ run({
     recurringEmail,
     qontoFinalize,
     qontoInvoiceLifecycle,
+    invoicesOverviewAction,
     qontoMapping,
     webGuard,
     reconcileInvoices,
@@ -466,6 +469,7 @@ run({
     doppelzahlungText,
     doppelzahlungSchema,
     forderungen,
+    invoicesOverview,
     invoiceReminders,
     steuerzahlungen,
     freiVerfuegbar,

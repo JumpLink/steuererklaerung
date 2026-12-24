@@ -142,6 +142,7 @@ const EXPECTED: Record<string, string[]> = {
         'get_document_origin',
         'get_invoice_capabilities',
         'get_invoice_project',
+        'get_invoices_overview',
         'get_outgoing_invoice',
         'get_paperless_correspondent',
         'get_paperless_custom_field',
