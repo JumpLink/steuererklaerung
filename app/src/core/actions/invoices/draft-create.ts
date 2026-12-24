@@ -31,8 +31,12 @@ export interface WithTime {
 }
 
 export interface CreateDraftOptions {
-    /** Assign the invoice to this project. */
-    projectId?: string;
+    /** The draft to change; a new one without it. */
+    id?: string;
+    /** Assign the invoice to this project; null clears the assignment, undefined leaves it. */
+    projectId?: string | null;
+    /** The open time entries behind the lines the input already has: the draft reserves them. */
+    timeEntryIds?: readonly string[];
     /** Append the open hours of `projectId` as lines. */
     withTime?: WithTime;
     /** The manifest file to write to. */
@@ -40,8 +44,8 @@ export interface CreateDraftOptions {
 }
 
 /**
- * Create a DRAFT invoice — never sends one — optionally assigned to a project and with the
- * project's open hours appended as lines.
+ * Create or change a DRAFT invoice — never sends one — optionally assigned to a project and with
+ * the project's open hours appended as lines.
  *
  * `withTime` needs `projectId`: the hours belong to a project.
  */
@@ -50,11 +54,12 @@ export async function createOutgoingInvoiceDraft(
     input: CreateInvoiceInput,
     opts: CreateDraftOptions = {},
 ): Promise<OutgoingInvoiceDraft> {
-    const { projectId, withTime, path } = opts;
+    const { id, projectId, timeEntryIds, withTime, path } = opts;
     if (!withTime) {
-        return saveOutgoingInvoiceDraft(entityId, input, undefined, path, { projectId });
+        return saveOutgoingInvoiceDraft(entityId, input, id, path, { projectId, timeEntryIds });
     }
     if (!projectId) throw new Error('withTime braucht projectId.');
+    if (timeEntryIds) throw new Error('withTime und timeEntryIds schließen sich aus.');
     const time = buildProjectTimeDraft(entityId, getProject(entityId, projectId), {
         grouping: withTime.grouping ?? 'task',
         hourlyRate: withTime.hourlyRate,
@@ -69,7 +74,7 @@ export async function createOutgoingInvoiceDraft(
             performanceStart: input.performanceStart ?? time.performanceStart,
             performanceEnd: input.performanceEnd ?? time.performanceEnd,
         },
-        undefined,
+        id,
         path,
         { projectId, timeEntryIds: time.entryIds },
     );

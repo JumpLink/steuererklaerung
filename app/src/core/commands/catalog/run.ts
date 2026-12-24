@@ -75,6 +75,8 @@ export async function runAction(name: string, input: unknown, opts: RunActionOpt
     const action = opts.action ?? CATALOG[name] ?? getAction(name);
     if (!action) throw new Error(`There is no action named ${name}.`);
 
+    refuseUnknownFields(action, input);
+
     // A READ: validate and run. No envelope, no journal row, no serialization — the action
     // changes nothing, so there is nothing to journal and nothing to replay.
     if (action.effects === 'read') {
@@ -106,4 +108,16 @@ export async function runAction(name: string, input: unknown, opts: RunActionOpt
         action,
     });
     return result.answer;
+}
+
+/**
+ * Refuse a field the action does not have. The schema would drop it without a word, and the caller
+ * would believe it was used: a dialog once lost the project of an invoice that way.
+ */
+function refuseUnknownFields(action: ActionDefinition, input: unknown): void {
+    if (typeof input !== 'object' || input === null) return;
+    const unknown = Object.entries(input)
+        .filter(([key, value]) => value !== undefined && !(key in action.input.shape))
+        .map(([key]) => key);
+    if (unknown.length) throw new Error(`The action ${action.name} has no field ${unknown.join(', ')}.`);
 }

@@ -291,6 +291,7 @@ import selfInvoiceProvider from './unit/invoices/self-provider.test.ts';
 import invoiceStatus from './unit/invoices/status.test.ts';
 import invoiceForm from './unit/invoices/form.test.ts';
 import invoiceActions from './unit/invoices/actions.test.ts';
+import invoiceDraftAction from './unit/invoices/draft-action.test.ts';
 import ohneKi from './unit/ai/ohne-ki.test.ts';
 import engineConnection from './unit/ai/engine-connection.test.ts';
 
@@ -558,6 +559,7 @@ run({
     invoiceStatus,
     invoiceForm,
     invoiceActions,
+    invoiceDraftAction,
     ohneKi,
     kredit,
     finanzierung,
