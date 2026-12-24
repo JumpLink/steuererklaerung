@@ -1,8 +1,8 @@
-# 6. Sync between instances: one primary, any number of secondaries
+# 6. Sync between instances: one main device, servers and clients
 
-- Status: **Proposed** (the direction was decided by the owner on 2026-12-10; the protocol details
-  below await review). Step 1 is built except 1e, step 2 is built (`app/src/core/devices/`, issue
-  #293), the rest is planned.
+- Status: **Accepted** (roles decided by the owner on 2026-12-10 and 2026-12-24). Built: step 1
+  except 1e, step 2 (devices) and step 3a (roles, joining, states). The rest is planned; the order is
+  in the [plan](../plan.md).
 - Date: 2026-12-10
 - Deciders: Pascal Garber
 - Related: [research note](../research/sync-encryption-assistant.md),
@@ -28,20 +28,31 @@ NDJSON rewritten whole without a lock, and gjsify has no `flock`.
 
 ### Roles (decided by the owner)
 
-1. **One instance is the primary of a vault**: the only writer of authoritative data and the
-   arbiter of conflicts. All others are **secondaries**.
-2. **The person chooses the primary.** Default: the first instance set up. The role can move. A
-   headless instance and an instance with a UI can both hold it; headless is optional.
-3. **The app works fully offline** and syncs in the local network without Internet. Internet
-   transport and online storage are optional; several storage backends are supported.
+1. **Exactly one device is the main device**: the only one that changes the books and the arbiter of
+   conflicts. It is fully functional without any other device. This record also calls it the
+   **primary**, and every other device a **secondary**.
+2. **Every other device is a client or a server.** A **client** is a device to work with; it holds a
+   copy and needs a main device or a server to stay current. A **server** is always on; it holds a
+   full copy, keeps older states through the app's own backups, and passes the books on, so clients
+   stay current while the main device is off.
+3. **The person chooses the main device**, and it can change. A headless instance and an instance
+   with a window run the same code, so any of them can hold any role. An instance that never joined
+   another is the main device of its own books: with one device nothing changes.
+The app works offline and syncs in the local network without Internet. A client may create drafts
+offline (invoice drafts, contacts, time entries); invoice numbers, submissions, locks and payments
+need the main device. There are no number ranges per device.
+
+Considered and turned down: several main devices at once. Two writers would need number ranges per
+device and a merge of locked periods, for a case one person rarely has.
 
 ### Commands and the journal (proposal)
 
 4. **Every write is a command**, on every instance, including the primary's own writes. A command
    is an envelope: `id` (UUIDv7, made by the issuing device), `device`, `epoch`, `base_seq` (the
    primary's journal position the device had seen), `schema` (the action's input schema version),
-   `action`, `input`, `preconditions`, `created_at`. Commands from other devices are signed with
-   the device's Ed25519 key. Order comes from the primary's `seq`, never from `created_at`, which
+   `action`, `input`, `preconditions`, `created_at`. The main device takes the issuing device from
+   the authenticated channel, never from the envelope; a server vouches for the clients it relays
+   for. Order comes from the primary's `seq`, never from `created_at`, which
    is the device clock and only informative.
 5. **The primary keeps a journal** of processed commands with a gapless sequence number `seq`,
    written in the same SQLite transaction as the change. The journal is the trail of who changed
@@ -71,13 +82,26 @@ NDJSON rewritten whole without a lock, and gjsify has no `flock`.
 
 ### State transfer
 
-10. **The primary ships a snapshot**: the ledger (`VACUUM INTO`, which gjsify supports through
-    `exec`), the transaction store and the manifest, named by `(epoch, seq, schema version)`,
-    encrypted to the active devices and signed by the primary. Documents travel
-    separately, content-addressed, and only the missing ones; a phone may fetch them on demand.
-    The secondary replaces its copy and replays its still-pending commands locally so its view
-    shows them as *pending*. Deltas from the journal are a later optimisation.
-11. **Version skew is explicit.** A secondary refuses a snapshot with a newer schema than it knows
+10. **The primary ships its whole state** as a list of files with their hashes: the ledger
+    (`VACUUM INTO`), the transaction store, the manifest, the documents and the invoices, named by
+    `(vault id, main device, epoch, version)`. The receiver fetches only the files it does not have.
+    The version is a counter that goes up when the hash of the content changes.
+    - **The main device signs the list** with its device key, and the id of a device is made from that
+      key. So a server passes on exactly what it received, and a paired device cannot pass books of its
+      own off as the main device's. On the first state after joining through a server, the person's
+      choice of that server says which main device is meant; from then on it is fixed.
+    - **The ledger is never replaced as a file**, because the app, the CLI and the MCP server may have
+      it open. Its tables are emptied and filled in one transaction, by column name, with the foreign
+      keys checked before the commit. The approval queue belongs to the device and is not touched.
+    - Document paths travel relative to the store and are made absolute on arrival.
+    - The journal travels with the ledger. A secondary recognises there which of its commands were
+      processed.
+    - The secondary replays its still-pending commands locally so its view shows them as *pending*
+      (step 3b). Deltas from the journal are a later optimisation.
+    - **On a copy the store is read-only**: the ledger opens with `query_only`, every file writer
+      refuses, and an action runs there only when it declares `onCopy`. A write nobody thought of
+      fails loudly instead of vanishing with the next state.
+11. **Version skew is explicit.** A secondary refuses a state with a newer schema than it knows
     and asks the person to update; it keeps working on its old copy, its outbox survives. The
     primary accepts commands whose action schema it still supports (each action declares a schema
     version and, when it changes, an upgrade of old inputs) and rejects newer ones. The rule for
@@ -89,28 +113,26 @@ NDJSON rewritten whole without a lock, and gjsify has no `flock`.
 
 13. **The epoch guards against two primaries.** Every command and snapshot names it; instances
     reject traffic from an older epoch.
-    - **Planned handover:** the old primary ships a final snapshot and its journal, then demotes
-      itself. Nothing is lost.
-    - **Forced promotion** (the old primary is gone): the person promotes a device, and the epoch
-      increases. The device registry travels in every snapshot, so each secondary knows the
-      other devices' keys. A secondary accepts a promotion only from a registered device and only
-      after the person confirms it on that secondary, because otherwise any paired device could
-      make itself primary. If the old primary returns, it learns under the same rule that it was
-      demoted, and its journal entries after the last snapshot the new primary had become its
-      outbox: they are submitted as commands and go through the normal conflict rules. Entries
-      with effects outside the app (an invoice sent with a number, an ELSTER submission) cannot
-      be redone; they come back as conflicts for the person. The app says this before the person
-      confirms a forced promotion.
+    - **Taking over** is one step on the device that should be the main device (`become_main_device`):
+      the epoch goes up by one. It is refused while a newer state is known to be available.
+    - **The former main device** stops changing the books as soon as it meets the later epoch. Only
+      the new main device itself can say so, over its authenticated channel. A paired device could still
+      claim it; the person takes the books back with one step, so stopping is the safe side. Two
+      main devices of the same epoch both stop. The person decides, by joining one or by taking over
+      again.
+    - **Every other device keeps following the main device it joined** until the person joins it to the
+      new one, because otherwise any paired device could make itself the main device.
+    - **What the former main device changed after its last state** stays in its journal and in the
+      backup that joining makes. Submitting those entries to the new main device as commands is step
+      3b. Entries with effects outside the app (a sent invoice, an ELSTER submission) cannot be redone;
+      they come back as conflicts.
 
 ### Actions with effects outside the app
 
-14. **Bank sync, mail sending, DMS upload and ELSTER submission run on the device that has the
-    credentials, while it is connected to the primary.** They are two-phase: the device reserves
-    on the primary (for example the invoice gets its number and the state *sending*), runs the
-    action, and reports the result as a command. An offline secondary can prepare but not send.
-    This is needed because a headless primary cannot ask for a FinTS TAN or an ELSTER certificate
-    PIN, and because the credentials stay where they were set up (point 12). A second import of
-    the same bank day is deduplicated by the transaction store's existing key.
+14. **Bank sync, mail sending, DMS upload and ELSTER submission run on the main device**, with its
+    credentials. A connected client may ask for those that need nobody at the main device; what asks
+    for a TAN, a PIN or a sign-off is done there. An external action reserves first and reports after
+    (two phases, step 3b), because it cannot share a transaction with the journal.
 
 ### Devices and channels
 
@@ -128,7 +150,8 @@ NDJSON rewritten whole without a lock, and gjsify has no `flock`.
     there is no certificate authority. **Revoking** a device removes it from the registry: it gets
     no further snapshots, its connections are refused, and its mailbox objects are ignored. It
     keeps what it already had, and the storage credentials it knew should be changed.
-17. **Topology is a star; role is not network direction.** Secondaries talk only to the primary.
+17. **Topology is a star with servers in between; role is not network direction.** A client talks to
+    the main device or to a server, a server to the main device. Two clients never sync directly.
     Whoever can listen listens, either side may dial, and the message protocol is the same on
     every channel:
 
@@ -260,17 +283,22 @@ NDJSON rewritten whole without a lock, and gjsify has no `flock`.
    - **One node class for every kind of instance.** `DeviceNode` runs in `steuer serve` today and in
      the desktop app next; a lock file keeps two processes from answering for one device id.
    - **Pairing moves no data and sets no role.** It only makes two instances known to each other. An
-     instance becomes a secondary by a separate, explicit step that comes with step 3: until its
-     writes reach the primary, a role would let edits pile up in a copy the first snapshot replaces.
+     instance becomes a secondary by a separate, explicit step (`join_device`). A paired device may
+     take that step, so a person pairs only devices that may hold the books.
    - **No rights per device.** All paired devices belong to one person, so a device is either paired
      or revoked. What it may do follows from its role.
    - **A fixed port (47620)**, so the address in a pairing code works after a restart and a port
      forward has something to name.
    - The demo workspace and the development build pair only with their own kind.
-3. **Local-network channel**: beacon, WebSocket over mutual TLS, outbox, answers, snapshot and
-   documents.
-4. **Headless `serve`** and the direct address.
-5. **Epoch, planned handover, forced promotion with journal recovery.**
+3. **Sync over the device channel.**
+   - **3a — done.** Roles, joining (with a backup first), states, servers that pass them on, taking
+     over: `app/src/core/vault/`, one part (`VaultSync`) on the same `DeviceNode` everywhere; the
+     actions `get_sync_status`, `join_device`, `become_main_device`. A copy is read-only.
+   - **3b — next.** Writes from a copy: actions that travel, the outbox, drafts offline, answers and
+     conflicts, the journal entries of a former main device.
+   - **3c — next.** The desktop app starts the same instance and shows the devices.
+4. **Headless `serve`** and the direct address — **done** with steps 2 and 3a.
+5. **Epoch and taking over — done** with step 3a, except the journal recovery (3b).
 6. **Storage mailbox**: folder, then WebDAV, then S3-compatible.
 7. **WebRTC.**
 
@@ -283,7 +311,7 @@ core, with tests.
   secondary cannot issue a numbered invoice offline.
 - A secondary's edits are provisional until answered. The UI must show *pending*, *conflict*,
   *blocked* and *rejected* clearly; that UI is later work (#294).
-- Two secondaries never sync with each other directly.
+- Two clients never sync with each other directly.
 - The primary must be updated before the secondaries.
 - The assistant writes through commands like any other caller; ADR 0005's backup and
   locked-period rules apply on the primary.
@@ -295,4 +323,3 @@ core, with tests.
 2. **Documents on the phone:** all, or on demand with a cache limit?
 3. **Secrets at pairing:** never, or an opt-in transfer?
 4. **Public STUN servers** for the WebRTC channel: acceptable, or only the person's own?
-5. **Invoice number ranges per device**, so an offline secondary can issue numbers: ever wanted?

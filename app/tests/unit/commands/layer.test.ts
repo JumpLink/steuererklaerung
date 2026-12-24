@@ -10,7 +10,8 @@ import { z } from 'zod';
 
 import { getCommandById, listCommands, openLedger, migrate } from '@steuererklaerung/store';
 
-import { executeCommand, CURRENT_EPOCH } from '../../../src/core/commands/execute.ts';
+import { executeCommand } from '../../../src/core/commands/execute.ts';
+import { FIRST_EPOCH } from '../../../src/core/vault/state.ts';
 import { uuidv7 } from '../../../src/core/commands/envelope.ts';
 import { clearActions, defineAction, getAction, registerAction } from '../../../src/core/commands/registry.ts';
 import { resetDeviceIdCache } from '../../../src/core/commands/device.ts';
@@ -81,7 +82,7 @@ export default async () => {
                 {
                     id: uuidv7(new Date(AT)),
                     device: 'device-test',
-                    epoch: CURRENT_EPOCH,
+                    epoch: FIRST_EPOCH,
                     action: 'test_write',
                     schema: 1,
                     input: { value: 42 },
@@ -126,7 +127,7 @@ export default async () => {
             const envelope = {
                 id: uuidv7(new Date(AT)),
                 device: 'device-test',
-                epoch: CURRENT_EPOCH,
+                epoch: FIRST_EPOCH,
                 action: 'test_write',
                 schema: 1,
                 input: { value: 7 },
@@ -164,7 +165,7 @@ export default async () => {
                 {
                     id,
                     device: 'device-test',
-                    epoch: CURRENT_EPOCH,
+                    epoch: FIRST_EPOCH,
                     action: 'test_write',
                     schema: 1,
                     input: { value: 'not a number' },
@@ -206,7 +207,7 @@ export default async () => {
                     {
                         id,
                         device: 'device-test',
-                        epoch: CURRENT_EPOCH,
+                        epoch: FIRST_EPOCH,
                         action: 'test_write',
                         schema: 1,
                         input: { value: 1 },
@@ -245,7 +246,7 @@ export default async () => {
                 {
                     id: uuidv7(new Date(AT)),
                     device: 'device-test',
-                    epoch: CURRENT_EPOCH,
+                    epoch: FIRST_EPOCH,
                     action: 'test_write',
                     schema: 1,
                     input: { value: 1 },
@@ -297,7 +298,7 @@ export default async () => {
                 {
                     id: uuidv7(new Date(AT)),
                     device: 'device-test',
-                    epoch: CURRENT_EPOCH,
+                    epoch: FIRST_EPOCH,
                     action: 'test_write',
                     schema: 1,
                     input,
@@ -323,7 +324,7 @@ export default async () => {
                 {
                     id: uuidv7(new Date(AT)),
                     device: 'device-test',
-                    epoch: CURRENT_EPOCH,
+                    epoch: FIRST_EPOCH,
                     action: 'not_registered',
                     schema: 1,
                     input: {},
@@ -372,7 +373,7 @@ export default async () => {
             const envelope = {
                 id,
                 device: 'device-test',
-                epoch: CURRENT_EPOCH,
+                epoch: FIRST_EPOCH,
                 action: 'test_write',
                 schema: 1,
                 input: { value: 1 },

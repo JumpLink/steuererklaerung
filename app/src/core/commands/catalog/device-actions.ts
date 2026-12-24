@@ -9,8 +9,11 @@
 import { z } from 'zod';
 
 import { listDevices, pairWithCode, revokeDevice, updateDevice } from '../../devices/manage.ts';
+import { becomeMainDevice, joinDevice, syncStatus } from '../../vault/manage.ts';
 import type { ActionDefinition } from '../registry.ts';
 import { defineCatalogAction } from './group.ts';
+
+const BOOKS_REASON = 'It decides on which device the books are changed.';
 
 const REASON = 'It decides which other devices may reach the data of this instance.';
 
@@ -41,6 +44,7 @@ const ACTIONS: ActionDefinition[] = [
                 .describe('The pairing code the other device shows (gjsify-peer:…); good once, for five minutes.'),
         }),
         effects: 'external',
+        onCopy: 'here',
         personOnly: true,
         personOnlyReason: REASON,
         run: (input) => pairWithCode(input.pairingSecret),
@@ -58,6 +62,7 @@ const ACTIONS: ActionDefinition[] = [
             removeAddress: z.string().optional().describe('An address to remove, as host:port.'),
         }),
         effects: 'local',
+        onCopy: 'here',
         personOnly: true,
         personOnlyReason: REASON,
         idempotent: true,
@@ -71,11 +76,57 @@ const ACTIONS: ActionDefinition[] = [
         schemaVersion: 1,
         input: z.object({ device }),
         effects: 'local',
+        onCopy: 'here',
         personOnly: true,
         personOnlyReason: REASON,
         destructive: true,
         idempotent: true,
         run: (input) => revokeDevice(input.device),
+    }),
+    defineCatalogAction({
+        group: 'workspace',
+        name: 'get_sync_status',
+        description:
+            'Say what this device is among the paired ones: the main device (the only one that changes the books), a server or a client that hold a copy. For a copy also which state it holds, since when, whether a newer one is coming in and what went wrong last. Read-only: nothing is written and nothing is journaled.',
+        schemaVersion: 1,
+        input: z.object({}),
+        effects: 'read',
+        network: false,
+        run: () => syncStatus(),
+    }),
+    defineCatalogAction({
+        group: 'workspace',
+        name: 'join_device',
+        description:
+            'Take over the books of a paired device: this device then holds a copy, as a client or as a server that also keeps older states and passes them on. What is here now is backed up first and then replaced. Returns the role, the joined device and the path of the backup.',
+        schemaVersion: 1,
+        input: z.object({
+            device,
+            role: z
+                .enum(['client', 'server'])
+                .default('client')
+                .describe('client: a device to work with. server: always on, passes the books on to the others.'),
+        }),
+        effects: 'external',
+        onCopy: 'here',
+        personOnly: true,
+        personOnlyReason: BOOKS_REASON,
+        destructive: true,
+        run: (input) => joinDevice(input.device, input.role),
+    }),
+    defineCatalogAction({
+        group: 'workspace',
+        name: 'become_main_device',
+        description:
+            'Make this device the main device of the books it holds a copy of, because the former one is gone or should no longer be it. The former main device stops changing the books as soon as the two meet; what it changed after the last state it handed out is not in the books. Every other device joins this one afterwards.',
+        schemaVersion: 1,
+        input: z.object({}),
+        effects: 'external',
+        onCopy: 'here',
+        personOnly: true,
+        personOnlyReason: BOOKS_REASON,
+        destructive: true,
+        run: () => becomeMainDevice(),
     }),
 ];
 

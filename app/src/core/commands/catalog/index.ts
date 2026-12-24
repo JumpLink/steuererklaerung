@@ -1563,6 +1563,7 @@ define(
         personOnlyReason:
             "It records that the PERSON read the tax administration's privacy notice — a licence duty. An agent's acknowledgement is not the person's.",
         effects: 'local',
+        onCopy: 'here',
         run: (input) => {
             // `showOnly` reads and writes nothing — the confirmation on file comes back as it is.
             if (input.showOnly === true) {
@@ -1593,6 +1594,7 @@ define(
         personOnlyReason:
             "It decides the assistant's own approval requests, so an agent could approve the writes it queued itself. Only the person decides a request.",
         effects: 'local',
+        onCopy: 'here',
         run: (input) => decideApprovalRequest(input.id, input.decision),
     }),
 );
@@ -1668,6 +1670,7 @@ define(
         personOnlyReason:
             "It writes the user's own settings: the assistant switch and the agent choice (what the assistant may do), and the backup folder and the backup recipient — the key every encrypted backup is sealed to. Both the gate and the key to the data stay with the person.",
         effects: 'local',
+        onCopy: 'here',
         run: (input) => patchUserSettings(input.patch),
     }),
 );
@@ -1993,6 +1996,7 @@ define(
         schemaVersion: 1,
         input: s.supportPromptInput,
         effects: 'local',
+        onCopy: 'here',
         run: (input) => claimSupportPrompt(input.year, input.allowed),
     }),
 );
@@ -2240,6 +2244,7 @@ define(
         schemaVersion: 1,
         input: s.createBackupInput,
         effects: 'external',
+        onCopy: 'here',
         run: (input) => runConfiguredBackup({ reason: input.reason }),
     }),
 );

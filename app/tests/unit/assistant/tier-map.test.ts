@@ -159,6 +159,7 @@ const EXPECTED: Record<string, string[]> = {
         'get_qonto_transaction',
         'get_reconciliation_status',
         'get_store_reconciliation_status',
+        'get_sync_status',
         'get_tax_account_report',
         'gewst_report',
         'ledger_status',

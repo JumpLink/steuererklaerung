@@ -135,11 +135,11 @@ states it is in:
 | `generated` | the MCP server **generates** a tool from the catalog action: same name, same description, same zod input schema, same effects. |
 | `exempt: '<reason>'` | the action is deliberately **not** exposed. The reason is written down in the table. |
 
-The table has **308 entries** — one per catalog action (169 writes and 139 reads), and a test fails if
+The table has **311 entries** — one per catalog action (171 writes and 140 reads), and a test fails if
 an action is missing from it or an entry points at nothing. The current split:
 
-- **283 `generated`** — the rest, including the read actions.
-- **25 `exempt`** — `pair_device`, `update_device`, `revoke_device`, `sign_off_filing`, `submit_filing`, `save_entity_dms`, `connect_qonto`,
+- **284 `generated`** — the rest, including the read actions.
+- **27 `exempt`** — `pair_device`, `update_device`, `revoke_device`, `join_device`, `become_main_device`, `sign_off_filing`, `submit_filing`, `save_entity_dms`, `connect_qonto`,
   `connect_fints`, `save_app_settings`, `patch_user_settings`, `decide_approval_request`,
   `acknowledge_privacy`, `save_entity_invoicing`, `save_eric_home`, `save_keystore_path`,
   `apply_entity_setup`, `patch_entity_section`, `restore_backup`, `config_migrate`,
@@ -740,7 +740,7 @@ domain's tools, whichever of the two kinds they are.
 | `invoices` | 33 | the outgoing invoices: the drafts, the schedules, the reminders, the sends |
 | `contacts` | 4 | the contacts: save, remove, import |
 | `contracts` | 9 | the contracts: save, archive, the link to a document or a transaction |
-| `workspace` | 34 | the workspace itself: the manifest, the settings, the journal, the backups |
+| `workspace` | 35 | the workspace itself: the manifest, the settings, the journal, the backups |
 | `projects` | 20 | the projects, the project rules and the time tracking |
 | `filing` | 26 | the ELSTER filing: the XML, the ERiC validation, the sign-off, the submission |
 | `financing` | 7 | the financing and the household budget |
@@ -761,9 +761,9 @@ household budget, the scenarios). The **filing** was the fourth. The consolidati
 way: the reminders joined the **invoices**, the bank statements joined the **transactions**, the
 backups joined the **workspace**.
 
-The catalog holds **308 actions** now: **169 writes** (96 `local`, 73 `external`) and **139 reads**
-(66 with `network: true`, 73 with `network: false`). The coverage table has **308 entries** — 283
-`generated`, 25 `exempt`.
+The catalog holds **311 actions** now: **171 writes** (96 `local`, 75 `external`) and **140 reads**
+(66 with `network: true`, 74 with `network: false`). The coverage table has **311 entries** — 284
+`generated`, 27 `exempt`.
 
 ### Still open
 
@@ -925,6 +925,18 @@ There is **no bare approve** for this kind: `decideApprovalRequest` refuses it, 
 dialog or a bank error completes the row as `failed` with a one-line, bank-safe message (the PIN
 and anything `pin=…` blanked, no protocol dump). `request_bank_fetch` is a self-queueing tool
 (`SELF_QUEUEING_TOOLS`), not an approval tool: the request **is** the approval.
+
+## Writes on a copy of the books (ADR 0006, step 3a)
+
+Only the main device changes the books. On a device that joined another one, `executeCommand` refuses
+every write (`VaultError`, code `not-main`) unless the action declares **`onCopy: 'here'`**: it changes
+nothing in the books, only this device's own settings, keys, backups or approval queue, or it writes a
+file for the person. Such a write runs and leaves no journal row, because the journal is the main
+device's and comes with every state.
+
+Below that gate the store itself is read-only on a copy (`guardStore()` at every process entry): the
+ledger opens with `query_only`, and the transaction store, the manifest and the built-in DMS refuse to
+write. A new writer calls `assertStoreWritable()` before it touches a shared file.
 
 ## One transaction for the change and the row (step 1b)
 
