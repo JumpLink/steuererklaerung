@@ -69,6 +69,58 @@ export function translateDetail(detail: ErrorDetail, _: Translate): string | nul
             return fmt(_('The backup folder {root} lies inside {tree} — please choose another one.'), p);
         case 'backup-integrity':
             return fmt(_('The integrity check of the copy {dest} failed: {verdict}'), p);
+        case 'vault-state-unreadable':
+            return _('It cannot be read whether this is the main device, so nothing is changed.');
+        case 'vault-not-main':
+            return _('This device holds a copy. This step is only possible on the main device.');
+        case 'vault-not-current':
+            return _('Newer data is on its way. Wait until it is here.');
+        case 'vault-nothing-received':
+            return _('No data has arrived on this device yet.');
+        case 'vault-already-main':
+            return _('This is the main device already.');
+        case 'vault-unknown-source':
+            return _('This device is revoked. Pair it again first.');
+        case 'vault-bad-snapshot':
+            return _('The received data was damaged on the way. The transfer is tried again.');
+        case 'vault-newer-app':
+            return _('The main device runs a newer version of the app. Update this one first.');
+        case 'vault-other-books':
+            return _('The other device holds other data or follows another main device.');
+        case 'vault-joined-client':
+            return _('The other device holds only a copy itself. Use the data of the main device or of a server.');
+        case 'vault-not-connected':
+            return _('The main device is not reachable. This step needs it.');
+        case 'vault-no-answer':
+            return _('The main device has not answered. It may still do this; look there before you repeat it.');
+        case 'vault-unknown-change':
+            return _('This change no longer exists.');
+        case 'vault-already-sent':
+            return _('This change is already on its way to the main device.');
+        case 'vault-busy':
+            return _('Data is being received right now. Try again in a moment.');
+        case 'device-list-unreadable':
+            return _('The list of devices cannot be read.');
+        case 'device-list-busy':
+            return _('The list of devices is being changed by another process. Try again.');
+        case 'device-unknown-device':
+            return _('This device is not paired.');
+        case 'device-empty-name':
+            return _('A device needs a name.');
+        case 'device-bad-address':
+            return _('That is not an address. Write it as host:port.');
+        case 'device-bad-code':
+            return _('That is not a pairing code.');
+        case 'device-other-app':
+            return _('This code belongs to another app, or to the demo.');
+        case 'device-own-code':
+            return _('This is the code of this device itself.');
+        case 'device-pairing-failed':
+            return _('Pairing did not work. Are both devices in the same network, and is the code still valid?');
+        case 'device-pairing-open':
+            return _('A pairing code is already shown in another window or terminal.');
+        case 'device-node-not-running':
+            return _('The device service does not answer. Try again in a moment.');
         default:
             return null;
     }

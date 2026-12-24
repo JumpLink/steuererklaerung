@@ -20,6 +20,7 @@ import { DeviceList, loadIdentity, loadOrCreateIdentity, type DeviceIdentity } f
 
 import { APP_ID_NOW, buildProfile } from '../build-profile.ts';
 import { isDemoMode } from '../config/demo.ts';
+import type { ErrorDetail } from '../lib/errors.ts';
 import { writePrivate } from '../lib/private-file.ts';
 import { takeProcessLock } from '../lib/process-lock.ts';
 import { userDataDir } from '../paths.ts';
@@ -37,16 +38,19 @@ export type DeviceErrorCode =
     | 'pairing-failed'
     | 'pairing-open'
     | 'node-running'
+    | 'node-not-running'
     | 'not-connected';
 
 /** A device operation that failed for a reason worth telling the person. */
 export class DeviceError extends Error {
+    readonly detail: ErrorDetail;
     constructor(
         readonly code: DeviceErrorCode,
         message: string,
     ) {
         super(message);
         this.name = 'DeviceError';
+        this.detail = { code: `device-${code}` };
     }
 }
 
@@ -79,6 +83,8 @@ export class DeviceFiles {
     readonly identityFile: string;
     readonly listFile: string;
     readonly presenceFile: string;
+    /** Where another process asks the node for a pairing code (`pairing-desk.ts`). */
+    readonly pairingFile: string;
     /** Held by the one process that runs this instance's node. */
     readonly nodeLock: string;
     readonly #listLock: string;
@@ -88,6 +94,7 @@ export class DeviceFiles {
         this.identityFile = identityFile || join(dir, 'identity.json');
         this.listFile = join(dir, 'devices.json');
         this.presenceFile = join(dir, 'presence.json');
+        this.pairingFile = join(dir, 'pairing.json');
         this.nodeLock = join(dir, 'node.lock');
         this.#listLock = join(dir, 'devices.lock');
     }

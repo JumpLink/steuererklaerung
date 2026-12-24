@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eu.jumplink.Steuererklaerung\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/steuererklaerung/issues\n"
-"POT-Creation-Date: 2026-12-14 18:08+0100\n"
+"POT-Creation-Date: 2026-12-18 16:36+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -202,7 +202,7 @@ msgstr ""
 #: src/core/actions/classification-rules.ts:48
 #: src/frontends/desktop/views/setup-assistant.ts:65
 #: src/frontends/desktop/views/setup-assistant.ts:485
-#: src/frontends/desktop/window.ts:872 src/frontends/desktop/window.ts:903
+#: src/frontends/desktop/window.ts:939 src/frontends/desktop/window.ts:970
 msgid "Private"
 msgstr ""
 
@@ -238,23 +238,23 @@ msgstr ""
 msgid "Customer names that mark an incoming payment as revenue."
 msgstr ""
 
-#: src/core/actions/contacts.ts:66
+#: src/core/actions/contacts.ts:68
 msgid "Give a name, or a first and last name."
 msgstr ""
 
-#: src/core/actions/contacts.ts:73 src/core/actions/contacts.ts:85
+#: src/core/actions/contacts.ts:72 src/core/actions/contacts.ts:83
 msgid "The contact belongs to another company."
 msgstr ""
 
-#: src/core/actions/contacts.ts:141
+#: src/core/actions/contacts.ts:139
 msgid "Contact {id} not found."
 msgstr ""
 
-#: src/core/actions/contacts.ts:284
+#: src/core/actions/contacts.ts:282
 msgid "Paperless: {error}"
 msgstr ""
 
-#: src/core/actions/contacts.ts:284
+#: src/core/actions/contacts.ts:282
 msgid "no configuration"
 msgstr ""
 
@@ -1980,19 +1980,19 @@ msgid ""
 "manually or match the transaction first."
 msgstr ""
 
-#: src/core/actions/time.ts:351 src/core/actions/time.ts:397
+#: src/core/actions/time.ts:354 src/core/actions/time.ts:400
 msgid "Project “{project}” belongs to contact {owner}, not to {contact}."
 msgstr ""
 
-#: src/core/actions/time.ts:384
+#: src/core/actions/time.ts:387
 msgid "No time entry with the id {id}"
 msgstr ""
 
-#: src/core/actions/time.ts:387
+#: src/core/actions/time.ts:390
 msgid "Entry {id} is on invoice {invoice} and stays unchanged."
 msgstr ""
 
-#: src/core/actions/time.ts:393
+#: src/core/actions/time.ts:396
 msgid "There is no project “{project}” for {entity}."
 msgstr ""
 
@@ -4205,72 +4205,72 @@ msgstr ""
 msgid "The invoice is not due yet."
 msgstr ""
 
-#: src/core/invoices/provider.ts:258
+#: src/core/invoices/provider.ts:260
 msgid "Issue date (issueDate) is missing."
 msgstr ""
 
-#: src/core/invoices/provider.ts:259
+#: src/core/invoices/provider.ts:261
 msgid "Due date (dueDate) is missing."
 msgstr ""
 
-#: src/core/invoices/provider.ts:260
+#: src/core/invoices/provider.ts:262
 msgid "Currency (currency) is missing."
 msgstr ""
 
-#: src/core/invoices/provider.ts:262
+#: src/core/invoices/provider.ts:264
 msgid "At least one invoice item is required."
 msgstr ""
 
-#: src/core/invoices/provider.ts:267
+#: src/core/invoices/provider.ts:269
 msgid "Item {n}: the title is missing."
 msgstr ""
 
-#: src/core/invoices/provider.ts:270
+#: src/core/invoices/provider.ts:272
 msgid "Item {n}: invalid quantity “{value}”."
 msgstr ""
 
-#: src/core/invoices/provider.ts:275
+#: src/core/invoices/provider.ts:277
 msgid "Item {n}: invalid unit price “{value}”."
 msgstr ""
 
-#: src/core/invoices/provider.ts:280
+#: src/core/invoices/provider.ts:282
 msgid "Item {n}: invalid VAT rate “{value}”."
 msgstr ""
 
-#: src/core/invoices/provider.ts:330
+#: src/core/invoices/provider.ts:332
 msgid ""
 "Qonto back-end: no payment IBAN configured (invoicing.iban or QONTO_IBAN)."
 msgstr ""
 
-#: src/core/invoices/provider.ts:335
+#: src/core/invoices/provider.ts:337
 msgid "Item {n}: title longer than {max} characters (Qonto limit)."
 msgstr ""
 
-#: src/core/invoices/provider.ts:349
+#: src/core/invoices/provider.ts:351
 msgid ""
 "Qonto back-end: customer.qontoClientId is missing. Create the customer in "
 "Qonto (or put the client id into recurring-invoices.json) before you create "
 "the invoice."
 msgstr ""
 
-#: src/core/invoices/provider.ts:355
+#: src/core/invoices/provider.ts:357
 msgid ""
 "Invoice invalid:\n"
 "- {problems}"
 msgstr ""
 
-#: src/core/invoices/provider.ts:395
+#: src/core/invoices/provider.ts:397
 msgid ""
 "A draft has no final PDF yet. The invoice has to be finalised in Qonto first."
 msgstr ""
 
-#: src/core/invoices/provider.ts:400
+#: src/core/invoices/provider.ts:402
 msgid ""
 "Qonto has not generated the PDF for this invoice yet (that takes a few "
 "seconds after finalising). Please try again in a moment."
 msgstr ""
 
-#: src/core/invoices/provider.ts:407
+#: src/core/invoices/provider.ts:409
 msgid "The invoice file at Qonto is not a PDF ({type})."
 msgstr ""
 
@@ -4654,7 +4654,7 @@ msgstr ""
 #. TRANSLATORS: Tooltip on the button revealing the AI assistant side panel
 #: src/frontends/desktop/assistent-panel.blp:30
 #: src/frontends/desktop/lotsman-panel.blp:26
-#: src/frontends/desktop/views/einstellungen-view.blp:55
+#: src/frontends/desktop/views/einstellungen-view.blp:61
 #: src/frontends/desktop/views/tab-hub.ts:209
 #: src/frontends/desktop/window.blp:248
 msgid "Assistant"
@@ -4811,6 +4811,149 @@ msgstr ""
 msgid "This entity has no ELSTER config."
 msgstr ""
 
+#: src/frontends/desktop/device-text.ts:15
+msgid "No longer the main device"
+msgstr ""
+
+#: src/frontends/desktop/device-text.ts:17
+msgid ""
+"{device} is the main device now. This device changes nothing until you join "
+"it or take over again."
+msgstr ""
+
+#: src/frontends/desktop/device-text.ts:22
+#: src/frontends/desktop/device-text.ts:67
+msgid "Main device"
+msgstr ""
+
+#: src/frontends/desktop/device-text.ts:22
+msgid "Your data is changed here."
+msgstr ""
+
+#: src/frontends/desktop/device-text.ts:23
+msgid "Server with a copy"
+msgstr ""
+
+#: src/frontends/desktop/device-text.ts:23
+msgid "Device with a copy"
+msgstr ""
+
+#: src/frontends/desktop/device-text.ts:31
+msgid "The last transfer failed: {error}"
+msgstr ""
+
+#: src/frontends/desktop/device-text.ts:34
+msgid "Receiving {files} of {of} files …"
+msgstr ""
+
+#: src/frontends/desktop/device-text.ts:36
+msgid "Waiting for the first copy. Until then you see the data from before."
+msgstr ""
+
+#: src/frontends/desktop/device-text.ts:37
+msgid "Copy from {when}"
+msgstr ""
+
+#: src/frontends/desktop/device-text.ts:38
+msgid "No connection to the main device"
+msgstr ""
+
+#: src/frontends/desktop/device-text.ts:44
+msgid "{device} is the main device now"
+msgstr ""
+
+#: src/frontends/desktop/device-text.ts:49
+msgid "{n} change was not taken by the main device"
+msgid_plural "{n} changes were not taken by the main device"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/frontends/desktop/device-text.ts:59
+msgid "Revoked, no longer let in"
+msgstr ""
+
+#: src/frontends/desktop/device-text.ts:62
+msgid "Connected"
+msgstr ""
+
+#: src/frontends/desktop/device-text.ts:64
+msgid "Last connected {when}"
+msgstr ""
+
+#: src/frontends/desktop/device-text.ts:65
+msgid "Not connected yet"
+msgstr ""
+
+#: src/frontends/desktop/device-text.ts:68
+msgid "Version {version}"
+msgstr ""
+
+#: src/frontends/desktop/device-text.ts:82
+msgid "Start time tracking"
+msgstr ""
+
+#: src/frontends/desktop/device-text.ts:84
+msgid "Stop time tracking"
+msgstr ""
+
+#: src/frontends/desktop/device-text.ts:86
+msgid "New time entry"
+msgstr ""
+
+#: src/frontends/desktop/device-text.ts:88
+msgid "Change to a time entry"
+msgstr ""
+
+#: src/frontends/desktop/device-text.ts:90
+msgid "Deleted time entry"
+msgstr ""
+
+#: src/frontends/desktop/device-text.ts:92
+msgid "Project of a time entry"
+msgstr ""
+
+#: src/frontends/desktop/device-text.ts:94
+msgid "Contact"
+msgstr ""
+
+#: src/frontends/desktop/device-text.ts:96
+msgid "Deleted contact"
+msgstr ""
+
+#: src/frontends/desktop/device-text.ts:98
+msgid "Invoice draft"
+msgstr ""
+
+#: src/frontends/desktop/device-text.ts:100
+msgid "Deleted invoice draft"
+msgstr ""
+
+#: src/frontends/desktop/device-text.ts:120
+msgid "Not taken: this was changed on the main device in the meantime."
+msgstr ""
+
+#: src/frontends/desktop/device-text.ts:123
+msgid "Not taken: {reason}"
+msgstr ""
+
+#: src/frontends/desktop/device-text.ts:124
+msgid "Not taken by the main device."
+msgstr ""
+
+#: src/frontends/desktop/device-text.ts:126
+msgid ""
+"Only here: made before the main device changed. Enter it again if it is "
+"still needed."
+msgstr ""
+
+#: src/frontends/desktop/device-text.ts:128
+msgid "Waits until the main device is reachable."
+msgstr ""
+
+#: src/frontends/desktop/device-text.ts:130
+msgid "On its way to the main device."
+msgstr ""
+
 #: src/frontends/desktop/error-detail-text.ts:25
 msgid ""
 "No configuration found at {path} (looked for {file}, then the old name "
@@ -4898,6 +5041,118 @@ msgstr ""
 msgid "The integrity check of the copy {dest} failed: {verdict}"
 msgstr ""
 
+#: src/frontends/desktop/error-detail-text.ts:73
+msgid ""
+"It cannot be read whether this is the main device, so nothing is changed."
+msgstr ""
+
+#: src/frontends/desktop/error-detail-text.ts:75
+msgid ""
+"This device holds a copy. This step is only possible on the main device."
+msgstr ""
+
+#: src/frontends/desktop/error-detail-text.ts:77
+msgid "Newer data is on its way. Wait until it is here."
+msgstr ""
+
+#: src/frontends/desktop/error-detail-text.ts:79
+msgid "No data has arrived on this device yet."
+msgstr ""
+
+#: src/frontends/desktop/error-detail-text.ts:81
+msgid "This is the main device already."
+msgstr ""
+
+#: src/frontends/desktop/error-detail-text.ts:83
+msgid "This device is revoked. Pair it again first."
+msgstr ""
+
+#: src/frontends/desktop/error-detail-text.ts:85
+msgid "The received data was damaged on the way. The transfer is tried again."
+msgstr ""
+
+#: src/frontends/desktop/error-detail-text.ts:87
+msgid "The main device runs a newer version of the app. Update this one first."
+msgstr ""
+
+#: src/frontends/desktop/error-detail-text.ts:89
+msgid "The other device holds other data or follows another main device."
+msgstr ""
+
+#: src/frontends/desktop/error-detail-text.ts:91
+msgid ""
+"The other device holds only a copy itself. Use the data of the main device "
+"or of a server."
+msgstr ""
+
+#: src/frontends/desktop/error-detail-text.ts:93
+msgid "The main device is not reachable. This step needs it."
+msgstr ""
+
+#: src/frontends/desktop/error-detail-text.ts:95
+msgid ""
+"The main device has not answered. It may still do this; look there before "
+"you repeat it."
+msgstr ""
+
+#: src/frontends/desktop/error-detail-text.ts:97
+msgid "This change no longer exists."
+msgstr ""
+
+#: src/frontends/desktop/error-detail-text.ts:99
+msgid "This change is already on its way to the main device."
+msgstr ""
+
+#: src/frontends/desktop/error-detail-text.ts:101
+msgid "Data is being received right now. Try again in a moment."
+msgstr ""
+
+#: src/frontends/desktop/error-detail-text.ts:103
+msgid "The list of devices cannot be read."
+msgstr ""
+
+#: src/frontends/desktop/error-detail-text.ts:105
+msgid "The list of devices is being changed by another process. Try again."
+msgstr ""
+
+#: src/frontends/desktop/error-detail-text.ts:107
+msgid "This device is not paired."
+msgstr ""
+
+#: src/frontends/desktop/error-detail-text.ts:109
+msgid "A device needs a name."
+msgstr ""
+
+#: src/frontends/desktop/error-detail-text.ts:111
+msgid "That is not an address. Write it as host:port."
+msgstr ""
+
+#: src/frontends/desktop/error-detail-text.ts:113
+msgid "That is not a pairing code."
+msgstr ""
+
+#: src/frontends/desktop/error-detail-text.ts:115
+msgid "This code belongs to another app, or to the demo."
+msgstr ""
+
+#: src/frontends/desktop/error-detail-text.ts:117
+msgid "This is the code of this device itself."
+msgstr ""
+
+#: src/frontends/desktop/error-detail-text.ts:119
+msgid ""
+"Pairing did not work. Are both devices in the same network, and is the code "
+"still valid?"
+msgstr ""
+
+#: src/frontends/desktop/error-detail-text.ts:121
+msgid "A pairing code is already shown in another window or terminal."
+msgstr ""
+
+#: src/frontends/desktop/error-detail-text.ts:123
+msgid "The device service does not answer. Try again in a moment."
+msgstr ""
+
 #: src/frontends/desktop/fints-interaction.ts:44
 msgid "No window is open in which the bank could ask."
 msgstr ""
@@ -4915,10 +5170,11 @@ msgstr ""
 #: src/frontends/desktop/views/konten-view.ts:909
 #: src/frontends/desktop/views/konten-view.ts:990
 #: src/frontends/desktop/views/laufende-kosten-view.ts:303
+#: src/frontends/desktop/views/pairing-dialogs.ts:189
 #: src/frontends/desktop/views/rechnung-detail-dialog.ts:489
 #: src/frontends/desktop/views/vertrag-vorschlag-dialog.ts:76
 #: src/frontends/desktop/widgets/ai-job-dialog.ts:79
-#: src/frontends/desktop/window.ts:322
+#: src/frontends/desktop/window.ts:346
 msgid "Cancel"
 msgstr ""
 
@@ -4989,26 +5245,26 @@ msgstr ""
 msgid "Allow once"
 msgstr ""
 
-#: src/frontends/desktop/main.ts:133
+#: src/frontends/desktop/main.ts:142
 #: src/frontends/desktop/views/support-dialog.ts:37
 msgid "Support"
 msgstr ""
 
-#: src/frontends/desktop/main.ts:134
+#: src/frontends/desktop/main.ts:143
 msgid "Privacy"
 msgstr ""
 
-#: src/frontends/desktop/main.ts:135
+#: src/frontends/desktop/main.ts:144
 msgid "Legal Notice"
 msgstr ""
 
-#: src/frontends/desktop/main.ts:139
+#: src/frontends/desktop/main.ts:148
 msgid ""
 "Native Adwaita interface for the tax return — alongside the web interface, "
 "on the same backend (store, EÜR/tax reports, receipts, contacts)."
 msgstr ""
 
-#: src/frontends/desktop/main.ts:144
+#: src/frontends/desktop/main.ts:153
 msgid ""
 "An early version (0.x), built for its author's own tax returns and largely "
 "written with AI. It can contain mistakes: check every return before you send "
@@ -5060,7 +5316,7 @@ msgid "timer & unbilled hours"
 msgstr ""
 
 #: src/frontends/desktop/nav.ts:59
-#: src/frontends/desktop/views/einstellungen-view.ts:90
+#: src/frontends/desktop/views/einstellungen-view.ts:92
 #: src/frontends/desktop/views/kontakte-view.ts:179
 msgid "Contacts"
 msgstr ""
@@ -5104,7 +5360,7 @@ msgid "customer · costs · result"
 msgstr ""
 
 #: src/frontends/desktop/nav.ts:79
-#: src/frontends/desktop/views/einstellungen-view.ts:91
+#: src/frontends/desktop/views/einstellungen-view.ts:93
 #: src/frontends/desktop/views/vertraege-view.blp:90
 msgid "Contracts"
 msgstr ""
@@ -5176,56 +5432,56 @@ msgctxt "shortcuts group"
 msgid "Navigation"
 msgstr ""
 
-#: src/frontends/desktop/sync-controller.ts:35
+#: src/frontends/desktop/sync-controller.ts:36
 #: src/frontends/desktop/views/konten-view.ts:939
 msgid "just now"
 msgstr ""
 
-#: src/frontends/desktop/sync-controller.ts:36
+#: src/frontends/desktop/sync-controller.ts:37
 msgid "{n} min ago"
 msgstr ""
 
-#: src/frontends/desktop/sync-controller.ts:38
+#: src/frontends/desktop/sync-controller.ts:39
 msgid "{n} h ago"
 msgstr ""
 
-#: src/frontends/desktop/sync-controller.ts:38
+#: src/frontends/desktop/sync-controller.ts:39
 msgid "{n} d ago"
 msgstr ""
 
-#: src/frontends/desktop/sync-controller.ts:45
+#: src/frontends/desktop/sync-controller.ts:46
 msgid "Qonto invoices"
 msgstr ""
 
-#: src/frontends/desktop/sync-controller.ts:47
+#: src/frontends/desktop/sync-controller.ts:48
 msgid "Qonto transactions"
 msgstr ""
 
-#: src/frontends/desktop/sync-controller.ts:145
+#: src/frontends/desktop/sync-controller.ts:148
 msgid "Sync: {failures}"
 msgstr ""
 
-#: src/frontends/desktop/sync-controller.ts:151
+#: src/frontends/desktop/sync-controller.ts:154
 msgid "Nothing to sync"
 msgstr ""
 
-#: src/frontends/desktop/sync-controller.ts:151
+#: src/frontends/desktop/sync-controller.ts:154
 msgid "Sync complete"
 msgstr ""
 
-#: src/frontends/desktop/sync-controller.ts:169
+#: src/frontends/desktop/sync-controller.ts:172
 msgid "Syncing: {source} …"
 msgstr ""
 
-#: src/frontends/desktop/sync-controller.ts:178
+#: src/frontends/desktop/sync-controller.ts:181
 msgid "Last sync {when}"
 msgstr ""
 
-#: src/frontends/desktop/sync-controller.ts:179
+#: src/frontends/desktop/sync-controller.ts:182
 msgid "Not synced yet"
 msgstr ""
 
-#: src/frontends/desktop/sync-controller.ts:182
+#: src/frontends/desktop/sync-controller.ts:185
 msgid "Error: {source} — {message}"
 msgstr ""
 
@@ -6875,7 +7131,7 @@ msgstr ""
 
 #: src/frontends/desktop/views/einstellungen/allgemein.ts:42
 #: src/frontends/desktop/views/welcome.ts:239
-#: src/frontends/desktop/window.ts:807
+#: src/frontends/desktop/window.ts:860
 msgid "Use my own data"
 msgstr ""
 
@@ -6893,9 +7149,9 @@ msgid "Show welcome again"
 msgstr ""
 
 #: src/frontends/desktop/views/einstellungen/allgemein.ts:64
-#: src/frontends/desktop/views/welcome.ts:308
-#: src/frontends/desktop/views/welcome.ts:330
-#: src/frontends/desktop/views/welcome.ts:343
+#: src/frontends/desktop/views/welcome.ts:319
+#: src/frontends/desktop/views/welcome.ts:341
+#: src/frontends/desktop/views/welcome.ts:354
 msgid "AI assistant"
 msgstr ""
 
@@ -6952,6 +7208,7 @@ msgid "Back up now"
 msgstr ""
 
 #: src/frontends/desktop/views/einstellungen/allgemein.ts:146
+#: src/frontends/desktop/views/pairing-dialogs.ts:197
 msgid "Backing up …"
 msgstr ""
 
@@ -7116,6 +7373,7 @@ msgstr ""
 
 #: src/frontends/desktop/views/einstellungen/betrieb-ust.ts:53
 #: src/frontends/desktop/views/einstellungen/dms-invoicing.ts:249
+#: src/frontends/desktop/views/einstellungen/geraete.ts:185
 #: src/frontends/desktop/views/einstellungen/privat.ts:58
 #: src/frontends/desktop/views/entity-dialogs.ts:39
 #: src/frontends/desktop/views/projekt-form-dialog.ts:74
@@ -7446,6 +7704,128 @@ msgstr ""
 msgid "Invoices show no VAT and carry the § 19 notice."
 msgstr ""
 
+#: src/frontends/desktop/views/einstellungen/geraete.ts:54
+msgid "The devices could not be read"
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/geraete.ts:87
+msgid "Show a pairing code …"
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/geraete.ts:88
+msgid "Enter a pairing code …"
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/geraete.ts:91
+msgid "Make this the main device …"
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/geraete.ts:118
+msgid ""
+"From now on your data is changed on this device. {device} stops as soon as "
+"the two meet. What was changed there and has not arrived here is not "
+"included."
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/geraete.ts:122
+msgid "From now on your data is changed on this device."
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/geraete.ts:124
+msgid "Make this the main device?"
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/geraete.ts:126
+msgid "Make main device"
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/geraete.ts:128
+msgid "This is the main device now"
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/geraete.ts:135
+msgid "Changes that were not taken"
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/geraete.ts:135
+msgid "Changes on their way"
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/geraete.ts:136
+msgid "{n} change"
+msgid_plural "{n} changes"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/frontends/desktop/views/einstellungen/geraete.ts:148
+#: src/frontends/desktop/views/einstellungen/geraete.ts:163
+#: src/frontends/desktop/views/rechnung-versand-dialog.ts:282
+msgid "Discard"
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/geraete.ts:159
+msgid "Discard this change?"
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/geraete.ts:160
+msgid "{change} is dropped, together with waiting changes that build on it."
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/geraete.ts:166
+msgid "Discarded"
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/geraete.ts:187
+#: src/frontends/desktop/views/einstellungen/geraete.ts:194
+#: src/frontends/desktop/views/einstellungen/geraete.ts:221
+#: src/frontends/desktop/views/einstellungen-view.ts:510
+msgid "Saved"
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/geraete.ts:191
+msgid "Further address (host:port)"
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/geraete.ts:192
+msgid ""
+"For a VPN or a port forward. In the same network the devices find each other."
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/geraete.ts:201
+msgid "Use the data of this device …"
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/geraete.ts:206
+msgid "Revoke …"
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/geraete.ts:216
+msgid "Remove address"
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/geraete.ts:229
+msgid "Revoke {device}?"
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/geraete.ts:230
+msgid ""
+"It is no longer let in until you pair it again. It keeps the data it already "
+"has."
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/geraete.ts:231
+msgid "Revoke"
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/geraete.ts:234
+msgid "Revoked"
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/geraete.ts:242
+#: src/frontends/desktop/views/pairing-dialogs.ts:200
+msgid "That did not work"
+msgstr ""
+
 #: src/frontends/desktop/views/einstellungen/gewerbe-aufgabe.ts:47
 msgid "The levying municipality and the Hebesatz for the GewSt 1 A."
 msgstr ""
@@ -7694,8 +8074,8 @@ msgid "The Kindergeld claim is not a number."
 msgstr ""
 
 #: src/frontends/desktop/views/einstellungen/kinder.ts:221
-#: src/frontends/desktop/views/einstellungen-view.ts:369
-#: src/frontends/desktop/views/einstellungen-view.ts:494
+#: src/frontends/desktop/views/einstellungen-view.ts:388
+#: src/frontends/desktop/views/einstellungen-view.ts:513
 #: src/frontends/desktop/views/projekt-zuordnen-dialog.ts:238
 #: src/frontends/desktop/views/regel-aus-auswahl-dialog.ts:265
 #: src/frontends/desktop/views/umbuchen-dialog.ts:273
@@ -8374,204 +8754,215 @@ msgid ""
 "by hand, see the manual."
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.blp:46
+#: src/frontends/desktop/views/einstellungen-view.blp:42
+#: src/frontends/desktop/window.ts:849
+msgid "Devices"
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen-view.blp:43
+msgid ""
+"Use the same data on several devices, without a cloud. One of them is the "
+"main device; the others hold a copy."
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen-view.blp:52
 msgid "Clarity"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.blp:50
+#: src/frontends/desktop/views/einstellungen-view.blp:56
 msgctxt "sync settings"
 msgid "Sync"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.blp:51
+#: src/frontends/desktop/views/einstellungen-view.blp:57
 msgid ""
 "Fetches new data in the background. Bank fetches with TAN/PIN and ELSTER "
 "never run automatically."
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.blp:60
+#: src/frontends/desktop/views/einstellungen-view.blp:66
 msgid ""
 "Connect external assistants — changes take effect the next time the MCP "
 "server starts."
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.blp:64
+#: src/frontends/desktop/views/einstellungen-view.blp:70
 msgid "MCP tool groups"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.blp:65
+#: src/frontends/desktop/views/einstellungen-view.blp:71
 msgid "Which groups are visible to the outside."
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:81
+#: src/frontends/desktop/views/einstellungen-view.ts:83
 msgid "Documents (DMS)"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:84
+#: src/frontends/desktop/views/einstellungen-view.ts:86
 msgctxt "MCP tool group"
 msgid "Transactions"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:85
+#: src/frontends/desktop/views/einstellungen-view.ts:87
 msgctxt "auto-matching"
 msgid "Matching"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:86
+#: src/frontends/desktop/views/einstellungen-view.ts:88
 msgid "Document workflow"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:89
+#: src/frontends/desktop/views/einstellungen-view.ts:91
 msgid "Invoices (self)"
-msgstr ""
-
-#: src/frontends/desktop/views/einstellungen-view.ts:92
-msgctxt "MCP tool group"
-msgid "Workspace & settings"
-msgstr ""
-
-#: src/frontends/desktop/views/einstellungen-view.ts:93
-msgctxt "MCP tool group"
-msgid "Projects & time tracking"
 msgstr ""
 
 #: src/frontends/desktop/views/einstellungen-view.ts:94
 msgctxt "MCP tool group"
-msgid "ELSTER filing"
+msgid "Workspace & settings"
 msgstr ""
 
 #: src/frontends/desktop/views/einstellungen-view.ts:95
 msgctxt "MCP tool group"
+msgid "Projects & time tracking"
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen-view.ts:96
+msgctxt "MCP tool group"
+msgid "ELSTER filing"
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen-view.ts:97
+msgctxt "MCP tool group"
 msgid "Financing & budget"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:188
+#: src/frontends/desktop/views/einstellungen-view.ts:207
 msgid "set via LLM_PROVIDER"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:188
+#: src/frontends/desktop/views/einstellungen-view.ts:207
 msgid "default"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:189
+#: src/frontends/desktop/views/einstellungen-view.ts:208
 msgid "Not configured — check LLM_PROVIDER."
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:190
+#: src/frontends/desktop/views/einstellungen-view.ts:209
 msgid "AI engine"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:201
+#: src/frontends/desktop/views/einstellungen-view.ts:220
 msgid "A provider is connected."
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:202
+#: src/frontends/desktop/views/einstellungen-view.ts:221
 msgid "No provider is connected — log in from the assistant."
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:207
-#: src/frontends/desktop/views/einstellungen-view.ts:221
+#: src/frontends/desktop/views/einstellungen-view.ts:226
+#: src/frontends/desktop/views/einstellungen-view.ts:240
 msgid "Test connection"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:208
+#: src/frontends/desktop/views/einstellungen-view.ts:227
 msgid "Asks the model a tiny question — costs a few tokens."
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:212
+#: src/frontends/desktop/views/einstellungen-view.ts:231
 msgid "Testing …"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:217
+#: src/frontends/desktop/views/einstellungen-view.ts:236
 msgid "AI engine does not respond: {message}"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:236
+#: src/frontends/desktop/views/einstellungen-view.ts:255
 msgid "Settings not available: {error}"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:243
+#: src/frontends/desktop/views/einstellungen-view.ts:262
 msgid "Learning mode"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:244
+#: src/frontends/desktop/views/einstellungen-view.ts:263
 msgid ""
 "Shows a “?” next to technical terms — Overview, Reports, USt-VA (VAT return) "
 "and the master data"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:253
+#: src/frontends/desktop/views/einstellungen-view.ts:272
 msgid "Sync automatically"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:254
+#: src/frontends/desktop/views/einstellungen-view.ts:273
 msgid "At start-up and then at fixed intervals, without blocking the view"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:262
+#: src/frontends/desktop/views/einstellungen-view.ts:281
 msgid "Invoices (Qonto)"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:262
-#: src/frontends/desktop/views/einstellungen-view.ts:264
+#: src/frontends/desktop/views/einstellungen-view.ts:281
+#: src/frontends/desktop/views/einstellungen-view.ts:283
 msgid "Minutes, at least 5; 0 = off"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:263
+#: src/frontends/desktop/views/einstellungen-view.ts:282
 msgid "Transactions (Qonto)"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:263
+#: src/frontends/desktop/views/einstellungen-view.ts:282
 msgid "Minutes, at least 15 (rate limit); 0 = off"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:264
+#: src/frontends/desktop/views/einstellungen-view.ts:283
 msgid "Receipts (Paperless)"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:278
+#: src/frontends/desktop/views/einstellungen-view.ts:297
 msgid "MCP server for external agents"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:279
+#: src/frontends/desktop/views/einstellungen-view.ts:298
 msgid "Claude, Cursor, VS Code … — your own client, connected to this app"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:288
+#: src/frontends/desktop/views/einstellungen-view.ts:307
 msgid "Allow writing tools"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:289
+#: src/frontends/desktop/views/einstellungen-view.ts:308
 msgid "Expose mutating MCP tools (default: read-only)"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:296
+#: src/frontends/desktop/views/einstellungen-view.ts:315
 msgid "Connect an external agent …"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:313
+#: src/frontends/desktop/views/einstellungen-view.ts:332
 msgid ""
 "Autonomous — asks only before locking a period, cancelling an invoice or "
 "submitting"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:314
+#: src/frontends/desktop/views/einstellungen-view.ts:333
 msgid "Ask before every change"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:315
+#: src/frontends/desktop/views/einstellungen-view.ts:334
 msgid "Read only — no changes at all"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:316
+#: src/frontends/desktop/views/einstellungen-view.ts:335
 msgid "Never ask"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:319
+#: src/frontends/desktop/views/einstellungen-view.ts:338
 msgid "Assistant autonomy"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:321
+#: src/frontends/desktop/views/einstellungen-view.ts:340
 msgid ""
 "What the assistant may change without asking. “Never ask” also finalizes and "
 "cancels invoices and locks periods on its own; only the ELSTER submission, "
@@ -8579,26 +8970,22 @@ msgid ""
 "the assistant restarts."
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:397
+#: src/frontends/desktop/views/einstellungen-view.ts:416
 msgid "Could not read connections: {error}"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:420
+#: src/frontends/desktop/views/einstellungen-view.ts:439
 msgid "Could not read the ELSTER configuration: {error}"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:444
+#: src/frontends/desktop/views/einstellungen-view.ts:463
 msgid "Could not read the ESt (income tax) configuration: {error}"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:475
+#: src/frontends/desktop/views/einstellungen-view.ts:494
 msgid ""
 "The configuration was changed from outside in the meantime (CLI, MCP or a "
 "second window). The view is reloaded — please repeat the input."
-msgstr ""
-
-#: src/frontends/desktop/views/einstellungen-view.ts:491
-msgid "Saved"
 msgstr ""
 
 #: src/frontends/desktop/views/einstellungen/vorsteuer-ohne-zahlung.ts:44
@@ -9749,7 +10136,7 @@ msgstr ""
 
 #: src/frontends/desktop/views/kontakt-form-dialog.ts:119
 #: src/frontends/desktop/views/projekt-form-dialog.ts:180
-#: src/frontends/desktop/views/rechnung-form-dialog.ts:447
+#: src/frontends/desktop/views/rechnung-form-dialog.ts:445
 msgid "Saving failed"
 msgstr ""
 
@@ -10278,7 +10665,7 @@ msgstr ""
 #: src/frontends/desktop/views/setup-assistant.ts:538
 #: src/frontends/desktop/views/setup-assistant.ts:598
 #: src/frontends/desktop/views/welcome.ts:161
-#: src/frontends/desktop/views/welcome.ts:320
+#: src/frontends/desktop/views/welcome.ts:331
 msgid "Next"
 msgstr ""
 
@@ -10755,6 +11142,85 @@ msgstr ""
 
 #: src/frontends/desktop/views/offene-belege-view.ts:230
 msgid "Matching failed"
+msgstr ""
+
+#: src/frontends/desktop/views/pairing-dialogs.ts:35
+msgid "Pair a device"
+msgstr ""
+
+#: src/frontends/desktop/views/pairing-dialogs.ts:36
+msgid "The code is on its way …"
+msgstr ""
+
+#: src/frontends/desktop/views/pairing-dialogs.ts:39
+#: src/frontends/desktop/views/pairing-dialogs.ts:127
+msgid "Pairing code"
+msgstr ""
+
+#: src/frontends/desktop/views/pairing-dialogs.ts:64
+msgid ""
+"Enter this code on the other device, under Settings → Devices. It is good "
+"for one device until {time}."
+msgstr ""
+
+#: src/frontends/desktop/views/pairing-dialogs.ts:77
+#: src/frontends/desktop/views/pairing-dialogs.ts:162
+msgid "Paired with {device}"
+msgstr ""
+
+#: src/frontends/desktop/views/pairing-dialogs.ts:81
+msgid "The code has expired. Close this and show a new one."
+msgstr ""
+
+#: src/frontends/desktop/views/pairing-dialogs.ts:97
+msgid "Copy code"
+msgstr ""
+
+#: src/frontends/desktop/views/pairing-dialogs.ts:101
+msgid "Copied"
+msgstr ""
+
+#: src/frontends/desktop/views/pairing-dialogs.ts:117
+msgid "Pairing code as a QR code"
+msgstr ""
+
+#: src/frontends/desktop/views/pairing-dialogs.ts:130
+msgid ""
+"On the other device open Settings → Devices and show a pairing code. On a "
+"server run “steuer serve --pair”."
+msgstr ""
+
+#: src/frontends/desktop/views/pairing-dialogs.ts:136
+msgid "Pair"
+msgstr ""
+
+#: src/frontends/desktop/views/pairing-dialogs.ts:150
+msgid "Enter a pairing code"
+msgstr ""
+
+#: src/frontends/desktop/views/pairing-dialogs.ts:184
+msgid "Use the data of {device}?"
+msgstr ""
+
+#: src/frontends/desktop/views/pairing-dialogs.ts:186
+msgid ""
+"This device then shows a copy of its data. What is here now is backed up "
+"first and then replaced.\n"
+"\n"
+"A server is always on, keeps older copies and passes the data on to your "
+"other devices."
+msgstr ""
+
+#: src/frontends/desktop/views/pairing-dialogs.ts:190
+msgid "As a server"
+msgstr ""
+
+#: src/frontends/desktop/views/pairing-dialogs.ts:191
+msgid "Use the data"
+msgstr ""
+
+#: src/frontends/desktop/views/pairing-dialogs.ts:199
+msgid "Backed up. The data arrives in the background."
 msgstr ""
 
 #: src/frontends/desktop/views/projekt-detail-dialog.ts:50
@@ -11789,7 +12255,7 @@ msgid "＋ Add line item"
 msgstr ""
 
 #: src/frontends/desktop/views/rechnung-form-dialog.ts:196
-#: src/frontends/desktop/views/rechnung-form-dialog.ts:446
+#: src/frontends/desktop/views/rechnung-form-dialog.ts:444
 msgid "Save draft"
 msgstr ""
 
@@ -11870,7 +12336,7 @@ msgstr ""
 msgid "Please check"
 msgstr ""
 
-#: src/frontends/desktop/views/rechnung-form-dialog.ts:442
+#: src/frontends/desktop/views/rechnung-form-dialog.ts:440
 msgid "Draft saved"
 msgstr ""
 
@@ -11957,10 +12423,6 @@ msgstr ""
 msgid ""
 "Subject and text were edited by hand. Another template discards those "
 "changes."
-msgstr ""
-
-#: src/frontends/desktop/views/rechnung-versand-dialog.ts:282
-msgid "Discard"
 msgstr ""
 
 #: src/frontends/desktop/views/rechnung-versand-dialog.ts:312
@@ -12243,7 +12705,7 @@ msgid "Dauerfristverlängerung: every VAT return is due one month later."
 msgstr ""
 
 #: src/frontends/desktop/views/setup-assistant.ts:441
-#: src/frontends/desktop/window.ts:872 src/frontends/desktop/window.ts:903
+#: src/frontends/desktop/window.ts:939 src/frontends/desktop/window.ts:970
 msgid "Business"
 msgstr ""
 
@@ -14072,95 +14534,103 @@ msgid "Set up your business or private tax return in a few steps."
 msgstr ""
 
 #: src/frontends/desktop/views/welcome.ts:250
-msgid "I already have a steuererklaerung.json"
+msgid "I already use the app on another device"
 msgstr ""
 
 #: src/frontends/desktop/views/welcome.ts:251
+msgid "Pair the two and use the same data here."
+msgstr ""
+
+#: src/frontends/desktop/views/welcome.ts:261
+msgid "I already have a steuererklaerung.json"
+msgstr ""
+
+#: src/frontends/desktop/views/welcome.ts:262
 msgid "Show where the app looks for it."
 msgstr ""
 
-#: src/frontends/desktop/views/welcome.ts:256
+#: src/frontends/desktop/views/welcome.ts:267
 msgid "Your data"
 msgstr ""
 
-#: src/frontends/desktop/views/welcome.ts:266
-#: src/frontends/desktop/views/welcome.ts:284
+#: src/frontends/desktop/views/welcome.ts:277
+#: src/frontends/desktop/views/welcome.ts:295
 msgid "Existing configuration"
 msgstr ""
 
-#: src/frontends/desktop/views/welcome.ts:268
+#: src/frontends/desktop/views/welcome.ts:279
 msgid ""
 "Copy your steuererklaerung.json (or the older buchhaltung.json) to this "
 "place, then restart the app. Your transactions and receipts stay where the "
 "file says they are."
 msgstr ""
 
-#: src/frontends/desktop/views/welcome.ts:272
+#: src/frontends/desktop/views/welcome.ts:283
 msgid "Expected location"
 msgstr ""
 
-#: src/frontends/desktop/views/welcome.ts:276
+#: src/frontends/desktop/views/welcome.ts:287
 msgid "Open folder"
 msgstr ""
 
-#: src/frontends/desktop/views/welcome.ts:285
+#: src/frontends/desktop/views/welcome.ts:296
 msgid "Restart now"
 msgstr ""
 
-#: src/frontends/desktop/views/welcome.ts:298
+#: src/frontends/desktop/views/welcome.ts:309
 msgid "Optional connections"
 msgstr ""
 
-#: src/frontends/desktop/views/welcome.ts:299
+#: src/frontends/desktop/views/welcome.ts:310
 msgid ""
 "None of them is needed to start. Set them up later in the Settings, whenever "
 "you like."
 msgstr ""
 
-#: src/frontends/desktop/views/welcome.ts:301
+#: src/frontends/desktop/views/welcome.ts:312
 msgid "Fetch business account transactions"
 msgstr ""
 
-#: src/frontends/desktop/views/welcome.ts:303
+#: src/frontends/desktop/views/welcome.ts:314
 msgid "Use receipts from your document archive"
 msgstr ""
 
-#: src/frontends/desktop/views/welcome.ts:305
+#: src/frontends/desktop/views/welcome.ts:316
 msgid "Online banking with German banks"
 msgstr ""
 
-#: src/frontends/desktop/views/welcome.ts:308
+#: src/frontends/desktop/views/welcome.ts:319
 msgid "Answers questions and proposes bookings"
 msgstr ""
 
-#: src/frontends/desktop/views/welcome.ts:311
+#: src/frontends/desktop/views/welcome.ts:322
 msgid "Validate returns with the official ELSTER library"
 msgstr ""
 
-#: src/frontends/desktop/views/welcome.ts:317
+#: src/frontends/desktop/views/welcome.ts:328
 msgid "Connections"
 msgstr ""
 
-#: src/frontends/desktop/views/welcome.ts:332
+#: src/frontends/desktop/views/welcome.ts:343
 msgid ""
 "When you use the assistant, your question and the data it needs to answer go "
 "to the AI provider you configure. Nothing is sent unless you ask. Without "
 "it, every feature of the app still works."
 msgstr ""
 
-#: src/frontends/desktop/views/welcome.ts:337
+#: src/frontends/desktop/views/welcome.ts:348
 msgid "Built-in AI assistant"
 msgstr ""
 
-#: src/frontends/desktop/views/welcome.ts:350
+#: src/frontends/desktop/views/welcome.ts:361
 msgid "Start the demo"
 msgstr ""
 
-#: src/frontends/desktop/views/welcome.ts:350
+#: src/frontends/desktop/views/welcome.ts:361
 msgid "Set up my data"
 msgstr ""
 
-#: src/frontends/desktop/views/welcome.ts:392
+#: src/frontends/desktop/views/welcome.ts:406
 msgid "Could not open {dir}"
 msgstr ""
 
@@ -14725,56 +15195,56 @@ msgstr ""
 msgid "About Steuererklärung"
 msgstr ""
 
-#: src/frontends/desktop/window.ts:316
+#: src/frontends/desktop/window.ts:340
 msgid "Switch to the demo?"
 msgstr ""
 
-#: src/frontends/desktop/window.ts:316
+#: src/frontends/desktop/window.ts:340
 msgid "Switch to your own data?"
 msgstr ""
 
-#: src/frontends/desktop/window.ts:319
+#: src/frontends/desktop/window.ts:343
 msgid ""
 "The app restarts with fictional sample data. Your own data is not changed."
 msgstr ""
 
-#: src/frontends/desktop/window.ts:320
+#: src/frontends/desktop/window.ts:344
 msgid "The app restarts with your own data. The demo data stays separate."
 msgstr ""
 
-#: src/frontends/desktop/window.ts:323
+#: src/frontends/desktop/window.ts:347
 msgid "Restart"
 msgstr ""
 
-#: src/frontends/desktop/window.ts:337
+#: src/frontends/desktop/window.ts:361
 msgid "Please restart the app yourself to switch."
 msgstr ""
 
-#: src/frontends/desktop/window.ts:795
+#: src/frontends/desktop/window.ts:840
 msgid "Data could not be loaded completely: {error}"
 msgstr ""
 
-#: src/frontends/desktop/window.ts:805
+#: src/frontends/desktop/window.ts:858
 msgid "Demo data"
 msgstr ""
 
-#: src/frontends/desktop/window.ts:805
+#: src/frontends/desktop/window.ts:858
 msgid "Demo data – fictional examples, no real financial data"
 msgstr ""
 
-#: src/frontends/desktop/window.ts:807
+#: src/frontends/desktop/window.ts:860
 msgid "My data"
 msgstr ""
 
-#: src/frontends/desktop/window.ts:836
+#: src/frontends/desktop/window.ts:903
 msgid "Setup is not finished: no business or private tax return is set up yet."
 msgstr ""
 
-#: src/frontends/desktop/window.ts:837
+#: src/frontends/desktop/window.ts:904
 msgid "Setup is not finished: “{entity}” has no bank account yet."
 msgstr ""
 
-#: src/frontends/desktop/window.ts:1029
+#: src/frontends/desktop/window.ts:1096
 msgid ""
 "“{view}” — this view is being ported to native Adwaita widgets step by step. "
 "It is already available in the web interface (steuer web)."

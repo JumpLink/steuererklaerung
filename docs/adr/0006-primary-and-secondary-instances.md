@@ -284,8 +284,9 @@ device and a merge of locked periods, for a case one person rarely has.
 2. **Device keys, pairing, registry, revocation — done.** `app/src/core/devices/` on top of
    `@gjsify/peer`; the actions `list_devices`, `pair_device`, `update_device`, `revoke_device`; the
    headless `steuer serve`. What it settles:
-   - **One node class for every kind of instance.** `DeviceNode` runs in `steuer serve` today and in
-     the desktop app next; a lock file keeps two processes from answering for one device id.
+   - **One node class for every kind of instance.** `DeviceNode` runs in `steuer serve` and in the
+     background process of the desktop app; a lock file keeps two processes from answering for one
+     device id.
    - **Pairing moves no data and sets no role.** It only makes two instances known to each other. An
      instance becomes a secondary by a separate, explicit step (`join_device`). A paired device may
      take that step, so a person pairs only devices that may hold the books.
@@ -302,7 +303,19 @@ device and a merge of locked periods, for a case one person rarely has.
      and conflicts, a server that passes changes on and keeps offline ones while the main device is
      off, the changes of a former main device; the actions `list_pending_changes` and
      `discard_pending_change`. How to declare an action: [command-layer.md](../agents/command-layer.md).
-   - **3c — next.** The desktop app starts the same instance and shows the devices.
+   - **3c — done.** The desktop app runs the same instance and shows the devices. What it settles:
+     - **The app runs the node in a child process** (`--internal-instance`), not in the window: packing
+       a state hashes every document, which would stop the window from drawing. The child ends with the
+       window, also when that crashes (its stdin closes).
+     - **Nothing listens without a paired device.** The child runs while there is one that is not
+       revoked, or while a pairing code is shown. If `steuer serve` runs the node already, the app uses
+       that one.
+     - **The window reads files, whoever writes them**: the device list, the presence, the role, the
+       outbox, and `devices/books-changed`, which the node touches when another device changed the
+       books. So the window behaves the same with its own child and with `steuer serve`.
+     - **A pairing code is asked for through `devices/pairing.json`** (`pairing-desk.ts`), by the window
+       and by `steuer serve --pair` in a second terminal. The file holds the secret for the five minutes
+       it is good for, is readable by the owner only, and lies beside the private keys.
 4. **Headless `serve`** and the direct address — **done** with steps 2 and 3a.
 5. **Epoch and taking over — done** with steps 3a and 3b.
 6. **Storage mailbox**: folder, then WebDAV, then S3-compatible.
@@ -315,8 +328,8 @@ core, with tests.
 
 - Invoice numbers, period locks and the `AUTOINCREMENT` tables stay where the authority is; a
   secondary cannot issue a numbered invoice offline.
-- A secondary's edits are provisional until answered. The UI must show *pending*, *conflict* and
-  *rejected* clearly; that UI is step 3c (#294).
+- A secondary's edits are provisional until answered. The settings of the app show *pending*,
+  *conflict* and *rejected* with the reason, and a banner names what was refused (#294).
 - **A paired device speaks for the person.** The main device believes where a command says it came from
   (the app, the CLI, an assistant), so the approval of an assistant's write is asked on the device
   where the assistant runs. This is the same boundary as on the main device itself, where a CLI call

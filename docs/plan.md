@@ -13,15 +13,7 @@ One step is one pull request with its tests, its docs and the German catalogue w
 |---|---|---|
 | 3a | Roles, `join_device` (backup first), states from the main device or a server, `become_main_device`, a read-only store on a copy | done |
 | 3b | Writes from a copy | done |
-| 3c | The desktop app: the same instance in the background, a devices page | next |
-| 3d | Pair another device while `steuer serve` runs | with 3c |
-
-**3c in detail**
-
-- The app starts the same `startInstance` as `steuer serve`, unless one already runs for these books.
-- A page for the devices: pair (QR code), rename, revoke, join, take over, the state of the copy, what
-  waits and what was refused, with *discard*.
-- The open views reload after a received state and after a change of another device.
+| 3c | The desktop app: the same instance in the background, the devices in the settings, pairing while `steuer serve` runs | done |
 
 **Later:** states as deltas, less data on a phone, a storage mailbox (folder, WebDAV, S3), WebRTC.
 

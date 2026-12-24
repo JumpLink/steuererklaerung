@@ -53,6 +53,10 @@ export interface ViewToggleAction {
 
 export type PortedView = Gtk.Widget & {
     reload(entity: AppEntity, year: number): void;
+    /** Bring the paired devices into view. */
+    showDevices?(): void;
+    /** The paired devices or the state of the copy changed. */
+    devicesChanged?(): void;
     /**
      * What this view offers from the content header bar on a phone, newest state each call.
      *

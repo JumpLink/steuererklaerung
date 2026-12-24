@@ -3,3 +3,4 @@
 export * from './files.ts';
 export * from './manage.ts';
 export * from './node.ts';
+export { requestPairing, type PairingRequest } from './pairing-desk.ts';

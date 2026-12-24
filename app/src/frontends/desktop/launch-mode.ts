@@ -30,11 +30,15 @@ const GUI_FLAGS = new Set(['--demo']);
  */
 export const BACKUP_CHILD_ARG = '--internal-backup';
 
-export type LaunchMode = 'gui' | 'cli' | 'mcp' | 'backup-child';
+/** argv[2] of the child that runs the device node for the window (device-service.ts). */
+export const INSTANCE_CHILD_ARG = '--internal-instance';
+
+export type LaunchMode = 'gui' | 'cli' | 'mcp' | 'backup-child' | 'instance-child';
 
 /** What `args` — `process.argv` without interpreter and bundle — asks this binary to be. */
 export function launchMode(args: string[]): LaunchMode {
     if (args[0] === BACKUP_CHILD_ARG) return 'backup-child';
+    if (args[0] === INSTANCE_CHILD_ARG) return 'instance-child';
     // `mcp` keeps its own path in the desktop entry: no yargs, no demo seeding, and stdout is the
     // protocol. It is what every snippet in "Connect an external agent" hands out.
     if (args[0] === 'mcp') return 'mcp';

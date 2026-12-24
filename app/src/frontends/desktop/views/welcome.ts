@@ -38,7 +38,7 @@ import { phoneDialogScroller, phoneSizeDialog } from '../widgets/responsive.ts';
 import { markup } from './util.ts';
 
 /** What the person chose, handed to the window, which owns restarts and the setup assistant. */
-export type WelcomeChoice = 'demo' | 'own' | 'existing';
+export type WelcomeChoice = 'demo' | 'own' | 'existing' | 'device';
 
 export class BhWelcome extends Adw.Dialog {
     static {
@@ -246,6 +246,17 @@ export class BhWelcome extends Adw.Dialog {
         );
         group.add(
             this.choiceRow(
+                'computer-symbolic',
+                _('I already use the app on another device'),
+                _('Pair the two and use the same data here.'),
+                () => {
+                    this.choice = 'device';
+                    this.finish();
+                },
+            ),
+        );
+        group.add(
+            this.choiceRow(
                 'document-open-symbolic',
                 _('I already have a steuererklaerung.json'),
                 _('Show where the app looks for it.'),
@@ -360,7 +371,10 @@ export class BhWelcome extends Adw.Dialog {
                     welcomeCompleted: true,
                     // Never written when the build does not offer the assistant: an existing `true` stays
                     // as the person left it and takes effect again the day it is offered.
-                    ...(assistantOffered() && this.choice !== 'existing' ? { aiAssistant: this.ai } : {}),
+                    // Nor when the person took a way that does not pass the AI page.
+                    ...(assistantOffered() && this.choice !== 'existing' && this.choice !== 'device'
+                        ? { aiAssistant: this.ai }
+                        : {}),
                 },
             },
             { origin: 'desktop' },

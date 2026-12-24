@@ -99,6 +99,8 @@ import catalogGapActions4 from './unit/commands/catalog-gap-actions-4.test.ts';
 import catalogAgentOmitsSecrets from './unit/commands/catalog-agent-omits-secrets.test.ts';
 import devicesManage from './unit/devices/manage.test.ts';
 import devicesNode from './unit/devices/node.test.ts';
+import devicesPairingDesk from './unit/devices/pairing-desk.test.ts';
+import desktopDeviceText from './unit/desktop/device-text.test.ts';
 import vaultSync from './unit/vault/sync.test.ts';
 import vaultGuard from './unit/vault/guard.test.ts';
 import vaultCommands from './unit/vault/commands.test.ts';
@@ -370,6 +372,8 @@ run({
     catalogAgentOmitsSecrets,
     devicesManage,
     devicesNode,
+    devicesPairingDesk,
+    desktopDeviceText,
     vaultSync,
     vaultGuard,
     vaultCommands,
