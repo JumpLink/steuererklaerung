@@ -212,8 +212,7 @@ export const ELSTER_ACTIONS = {
     }),
 
     /**
-     * How much of the bank balance is free — the same core function the CLI's `frei-verfuegbar`
-     * calls.
+     * How much of the bank balance is free.
      */
     calculate_available_funds: defineCatalogAction({
         group: 'elster',
@@ -239,7 +238,7 @@ export const ELSTER_ACTIONS = {
     }),
 
     /**
-     * The findings of one entity-year — the same core function the CLI's `hinweise liste` calls.
+     * The findings of one entity-year.
      */
     list_hints: defineCatalogAction({
         group: 'elster',
@@ -275,8 +274,7 @@ export const ELSTER_ACTIONS = {
     }),
 
     /**
-     * The bookings waiting for a decision — the same core function the CLI's `buchungen
-     * zu-pruefen` calls.
+     * The bookings waiting for a decision.
      */
     list_bookings_to_review: defineCatalogAction({
         group: 'elster',
@@ -297,8 +295,7 @@ export const ELSTER_ACTIONS = {
     }),
 
     /**
-     * The incoming payments that may refund an earlier debit — the same core function the CLI's
-     * `buchungen erstattungen` calls.
+     * The incoming payments that may refund an earlier debit.
      */
     list_refunds: defineCatalogAction({
         group: 'elster',
@@ -374,8 +371,7 @@ export const ELSTER_ACTIONS = {
     }),
 
     /**
-     * The recurring costs of one entity — the same core function the CLI's `laufende-kosten liste`
-     * calls.
+     * The recurring costs of one entity.
      */
     list_recurring_costs: defineCatalogAction({
         group: 'elster',
@@ -559,8 +555,7 @@ export const ELSTER_ACTIONS = {
     }),
 
     /**
-     * The owner’s decision on one recurring-cost series — the same core function the CLI's
-     * `laufende-kosten entscheiden` calls.
+     * The owner’s decision on one recurring-cost series.
      */
     decide_recurring_cost: defineCatalogAction({
         group: 'elster',

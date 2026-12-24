@@ -1,5 +1,5 @@
 /**
- * Fristen data for the native app — three layers, same as the CLI `fristen` and the MCP tools:
+ * Fristen data for the native app — three layers, same as the actions:
  *   • reactive open items (Paperless docs with payment_status=offen), via `listOpenItems`;
  *   • proactive Steuertermine (Regelfristen from the ELSTER configs), via `listSteuertermine`;
  *   • open tax payments (filed but unpaid, from the filing register), via `listOffeneSteuerzahlungen`.

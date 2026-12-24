@@ -1,6 +1,5 @@
 /**
- * <BhVertragFormDialog> — create / edit a contract (ADR 0004), the native counterpart to
- * `contracts speichern`.
+ * <BhVertragFormDialog> — create / edit a contract (ADR 0004).
  *
  * An Adw.PreferencesDialog with every writable field of the contract record, in the order someone
  * fills them: what the contract IS, what it COSTS, how long it RUNS, and — last, because it is

@@ -1,5 +1,5 @@
 /**
- * <BhVertraegeView> — the Verträge view (ADR 0004), the native counterpart to `contracts liste`.
+ * <BhVertraegeView> — the Verträge view (ADR 0004).
  *
  * What a running contract costs per month, and — the reason this view exists — when notice must be
  * given at the latest, as a badge that turns red while there is still time to act. Each row carries

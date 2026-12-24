@@ -2,7 +2,7 @@
  * The catalog's reads of the contact master and the contract ledger (issue #304, step 2c, PR 1).
  *
  * These were hand-written MCP tools (`list_contacts`, `contracts_list`, …). Each one calls the SAME
- * core function the CLI's `contacts` and `contracts` commands call, so the agent and the person
+ * core function the CLI's `contacts` commands call, so the agent and the person
  * never disagree about a fact. Every answer carries the `rowHash` of its rows: an agent passes it
  * as `expectedRowHash` to the write, which then refuses when the row changed since it was read.
  *

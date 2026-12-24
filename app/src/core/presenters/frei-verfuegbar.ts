@@ -1,6 +1,6 @@
 /**
  * Frei-verfügbar presenter — loads the figures {@link computeFreiVerfuegbar} combines, for ONE entity.
- * Shared by the desktop Übersicht, the CLI (`frei-verfuegbar`) and the MCP action
+ * Shared by the desktop Übersicht, the CLI and the MCP action
  * (`calculate_available_funds`).
  *
  * Every input is scoped to the entity, so a dissolved GbR and its successor never mix: the balance

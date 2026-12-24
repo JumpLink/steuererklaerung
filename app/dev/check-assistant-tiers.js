@@ -35,6 +35,7 @@ const APPROVAL = [
     'send_recurring_invoice_email',
     'write_deadlines_ics',
     'write_recurring_invoices_ics',
+    'write_revenue_listing',
 ];
 
 /** The writes never offered to an agent: only the person runs them. Keep sorted. */

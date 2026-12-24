@@ -2,7 +2,7 @@
 //   • reactive: every Paperless document marked payment_status=offen, grouped by urgency;
 //   • proactive: recurring statutory Steuertermine (Regelfristen) derived from the ELSTER configs;
 //   • payments: filed-but-unpaid tax amounts from the filing register, with estimated due dates.
-// Mirrors the CLI `fristen`, the MCP `list_open_items` / `list_upcoming_deadlines` /
+// Mirrors the actions `list_open_items` / `list_upcoming_deadlines` /
 // `list_open_tax_payments` and the app view.
 
 import { api } from '../lib/api.ts';

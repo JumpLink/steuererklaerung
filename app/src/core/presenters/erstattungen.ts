@@ -1,7 +1,7 @@
 /**
  * Erstattungen presenter (Idee 9) — the open refunds of one entity-year with their candidates, the
  * question for one booking, and the decisions „Ja", „Nein" and „Verknüpfung lösen". Shared by the
- * desktop (booking detail, „Zu prüfen"), the Übersicht task, the CLI `buchungen erstattungen` and the
+ * desktop (booking detail, „Zu prüfen"), the Übersicht task, the CLI and the
  * MCP tools.
  *
  * Candidates come from the classified bookings of the year AND the year before (the window reaches

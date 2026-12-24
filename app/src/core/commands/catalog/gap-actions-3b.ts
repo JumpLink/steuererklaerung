@@ -159,8 +159,7 @@ const GAP_ACTIONS_3B = {
     /**
      * Store the mailbox setup of an entity: the IMAP server, the folder and the sender filter.
      *
-     * The CLI's `belege mail-konfig setzen` calls the same `saveMailEingang`. Only the given
-     * fields change; the rest of the setup stays as it was.
+     * Only the given fields change; the rest of the setup stays as it was.
      *
      * The password is NOT part of the input: it lives in the OS keyring and the person enters it
      * in the app. The answer says whether one is stored — it never carries the password itself.
@@ -192,7 +191,7 @@ const GAP_ACTIONS_3B = {
             onStart: z.boolean().optional().describe('Fetch once when the app starts.'),
         }),
         effects: 'local',
-        run: (input) => {
+        run: (input, context) => {
             const entityId = input.entityId ?? defaultEntityId();
             const old = loadMailEingang(entityId);
             const host = input.host ?? old?.host;
@@ -207,7 +206,9 @@ const GAP_ACTIONS_3B = {
             // The stored password is keyed by the entity, not by the server. Pointing a mailbox
             // that has one at another server (or re-creating a removed setup) would hand the
             // person's password to that server on the next fetch — so the connection fields
-            // change only while no password is stored, or stay exactly as they are.
+            // change only while no password is stored, or stay exactly as they are. The person at
+            // the terminal may change them: it is their password.
+            const byPerson = context?.origin === 'cli';
             const sameConnection =
                 old !== null &&
                 old !== undefined &&
@@ -215,7 +216,7 @@ const GAP_ACTIONS_3B = {
                 username === old.username &&
                 port === (old.port ?? 993) &&
                 security === (old.security ?? 'tls');
-            if (!sameConnection && lookupMailEingangPassword(entityId) !== null) {
+            if (!byPerson && !sameConnection && lookupMailEingangPassword(entityId) !== null) {
                 throw new Error(
                     'A password is stored for this mailbox, so its server, port, security and login name are the person’s to change in the app. The folder, the sender filter and the start-up fetch may change.',
                 );

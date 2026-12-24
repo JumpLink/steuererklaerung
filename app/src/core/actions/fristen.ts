@@ -4,7 +4,7 @@
  * last). This is the "damit ich sowas nicht vergesse" list; the document-workflow skill populates
  * the fields (payment_status / amount_to_pay / due_date) that this report reads back.
  *
- * Read-only. Reused by the CLI (`fristen`), the MCP tool (`list_open_items`) and the app/web views.
+ * Read-only. Reused by the action `list_open_items` and the app/web views.
  */
 
 import {

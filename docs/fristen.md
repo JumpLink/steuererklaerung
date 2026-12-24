@@ -49,22 +49,23 @@ Die offenen Posten aus Paperless (`payment_status = offen`, mit Fälligkeitsdatu
 Desktop-Benachrichtigung und als Kalender-Feed ausgeben. Beides liest nur.
 
 ```sh
-steuer fristen notify [--lead 7] [--print]
-steuer fristen ics --out ~/.local/share/steuer/fristen.ics
+steuer notify_deadlines [--leadDays 7] [--printOnly]
+steuer write_deadlines_ics --out ~/.local/share/steuer/fristen.ics --yes
 ```
 
-- **`fristen notify`** meldet in einer Benachrichtigung, wie viele Posten überfällig oder innerhalb von
-  `--lead` Tagen (Standard 7) fällig sind, mit Korrespondent, Titel, Fälligkeit und Betrag. Ist nichts
-  fällig, passiert nichts (Ausgabe „Nichts fällig.", Exit-Code 0). Lässt sich die Benachrichtigung nicht
-  zustellen (kein Desktop, kein Benachrichtigungsdienst), steht der Inhalt auf der Konsole und der
-  Exit-Code ist 1. `--print` zeigt den Text nur an.
-- **`fristen ics --out <Datei>`** schreibt je Posten mit Fälligkeit einen ganztägigen Termin am echten
+- **`notify_deadlines`** meldet in einer Benachrichtigung, wie viele Posten überfällig oder innerhalb von
+  `--leadDays` Tagen (Standard 7) fällig sind, mit Korrespondent, Titel, Fälligkeit und Betrag. Ist nichts
+  fällig, passiert nichts (`"due": 0`, Exit-Code 0). Lässt sich die Benachrichtigung nicht zustellen (kein
+  Desktop, kein Benachrichtigungsdienst), steht der Inhalt auf der Konsole und der Exit-Code ist 1.
+  `--printOnly` gibt den Text nur aus.
+- **`write_deadlines_ics --out <Datei>`** schreibt je Posten mit Fälligkeit einen ganztägigen Termin am echten
   Fälligkeitstag, mit Erinnerung 3 Tage vorher. Überfällige Posten behalten ihr Datum und beginnen mit
   „ÜBERFÄLLIG: ". Die Termin-ID leitet sich aus der Paperless-ID ab; ein erneuter Lauf aktualisiert
-  die Einträge, statt sie zu verdoppeln.
+  die Einträge, statt sie zu verdoppeln. `--includeTaxDates` nimmt noch nicht abgegebene Erklärungen und
+  noch nicht bezahlte Steuerbeträge dazu. Ohne `--yes` fragt der Befehl nach, bevor er die Datei ersetzt.
 
-Zum regelmäßigen Ausführen taugt ein Timer des Systems (z. B. ein systemd-User-Timer, der erst `ics`,
-dann `notify` aufruft).
+Zum regelmäßigen Ausführen taugt ein Timer des Systems (z. B. ein systemd-User-Timer, der erst
+`write_deadlines_ics`, dann `notify_deadlines` aufruft).
 
 ## Offene Posten mit Buchungen abgleichen
 

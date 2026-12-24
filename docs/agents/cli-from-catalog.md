@@ -5,10 +5,10 @@ the MCP tools in step 2c. The German commands and their German flags go away; th
 aliases**. One name per action, in every frontend: `steuer list_outgoing_invoices` is the MCP tool
 `list_outgoing_invoices` is the desktop's `runAction('list_outgoing_invoices', …)`.
 
-Why: today 246 CLI leaf commands call core functions directly. None goes through `runAction`, so
-no CLI write lands in the command journal, every command translates its own flags (`--beleg` →
-`belegId`, `--als none` → `null`), and a capability added to the catalog reaches MCP and the
-desktop but not the CLI until someone writes a command for it.
+Why: the 246 hand-written CLI leaf commands called core functions directly. None went through
+`runAction`, so no CLI write landed in the command journal, every command translated its own flags (`--beleg` →
+`belegId`, `--als none` → `null`), and a capability added to the catalog reached MCP and the
+desktop but not the CLI until someone wrote a command for it.
 
 ## The shape
 
@@ -21,12 +21,14 @@ desktop but not the CLI until someone writes a command for it.
 - **The action's zod schema validates**, nothing else. The CLI does not repeat a check.
 - **Output is the action's answer as JSON** on stdout, indented. No per-command tables: a second
   presentation path is what this step removes. Errors go to stderr.
+- **A number is read without guessing.** The decimal mark is a point; `4,4` and `232.000` are refused,
+  because the one is no number and the other would silently be 232.
 - **Exit codes**: `0` done, `1` the action failed, `2` the input did not validate, `3` refused (a
   capability, a precondition, the confirmation below).
 - **Help**: `steuer --help` lists the actions by `group`, each with the first sentence of its
   description; `steuer <action> --help` shows the full description and every field.
 - **The frontend commands that are not actions** stay, as a short fixed list: `mcp`, `web`,
-  `help`, `version`, `completion`. Everything else is an action.
+  `serve`, `help`, `version`, `completion`. Everything else is an action.
 
 ## Who is calling, and what that allows
 
@@ -117,7 +119,9 @@ Like step 2c, one PR per area, each green on its own:
    lets the number fall.
 2. **The exempt rows** become actions (table above), so the generator covers them.
 3. **One PR per area** deletes the German commands of that area and switches every consumer in
-   the repo (`app/dev/*.sh`, `docs/app/`, READMEs, AGENTS.md).
+   the repo (`app/dev/*.sh`, `docs/app/`, READMEs, AGENTS.md). Gone so far: `belege`, `buchungen`,
+   `contracts`, `finanzierung`, `fristen`, `frei-verfuegbar`, `hinweise`, `laufende-kosten`,
+   `umsatz-aufstellung`.
 4. **The tear-down**: the hand-written command modules, `parity.ts` (the CLI *is* the catalog
    then), the ratchet.
 

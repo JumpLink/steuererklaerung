@@ -1,6 +1,6 @@
 /**
  * Hinweise presenter — one entity-year's hints for every frontend that is not the web year cache:
- * the desktop Auswertungen + Übersicht, the CLI `hinweise` and the MCP tools. Same assembly as the web
+ * the desktop Auswertungen + Übersicht, the CLI and the MCP tools. Same assembly as the web
  * cache ({@link computeYearHinweise} over the session's shared aggregate + documents), plus the
  * „in Ordnung" step, which needs the hint as it is computed NOW to bind the decision to its finding.
  *
