@@ -201,7 +201,7 @@ cli setup_mailbox --entityId gbr --host 127.0.0.1 --port "$IMAP_PORT" --security
 grep -q '"host": "127.0.0.1"' "$T/konfig.out" || fail "setup_mailbox shows no host: $(cat "$T/konfig.out")"
 grep -q "e2e-geheim" "$T/demo/steuererklaerung.json" && fail "the password is in the manifest"
 cli mail_fetch --entityId gbr --dryRun > "$T/dry.out" 2>&1 || { cat "$T/dry.out" >&2; fail "mail_fetch --dryRun"; }
-grep -q "würde" "$T/dry.out" || fail "dry run said: $(cat "$T/dry.out")"
+grep -q '"neu": 1,' "$T/dry.out" || fail "dry run said: $(cat "$T/dry.out")"
 [ "$(sql "SELECT COUNT(*) FROM documents WHERE origin IS NOT NULL")" = 0 ] || fail "the dry run stored a document"
 step "setup_mailbox writes the folder without the password; mail_fetch --dryRun counts one receipt and stores nothing"
 

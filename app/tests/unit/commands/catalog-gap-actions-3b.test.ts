@@ -313,6 +313,17 @@ export default async () => {
             expect(result.folder).toBe('Belege');
         });
 
+        await it('lets the person at the terminal change the server of their mailbox', async () => {
+            useDemoManifest();
+            vi.stubEnv('STEUER_MAIL_EINGANG_PASSWORD', 'demo-password');
+            const input = { host: 'imap.example.invalid', username: 'post@example.invalid' };
+            const result = (await runAction('setup_mailbox', input, { ...RUN, origin: 'cli' })) as { host: string };
+            expect(result.host).toBe('imap.example.invalid');
+            await expect(runAction('setup_mailbox', { port: 143 }, { ...RUN, origin: 'mcp' })).rejects.toThrow(
+                /password is stored/,
+            );
+        });
+
         await it('refuses to re-create a removed mailbox while a password is stored', async () => {
             useDemoManifest();
             vi.stubEnv('STEUER_MAIL_EINGANG_PASSWORD', 'demo-password');

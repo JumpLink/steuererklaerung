@@ -155,7 +155,7 @@ cli store_receipt --bytes "$T/Fernmelde AG 2026-02.pdf" --filename "Fernmelde AG
 grep -q '"ruleOrigin": {' "$T/cli.out" || { cat "$T/cli.out" >&2; fail "CLI does not report the rule"; }
 ROW="$(docrow 'Fernmelde AG 2026-02.pdf')"
 case "$ROW" in
-  "Fernmelde AG|Rechnung|4921 Telefon/Internet|incoming|"*'beleg:regeln:deutsche fernmelde ag'*) ;;
+  "Fernmelde AG|Rechnung|4921 Telefon/Internet|incoming|"*'beleg:regeln:fernmelde ag'*) ;;
   *) fail "ledger row not set by the rule: $ROW" ;;
 esac
 step "the upload path set sender, type, category and direction via the rule (ledger row names it)"
