@@ -218,8 +218,7 @@ sonstige Rechnungen (Zeilen „Begriff“ und „Fehler und Vorsteuer“ oben).
 
 **Umsetzung im Code:** `core/invoices/cii-xml.ts` erzeugt XRechnung 3.0 (CII) für eigene Rechnungen.
 Der Leser für eingehende E-Rechnungen ist `core/invoices/e-rechnung/` (CII und UBL, Anhang eines hybriden
-PDFs, Einstufung nach obiger Tabelle); CLI `invoices e-rechnung lesen <datei>`, MCP-Werkzeug
-`read_e_invoice`. Nicht geprüft wird gegen die KoSIT-Regeln (siehe `docs/ideen-nutzerfuehrung.md`, Idee 2).
+PDFs, Einstufung nach obiger Tabelle); CLI und MCP `read_e_invoice`. Nicht geprüft wird gegen die KoSIT-Regeln (siehe `docs/ideen-nutzerfuehrung.md`, Idee 2).
 
 ---
 

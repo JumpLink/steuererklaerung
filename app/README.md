@@ -94,39 +94,37 @@ German commands below, which are being replaced area by area
 - **A secret** (PIN, password, token) is never a flag and never taken inside `--input`: it is
   asked for without echo, or read from standard input with `--stdin <field>`.
 
-### qonto
+### Qonto
 
-Qonto API commands. Reads (org, bank-accounts, transactions, statements) plus clients and
-outgoing client invoices (read + create). Environment is selected via `QONTO_ENV=production`
-or `QONTO_ENV=staging`; set prefixed credentials in `.env` (see Credentials).
+Reads (organisation, bank accounts, transactions, statements, clients, invoices) and drafts. The
+environment is selected via `QONTO_ENV=production` or `QONTO_ENV=staging`; set prefixed credentials in
+`.env` (see Credentials).
 
-| Subcommand          | Description                    |
-|---------------------|--------------------------------|
-| `qonto org`         | Get organization               |
-| `qonto bank-accounts` | List bank accounts          |
-| `qonto bank-account <id>` | Get one bank account     |
-| `qonto transactions [id]` | List transactions (positional id, or `--iban`, or env default bank account ID) |
-| `qonto transaction <id>` | Get one transaction      |
-| `qonto statements`   | List statements                |
-| `qonto statement <id>` | Get one statement          |
-| `qonto clients`     | List clients (customers for outgoing invoices) |
-| `qonto invoices`    | List client invoices; optional `--status <draft\|unpaid\|paid\|…>` |
-| `qonto invoice create <file>` | Create an outgoing invoice from a JSON spec file via the entity's invoicing back-end (Qonto by default); `--dry-run`, `--status draft\|unpaid`, `--iban <override>`, `--entity <id>` |
-| `qonto invoice update <id> <file>` | Update a DRAFT invoice in place from a spec file (items fully replaced); `--dry-run`, `--iban` |
-| `qonto invoice send <id>` | Email a finalized invoice: `--to`, `--subject`, `--message`/`--message-file`, `--no-cc`. **Preview by default — pass `--confirm` to actually send** |
+| Command | Description |
+|---------|-------------|
+| `get_qonto_organisation` | The organisation; `--includeExternalAccounts` |
+| `list_qonto_bank_accounts` · `get_qonto_bank_account --id <id>` | The bank accounts |
+| `search_qonto_transactions` | Transactions of one account: `--bankAccountId` or `--iban`, else the default account; `--settledAtFrom`, `--settledAtTo`, `--side`, `--withAttachments` |
+| `get_qonto_transaction --transactionId <id>` | One transaction with its attachments |
+| `list_qonto_statements` · `get_qonto_statement --id <id>` | The statements; `--bankAccountIds`, `--ibans`, `--periodFrom`, `--periodTo` |
+| `list_qonto_clients` | The customers |
+| `list_qonto_invoices` | The outgoing invoices; `--status draft\|unpaid\|paid\|…` |
+| `create_outgoing_invoice_draft --input @spec.json` | Create a **draft** through the entity's invoicing back-end; `--entityId`, `--dryRun` |
+| `update_qonto_invoice --invoiceId <id> --input @spec.json` | Update a draft in place (items fully replaced); `--dryRun` |
+| `finalize_qonto_invoice --invoiceId <id>` | Issue a draft for good (**irreversible**). Preview without `--confirm` |
+| `send_qonto_invoice --invoiceId <id> --to … --subject … --body …` | Email a finalized invoice; `--copyToSelf false`. Preview without `--confirm` |
+| `cancel_qonto_invoice` | Cancel an open invoice with a credit note. Preview without `--confirm` |
 
-Examples: `gjsify run start qonto org` · `gjsify run start qonto transactions` · `gjsify run start qonto invoices --status draft`
-
-**Creating an invoice** (`qonto invoice create`): the spec is a JSON file with a `client` and an
+**Creating an invoice** (`create_outgoing_invoice_draft`): the spec is a JSON file with a `client` and an
 `invoice` object. Creation routes through the entity's **pluggable invoicing back-end**
 (`invoicing.type` in `steuererklaerung.json`, same switch as the recurring drafts and the DMS) — pick
-it with `--entity <id>` (default: the workspace's Qonto config; `self` is in Vorbereitung). The
-client is **found-or-created by name** (existing clients are reused); invoices default to
-**`draft`** status (editable in Qonto, not sent) so a human reviews and sends.
+it with `--entityId <id>` (default: the workspace's Qonto config). The client is **found or created by
+name** (existing clients are reused). The invoice is always a **draft** (editable in Qonto, not sent): a
+person reviews it, and `finalize_qonto_invoice` issues it.
 With automatic numbering enabled, omit `number` — Qonto assigns the final `RE-YYYY-MM###` on
 finalize (drafts carry a `…-PROFORMA` placeholder). VAT rate accepts percent (`19`) or decimal
 (`0.19`); `due_date` is computed from `issue_date` + `payment_terms_days` (default 15) if omitted.
-Keep spec files with amounts **out of git** (privacy boundary).
+A field the spec does not know is refused. Keep spec files with amounts **out of git** (privacy boundary).
 
 ```jsonc
 {
@@ -147,36 +145,38 @@ Keep spec files with amounts **out of git** (privacy boundary).
   }
 }
 ```
-Run `qonto invoice create spec.json --dry-run` first to print the resolved client + payload, then
-without `--dry-run` to create the draft.
+Run `create_outgoing_invoice_draft --input @spec.json --dryRun` first to print the resolved client and
+payload, then without `--dryRun` to create the draft.
 
-### invoices recurring — wiederkehrende Ausgangsrechnungen
+### Wiederkehrende Ausgangsrechnungen
 
 Reminders for recurring outgoing invoices (e.g. the yearly hosting bills) plus one-click draft
 creation. **Nothing is sent automatically** — the system reminds you and lets you create the
-draft from the app; you review + send it (in Qonto). Qonto's own API cannot schedule recurring
+draft from the app; you review + send it. Qonto's own API cannot schedule recurring
 invoices, so the schedule + reminder logic lives here; the *creation* back-end is pluggable per
 entity (`invoicing.type` in `steuererklaerung.json`): `qonto` drafts via the client-invoices API,
-`self` creates the invoice locally (own numbering + PDF + XRechnung — see `invoices self` below).
+`self` creates the invoice locally (own numbering + PDF + XRechnung — see the next section).
 
 The schedules live in each entity's **`recurring`** section of `steuererklaerung.json` (gitignored — real
 customers + amounts; see the redacted `steuererklaerung.example.json`). Each entry has a customer, line
 items, an interval, the next service period + due date, and the last issued invoice (which advances
 the schedule).
 
-| Subcommand | Description |
-|------------|-------------|
-| `invoices recurring list` | All schedules with status (overdue · due-soon · upcoming). `--entity`, `--today`, `--json` |
-| `invoices recurring due` | Only overdue + soon-due (the reminder view). `--lead <days>` overrides the per-schedule window |
-| `invoices recurring create <id>` | Create a **draft** for one schedule via the entity back-end, then advance it. `--dry-run` prints the payload; `--no-advance` keeps the schedule unchanged |
-| `invoices recurring ics [--out file]` | A subscribable `.ics` reminder feed (VEVENT + VALARM) — subscribe in GNOME Calendar / phone for active push notifications |
-| `invoices recurring email <id>` | Print the mail draft for the schedule's last issued invoice (not sent) |
-| `invoices recurring reconcile --entity <e>` | Pull `lastInvoice` of each schedule onto the back-end invoice (final number after finalizing; the replacement after a cancel). `--dry-run` writes nothing; also runs when the desktop app loads the Rechnungen tab |
-| `invoices recurring set-project <id> --entity <e> --project <pid\|none>` | Attach a schedule to a project of the same customer (`none` detaches). `--dry-run` validates only |
+| Command | Description |
+|---------|-------------|
+| `list_recurring_schedules` | All schedules with status (overdue · due-soon · upcoming); `--entityId`, `--today` |
+| `list_due_recurring_invoices` | Only overdue + soon-due (the reminder view); `--leadDays <days>` overrides the per-schedule window |
+| `create_recurring_invoice_draft --id <id>` | Create a **draft** for one schedule, then advance it. `--dryRun` prints the payload; `--advance false` keeps the schedule unchanged |
+| `write_recurring_invoices_ics --out <file>` | A subscribable `.ics` reminder feed (VEVENT + VALARM) — subscribe in GNOME Calendar / phone for active push notifications |
+| `notify_recurring_invoices` | A desktop notification about what is due; `--printOnly` only prints it |
+| `preview_recurring_invoice_email --id <id>` | The mail for the schedule's last issued invoice; `--templateId`. Nothing is sent |
+| `send_recurring_invoice_email --id <id>` | Send exactly that mail with the PDF attached. Asks first |
+| `reconcile_recurring_invoices --entityId <e>` | Pull the last invoice of each schedule onto the back-end's (final number after finalizing; the replacement after a cancel). `--dryRun` writes nothing; also runs when the desktop app loads the Rechnungen tab |
+| `set_schedule_project --id <id> --entityId <e> --projectId <pid\|null>` | Attach a schedule to a project of the same customer (`null` detaches). `--dryRun` validates only |
 
-Examples: `gjsify run start invoices recurring due` · `gjsify run start invoices recurring create musterkunde-example-com --dry-run`
+Examples: `gjsify run start list_due_recurring_invoices` · `gjsify run start create_recurring_invoice_draft --id musterkunde-example-com --dryRun`
 
-### invoices self — eigene Ausgangsrechnungen (ohne Qonto)
+### Ausgangsrechnungen einer Entität
 
 For an entity with `invoicing.type: "self"`, invoices are created, numbered and archived locally
 under German law: a **fortlaufende Rechnungsnummer** is assigned only at *finalize* (Festschreiben),
@@ -184,46 +184,49 @@ after which the invoice is immutable (GoBD) and corrections happen via a **Storn
 renders a DIN-5008 PDF + an EN-16931 **XRechnung** (CII) and archives both content-addressed in the
 entity's DMS. The §14 issuer identity (name, address, Steuernummer **or** USt-IdNr., optional
 `kleinunternehmer`, bank details) lives in `invoicing.self.issuer` in `steuererklaerung.json` (see
-`steuererklaerung.example.json`). All actions are also exposed as MCP tools (group `invoices`) and in the
-web + native UIs.
+`steuererklaerung.example.json`). The same commands work for an entity that bills through Qonto, as far as
+its back-end supports them (`get_invoice_capabilities`). All of them take `--entityId <id>`.
 
-| Subcommand | Description |
-|------------|-------------|
-| `invoices self caps` | Show the entity back-end + its capabilities. `--entity` |
-| `invoices self list` | Issued invoices (newest first). `--entity`, `--status draft\|open\|paid\|cancelled` |
-| `invoices self show <id>` | One invoice in detail |
-| `invoices self create <spec.json>` | Create a **draft** from a JSON spec (`{ contactId?\|recipient?, issueDate, items[] }`) |
-| `invoices self delete <id>` | Delete a **draft** (finalized invoices are corrected via a storno) |
-| `invoices self finalize <id>` | Festschreiben: assign the number, freeze, render + archive PDF & XRechnung (**irreversible**) |
-| `invoices self pdf <id> [--out file]` | Fetch the invoice PDF |
-| `invoices self xml <id> [--out file]` | Fetch the XRechnung XML |
-| `invoices self mark-paid <id> [--tx <id>] [--date YYYY-MM-DD]` | Mark an open invoice paid + link the settling transaction |
-| `invoices self cancel <id> [--reason …]` | Cancel via a storno counter-invoice |
-| `invoices self suggest-paid <id>` | Suggest the bank transaction that settled this invoice |
-| `invoices self doppelzahlung` | List credits that look like a double / excess payment + open refunds |
-| `invoices self doppelzahlung-entscheiden <tx>` | Decide one: `--ist-doppelzahlung`, `--in-ordnung`, `--andere-rechnung=<id>` `--rueckzahlung=<txId>` or `--rueckzahlung-extern=<YYYY-MM-DD>` |
-| `get_invoices_overview --entity-id <id>` | One picture of an entity's invoicing: what was sent, when and to whom (issued but never sent comes first), the next recurring invoices, recorded time and drafts still to bill, and invoices the bank shows as paid while the back-end says unpaid |
-| `invoices self forderungen` | Open outgoing invoices by age, per-customer payment behaviour (mean / worst / trend), Mahnstufe and presumed Verjährung; `--json` for raw output |
-| `invoices self mahnung <id>` | Draft a reminder text (`--stufe 1-3`, default the next) — prints it, sends NOTHING. `--versandt --stufe N [--datum]` records that YOU sent that stage |
+| Command | Description |
+|---------|-------------|
+| `get_invoice_capabilities` | The entity's back-end and what it supports |
+| `list_outgoing_invoices` | Issued invoices (newest first); `--status draft\|open\|paid\|cancelled` |
+| `get_outgoing_invoice --id <id>` | One invoice in detail |
+| `save_outgoing_invoice_draft --input @draft.json` | Create a **draft** from `{ "input": { contactId?\|recipient?, issueDate, items[] } }`; `--projectId` assigns it, `--withTime '{"hourlyRate": 90, "vatRate": 0.19}'` appends the project's open hours |
+| `delete_outgoing_invoice_draft --id <id>` | Delete a **draft** (finalized invoices are corrected via a storno) |
+| `finalize_outgoing_invoice --id <id>` | Festschreiben: assign the number, freeze, render + archive PDF & XRechnung (**irreversible**) |
+| `outgoing_invoice_pdf --id <id> --outputPath <file>` | Write the invoice PDF |
+| `outgoing_invoice_xml --id <id> --outputPath <file>` | Write the XRechnung XML |
+| `mark_outgoing_invoice_paid --id <id>` | Mark an open invoice paid; `--txId` links the settling transaction, `--paidAt YYYY-MM-DD` |
+| `cancel_outgoing_invoice --id <id>` | Cancel via a storno counter-invoice; `--reason` |
+| `suggest_paid_invoices --id <id>` | Suggest the bank transaction that settled this invoice |
+| `get_invoice_project` · `set_invoice_project` · `clear_invoice_project` | The project an invoice is assigned to |
+| `list_duplicate_payments` | Credits that look like a double / excess payment + open refunds; `--year` |
+| `decide_duplicate_payment --txId <tx>` | Decide one with exactly one of `--istDoppelzahlung`, `--inOrdnung`, `--andereRechnung <id>`, `--rueckzahlung <txId>`, `--rueckzahlungExtern <YYYY-MM-DD>` |
+| `get_invoices_overview` | One picture of an entity's invoicing: what was sent, when and to whom (issued but never sent comes first), the next recurring invoices, recorded time and drafts still to bill, and invoices the bank shows as paid while the back-end says unpaid |
+| `list_receivables` | Open outgoing invoices by age, per-customer payment behaviour (mean / worst / trend), Mahnstufe and presumed Verjährung. With `--invoiceId <id>` also the reminder draft (`--stage 1`–`3`, default the next) — sends NOTHING |
+| `mark_reminder_sent --invoiceId <id> --stage <n>` | Record that YOU sent that stage; `--today` is the day it went out |
 
-Example: `gjsify run start invoices self list --entity soleprop --status open`
-· `gjsify run start invoices recurring ics --out reminders.ics`. The reminders + per-entity back-end
-are also surfaced in the web UI under **Einstellungen → Rechnungsstellung**.
+Example: `gjsify run start list_outgoing_invoices --entityId soleprop --status open`. The reminders and the
+per-entity back-end are also surfaced in the web UI under **Einstellungen → Rechnungsstellung**.
 
-### invoices e-rechnung — eingehende E-Rechnungen lesen (ohne KI)
+### Eingehende E-Rechnungen lesen (ohne KI)
 
-Reads an incoming **XRechnung** (CII or UBL XML) or a **ZUGFeRD/Factur-X** PDF (the XML attached to it is
-extracted in plain TypeScript; the XML wins over the PDF text) and classifies it per §14 UStG as
-*E-Rechnung* or *sonstige Rechnung* with a German reason line. The same reader fills the fields in the
-Paperless extraction/import path and on upload to the built-in DMS — no AI call for an e-invoice. The MCP
-tool `read_e_invoice` is the read-only twin. Sources and guideline URNs:
-`docs/references/tax-sources.md`, section „§14 UStG — E-Rechnung".
+`read_e_invoice --path <file>` reads an incoming **XRechnung** (CII or UBL XML) or a **ZUGFeRD/Factur-X** PDF
+(the XML attached to it is extracted in plain TypeScript; the XML wins over the PDF text) and classifies it
+per §14 UStG as *E-Rechnung* or *sonstige Rechnung* with a German reason line. The answer holds seller and
+buyer, number, dates, lines (50 unless `--maxLines` asks for more), VAT per rate, totals, the guideline ID and
+warnings. The same reader fills the fields in the Paperless extraction/import path and on upload to the
+built-in DMS — no AI call for an e-invoice. Sources and guideline URNs: `docs/references/tax-sources.md`,
+section „§14 UStG — E-Rechnung".
 
-| Subcommand | Description |
-|------------|-------------|
-| `invoices e-rechnung lesen <file>` | Parse a `.xml` or `.pdf` file: seller/buyer, number, dates, lines, VAT per rate, totals, guideline ID, classification, warnings — as JSON |
+Example: `gjsify run start read_e_invoice --path rechnung.pdf | jq .classification`
 
-Example: `gjsify run start invoices e-rechnung lesen rechnung.pdf | jq .classification`
+### Rechnungen von INWX
+
+`list_inwx_invoices`, `download_inwx_invoices --outputPath <dir>`, `import_inwx_invoices` (into Paperless) and
+`update_inwx_invoices` (fresh metadata) take `--from`, `--to` and, except the list, `--ids`; the last two also
+`--dryRun` and `--skipExtraction`.
 
 ### paperless
 
@@ -449,7 +452,7 @@ Einzelner Zugriff auf den Kontaktstamm, etwa für einen neuen Ansprechpartner be
 
 Kundenprojekte je Entität (inline `projects` in `steuererklaerung.json`): Kunde (Kontakt), Domains und
 optional die Kontaktperson fürs Anschreiben (`--greeting`, `--first-name`, `--formality du|sie|inherit`). Ein
-Projekt kann mehrere wiederkehrende Posten haben (`invoices recurring set-project`), ein Posten gehört
+Projekt kann mehrere wiederkehrende Posten haben (`set_schedule_project`), ein Posten gehört
 zu höchstens einem Projekt desselben Kunden. Die Anrede im Anschreiben: Kontaktperson des Projekts →
 `customer.greeting`/`customer.formality` des Postens → leer mit Hinweis. Projekte sind freiwillig.
 

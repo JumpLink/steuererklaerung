@@ -34,7 +34,7 @@ import {
 } from '../invoices/provider.ts';
 import { isRewrite, type ReconcileChange, reconcileLastInvoices } from '../invoices/reconcile.ts';
 import { buildIcs, type IcsOptions } from '../invoices/reminders.ts';
-import { draftInvoiceMail, mailSetupFor } from './send-invoice-email.ts';
+import { draftInvoiceMail, mailSetupFor, type InvoiceMailSetup } from './send-invoice-email.ts';
 import { requireInvoicingBackend } from '../invoices/backend-gate.ts';
 import { ensureQontoClientForContact, getContactQontoClientId, resolveOrCreateContactForCustomer } from './contacts.ts';
 import { resolveScheduleProject } from './projects.ts';
@@ -351,6 +351,8 @@ export interface RecurringEmailDraft {
     missingValues: string[];
     /** The template the text came from (`standard` = built-in). */
     templateId: string;
+    /** When and to whom the app already sent this invoice, newest first. */
+    alreadySent: { at: string; to: string[] }[];
 }
 
 /**
@@ -363,12 +365,23 @@ export interface RecurringEmailDraft {
  * schedule's current items; the due date is the issue date plus the payment term.
  */
 export function recurringEmail(id: string, path?: string, templateId?: string): RecurringEmailDraft {
+    return recurringMail(id, path, templateId).draft;
+}
+
+/** The draft together with what a send needs besides it: the schedule, its invoice and the account. */
+export function recurringMail(
+    id: string,
+    path?: string,
+    templateId?: string,
+): { schedule: RecurringInvoice; last: LastInvoice; setup: InvoiceMailSetup; draft: RecurringEmailDraft } {
     const inv = getRecurringInvoice(id, path);
     const last = inv.lastInvoice;
     if (!last) {
         throw new Error(
             fmt(
-                _('There is no issued invoice for “{id}” yet. Create one first: steuer invoices recurring create {id}'),
+                _(
+                    'There is no issued invoice for “{id}” yet. Create one first: steuer create_recurring_invoice_draft --id {id}',
+                ),
                 { id },
             ),
         );
@@ -376,7 +389,14 @@ export function recurringEmail(id: string, path?: string, templateId?: string): 
     // A broken project link throws here instead of drafting a stranger's greeting.
     if (inv.projectId) resolveScheduleProject(inv, loadProjects(inv.entityId, path));
     const entityName = findEntity(loadManifest(path), inv.entityId)?.name ?? inv.entityId;
-    const setup = mailSetupFor(inv.entityId, inv, null, issuerNameFor(inv.entityId, path) ?? entityName, path);
+    const setup = mailSetupFor(
+        inv.entityId,
+        inv,
+        null,
+        issuerNameFor(inv.entityId, path) ?? entityName,
+        path,
+        last.providerId,
+    );
     const termDays = inv.paymentTermsDays ?? loadEntityInvoicing(inv.entityId, path).paymentTermsDays ?? 15;
     const totals = computeItemTotals(inv.items);
     const chosen = templateId ?? setup.templateId;
@@ -394,14 +414,27 @@ export function recurringEmail(id: string, path?: string, templateId?: string): 
         chosen,
     );
     return {
-        to: setup.recipient || null,
-        subject: draft.subject,
-        body: draft.text,
-        invoice: { number: last.number ?? '', issueDate: last.issueDate, period: last.period ?? null },
-        unknownPlaceholders: draft.unknown,
-        missingValues: draft.missing,
-        templateId: chosen,
+        schedule: inv,
+        last,
+        setup,
+        draft: {
+            to: setup.recipient || null,
+            subject: draft.subject,
+            body: draft.text,
+            invoice: { number: last.number ?? '', issueDate: last.issueDate, period: last.period ?? null },
+            unknownPlaceholders: draft.unknown,
+            missingValues: draft.missing,
+            templateId: chosen,
+            alreadySent: sentBefore(setup),
+        },
     };
+}
+
+/** The sends of the invoice the app knows of, newest first; a send from before the history counts too. */
+function sentBefore(setup: InvoiceMailSetup): { at: string; to: string[] }[] {
+    const sent = setup.history.filter((m) => m.result === 'sent').map(({ at, to }) => ({ at, to }));
+    if (sent.length || !setup.lastSent) return sent;
+    return [{ at: setup.lastSent.sentAt, to: setup.lastSent.sentTo }];
 }
 
 /**

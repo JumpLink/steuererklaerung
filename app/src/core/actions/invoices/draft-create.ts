@@ -1,8 +1,7 @@
 /**
  * The draft of an outgoing invoice, with the project's open hours (issue #304, step 2c, PR 5).
  *
- * The same {@link saveOutgoingInvoiceDraft} the CLI's `invoices self create` calls, plus two
- * conveniences — the draft may be ASSIGNED to a project, and the project's open time entries may
+ * {@link saveOutgoingInvoiceDraft} plus two conveniences — the draft may be ASSIGNED to a project, and the project's open time entries may
  * be appended as lines.
  *
  * The hourly rate is asked of the person, never guessed: without it the time lines cannot be

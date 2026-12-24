@@ -1365,6 +1365,18 @@ export const recurringEmailInput = z.object({
 
 // ── The import batches ─────────────────────────────────────────────────────────────────────────
 
+/** The project a recurring schedule belongs to. */
+export const scheduleProjectInput = z.object({
+    entityId: entityIdSchema.describe('The entity (workspace) this write belongs to, by its id in the manifest.'),
+    id: z.string().min(1).describe('The id of the recurring schedule.'),
+    projectId: z
+        .string()
+        .min(1)
+        .nullable()
+        .describe('The project of the same customer to attach the schedule to; null detaches it.'),
+    dryRun: z.boolean().optional().describe('Only check the assignment; write nothing.'),
+});
+
 /** The import batch to take back. */
 export const undoImportInput = z.object({
     batchId: z.string().min(1).describe('The id of the import batch to take back, as listed by list_import_batches.'),
@@ -1422,7 +1434,7 @@ export const restoreBackupInput = z.object({
 });
 
 /** A Qonto customer — matched by name, or created. Shared by the two Qonto invoice actions. */
-export const qontoClientSchema = z.object({
+export const qontoClientSchema = z.strictObject({
     kind: z.enum(['company', 'individual', 'freelancer']).optional().describe('Customer kind (default: company)'),
     name: z.string().optional().describe('Company name (or use first_name + last_name)'),
     first_name: z.string().optional(),
@@ -1430,19 +1442,34 @@ export const qontoClientSchema = z.object({
     email: z.string().optional(),
     currency: z.string().optional().describe('Customer currency (e.g. EUR)'),
     locale: z.string().optional().describe('Customer locale (e.g. de)'),
+    vat_number: z.string().optional().describe('VAT id of the customer'),
+    tax_identification_number: z.string().optional().describe('Tax number of the customer'),
+    billing_address: z
+        .looseObject({
+            street_address: z.string().optional(),
+            city: z.string().optional(),
+            zip_code: z.string().optional(),
+            country_code: z.string().optional().describe('Two letters, e.g. DE'),
+        })
+        .optional()
+        .describe('Billing address; Qonto needs it for a new customer'),
 });
 
 /** The content of a Qonto invoice. Shared by the two Qonto invoice actions. */
-export const qontoInvoiceSpecSchema = z.object({
+export const qontoInvoiceSpecSchema = z.strictObject({
     issue_date: z.string().describe('Issue date (YYYY-MM-DD)'),
     due_date: z.string().optional().describe('Due date (YYYY-MM-DD); else issue_date + payment_terms_days'),
     payment_terms_days: z.number().int().positive().optional().describe('Payment term in days (default 15)'),
     currency: z.string().optional().describe('Invoice currency (default EUR)'),
     iban: z.string().optional().describe('Own IBAN the customer pays to (default from entity/env)'),
-    status: z.enum(['draft', 'unpaid']).optional().describe('Lifecycle (default draft)'),
+    status: z
+        .literal('draft', { error: 'Only "draft": an invoice is issued with finalize_qonto_invoice.' })
+        .optional()
+        .describe('Always "draft"; finalize_qonto_invoice issues the invoice after the person approved it'),
     number: z.string().optional().describe('Explicit number (only if auto-numbering is off)'),
     header: z.string().optional(),
     footer: z.string().optional(),
+    terms_and_conditions: z.string().optional(),
     performance_start_date: z.string().optional().describe('Leistungszeitraum start (YYYY-MM-DD)'),
     performance_end_date: z.string().optional().describe('Leistungszeitraum end (YYYY-MM-DD)'),
     items: z

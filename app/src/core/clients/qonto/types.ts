@@ -188,8 +188,8 @@ export interface CreateClientInvoiceBody {
     currency: string;
     payment_methods: { iban: string };
     items: ClientInvoiceItem[];
-    /** "draft" (editable, not sent) or "unpaid" (finalized). Defaults to "unpaid" if omitted. */
-    status?: 'draft' | 'unpaid';
+    /** Qonto takes "unpaid" (issued for good) when it is omitted, so it is required here. */
+    status: 'draft';
     /** Required only if automatic numbering is disabled for the org. */
     number?: string;
     header?: string;

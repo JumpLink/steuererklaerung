@@ -837,14 +837,14 @@ const GAP_ACTIONS_3 = {
     // ── The outgoing invoices: the exports ──────────────────────────────────────────────────────────
 
     /**
-     * The PDF of an outgoing invoice, as a file. The CLI's `invoices self pdf` calls the same
-     * `getOutgoingInvoicePdfBytes`.
+     * The PDF of an outgoing invoice, as a file. `external`: for Qonto the file is downloaded, and no
+     * network call waits inside a ledger transaction.
      */
     outgoing_invoice_pdf: defineCatalogAction({
         group: 'invoices',
         name: 'outgoing_invoice_pdf',
         description:
-            'Write the PDF of an outgoing invoice to a file: the invoice of your own entity (the "self" invoices), rendered from the ledger. The file goes to the output path you name, or into the workspace’s export directory. Returns the path, the size and a one-line summary.',
+            'Write the PDF of an outgoing invoice to a file: rendered here for the entity’s own (“self”) invoices, downloaded for Qonto. The file goes to the output path you name, or into the workspace’s export directory. Returns the path, the size and a one-line summary.',
         schemaVersion: 1,
         input: z.object({
             entityId: s.entityIdSchema
@@ -856,20 +856,19 @@ const GAP_ACTIONS_3 = {
                 .optional()
                 .describe('The file to write the PDF to. Omit for a name in the workspace’s export directory.'),
         }),
-        effects: 'local',
+        effects: 'external',
         onCopy: 'here',
         run: async (input) => {
             const entity = entityFor(input.entityId);
             const file = await getOutgoingInvoicePdfBytes(entity.id, input.id);
             if (!file) throw new Error(`There is no outgoing invoice "${input.id}" for "${entity.id}".`);
             if (file.kind === 'url') {
-                // A hosted invoice has no bytes here — the provider only knows the URL. The answer
-                // says so instead of pretending a file was written.
+                // The provider only knows the URL: say so instead of pretending a file was written.
                 return {
                     id: input.id,
                     url: file.url,
                     written: false,
-                    summary: `Rechnung ${input.id} liegt im DMS: ${file.url}`,
+                    summary: `Rechnung ${input.id} liegt beim Anbieter: ${file.url}`,
                 };
             }
             const path = input.outputPath ?? exportPath(`${input.id}.pdf`);
@@ -887,8 +886,7 @@ const GAP_ACTIONS_3 = {
     }),
 
     /**
-     * The XRechnung XML of an outgoing invoice, as a file. The CLI's `invoices self xml` calls the
-     * same `getOutgoingInvoiceXml`.
+     * The XRechnung XML of an outgoing invoice, as a file.
      */
     outgoing_invoice_xml: defineCatalogAction({
         group: 'invoices',
@@ -917,7 +915,7 @@ const GAP_ACTIONS_3 = {
                     id: input.id,
                     url: file.url,
                     written: false,
-                    summary: `Rechnung ${input.id} liegt im DMS: ${file.url}`,
+                    summary: `Rechnung ${input.id} liegt beim Anbieter: ${file.url}`,
                 };
             }
             const path = input.outputPath ?? exportPath(`${input.id}.xml`);

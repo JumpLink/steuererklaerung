@@ -174,7 +174,7 @@ der Vorschau frühere Versendungen.
 Vorlage ist der Standard der Entität; ein Projekt und ein Vertrag können eine andere wählen (Reihenfolge:
 Vertrag → Projekt → Standard der Entität → eingebauter Text). Im Versanddialog lässt sich die Vorlage
 umschalten; Änderungen von Hand werden nur nach Rückfrage verworfen. Ohne Vorlagen bleibt alles wie bisher.
-CLI: `steuer invoices recurring email <id> --template <id>`.
+CLI: `steuer preview_recurring_invoice_email --id <id> --templateId <id>`.
 
 **Platzhalter** (auch im Betreff; im Editor per Klick einfügen):
 
@@ -197,10 +197,13 @@ Fehlt ein optionaler Wert (`zahlungslink`, `leistungszeitraum`, `projekt`, `posi
 „Fehlende Werte". Ein **unbekannter Platzhalter** (Tippfehler wie `{betrg}`) sperrt das Senden: der Dialog
 deaktiviert „Vorschau und Senden", die CLI und der Kern verweigern den Versand.
 
-**Mailvorschau auf der Kommandozeile:** `steuer invoices recurring email <id>` zeigt die Mail zur zuletzt
+**Mailvorschau auf der Kommandozeile:** `steuer preview_recurring_invoice_email --id <id>` zeigt die Mail zur zuletzt
 ausgestellten Rechnung des Vertrags (Nummer, Betrag, Fälligkeit, Zahlungslink) mit derselben Anrede wie der
 Dialog: Projekt-Ansprechperson vor Vertrag. Nicht die Folgeperiode: die gibt es erst als Rechnung, wenn sie
 erstellt ist. Gibt es noch keine Rechnung, sagt der Befehl das.
+`steuer send_recurring_invoice_email --id <id>` sendet genau diese Mail nach Rückfrage: mit der Rechnung als PDF,
+mit Kopie im Gesendet-Ordner und mit Eintrag im Verlauf. Einen Entwurf oder eine stornierte Rechnung verschickt er
+nicht.
 
 **Rechnungsnummer abgleichen:** „Entwurf erstellen" trägt die Nummer des Entwurfs ein (bei Qonto eine
 `-PROFORMA`-Nummer). Die endgültige Nummer gibt es erst nach dem Festschreiben, und nach einem Storno
@@ -211,8 +214,8 @@ weil diese Mail für die alte Rechnung ging. Zeitraum und nächste Fälligkeit b
 Ersatzrechnung bleibt der Eintrag stehen. Von Hand:
 
 ```sh
-steuer invoices recurring reconcile --entity firma --dry-run   # zeigt nur, was sich änderte
-steuer invoices recurring reconcile --entity firma
+steuer reconcile_recurring_invoices --entityId firma --dryRun   # zeigt nur, was sich änderte
+steuer reconcile_recurring_invoices --entityId firma
 ```
 
 **Anschreiben:** Jeder wiederkehrende Posten kann einen Text über den Positionen tragen
@@ -222,7 +225,7 @@ Live-Vorschau. Die Vorlage kennt die Platzhalter `{anrede}`, `{kunde}`, `{domain
 Speichern abgelehnt. Ohne eigenen Text gilt das Standard-Anschreiben der Entität für die jeweilige Form
 (Einstellungen → Rechnungsstellung, getrennt für Du und Sie), ohne beides gibt es keins. Fehlt die
 Anrede, entfällt `{anrede}` samt Leerzeichen („Hallo,“ statt „Hallo Firma,“) und die Vorschau
-sowie `recurring create --dry-run` weisen darauf hin. Fehlt die Grußformel, steht „Beste Grüße“
+sowie `create_recurring_invoice_draft --dryRun` weisen darauf hin. Fehlt die Grußformel, steht „Beste Grüße“
 (Du) bzw. „Mit freundlichen Grüßen“ (Sie). Das Anschreiben ist die Qonto-Kopfzeile bzw. der
 Kopftext der eigenen Rechnung.
 
@@ -246,7 +249,7 @@ steuer add_project --entityId firma --input '{"input": {"name": "Website Relaunc
 steuer list_projects --entityId firma
 steuer update_project --entityId firma --id website-relaunch --patch '{"contactPerson": {"greeting": "Frau Muster"}}'
 steuer update_project --entityId firma --id website-relaunch --patch '{"contactPerson": {"formality": null}}'
-steuer invoices recurring set-project beispiel-hosting --entity firma --project website-relaunch
+steuer set_schedule_project --id beispiel-hosting --entityId firma --projectId website-relaunch
 steuer suggest_projects --entityId firma       # schlägt Projekte aus Kunde + Domains vor
 ```
 

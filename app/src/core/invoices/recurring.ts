@@ -1,7 +1,7 @@
 /**
  * Recurring outgoing invoices — pure domain logic (no I/O): money totals, schedule
- * advancement, and the reminder dashboard that powers both the CLI `invoices recurring due`
- * view and the web dashboard card. Kept side-effect-free so it is fully unit-testable, exactly
+ * advancement, and the reminder dashboard behind `list_due_recurring_invoices` and the
+ * web dashboard card. Kept side-effect-free so it is fully unit-testable, exactly
  * like the Steuer-Fristen logic in src/elster/fristen.ts.
  */
 

@@ -41,7 +41,7 @@ import { decidedByOf } from '../decided-by.ts';
 import { OWN_INVOICE, ownInvoicing, stampStart, stampStop, TIME_ENTRY } from './offline.ts';
 import { assignAccount, removeEntity, updateEntity } from '../../actions/entities.ts';
 import { removeConnection } from '../../actions/accounts.ts';
-import { addProject, removeProject, updateProject } from '../../actions/projects.ts';
+import { addProject, removeProject, setScheduleProject, updateProject } from '../../actions/projects.ts';
 import { entscheideProjekt, entferneProjektRegel, merkeProjektRegel } from '../../actions/projekt-zuordnung.ts';
 import { createInvoiceFromTime } from '../../actions/time-invoice.ts';
 import {
@@ -75,6 +75,7 @@ import {
     createRecurringInvoiceDraft,
     reconcileRecurringInvoices,
     recurringDashboard,
+    recurringEmail,
 } from '../../actions/recurring-invoices.ts';
 import { sendRecurringInvoiceMail } from '../../actions/recurring-invoice-mail.ts';
 import { recordZvE, removeZvE, suggestZvEFromDocument } from '../../actions/zve.ts';
@@ -971,7 +972,7 @@ define(
         name: 'reconcile_recurring_invoices',
         group: 'transactions',
         description:
-            "Reconcile an entity's recurring invoice schedules: the invoices that are due are created as drafts. With dryRun, the invoices are only reported. Writes to the provider, which may be Qonto.",
+            "Bring the recurring invoice schedules of an entity in line with the back-end: each schedule's last invoice takes the final number after finalizing, or the replacement after a cancellation. No invoice is created, changed or sent, and no period or due date moves. With dryRun the changes are only reported. Asks the invoicing back-end, which may be Qonto.",
         schemaVersion: 1,
         input: s.reconcileRecurringInput,
         effects: 'external',
@@ -1612,6 +1613,22 @@ define(
         effects: 'local',
         onCopy: 'live',
         run: (input) => saveSchedule(input.schedule as never),
+    }),
+);
+
+define(
+    'set_schedule_project',
+    defineCatalogAction({
+        name: 'set_schedule_project',
+        group: 'invoices',
+        description:
+            'Attach a recurring schedule to a project of the same customer, or detach it with projectId null. Throws, and writes nothing, when the project does not exist or belongs to another customer. With dryRun the assignment is only checked. Returns the schedule.',
+        schemaVersion: 1,
+        input: s.scheduleProjectInput,
+        effects: 'local',
+        onCopy: 'live',
+        idempotent: true,
+        run: (input) => setScheduleProject(input.entityId, input.id, input.projectId, { dryRun: input.dryRun }),
     }),
 );
 
@@ -2280,12 +2297,27 @@ define(
 );
 
 define(
+    'preview_recurring_invoice_email',
+    defineCatalogAction({
+        name: 'preview_recurring_invoice_email',
+        group: 'invoices',
+        description:
+            "The mail for a recurring schedule's most recently issued invoice, exactly as send_recurring_invoice_email would send it: recipient, subject, text, unfilled placeholders, and when the app already sent this invoice. Nothing is sent. Read-only.",
+        schemaVersion: 1,
+        input: s.recurringEmailInput,
+        effects: 'read',
+        network: false,
+        run: (input) => recurringEmail(input.id, input.path ?? undefined, input.templateId),
+    }),
+);
+
+define(
     'send_recurring_invoice_email',
     defineCatalogAction({
         name: 'send_recurring_invoice_email',
         group: 'invoices',
         description:
-            "Send the invoice mail of a recurring schedule: the schedule's most recently issued invoice goes to the customer. The recipient, the wording and the sending account come from the entity's own setup — the caller names the schedule and nothing else. Needs the person's approval: the mail goes out in the business's name and cannot be taken back.",
+            "Send the invoice mail of a recurring schedule: the schedule's most recently issued invoice goes to the customer, with its PDF attached; the send is noted in the invoice's mail history. Refused while the invoice is a draft. Read the mail first with preview_recurring_invoice_email. The recipient, the wording and the sending account come from the entity's own setup — the caller names the schedule and nothing else. Needs the person's approval: the mail goes out in the business's name and cannot be taken back.",
         schemaVersion: 1,
         input: s.recurringEmailInput,
         approval: true,

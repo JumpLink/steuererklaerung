@@ -73,14 +73,20 @@ export interface SearchQontoTransactionsInput {
     withAttachments?: boolean;
     /** Default: the configured default bank account. */
     bankAccountId?: string;
+    /** The account by its IBAN instead of its id. */
+    iban?: string;
 }
 
 /** The transactions of a bank account in the compact shape an agent reads (amounts in whole currency units). */
 export async function qontoSearchTransactions(input: SearchQontoTransactionsInput) {
-    const bankAccountId = input.bankAccountId || getDefaultBankAccountId() || undefined;
-    if (!bankAccountId) throw new Error(_('No bankAccountId given and QONTO_DEFAULT_BANK_ACCOUNT_ID is not set.'));
+    const iban = input.iban?.replace(/\s+/g, '') || undefined;
+    if (iban && input.bankAccountId) throw new Error(_('Name the account by its id or by its IBAN, not by both.'));
+    const bankAccountId = iban ? undefined : input.bankAccountId || getDefaultBankAccountId() || undefined;
+    if (!bankAccountId && !iban)
+        throw new Error(_('No bankAccountId given and QONTO_DEFAULT_BANK_ACCOUNT_ID is not set.'));
     const transactions = await listTransactions({
         bankAccountId,
+        iban,
         settled_at_from: input.settledAtFrom,
         settled_at_to: input.settledAtTo,
         side: input.side,
@@ -198,7 +204,7 @@ export async function qontoSendInvoice(
     if (!opts.confirm) {
         return {
             sent: false,
-            note: 'Preview only — re-run with --confirm to actually send this email.',
+            note: 'Preview only — call it again with confirm to really send this email.',
             invoiceId,
             body,
             logError: null,
@@ -285,7 +291,7 @@ export async function qontoCancelInvoice(
         const invoice = await getClientInvoice(invoiceId);
         return {
             cancelled: false,
-            note: 'Preview only — re-run with --confirm to book the credit note. This cannot be undone.',
+            note: 'Preview only — call it again with confirm to book the credit note. This cannot be undone.',
             invoiceId,
             number: invoice.number ?? null,
             total: invoice.total_amount ?? null,
@@ -327,7 +333,7 @@ export async function qontoFinalizeInvoice(
     if (!opts.confirm) {
         return {
             finalized: false,
-            note: 'Preview only — re-run with --confirm to finalize. This assigns the final number and cannot be undone.',
+            note: 'Preview only — call it again with confirm to finalize. This assigns the final number and cannot be undone.',
             invoiceId,
             number: current.number ?? null,
             status: current.status,

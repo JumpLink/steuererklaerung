@@ -95,10 +95,11 @@ export default async () => {
             expect(body.items[0].unit_price).toStrictEqual({ value: '100.00', currency: 'EUR' });
         });
 
-        await it('honors an explicit due_date and status override', async () => {
-            const body = buildClientInvoiceBody('c1', { ...spec, due_date: '2026-07-01', status: 'unpaid' });
+        await it('honors an explicit due_date and stays a draft whatever the caller says', async () => {
+            const issued = { ...spec, due_date: '2026-07-01', status: 'unpaid' };
+            const body = buildClientInvoiceBody('c1', issued);
             expect(body.due_date).toBe('2026-07-01');
-            expect(body.status).toBe('unpaid');
+            expect(body.status).toBe('draft');
         });
 
         await it('throws without items or iban', async () => {

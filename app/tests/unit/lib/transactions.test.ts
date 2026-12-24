@@ -129,6 +129,15 @@ export default async () => {
             expect(t.id.startsWith('camt_')).toBe(true);
         });
 
+        await it('takes a missing value date for missing, and keeps the id such a booking always had', async () => {
+            const undated = { ...raw, valueDate: new Date(0) };
+            const t = normalizeCamt('a', undefined, undated);
+            expect(t.valueDate).toBe(undefined);
+            expect(t.bookingDate).toBe('2024-03-01');
+            expect(t.id).toBe(camtContentId('a', undated));
+            expect(t.id).not.toBe(camtContentId('a', { ...raw, valueDate: undefined }));
+        });
+
         await it('shares the content hash with FinTS but differs only by prefix (distinct dedupeKey)', async () => {
             expect(camtContentId('a', raw).slice(5)).toBe(fintsContentId('a', raw).slice(6));
             expect(dedupeKey(normalizeCamt('a', undefined, raw))).not.toBe(dedupeKey(normalizeFints('a', undefined, raw)));
