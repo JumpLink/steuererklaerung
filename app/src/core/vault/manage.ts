@@ -19,7 +19,8 @@ import {
     writeVaultState,
     type VaultRole,
 } from './state.ts';
-import { readSyncProgress, type SyncProgress } from './sync.ts';
+import { bookPending, OPEN, Outbox, PROBLEMS, withVaultLock, type OutboxState } from './outbox.ts';
+import { readSyncProgress, type SyncProgress } from './progress.ts';
 
 export interface SyncStatus {
     role: VaultRole;
@@ -31,6 +32,10 @@ export interface SyncStatus {
     syncedAt: string | null;
     /** Another device took over as the main device; this one waits for the person. */
     supersededBy: { id: string; name: string } | null;
+    /** Changes made here that the main device has not confirmed yet. */
+    pendingChanges: number;
+    /** Changes the main device did not take; the person decides about them. */
+    refusedChanges: number;
     /** What the running node says; null when none runs or this is the main device. */
     progress: SyncProgress | null;
 }
@@ -41,6 +46,7 @@ export function syncStatus(files: DeviceFiles = new DeviceFiles()): SyncStatus {
         const self = files.existingIdentity()?.deviceId === id;
         return { id, name: self ? deviceName() : (files.read().get(id)?.name ?? id) };
     };
+    const changes = new Outbox(files.dir).list().filter((entry) => entry.from === null);
     return {
         role: state.role,
         changesBooks: mayChangeBooks(state),
@@ -48,8 +54,66 @@ export function syncStatus(files: DeviceFiles = new DeviceFiles()): SyncStatus {
         version: state.version,
         syncedAt: state.syncedAt,
         supersededBy: state.supersededBy && named(state.supersededBy.id),
+        pendingChanges: changes.filter((entry) => OPEN.includes(entry.state)).length,
+        refusedChanges: changes.filter((entry) => PROBLEMS.includes(entry.state)).length,
         progress: state.role === 'main' ? null : readSyncProgress(files.dir),
     };
+}
+
+/** A change made on this device that is not in the books of the main device, or not yet. */
+export interface PendingChange {
+    id: string;
+    action: string;
+    /** What was entered. */
+    input: unknown;
+    createdAt: string | null;
+    state: OutboxState;
+    /** Why the main device did not take it: a text, or the rows that changed there in between. */
+    answer: unknown;
+}
+
+/** The changes of this device that wait or were refused, oldest first. */
+export function pendingChanges(files: DeviceFiles = new DeviceFiles()): PendingChange[] {
+    return new Outbox(files.dir)
+        .list()
+        .filter((entry) => entry.from === null && entry.state !== 'settled')
+        .map(({ envelope, state, answer }) => ({
+            id: envelope.id,
+            action: envelope.action,
+            input: envelope.input,
+            createdAt: envelope.createdAt ?? null,
+            state,
+            answer,
+        }));
+}
+
+/**
+ * Drop a change that waits or was refused, together with the waiting ones that build on it. One that
+ * is already on its way stays: the main device may have taken it.
+ */
+export async function discardChange(
+    id: string,
+    files: DeviceFiles = new DeviceFiles(),
+): Promise<{ discarded: string[] }> {
+    return withVaultLock(files.dir, async () => {
+        const outbox = new Outbox(files.dir);
+        const entry = outbox.get(id);
+        if (!entry || entry.from !== null) throw new VaultError('unknown-change', 'There is no such change.');
+        if (entry.state !== 'queued' && !PROBLEMS.includes(entry.state)) {
+            throw new VaultError('already-sent', 'The change is already on its way to the main device.');
+        }
+        const discarded = new Set([id]);
+        for (const later of outbox.list()) {
+            if (later.state === 'queued' && later.dependsOn.some((on) => discarded.has(on))) {
+                discarded.add(later.envelope.id);
+            }
+        }
+        for (const gone of discarded) outbox.remove(gone);
+        const path = vaultStatePath(files.dir);
+        // The copy still shows a waiting change until the received state is taken over once more.
+        if (entry.state === 'queued') writeVaultState({ ...readVaultState(path), stale: true }, path);
+        return { discarded: [...discarded] };
+    });
 }
 
 export interface JoinOptions {
@@ -78,7 +142,8 @@ export async function joinDevice(
     const before = readVaultState(path);
     // Books that were never shared are only here, so the person can go back to them until a state arrives.
     const ownBooks = before.ownBooks && (before.role !== 'main' || before.vaultId === null);
-    writeVaultState({ ...ALONE, role, joinedAt: device.id, ownBooks }, path);
+    const formerVaultId = before.role === 'main' ? before.vaultId : before.formerVaultId;
+    writeVaultState({ ...ALONE, role, joinedAt: device.id, ownBooks, formerVaultId }, path);
     return { role, device: { id: device.id, name: device.name }, backup: saved?.path ?? null };
 }
 
@@ -87,7 +152,10 @@ export async function joinDevice(
  * received nothing yet, those are still its own. The former one stops changing them as
  * soon as the two meet; every other device joins this one by a step of its own.
  */
-export function becomeMainDevice(files: DeviceFiles = new DeviceFiles()): { epoch: number; version: number } {
+export function becomeMainDevice(
+    files: DeviceFiles = new DeviceFiles(),
+    ledgerPath: string = currentBackupSources().ledgerPath,
+): { epoch: number; version: number } {
     const path = vaultStatePath(files.dir);
     const state = readVaultState(path);
     if (mayChangeBooks(state)) throw new VaultError('already-main', 'This device already is the main device.');
@@ -107,6 +175,7 @@ export function becomeMainDevice(files: DeviceFiles = new DeviceFiles()): { epoc
             );
         }
     }
+    if (state.role !== 'main') bookPending(files.dir, ledgerPath);
     const next = writeVaultState(
         {
             ...state,

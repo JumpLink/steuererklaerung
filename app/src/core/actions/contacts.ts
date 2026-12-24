@@ -62,16 +62,14 @@ export function listEntityContacts(entityId: string): Contact[] {
 
 /** Create or update a contact (full or partial input; omitted fields are preserved on update). */
 export function saveContact(input: ContactInput): Contact {
-    if (!input.id && !input.name?.trim() && !input.firstName?.trim() && !input.lastName?.trim()) {
-        throw new Error(_('Give a name, or a first and last name.'));
-    }
     return withLedger((db) => {
+        const existing = input.id ? getContact(db, input.id) : null;
+        if (!existing && !input.name?.trim() && !input.firstName?.trim() && !input.lastName?.trim()) {
+            throw new Error(_('Give a name, or a first and last name.'));
+        }
         // Guard against updating (and silently re-homing) a contact that belongs to another entity.
-        if (input.id) {
-            const existing = getContact(db, input.id);
-            if (existing && existing.entityId !== input.entityId) {
-                throw new Error(_('The contact belongs to another company.'));
-            }
+        if (existing && existing.entityId !== input.entityId) {
+            throw new Error(_('The contact belongs to another company.'));
         }
         return upsertContact(db, input, nowIso());
     });

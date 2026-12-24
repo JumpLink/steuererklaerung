@@ -155,6 +155,7 @@ function rateOf(v: string | number): number {
 /** Map the provider-agnostic input to the store's draft shape. */
 function toDraftInput(input: CreateInvoiceInput, deps: SelfProviderDeps): InvoiceDraftInput {
     return {
+        id: input.id,
         entityId: deps.entityId,
         contactId: input.contactId ?? null,
         recipient: deps.resolveRecipient(input),

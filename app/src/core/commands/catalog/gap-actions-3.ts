@@ -315,6 +315,7 @@ const GAP_ACTIONS_3 = {
                 .describe('Also write the derived §24b months into the tax return’s single-parent block.'),
         }),
         effects: 'local',
+        onCopy: 'live',
         run: (input) => {
             const entity = entityFor(input.entityId, 'privat');
             const derived = applyHaushalt(entity.id, input.year, input.kindIdnr, {
@@ -377,6 +378,7 @@ const GAP_ACTIONS_3 = {
                 .describe('Who deducts the costs: "ich" (all), "anderer" (none) or "haelftig" (half).'),
         }),
         effects: 'local',
+        onCopy: 'live',
         run: (input) => {
             const entity = entityFor(input.entityId, 'privat');
             const derived = applyKinderbetreuung(entity.id, input.year, input.kindIdnr, {
@@ -435,6 +437,7 @@ const GAP_ACTIONS_3 = {
                 .describe('Remove the decision for this transaction instead of recording one.'),
         }),
         effects: 'local',
+        onCopy: 'live',
         run: (input) => {
             if (input.remove === true) {
                 const removed = removeClassificationDecision(input.transactionId);
@@ -778,6 +781,7 @@ const GAP_ACTIONS_3 = {
             dryRun: z.boolean().optional().describe('Match, but write nothing.'),
         }),
         effects: 'external',
+        onCopy: 'live',
         run: (input) =>
             reconcileStoreBatch(loadPaperlessConfig(), periodRange(input.year, input.month), {
                 accountKey: input.accountKey,

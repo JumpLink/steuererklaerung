@@ -135,11 +135,11 @@ states it is in:
 | `generated` | the MCP server **generates** a tool from the catalog action: same name, same description, same zod input schema, same effects. |
 | `exempt: '<reason>'` | the action is deliberately **not** exposed. The reason is written down in the table. |
 
-The table has **311 entries** — one per catalog action (171 writes and 140 reads), and a test fails if
+The table has **313 entries** — one per catalog action (172 writes and 141 reads), and a test fails if
 an action is missing from it or an entry points at nothing. The current split:
 
-- **284 `generated`** — the rest, including the read actions.
-- **27 `exempt`** — `pair_device`, `update_device`, `revoke_device`, `join_device`, `become_main_device`, `sign_off_filing`, `submit_filing`, `save_entity_dms`, `connect_qonto`,
+- **285 `generated`** — the rest, including the read actions.
+- **28 `exempt`** — `pair_device`, `update_device`, `revoke_device`, `join_device`, `become_main_device`, `discard_pending_change`, `sign_off_filing`, `submit_filing`, `save_entity_dms`, `connect_qonto`,
   `connect_fints`, `save_app_settings`, `patch_user_settings`, `decide_approval_request`,
   `acknowledge_privacy`, `save_entity_invoicing`, `save_eric_home`, `save_keystore_path`,
   `apply_entity_setup`, `patch_entity_section`, `restore_backup`, `config_migrate`,
@@ -761,9 +761,9 @@ household budget, the scenarios). The **filing** was the fourth. The consolidati
 way: the reminders joined the **invoices**, the bank statements joined the **transactions**, the
 backups joined the **workspace**.
 
-The catalog holds **311 actions** now: **171 writes** (96 `local`, 75 `external`) and **140 reads**
-(66 with `network: true`, 74 with `network: false`). The coverage table has **311 entries** — 284
-`generated`, 27 `exempt`.
+The catalog holds **313 actions** now: **172 writes** (96 `local`, 76 `external`) and **141 reads**
+(66 with `network: true`, 75 with `network: false`). The coverage table has **313 entries** — 285
+`generated`, 28 `exempt`.
 
 ### Still open
 
@@ -926,13 +926,28 @@ dialog or a bank error completes the row as `failed` with a one-line, bank-safe 
 and anything `pin=…` blanked, no protocol dump). `request_bank_fetch` is a self-queueing tool
 (`SELF_QUEUEING_TOOLS`), not an approval tool: the request **is** the approval.
 
-## Writes on a copy of the books (ADR 0006, step 3a)
+## Writes on a copy of the books (ADR 0006, step 3)
 
-Only the main device changes the books. On a device that joined another one, `executeCommand` refuses
-every write (`VaultError`, code `not-main`) unless the action declares **`onCopy: 'here'`**: it changes
-nothing in the books, only this device's own settings, keys, backups or approval queue, or it writes a
-file for the person. Such a write runs and leaves no journal row, because the journal is the main
-device's and comes with every state.
+Only the main device changes the books. On a device that joined another one, an action's **`onCopy`**
+says what `executeCommand` does with a write:
+
+| `onCopy` | On a copy |
+|---|---|
+| unset | Refused (`VaultError`, code `not-main`). For what needs the person, a secret, a local file, a bank or the AI provider of the main device. |
+| `'here'` | Runs on this device, without a journal row: it changes nothing in the books, only this device's own settings, keys, backups or approval queue, or it writes a file for the person. |
+| `'live'` | The main device runs it, and the caller gets its answer. Without a connection it is refused (`not-connected`). |
+| `'offline'` | Runs on the copy at once and is sent to the main device as soon as there is a connection. Only drafts and notes: contacts, time entries, own invoice drafts. |
+
+- `defineAction` refuses `live` and `offline` for a person-only action, one that is never unattended
+  and one with a secret in its input. An approval-gated action does not travel for an assistant.
+- An `offline` action runs twice, so **both runs must give the same rows**. Its `offline` rules say
+  how: `newId` (where the id of a new row goes), `stamp` (write "now" and "the running entry" into the
+  input), `applies` (false when this call reaches another system; it is then `live`) and `row` (the
+  row whose change by somebody else is a conflict; its table must be in `HASHABLE_TABLES`).
+- A change is one file in `devices/outbox/`, written by any process and sent by the running node
+  (`core/vault/commands.ts`). It keeps its command id, and a known id is answered from the journal, so
+  sending twice is safe. After each received state the waiting changes are applied again.
+- `list_pending_changes` shows what waits or was refused; `discard_pending_change` drops it.
 
 Below that gate the store itself is read-only on a copy (`guardStore()` at every process entry): the
 ledger opens with `query_only`, and the transaction store, the manifest and the built-in DMS refuse to

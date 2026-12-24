@@ -220,6 +220,7 @@ const ACTIONS = {
             ...proposalFields,
         }),
         effects: 'external',
+        onCopy: 'live',
         idempotent: true,
         run: ({ entityId, documentId, model, markReviewed, ...fields }) =>
             applyMetadata(providerOf(entityId), documentId, toProposal(fields), { model, markReviewed }),
@@ -239,6 +240,7 @@ const ACTIONS = {
             aiNote: z.string().optional().describe('Replacement KI-Hinweis, one line under 200 characters.'),
         }),
         effects: 'external',
+        onCopy: 'live',
         idempotent: true,
         run: (input) =>
             setPaymentStatus(providerOf(input.entityId), input.documentId, {
@@ -283,6 +285,7 @@ const ACTIONS = {
         schemaVersion: 1,
         input: z.object({ entityId: entityField, minScore: minScoreField }),
         effects: 'external',
+        onCopy: 'live',
         idempotent: true,
         run: (input) => reconcileOpenItems(entityOf(input.entityId), { apply: true, minScore: input.minScore }),
     }),
@@ -347,6 +350,7 @@ const ACTIONS = {
             relation: z.enum(['cancels', 'related']).describe('Relationship type.'),
         }),
         effects: 'external',
+        onCopy: 'live',
         idempotent: true,
         run: (input) => linkPaperlessDocuments(input),
     }),
@@ -418,6 +422,7 @@ const ACTIONS = {
             richtung: z.enum(['incoming', 'outgoing']).optional().describe('incoming = Ausgabe, outgoing = Einnahme.'),
         }),
         effects: 'local',
+        onCopy: 'live',
         idempotent: true,
         run: (input) => {
             const regel: DokumentRegel = { muster: input.muster };
@@ -437,6 +442,7 @@ const ACTIONS = {
         schemaVersion: 1,
         input: z.object({ entityId: entityField, muster: z.string().describe('Pattern of the rule to remove.') }),
         effects: 'local',
+        onCopy: 'live',
         destructive: true,
         idempotent: true,
         run: (input) => ({ entfernt: removeDokumentRegel(entityOf(input.entityId), input.muster) }),

@@ -53,6 +53,7 @@ const NEVER_OFFERED = [
     'revoke_device',
     'join_device',
     'become_main_device',
+    'discard_pending_change',
     'rotate_archive_key',
     'save_app_settings',
     'save_entity_dms',

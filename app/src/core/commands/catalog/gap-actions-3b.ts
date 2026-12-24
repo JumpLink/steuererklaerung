@@ -713,6 +713,7 @@ const GAP_ACTIONS_3B = {
             dryRun: z.boolean().optional().describe('Rebuild the payload, but change nothing.'),
         }),
         effects: 'external',
+        onCopy: 'live',
         run: (input) =>
             qontoUpdateInvoice(input.invoiceId, {
                 client: { ...input.client, kind: input.client.kind ?? 'company' } as CreateClientBody,
@@ -743,6 +744,7 @@ const GAP_ACTIONS_3B = {
             confirm: z.boolean().optional().describe('Actually send the mail. Without it the answer is the preview.'),
         }),
         effects: 'external',
+        onCopy: 'live',
         approval: true,
         approvalReason: 'The invoice mail reaches a customer — the person decides whether it goes out and to whom.',
         run: async (input) => {
@@ -878,6 +880,7 @@ const GAP_ACTIONS_3B = {
             to: z.string().optional().describe('Only the transactions settled on or before this date (YYYY-MM-DD).'),
         }),
         effects: 'external',
+        onCopy: 'live',
         run: async (input) => {
             const config = loadPaperlessConfig();
             const report = await matchQontoPaperless({

@@ -73,9 +73,9 @@ device and a merge of locked periods, for a case one person rarely has.
    (for example the invoice a payment is matched to); other reads are not checked.
 8. **Answers:** *accepted*, *accepted with change* (the primary assigned an invoice number or
    normalised a field), *conflict*, *rejected* with a reason (locked period, validation, an
-   unsupported schema version, a revoked device). Commands that depend on a rejected or
-   conflicting one (they reference an id it created) are held as *blocked*, not run. Nothing is
-   dropped silently.
+   unsupported schema version, a revoked device). A command that builds on a rejected or
+   conflicting one (it names a row that one created or changed) is refused too, not run. Nothing is
+   dropped silently: a refused command stays on the device until the person drops it.
 9. **Ids:** new rows get `TEXT` ids made on the issuing device, which the primary keeps, so later
    commands in the same outbox can reference them. The three `AUTOINCREMENT` tables and the invoice
    counter are written only on the primary and need no change.
@@ -96,8 +96,8 @@ device and a merge of locked periods, for a case one person rarely has.
     - Document paths travel relative to the store and are made absolute on arrival.
     - The journal travels with the ledger. A secondary recognises there which of its commands were
       processed.
-    - The secondary replays its still-pending commands locally so its view shows them as *pending*
-      (step 3b). Deltas from the journal are a later optimisation.
+    - The secondary replays its still-pending commands locally, so its view keeps showing them. A
+      server does not: it passes its copy on. Deltas from the journal are a later optimisation.
     - **On a copy the store is read-only**: the ledger opens with `query_only`, every file writer
       refuses, and an action runs there only when it declares `onCopy`. A write nobody thought of
       fails loudly instead of vanishing with the next state.
@@ -122,17 +122,21 @@ device and a merge of locked periods, for a case one person rarely has.
       again.
     - **Every other device keeps following the main device it joined** until the person joins it to the
       new one, because otherwise any paired device could make itself the main device.
-    - **What the former main device changed after its last state** stays in its journal and in the
-      backup that joining makes. Submitting those entries to the new main device as commands is step
-      3b. Entries with effects outside the app (a sent invoice, an ELSTER submission) cannot be redone;
-      they come back as conflicts.
+    - **What the former main device changed after its last state** is compared by journal when it joins
+      the new one. What it created (contacts, time entries, own drafts, and changes to those) goes to
+      the new main device as commands. The rest is listed as *not shared*: nobody knows any more what a
+      changed row looked like, and a sent invoice or an ELSTER submission cannot be repeated. It also
+      stays in the backup that joining makes.
+    - **A copy that takes over** keeps the changes it still shows; they get their journal row there.
 
 ### Actions with effects outside the app
 
 14. **Bank sync, mail sending, DMS upload and ELSTER submission run on the main device**, with its
     credentials. A connected client may ask for those that need nobody at the main device; what asks
-    for a TAN, a PIN or a sign-off is done there. An external action reserves first and reports after
-    (two phases, step 3b), because it cannot share a transaction with the journal.
+    for a TAN, a PIN or a sign-off is done there. An external action cannot share a transaction with the
+    journal, so for a command of another device the main device leaves a note while it runs. If it is
+    interrupted, the command is answered as rejected ("check there whether it was done") and never run
+    a second time.
 
 ### Devices and channels
 
@@ -294,11 +298,13 @@ device and a merge of locked periods, for a case one person rarely has.
    - **3a — done.** Roles, joining (with a backup first), states, servers that pass them on, taking
      over: `app/src/core/vault/`, one part (`VaultSync`) on the same `DeviceNode` everywhere; the
      actions `get_sync_status`, `join_device`, `become_main_device`. A copy is read-only.
-   - **3b — next.** Writes from a copy: actions that travel, the outbox, drafts offline, answers and
-     conflicts, the journal entries of a former main device.
+   - **3b — done.** Writes from a copy: `onCopy` on the action (`live`, `offline`), the outbox, answers
+     and conflicts, a server that passes changes on and keeps offline ones while the main device is
+     off, the changes of a former main device; the actions `list_pending_changes` and
+     `discard_pending_change`. How to declare an action: [command-layer.md](../agents/command-layer.md).
    - **3c — next.** The desktop app starts the same instance and shows the devices.
 4. **Headless `serve`** and the direct address — **done** with steps 2 and 3a.
-5. **Epoch and taking over — done** with step 3a, except the journal recovery (3b).
+5. **Epoch and taking over — done** with steps 3a and 3b.
 6. **Storage mailbox**: folder, then WebDAV, then S3-compatible.
 7. **WebRTC.**
 
@@ -309,8 +315,10 @@ core, with tests.
 
 - Invoice numbers, period locks and the `AUTOINCREMENT` tables stay where the authority is; a
   secondary cannot issue a numbered invoice offline.
-- A secondary's edits are provisional until answered. The UI must show *pending*, *conflict*,
-  *blocked* and *rejected* clearly; that UI is later work (#294).
+- A secondary's edits are provisional until answered. The UI must show *pending*, *conflict* and
+  *rejected* clearly; that UI is step 3c (#294).
+- A server that relays a command is trusted like any paired device: the journal names it beside the
+  device the command came from, but that device does not sign the command.
 - Two clients never sync with each other directly.
 - The primary must be updated before the secondaries.
 - The assistant writes through commands like any other caller; ADR 0005's backup and

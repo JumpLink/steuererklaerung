@@ -38,6 +38,7 @@ import { z } from 'zod';
 import type { DmsProvider } from '@steuererklaerung/dms';
 
 import { decidedByOf } from '../decided-by.ts';
+import { OWN_INVOICE, ownInvoicing, stampStart, stampStop, TIME_ENTRY } from './offline.ts';
 import { assignAccount, removeEntity, updateEntity } from '../../actions/entities.ts';
 import { removeConnection } from '../../actions/accounts.ts';
 import { addProject, removeProject, updateProject } from '../../actions/projects.ts';
@@ -205,6 +206,7 @@ define(
         schemaVersion: 1,
         input: s.updateEntityInput,
         effects: 'local',
+        onCopy: 'live',
         run: (input) => updateEntity(input.id, input.patch, input.path ?? undefined),
     }),
 );
@@ -222,6 +224,7 @@ define(
             path: s.manifestPathSchema,
         }),
         effects: 'local',
+        onCopy: 'live',
         run: (input) => removeEntity(input.id, input.path ?? undefined),
     }),
 );
@@ -236,6 +239,7 @@ define(
         schemaVersion: 1,
         input: s.assignAccountInput,
         effects: 'local',
+        onCopy: 'live',
         run: (input) => assignAccount(input.key, input.entityId, input.path ?? undefined),
     }),
 );
@@ -270,6 +274,7 @@ define(
         schemaVersion: 1,
         input: s.mailFetchInput,
         effects: 'external',
+        onCopy: 'live',
         run: (input) => belegeAusMailAbrufenFuer(input.entityId, gioMailConnector, { dryRun: input.dryRun === true }),
     }),
 );
@@ -287,6 +292,7 @@ define(
         schemaVersion: 1,
         input: s.projectInput,
         effects: 'local',
+        onCopy: 'live',
         run: (input) => addProject(input.entityId, input.input as never, { path: input.path ?? undefined }),
     }),
 );
@@ -301,6 +307,7 @@ define(
         schemaVersion: 1,
         input: s.projectPatchInput,
         effects: 'local',
+        onCopy: 'live',
         run: (input) =>
             updateProject(input.entityId, input.id, input.patch as never, { path: input.path ?? undefined }),
     }),
@@ -316,6 +323,7 @@ define(
         schemaVersion: 1,
         input: s.removeProjectInput,
         effects: 'local',
+        onCopy: 'live',
         run: (input) => removeProject(input.entityId, input.id, { path: input.path ?? undefined }),
     }),
 );
@@ -330,6 +338,7 @@ define(
         schemaVersion: 1,
         input: s.assignProjectInput,
         effects: 'local',
+        onCopy: 'live',
         run: (input, context) =>
             entscheideProjekt(input.transactionIds, input.projectId, {
                 teilNr: input.partNumber,
@@ -348,6 +357,7 @@ define(
         schemaVersion: 1,
         input: s.projectRuleInput,
         effects: 'local',
+        onCopy: 'live',
         run: (input) =>
             merkeProjektRegel(input.entityId, input.pattern, input.projectId, { ausnahmen: input.exceptions }),
     }),
@@ -370,6 +380,7 @@ define(
                 .describe('The project the rule points at, when the pattern is used for several.'),
         }),
         effects: 'local',
+        onCopy: 'live',
         run: (input) => entferneProjektRegel(input.entityId, input.pattern, input.projectId),
     }),
 );
@@ -387,6 +398,7 @@ define(
         schemaVersion: 1,
         input: s.billTimeInput,
         effects: 'local',
+        onCopy: 'live',
         run: (input) => createInvoiceFromTime(input as never),
     }),
 );
@@ -404,6 +416,8 @@ define(
         schemaVersion: 1,
         input: s.startTrackingInput,
         effects: 'local',
+        onCopy: 'offline',
+        offline: { newId: { path: 'id', prefix: 't_' }, stamp: stampStart, row: TIME_ENTRY },
         run: (input) => startTracking(input as never),
     }),
 );
@@ -417,6 +431,8 @@ define(
         schemaVersion: 1,
         input: s.stopTrackingInput,
         effects: 'local',
+        onCopy: 'offline',
+        offline: { stamp: stampStop, row: TIME_ENTRY },
         run: (input) => stopTracking(input.entityId, input.id, input.endedAt),
     }),
 );
@@ -431,6 +447,8 @@ define(
         schemaVersion: 1,
         input: s.addTimeEntryInput,
         effects: 'local',
+        onCopy: 'offline',
+        offline: { newId: { path: 'id', prefix: 't_' }, row: TIME_ENTRY },
         run: (input) => addTimeEntry(input as never),
     }),
 );
@@ -445,6 +463,8 @@ define(
         schemaVersion: 1,
         input: s.updateTimeEntryInput,
         effects: 'local',
+        onCopy: 'offline',
+        offline: { row: TIME_ENTRY },
         run: (input) => updateTimeEntry(input as never),
     }),
 );
@@ -458,6 +478,8 @@ define(
         schemaVersion: 1,
         input: s.removeTimeEntryInput,
         effects: 'local',
+        onCopy: 'offline',
+        offline: { row: TIME_ENTRY },
         run: (input) => removeTimeEntry(input.id),
     }),
 );
@@ -472,6 +494,8 @@ define(
         schemaVersion: 1,
         input: s.assignTimeProjectInput,
         effects: 'local',
+        onCopy: 'offline',
+        offline: { row: TIME_ENTRY },
         run: (input) => assignTimeProject(input.id, input.projectId),
     }),
 );
@@ -489,6 +513,7 @@ define(
         schemaVersion: 1,
         input: s.kindInput,
         effects: 'local',
+        onCopy: 'live',
         run: (input) => upsertKind(input.entityId, input.kind),
     }),
 );
@@ -505,6 +530,7 @@ define(
             key: z.string().min(1).describe("The child's key in the entity's ESt config."),
         }),
         effects: 'local',
+        onCopy: 'live',
         run: (input) => removeKind(input.entityId, input.key),
     }),
 );
@@ -522,6 +548,7 @@ define(
         schemaVersion: 1,
         input: s.rememberRuleInput,
         effects: 'local',
+        onCopy: 'live',
         run: (input) => rememberRule(input.entityId, input.pattern, input.category, { ausnahmen: input.exceptions }),
     }),
 );
@@ -536,6 +563,7 @@ define(
         schemaVersion: 1,
         input: s.needleListInput,
         effects: 'local',
+        onCopy: 'live',
         run: (input) => saveNeedleList(input.entityId, input.list, input.entries),
     }),
 );
@@ -550,6 +578,7 @@ define(
         schemaVersion: 1,
         input: s.aufwandRegelnInput,
         effects: 'local',
+        onCopy: 'live',
         run: (input) => saveAufwandRegeln(input.entityId, input.rules),
     }),
 );
@@ -568,6 +597,7 @@ define(
         schemaVersion: 1,
         input: s.saveDokumentRegelnInput,
         effects: 'local',
+        onCopy: 'live',
         run: (input) => saveDokumentRegeln(input.entityId, input.rules),
     }),
 );
@@ -582,6 +612,7 @@ define(
         schemaVersion: 1,
         input: s.documentValuesInput,
         effects: 'local',
+        onCopy: 'live',
         run: (input) => rememberDokumentRegelFromDocument(input.entityId, input.doc, input.pattern),
     }),
 );
@@ -599,6 +630,7 @@ define(
             documentId: s.documentIdSchema.describe('The document whose rule is undone, by its id in the DMS.'),
         }),
         effects: 'external',
+        onCopy: 'live',
         run: (input) => nimmDokumentRegelZurueck(providerFor(input.entityId), input.entityId, input.documentId),
     }),
 );
@@ -616,6 +648,7 @@ define(
         schemaVersion: 1,
         input: s.filingInput,
         effects: 'local',
+        onCopy: 'live',
         requiresCapability: 'taxFiling',
         precondition: {
             table: 'filings',
@@ -640,6 +673,7 @@ define(
         schemaVersion: 1,
         input: s.filingKeyInput,
         effects: 'local',
+        onCopy: 'live',
         precondition: {
             table: 'filings',
             key: [
@@ -664,6 +698,7 @@ define(
         schemaVersion: 1,
         input: s.attachFilingDocumentInput,
         effects: 'local',
+        onCopy: 'live',
         idempotent: true,
         run: (input) => attachFilingDocument(input),
     }),
@@ -679,6 +714,7 @@ define(
         schemaVersion: 1,
         input: s.detachFilingDocumentInput,
         effects: 'local',
+        onCopy: 'live',
         destructive: true,
         idempotent: true,
         run: (input) => ({
@@ -697,6 +733,7 @@ define(
         schemaVersion: 1,
         input: s.matchDocumentToStoreInput,
         effects: 'external',
+        onCopy: 'live',
         idempotent: true,
         run: (input) =>
             reconcileDocumentToStore(loadPaperlessConfig(), input.documentId, {
@@ -723,6 +760,7 @@ define(
         schemaVersion: 1,
         input: s.classificationDecisionInput,
         effects: 'local',
+        onCopy: 'live',
         idempotent: true,
         run: (input) => recordClassificationDecision(input as never),
     }),
@@ -743,6 +781,7 @@ define(
                 .describe('The transaction whose manual classification is removed, by its id.'),
         }),
         effects: 'local',
+        onCopy: 'live',
         run: (input) => removeClassificationDecision(input.transactionId),
     }),
 );
@@ -760,6 +799,7 @@ define(
         schemaVersion: 1,
         input: s.confirmBelegInput,
         effects: 'external',
+        onCopy: 'live',
         run: (input) => confirmBelegDecision(input),
     }),
 );
@@ -774,6 +814,7 @@ define(
         schemaVersion: 1,
         input: s.undoBelegInput,
         effects: 'external',
+        onCopy: 'live',
         run: (input) => undoBelegConfirmation(input),
     }),
 );
@@ -788,6 +829,7 @@ define(
         schemaVersion: 1,
         input: s.autoLinkInput,
         effects: 'external',
+        onCopy: 'live',
         run: (input) => autoLinkOffeneBelege(input.entityId, input.txIds, { dryRun: input.dryRun, path: input.path }),
     }),
 );
@@ -805,6 +847,7 @@ define(
         schemaVersion: 1,
         input: s.linkDocumentInput,
         effects: 'external',
+        onCopy: 'live',
         run: (input) => linkDocumentToTransaction(input.entityId, input.documentId, input.txId, { path: input.path }),
     }),
 );
@@ -819,6 +862,7 @@ define(
         schemaVersion: 1,
         input: s.linkDocumentInput,
         effects: 'external',
+        onCopy: 'live',
         run: (input) =>
             unlinkDocumentFromTransaction(input.entityId, input.documentId, input.txId, { path: input.path }),
     }),
@@ -837,6 +881,7 @@ define(
         schemaVersion: 1,
         input: s.applyProposalInput,
         effects: 'local',
+        onCopy: 'live',
         run: (input) => applyProposal(input.proposal as never, { entityId: input.entityId, year: input.year }),
     }),
 );
@@ -854,6 +899,7 @@ define(
         schemaVersion: 1,
         input: s.storeReceiptInput,
         effects: 'external',
+        onCopy: 'live',
         run: (input) =>
             storeReceipt(providerFor(input.entityId), {
                 bytes: input.bytes,
@@ -879,6 +925,7 @@ define(
         schemaVersion: 1,
         input: s.updateReceiptMetadataInput,
         effects: 'external',
+        onCopy: 'live',
         run: (input) => updateReceiptMetadata(providerFor(input.entityId), input.documentId, input.patch as never),
     }),
 );
@@ -895,6 +942,7 @@ define(
             id: z.number().int().positive().describe('The id of the document to trash.'),
         }),
         effects: 'external',
+        onCopy: 'live',
         run: (input) => paperlessTrashDocument(input.id),
     }),
 );
@@ -912,6 +960,7 @@ define(
         schemaVersion: 1,
         input: s.reconcileRecurringInput,
         effects: 'external',
+        onCopy: 'live',
         run: (input) =>
             reconcileRecurringInvoices({
                 entityId: input.entityId,
@@ -961,6 +1010,7 @@ define(
         schemaVersion: 1,
         input: s.contractInput,
         effects: 'local',
+        onCopy: 'live',
         precondition: {
             table: 'contracts',
             key: [{ column: 'id', input: 'id' }],
@@ -981,6 +1031,7 @@ define(
             id: z.string().min(1).describe('The id of the contract to archive.'),
         }),
         effects: 'local',
+        onCopy: 'live',
         precondition: {
             table: 'contracts',
             key: [{ column: 'id', input: 'id' }],
@@ -1003,6 +1054,7 @@ define(
         schemaVersion: 1,
         input: s.contractTransactionInput,
         effects: 'local',
+        onCopy: 'live',
         idempotent: true,
         run: (input, context) => {
             // Nobody named a decider: the call's origin says who it was.
@@ -1027,6 +1079,7 @@ define(
         schemaVersion: 1,
         input: s.contractDocumentInput,
         effects: 'local',
+        onCopy: 'live',
         idempotent: true,
         run: (input) => {
             linkContractDocument(input.contractId, input.documentRef, input.role as never);
@@ -1191,6 +1244,7 @@ define(
         schemaVersion: 1,
         input: s.elsterTaxNumberInput,
         effects: 'local',
+        onCopy: 'live',
         run: (input) => saveElsterTaxNumber(input.entityId, input.taxNumber, input.path),
     }),
 );
@@ -1205,6 +1259,7 @@ define(
         schemaVersion: 1,
         input: s.elsterBetriebInput,
         effects: 'local',
+        onCopy: 'live',
         run: (input) => saveElsterBetrieb(input.entityId, input.betrieb as never, input.path),
     }),
 );
@@ -1219,6 +1274,7 @@ define(
         schemaVersion: 1,
         input: s.elsterUsteInput,
         effects: 'local',
+        onCopy: 'live',
         run: (input) => saveElsterUste(input.entityId, input.uste, input.path),
     }),
 );
@@ -1233,6 +1289,7 @@ define(
         schemaVersion: 1,
         input: s.elsterFlagsInput,
         effects: 'local',
+        onCopy: 'live',
         run: (input) => saveElsterFlags(input.entityId, input.flags, input.path),
     }),
 );
@@ -1269,6 +1326,7 @@ define(
         schemaVersion: 1,
         input: s.entityCountryInput,
         effects: 'local',
+        onCopy: 'live',
         run: (input) => {
             saveEntityCountry(
                 input.entityId,
@@ -1323,6 +1381,7 @@ define(
         schemaVersion: 1,
         input: s.estPersonInput,
         effects: 'local',
+        onCopy: 'live',
         run: (input) => updateEstPerson(input.entityId, input.patch as never, input.path),
     }),
 );
@@ -1337,6 +1396,7 @@ define(
         schemaVersion: 1,
         input: s.estJahrInput,
         effects: 'local',
+        onCopy: 'live',
         run: (input) => upsertEstJahr(input.entityId, input.jahr, input.patch as never, input.path),
     }),
 );
@@ -1355,6 +1415,8 @@ define(
         schemaVersion: 1,
         input: s.saveContactInput,
         effects: 'local',
+        onCopy: 'offline',
+        offline: { newId: { path: 'id', prefix: 'c_' } },
         precondition: {
             table: 'contacts',
             key: [{ column: 'id', input: 'id' }],
@@ -1373,6 +1435,7 @@ define(
         schemaVersion: 1,
         input: s.removeContactInput,
         effects: 'local',
+        onCopy: 'offline',
         precondition: {
             table: 'contacts',
             key: [{ column: 'id', input: 'id' }],
@@ -1396,6 +1459,7 @@ define(
         schemaVersion: 1,
         input: s.importContactsInput,
         effects: 'external',
+        onCopy: 'live',
         run: (input) => importContacts({ entityId: input.entityId }),
     }),
 );
@@ -1413,6 +1477,7 @@ define(
         schemaVersion: 1,
         input: s.invoiceRefInput,
         effects: 'external',
+        onCopy: 'live',
         approval: true,
         approvalReason:
             'Finalizing gives the invoice its number and issues it legally; it cannot be undone — the person decides.',
@@ -1430,6 +1495,8 @@ define(
         schemaVersion: 1,
         input: s.invoiceRefInput,
         effects: 'external',
+        onCopy: 'offline',
+        offline: { applies: ownInvoicing, row: OWN_INVOICE },
         destructive: true,
         idempotent: true,
         run: async (input) => {
@@ -1449,6 +1516,7 @@ define(
         schemaVersion: 1,
         input: s.markInvoicePaidInput,
         effects: 'external',
+        onCopy: 'live',
         idempotent: true,
         run: (input) =>
             markOutgoingInvoicePaid(input.entityId, input.id, {
@@ -1469,6 +1537,7 @@ define(
         schemaVersion: 1,
         input: s.cancelInvoiceInput,
         effects: 'external',
+        onCopy: 'live',
         approval: true,
         approvalReason:
             'It books a Stornorechnung in the business’s name and the cancellation cannot be taken back, so the person decides.',
@@ -1489,6 +1558,7 @@ define(
         schemaVersion: 1,
         input: s.invoiceProjectInput,
         effects: 'external',
+        onCopy: 'live',
         idempotent: true,
         run: (input) =>
             assignInvoiceProject(input.entityId, input.invoiceId, input.projectId, input.decidedBy ?? undefined),
@@ -1505,6 +1575,7 @@ define(
         schemaVersion: 1,
         input: s.clearInvoiceProjectInput,
         effects: 'external',
+        onCopy: 'live',
         idempotent: true,
         run: (input) => assignInvoiceProject(input.entityId, input.invoiceId, undefined, input.decidedBy ?? undefined),
     }),
@@ -1523,6 +1594,7 @@ define(
         schemaVersion: 1,
         input: s.scheduleInput,
         effects: 'local',
+        onCopy: 'live',
         run: (input) => saveSchedule(input.schedule as never),
     }),
 );
@@ -1537,6 +1609,7 @@ define(
         schemaVersion: 1,
         input: s.createRecurringDraftInput,
         effects: 'external',
+        onCopy: 'live',
         run: (input) =>
             createRecurringInvoiceDraft(input.id, {
                 today: input.today,
@@ -1633,6 +1706,7 @@ define(
         schemaVersion: 1,
         input: s.accountImportInput,
         effects: 'local',
+        onCopy: 'live',
         run: (input) =>
             runImport(input.format as never, input.filename, Buffer.from(input.bytesBase64, 'base64'), {
                 full: input.full,
@@ -1735,6 +1809,7 @@ define(
         schemaVersion: 1,
         input: s.hintInput,
         effects: 'external',
+        onCopy: 'live',
         idempotent: true,
         run: async (input, context) => {
             const session = sessionOf(context);
@@ -1762,6 +1837,7 @@ define(
         schemaVersion: 1,
         input: s.confirmClassificationInput,
         effects: 'external',
+        onCopy: 'live',
         idempotent: true,
         run: async (input, context) => {
             const session = sessionOf(context);
@@ -1795,6 +1871,7 @@ define(
         schemaVersion: 1,
         input: s.resolveRefundInput,
         effects: 'external',
+        onCopy: 'live',
         idempotent: true,
         run: (input, context) => {
             const session = sessionOf(context);
@@ -1816,6 +1893,7 @@ define(
         schemaVersion: 1,
         input: s.unassignProjectInput,
         effects: 'local',
+        onCopy: 'live',
         idempotent: true,
         run: (input, context) => {
             const session = sessionOf(context);
@@ -1840,6 +1918,7 @@ define(
         schemaVersion: 1,
         input: s.draftReminderInput,
         effects: 'local',
+        onCopy: 'live',
         run: (input) => entwerfeMahnung(input.entityId, input.invoiceId, input.stage, { today: input.today }),
     }),
 );
@@ -1854,6 +1933,7 @@ define(
         schemaVersion: 1,
         input: s.reminderStageInput,
         effects: 'external',
+        onCopy: 'live',
         idempotent: true,
         run: (input) => markiereMahnungVersandt(input.entityId, input.invoiceId, input.stage, { datum: input.today }),
     }),
@@ -1869,6 +1949,7 @@ define(
         schemaVersion: 1,
         input: s.splitInput,
         effects: 'external',
+        onCopy: 'live',
         idempotent: true,
         run: async (input, context) => {
             const session = sessionOf(context);
@@ -1894,6 +1975,7 @@ define(
         schemaVersion: 1,
         input: s.splitInput,
         effects: 'external',
+        onCopy: 'live',
         idempotent: true,
         run: async (input, context) => {
             const session = sessionOf(context);
@@ -1916,6 +1998,7 @@ define(
         schemaVersion: 1,
         input: s.assignProjectFullInput,
         effects: 'external',
+        onCopy: 'live',
         idempotent: true,
         run: async (input, context) => {
             const session = sessionOf(context);
@@ -1977,6 +2060,7 @@ define(
         schemaVersion: 1,
         input: s.elsterSubmitterInput,
         effects: 'local',
+        onCopy: 'live',
         run: (input) =>
             saveElsterSubmitter(
                 input.entityId,
@@ -2011,6 +2095,7 @@ define(
         schemaVersion: 1,
         input: s.invoiceMailAttemptInput,
         effects: 'local',
+        onCopy: 'live',
         run: (input) =>
             withLedger((db) =>
                 recordInvoiceMail(db, {
@@ -2039,6 +2124,7 @@ define(
         schemaVersion: 1,
         input: s.invoiceSentLogInput,
         effects: 'local',
+        onCopy: 'live',
         run: (input) => {
             const log: SentLog = { sentAt: input.sentAt, sentTo: input.sentTo, messageId: input.messageId };
             const next = applySentLog(
@@ -2069,6 +2155,7 @@ define(
         schemaVersion: 1,
         input: s.recordZvEInput,
         effects: 'local',
+        onCopy: 'live',
         requiresCapability: 'incomeTax',
         defaultEntityKind: 'privat',
         run: (input) =>
@@ -2092,6 +2179,7 @@ define(
         schemaVersion: 1,
         input: s.removeZvEInput,
         effects: 'local',
+        onCopy: 'live',
         requiresCapability: 'incomeTax',
         defaultEntityKind: 'privat',
         run: (input) => removeZvE(input.jahr, { entityId: input.entityId }),
@@ -2177,6 +2265,7 @@ define(
         approvalReason:
             'The mail goes out in the business’s name, to the customer, and cannot be taken back once it is out. The person decides that it goes out.',
         effects: 'external',
+        onCopy: 'live',
         run: (input) => sendRecurringInvoiceMail(input.id, input.path ?? undefined, input.templateId),
     }),
 );
@@ -2210,6 +2299,7 @@ define(
         schemaVersion: 1,
         input: s.undoImportInput,
         effects: 'local',
+        onCopy: 'live',
         run: (input) => undoImportBatch(input.batchId),
     }),
 );

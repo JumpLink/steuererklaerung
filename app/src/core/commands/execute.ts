@@ -59,6 +59,7 @@ import {
     migrate,
     ledgerDbPath,
     withLedgerScope,
+    withStoreWritesAsync,
     type CommandStatus,
     type LedgerDatabase,
 } from '@steuererklaerung/store';
@@ -68,6 +69,7 @@ import { deviceId } from './device.ts';
 import { checkPreconditions, type PreconditionConflict, type PreconditionConflictAnswer } from './preconditions.ts';
 import { getAction, type ActionDefinition, type CommandContext } from './registry.ts';
 import { SECRET_FIELD } from './secret-fields.ts';
+import { runOnCopy } from '../vault/send.ts';
 import { mayChangeBooks, readVaultState, VaultError } from '../vault/state.ts';
 
 export interface CommandDeps {
@@ -105,6 +107,8 @@ export interface CommandResult {
     };
     /** True when the command was already in the journal and nothing ran. */
     replayed: boolean;
+    /** True when the main device ran it, so the answer is the action's own and not the caller's `run`. */
+    elsewhere?: true;
 }
 
 const defaultJournal = {
@@ -181,16 +185,26 @@ function serialise<T>(fn: () => Promise<T>): Promise<T> {
  */
 export async function executeCommand(envelope: CommandEnvelope, deps: CommandDeps = {}): Promise<CommandResult> {
     const action = deps.action ?? getAction(envelope.action);
-    if (action && action.effects !== 'read' && !mayChangeBooks()) {
-        if (action.onCopy !== 'here') {
-            const why = readVaultState().supersededBy
-                ? 'Another device took over as the main device, so this one no longer changes the books.'
-                : 'This device holds a copy of the books.';
-            throw new VaultError('not-main', `${why} Do this on the main device: ${action.name}.`);
-        }
-        return serialise(() => runCommand(envelope, { ...deps, journal: noJournal }));
+    if (!action || action.effects === 'read' || mayChangeBooks()) return serialise(() => runCommand(envelope, deps));
+    if (action.onCopy === 'here') return serialise(() => runCommand(envelope, { ...deps, journal: noJournal }));
+    const { supersededBy } = readVaultState();
+    if (action.onCopy && !supersededBy) {
+        return runOnCopy(envelope, action, (here) => runWithoutJournal(here, { ...deps, action }), {
+            dbPath: deps.dbPath,
+        });
     }
-    return serialise(() => runCommand(envelope, deps));
+    const why = supersededBy
+        ? 'Another device took over as the main device, so this one no longer changes the books.'
+        : 'This device holds a copy of the books.';
+    throw new VaultError('not-main', `${why} Do this on the main device: ${action.name}.`);
+}
+
+/**
+ * Show a change on a copy while the main device has not confirmed it. The next received state
+ * replaces it, and the journal row comes from the main device.
+ */
+export function runWithoutJournal(envelope: CommandEnvelope, deps: CommandDeps): Promise<CommandResult> {
+    return serialise(() => withStoreWritesAsync(() => runCommand(envelope, { ...deps, journal: noJournal })));
 }
 
 /** The command's own work — runs inside the chain, one command at a time. */

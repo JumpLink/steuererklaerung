@@ -124,6 +124,7 @@ const ACTIONS = {
                 ),
         }),
         effects: 'external',
+        onCopy: 'live',
         idempotent: true,
         run: (input) => updatePaperlessDocumentView(input),
     }),
@@ -186,6 +187,7 @@ const ACTIONS = {
             isInsensitive: z.boolean().optional().describe('Case-insensitive matching (Paperless default: true).'),
         }),
         effects: 'external',
+        onCopy: 'live',
         run: (input) => createPaperlessCorrespondent(input),
     }),
 
@@ -242,6 +244,7 @@ const ACTIONS = {
                 .describe('Preview the resolved payload and the validation problems without creating anything.'),
         }),
         effects: 'external',
+        onCopy: 'live',
         run: async (input) => {
             const client = { ...input.client, kind: input.client.kind ?? 'company' } as CreateClientBody;
             const result = await createOutgoingInvoiceDraft({
@@ -284,6 +287,7 @@ const ACTIONS = {
                 .describe('The entity of the draft: bills the time entries the draft reserved.'),
         }),
         effects: 'external',
+        onCopy: 'live',
         destructive: true,
         approval: true,
         approvalReason:
@@ -305,6 +309,7 @@ const ACTIONS = {
             paperlessDocumentId: z.number().int().describe('The Paperless document id.'),
         }),
         effects: 'external',
+        onCopy: 'live',
         idempotent: true,
         run: (input) => matchTransactionToDocument(input.qontoTransactionId, input.paperlessDocumentId),
     }),
@@ -324,6 +329,7 @@ const ACTIONS = {
             dryRun: z.boolean().optional().describe('Only check what would happen (default false).'),
         }),
         effects: 'external',
+        onCopy: 'live',
         run: (input) =>
             pushDocumentToQonto(input.paperlessDocumentId, {
                 qontoTransactionId: input.qontoTransactionId,
