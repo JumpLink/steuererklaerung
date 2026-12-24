@@ -259,7 +259,8 @@ Synchronize data **between** services (e.g. Qonto ↔ Paperless).
 
 | Subcommand | Description |
 |------------|--------------|
-| `sync match-qonto-paperless [bank-account-id]` | Match Qonto transactions with Paperless, import unmatched attachments, update matched. Interactive by default; `--auto` for batch. Options: `--iban`, `--settled-at-from`, `--settled-at-to`. |
+| `match_qonto_paperless` | Match Qonto transactions with Paperless, import unmatched attachments, update matched. `--dryRun` lists what it would do. Options: `--bankAccountId`, `--iban`, `--from`, `--to`. |
+| `push_document_to_qonto` | Upload a Paperless document as the receipt of its Qonto transaction: `--paperlessDocumentId`, or `--all` for every document Qonto lacks (`--settledFrom`, `--settledTo`, `--limit`, `--dryRun`). |
 
 #### Recommended flow (Belege zu Paperless → KI-Felder → Duplikate)
 
@@ -267,7 +268,7 @@ Synchronize data **between** services (e.g. Qonto ↔ Paperless).
    `gjsify run start paperless setup-fields` – erstellt Document Types, Custom Fields und Tags in Paperless und schreibt die IDs in den `paperless`-Abschnitt von `steuererklaerung.json`.
 
 2. **Belege von Qonto nach Paperless übertragen** (interaktiv oder automatisch):  
-   `gjsify run start sync match-qonto-paperless --auto` – lädt nicht zugeordnete Anhänge in Paperless, setzt Dokumenttyp und verknüpft Qonto-Transaktionen.  
+   `gjsify run start match_qonto_paperless` – lädt nicht zugeordnete Anhänge in Paperless, setzt Dokumenttyp und verknüpft Qonto-Transaktionen.  
    **Doppelte Belege:** Wenn eine Qonto-Transaktion mehrere Anhänge mit gleichem Inhalt (unterschiedliche Dateinamen) hat, kann dasselbe Paperless-Dokument mehreren Transaktionen zugeordnet werden. Beim Verknüpfen prüft die CLI daher: Nur wenn der Transaktionsbetrag zum Rechnungsbetrag des Dokuments passt, wird die Qonto-Transaktion eingetragen – sonst wird übersprungen (Auto-Modus) bzw. gewarnt (interaktiv). So bleibt die richtige Zuordnung auch bei doppelten Belegen erhalten.
 
 3. **Rechnungsfelder per KI ergänzen** (nur Dokumente ohne Tag „ki-uberarbeitet“):  
@@ -507,7 +508,7 @@ FinTS-Zugang → `.env` + den `fints`-Abschnitt von `steuererklaerung.json`) sam
 sind reines Dateisystem/SQLite → sicher im Handler; der Live-Sync (Netz) und der
 Cache-Neuaufbau danach laufen im `setTimeout(0)`-Job (außerhalb des Handlers → deadlock-sicher),
 den der Client pollt. Schreib-Tools/Credentials bleiben localhost-only; `.env` wird nie
-committet. (FinTS-Erstanmeldung inkl. TAN weiterhin per CLI `fints sync`.)
+committet. (FinTS-Erstanmeldung inkl. TAN weiterhin im Terminal: `request_bank_fetch --operation sync`.)
 
 Die **BWA** (`/api/bwa`, `src/core/elster/bwa.ts`) ist eine monatliche betriebswirtschaftliche
 Auswertung aus den klassifizierten Buchungen (Umsatz → Wareneinsatz → Rohertrag →
@@ -592,18 +593,17 @@ geschrieben.
 
 | Subcommand | Description |
 |------------|-------------|
-| `reconcile store` | Batch: verknüpft alle noch unverknüpften Rechnungen eines Zeitraums mit ihrer Store-Buchung (nur eindeutige Treffer). Optionen: `--year` (Pflicht), `--month`, `--account-key`, `--max-day-gap` (def. 60), `--amount-tolerance` (def. 0.01), `--limit`, `--force`, `--dry-run`. |
-| `reconcile document <id>` | Ein Dokument abgleichen (Auto-Match oder explizit `--store-transaction-id`). Optionen wie oben plus `--store-transaction-id`. |
-| `reconcile status` | **Lückenreport** für einen Zeitraum: verknüpfte/unverknüpfte Store-Buchungen und Rechnungen, plus Buchungen, die belegfrei sein dürfen (Übertrag, Gebühren, Privatentnahme). Optionen: `--year` (Pflicht), `--month`, `--account-key`. |
-
-**MCP:** `match_document_to_store_transaction`, `get_store_reconciliation_status`, `suggest_link_candidates` (gleiche Logik für den Agenten).
+| `reconcile_store_batch` | Batch: verknüpft alle noch unverknüpften Rechnungen eines Zeitraums mit ihrer Store-Buchung (nur eindeutige Treffer). Optionen: `--year` (Pflicht), `--month`, `--accountKey`, `--maxDayGap` (def. 60), `--amountTolerance` (def. 0.01), `--limit`, `--force`, `--dryRun`. |
+| `match_document_to_store_transaction` | Ein Dokument abgleichen (`--documentId`): Auto-Match oder explizit `--storeTransactionId`. |
+| `get_store_reconciliation_status` | **Lückenreport** für einen Zeitraum: verknüpfte/unverknüpfte Store-Buchungen und Rechnungen, plus Buchungen, die belegfrei sein dürfen (Übertrag, Gebühren, Privatentnahme). Optionen: `--year` (Pflicht), `--month`, `--accountKey`. |
+| `suggest_link_candidates` | Mögliche Belege zu einer Buchung (`--transactionId`) oder Buchungen zu einem Beleg (`--documentId`). |
 
 #### Steuer-Workflow für ein geschlossenes Konto (z. B. EÜR 2025)
 
-1. **CAMT importieren** (einmalig): `transactions import <pfad>` → Verlauf landet als `camt:<iban>` im Store.
+1. **CAMT importieren** (einmalig): `import_account_file --format camt --path <pfad>` → Verlauf landet als `camt:<iban>` im Store.
 2. **KI-Felder + Kategorie** über alle Jahres-Belege (überschreibend): `paperless extract-invoice-fields-incoming --auto --force --from 2025-01-01 --to 2025-12-31` (und `…-outgoing`). Füllt Beträge, Datum **und** `accounting_category`.
-3. **Beleg ↔ Zahlung verknüpfen**: `reconcile store --year 2025 --dry-run` prüfen, dann ohne `--dry-run`. Setzt das Zahldatum (`qonto_settled_at`) aus dem Store.
-4. **Lücken schließen**: `reconcile status --year 2025` → fehlende Belege/Zahlungen klären.
+3. **Beleg ↔ Zahlung verknüpfen**: `reconcile_store_batch --year 2025 --dryRun` prüfen, dann ohne `--dryRun`. Setzt das Zahldatum (`qonto_settled_at`) aus dem Store.
+4. **Lücken schließen**: `get_store_reconciliation_status --year 2025` → fehlende Belege/Zahlungen klären.
 5. **EÜR-Zahlen**: `elster euer report --year 2025` → Summen, Gewinn, USt-Zahllast und Kennzahlen-Blatt zum Eintragen in Mein ELSTER (Anlage EÜR + USt-Jahreserklärung). Die **Feststellungserklärung** (GbR) bleibt manuell/StB.
 
 ### ledger
@@ -683,35 +683,36 @@ Knoten: Solange der Dienst läuft, startet kein zweiter.
 
 ### transactions
 
-Unified transaction store across **Qonto + FinTS (Volksbank et al.)**. `sync` pulls new
-transactions incrementally into a local NDJSON store; `search`/`list`/`summary` then query
-**all accounts at once** (same filters as `qonto-export`/`camt-export`, but live and combined).
+Unified transaction store across **Qonto + FinTS (Volksbank et al.)**. `sync_transactions` pulls new transactions incrementally into a
+local NDJSON store; `search_transactions` and `summarize_transactions` then query **all accounts at
+once**. `camt_export_*` and `qonto_export_*` read an export file without importing it.
 The store keeps history beyond a bank's live window (FinTS serves only ~90 days), so regular
 syncs never re-fetch everything. Store dir: `transactions-data/` (gitignored; override with
 `TRANSACTIONS_DATA_DIR`). Account keys: `qonto:<bankAccountId>`, `fints:<configName>:<accountNumber>`.
 
 | Subcommand | Description |
 |------------|-------------|
-| `transactions sync` | Fetch new transactions from all sources (incremental). Options: `--account <qonto\|fints-config-name>`, `--from YYYY-MM-DD`, `--full`. **Qonto runs unattended; FinTS triggers a SecureGo/TAN approval** (run it interactively). |
-| `transactions search` | Search across all accounts (newest first): `-q/--query`, `--from`, `--to`, `--min-amount`, `--max-amount`, `--type income\|expense`, `--source qonto\|fints\|camt`, `--account-key`, `--limit`. |
-| `transactions list` | Alias for `search` (no text query needed). |
-| `transactions summary` | Per-account counts, date ranges, totals (in/out/net). |
-| `transactions import <path>` | Import CAMT.052/053 XML exports (file, account folder, or a parent folder with per-account subfolders) into the store. **Matched IBAN** → backfills an existing account's history beyond the FinTS ~90-day window (by default only transactions older than the account already has; `--full` imports everything). **Unmatched IBAN** → imports a standalone/closed account (e.g. a dissolved company's Qonto, no longer API-reachable) under its own `camt:<iban>` key with full history (idempotent). Several distinct accounts in one flat folder: import each file individually. |
+| `sync_transactions` | Fetch new transactions from all sources (incremental). Options: `--account <qonto\|fints-config-name>`, `--from YYYY-MM-DD`, `--full`. **Qonto runs unattended; FinTS triggers a SecureGo/TAN approval** (run it in a terminal). |
+| `search_transactions` | Search across all accounts (newest first): `--query`, `--from`, `--to`, `--minAmount`, `--maxAmount`, `--side income\|expense`, `--source qonto\|fints\|camt`, `--accountKey`, `--limit`. |
+| `summarize_transactions` | Per-account counts, date ranges, totals (in/out/net). |
+| `import_account_file --format camt --path <path>` | Import CAMT.052/053 XML exports (file, account folder, or a parent folder with per-account subfolders) into the store and the ledger. **Matched IBAN** → backfills an existing account's history beyond the FinTS ~90-day window (by default only transactions older than the account already has; `--full` imports everything). **Unmatched IBAN** → imports a standalone/closed account (e.g. a dissolved company's Qonto, no longer API-reachable) under its own `camt:<iban>` key with full history (idempotent). Several distinct accounts in one flat folder: import each file individually. The other formats are `paypal`, `qonto-xls` and `amazon`. |
+| `list_import_batches`, `undo_import_batch --batchId <id>` | Show the imports, and take one back. |
+| `request_bank_fetch --operation balance\|transactions\|sync` | Ask the bank directly (FinTS). In a terminal the call is made at once and asks for PIN and TAN; the assistant's request waits for you in the app. |
 
-**FinTS statements:** `fints statements [--entity <id>] [--account <name>] [--from YYYY-MM-DD] [--apply] [--gaps]` fetches PDF account statements into the DMS (dry run by default; triggers a TAN) — see [docs/app/fints-kontoauszuege.md](../docs/app/fints-kontoauszuege.md).
+**FinTS statements:** `plan_fints_statements` shows which PDF account statements the DMS lacks, `apply_fints_statements` uploads them (both trigger a TAN) — see [docs/app/fints-kontoauszuege.md](../docs/app/fints-kontoauszuege.md).
 
 Amounts are **signed EUR** (expense negative). Prerequisites: Qonto creds (see Credentials) for the
-Qonto source; a synced FinTS account (`fints sync`) for the FinTS source.
+Qonto source; a synced FinTS account (`request_bank_fetch --operation sync`) for the FinTS source.
 
 **Regelmäßig syncen (Cron):** Qonto unbeaufsichtigt z. B. stündlich; FinTS braucht die TAN-Freigabe,
 also nur dort, wo du sie bestätigen kannst (oder seltener, manuell):
 
 ```cron
 # Qonto: stündlich, unbeaufsichtigt
-0 * * * * cd /pfad/zu/steuererklaerung/app && gjsify run start transactions sync --account qonto >> transactions-sync.log 2>&1
+0 * * * * cd /pfad/zu/steuererklaerung/app && gjsify run start sync_transactions --account qonto >> transactions-sync.log 2>&1
 ```
 
-FinTS: `gjsify run start transactions sync --account musterbank-privat` interaktiv ausführen
+FinTS: `gjsify run start sync_transactions --account musterbank-privat` interaktiv ausführen
 (SecureGo-Push in der App bestätigen). Der Store wächst inkrementell; ältere Daten bleiben erhalten.
 
 **MCP:** Die Tools `search_transactions` und `summarize_transactions` durchsuchen denselben Store

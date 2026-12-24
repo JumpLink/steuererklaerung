@@ -1,6 +1,6 @@
 /**
  * "Automatisch zuordnen" for the Offene-Belege worklist — entity-scoped and DMS-agnostic (works for
- * the builtin DMS AND Paperless, unlike the Paperless-only `reconcile store` batch): load the
+ * the builtin DMS AND Paperless, unlike the Paperless-only `reconcile_store_batch`): load the
  * period's receipt pool ONCE via the entity's provider, plan the unambiguous links with the pure
  * {@link planAutoLinks}, and (unless dry-run) write them through the same `provider.link` the manual
  * picker uses — so the gap report, worklists and EÜR read one consistent link source.

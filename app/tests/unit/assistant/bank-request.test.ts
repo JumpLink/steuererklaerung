@@ -17,12 +17,14 @@ import {
     getApprovalRequest,
     APPROVAL_TTL_MS,
     type ApprovalStoreOptions,
+    listApprovalRequests,
 } from '../../../src/core/actions/assistant/approvals.ts';
 import {
     bankSafeMessage,
     executeBankRequest,
     requestBankFetch,
     type BankDetails,
+    fetchFromBank,
 } from '../../../src/core/actions/assistant/bank-request.ts';
 import { finTSInteraction, setFinTSInteraction } from '../../../src/core/clients/fints/interaction.ts';
 import { clearCatalogToolTiers } from '../../../src/core/actions/assistant/write-tiers.ts';
@@ -220,6 +222,30 @@ export default async () => {
                     message: `The person has to run this in the app. Call assistant_await_approval with id ${(out as { id: string }).id}.`,
                 }),
             );
+        });
+
+        await it('makes the call at once on the command line, and journals no bank data', async () => {
+            const asked: BankDetails[] = [];
+            const answer = await fetchFromBank(
+                { operation: 'transactions', accountNumber: '4711', from: '2026-01-01' },
+                {
+                    run: async (d) => {
+                        asked.push(d);
+                        return [{ purpose: 'Miete', pin: SECRET_PIN }];
+                    },
+                },
+            );
+            expect(asked[0].account).toBe(ACCOUNT);
+            expect(JSON.stringify(answer)).toContain('Miete');
+            expect(JSON.stringify(answer)).not.toContain(SECRET_PIN);
+            const kept = JSON.stringify(CATALOG.request_bank_fetch.journalAnswer?.(answer));
+            expect(kept).toContain('4711');
+            expect(kept).not.toContain('Miete');
+
+            // Nothing is queued, and without a terminal the bank's question is refused.
+            const cli = { ...RUN, origin: 'cli' as const };
+            await expect(runAction('request_bank_fetch', { operation: 'sync' }, cli)).rejects.toThrow();
+            expect(listApprovalRequests('pending', store).length).toBe(0);
         });
 
         // ── No bare approve, from anywhere ────────────────────────────────────────────────────────

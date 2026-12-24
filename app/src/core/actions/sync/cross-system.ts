@@ -3,7 +3,7 @@
  *
  * The logic of the hand-written `match_transaction_to_document`, `push_document_to_qonto` and
  * `get_reconciliation_status` MCP tools. The bulk versions are `matchQontoPaperless` and
- * `syncPaperlessToQonto`; these three work on exactly the pair or the month the caller names.
+ * `pushDocumentsToQonto`; these three work on exactly the pair or the month the caller names.
  */
 
 import {

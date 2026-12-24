@@ -6,7 +6,7 @@
  */
 
 import { existsSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import {
     type AccountSummary,
     type ImportReport,
@@ -83,7 +83,8 @@ export function listConnections(entities: EntityAccounts[]): AccountsResponse {
     };
 }
 
-export type ImportFormat = 'camt' | 'paypal' | 'qonto-xls' | 'amazon';
+export const IMPORT_FORMATS = ['camt', 'paypal', 'qonto-xls', 'amazon'] as const;
+export type ImportFormat = (typeof IMPORT_FORMATS)[number];
 const EXT_FORMAT: Record<string, ImportFormat> = { xml: 'camt', xls: 'qonto-xls', xlsx: 'qonto-xls' };
 
 /** Best-effort format guess from the filename (CSV stays ambiguous → user picks). */
@@ -99,7 +100,7 @@ export interface ImportResult {
     enrich?: { matched: number; updated: number; accounts: number };
     /**
      * The batch every transaction this import ADDED is stamped with, so it can be taken back with
-     * `transactions undo-import`. Absent for the enrich formats: those only annotate rows that are
+     * `undo_import_batch`. Absent for the enrich formats: those only annotate rows that are
      * already there, so there is nothing an undo could remove.
      */
     batchId?: string;
@@ -112,7 +113,7 @@ export interface ImportResult {
 export async function runImport(
     format: ImportFormat,
     filename: string,
-    bytes: Buffer,
+    bytes: Uint8Array,
     opts: { full?: boolean } = {},
 ): Promise<ImportResult> {
     const dir = join(getStoreDir(), '.uploads');
@@ -121,26 +122,7 @@ export async function runImport(
     const tmp = join(dir, `${safe}`);
     writeFileSync(tmp, bytes);
     try {
-        // Everything this import ADDS is stamped with one batch id, so a wrong file or a
-        // double-import can be taken back afterwards without touching anything else in the store.
-        // Only the two formats that actually store transactions get a batch; the enrich formats
-        // annotate existing rows, where an undo would have nothing to remove.
-        const batchId = newImportBatchId(filename);
-        let result: ImportResult;
-        if (format === 'camt')
-            result = withImportBatch(batchId, () => ({
-                format,
-                batchId,
-                reports: importCamt(tmp, { full: opts.full }).reports,
-            }));
-        else if (format === 'paypal')
-            result = withImportBatch(batchId, () => ({ format, batchId, reports: importPaypal(tmp).reports }));
-        else if (format === 'qonto-xls') result = { format, enrich: enrichStoreFromQontoExport(tmp) };
-        else result = { format, enrich: enrichStoreFromAmazon(tmp) };
-        // Keep the ledger (system of record) in step with the NDJSON store. Awaited so a
-        // failure surfaces (and can't silently leave the ledger stale).
-        await ledgerImportFromStore();
-        return result;
+        return await importFromPath(format, tmp, { ...opts, filename });
     } finally {
         try {
             unlinkSync(tmp);
@@ -148,6 +130,40 @@ export async function runImport(
             /* best-effort cleanup */
         }
     }
+}
+
+/**
+ * Import an export that is on this machine: a file, or for CAMT also a folder. The XML files of one
+ * folder are one account, and each sub-folder is an account of its own.
+ */
+export async function importFromPath(
+    format: ImportFormat,
+    path: string,
+    opts: { full?: boolean; filename?: string } = {},
+): Promise<ImportResult> {
+    // Everything this import ADDS is stamped with one batch id, so a wrong file or a
+    // double-import can be taken back afterwards without touching anything else in the store.
+    // Only the two formats that actually store transactions get a batch; the enrich formats
+    // annotate existing rows, where an undo would have nothing to remove.
+    const batchId = newImportBatchId(opts.filename ?? basename(path));
+    const result = withImportBatch(batchId, (): ImportResult => {
+        switch (format) {
+            case 'camt':
+                return { format, batchId, reports: importCamt(path, { full: opts.full }).reports };
+            case 'paypal':
+                return { format, batchId, reports: importPaypal(path).reports };
+            case 'qonto-xls':
+                return { format, enrich: enrichStoreFromQontoExport(path) };
+            case 'amazon':
+                return { format, enrich: enrichStoreFromAmazon(path) };
+            default:
+                throw new Error(`Unknown import format "${String(format)}".`);
+        }
+    });
+    // Keep the ledger (system of record) in step with the NDJSON store. Awaited so a
+    // failure surfaces (and can't silently leave the ledger stale).
+    await ledgerImportFromStore();
+    return result;
 }
 
 export type RemoveMode = 'delete-all' | 'stop-sync';

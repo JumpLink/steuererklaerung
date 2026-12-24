@@ -21,8 +21,8 @@ gjsify run build:gjs      # → app/dist/steuer.gjs.mjs   (gjsify build --app gj
 gjsify run build:test:node     # → app/dist/steuer.node.mjs  (parity/CI bundle)
 
 # Run a command — `gjsify run` resolves the native lib paths and execs `gjs -m`:
-gjsify run start check-apis
-gjsify run start transactions summary
+gjsify run start check_apis
+gjsify run start summarize_transactions
 # (equivalently: node_modules/.bin/gjsify run dist/steuer.gjs.mjs <command>)
 ```
 

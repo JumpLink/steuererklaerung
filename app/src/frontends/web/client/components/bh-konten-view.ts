@@ -124,7 +124,7 @@ export class BhKontenView extends HTMLElement {
           <label class="bh-field"><span>Produkt-ID</span><input class="bh-input" data-f="product_id"></label>
           <label class="bh-field"><span>PIN</span><input class="bh-input" type="password" data-f="pin" autocomplete="off"></label>
           <div class="bh-set-actions"><button class="adw-button suggested-action" data-act="connect-fints">Speichern</button><span class="bh-muted" data-el="f-status"></span></div>
-          <p class="bh-muted bh-set-note">Speichert fints-config.json + PIN in .env. Die Erstanmeldung inkl. TAN bitte einmalig per CLI: <code>steuer fints sync</code>.</p>
+          <p class="bh-muted bh-set-note">Speichert fints-config.json + PIN in .env. Die Erstanmeldung inkl. TAN bitte einmalig per CLI: <code>steuer request_bank_fetch --operation sync</code>.</p>
         </div>
       </details>`;
 

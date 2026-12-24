@@ -127,6 +127,7 @@ import qontoMapping from './unit/invoices/qonto-mapping.test.ts';
 import reconcileInvoices from './unit/invoices/reconcile.test.ts';
 import recurringSchedules from './unit/actions/recurring-schedules.test.ts';
 import sendInvoiceEmail from './unit/actions/send-invoice-email.test.ts';
+import pushToQontoSuite from './unit/sync/push-to-qonto.test.ts';
 import syncPlan from './unit/sync/sync-plan.test.ts';
 import syncService from './unit/sync/sync-service.test.ts';
 import syncAutoMatch from './unit/sync/sync-auto-match.test.ts';
@@ -406,6 +407,7 @@ run({
     reconcileInvoices,
     recurringSchedules,
     sendInvoiceEmail,
+    pushToQontoSuite,
     syncPlan,
     syncService,
     syncAutoMatch,

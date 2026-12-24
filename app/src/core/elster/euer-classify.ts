@@ -380,7 +380,7 @@ const EXPENSE_KEYWORDS: ExpenseKeyword[] = [
     { id: 'ki-werkzeuge', re: /deepseek|cursor|openai|chatgpt/, category: '4964 Software/Lizenzen' },
     // Lastenrad spare part (business vehicle)
     { id: 'kugellager', re: /kugellager/, category: '4650 Sonstige Betriebsausgaben' },
-    // Amazon item categories (folded into the store by `transactions enrich-amazon`) — business gear.
+    // Amazon item categories (folded into the store by `import_account_file`, format amazon) — business gear.
     // PC peripherals, scanner, business-phone case
     { id: 'computer-zubehoer', re: /computer & zubehör|oneplus/, category: '4930 Bürobedarf', auffang: true },
     { id: 'hosting', re: /hosting/, category: '4806 Hosting/Cloud', auffang: true },

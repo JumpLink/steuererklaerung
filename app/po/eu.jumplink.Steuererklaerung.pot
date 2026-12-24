@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eu.jumplink.Steuererklaerung\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/steuererklaerung/issues\n"
-"POT-Creation-Date: 2026-12-24 18:17+0100\n"
+"POT-Creation-Date: 2026-12-24 18:27+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1758,24 +1758,20 @@ msgstr ""
 msgid "This DMS cannot list documents by type."
 msgstr ""
 
-#: src/core/actions/fints-statements.ts:170
-msgid "Acknowledging receipt is not supported by the FinTS library yet."
-msgstr ""
-
-#: src/core/actions/fints-statements.ts:190
+#: src/core/actions/fints-statements.ts:185
 msgid "The document type \"Kontoauszug\" does not exist in the DMS."
 msgstr ""
 
-#: src/core/actions/fints-statements.ts:192
+#: src/core/actions/fints-statements.ts:187
 msgid ""
 "No correspondent with the bank name exists in the DMS; uploaded without one."
 msgstr ""
 
-#: src/core/actions/fints-statements.ts:194
+#: src/core/actions/fints-statements.ts:189
 msgid "The tag \"Neu\" does not exist in the DMS; uploaded without it."
 msgstr ""
 
-#: src/core/actions/fints-statements.ts:233
+#: src/core/actions/fints-statements.ts:228
 msgid "This DMS cannot ingest documents."
 msgstr ""
 
@@ -2104,13 +2100,13 @@ msgstr ""
 msgid "The passphrase is a common password."
 msgstr ""
 
-#: src/core/clients/fints/client.ts:308
+#: src/core/clients/fints/client.ts:312
 msgid ""
 "The bank does not offer electronic account statements (no HIEKAS in its bank "
 "parameters) for this account."
 msgstr ""
 
-#: src/core/clients/fints/client.ts:314
+#: src/core/clients/fints/client.ts:318
 #, javascript-format
 msgid ""
 "The bank offers electronic account statements, but not as PDF (formats: %s)."

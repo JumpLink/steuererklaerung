@@ -7,38 +7,16 @@
  * complete a single sync.
  */
 
-import { createInterface } from 'node:readline';
-
 import type { FinTSInteraction, PinRequest, TanRequest } from '../../core/clients/fints/interaction.ts';
-
-function prompt(question: string, hidden = false): Promise<string> {
-    return new Promise((resolve) => {
-        if (hidden) {
-            // Write the prompt manually, then read without echo.
-            process.stderr.write(question);
-            const rl = createInterface({ input: process.stdin, terminal: false });
-            rl.once('line', (answer) => {
-                process.stderr.write('\n');
-                rl.close();
-                resolve(answer);
-            });
-        } else {
-            const rl = createInterface({ input: process.stdin, output: process.stderr });
-            rl.question(question, (answer) => {
-                rl.close();
-                resolve(answer);
-            });
-        }
-    });
-}
+import { readHiddenLine, readVisibleLine } from './catalog-commands.ts';
 
 export const terminalFinTSInteraction: FinTSInteraction = {
     async requestTan(request: TanRequest): Promise<string> {
         if (request.challenge) process.stderr.write(`\nTAN Challenge: ${request.challenge}\n`);
-        return prompt('TAN eingeben: ');
+        return readVisibleLine('TAN: ');
     },
     requestPin(request: PinRequest): Promise<string> {
-        return prompt(`PIN for "${request.accountName}" (${request.blz}): `, true);
+        return readHiddenLine(`PIN for "${request.accountName}" (${request.blz}): `);
     },
     notify(message: string): void {
         process.stderr.write(`${message}\n`);

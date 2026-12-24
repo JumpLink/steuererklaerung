@@ -110,7 +110,7 @@ import {
 } from '../../actions/elster/privacy-ack.ts';
 import { decideApprovalRequest } from '../../actions/assistant/approvals.ts';
 import { applyEntitySetup } from '../../actions/entity-setup.ts';
-import { connectFints, connectQonto, runImport } from '../../actions/accounts.ts';
+import { connectFints, connectQonto, importFromPath, runImport } from '../../actions/accounts.ts';
 import { importBmfRates } from '../../config/bmf-import.ts';
 import { patchUserSettings } from '../../config/user-settings.ts';
 import { loadRecurringInvoices, saveRecurringInvoices } from '../../config/accessors.ts';
@@ -1719,15 +1719,20 @@ define(
         name: 'import_account_file',
         group: 'transactions',
         description:
-            'Import an uploaded bank export file (CAMT.052/053, PayPal, Amazon, N26, Revolut, Outlook) into the store and fold it into the ledger. Everything the import adds carries one batch id, so a wrong import can be taken back as a whole.',
-        schemaVersion: 1,
+            'Import a bank export (CAMT.052/053, PayPal, Qonto XLS, Amazon orders) into the store and fold it into the ledger. Give the path of a file or of a CAMT folder, or the name and the content of one file. Everything the import adds carries one batch id, so a wrong import can be taken back as a whole with undo_import_batch.',
+        schemaVersion: 2,
         input: s.accountImportInput,
         effects: 'local',
         onCopy: 'live',
-        run: (input) =>
-            runImport(input.format as never, input.filename, Buffer.from(input.bytesBase64, 'base64'), {
-                full: input.full,
-            }),
+        run: ({ format, path, filename, bytesBase64, full }) => {
+            if (path !== undefined && filename === undefined && bytesBase64 === undefined) {
+                return importFromPath(format, path, { full });
+            }
+            if (path === undefined && filename !== undefined && bytesBase64 !== undefined) {
+                return runImport(format, filename, Buffer.from(bytesBase64, 'base64'), { full });
+            }
+            throw new Error('Give either path, or filename and bytesBase64.');
+        },
     }),
 );
 

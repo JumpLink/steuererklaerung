@@ -78,7 +78,7 @@ export function buildsOn(entries: readonly OutboxEntry[], input: Input): string[
 function withoutManifestPath(input: Input): Input {
     if (input.path === undefined) return input;
     if (input.path !== getManifestPath()) {
-        throw new VaultError('not-main', 'Another configuration file can only be changed on the main device.');
+        throw new VaultError('not-main', 'A path on this device means nothing on the main device. Do this there.');
     }
     const { path: _path, ...rest } = input;
     return rest;

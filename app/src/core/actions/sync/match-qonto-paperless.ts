@@ -2,7 +2,7 @@
  * Sync actions: match Qonto attachments to Paperless documents (read-only).
  */
 
-import { listTransactions, getAttachment } from '../../clients/qonto/index.ts';
+import { getDefaultBankAccountId, listTransactions, getAttachment } from '../../clients/qonto/index.ts';
 import { listDocuments, type Document } from '@steuererklaerung/paperless';
 import type { Transaction, Attachment } from '../../clients/qonto/types.ts';
 import { getLogger } from '../../lib/logger.ts';
@@ -88,7 +88,8 @@ async function loadQontoTransactionsWithAttachments(
 /**
  * Match Qonto attachments to Paperless documents (read-only). Uses sync-config for document type IDs.
  */
-export async function matchQontoPaperless(params: MatchQontoPaperlessParams): Promise<MatchQontoPaperlessReport> {
+export async function matchQontoPaperless(given: MatchQontoPaperlessParams): Promise<MatchQontoPaperlessReport> {
+    const params = given.bankAccountId || given.iban ? given : { ...given, bankAccountId: getDefaultBankAccountId() };
     const config = loadPaperlessConfig();
     const { incoming_invoice, outgoing_invoice } = config.document_type_ids;
 

@@ -168,7 +168,7 @@ const READS = {
         group: 'transactions',
         name: 'search_transactions',
         description:
-            'Search the local unified transaction store across ALL accounts (Qonto + FinTS/Volksbank) at once. Read-only; reflects the last `transactions sync`. Amounts are signed EUR (expense negative).',
+            'Search the local unified transaction store across ALL accounts (Qonto + FinTS/Volksbank) at once. Read-only; reflects the last sync_transactions. Amounts are signed EUR (expense negative).',
         schemaVersion: 1,
         input: z.object({
             query: z.string().optional().describe('Text search over counterparty, purpose, reference, IBAN.'),

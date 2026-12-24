@@ -486,7 +486,7 @@ async function readAllStdin(): Promise<string> {
     });
 }
 
-async function readVisibleLine(prompt: string): Promise<string> {
+export async function readVisibleLine(prompt: string): Promise<string> {
     const { createInterface } = await import('node:readline');
     const rl = createInterface({ input: process.stdin, output: process.stderr });
     return new Promise((resolve) => {
@@ -498,7 +498,7 @@ async function readVisibleLine(prompt: string): Promise<string> {
 }
 
 /** One line from the terminal with echo off. */
-async function readHiddenLine(prompt: string): Promise<string> {
+export async function readHiddenLine(prompt: string): Promise<string> {
     const { createInterface } = await import('node:readline');
     process.stderr.write(prompt);
     const stdin = process.stdin as NodeJS.ReadStream & { isTTY?: boolean; setRawMode?: (m: boolean) => void };

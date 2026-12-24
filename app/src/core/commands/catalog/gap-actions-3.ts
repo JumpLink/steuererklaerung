@@ -746,8 +746,7 @@ const GAP_ACTIONS_3 = {
     // ── The reconciliation ────────────────────────────────────────────────────────────────────────
 
     /**
-     * Reconcile the Paperless invoice documents against the local transaction store, in bulk. The
-     * CLI's `reconcile store` calls the same `reconcileStoreBatch`.
+     * Reconcile the Paperless invoice documents against the local transaction store, in bulk.
      */
     reconcile_store_batch: defineCatalogAction({
         group: 'reconcile',
@@ -768,7 +767,7 @@ const GAP_ACTIONS_3 = {
             maxDayGap: z
                 .number()
                 .optional()
-                .describe('How many days the payment date may differ from the invoice date (default: 5).'),
+                .describe('How many days the payment date may differ from the invoice date (default: 60).'),
             amountTolerance: z.number().optional().describe('How many € the amounts may differ (default: 0.01).'),
             limit: z.number().int().min(1).optional().describe('How many documents to reconcile at most.'),
             force: z.boolean().optional().describe('Also match documents that already carry a transaction id.'),

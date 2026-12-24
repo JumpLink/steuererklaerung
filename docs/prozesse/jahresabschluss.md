@@ -30,24 +30,24 @@ als CAMT-Export vorliegt und nicht mehr über die Qonto-API erreichbar ist.
 
 * **Belege:** Paperless-NGX (Ein-/Ausgangsrechnungen mit extrahierten Feldern + `accounting_category`).
 * **Kontobewegungen:** lokaler Transaktions-Store (`cli/transactions-data/`, gitignored). Geschlossene
-  Konten per `transactions import <camt-export>` als `camt:<iban>` einlesen.
+  Konten per `import_account_file --format camt --path <camt-export>` als `camt:<iban>` einlesen.
 * **Prinzip:** EÜR ist **Zufluss-/Abflussprinzip** (§11 EStG) — maßgeblich ist das **Zahldatum**
   (Bankbuchung), nicht das Rechnungsdatum. Deshalb muss jeder Beleg an seine Buchung gekoppelt sein.
 
 ### Ablauf
 
 1. **CAMT importieren** (einmalig, nur bei geschlossenem/Fremdkonto):
-   `gjsify run start transactions import <pfad-zum-camt-export>`
+   `gjsify run start import_account_file --format camt --path <pfad-zum-camt-export>`
 2. **KI-Felder + Buchungskategorie** über alle Jahres-Belege (überschreibend):
    `gjsify run start paperless extract-invoice-fields-incoming --auto --force --from <jahr>-01-01 --to <jahr>-12-31`
    (und `…-outgoing`). Füllt Beträge, Datum und `accounting_category` (SKR03).
 3. **Beleg ↔ Zahlung abgleichen** (setzt das Zahldatum aus dem Store):
-   `gjsify run start reconcile store --year <jahr> --dry-run` prüfen, dann ohne `--dry-run`.
+   `gjsify run start reconcile_store_batch --year <jahr> --dryRun` prüfen, dann ohne `--dryRun`.
    Der Matcher nutzt Betrag + Richtung + **Rechnungsnummer im Verwendungszweck** + **nächstes Datum**
    (wiederkehrende gleiche Beträge) und verknüpft jede Buchung nur einmal (Dedup).
-   *Live-Qonto-Konto:* stattdessen der bestehende Qonto-Abgleich (`sync match-qonto-paperless`).
+   *Live-Qonto-Konto:* stattdessen der bestehende Qonto-Abgleich (`match_qonto_paperless`).
 4. **Lückenlosigkeit prüfen** (= „Bankkontoumsätze mit Belegen abgleichen"):
-   `gjsify run start reconcile status --year <jahr>` → Buchungen ohne Beleg / Belege ohne Zahlung,
+   `gjsify run start get_store_reconciliation_status --year <jahr>` → Buchungen ohne Beleg / Belege ohne Zahlung,
    inkl. belegfreier Buchungen (Übertrag, Gebühren, Privatentnahme).
 5. **EÜR-Zahlen + Vollständigkeit:**
    `gjsify run start elster euer report --year <jahr>` (beleg-getrieben) → Summen je Kategorie + Kennzahlen-Blatt.

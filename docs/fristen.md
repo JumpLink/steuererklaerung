@@ -77,12 +77,11 @@ diese Fälle bleiben für dich zur Prüfung. Die Regel gilt auch je **Buchung**:
 starke Treffer mehrerer Belege (Entscheidung `ambiguous`, Grund `shared-transaction`, mit den
 konkurrierenden Beleg-IDs) oder hängt sie schon an einem anderen Beleg (Grund `transaction-linked`),
 wird keiner dieser Belege verknüpft — eine Zahlung macht nie mehrere Rechnungen bezahlt. Hat der
-Mandant keine Konten im Buchungsspeicher, steht im Plan ein `warning` (auf der Konsole eine
-Warnzeile), statt dass still alles „ohne Treffer" ist. Alles läuft über das DMS des Mandanten.
+Mandant keine Konten im Buchungsspeicher, steht im Plan ein `warning`, statt dass still alles „ohne Treffer" ist. Alles läuft über das DMS des Mandanten.
 
 ```sh
-steuer reconcile open-items [--entity <id>] [--min-score <n>]           # zeigt nur den Plan
-steuer reconcile open-items [--entity <id>] [--min-score <n>] --apply   # schreibt Verknüpfung und Status
+steuer plan_reconcile_open_items [--entityId <id>] [--minScore <n>]    # zeigt nur den Plan
+steuer apply_reconcile_open_items [--entityId <id>] [--minScore <n>]   # schreibt Verknüpfung und Status
 ```
 
 Für externe Agenten gibt es zwei MCP-Werkzeuge: `plan_reconcile_open_items` (lesend, Plan) und
