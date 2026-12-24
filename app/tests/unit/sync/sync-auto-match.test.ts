@@ -242,7 +242,7 @@ export default async () => {
                 ...CONFIG,
                 custom_field_ids: { ...CONFIG.custom_field_ids, qonto_transaction_id: 0, qonto_attachment_id: 0 },
             };
-            await expect(runAutoMatch(report(UNMATCHED), { config: broken })).rejects.toThrow(/setup-fields/);
+            await expect(runAutoMatch(report(UNMATCHED), { config: broken })).rejects.toThrow(/setup_paperless_fields/);
         });
     });
 

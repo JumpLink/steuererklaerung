@@ -7,7 +7,7 @@
  */
 
 /** Hint shown when config IDs are missing; use in error messages. */
-export const SETUP_HINT = 'Run "paperless setup-fields" to create and register IDs.';
+export const SETUP_HINT = 'Run "steuer setup_paperless_fields" to create and register IDs.';
 
 /**
  * Error from an external API (Qonto, Paperless, Scaleway).

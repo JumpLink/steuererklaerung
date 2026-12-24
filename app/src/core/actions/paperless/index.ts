@@ -25,23 +25,22 @@ export {
     type ExtractedInvoiceFields,
     type ExtractInvoiceFieldsResult,
     type ExtractInvoiceFieldsOptions,
-    type ExtractInvoiceFieldsProcessedInfo,
+    type ExtractedDocument,
     type InvoiceDocumentTypeKey,
 } from './extract-invoice.ts';
 
 export {
-    findAndMergeDuplicates,
-    type FindDuplicatesGroupInfo,
-    type FindDuplicatesGroupChoice,
-    type FindDuplicatesOptions,
-    type FindDuplicatesResult,
+    findDuplicateInvoices,
+    mergeDuplicateInvoices,
+    type DuplicateInvoiceGroup,
+    type MergeDuplicatesResult,
 } from './find-duplicates.ts';
 
 export {
     reviewMetadata,
     type ReviewMetadataOptions,
     type ReviewMetadataResult,
-    type ReviewMetadataProcessedInfo,
+    type ReviewedDocument,
 } from './review-metadata.ts';
 
 export { getDocumentTypeHandlers, type DocumentTypeHandler } from './type-handlers.ts';
@@ -50,5 +49,5 @@ export {
     classifyDocuments,
     type ClassifyDocumentsOptions,
     type ClassifyDocumentsResult,
-    type ClassifyDocumentProcessedInfo,
+    type ClassifiedDocument,
 } from './classify-documents.ts';

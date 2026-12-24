@@ -75,7 +75,7 @@ export function buildDmsGroup(host: SettingsHost, entity: AppEntity): Adw.Prefer
  *
  * Without the document types and custom fields registered in Paperless, the Beleg pipeline and the
  * USt-VA aggregate both refuse to run — and until now the only way to create them was
- * `paperless setup-fields` in a terminal. Every surface that hit the condition told the user to go
+ * `steuer setup_paperless_fields` in a terminal. Every surface that hit the condition told the user to go
  * find a command line, which is the definition of a dead end in an app.
  *
  * Idempotent by construction: the action skips every resource that already carries an id, so

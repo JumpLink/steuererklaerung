@@ -18,11 +18,12 @@ Ablauf der steuerlichen Pflichten und Werkzeuge.
    `gjsify run start match_qonto_paperless`
 
 2. **Rechnungsfelder per KI ergänzen:**
-   `gjsify run start paperless extract-invoice-fields-incoming --auto`
-   `gjsify run start paperless extract-invoice-fields-outgoing --auto`
+   `gjsify run start extract_incoming_invoice_fields`
+   `gjsify run start extract_outgoing_invoice_fields`
 
 3. **Duplikate bereinigen:**
-   `gjsify run start paperless find-duplicates-incoming --auto`
+   `gjsify run start find_duplicate_invoices --direction incoming` listet die Gruppen auf,
+   `gjsify run start merge_duplicate_invoices --direction incoming --groups '<group>'` führt die genannten zusammen
 
 4. **USt-VA-Report prüfen:**
    `gjsify run start elster ustva report --quarter=Q1 --year=2026`

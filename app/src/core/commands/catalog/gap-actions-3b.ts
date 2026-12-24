@@ -62,8 +62,9 @@ import {
     paperlessTagsAll,
 } from '../../actions/paperless/read.ts';
 import { setupPaperlessFields } from '../../actions/paperless/setup.ts';
-import { extractInvoiceFields } from '../../actions/paperless/extract-invoice.ts';
-import { findAndMergeDuplicates } from '../../actions/paperless/find-duplicates.ts';
+import { extractInvoiceFields, type InvoiceDocumentTypeKey } from '../../actions/paperless/extract-invoice.ts';
+import { configMissingError } from '../../lib/errors.ts';
+import { findDuplicateInvoices, mergeDuplicateInvoices } from '../../actions/paperless/find-duplicates.ts';
 import { importAmazonReceipts } from '../../actions/paperless/import-amazon-receipts.ts';
 import { createInwxProvider } from '../../actions/invoices/inwx-provider.ts';
 import { downloadProviderInvoices } from '../../actions/invoices/download.ts';
@@ -80,6 +81,30 @@ import { runAutoMatch } from '../../actions/sync/auto-match.ts';
 import { defineCatalogAction } from './group.ts';
 
 // ── The helpers ─────────────────────────────────────────────────────────────────────────────────
+
+/** The approval card shows 1000 characters of the input; what goes to the trash must all be there. */
+const MAX_GROUP_CHARS = 800;
+
+const directionInput = z
+    .enum(['incoming', 'outgoing'])
+    .describe("Which invoices to look at: 'incoming' (receipts) or 'outgoing' (invoices you sent).");
+
+const invoiceTypeOf = (direction: 'incoming' | 'outgoing'): InvoiceDocumentTypeKey => `${direction}_invoice`;
+
+const extractFieldsInput = z.object({
+    force: z.boolean().optional().describe('Process every document and overwrite the fields that are set.'),
+    dryRun: z.boolean().optional().describe('Extract and report the fields, but write nothing.'),
+    from: s.isoDay.optional().describe('Only the documents dated on or after this date (YYYY-MM-DD).'),
+    to: s.isoDay.optional().describe('Only the documents dated on or before this date (YYYY-MM-DD).'),
+});
+
+/** Extract the invoice fields of all invoices of one direction with the LLM. */
+function extractFields(type: InvoiceDocumentTypeKey, input: z.infer<typeof extractFieldsInput>, signal?: AbortSignal) {
+    const config = loadPaperlessConfig();
+    const typeId = config.document_type_ids[type] || configMissingError(`document_type_ids.${type}`);
+    const { force, ...options } = input;
+    return extractInvoiceFields(config, typeId, { ...options, onlyMissing: !force, signal });
+}
 
 /**
  * Where a derived file goes when the caller names no path: the workspace's **export directory**.
@@ -345,8 +370,6 @@ const GAP_ACTIONS_3B = {
     /**
      * Create the document types, custom fields and tags the sync config still has at id 0, and
      * write the new ids back into the manifest.
-     *
-     * The CLI's `paperless setup-fields` calls the same `setupPaperlessFields`.
      */
     setup_paperless_fields: defineCatalogAction({
         group: 'paperless',
@@ -365,131 +388,71 @@ const GAP_ACTIONS_3B = {
         },
     }),
 
-    /**
-     * Extract the invoice fields of the incoming invoices with the LLM and write them into the
-     * Paperless custom fields.
-     *
-     * The CLI's `paperless extract-invoice-fields-incoming` calls the same `extractInvoiceFields`.
-     * The dry run says what would be written and writes nothing.
-     */
     extract_incoming_invoice_fields: defineCatalogAction({
         group: 'paperless',
         name: 'extract_incoming_invoice_fields',
         description:
-            'Extract the invoice fields of the incoming invoices — invoice number, dates, amounts, supplier — from their OCR text with the configured LLM, and write them into the Paperless custom fields. Only the documents without an invoice number are processed, unless force is set. With dryRun the fields are extracted and reported but nothing is written. Writes the Paperless instance.',
-        schemaVersion: 1,
-        input: z.object({
-            force: z
-                .boolean()
-                .optional()
-                .describe('Process every document and write even when the invoice number is already set.'),
-            onlyMissing: z
-                .boolean()
-                .optional()
-                .describe('Only the documents whose invoice number is not set yet. The default without force.'),
-            dryRun: z.boolean().optional().describe('Extract and report the fields, but write nothing.'),
-            from: z.string().optional().describe('Only the documents dated on or after this date (YYYY-MM-DD).'),
-            to: z.string().optional().describe('Only the documents dated on or before this date (YYYY-MM-DD).'),
-        }),
+            'Extract the invoice fields of the incoming invoices — invoice number, dates, amounts, supplier — from their OCR text with the configured LLM, and write them into the Paperless custom fields. Only the documents that lack one of these fields are processed, unless force is set. With dryRun the fields are extracted and reported but nothing is written. Returns the extracted fields per document. Writes the Paperless instance.',
+        schemaVersion: 2,
+        input: extractFieldsInput,
         effects: 'external',
-        run: async (input) => {
-            const config = loadPaperlessConfig();
-            const result = await extractInvoiceFields(config, config.document_type_ids.incoming_invoice, {
-                onlyMissing: input.force ? false : (input.onlyMissing ?? true),
-                dryRun: input.dryRun,
-                from: input.from,
-                to: input.to,
-            });
-            return {
-                processed: result.processed,
-                updated: result.updated,
-                skipped: result.skipped,
-                errors: result.errors,
-            };
-        },
+        cancellable: true,
+        run: (input, context) => extractFields('incoming_invoice', input, context?.signal),
     }),
 
-    /**
-     * Extract the invoice fields of the outgoing invoices with the LLM.
-     */
     extract_outgoing_invoice_fields: defineCatalogAction({
         group: 'paperless',
         name: 'extract_outgoing_invoice_fields',
         description:
-            'Extract the invoice fields of the outgoing invoices — invoice number, dates, amounts, customer — from their OCR text with the configured LLM, and write them into the Paperless custom fields. Only the documents without an invoice number are processed, unless force is set. With dryRun the fields are extracted and reported but nothing is written. Writes the Paperless instance.',
-        schemaVersion: 1,
-        input: z.object({
-            force: z
-                .boolean()
-                .optional()
-                .describe('Process every document and write even when the invoice number is already set.'),
-            onlyMissing: z
-                .boolean()
-                .optional()
-                .describe('Only the documents whose invoice number is not set yet. The default without force.'),
-            dryRun: z.boolean().optional().describe('Extract and report the fields, but write nothing.'),
-            from: z.string().optional().describe('Only the documents dated on or after this date (YYYY-MM-DD).'),
-            to: z.string().optional().describe('Only the documents dated on or before this date (YYYY-MM-DD).'),
-        }),
+            'Extract the invoice fields of the outgoing invoices — invoice number, dates, amounts, customer — from their OCR text with the configured LLM, and write them into the Paperless custom fields. Only the documents that lack one of these fields are processed, unless force is set. With dryRun the fields are extracted and reported but nothing is written. Returns the extracted fields per document. Writes the Paperless instance.',
+        schemaVersion: 2,
+        input: extractFieldsInput,
         effects: 'external',
-        run: async (input) => {
-            const config = loadPaperlessConfig();
-            const result = await extractInvoiceFields(config, config.document_type_ids.outgoing_invoice, {
-                onlyMissing: input.force ? false : (input.onlyMissing ?? true),
-                dryRun: input.dryRun,
-                from: input.from,
-                to: input.to,
-            });
-            return {
-                processed: result.processed,
-                updated: result.updated,
-                skipped: result.skipped,
-                errors: result.errors,
-            };
-        },
+        cancellable: true,
+        run: (input, context) => extractFields('outgoing_invoice', input, context?.signal),
+    }),
+
+    /** Which invoices are in Paperless more than once: the first half of `merge_duplicate_invoices`. */
+    find_duplicate_invoices: defineCatalogAction({
+        group: 'paperless',
+        name: 'find_duplicate_invoices',
+        description:
+            'List the invoices that are in Paperless more than once: the same sender, invoice number, gross amount and invoice date. Each group says which document would stay (the one with the most filled fields) and which would go. Pass the `group` lines of the ones to merge to merge_duplicate_invoices. Read-only.',
+        schemaVersion: 1,
+        input: z.object({ direction: directionInput }),
+        effects: 'read',
+        network: true,
+        run: async (input) => ({
+            groups: await findDuplicateInvoices(loadPaperlessConfig(), invoiceTypeOf(input.direction)),
+        }),
     }),
 
     /**
-     * Find the duplicate incoming invoices and merge them into the primary.
-     *
-     * Merging **moves documents to the trash** — a document is gone from the DMS. So the call
-     * waits for the person's approval (ADR 0008's middle tier). The dry run says which groups
-     * would be merged and merges nothing.
+     * Merging moves documents to the trash, so the call waits for the person's approval (ADR 0008's
+     * middle tier). What they approve is the input: the group lines name every document that goes,
+     * and a group that changed in the meantime is refused.
      */
     merge_duplicate_invoices: defineCatalogAction({
         group: 'paperless',
         name: 'merge_duplicate_invoices',
         description:
-            "Find the duplicate invoices of one kind (incoming or outgoing) — the same invoice number, gross amount and invoice date — merge their custom fields into the primary document and move the duplicates to the trash. Merging removes documents from the DMS, so the call waits for the person's approval before it runs. With dryRun the groups are listed and nothing is changed. Writes the Paperless instance.",
-        schemaVersion: 1,
+            "Merge groups of duplicate invoices: the document that stays gets the custom fields of the others, and those are tagged and moved to the trash. Call find_duplicate_invoices first and pass its `group` lines unchanged. The call waits for the person's approval; a group that changed since is refused and nothing is written. Writes the Paperless instance.",
+        schemaVersion: 2,
         input: z.object({
-            direction: z
-                .enum(['incoming', 'outgoing'])
-                .describe("Which invoices to look at: 'incoming' (receipts) or 'outgoing' (invoices you sent)."),
-            dryRun: z.boolean().optional().describe('List the duplicate groups without changing anything.'),
+            direction: directionInput,
+            groups: z
+                .array(z.string().min(1))
+                .min(1)
+                .refine((groups) => groups.join('').length <= MAX_GROUP_CHARS, {
+                    error: `Too many groups for one approval: at most ${MAX_GROUP_CHARS} characters. Merge them in several calls.`,
+                })
+                .describe('The `group` lines of find_duplicate_invoices to merge, exactly as they are.'),
         }),
         effects: 'external',
         approval: true,
         approvalReason:
             'Merging the duplicates moves documents to the trash — the person decides whether the duplicates go.',
-        run: async (input) => {
-            const config = loadPaperlessConfig();
-            const documentTypeId =
-                input.direction === 'incoming'
-                    ? config.document_type_ids.incoming_invoice
-                    : config.document_type_ids.outgoing_invoice;
-            const result = await findAndMergeDuplicates(config, documentTypeId, {
-                dryRun: input.dryRun,
-                // The agent may not ask; the approval already stands in for the person's nod.
-                onGroupProcessed: async () => 'merge',
-            });
-            return {
-                groupsFound: result.groupsFound,
-                documentsMerged: result.documentsMerged,
-                duplicatesTrashed: result.duplicatesTrashed,
-                errors: result.errors,
-            };
-        },
+        run: (input) => mergeDuplicateInvoices(loadPaperlessConfig(), invoiceTypeOf(input.direction), input.groups),
     }),
 
     /**

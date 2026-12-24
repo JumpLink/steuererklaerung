@@ -1,7 +1,7 @@
 /**
  * Setup Paperless resources for Belege-Sync: create document types, custom fields,
  * and tags when their IDs are 0 in sync-config; write new IDs back to config.
- * Used by paperless setup-fields.
+ * Used by the action `setup_paperless_fields`.
  */
 
 import {

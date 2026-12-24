@@ -534,6 +534,29 @@ export default async () => {
             }
         });
 
+        await it('gives a cancellable action the signal of Ctrl-C, beside its input', async () => {
+            const seen: unknown[] = [];
+            const make = (name: string, cancellable?: boolean) =>
+                defineAction({
+                    name,
+                    description: 'Runs for a while.',
+                    schemaVersion: 1,
+                    input: z.object({}),
+                    effects: 'external',
+                    cancellable,
+                    run: (input, context) => {
+                        seen.push([input, context?.signal instanceof AbortSignal]);
+                        return {};
+                    },
+                });
+            expect(await run(make('long_job', true), [], harness(dbPath))).toBe(0);
+            expect(await run(make('short_job'), [], harness(dbPath))).toBe(0);
+            expect(seen).toStrictEqual([
+                [{}, true],
+                [{}, false],
+            ]);
+        });
+
         await it('keeps the secret out of the journal', async () => {
             const h = harness(dbPath, { stdin: `${SECRET}\n` });
             expect(await run(secretive, ['--entityId', 'e', '--stdin', 'pin'], h)).toBe(0);

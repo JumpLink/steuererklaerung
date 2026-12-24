@@ -12,9 +12,9 @@ source and every AI metadata decision records **why** it was made.
   short rationale into the Paperless custom field `ai_note`: **what** the review
   changed/resolved + **provenance** (model), as ONE concise German line (< 200
   chars), overwriting any prior note (fresh each review). The
-  `paperless review-metadata` action writes it automatically (deterministic
+  `review_document_metadata` action writes it automatically (deterministic
   post-step in `src/core/actions/paperless/review-metadata.ts` —
-  `buildAiNoteRationale` + `applyAiNoteToPayload`, gated by `--dry-run`); external
+  `buildAiNoteRationale` + `applyAiNoteToPayload`, gated by `dryRun`); external
   agents must set the same field via `apply_document_metadata` (any DMS back-end) or
   `update_paperless_document` (Paperless only).
 - **Backend-agnostic inbox tools (ADR 0003).** `list_dms_inbox`,
@@ -46,7 +46,7 @@ source and every AI metadata decision records **why** it was made.
 - **Two AI-usage modes, both drawing from `prompts.ts`:**
   - **External** — Claude Code (or another MCP client) drives the workflow through
     the `paperless_*` + `document-workflow` MCP tools, guided by the MCP **prompts**
-    below; and the headless `paperless review-metadata` CLI runs the same rules.
+    below; and the action `review_document_metadata` (CLI, desktop) runs the same rules.
   - **Internal** — the app assistant runs the same review in-process via
     `reviewMetadata()`, consuming `REVIEW_METADATA_SYSTEM_PROMPT_*` directly.
 - **Registered MCP prompts** (`src/frontends/mcp/prompts.ts`, read-only, exposed

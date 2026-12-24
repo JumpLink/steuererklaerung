@@ -129,7 +129,7 @@ Like step 2c, one PR per area, each green on its own:
    the repo (`app/dev/*.sh`, `docs/app/`, READMEs, AGENTS.md). Gone so far: `approvals`,
    `backup`, `belege`, `bmf-kurse`, `buchungen`, `camt-export`, `check-apis`, `commands`, `config`, `contacts`,
    `contracts`, `demo`, `filing`, `finanzierung`, `fints`, `fristen`, `frei-verfuegbar`, `hinweise`, `invoices`,
-   `laufende-kosten`, `ledger`, `projects`, `qonto`, `qonto-export`, `reconcile`, `sync`, `time`, `transactions`, `umsatz-aufstellung`, `zve`.
+   `laufende-kosten`, `ledger`, `paperless`, `projects`, `qonto`, `qonto-export`, `reconcile`, `sync`, `time`, `transactions`, `umsatz-aufstellung`, `zve`.
 4. **The tear-down**: the hand-written command modules, `parity.ts` (the CLI *is* the catalog
    then), the ratchet.
 

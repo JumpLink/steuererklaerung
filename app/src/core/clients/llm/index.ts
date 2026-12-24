@@ -94,7 +94,10 @@ export function getLLMProvider(opts: GetLLMProviderOptions = {}): LLMProvider {
 export async function completeJson<T>(provider: LLMProvider, opts: LLMJsonOptions<T>): Promise<LLMJsonResult<T>> {
     if (provider.completeJson) return provider.completeJson(opts);
     const { schema, ...rest } = opts;
-    const { text, telemetry } = await provider.complete({ ...rest, json: true });
+    const { text, telemetry } = await provider.complete({ ...rest, json: true }).catch((err: unknown) => {
+        // Each provider words an abort its own way; the callers know one.
+        throw opts.signal?.aborted ? new AiJobError('cancelled') : err;
+    });
     const parsed = parseJsonLeniently(extractJsonCandidate(text) ?? text);
     if (parsed == null || typeof parsed !== 'object') throw new AiJobError('malformed');
     const checked = schema.safeParse(parsed);

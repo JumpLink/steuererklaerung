@@ -17,6 +17,7 @@ import { DEFAULTS } from '../../constants.ts';
 import { getLogger } from '../../lib/logger.ts';
 import { fetchAllPages } from '@steuererklaerung/paperless';
 import { DOCUMENT_CLASSIFICATION_SYSTEM_PROMPT, buildDocumentClassificationUserPrompt } from '../../lib/prompts.ts';
+import { recordFailure, type WithFailures } from './failures.ts';
 
 const log = getLogger('paperless-classify-documents');
 
@@ -44,11 +45,10 @@ export interface ClassifyDocumentsOptions {
     limit?: number;
     /** Cancels the run: the AI call in flight fails as cancelled and no further document is started. */
     signal?: AbortSignal;
-    /** Called after each processed document. */
-    onDocumentProcessed?: (info: ClassifyDocumentProcessedInfo) => Promise<void>;
 }
 
-export interface ClassifyDocumentProcessedInfo {
+/** What the AI said about one document, and whether the document got the new type. */
+export interface ClassifiedDocument {
     documentId: number;
     title: string | null;
     fileName: string | null;
@@ -58,21 +58,26 @@ export interface ClassifyDocumentProcessedInfo {
     newTypeName: string | null;
     confidence: string;
     reason: string;
+    /** True when the document gets the new type — in a dry run: would get it. */
     changed: boolean;
+    /** True when the new type was written. */
     updated: boolean;
 }
 
-export interface ClassifyDocumentsResult {
+export interface ClassifyDocumentsResult extends WithFailures {
     processed: number;
     changed: number;
     unchanged: number;
     skipped: number;
-    errors: number;
+    documents: ClassifiedDocument[];
 }
 
 /**
  * Classify documents: send OCR content to LLM with full list of document types,
  * update document_type if the LLM suggests a different one.
+ *
+ * The type stays as it is when the AI is unsure (`low`), names no type or names one that does not
+ * exist: "none of these fits" is no reason to take away the type somebody gave the document.
  */
 export async function classifyDocuments(options: ClassifyDocumentsOptions = {}): Promise<ClassifyDocumentsResult> {
     const provider = getLLMProvider();
@@ -93,6 +98,8 @@ export async function classifyDocuments(options: ClassifyDocumentsOptions = {}):
         unchanged: 0,
         skipped: 0,
         errors: 0,
+        failures: [],
+        documents: [],
     };
 
     const limit = options.limit ?? Infinity;
@@ -134,20 +141,21 @@ export async function classifyDocuments(options: ClassifyDocumentsOptions = {}):
         } catch (e) {
             if (e instanceof AiJobError && e.kind === 'cancelled') throw e;
             log.error(`LLM failed for document ${doc.id}: ${e instanceof Error ? e.message : e}`);
-            result.errors += 1;
+            recordFailure(result, doc.id, e);
             continue;
         }
 
         const newTypeId = classification.document_type_id;
         const newType = newTypeId != null ? (typeMap.get(newTypeId) ?? null) : null;
-        const changed = newTypeId !== doc.document_type;
+        const confirmed = newTypeId === (doc.document_type ?? null);
+        const changed = newType != null && !confirmed && classification.confidence !== 'low';
 
-        if (options.onlyWrong && !changed) {
+        if (options.onlyWrong && confirmed) {
             result.unchanged += 1;
             continue;
         }
 
-        const info: ClassifyDocumentProcessedInfo = {
+        const info: ClassifiedDocument = {
             documentId: doc.id,
             title: doc.title ?? null,
             fileName: doc.original_file_name ?? null,
@@ -168,7 +176,7 @@ export async function classifyDocuments(options: ClassifyDocumentsOptions = {}):
                 result.changed += 1;
             } catch (e) {
                 log.error(`Failed to update document ${doc.id}: ${e instanceof Error ? e.message : e}`);
-                result.errors += 1;
+                recordFailure(result, doc.id, e);
                 continue;
             }
         } else if (changed) {
@@ -177,9 +185,7 @@ export async function classifyDocuments(options: ClassifyDocumentsOptions = {}):
             result.unchanged += 1;
         }
 
-        if (options.onDocumentProcessed) {
-            await options.onDocumentProcessed(info);
-        }
+        result.documents.push(info);
 
         if (THROTTLE_MS > 0 && !options.dryRun) {
             await new Promise((r) => setTimeout(r, THROTTLE_MS));

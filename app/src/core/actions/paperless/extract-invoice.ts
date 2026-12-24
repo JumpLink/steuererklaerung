@@ -3,7 +3,7 @@
  * when it is an e-invoice (XRechnung XML, ZUGFeRD/Factur-X PDF — no AI, exact values), and only for
  * everything else from the OCR content via the configured LLM provider (default: Claude Agent SDK
  * on your subscription). The result is saved to Paperless custom fields.
- * Used by paperless extract-invoice-fields-incoming, extract-invoice-fields-outgoing, and review-metadata type handlers.
+ * Used by the actions `extract_incoming_invoice_fields` and `extract_outgoing_invoice_fields` and by the metadata review.
  */
 
 import {
@@ -31,7 +31,7 @@ import { z } from 'zod';
 import { completeJson, getLLMProvider } from '../../clients/llm/index.ts';
 import { AiJobError } from '../../clients/llm/job-error.ts';
 import { lenientNumber, optionalBoolean, optionalText } from '../../lib/ai-schema.ts';
-import { isDateInRangeStrict, normalizeDateValue, toDateOnly } from '@steuererklaerung/shared';
+import { isDateInRange, normalizeDateValue, toDateOnly } from '@steuererklaerung/shared';
 import { DEFAULTS } from '../../constants.ts';
 import { getLogger } from '../../lib/logger.ts';
 import { fetchAllPages } from '@steuererklaerung/paperless';
@@ -43,6 +43,7 @@ import {
     normalizeTaxRateLabel,
 } from '../../lib/select-field-constants.ts';
 import type { SyncConfig } from '../../config/index.ts';
+import { recordFailure, type WithFailures } from './failures.ts';
 
 const log = getLogger('paperless-extract-invoice');
 
@@ -104,11 +105,13 @@ export interface InvoiceExtractionOptions {
     signal?: AbortSignal;
 }
 
-export interface ExtractInvoiceFieldsProcessedInfo {
+/** What was read out of one document. */
+export interface ExtractedDocument {
     documentId: number;
     title: string | null;
     fileName: string | null;
     extracted: ExtractedInvoiceFields;
+    /** True when the fields were written. */
     updated: boolean;
 }
 
@@ -118,18 +121,17 @@ export interface ExtractInvoiceFieldsOptions {
     /** Cancels the run: the AI call in flight fails as cancelled and no further document is started. */
     signal?: AbortSignal;
     dryRun?: boolean;
-    /** When set, only process documents whose relevant date (invoice_date or qonto_settled_at) falls in [from, to] (YYYY-MM-DD). */
+    /** Only documents whose relevant date (qonto_settled_at, for incoming also invoice_date) is on or after this day (YYYY-MM-DD). */
     from?: string;
+    /** … and on or before this day. Each end may stand alone. */
     to?: string;
-    /** When set, called after each processed document (interactive mode). */
-    onDocumentProcessed?: (info: ExtractInvoiceFieldsProcessedInfo) => Promise<void>;
 }
 
-export interface ExtractInvoiceFieldsResult {
+export interface ExtractInvoiceFieldsResult extends WithFailures {
     processed: number;
     updated: number;
     skipped: number;
-    errors: number;
+    documents: ExtractedDocument[];
 }
 
 export type InvoiceDocumentTypeKey = 'incoming_invoice' | 'outgoing_invoice';
@@ -417,8 +419,8 @@ async function listAllDocumentIds(documentTypeId: number): Promise<number[]> {
 async function listDocumentIdsInDateRange(
     config: SyncConfig,
     documentTypeId: number,
-    dateFrom: string,
-    dateTo: string,
+    dateFrom: string | undefined,
+    dateTo: string | undefined,
     direction: InvoiceDocumentTypeKey,
 ): Promise<number[]> {
     const cf = config.custom_field_ids;
@@ -436,7 +438,7 @@ async function listDocumentIdsInDateRange(
             const settledAt = normalizeDateValue(getCustomFieldValue(doc, cf.qonto_settled_at));
             const invoiceDate = normalizeDateValue(getCustomFieldValue(doc, cf.invoice_date));
             const dateToUse = direction === 'outgoing_invoice' ? settledAt : (settledAt ?? invoiceDate);
-            if (dateToUse && isDateInRangeStrict(dateToUse, dateFrom, dateTo)) {
+            if (dateToUse && isDateInRange(dateToUse, dateFrom, dateTo)) {
                 ids.push(doc.id);
             }
         }
@@ -459,10 +461,17 @@ export async function extractInvoiceFields(
         documentTypeId === config.document_type_ids.incoming_invoice ? 'incoming_invoice' : 'outgoing_invoice';
 
     const ids =
-        options.from != null && options.to != null
+        options.from != null || options.to != null
             ? await listDocumentIdsInDateRange(config, documentTypeId, options.from, options.to, direction)
             : await listAllDocumentIds(documentTypeId);
-    const result: ExtractInvoiceFieldsResult = { processed: 0, updated: 0, skipped: 0, errors: 0 };
+    const result: ExtractInvoiceFieldsResult = {
+        processed: 0,
+        updated: 0,
+        skipped: 0,
+        errors: 0,
+        failures: [],
+        documents: [],
+    };
     const cf = config.custom_field_ids;
     const invoiceNumberFieldId = cf.invoice_number;
 
@@ -505,7 +514,7 @@ export async function extractInvoiceFields(
             doc = await getDocument(id);
         } catch (e) {
             log.error(`Failed to get document ${id}: ${e instanceof Error ? e.message : e}`);
-            result.errors += 1;
+            recordFailure(result, id, e);
             continue;
         }
 
@@ -533,7 +542,7 @@ export async function extractInvoiceFields(
         } catch (e) {
             if (e instanceof AiJobError && e.kind === 'cancelled') throw e;
             log.error(`Extraction failed for document ${id}: ${e instanceof Error ? e.message : e}`);
-            result.errors += 1;
+            recordFailure(result, id, e);
             continue;
         }
 
@@ -545,6 +554,7 @@ export async function extractInvoiceFields(
         }
 
         const { payload, extracted } = runResult;
+        let updated = false;
 
         if (options.dryRun) {
             log.info(`[dry-run] Document ${id}: would set ${payload.custom_fields?.length ?? 0} fields`);
@@ -553,21 +563,20 @@ export async function extractInvoiceFields(
             try {
                 await updateDocument(id, payload as UpdateDocumentPayload);
                 result.updated += 1;
+                updated = true;
             } catch (e) {
                 log.error(`Failed to update document ${id}: ${e instanceof Error ? e.message : e}`);
-                result.errors += 1;
+                recordFailure(result, id, e);
             }
         }
 
-        if (options.onDocumentProcessed) {
-            await options.onDocumentProcessed({
-                documentId: id,
-                title: doc.title ?? null,
-                fileName: doc.original_file_name ?? null,
-                extracted,
-                updated: !options.dryRun,
-            });
-        }
+        result.documents.push({
+            documentId: id,
+            title: doc.title ?? null,
+            fileName: doc.original_file_name ?? null,
+            extracted,
+            updated,
+        });
 
         if (THROTTLE_MS > 0 && !options.dryRun) {
             await new Promise((r) => setTimeout(r, THROTTLE_MS));

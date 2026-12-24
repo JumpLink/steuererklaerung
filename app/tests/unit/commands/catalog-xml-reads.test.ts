@@ -7,7 +7,7 @@
  *     the root element the form has;
  *   - the ERiC checks answer with a verdict, and when the library is NOT installed they answer
  *     `available: false` instead of throwing — a missing checker is not a broken form;
- *   - `paperless trash` is a WRITE: it journals exactly one row and it really calls the DMS.
+ *   - `trash_paperless_document` is a WRITE: it journals exactly one row and it really calls the DMS.
  *
  * The DMS is FAKED: the Paperless back-end is a stubbed `fetch`, so the test never reaches a
  * network. The ELSTER forms are built from the demo manifest and a temp ledger.

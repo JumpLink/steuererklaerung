@@ -1632,118 +1632,6 @@
   },
   {
     "type": "file",
-    "url": "https://registry.npmjs.org/@inquirer/ansi/-/ansi-2.0.9.tgz",
-    "dest": "flatpak-gjsify-cache/gjsify/tarballs/v1/sha512/d1",
-    "dest-filename": "d18c2ddd2f2da8ce9359472c465045435c7e5f7fe8f2492d5f46622809c1c986fd1850e49e73a1b1ed4f56d7e20f60573c8f1aafe056c7d3d5f51d2540873283.tgz",
-    "sha512": "d18c2ddd2f2da8ce9359472c465045435c7e5f7fe8f2492d5f46622809c1c986fd1850e49e73a1b1ed4f56d7e20f60573c8f1aafe056c7d3d5f51d2540873283"
-  },
-  {
-    "type": "file",
-    "url": "https://registry.npmjs.org/@inquirer/checkbox/-/checkbox-5.2.6.tgz",
-    "dest": "flatpak-gjsify-cache/gjsify/tarballs/v1/sha512/5e",
-    "dest-filename": "5e439aadd722177b68c36354958ebf42393542a61afba5a99952d3a715e5f7b52fe1eadccc3119fb18358fa2ea05fd1e91c452522202400e274171c7915290f7.tgz",
-    "sha512": "5e439aadd722177b68c36354958ebf42393542a61afba5a99952d3a715e5f7b52fe1eadccc3119fb18358fa2ea05fd1e91c452522202400e274171c7915290f7"
-  },
-  {
-    "type": "file",
-    "url": "https://registry.npmjs.org/@inquirer/confirm/-/confirm-6.3.3.tgz",
-    "dest": "flatpak-gjsify-cache/gjsify/tarballs/v1/sha512/22",
-    "dest-filename": "22638182997fb094c5a7c9da79290dbb84b449ff05f29c6fdff094c7e2e8040750bc256a173eab481d80fe8658b0981edfeca985b103c4491f691358ab5394d0.tgz",
-    "sha512": "22638182997fb094c5a7c9da79290dbb84b449ff05f29c6fdff094c7e2e8040750bc256a173eab481d80fe8658b0981edfeca985b103c4491f691358ab5394d0"
-  },
-  {
-    "type": "file",
-    "url": "https://registry.npmjs.org/@inquirer/core/-/core-12.0.4.tgz",
-    "dest": "flatpak-gjsify-cache/gjsify/tarballs/v1/sha512/33",
-    "dest-filename": "3397c1ebbcbb8cf39b238e6f843f3646c916c024a6d2c70ebde9d5fc8e8af2d222da07ebf435ea42a27e8b0f968ba4a06a98a474e88989b633cf5816e3b7ec0e.tgz",
-    "sha512": "3397c1ebbcbb8cf39b238e6f843f3646c916c024a6d2c70ebde9d5fc8e8af2d222da07ebf435ea42a27e8b0f968ba4a06a98a474e88989b633cf5816e3b7ec0e"
-  },
-  {
-    "type": "file",
-    "url": "https://registry.npmjs.org/@inquirer/editor/-/editor-5.3.4.tgz",
-    "dest": "flatpak-gjsify-cache/gjsify/tarballs/v1/sha512/8a",
-    "dest-filename": "8a6cf14037f0dba36970902e6cc8ff744e518d4f4ca7cd08713f85cec0fa628c5798bf0bd5062700574236fedc7065a1fffef7fb460ffb591f8709c4c5d97655.tgz",
-    "sha512": "8a6cf14037f0dba36970902e6cc8ff744e518d4f4ca7cd08713f85cec0fa628c5798bf0bd5062700574236fedc7065a1fffef7fb460ffb591f8709c4c5d97655"
-  },
-  {
-    "type": "file",
-    "url": "https://registry.npmjs.org/@inquirer/expand/-/expand-5.1.6.tgz",
-    "dest": "flatpak-gjsify-cache/gjsify/tarballs/v1/sha512/25",
-    "dest-filename": "25f88b2a2eea1ae1e67103bf0ea475d14144a74e7863515765ab333f96447c78601deb85a13e673454085c585e77fe7fa74ed26ec576b48245c06fdd839f8d99.tgz",
-    "sha512": "25f88b2a2eea1ae1e67103bf0ea475d14144a74e7863515765ab333f96447c78601deb85a13e673454085c585e77fe7fa74ed26ec576b48245c06fdd839f8d99"
-  },
-  {
-    "type": "file",
-    "url": "https://registry.npmjs.org/@inquirer/external-editor/-/external-editor-3.0.6.tgz",
-    "dest": "flatpak-gjsify-cache/gjsify/tarballs/v1/sha512/ad",
-    "dest-filename": "ad69b0e961bc259ecb327fecad71329581a12fa1175c9791384effe31e0644487a360cea2410db220a4d1ac6282cf7e86de6f8559b446333c69d3e4414d62189.tgz",
-    "sha512": "ad69b0e961bc259ecb327fecad71329581a12fa1175c9791384effe31e0644487a360cea2410db220a4d1ac6282cf7e86de6f8559b446333c69d3e4414d62189"
-  },
-  {
-    "type": "file",
-    "url": "https://registry.npmjs.org/@inquirer/figures/-/figures-2.0.9.tgz",
-    "dest": "flatpak-gjsify-cache/gjsify/tarballs/v1/sha512/10",
-    "dest-filename": "1005a0513190fd49a081ae75744dc1d8f5076ee7ee5daac37e0f3ab958284a034734d427c8529c3ab40b595a9832086e4b21e1f3ed87507d09b3d7130b558076.tgz",
-    "sha512": "1005a0513190fd49a081ae75744dc1d8f5076ee7ee5daac37e0f3ab958284a034734d427c8529c3ab40b595a9832086e4b21e1f3ed87507d09b3d7130b558076"
-  },
-  {
-    "type": "file",
-    "url": "https://registry.npmjs.org/@inquirer/input/-/input-5.1.7.tgz",
-    "dest": "flatpak-gjsify-cache/gjsify/tarballs/v1/sha512/21",
-    "dest-filename": "21caecf6db8c042c4623e94560d3bbd5514e9ea18ef0822b2c81aa9d31a1d3b5fc8d9da56bd40b018c577229076508e356121952d536c721fcf4354dfe93e156.tgz",
-    "sha512": "21caecf6db8c042c4623e94560d3bbd5514e9ea18ef0822b2c81aa9d31a1d3b5fc8d9da56bd40b018c577229076508e356121952d536c721fcf4354dfe93e156"
-  },
-  {
-    "type": "file",
-    "url": "https://registry.npmjs.org/@inquirer/number/-/number-4.2.4.tgz",
-    "dest": "flatpak-gjsify-cache/gjsify/tarballs/v1/sha512/0b",
-    "dest-filename": "0ba83cd14e14dbec365716b5081d0c3776b65a74087f32d2506d2576e3b702ef46b22ac9b0a0136643b064f2bebd9d41940973fbf6793daadf4024bd134b2f9a.tgz",
-    "sha512": "0ba83cd14e14dbec365716b5081d0c3776b65a74087f32d2506d2576e3b702ef46b22ac9b0a0136643b064f2bebd9d41940973fbf6793daadf4024bd134b2f9a"
-  },
-  {
-    "type": "file",
-    "url": "https://registry.npmjs.org/@inquirer/password/-/password-5.2.3.tgz",
-    "dest": "flatpak-gjsify-cache/gjsify/tarballs/v1/sha512/d5",
-    "dest-filename": "d54a36a9f2362b7c176dfba7329bf0033a193c851fe621044f00c6a9155bb30a28ad71aa61027f6df20915e2e3fa9c63abe7b65053cd3a6c7e7ec225e14ae283.tgz",
-    "sha512": "d54a36a9f2362b7c176dfba7329bf0033a193c851fe621044f00c6a9155bb30a28ad71aa61027f6df20915e2e3fa9c63abe7b65053cd3a6c7e7ec225e14ae283"
-  },
-  {
-    "type": "file",
-    "url": "https://registry.npmjs.org/@inquirer/prompts/-/prompts-8.7.3.tgz",
-    "dest": "flatpak-gjsify-cache/gjsify/tarballs/v1/sha512/0c",
-    "dest-filename": "0c72b6d243be1f993f5dc250a47414a5541b3181c78597219465a1655314578588b91b815b9ef8e218a93adae2135bcca8f2e09c8c9714c1d62a421b4dea5ae1.tgz",
-    "sha512": "0c72b6d243be1f993f5dc250a47414a5541b3181c78597219465a1655314578588b91b815b9ef8e218a93adae2135bcca8f2e09c8c9714c1d62a421b4dea5ae1"
-  },
-  {
-    "type": "file",
-    "url": "https://registry.npmjs.org/@inquirer/rawlist/-/rawlist-5.3.6.tgz",
-    "dest": "flatpak-gjsify-cache/gjsify/tarballs/v1/sha512/d9",
-    "dest-filename": "d9ec44c61439c5306a7cdfeb465664bccd469b76f47a22dc59ed8dab15b17bba989a75383378ff9fd4f0cdf3d46fe43b740033f53981b43596745de36e9e192c.tgz",
-    "sha512": "d9ec44c61439c5306a7cdfeb465664bccd469b76f47a22dc59ed8dab15b17bba989a75383378ff9fd4f0cdf3d46fe43b740033f53981b43596745de36e9e192c"
-  },
-  {
-    "type": "file",
-    "url": "https://registry.npmjs.org/@inquirer/search/-/search-4.3.4.tgz",
-    "dest": "flatpak-gjsify-cache/gjsify/tarballs/v1/sha512/c6",
-    "dest-filename": "c6c93451e14fd388ec6c47853338218d4687d9a1d7cadf96ca449a8d0ceaffcab204d1ec80660779afec170bf94f4f245bb4a9f8a0d7f1a175db8ccf508b355b.tgz",
-    "sha512": "c6c93451e14fd388ec6c47853338218d4687d9a1d7cadf96ca449a8d0ceaffcab204d1ec80660779afec170bf94f4f245bb4a9f8a0d7f1a175db8ccf508b355b"
-  },
-  {
-    "type": "file",
-    "url": "https://registry.npmjs.org/@inquirer/select/-/select-5.2.6.tgz",
-    "dest": "flatpak-gjsify-cache/gjsify/tarballs/v1/sha512/8c",
-    "dest-filename": "8c5bbb08582196bd2fa62ff7dba6b8c33e811a4247f57dc7fe222ef9a87257625ae7692da901377c2f4160fe3b24a7923d060652fe71aae136569f4f6dea59de.tgz",
-    "sha512": "8c5bbb08582196bd2fa62ff7dba6b8c33e811a4247f57dc7fe222ef9a87257625ae7692da901377c2f4160fe3b24a7923d060652fe71aae136569f4f6dea59de"
-  },
-  {
-    "type": "file",
-    "url": "https://registry.npmjs.org/@inquirer/type/-/type-4.2.0.tgz",
-    "dest": "flatpak-gjsify-cache/gjsify/tarballs/v1/sha512/da",
-    "dest-filename": "dab9c75fc44fa38825258aa715cfefde741e2210dc8f2451c9a4fb30671f2fff31bfff0ad37497628036b57d3a59548acb058e13f9dc6c6dddb6eccb8d1e5309.tgz",
-    "sha512": "dab9c75fc44fa38825258aa715cfefde741e2210dc8f2451c9a4fb30671f2fff31bfff0ad37497628036b57d3a59548acb058e13f9dc6c6dddb6eccb8d1e5309"
-  },
-  {
-    "type": "file",
     "url": "https://registry.npmjs.org/@koromix/koffi-android-arm64/-/koffi-android-arm64-3.3.3.tgz",
     "dest": "flatpak-gjsify-cache/gjsify/tarballs/v1/sha512/73",
     "dest-filename": "73c883abf98f5e48109ab999e92a6a588545dd99c91298d542cc332b36eb09276bebca66498fdc363d6de2abefdf64fc9cd8d6ef5fe107e13c46ad7ebd5a6642.tgz",
@@ -3060,24 +2948,10 @@
   },
   {
     "type": "file",
-    "url": "https://registry.npmjs.org/chardet/-/chardet-2.2.0.tgz",
-    "dest": "flatpak-gjsify-cache/gjsify/tarballs/v1/sha512/ad",
-    "dest-filename": "add75e95660d3d1ad7aba3ed3443764b77fab7d20bcefa9a379a55822e24aadf631d06972226a5f4fce70798923d595048b35a687db622d5b3dc426d435d3e38.tgz",
-    "sha512": "add75e95660d3d1ad7aba3ed3443764b77fab7d20bcefa9a379a55822e24aadf631d06972226a5f4fce70798923d595048b35a687db622d5b3dc426d435d3e38"
-  },
-  {
-    "type": "file",
     "url": "https://registry.npmjs.org/chokidar/-/chokidar-5.0.0.tgz",
     "dest": "flatpak-gjsify-cache/gjsify/tarballs/v1/sha512/4d",
     "dest-filename": "4d0326737c3ee40c63a4bf22222c1e6c5ef77510c5e1f04889e02a1a7f5118259a115c10e856f67067b7d589ecd11448ce28b982827563bc5b330a354f132997.tgz",
     "sha512": "4d0326737c3ee40c63a4bf22222c1e6c5ef77510c5e1f04889e02a1a7f5118259a115c10e856f67067b7d589ecd11448ce28b982827563bc5b330a354f132997"
-  },
-  {
-    "type": "file",
-    "url": "https://registry.npmjs.org/cli-width/-/cli-width-4.1.0.tgz",
-    "dest": "flatpak-gjsify-cache/gjsify/tarballs/v1/sha512/a2",
-    "dest-filename": "a2eb99778fdd9b64b0e469aacba6c6c8d34d7b5aadf51a66c6f78b48eeca720b139d4ed15dfb30fbf6ee9161a8d5a6e006230089cd3af2b72566c3b82169a6c5.tgz",
-    "sha512": "a2eb99778fdd9b64b0e469aacba6c6c8d34d7b5aadf51a66c6f78b48eeca720b139d4ed15dfb30fbf6ee9161a8d5a6e006230089cd3af2b72566c3b82169a6c5"
   },
   {
     "type": "file",
@@ -3438,31 +3312,10 @@
   },
   {
     "type": "file",
-    "url": "https://registry.npmjs.org/fast-string-truncated-width/-/fast-string-truncated-width-3.0.3.tgz",
-    "dest": "flatpak-gjsify-cache/gjsify/tarballs/v1/sha512/d2",
-    "dest-filename": "d238e32042fafb48da8379765d65a2cceeb8fda655b69886137b74660ab1bf40cfbb188c8ef077336e1f0b285950ee0aa262503e3dcb4d25270cfdc6a5dc02d2.tgz",
-    "sha512": "d238e32042fafb48da8379765d65a2cceeb8fda655b69886137b74660ab1bf40cfbb188c8ef077336e1f0b285950ee0aa262503e3dcb4d25270cfdc6a5dc02d2"
-  },
-  {
-    "type": "file",
-    "url": "https://registry.npmjs.org/fast-string-width/-/fast-string-width-3.0.2.tgz",
-    "dest": "flatpak-gjsify-cache/gjsify/tarballs/v1/sha512/81",
-    "dest-filename": "817f0baed34423986af035547d140c6ebe65a5a4b89cc21657eed711b5e4d9bf24890222ce09e5af5d81e1d037644c77df4f337b43b843547e707b6cf24c9426.tgz",
-    "sha512": "817f0baed34423986af035547d140c6ebe65a5a4b89cc21657eed711b5e4d9bf24890222ce09e5af5d81e1d037644c77df4f337b43b843547e707b6cf24c9426"
-  },
-  {
-    "type": "file",
     "url": "https://registry.npmjs.org/fast-uri/-/fast-uri-3.1.2.tgz",
     "dest": "flatpak-gjsify-cache/gjsify/tarballs/v1/sha512/ad",
     "dest-filename": "ad58dfec0ac6dcb4e4f854ba630f355750cbb999756d16cdadebfa4e677ff516aba1e791449840b7b8e0ffa605c5bbc04175026af4a86613cf8faa0ec7ee4a8d.tgz",
     "sha512": "ad58dfec0ac6dcb4e4f854ba630f355750cbb999756d16cdadebfa4e677ff516aba1e791449840b7b8e0ffa605c5bbc04175026af4a86613cf8faa0ec7ee4a8d"
-  },
-  {
-    "type": "file",
-    "url": "https://registry.npmjs.org/fast-wrap-ansi/-/fast-wrap-ansi-0.2.2.tgz",
-    "dest": "flatpak-gjsify-cache/gjsify/tarballs/v1/sha512/ec",
-    "dest-filename": "ec5d8597e4e34527a72ea954dd48d21f48b2aa8a6aa1922eede655a448ab3f68351ad59ad86fde704981760cf7d7e331afe10b725820eaca24a52148422674d9.tgz",
-    "sha512": "ec5d8597e4e34527a72ea954dd48d21f48b2aa8a6aa1922eede655a448ab3f68351ad59ad86fde704981760cf7d7e331afe10b725820eaca24a52148422674d9"
   },
   {
     "type": "file",
@@ -4058,13 +3911,6 @@
     "dest": "flatpak-gjsify-cache/gjsify/tarballs/v1/sha512/e8",
     "dest-filename": "e85973b9b4cb646dc9d9afcd542025784863ceae68c601f268253dc985ef70bb2fa1568726afece715c8ebf5d73fab73ed1f7100eb479d23bfb57b45dd645394.tgz",
     "sha512": "e85973b9b4cb646dc9d9afcd542025784863ceae68c601f268253dc985ef70bb2fa1568726afece715c8ebf5d73fab73ed1f7100eb479d23bfb57b45dd645394"
-  },
-  {
-    "type": "file",
-    "url": "https://registry.npmjs.org/mute-stream/-/mute-stream-3.0.0.tgz",
-    "dest": "flatpak-gjsify-cache/gjsify/tarballs/v1/sha512/76",
-    "dest-filename": "7641093d5bee9f816bcaa0666792a10e8d0af620d70309f4f2d30b0e29cd75104d3dc6040e2598cac2dc73a9379a34cc95b3fd2b2ca5bd1a5de3016dc2b4fdaf.tgz",
-    "sha512": "7641093d5bee9f816bcaa0666792a10e8d0af620d70309f4f2d30b0e29cd75104d3dc6040e2598cac2dc73a9379a34cc95b3fd2b2ca5bd1a5de3016dc2b4fdaf"
   },
   {
     "type": "file",

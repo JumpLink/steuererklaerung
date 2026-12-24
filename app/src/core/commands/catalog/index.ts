@@ -996,11 +996,12 @@ define(
         name: 'classify_documents',
         group: 'dms',
         description:
-            "Classify the entity's documents with the AI classifier — the document type and the field values are read and written back. With dryRun, nothing is written. Needs the LLM and the DMS.",
-        schemaVersion: 1,
+            'Let the AI read the Paperless documents and set the document type that fits each one best. A type stays as it is when the AI is unsure or finds none that fits. With dryRun, nothing is written. Returns what the AI said per document. Needs the LLM and a Paperless connection.',
+        schemaVersion: 2,
         input: s.classifyDocumentsInput,
         effects: 'external',
-        run: (input) =>
+        cancellable: true,
+        run: (input, context) =>
             classifyDocuments({
                 documentIds: input.documentIds,
                 documentTypeId: input.documentTypeId,
@@ -1008,7 +1009,7 @@ define(
                 onlyWrong: input.onlyWrong,
                 dryRun: input.dryRun,
                 limit: input.limit,
-                signal: input.signal as never,
+                signal: context?.signal,
             }),
     }),
 );
@@ -1110,21 +1111,21 @@ define(
         name: 'review_document_metadata',
         group: 'dms',
         description:
-            'Let the AI read the documents and correct their title, correspondent, date and tags in Paperless. With dryRun, nothing is written. Needs the LLM and a Paperless connection.',
-        schemaVersion: 1,
+            'Let the AI read the documents and correct their title, correspondent, document type, date and tags in Paperless; an invoice also gets its invoice fields. A correspondent or type that is missing is created. With dryRun, nothing is written. Returns the changes per document. Needs the LLM and a Paperless connection.',
+        schemaVersion: 2,
         input: s.reviewMetadataInput,
         effects: 'external',
-        run: (input) =>
+        cancellable: true,
+        run: (input, context) =>
             reviewMetadata(loadPaperlessConfig(), {
                 force: input.force,
                 dryRun: input.dryRun,
-                auto: input.auto,
                 from: input.from,
                 to: input.to,
                 documentTypeIds: input.documentTypeIds,
                 limit: input.limit,
                 query: input.query,
-                signal: input.signal as never,
+                signal: context?.signal,
             }),
     }),
 );

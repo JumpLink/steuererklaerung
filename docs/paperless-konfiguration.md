@@ -3,7 +3,7 @@
 Vorgeschlagene Ablagestruktur in Paperless-NGX. Beschrieben ist das **Schema** — welche Tags,
 Korrespondenten und Dokumenttypen es gibt und wozu. Die konkreten numerischen IDs der eigenen
 Instanz (und welcher Tag welche Nummer hat) stehen in der gitignorierten `steuererklaerung.json`
-unter `paperless.tag_ids` / `custom_field_ids` / `document_type_ids`; `paperless list-tags`
+unter `paperless.tag_ids` / `custom_field_ids` / `document_type_ids`; `list_paperless_tags`
 liest sie aus der laufenden Instanz aus.
 
 ## Tags

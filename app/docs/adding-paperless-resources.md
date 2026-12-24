@@ -40,4 +40,4 @@ The Paperless sync config is the `paperless` section of the consolidated `steuer
 1. Add `custom_field_ids.<new_key>` to `CustomFieldIdsSchema` + `DEFAULT_CUSTOM_FIELD_IDS` in `src/core/config/schema/paperless.ts`, and to `paperless.custom_field_ids` in `steuererklaerung.example.json`.
 2. Add entry to RESOURCES in `src/core/actions/paperless/setup.ts` (name + data_type).
 3. If used on import: add param to `ImportAttachmentToPaperlessParams`, extend `applyQontoMetadata` to push the value when ID and value are present, pass from interactive (or other caller).
-4. Run `paperless setup-fields` once to create the field and write the ID into the `paperless` section of `steuererklaerung.json`.
+4. Run `setup_paperless_fields` once to create the field and write the ID into the `paperless` section of `steuererklaerung.json`.

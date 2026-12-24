@@ -38,6 +38,7 @@ import { ensureDemoSeeded } from '../../core/actions/demo-seed.ts';
 import type { ActionDefinition } from '../../core/commands/registry.ts';
 import { TaxModuleOffError } from '../../core/countries/index.ts';
 import { refuseTaxRule } from '../../core/countries/refuse.ts';
+import { untilInterrupted } from './interrupt.ts';
 import { flagSpecsOf, kindOf, numberFromFlag, yargsOptionOf, type FlagSpec } from './catalog-flags.ts';
 
 export const EXIT_DONE = 0;
@@ -351,7 +352,14 @@ async function runChecked(action: ActionDefinition, argv: Record<string, unknown
     // A fresh demo has bookings but no invoices or receipts until it is seeded. A no-op outside the demo.
     // Not before the seed itself: it refuses a target that already holds rows.
     if (action.name !== 'seed_demo') await ensureDemoSeeded();
-    const answer = await runAction(action.name, input, { ...deps.run, origin: 'cli', action });
+    const run = (signal?: AbortSignal) =>
+        runAction(action.name, input, {
+            ...deps.run,
+            origin: 'cli',
+            action,
+            ...(signal ? { context: { signal } } : {}),
+        });
+    const answer = await (action.cancellable ? untilInterrupted(run) : run());
     const reason = action.rejection?.(answer);
     if (reason) {
         deps.err(reason);

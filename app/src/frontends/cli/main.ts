@@ -20,7 +20,7 @@ import { hideBin } from 'yargs/helpers';
 
 import type { CommandModule } from 'yargs';
 
-import { paperlessCommand, elsterCommand, mcpCommand, webCommand, serveCommand } from './index.ts';
+import { elsterCommand, mcpCommand, webCommand, serveCommand } from './index.ts';
 import { catalogCommands, catalogHelp } from './catalog-commands.ts';
 import { installMigrationBackup } from '../../core/actions/backup.ts';
 import { applyDemoEnv } from '../../core/config/demo.ts';
@@ -38,13 +38,7 @@ import { APP_VERSION } from '../desktop/constants.ts';
  * hand-written list of the top-level commands would drift from the one below — and the drift
  * would be invisible, because the parity test would compare the table with the wrong tree.
  */
-export const CLI_COMMAND_MODULES: CommandModule[] = [
-    paperlessCommand,
-    elsterCommand,
-    mcpCommand,
-    webCommand,
-    serveCommand,
-];
+export const CLI_COMMAND_MODULES: CommandModule[] = [elsterCommand, mcpCommand, webCommand, serveCommand];
 
 /** The names the hand-written commands hold at the top level — a generated command may not take one. */
 const CLI_COMMAND_NAMES = CLI_COMMAND_MODULES.flatMap((m) =>
@@ -136,7 +130,7 @@ export function runCli(): void {
     // handlers (and the long-lived MCP stdio server) alive and pumps their I/O.
     //
     // Most commands kick off async work and call process.exit() themselves when it
-    // finishes (directly or via runAndExit), relying on Node keeping its event loop
+    // finishes relying on Node keeping its event loop
     // alive in the meantime. So the loop just runs until that happens — we must NOT
     // quit it merely because parseAsync settled: a synchronous, fire-and-forget
     // handler settles it long before its work (and its process.exit) completes. We

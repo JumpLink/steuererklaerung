@@ -18,6 +18,12 @@ import { z } from 'zod';
 import { IMPORT_FORMATS } from '../../actions/accounts.ts';
 import { EstKindSchema } from '../../config/schema/est.ts';
 
+/** A calendar day as text. */
+export const isoDay = z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .describe('YYYY-MM-DD');
+
 /** A free-form answer map (the assistant's intake answers, the document's field values). */
 export const answersSchema = z.record(z.string(), z.unknown());
 
@@ -269,10 +275,9 @@ export const classifyDocumentsInput = z.object({
     /** Only documents without a document type. */
     unclassified: z.boolean().optional().describe('Only documents that have no document type yet.'),
     /** Skip documents where the AI confirms the current type. */
-    onlyWrong: z.boolean().optional().describe('Skip the documents where the AI confirms the current type.'),
+    onlyWrong: z.boolean().optional().describe('Return only the documents whose type the AI does not confirm.'),
     dryRun: z.boolean().optional().describe('Only report what would change; write nothing.'),
     limit: z.number().optional().describe('The maximum number of documents to look at.'),
-    signal: z.unknown().optional().describe('An abort signal.'),
 });
 
 /** One contract: the fields the owner fills in. */
@@ -349,16 +354,14 @@ export const contractDocumentInput = z.object({
 export const reviewMetadataInput = z.object({
     force: z.boolean().optional().describe('Review the documents again, even if they were reviewed before.'),
     dryRun: z.boolean().optional().describe('Only report what would change; write nothing.'),
-    auto: z.boolean().optional().describe('Run without asking, as the background job does.'),
-    from: z.string().optional().describe('Only the documents added on or after this date (YYYY-MM-DD).'),
-    to: z.string().optional().describe('Only the documents added up to this date (YYYY-MM-DD).'),
+    from: isoDay.optional().describe('Only the documents dated on or after this date (YYYY-MM-DD).'),
+    to: isoDay.optional().describe('Only the documents dated on or before this date (YYYY-MM-DD).'),
     documentTypeIds: z
         .array(z.number())
         .optional()
         .describe('Only the documents of these Paperless document types (their numeric ids).'),
     limit: z.number().optional().describe('The maximum number of documents to look at.'),
     query: z.string().optional().describe('Only the documents matching this Paperless query.'),
-    signal: z.unknown().optional().describe('An abort signal.'),
 });
 
 /** The mail fetch for one entity. */

@@ -27,10 +27,10 @@ export default async () => {
         });
 
         await it('keeps the CLI hint in the message so terminal output is unchanged', async () => {
-            const err = new PaperlessSetupError('x not set. Run "paperless setup-fields" to create and register IDs.', [
+            const err = new PaperlessSetupError('x not set. Run "steuer setup_paperless_fields" to create and register IDs.', [
                 'x',
             ]);
-            expect(err.message.includes('paperless setup-fields')).toBe(true);
+            expect(err.message.includes('steuer setup_paperless_fields')).toBe(true);
             expect(err.name).toBe('PaperlessSetupError');
         });
 
@@ -42,7 +42,7 @@ export default async () => {
         await it('does not claim unrelated failures — a GUI must not offer the wrong door', async () => {
             expect(isPaperlessSetupRequired(new ConfigError('no manifest'))).toBe(false);
             expect(isPaperlessSetupRequired(new Error('network down'))).toBe(false);
-            expect(isPaperlessSetupRequired('paperless setup-fields')).toBe(false);
+            expect(isPaperlessSetupRequired('steuer setup_paperless_fields')).toBe(false);
         });
     });
 
