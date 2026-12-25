@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eu.jumplink.Steuererklaerung\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/steuererklaerung/issues\n"
-"POT-Creation-Date: 2026-12-25 11:56+0100\n"
+"POT-Creation-Date: 2026-12-25 12:20+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -57,6 +57,8 @@ msgid "{label}: request to {host} failed ({error})."
 msgstr ""
 
 #: ../app-android/app/ui/beleg-detail-view.ts:11
+#: src/frontends/desktop/views/scan-camera-page.ts:31
+#: src/frontends/desktop/views/scan-scanner-page.ts:50
 msgid "Back"
 msgstr ""
 
@@ -151,7 +153,7 @@ msgstr ""
 #: ../app-android/app/ui/settings-view.blp:50
 #: src/frontends/desktop/views/aufteilen-dialog.ts:121
 #: src/frontends/desktop/views/beleg-metadaten-dialog.ts:232
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:80
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:114
 #: src/frontends/desktop/views/einstellungen/kinder.ts:174
 #: src/frontends/desktop/views/einstellungen/klassifizierung.ts:223
 #: src/frontends/desktop/views/einstellungen/klassifizierung.ts:317
@@ -2268,6 +2270,26 @@ msgstr ""
 msgid "The passphrase is a common password."
 msgstr ""
 
+#: src/core/clients/escl/client.ts:35 src/core/clients/escl/client.ts:111
+msgid "The scanner does not answer."
+msgstr ""
+
+#: src/core/clients/escl/client.ts:48
+msgid "The scanner sent too much data."
+msgstr ""
+
+#: src/core/clients/escl/client.ts:68
+msgid "The scanner refused the scan (HTTP {status})."
+msgstr ""
+
+#: src/core/clients/escl/client.ts:140
+msgid "The scanner is busy."
+msgstr ""
+
+#: src/core/clients/escl/client.ts:158
+msgid "The scanner sent no page."
+msgstr ""
+
 #: src/core/clients/fints/client.ts:312
 msgid ""
 "The bank does not offer electronic account statements (no HIEKAS in its bank "
@@ -4166,7 +4188,7 @@ msgid "via rule {rule} (catch-all)"
 msgstr ""
 
 #: src/core/elster/zu-pruefen.ts:114
-#: src/frontends/desktop/views/dokumente-view.ts:341
+#: src/frontends/desktop/views/dokumente-view.ts:342
 msgid "via rule {rule}"
 msgstr ""
 
@@ -5729,6 +5751,23 @@ msgstr ""
 msgid "assistant · connections · master data"
 msgstr ""
 
+#: src/frontends/desktop/scan/camera.ts:150
+msgid "This system lacks a part of GStreamer that the camera needs."
+msgstr ""
+
+#: src/frontends/desktop/scan/camera.ts:174
+#: src/frontends/desktop/scan/camera.ts:202
+msgid "The camera cannot be shown."
+msgstr ""
+
+#: src/frontends/desktop/scan/camera.ts:199
+msgid "No camera was found."
+msgstr ""
+
+#: src/frontends/desktop/scan/camera.ts:223
+msgid "The camera gave no picture yet. Try again."
+msgstr ""
+
 #: src/frontends/desktop/scan/model-files.ts:25
 msgid "The files of the scanner are missing in this installation."
 msgstr ""
@@ -6740,13 +6779,13 @@ msgstr ""
 
 #: src/frontends/desktop/views/beleg-eingang-view.ts:225
 #: src/frontends/desktop/views/beleg-eingang-view.ts:395
-#: src/frontends/desktop/views/dokumente-view.ts:345
+#: src/frontends/desktop/views/dokumente-view.ts:346
 msgid "(untitled)"
 msgstr ""
 
 #: src/frontends/desktop/views/beleg-eingang-view.ts:229
 #: src/frontends/desktop/views/beleg-link-dialog.ts:236
-#: src/frontends/desktop/views/dokumente-view.ts:339
+#: src/frontends/desktop/views/dokumente-view.ts:340
 #: src/frontends/desktop/views/rechnung-detail-dialog.ts:156
 #: src/frontends/desktop/views/rechnung-detail-dialog.ts:438
 #: src/frontends/desktop/views/rechnungen-view.ts:687
@@ -7232,109 +7271,134 @@ msgstr ""
 msgid "Reverting failed: {error}"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:27
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:32
 msgid "Colour"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:28
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:33
 msgid "Greyscale"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:29
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:34
 msgid "Black and white"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:30
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:35
 msgid "As photographed"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:56
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:113
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:71
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:147
 #: src/frontends/desktop/views/dokumente-view.ts:136
 #: src/frontends/desktop/views/dokumente-view.ts:160
 msgid "Scan receipt"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:76
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:84
+#: src/frontends/desktop/views/scan-camera-page.ts:23
+msgid "Take photo"
+msgstr ""
+
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:86
+msgid "Use a scanner"
+msgstr ""
+
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:87
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:238
+msgid "Choose photos"
+msgstr ""
+
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:92
+msgid "The camera does not work"
+msgstr ""
+
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:110
 msgid "The page as it will be saved"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:79
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:113
 msgid "No paper was found. Drag the corners into place."
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:81
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:115
 msgid "Corners"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:81
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:115
 msgid "Change the crop"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:83
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:117
 msgid "Automatic"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:114
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:148
 msgid ""
 "The app finds the paper in the photo, straightens it and reads its text on "
 "this device."
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:117
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:191
-msgid "Choose photos"
-msgstr ""
-
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:140
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:183
 msgid "Whole photo"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:145
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:188
 msgid "Rotate left"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:146
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:189
 msgid "Rotate right"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:148
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:191
 msgid "Remove page"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:171
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:214
 msgid "Look of the page"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:189
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:236
 msgid "Photos"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:200
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:252
+msgid "Scanning …"
+msgstr ""
+
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:256
+msgid "Scanning … {number} done"
+msgstr ""
+
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:261
+msgid "The scan did not work"
+msgstr ""
+
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:276
 msgid "Looking for the paper …"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:210
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:286
 msgid "Not every photo could be added"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:282
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:360
 msgid "Could not show the page"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:296
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:374
 msgid "Page {number}"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:301
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:387
 msgid "Add pages"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:310
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:396
 msgid "Reading the text of page {number} of {count} …"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:312
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:398
 #: src/frontends/desktop/views/kontakt-form-dialog.ts:110
 #: src/frontends/desktop/views/projekt-form-dialog.ts:165
 #: src/frontends/desktop/views/rechnung-form-dialog.ts:426
@@ -7342,23 +7406,23 @@ msgstr ""
 msgid "Saving …"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:314
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:400
 msgid "Scan {date}"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:322
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:407
 msgid "The receipt could not be saved"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:328
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:413
 msgid "Discard this scan?"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:329
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:414
 msgid "The pages have not been saved yet."
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:330
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:415
 #: src/frontends/desktop/views/einstellungen/geraete.ts:148
 #: src/frontends/desktop/views/einstellungen/geraete.ts:163
 #: src/frontends/desktop/views/rechnung-versand-dialog.ts:282
@@ -7492,7 +7556,7 @@ msgstr ""
 
 #: src/frontends/desktop/views/dokumente-view.ts:171
 #: src/frontends/desktop/views/dokumente-view.ts:193
-#: src/frontends/desktop/views/dokumente-view.ts:323
+#: src/frontends/desktop/views/dokumente-view.ts:324
 msgid "Classify documents"
 msgstr ""
 
@@ -7515,7 +7579,7 @@ msgid "Start"
 msgstr ""
 
 #: src/frontends/desktop/views/dokumente-view.ts:194
-#: src/frontends/desktop/views/dokumente-view.ts:324
+#: src/frontends/desktop/views/dokumente-view.ts:325
 msgid "Reading each document and choosing the best document type …"
 msgstr ""
 
@@ -7540,7 +7604,7 @@ msgid "Reviewing titles, correspondents and dates for each document …"
 msgstr ""
 
 #: src/frontends/desktop/views/dokumente-view.ts:220
-#: src/frontends/desktop/views/dokumente-view.ts:325
+#: src/frontends/desktop/views/dokumente-view.ts:326
 msgid "Documents already processed keep their changes when you cancel."
 msgstr ""
 
@@ -7568,14 +7632,14 @@ msgstr ""
 msgid "Add receipts"
 msgstr ""
 
-#: src/frontends/desktop/views/dokumente-view.ts:334
+#: src/frontends/desktop/views/dokumente-view.ts:335
 #: src/frontends/desktop/views/konten-view.ts:700
 msgid "{n} transaction"
 msgid_plural "{n} transactions"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/frontends/desktop/views/dokumente-view.ts:335
+#: src/frontends/desktop/views/dokumente-view.ts:336
 msgid "no transaction"
 msgstr ""
 
@@ -13315,6 +13379,43 @@ msgstr ""
 
 #: src/frontends/desktop/views/regel-aus-auswahl-dialog.ts:256
 msgid "Rule already existed: “{pattern}” → {category}"
+msgstr ""
+
+#: src/frontends/desktop/views/scan-camera-page.ts:21
+msgid "Picture of the camera"
+msgstr ""
+
+#: src/frontends/desktop/views/scan-camera-page.ts:24
+msgid "Other camera"
+msgstr ""
+
+#: src/frontends/desktop/views/scan-scanner-page.ts:27
+msgid "Scanners in your network"
+msgstr ""
+
+#: src/frontends/desktop/views/scan-scanner-page.ts:28
+msgid ""
+"Works with scanners that support AirScan (eSCL). Put the paper in first."
+msgstr ""
+
+#: src/frontends/desktop/views/scan-scanner-page.ts:32
+msgid "Address, for example 192.168.1.20"
+msgstr ""
+
+#: src/frontends/desktop/views/scan-scanner-page.ts:37
+msgid "Search again"
+msgstr ""
+
+#: src/frontends/desktop/views/scan-scanner-page.ts:42
+msgid "Not in the list?"
+msgstr ""
+
+#: src/frontends/desktop/views/scan-scanner-page.ts:61
+msgid "Searching …"
+msgstr ""
+
+#: src/frontends/desktop/views/scan-scanner-page.ts:73
+msgid "No scanner answered"
 msgstr ""
 
 #: src/frontends/desktop/views/setup-assistant.ts:65

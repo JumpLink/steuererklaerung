@@ -1,5 +1,5 @@
 /**
- * Scan a receipt: photos in, one PDF with text out.
+ * Scan a receipt: pages from the camera, a scanner or photos in, one PDF with text out.
  *
  * Every photo is cropped, straightened and cleaned on its own first, so most of the time there is
  * nothing left to do but save. What came out wrong can be corrected: the corners, the rotation and the
@@ -12,16 +12,21 @@ import GLib from '@girs/glib-2.0';
 import Gtk from '@girs/gtk-4.0';
 import { isWhole, LOOKS, turnedBy, WHOLE, type Look } from '@steuererklaerung/scan';
 
+import { scanPages } from '../../../core/clients/escl/index.ts';
 import type { AppEntity } from '../entities.ts';
 import { errorText } from '../error-text.ts';
 import { _, fmt } from '../i18n.ts';
+import { hasCamera } from '../scan/camera.ts';
 import { scanChannel } from '../scan/channel.ts';
 import { ScanDraft, type DraftPage } from '../scan/draft.ts';
 import type { Picture, ScanApi } from '../scan/protocol.ts';
 import { CornerEditor } from '../widgets/corner-editor.ts';
+import { menuItem } from '../widgets/responsive.ts';
 import { WorkerClient } from '../worker/client.ts';
 import { pickFiles, storeReceipts, type UploadOutcome } from './beleg-upload.ts';
 import { confirmDialog, errorDialog } from './dialogs.ts';
+import { ScanCameraPage } from './scan-camera-page.ts';
+import { ScanScannerPage } from './scan-scanner-page.ts';
 
 const LOOK_LABELS: Record<Look, string> = {
     colour: _('Colour'),
@@ -29,6 +34,16 @@ const LOOK_LABELS: Record<Look, string> = {
     'black-white': _('Black and white'),
     photo: _('As photographed'),
 };
+
+/** What fills the dialog. */
+type View = 'start' | 'camera' | 'scanner' | 'busy' | 'edit';
+
+/** A way to get pages. */
+interface Source {
+    label: string;
+    iconName: string;
+    run: () => void;
+}
 
 const THUMB = { width: 40, height: 52 };
 
@@ -56,11 +71,30 @@ export class BelegScanDialog {
     private readonly dialog = new Adw.Dialog({ title: _('Scan receipt'), contentWidth: 640, contentHeight: 760 });
     private readonly worker = new WorkerClient<ScanApi>(scanChannel);
     private readonly draft = new ScanDraft(this.worker);
+    /** Aborted when the dialog closes, which also stops a scanner that is still at work. */
+    private readonly closing = new AbortController();
     private current: DraftPage | null = null;
     /** Counts the previews asked for, so that a late one does not replace a newer one. */
     private asked = 0;
     /** True while the controls are set from the page, which must not count as a change of it. */
     private filling = false;
+
+    private readonly sources: readonly Source[] = [
+        ...(hasCamera()
+            ? [{ label: _('Take photo'), iconName: 'camera-photo-symbolic', run: () => this.openCamera() }]
+            : []),
+        { label: _('Use a scanner'), iconName: 'scanner-symbolic', run: () => this.openScanner() },
+        { label: _('Choose photos'), iconName: 'document-open-symbolic', run: () => void this.choosePhotos() },
+    ];
+    private readonly camera = new ScanCameraPage({
+        onPhoto: (photo) => void this.addPhotos([photo]),
+        onBack: () => this.showPage(this.current),
+        onError: (message) => void this.fail(_('The camera does not work'), message),
+    });
+    private readonly scanner = new ScanScannerPage({
+        onScanner: (url) => void this.scan(url),
+        onBack: () => this.showPage(this.current),
+    });
 
     private readonly stack = new Gtk.Stack({ vexpand: true });
     private readonly busyLabel = new Gtk.Label({ cssClasses: ['dim-label'], wrap: true });
@@ -112,11 +146,18 @@ export class BelegScanDialog {
             iconName: 'camera-photo-symbolic',
             title: _('Scan receipt'),
             description: _('The app finds the paper in the photo, straightens it and reads its text on this device.'),
-            child: new Gtk.Box({ halign: Gtk.Align.CENTER }),
         });
-        const choose = textButton(_('Choose photos'), () => void this.choosePhotos());
-        choose.set_css_classes(['suggested-action', 'pill']);
-        (start.get_child() as Gtk.Box).append(choose);
+        const ways = new Gtk.Box({
+            orientation: Gtk.Orientation.VERTICAL,
+            spacing: 12,
+            halign: Gtk.Align.CENTER,
+        });
+        this.sources.forEach(({ label, run }, i) => {
+            const button = textButton(label, run);
+            button.set_css_classes(i === 0 ? ['suggested-action', 'pill'] : ['pill']);
+            ways.append(button);
+        });
+        start.set_child(ways);
 
         const busy = new Gtk.Box({
             orientation: Gtk.Orientation.VERTICAL,
@@ -134,6 +175,8 @@ export class BelegScanDialog {
         edit.append(this.views);
 
         this.stack.add_named(start, 'start');
+        this.stack.add_named(this.camera.widget, 'camera');
+        this.stack.add_named(this.scanner.widget, 'scanner');
         this.stack.add_named(busy, 'busy');
         this.stack.add_named(edit, 'edit');
 
@@ -180,7 +223,11 @@ export class BelegScanDialog {
             this.notFound.set_revealed(false);
         };
         this.dialog.connect('close-attempt', () => void this.confirmClose());
-        this.dialog.connect('closed', () => this.worker.close());
+        this.dialog.connect('closed', () => {
+            this.closing.abort();
+            this.camera.stop();
+            this.worker.close();
+        });
     }
 
     // ── Pages ───────────────────────────────────────────────────────────────────────────────────
@@ -191,15 +238,44 @@ export class BelegScanDialog {
         await this.addPhotos(await pickFiles(this.parent, _('Choose photos'), filter));
     }
 
+    private openCamera(): void {
+        this.show('camera');
+        void this.camera.start();
+    }
+
+    private openScanner(): void {
+        this.show('scanner');
+        void this.scanner.search();
+    }
+
+    private async scan(url: string): Promise<void> {
+        this.showBusy(_('Scanning …'));
+        try {
+            const pages = await scanPages(
+                url,
+                (number) => this.showBusy(fmt(_('Scanning … {number} done'), { number })),
+                this.closing.signal,
+            );
+            if (!this.closing.signal.aborted) await this.addPhotos(pages, { whole: true });
+        } catch (err) {
+            if (!this.closing.signal.aborted) await this.fail(_('The scan did not work'), errorText(err));
+        }
+    }
+
+    private async fail(heading: string, message: string): Promise<void> {
+        this.showPage(this.current);
+        await errorDialog(this.dialog, heading, message);
+    }
+
     /** Add photos as pages. One that cannot be read does not stop the others. */
-    async addPhotos(files: readonly (string | Uint8Array)[]): Promise<void> {
+    async addPhotos(files: readonly (string | Uint8Array)[], { whole = false } = {}): Promise<void> {
         if (files.length === 0) return;
         const failed: string[] = [];
         let added: DraftPage | null = null;
         for (const file of files) {
             this.showBusy(_('Looking for the paper …'));
             try {
-                const page = await this.draft.add(file);
+                const page = await this.draft.add(file, { whole });
                 added ??= page;
             } catch (err) {
                 failed.push(errorText(err));
@@ -235,27 +311,29 @@ export class BelegScanDialog {
 
     // ── What is shown ───────────────────────────────────────────────────────────────────────────
 
+    private show(view: View): void {
+        if (view !== 'camera') this.camera.stop();
+        this.stack.set_visible_child_name(view);
+        this.tools.set_visible(view === 'edit');
+        this.save.set_visible(view === 'edit');
+        this.dialog.set_can_close(view !== 'busy' && this.draft.pages.length === 0);
+    }
+
     private showBusy(text: string): void {
         this.busyLabel.set_label(text);
-        this.stack.set_visible_child_name('busy');
-        this.tools.set_visible(false);
-        this.save.set_visible(false);
-        this.dialog.set_can_close(false);
+        this.show('busy');
     }
 
     private showPage(page: DraftPage | null): void {
         this.current = page;
-        this.stack.set_visible_child_name(page ? 'edit' : 'start');
-        this.tools.set_visible(page !== null);
-        this.save.set_visible(page !== null);
-        this.dialog.set_can_close(page === null);
+        this.show(page ? 'edit' : 'start');
         if (!page) return;
         this.filling = true;
         this.look.set_selected(LOOKS.indexOf(page.edit.look));
         this.filling = false;
         this.editor.show(texture(page.photo), page.edit.corners);
         this.automatic.set_sensitive(page.found !== null);
-        const undecided = page.found === null && isWhole(page.edit.corners);
+        const undecided = page.unsure && isWhole(page.edit.corners);
         this.notFound.set_revealed(undecided);
         this.fillStrip();
         this.result.set_paintable(null);
@@ -298,7 +376,15 @@ export class BelegScanDialog {
             button.connect('clicked', () => this.showPage(page));
             this.strip.append(button);
         });
-        this.strip.append(iconButton('list-add-symbolic', _('Add pages'), () => void this.choosePhotos()));
+        this.strip.append(this.addMenu());
+    }
+
+    private addMenu(): Gtk.MenuButton {
+        const popover = new Gtk.Popover({ cssClasses: ['menu'] });
+        const list = new Gtk.Box({ orientation: Gtk.Orientation.VERTICAL });
+        for (const source of this.sources) list.append(menuItem(popover, source));
+        popover.set_child(list);
+        return new Gtk.MenuButton({ iconName: 'list-add-symbolic', tooltipText: _('Add pages'), popover });
     }
 
     // ── The end ─────────────────────────────────────────────────────────────────────────────────
@@ -318,8 +404,7 @@ export class BelegScanDialog {
             this.dialog.force_close();
             this.onStored(outcome);
         } catch (err) {
-            this.showPage(this.current);
-            await errorDialog(this.dialog, _('The receipt could not be saved'), errorText(err));
+            await this.fail(_('The receipt could not be saved'), errorText(err));
         }
     }
 

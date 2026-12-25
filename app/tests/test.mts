@@ -155,6 +155,7 @@ import paperlessErklaerung from './unit/dokumentregeln/paperless-erklaerung.test
 import dokumentRegelnFlow from './unit/dokumentregeln/dokumentregeln-flow.test.ts';
 import mailEingangMime from './unit/mail-eingang/mime.test.ts';
 import mailEingangAbruf from './unit/mail-eingang/abruf.test.ts';
+import esclClient from './unit/clients/escl.test.ts';
 import imapClient from './unit/clients/imap-client.test.ts';
 import elsterSection from './unit/config/elster-section.test.ts';
 import slug from './unit/config/slug.test.ts';
@@ -445,6 +446,7 @@ run({
     dokumentRegelnFlow,
     mailEingangMime,
     mailEingangAbruf,
+    esclClient,
     imapClient,
     elsterSection,
     slug,
