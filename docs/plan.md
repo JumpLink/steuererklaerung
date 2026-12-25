@@ -15,6 +15,5 @@ The roles, joining, writing from a copy and the desktop app are done; the ADR de
 
 ## 2. Backlog
 
-#295 (a host-installed Claude Code from the Flatpak), #160, #159, #158 (tax office queries, objections,
-receipts through ERiC), #63 to #66 (ELSTER mailbox and data retrieval), #55 (ARM), #60 and #61
-(edition badges), #92, #161.
+#295 (a host-installed Claude Code from the Flatpak), #159, #158 (objections, receipts through ERiC),
+#63 to #66 (ELSTER mailbox and data retrieval), #55 (ARM), #61 (edition badges), #92, #161.

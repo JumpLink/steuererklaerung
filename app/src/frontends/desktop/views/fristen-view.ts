@@ -19,7 +19,10 @@ import Gtk from '@girs/gtk-4.0';
 
 import { deDate, eur } from '../../../core/lib/format.ts';
 import type { AppEntity } from '../entities.ts';
+import { filingEventLabel } from '../../../core/actions/filing-events.ts';
+import { runAction } from '../../../core/commands/catalog/run.ts';
 import {
+    type FilingEventItem,
     type FristenData,
     loadFristen,
     type OffeneSteuerzahlung,
@@ -29,6 +32,9 @@ import {
 import { showToast } from '../toast.ts';
 import { amountLabel, cappedDescription, GroupRows, LoadToken, loadIntoStack, markup } from './util.ts';
 import { rowActions, phoneRowActions } from '../widgets/responsive.ts';
+import { errorDialog } from './dialogs.ts';
+import { BhFilingEventDialog } from './filing-event-dialog.ts';
+import { errorText } from '../error-text.ts';
 import { BhFristErledigenDialog, type FristAction, type FristTarget } from './frist-erledigen-dialog.ts';
 import { _, _n, fmt } from '../i18n.ts';
 
@@ -63,19 +69,23 @@ export class BhFristenView extends Adw.Bin {
     });
     private readonly token = new LoadToken();
 
+    private readonly letters = new Adw.PreferencesGroup({ title: _('From the tax office') });
     private readonly zahlungen = new Adw.PreferencesGroup({ title: _('Open tax payments') });
     private readonly termine = new Adw.PreferencesGroup({ title: _('Upcoming tax dates') });
     private readonly posten = new Adw.PreferencesGroup({ title: _('Open items') });
+    private readonly lettersRows: GroupRows;
     private readonly zahlungenRows: GroupRows;
     private readonly termineRows: GroupRows;
     private readonly postenRows: GroupRows;
-    /** The three layers' descriptions, each under the phone's two-line cap (set once, used per fill). */
+    /** The layers' descriptions, each under the phone's two-line cap (set once, used per fill). */
+    private readonly lettersDescription: ReturnType<typeof cappedDescription>;
     private readonly zahlungenDescription: ReturnType<typeof cappedDescription>;
     private readonly termineDescription: ReturnType<typeof cappedDescription>;
     private readonly postenDescription: ReturnType<typeof cappedDescription>;
 
     constructor() {
         super();
+        this.lettersDescription = cappedDescription(this.letters);
         this.zahlungenDescription = cappedDescription(this.zahlungen);
         this.termineDescription = cappedDescription(this.termine);
         this.postenDescription = cappedDescription(this.posten);
@@ -92,8 +102,17 @@ export class BhFristenView extends Adw.Bin {
         this.stack.add_named(this.errorPage, 'error');
 
         const box = new Gtk.Box({ orientation: Gtk.Orientation.VERTICAL, spacing: 18 });
-        // Money the tax office is already waiting for comes first — it is the only layer that
-        // accrues Säumniszuschläge.
+        // A letter comes first: its deadline is set by the tax office and ends a right (to object, to
+        // explain). Then the money it is waiting for, which accrues Säumniszuschläge.
+        const add = new Gtk.Button({
+            iconName: 'list-add-symbolic',
+            tooltipText: _('Add a letter or note'),
+            valign: Gtk.Align.CENTER,
+            cssClasses: ['flat'],
+        });
+        add.connect('clicked', () => this.openLetter(null));
+        this.letters.set_header_suffix(add);
+        box.append(this.letters);
         box.append(this.zahlungen);
         box.append(this.termine);
         box.append(this.posten);
@@ -111,6 +130,7 @@ export class BhFristenView extends Adw.Bin {
             'content',
         );
 
+        this.lettersRows = new GroupRows(this.letters);
         this.zahlungenRows = new GroupRows(this.zahlungen);
         this.termineRows = new GroupRows(this.termine);
         this.postenRows = new GroupRows(this.posten);
@@ -123,6 +143,7 @@ export class BhFristenView extends Adw.Bin {
     }
 
     private fill(data: FristenData): void {
+        this.fillLetters(data.letters, data.errors.letters);
         this.fillZahlungen(data.steuerzahlungen, data.errors.steuerzahlungen);
         this.fillTermine(data.steuertermine, data.errors.steuertermine);
         this.fillPosten(data.openItems, data.errors.openItems);
@@ -131,8 +152,7 @@ export class BhFristenView extends Adw.Bin {
     /**
      * A layer that failed says so IN PLACE, rather than blanking the view.
      *
-     * The three layers have independent sources — Paperless, the ELSTER configs, the filing
-     * register — so one being unreachable is a hole, not a broken screen. Saying which one is out
+     * The layers have independent sources — Paperless, the ELSTER configs, the filing register — so one being unreachable is a hole, not a broken screen. Saying which one is out
      * also tells the user which numbers they should not trust right now.
      */
     private errorRow(message: string): Adw.ActionRow {
@@ -140,6 +160,71 @@ export class BhFristenView extends Adw.Bin {
         row.set_subtitle_lines(0);
         row.add_prefix(new Gtk.Image({ iconName: 'dialog-warning-symbolic', cssClasses: ['warning'] }));
         return row;
+    }
+
+    // ── Schreiben, Bescheide, Notizen ─────────────────────────────────────────────────────────
+
+    private fillLetters(items: FilingEventItem[], error?: string): void {
+        this.lettersRows.clear();
+        this.lettersDescription.set(
+            _(
+                'Letters and notices about filed returns, and what to do differently in the next one. The end of an objection period is estimated — check the instructions in the notice.',
+            ),
+        );
+        if (error) {
+            this.lettersRows.add(this.errorRow(error));
+            return;
+        }
+        if (items.length === 0) {
+            this.lettersRows.add(this.emptyRow(_('Nothing to answer or check')));
+            return;
+        }
+        for (const item of items) {
+            const sub = [
+                item.entityName,
+                filingEventLabel(item.type),
+                item.dueDate ? fmt(_('due {date}'), { date: deDate(item.dueDate) }) : null,
+                item.note,
+            ].filter(Boolean);
+            const row = new Adw.ActionRow({
+                title: markup(item.filing),
+                subtitle: markup(sub.join('  ·  ')),
+                activatable: true,
+            });
+            row.set_subtitle_lines(0);
+            row.connect('activated', () => this.openLetter(item));
+            if (item.dueDate) {
+                const u = urgency(item.daysUntil, item.overdue);
+                row.add_suffix(
+                    new Gtk.Label({ label: u.text, cssClasses: ['caption', u.css], valign: Gtk.Align.CENTER }),
+                );
+            }
+            const done = new Gtk.Button({ label: _('Done'), valign: Gtk.Align.CENTER });
+            done.connect('clicked', () => void this.closeLetter(item));
+            const cluster = rowActions([]);
+            cluster.append(done);
+            phoneRowActions(cluster);
+            row.add_suffix(cluster);
+            this.lettersRows.add(row);
+        }
+    }
+
+    private openLetter(item: FilingEventItem | null): void {
+        new BhFilingEventDialog(item, (message) => {
+            showToast(message);
+            this.reloadSelf();
+        }).open(this);
+    }
+
+    private async closeLetter(item: FilingEventItem): Promise<void> {
+        try {
+            const closedAt = new Date().toISOString().slice(0, 10);
+            await runAction('update_filing_event', { id: item.id, closedAt }, { origin: 'desktop' });
+            showToast(_('Marked as done'));
+            this.reloadSelf();
+        } catch (err) {
+            void errorDialog(this, _('Could not save'), errorText(err));
+        }
     }
 
     // ── Offene Steuerzahlungen ────────────────────────────────────────────────────────────────

@@ -10,6 +10,8 @@
  */
 
 import { listFilings } from '../../../core/actions/filings.ts';
+import { manifestEntities } from '../../../core/actions/steuerzahlungen.ts';
+import { abgabeLabel } from '../../../core/elster/splitbuchung.ts';
 import { runAction } from '../../../core/commands/catalog/run.ts';
 import type { Filing, FilingInput } from '@steuererklaerung/store';
 
@@ -23,4 +25,15 @@ export async function saveFiling(input: FilingInput): Promise<Filing> {
 /** Every register entry, newest period first. */
 export function loadFilings(opts: { entityId?: string; year?: number } = {}): Filing[] {
     return listFilings(opts);
+}
+
+/** The filed returns a letter can be about, newest period first. */
+export function loadFilingChoices(): (Pick<Filing, 'entityId' | 'kind' | 'period'> & { label: string })[] {
+    const entities = manifestEntities();
+    return listFilings()
+        .filter((f) => f.filedAt)
+        .map(({ entityId, kind, period }) => {
+            const name = entities.find((e) => e.ids.includes(entityId))?.entityName ?? entityId;
+            return { entityId, kind, period, label: `${abgabeLabel(kind, period)} · ${name}` };
+        });
 }

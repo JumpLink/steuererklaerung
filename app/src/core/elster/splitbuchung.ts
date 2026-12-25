@@ -327,6 +327,13 @@ const JAHRES_ABGABEN: Record<string, string> = {
     gewst: 'Gewerbesteuererklärung',
 };
 
+/** A filing by its name, e.g. "USt-Voranmeldung Q2/2026". */
+export function abgabeLabel(kind: string, period: string): string {
+    if (kind === 'ustva') return `USt-Voranmeldung ${zeitraumLabel(period)}`;
+    if (kind === 'est') return `Einkommensteuererklärung ${period}`;
+    return `${JAHRES_ABGABEN[kind] ?? kind} ${period}`;
+}
+
 /**
  * The filed returns a split (or its removal) of a booking on `datum` touches: the Voranmeldung of the
  * booking's month or quarter and the year's EÜR, USt-Jahreserklärung, Feststellung and GewSt. Only
@@ -339,9 +346,9 @@ export function betroffeneAbgaben(datum: string, abgaben: readonly Abgabe[]): Ab
     for (const a of abgaben) {
         if (!a.filedAt) continue;
         if (a.kind === 'ustva' && ustva.has(a.period)) {
-            out.push({ kind: a.kind, period: a.period, label: `USt-Voranmeldung ${zeitraumLabel(a.period)}` });
+            out.push({ kind: a.kind, period: a.period, label: abgabeLabel(a.kind, a.period) });
         } else if (JAHRES_ABGABEN[a.kind] && a.period === jahr) {
-            out.push({ kind: a.kind, period: a.period, label: `${JAHRES_ABGABEN[a.kind]} ${jahr}` });
+            out.push({ kind: a.kind, period: a.period, label: abgabeLabel(a.kind, jahr) });
         }
     }
     return out;

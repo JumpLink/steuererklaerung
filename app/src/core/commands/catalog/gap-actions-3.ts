@@ -67,7 +67,8 @@ import { customerContacts, importTimeRows, matchProjectToContact, parseLegacyTim
 import { getOutgoingInvoicePdfBytes, getOutgoingInvoiceXml } from '../../actions/outgoing-invoices.ts';
 import { exportAufgabeAnlagen } from '../../actions/elster/aufgabe-anlagen.ts';
 import { listOpenItems } from '../../actions/fristen.ts';
-import { buildFristenReminder } from '../../actions/fristen-reminder.ts';
+import { listFilingEvents } from '../../actions/filing-events.ts';
+import { buildFristenReminder, reminderItem } from '../../actions/fristen-reminder.ts';
 import { sendDesktopNotification } from '../../notify/desktop.ts';
 import { loadPaperlessConfig } from '../../config/index.ts';
 import { loadManifest } from '../../config/manifest.ts';
@@ -710,7 +711,7 @@ const GAP_ACTIONS_3 = {
         group: 'workspace',
         name: 'notify_deadlines',
         description:
-            'Notify about the deadlines that are due: the overdue ones and the ones due within the lead window. Sends a desktop notification on this machine. Returns what is due and whether the notification was sent; an undelivered one fails with its text.',
+            'Notify about the open items and the letters and notices from the tax office that are due: the overdue ones and the ones due within the lead window. Sends a desktop notification on this machine. Returns what is due and whether the notification was sent; an undelivered one fails with its text.',
         schemaVersion: 1,
         input: z.object({
             leadDays: z
@@ -729,7 +730,7 @@ const GAP_ACTIONS_3 = {
         effects: 'local',
         onCopy: 'here',
         run: async (input) => {
-            const items = await listOpenItems();
+            const items = [...(await listOpenItems()), ...listFilingEvents({ open: true }).map(reminderItem)];
             const reminder = buildFristenReminder(items, { leadDays: input.leadDays });
             if (!reminder) {
                 return { due: 0, overdue: 0, dueSoon: 0, notified: false, message: 'Nichts fällig.' };

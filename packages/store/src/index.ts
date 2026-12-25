@@ -81,6 +81,9 @@ export * from "./filings/signoffs.ts";
 // Filing-document links (Bescheide / Finanzamt letters / proofs attached to a register entry)
 export * from "./filings/documents.ts";
 
+// What happens to a filing after it was sent (letters, notices, notes for the next return)
+export * from "./filings/events.ts";
+
 // Assessed tax key figures per Veranlagungsjahr (zvE read off a Steuerbescheid, with its document)
 export * from "./tax/types.ts";
 export * from "./tax/repo.ts";

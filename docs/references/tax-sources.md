@@ -376,6 +376,25 @@ keine Steuer; die App rechnet **nur die Regelverjährung** und nennt das Ergebni
 
 ---
 
+## Einspruchsfrist nach einem Steuerbescheid (§§ 108, 122, 122a, 355 AO)
+
+Code: `app/src/core/elster/einspruchsfrist.ts`. Abrufstand: **2026-12-25**. Das Ergebnis ist eine **Schätzung** aus
+dem Datum des Bescheids; maßgeblich ist die Rechtsbehelfsbelehrung. Eine von Hand eingetragene Frist geht vor.
+
+| Annahme | Regel der App | Art | Grundlage |
+|---|---|---|---|
+| Bekanntgabe | am **vierten Tag** nach Aufgabe zur Post, elektronischer Übermittlung oder Bereitstellung zum Abruf | Gesetz | [§ 122 Abs. 2 Nr. 1, Abs. 2a AO](https://www.gesetze-im-internet.de/ao_1977/__122.html), [§ 122a Abs. 4 AO](https://www.gesetze-im-internet.de/ao_1977/__122a.html) |
+| Beginn dieser Regel | Bescheide **ab 2025**; für ältere schätzt die App nicht, sondern verlangt die Frist | Gesetz | [Art. 97 § 1 Abs. 15 EGAO](https://www.gesetze-im-internet.de/aoeg_1977/BJNR033419976.html): „… die nach dem 31. Dezember 2024 zur Post gegeben, elektronisch übermittelt oder elektronisch zum Abruf bereit gestellt werden." |
+| Länge | **ein Monat** nach Bekanntgabe; fehlt der Tag im Folgemonat, dessen letzter Tag | Gesetz | [§ 355 Abs. 1 AO](https://www.gesetze-im-internet.de/ao_1977/__355.html), § 108 Abs. 1 AO mit § 188 BGB |
+| Wochenende | der vierte Tag und das Fristende rücken von Samstag und Sonntag auf den Montag | Gesetz | [§ 108 Abs. 3 AO](https://www.gesetze-im-internet.de/ao_1977/__108.html); für den vierten Tag [AEAO zu § 108](https://ao.bundesfinanzministerium.de/ao/2026/Abgabenordnung/Dritter-Teil/Erster-Abschnitt/Vierter-Unterabschnitt/Paragraf-108/inhalt.html) und BFH vom 14.10.2003, IX R 68/98 |
+| Feiertage | **nicht berücksichtigt**; sie verschieben das Ende nur nach hinten, die App nennt also höchstens einen zu frühen Tag | App-Wahl, vorsichtig | § 108 Abs. 3 AO |
+| Tag der Aufgabe | das **Datum auf dem Bescheid** | App-Wahl | Der wirkliche Tag steht nicht im Bescheid. Kommt er später an, läuft die Frist länger (§ 122 Abs. 2 AO). |
+
+Für eine Steueranmeldung (USt-Voranmeldung, USt-Jahreserklärung) ohne Bescheid beginnt die Frist mit ihrem Eingang
+beim Finanzamt (§ 355 Abs. 1 Satz 2 AO); diese Frist rechnet die App nicht.
+
+---
+
 ## Vorsteuer ohne Zahlung (Verrechnung)
 
 Code: `app/src/core/elster/vorsteuer-ohne-zahlung.ts`, Config `adjustments.vorsteuer_ohne_zahlung`

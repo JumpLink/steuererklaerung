@@ -22,7 +22,7 @@ import { listFilings } from './filings.ts';
  * the amounts still surface (from the register alone), only entity names / Dauerfrist flags
  * fall back to their defaults.
  */
-function manifestEntities(): SteuerzahlungEntity[] {
+export function manifestEntities(): SteuerzahlungEntity[] {
     const entities: SteuerzahlungEntity[] = [];
     try {
         for (const e of resolveEntities(loadManifest())) {

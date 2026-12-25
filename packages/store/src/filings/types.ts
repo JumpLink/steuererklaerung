@@ -124,3 +124,36 @@ export interface FilingDocumentInput {
     role?: string;
     note?: string | null;
 }
+
+/**
+ * What can happen to a filing after it was sent: `query` = the tax office asks something and sets a
+ * deadline, `notice` = the Bescheid, which can be objected to until a deadline, `next-year` = what the
+ * next return has to do differently.
+ */
+export const FILING_EVENT_TYPES = ['query', 'notice', 'next-year'] as const;
+export type FilingEventType = (typeof FILING_EVENT_TYPES)[number];
+
+/** One entry of a filing's timeline (schema v31). The filing is named by (entityId, kind, period). */
+export interface FilingEvent {
+    id: string;
+    entityId: string;
+    kind: string;
+    period: string;
+    type: FilingEventType;
+    /** The date on the letter, or the day a note was made (YYYY-MM-DD). */
+    date: string;
+    /** Answer or object by this day (YYYY-MM-DD), or null when there is no deadline. */
+    dueDate: string | null;
+    /** The letter, as in {@link FilingDocument.documentRef}. */
+    documentRef: string | null;
+    note: string | null;
+    /** The day it was dealt with (YYYY-MM-DD), or null while it is open. */
+    closedAt: string | null;
+    createdAt: string;
+    updatedAt: string;
+}
+
+export type NewFilingEvent = Pick<FilingEvent, 'id' | 'entityId' | 'kind' | 'period' | 'type' | 'date'> &
+    Partial<Pick<FilingEvent, 'dueDate' | 'documentRef' | 'note'>>;
+
+export type FilingEventPatch = Partial<Pick<FilingEvent, 'dueDate' | 'note' | 'closedAt'>>;

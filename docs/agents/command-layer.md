@@ -136,10 +136,10 @@ states it is in:
 | `generated` | the MCP server **generates** a tool from the catalog action: same name, same description, same zod input schema, same effects. |
 | `exempt: '<reason>'` | the action is deliberately **not** exposed. The reason is written down in the table. |
 
-The table has **328 entries** — one per catalog action (181 writes and 147 reads), and a test fails if
+The table has **332 entries** — one per catalog action (184 writes and 148 reads), and a test fails if
 an action is missing from it or an entry points at nothing. The current split:
 
-- **298 `generated`** — the rest, including the read actions.
+- **303 `generated`** — the rest, including the read actions.
 - **29 `exempt`** — `analyze_receipt`, `pair_device`, `update_device`, `revoke_device`, `join_device`, `become_main_device`, `discard_pending_change`, `sign_off_filing`, `submit_filing`, `save_entity_dms`, `connect_qonto`,
   `connect_fints`, `save_app_settings`, `patch_user_settings`, `decide_approval_request`,
   `acknowledge_privacy`, `save_entity_invoicing`, `save_eric_home`, `save_keystore_path`,
@@ -369,7 +369,7 @@ defineAction({
   `openWorldHint = action.effects === 'external' || (action.effects === 'read' && action.network ===
   true)`. A second list of "which reads reach the network" would be a second truth that drifts from
   the catalog.
-- **The current split**: **147 reads** — **69 reach the network**, **78 stay on the machine**.
+- **The current split**: **148 reads** — **69 reach the network**, **79 stay on the machine**.
 
 | | Reads | Count |
 |---|---|---|
@@ -658,8 +658,8 @@ household budget, the scenarios). The **filing** was the fourth. The consolidati
 way: the reminders joined the **invoices**, the bank statements joined the **transactions**, the
 backups joined the **workspace**.
 
-The catalog holds **328 actions** now: **181 writes** (94 `local`, 87 `external`) and **147 reads**
-(69 with `network: true`, 78 with `network: false`). The coverage table has **328 entries** — 299
+The catalog holds **332 actions** now: **184 writes** (97 `local`, 87 `external`) and **148 reads**
+(69 with `network: true`, 79 with `network: false`). The coverage table has **332 entries** — 303
 `generated`, 29 `exempt`.
 
 ### Still open

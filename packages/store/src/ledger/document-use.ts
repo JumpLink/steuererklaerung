@@ -9,6 +9,7 @@ export type DocumentUse = 'invoice' | 'filing' | 'contract' | 'assessment' | 'bo
 
 const REF_TABLES: readonly (readonly [DocumentUse, string])[] = [
     ['filing', 'filing_documents'],
+    ['filing', 'filing_events'],
     ['contract', 'contract_documents'],
     ['assessment', 'tax_assessments'],
 ];

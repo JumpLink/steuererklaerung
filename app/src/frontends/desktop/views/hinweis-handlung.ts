@@ -60,6 +60,7 @@ const ANSICHT: Record<HinweisAnsicht, { view: NavViewId; tab?: string }> = {
     konten: { view: 'konten' },
     rechnungen: { view: 'rechnungen' },
     anlagen: { view: 'steuer', tab: 'anlagen' },
+    fristen: { view: 'fristen' },
 };
 
 /** The line under a hint that says what the check did when it found nothing (or could not run). */

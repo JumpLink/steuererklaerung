@@ -12,6 +12,7 @@
 import { z } from 'zod';
 
 import { listOpenItems } from '../../actions/fristen.ts';
+import { listFilingEvents } from '../../actions/filing-events.ts';
 import { listFilingDocuments, listFilings } from '../../actions/filings.ts';
 import { suggestLinkCandidates } from '../../actions/link-candidates.ts';
 import { periodRange, storeReconciliationStatus } from '../../actions/reconcile-store.ts';
@@ -162,6 +163,24 @@ const READS = {
                 period: input.period,
                 documentRef: input.documentRef,
             }),
+    }),
+
+    list_filing_events: defineCatalogAction({
+        group: 'reconcile',
+        name: 'list_filing_events',
+        description:
+            'List what happened to the filings after they were sent: letters from the tax office with their reply deadline (query), notices with their objection deadline (notice) and notes for the next return (next-year), by deadline. Each with the days left and whether it is overdue. The objection deadline is an estimate unless it was entered by hand: check the Rechtsbehelfsbelehrung. Counterpart to record_filing_event. Read-only.',
+        schemaVersion: 1,
+        input: z.object({
+            entityId: z.string().optional().describe('Only this workspace entity.'),
+            kind: z.string().optional().describe('Only this filing kind.'),
+            period: z.string().optional().describe('Only this period label.'),
+            open: z.boolean().optional().describe('Only the entries that are not dealt with yet.'),
+            today: dateSchema.optional().describe('Reference date (default: today) — for deterministic output.'),
+        }),
+        effects: 'read',
+        network: false,
+        run: (input) => listFilingEvents(input),
     }),
 
     search_transactions: defineCatalogAction({

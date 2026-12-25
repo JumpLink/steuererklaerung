@@ -3,7 +3,7 @@
  * returns (Idee 10 in docs/ideen-nutzerfuehrung.md).
  *
  * The four Prüfungen vor der Abgabe (USt-Abweichung, Buchungen ohne USt-Angabe, § 13b-Kandidat,
- * Anlagegut-Kandidat) with a finding, plus the warnings of the Geld-Prüfungen (Idee 7): money that may
+ * Anlagegut-Kandidat) with a finding, the notes the owner left for this return, plus the warnings of the Geld-Prüfungen (Idee 7): money that may
  * have gone to the wrong IBAN or out twice changes the figures that are about to be filed. A hint stays
  * a hint — the section shows it, the submission is not blocked.
  */
@@ -16,6 +16,7 @@ export const VOR_ABGABE_PRUEFUNGEN = [
     'ust-ohne-angabe',
     'reverse-charge-kandidat',
     'anlagegut-kandidat',
+    'next-year',
 ] as const;
 
 /** Geld-Prüfungen whose warnings ride along (Idee 7 left the pre-submission warning to Idee 10). */

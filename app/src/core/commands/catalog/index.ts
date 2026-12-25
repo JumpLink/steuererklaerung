@@ -63,6 +63,7 @@ import {
     saveDokumentRegeln,
     nimmDokumentRegelZurueck,
 } from '../../actions/dokumentregeln.ts';
+import { recordFilingEvent, removeFilingEvent, updateFilingEvent } from '../../actions/filing-events.ts';
 import { attachFilingDocument, detachFilingDocument, recordFiling, removeFiling } from '../../actions/filings.ts';
 import { deleteReceipt } from '../../actions/receipt-delete.ts';
 import { reconcileDocumentToStore } from '../../actions/reconcile-store.ts';
@@ -744,6 +745,55 @@ define(
         run: (input) => ({
             removed: detachFilingDocument(input.entityId, input.kind, input.period, input.documentRef),
         }),
+    }),
+);
+
+define(
+    'record_filing_event',
+    defineCatalogAction({
+        name: 'record_filing_event',
+        group: 'reconcile',
+        description:
+            'Record what happened to a filing after it was sent: a letter with a question and its reply deadline (query), the Bescheid with its objection deadline (notice), or what the next return has to do differently (next-year). It stays in the deadlines, the calendar feed and the reminder until update_filing_event closes it. The filing must exist (record_filing first). The letter named by documentRef is attached to the filing too, and the assessed amount goes to the register, see list_assessment_differences. An objection deadline without dueDate is an ESTIMATE (four days until the notice counts as received plus one month, §§ 122, 355 AO): check it against the Rechtsbehelfsbelehrung of the notice. Returns the entry.',
+        schemaVersion: 1,
+        input: s.filingEventInput,
+        effects: 'local',
+        onCopy: 'live',
+        requiresCapability: 'taxFiling',
+        run: (input) => recordFilingEvent(input),
+    }),
+);
+
+define(
+    'update_filing_event',
+    defineCatalogAction({
+        name: 'update_filing_event',
+        group: 'reconcile',
+        description:
+            'Change an entry of a filing: close it once the letter is answered, the notice checked or the note taken over (closedAt), open it again (closedAt null), move its deadline after an extension (dueDate) or change its note. Omitted fields stay. Returns the entry.',
+        schemaVersion: 1,
+        input: s.updateFilingEventInput,
+        effects: 'local',
+        onCopy: 'live',
+        idempotent: true,
+        run: ({ id, ...patch }) => updateFilingEvent(id, patch),
+    }),
+);
+
+define(
+    'remove_filing_event',
+    defineCatalogAction({
+        name: 'remove_filing_event',
+        group: 'reconcile',
+        description:
+            'Delete an entry of a filing that was recorded by mistake. One that is dealt with is closed with update_filing_event instead. The letter stays attached to the filing. Returns { removed }.',
+        schemaVersion: 1,
+        input: z.object({ id: z.string().min(1).describe('The entry, by its id from list_filing_events.') }),
+        effects: 'local',
+        onCopy: 'live',
+        destructive: true,
+        idempotent: true,
+        run: (input) => ({ removed: removeFilingEvent(input.id) }),
     }),
 );
 

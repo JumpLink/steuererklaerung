@@ -31,7 +31,7 @@ export interface HinweisBetroffen {
 }
 
 /** Views a hint can send the user to; each frontend maps them onto its own navigation. */
-export type HinweisAnsicht = 'buchungen' | 'beleg-eingang' | 'konten' | 'rechnungen' | 'anlagen';
+export type HinweisAnsicht = 'buchungen' | 'beleg-eingang' | 'konten' | 'rechnungen' | 'anlagen' | 'fristen';
 
 /** Dialogs a hint can open; `ref` names the subject (booking id, invoice id, account key). */
 export type HinweisDialog =

@@ -19,6 +19,8 @@ import {
 import { doppelzahlungHinweisCounts, listDoppelzahlungVerdacht } from '../actions/invoices/doppelzahlung.ts';
 import { forderungenHinweisDaten } from '../actions/forderungen.ts';
 import type { ForderungenHinweisDaten } from '../invoices/forderungen-hinweis.ts';
+import { nextYearHinweise } from '../actions/filing-events.ts';
+import { sortHinweise } from '../elster/hinweise.ts';
 import { vorAbgabeHinweise } from '../elster/vor-abgabe.ts';
 import type { PresenterSession } from './session.ts';
 import type { EntityModel } from './workspace.ts';
@@ -60,7 +62,8 @@ export async function loadHinweise(
     opts: LoadHinweiseOptions = {},
 ): Promise<YearHinweis[]> {
     const hints = await loadAlleHinweise(session, entity, year, opts);
-    return entity.capabilities.taxFiling ? hints : hints.filter((h) => !istSteuerHinweis(h.key));
+    if (!entity.capabilities.taxFiling) return hints.filter((h) => !istSteuerHinweis(h.key));
+    return sortHinweise([...hints, ...nextYearHinweise(entity.id, year)]);
 }
 
 async function loadAlleHinweise(
