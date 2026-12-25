@@ -32,22 +32,33 @@ async function request(url: string, init: RequestInit = {}, timeoutMs = ANSWER_M
         // A redirect would leave the scanner the person chose.
         return await fetch(url, { ...init, redirect: 'error', signal: AbortSignal.timeout(timeoutMs) });
     } catch (err) {
-        throw new Error(_('The scanner does not answer.'), { cause: err });
+        throw silent(err);
     }
 }
+
+const silent = (cause: unknown): Error => new Error(_('The scanner does not answer.'), { cause });
 
 /** Read an answer, but stop when it gets larger than it can honestly be. */
 async function readBody(answer: Response, most: number): Promise<Uint8Array> {
     const parts: Uint8Array[] = [];
     let size = 0;
     const reader = answer.body?.getReader();
-    for (let part = await reader?.read(); part?.value; part = await reader?.read()) {
-        size += part.value.length;
+    // The time limit of the request also ends a read that waits for a scanner gone silent.
+    const next = async (): Promise<Uint8Array | undefined> => {
+        try {
+            return (await reader?.read())?.value;
+        } catch (err) {
+            throw silent(err);
+        }
+    };
+    for (let part = await next(); part; part = await next()) {
+        size += part.length;
         if (size > most) {
-            await reader?.cancel().catch(() => undefined);
+            // Not awaited: the answer is of no use any more, however long it takes to end it.
+            void reader?.cancel().catch(() => undefined);
             throw new Error(_('The scanner sent too much data.'));
         }
-        parts.push(part.value);
+        parts.push(part);
     }
     const body = new Uint8Array(size);
     let at = 0;
