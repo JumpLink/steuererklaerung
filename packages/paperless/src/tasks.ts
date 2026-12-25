@@ -3,7 +3,7 @@
  * Query consumption task status by task_id (UUID returned from post_document).
  */
 
-import { get } from './request.ts';
+import { get, type PaperlessConfig } from './request.ts';
 import type { Task } from './types.ts';
 
 const TASKS_PATH = '/api/tasks/';
@@ -29,8 +29,8 @@ export interface WaitForTaskResultOutcome {
  * Get a task by its UUID (e.g. returned from postDocument). Returns null if not found.
  * When status === 'SUCCESS', related_document contains the created document ID.
  */
-export async function getTask(taskId: string): Promise<Task | null> {
-    const list = await get<Task[]>(TASKS_PATH, { task_id: taskId });
+export async function getTask(taskId: string, cfg?: PaperlessConfig): Promise<Task | null> {
+    const list = await get<Task[]>(TASKS_PATH, { task_id: taskId }, cfg);
     if (Array.isArray(list) && list.length > 0) {
         return list[0];
     }
@@ -45,12 +45,13 @@ export async function getTask(taskId: string): Promise<Task | null> {
 export async function waitForTaskResult(
     taskId: string,
     options: WaitForTaskResultOptions = {},
+    cfg?: PaperlessConfig,
 ): Promise<WaitForTaskResultOutcome> {
     const { pollIntervalMs = 1500, timeoutMs = 60_000 } = options;
     const deadline = Date.now() + timeoutMs;
 
     while (Date.now() < deadline) {
-        const task = await getTask(taskId);
+        const task = await getTask(taskId, cfg);
         if (!task) {
             await sleep(pollIntervalMs);
             continue;

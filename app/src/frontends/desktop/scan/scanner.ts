@@ -2,11 +2,12 @@
  * The scan worker: everything that takes longer than a frame. Finding the paper, straightening it and
  * reading its text take up to a few seconds per page, and all of it happens on this device.
  *
+ * Unlike the read worker it does not import `i18n-init.ts`: on Node a worker shares its GObject types
+ * with the window, and that module registers one a second time. So errors leave here in English, and
+ * the window translates them (`ScanDraft`).
+ *
  * The built file is `scanner.worker.<ext>` beside the app bundle, like the read worker's.
  */
-
-// First, for its side effect: binds the catalogue before any other module is evaluated.
-import '../i18n-init.ts';
 
 import * as Comlink from 'comlink';
 import { readFileSync } from 'node:fs';

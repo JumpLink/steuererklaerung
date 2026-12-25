@@ -3,6 +3,7 @@ import { describe, expect, it } from '@gjsify/unit';
 
 import { WHOLE, type Corners } from '@steuererklaerung/scan';
 
+import { setCoreTranslator } from '../../../src/core/lib/i18n.ts';
 import { ScanDraft } from '../../../src/frontends/desktop/scan/draft.ts';
 import type { ScanApi } from '../../../src/frontends/desktop/scan/protocol.ts';
 import { WorkerClient } from '../../../src/frontends/desktop/worker/client.ts';
@@ -46,6 +47,15 @@ export default async () => {
             const { draft } = fake();
             (await draft.add('a')).edit.look = 'grey';
             expect((await draft.add('b')).edit.look).toBe('grey');
+        });
+
+        await it('translates the errors of the worker', async () => {
+            const { draft } = fake();
+            setCoreTranslator({ gettext: (id) => `de:${id}`, ngettext: (one) => one, pgettext: (_context, id) => id });
+            let message = '';
+            await draft.add('broken').catch((err: Error) => (message = err.message));
+            setCoreTranslator(null);
+            expect(message).toBe('de:unreadable');
         });
 
         await it('adds no page for a photo that cannot be read', async () => {
