@@ -268,6 +268,27 @@ export default async () => {
             }
         });
 
+        await it('also asks the tax office where the assistant may only read', async () => {
+            const { entity, manifest } = useDemoManifest();
+            process.env.ELSTER_PIN = '123456';
+            const sent: unknown[] = [];
+            ericDeps.account = fakeEric(sent);
+            const { client, close } = await connectWithTools(manifest, false);
+            try {
+                const { tools } = await client.listTools();
+                const tool = tools.find((t) => t.name === ACTION);
+                expect(tool?.annotations?.readOnlyHint).toBe(true);
+                expect(tool?.annotations?.openWorldHint).toBe(true);
+                // The writes stay away at this level.
+                expect(tools.some((t) => t.name === 'add_time_entry')).toBe(false);
+                const result = await client.callTool({ name: ACTION, arguments: { entityId: entity } });
+                expect(result.isError).toBeFalsy();
+                expect(sent.length).toBe(1);
+            } finally {
+                await close();
+            }
+        });
+
         await it('refuses the TOOL without a stored PIN, and never prompts', async () => {
             // The tool has no terminal to ask on: it refuses with the way to store a PIN.
             const { entity, manifest } = useDemoManifest();
@@ -294,7 +315,10 @@ export default async () => {
  * A client connected to a REAL MCP server with every group on, and the temp workspace it runs
  * against. The server reads its groups from the manifest, so the manifest carries the switch.
  */
-async function connectWithTools(manifest?: Record<string, unknown>): Promise<{
+async function connectWithTools(
+    manifest?: Record<string, unknown>,
+    allowWrite = true,
+): Promise<{
     client: Client;
     close: () => Promise<void>;
 }> {
@@ -303,8 +327,8 @@ async function connectWithTools(manifest?: Record<string, unknown>): Promise<{
         entities: (manifest?.entities as { id: string; name: string; kind: string; accounts: string[] }[]) ?? [
             { id: 'x', name: 'X', kind: 'gbr', accounts: ['camt:*'] },
         ],
-        // The demo manifest turns the write off; this test needs the write tools.
-        app: { assistant: { enabled: true }, mcp: { enabled: true, allowWrite: true, groups: {} } },
+        // The demo manifest turns the writes off; most tests here need the write tools.
+        app: { assistant: { enabled: true }, mcp: { enabled: true, allowWrite, groups: {} } },
     } as Parameters<typeof writeManifestFixture>[0]);
     const previous = process.env.STEUER_WORKSPACE;
     process.env.STEUER_WORKSPACE = path;
