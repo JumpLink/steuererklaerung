@@ -11,6 +11,7 @@
 
 import type { PaperlessFieldConfig } from './types.ts';
 import {
+    deleteDocument,
     getDocument,
     updateDocument,
     downloadDocument,
@@ -394,6 +395,11 @@ export class PaperlessDmsProvider implements DmsProvider {
         const value = [...linked, txId].join(',');
         const merged = mergeCustomFields(doc.custom_fields ?? [], [{ field, value }]);
         await updateDocument(numId, { custom_fields: merged }, this.cfg);
+    }
+
+    /** Move the document to the Paperless trash; it stays restorable there for the retention window. */
+    async remove(id: string): Promise<void> {
+        await deleteDocument(Number(id), this.cfg);
     }
 
     /** Remove one txId from the `qonto_transaction_id` comma list — the inverse of {@link link}. */

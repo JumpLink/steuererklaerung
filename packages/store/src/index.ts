@@ -22,6 +22,7 @@ export * from "./ledger/schema.ts";
 export * from "./ledger/periods.ts";
 export * from "./ledger/types.ts";
 export * from "./ledger/entities.ts";
+export * from "./ledger/document-use.ts";
 export * from "./ledger/path.ts";
 
 // Per-transaction bookkeeping decisions (the decision layer)

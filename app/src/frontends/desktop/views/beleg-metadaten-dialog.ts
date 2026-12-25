@@ -30,6 +30,7 @@ import {
     validateReceiptMetadata,
 } from '../../../core/actions/documents.ts';
 import { runAction } from '../../../core/commands/catalog/run.ts';
+import { confirmDialog } from './dialogs.ts';
 import type { DmsDocument } from '../../../core/presenters/belege.ts';
 import type { AppEntity } from '../entities.ts';
 import { prefillFromLastInvoice, prefillReason, type PrefillRecord } from '../../../core/invoices/e-rechnung/index.ts';
@@ -208,13 +209,17 @@ export class BhBelegMetadatenDialog extends Adw.Dialog {
 
         const bottom = new Gtk.Box({
             orientation: Gtk.Orientation.HORIZONTAL,
-            halign: Gtk.Align.END,
             spacing: 8,
             marginTop: 10,
             marginBottom: 12,
             marginStart: 12,
             marginEnd: 12,
         });
+        const remove = new Gtk.Button({ label: _('Delete receipt'), hexpand: true, halign: Gtk.Align.START });
+        remove.add_css_class('destructive-action');
+        remove.add_css_class('pill');
+        remove.connect('clicked', () => void this.onDelete());
+        bottom.append(remove);
         const save = new Gtk.Button({ label: _('Save') });
         save.add_css_class('suggested-action');
         save.add_css_class('pill');
@@ -379,6 +384,32 @@ export class BhBelegMetadatenDialog extends Adw.Dialog {
             this.close();
         } catch (err) {
             this.warn(fmt(_('Saving failed: {error}'), { error: errorText(err) }));
+        }
+    }
+
+    private async onDelete(): Promise<void> {
+        const confirmed = await confirmDialog(this, {
+            heading: _('Delete receipt?'),
+            body: fmt(
+                _(
+                    '“{title}” is deleted for good. Delete only files that do not belong here, such as a duplicate or a wrong upload. Business receipts have to be kept.',
+                ),
+                { title: this.doc.title ?? _('Untitled') },
+            ),
+            confirmLabel: _('Delete for good'),
+            destructive: true,
+        });
+        if (!confirmed) return;
+        try {
+            await runAction(
+                'delete_receipt',
+                { entityId: this.entity.id, documentId: this.doc.id },
+                { origin: 'desktop' },
+            );
+            this.done(_('Receipt deleted'), true);
+            this.close();
+        } catch (err) {
+            this.warn(errorText(err));
         }
     }
 

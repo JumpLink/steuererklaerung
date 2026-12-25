@@ -8,6 +8,7 @@
  */
 
 import Adw from '@girs/adw-1';
+import Gdk from '@girs/gdk-4.0';
 import Gtk from '@girs/gtk-4.0';
 import GObject from '@girs/gobject-2.0';
 
@@ -16,7 +17,13 @@ import { loadDocuments, type DmsDocument } from '../../../core/presenters/belege
 import { appSession } from '../data/session.ts';
 import { showToast } from '../toast.ts';
 import { BhBelegMetadatenDialog } from './beleg-metadaten-dialog.ts';
-import { pickAndStoreReceipts, presentUploadFailures, summarizeUpload } from './beleg-upload.ts';
+import {
+    acceptDroppedReceipts,
+    pickAndStoreReceipts,
+    presentUploadFailures,
+    summarizeUpload,
+    type UploadOutcome,
+} from './beleg-upload.ts';
 import { confirmDialog } from './dialogs.ts';
 import { humanizeKey } from '../../../core/lib/qonto-categories.ts';
 import type { AppEntity } from '../entities.ts';
@@ -46,13 +53,14 @@ export class BhDokumenteView extends Adw.Bin {
     declare private _error_page: Adw.StatusPage;
     declare private _summary_group: Adw.PreferencesGroup;
     declare private _list_group: Adw.PreferencesGroup;
+    declare private _drop_hint: Gtk.Revealer;
 
     static {
         GObject.registerClass(
             {
                 GTypeName: 'BhDokumenteView',
                 Template,
-                InternalChildren: ['stack', 'error_page', 'summary_group', 'list_group'],
+                InternalChildren: ['stack', 'error_page', 'summary_group', 'list_group', 'drop_hint'],
             },
             this,
         );
@@ -62,11 +70,26 @@ export class BhDokumenteView extends Adw.Bin {
     private readonly summary: GroupRows;
     private readonly list: GroupRows;
     private readonly aiJobDialog = new BhAiJobDialog();
+    private readonly dropTarget: Gtk.DropTarget;
 
     constructor() {
         super();
         this.summary = new GroupRows(this._summary_group);
         this.list = new GroupRows(this._list_group);
+        this.dropTarget = acceptDroppedReceipts(
+            this,
+            (hovering) => this._drop_hint.set_reveal_child(hovering),
+            (store) => {
+                const { entity, year } = this;
+                if (entity) void store(entity, year).then((outcome) => this.onStored(entity, year, outcome));
+            },
+        );
+        this.allowDrop(false);
+    }
+
+    /** Only the built-in DMS takes files here; Paperless has its own ways in. */
+    private allowDrop(allowed: boolean): void {
+        this.dropTarget.set_actions(allowed ? Gdk.DragAction.COPY : (0 as Gdk.DragAction));
     }
 
     private entity: AppEntity | null = null;
@@ -84,6 +107,7 @@ export class BhDokumenteView extends Adw.Bin {
         } catch {
             this.paperlessReady = false;
         }
+        this.allowDrop(false); // until it is known which DMS this entity has
         headerActionsChanged(this);
         loadIntoStack({
             stack: this._stack,
@@ -98,6 +122,7 @@ export class BhDokumenteView extends Adw.Bin {
     private fill(docs: DmsDocument[], kind: 'builtin' | 'paperless', year: number): void {
         const sorted = [...docs].sort((a, b) => ((a.created ?? '') < (b.created ?? '') ? 1 : -1));
         this.docs = sorted;
+        this.allowDrop(kind === 'builtin');
         this.fillSummary(sorted, kind, year);
         this.fillList(sorted);
         if (process.env.STEUER_APP_DEBUG) console.error(`[app] Belege ${year} ok: ${docs.length} (${kind})`);
@@ -231,15 +256,18 @@ export class BhDokumenteView extends Adw.Bin {
         const root = this.get_root() as Gtk.Window | null;
         if (!entity || !root) return;
 
-        const outcome = await pickAndStoreReceipts(root, entity, this.year);
-        if (!outcome) return; // cancelled
+        const year = this.year;
+        const outcome = await pickAndStoreReceipts(root, entity, year);
+        if (outcome) this.onStored(entity, year, outcome);
+    }
 
+    private onStored(entity: AppEntity, year: number, outcome: UploadOutcome): void {
         showToast(summarizeUpload(outcome));
         presentUploadFailures(this, outcome);
         if (outcome.stored > 0) {
             // New documents change the EÜR join, not just this list.
-            appSession().invalidate(entity.id, this.year);
-            this.reload(entity, this.year);
+            appSession().invalidate(entity.id, year);
+            if (this.entity) this.reload(this.entity, this.year);
         }
     }
 
