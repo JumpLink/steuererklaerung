@@ -14,16 +14,16 @@ views, its Paperless client and its settings are its own. The goal: the same cor
 with the phone as a client of the main device. What was measured is in
 [android/shared-core.md](android/shared-core.md).
 
-1. **The core on the phone.** Build settings, `process`, SQLite, number and date formats from Android's
-   ICU, the `age` encryption of the ELSTER PIN, the device key in the Android keystore. ERiC, the
-   agents and the PDF output get an `.android.ts` that says what is not there.
-2. **The desktop's window and views.** `MainWindow` instead of the window of `app-android`; missing
-   widgets are added in gjsify, not worked around here.
-3. **Pairing and sync.** Join the main device by code or QR code, write offline, submit through the
-   main device.
-4. **One scanner, one inbox.** The phone's camera becomes one more source of the desktop's scan
+The core runs on the phone and is tested there in CI (`app-android/shared-core.ts`, `app/platform`,
+`device-tests`). The app itself does not use it yet; that starts with the first step.
+
+1. **The desktop's window and views.** `MainWindow` instead of the window of `app-android`, on top of
+   `app/platform`; missing widgets are added in gjsify, not worked around here.
+2. **Pairing and sync.** Join the main device by code or QR code, write offline, submit through the
+   main device. The device key goes into the Android keystore.
+3. **One scanner, one inbox.** The phone's camera becomes one more source of the desktop's scan
    dialog. The own Paperless client, inbox and settings of `app-android` are removed.
-5. **The core tests on an emulator in CI,** so that a gap shows before a release.
+4. **PDF files.** They are drawn with Cairo, which the phone does not have.
 
 ## 2. Sync between instances (#293)
 
