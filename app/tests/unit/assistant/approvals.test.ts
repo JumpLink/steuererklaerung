@@ -78,6 +78,7 @@ export default async () => {
             expect(approval).toStrictEqual([
                 'cancel_outgoing_invoice',
                 'cancel_qonto_invoice',
+                'delete_receipt',
                 'finalize_outgoing_invoice',
                 'finalize_qonto_invoice',
                 'lock_period',

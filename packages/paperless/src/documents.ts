@@ -205,9 +205,7 @@ export async function bulkEditDocuments(
     });
 }
 
-/**
- * Delete a document by ID. Irreversible.
- */
-export async function deleteDocument(id: number): Promise<void> {
-    await del(`/api/documents/${id}/`);
+/** Move a document to the Paperless trash. It stays restorable there for the retention window. */
+export async function deleteDocument(id: number, cfg?: PaperlessConfig): Promise<void> {
+    await del(`/api/documents/${id}/`, cfg);
 }

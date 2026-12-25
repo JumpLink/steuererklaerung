@@ -9,7 +9,7 @@
 # beleg_regeln). A second Beleg of the same sender is then stored through the CLI (`store_receipt`,
 # the upload path of every surface): its sender, type, category and direction are set by the rule, the
 # ledger row names the rule, and the Belege list reads „via Regel …". „Zurücknehmen" clears the values
-# again. Screenshot: dokumentregel-herkunft.png.
+# again. At last „Beleg löschen" removes that Beleg and its file. Screenshots: dokumentregel-*.png.
 #
 # Same isolation as erstattungen-e2e.sh (copy of app/demo in a throwaway dir, empty environment, Paperless
 # stub, HOME/XDG inside it); the committed demo is never modified. On a locked screen run it on a private
@@ -133,6 +133,14 @@ print("|".join(map(str, r)) if r else "none")
 ' "$T/demo/ledger.db" "$1"
 }
 
+docfile() {
+  python3 -c '
+import sqlite3, sys
+r = sqlite3.connect(sys.argv[1]).execute("SELECT file_path FROM documents WHERE filename LIKE ?", (sys.argv[2],)).fetchone()
+print(r[0] if r else "none")
+' "$T/demo/ledger.db" "$1"
+}
+
 # ── 1. „Als Regel merken" in the Beleg-Metadaten dialog ───────────────────────────────────────────────
 launch STEUER_APP_VIEW=review STEUER_APP_TAB=alle
 await "TK-2026-01"
@@ -176,5 +184,22 @@ ROW="$(docrow 'Fernmelde AG 2026-02.pdf')"
 [ "$ROW" = "None|None|None|None|None" ] || fail "values not taken back: $ROW"
 rules | grep -q '"ausnahmen"' || fail "receipt not added to the rule's ausnahmen"
 step "„Zurücknehmen“ cleared the rule's values and left the receipt out of the rule"
+
+# ── 5. „Beleg löschen" asks, then row and file are gone ──────────────────────────────
+FILE="$(docfile 'Fernmelde AG 2026-02.pdf')"
+[ -f "$FILE" ] || fail "no file of the receipt: $FILE"
+click "Fernmelde AG 2026-02" AdwActionRow
+await "Beleg löschen"
+shot loeschen
+click "Beleg löschen"
+await "Beleg löschen?"
+shot loeschen-frage
+[ -f "$FILE" ] || fail "the file is gone before the answer"
+click "Endgültig löschen"
+for _ in $(seq 1 20); do [ "$(docfile 'Fernmelde AG 2026-02.pdf')" = none ] && break; sleep 0.5; done
+[ "$(docfile 'Fernmelde AG 2026-02.pdf')" = none ] || fail "the receipt is still in the ledger"
+[ ! -e "$FILE" ] || fail "the file is still there"
+absent "Fernmelde AG 2026-02"
+step "„Beleg löschen“ asks first, then removes the row and the file"
 
 echo "dokumentregel e2e: all steps passed"

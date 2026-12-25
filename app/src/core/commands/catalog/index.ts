@@ -64,6 +64,7 @@ import {
     nimmDokumentRegelZurueck,
 } from '../../actions/dokumentregeln.ts';
 import { attachFilingDocument, detachFilingDocument, recordFiling, removeFiling } from '../../actions/filings.ts';
+import { deleteReceipt } from '../../actions/receipt-delete.ts';
 import { reconcileDocumentToStore } from '../../actions/reconcile-store.ts';
 import { recordClassificationDecision, removeClassificationDecision } from '../../actions/classifications.ts';
 import { confirmBelegDecision, undoBelegConfirmation } from '../../actions/beleg-review.ts';
@@ -950,6 +951,26 @@ define(
         effects: 'external',
         onCopy: 'live',
         run: (input) => updateReceiptMetadata(providerFor(input.entityId), input.documentId, input.patch as never),
+    }),
+);
+
+define(
+    'delete_receipt',
+    defineCatalogAction({
+        name: 'delete_receipt',
+        group: 'dms',
+        description:
+            "Delete a receipt that should not be there: the wrong file, a duplicate, a test. Refused while it belongs to a transaction, an invoice, a tax return or a contract, and in a locked year. The built-in DMS deletes the file for good; Paperless moves the document to its trash. The call waits for the person's approval.",
+        schemaVersion: 1,
+        input: z.object({
+            entityId: s.entityIdSchema.describe('The entity (workspace) the receipt belongs to.'),
+            documentId: s.documentIdSchema.describe('The id of the document in the DMS (a number for Paperless).'),
+        }),
+        approval: true,
+        approvalReason: 'The built-in DMS deletes the file for good, so the person decides whether it goes.',
+        effects: 'external',
+        onCopy: 'live',
+        run: (input) => deleteReceipt(providerFor(input.entityId), input.entityId, input.documentId),
     }),
 );
 

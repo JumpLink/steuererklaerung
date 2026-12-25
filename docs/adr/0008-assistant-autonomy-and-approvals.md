@@ -80,7 +80,7 @@ assistant that never interrupts and still never transmits to ELSTER. The default
 
 At `full` a write in the approval tier runs directly, journaled and backed up like any autonomous
 write: `finalize_outgoing_invoice`, `cancel_outgoing_invoice`, `cancel_qonto_invoice`, `finalize_qonto_invoice`,
-`send_qonto_invoice`, `merge_duplicate_invoices`, `lock_period`,
+`send_qonto_invoice`, `merge_duplicate_invoices`, `delete_receipt`, `lock_period`,
 `send_recurring_invoice_email`.
 
 What stays with the person at EVERY level, `full` included:

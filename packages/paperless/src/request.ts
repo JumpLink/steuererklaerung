@@ -311,8 +311,8 @@ export async function patch<T>(path: string, body: Record<string, unknown> = {},
 /**
  * DELETE request. Path relative to baseUrl. Throws on HTTP error.
  */
-export async function del(path: string): Promise<void> {
-    const { baseUrl, headers } = getConfig();
+export async function del(path: string, cfg?: PaperlessConfig): Promise<void> {
+    const { baseUrl, headers } = cfg ?? getConfig();
     const url = fullUrl(path, baseUrl);
     const res = await fetchWithTimeout(url, { method: 'DELETE', headers });
     if (!res.ok) {

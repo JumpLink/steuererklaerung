@@ -181,6 +181,11 @@ export interface DmsProvider {
     link?(id: string, txId: string): Promise<void>;
     /** Remove one document ⇄ transaction link (the inverse of {@link link}) — powers Undo. */
     unlink?(id: string, txId: string): Promise<void>;
+    /**
+     * Delete a document: the built-in DMS for good, Paperless into its trash. The caller has checked
+     * that nothing points at it (`deleteReceipt`).
+     */
+    remove?(id: string): Promise<void>;
 }
 
 /**

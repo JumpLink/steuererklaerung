@@ -441,7 +441,7 @@ export class BuiltinDmsProvider implements DmsProvider {
         });
     }
 
-    /** Remove a document + its file (used by tests / future delete UI). GoBD-guarded by caller. */
+    /** Delete a document and its file for good. */
     async remove(id: string): Promise<void> {
         const row = this.withDb((db) => {
             const r = db
@@ -450,6 +450,11 @@ export class BuiltinDmsProvider implements DmsProvider {
             if (r) {
                 db.prepare('DELETE FROM documents WHERE id = ? AND entity_id = ?').run(id, this.entityId);
                 db.prepare("DELETE FROM document_ocr WHERE dms = 'builtin' AND doc_id = ?").run(id);
+                db.prepare('INSERT INTO audit_log(at, action, detail) VALUES(?, ?, ?)').run(
+                    new Date().toISOString(),
+                    'dms_remove',
+                    JSON.stringify({ entity: this.entityId, id }),
+                );
             }
             return r;
         });

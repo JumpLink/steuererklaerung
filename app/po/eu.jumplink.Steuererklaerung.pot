@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eu.jumplink.Steuererklaerung\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/steuererklaerung/issues\n"
-"POT-Creation-Date: 2026-12-24 20:49+0100\n"
+"POT-Creation-Date: 2026-12-24 21:35+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -61,13 +61,13 @@ msgid "Back"
 msgstr ""
 
 #: ../app-android/app/ui/beleg-detail-view.ts:20
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:84
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:85
 #: src/frontends/desktop/views/tx-detail-dialog.ts:363
 msgid "Title"
 msgstr ""
 
 #: ../app-android/app/ui/beleg-detail-view.ts:21
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:85
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:86
 #: src/frontends/desktop/views/einstellungen/klassifizierung.ts:377
 msgid "Correspondent"
 msgstr ""
@@ -150,7 +150,7 @@ msgstr ""
 #. TRANSLATORS: Button that stores the Paperless address and token
 #: ../app-android/app/ui/settings-view.blp:50
 #: src/frontends/desktop/views/aufteilen-dialog.ts:121
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:218
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:223
 #: src/frontends/desktop/views/einstellungen/kinder.ts:174
 #: src/frontends/desktop/views/einstellungen/klassifizierung.ts:223
 #: src/frontends/desktop/views/einstellungen/klassifizierung.ts:317
@@ -1411,7 +1411,7 @@ msgid "Completeness"
 msgstr ""
 
 #: src/core/actions/elster/wizard.ts:257 src/core/actions/elster/wizard.ts:268
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:193
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:194
 msgid "Complete"
 msgstr ""
 
@@ -2052,6 +2052,38 @@ msgstr ""
 msgid "“{entity}” does not bill through Qonto."
 msgstr ""
 
+#: src/core/actions/receipt-delete.ts:24
+msgid "This is the archived file of an outgoing invoice. It cannot be deleted."
+msgstr ""
+
+#: src/core/actions/receipt-delete.ts:26
+msgid "This receipt belongs to a tax return. Remove it there first."
+msgstr ""
+
+#: src/core/actions/receipt-delete.ts:28
+msgid "This receipt belongs to a contract. Remove it there first."
+msgstr ""
+
+#: src/core/actions/receipt-delete.ts:30
+msgid "This receipt is the proof of a tax assessment. It cannot be deleted."
+msgstr ""
+
+#: src/core/actions/receipt-delete.ts:32
+msgid "This receipt belongs to a transaction. Remove the link first."
+msgstr ""
+
+#: src/core/actions/receipt-delete.ts:44
+msgid "The year {year} is locked. Its receipts have to be kept."
+msgstr ""
+
+#: src/core/actions/receipt-delete.ts:57
+msgid "This document source cannot delete receipts."
+msgstr ""
+
+#: src/core/actions/receipt-delete.ts:59
+msgid "There is no receipt {id}."
+msgstr ""
+
 #: src/core/actions/recurring-invoice-mail.ts:105
 msgid "Not ready to send: unknown placeholders {list}. Fix the template."
 msgstr ""
@@ -2535,7 +2567,7 @@ msgstr ""
 #: src/core/elster/euer-transactions.ts:260
 #: src/frontends/desktop/views/beleg-eingang-view.ts:390
 #: src/frontends/desktop/views/beleg-eingang-view.ts:704
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:163
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:164
 #: src/frontends/desktop/views/herleitung-dialog.ts:639
 #: src/frontends/desktop/views/tx-detail-dialog.ts:39
 msgid "Receipt"
@@ -4074,7 +4106,7 @@ msgid "via rule {rule} (catch-all)"
 msgstr ""
 
 #: src/core/elster/zu-pruefen.ts:114
-#: src/frontends/desktop/views/dokumente-view.ts:297
+#: src/frontends/desktop/views/dokumente-view.ts:325
 msgid "via rule {rule}"
 msgstr ""
 
@@ -4898,7 +4930,7 @@ msgstr ""
 #. TRANSLATORS: Tooltip on the button that hides the assistant panel
 #: src/frontends/desktop/assistent-panel.blp:40
 #: src/frontends/desktop/lotsman-panel.blp:36
-#: src/frontends/desktop/views/beleg-upload.ts:134
+#: src/frontends/desktop/views/beleg-upload.ts:183
 #: src/frontends/desktop/views/konten-view.ts:816
 #: src/frontends/desktop/widgets/ai-job-dialog.ts:61
 #: src/frontends/desktop/window.blp:295
@@ -5277,120 +5309,119 @@ msgid "The integrity check of the copy {dest} failed: {verdict}"
 msgstr ""
 
 #: src/frontends/desktop/error-detail-text.ts:73
-#: src/frontends/desktop/error-detail-text.ts:79
-msgid ""
-"This device holds a copy. This step is only possible on the main device."
-msgstr ""
-
-#: src/frontends/desktop/error-detail-text.ts:75
 msgid ""
 "Another program is changing the data right now. Please try again in a moment."
 msgstr ""
 
-#: src/frontends/desktop/error-detail-text.ts:77
+#: src/frontends/desktop/error-detail-text.ts:75
 msgid ""
 "It cannot be read whether this is the main device, so nothing is changed."
 msgstr ""
 
-#: src/frontends/desktop/error-detail-text.ts:81
+#: src/frontends/desktop/error-detail-text.ts:78
+msgid ""
+"This device holds a copy. This step is only possible on the main device."
+msgstr ""
+
+#: src/frontends/desktop/error-detail-text.ts:80
 msgid "Newer data is on its way. Wait until it is here."
 msgstr ""
 
-#: src/frontends/desktop/error-detail-text.ts:83
+#: src/frontends/desktop/error-detail-text.ts:82
 msgid "No data has arrived on this device yet."
 msgstr ""
 
-#: src/frontends/desktop/error-detail-text.ts:85
+#: src/frontends/desktop/error-detail-text.ts:84
 msgid "This is the main device already."
 msgstr ""
 
-#: src/frontends/desktop/error-detail-text.ts:87
+#: src/frontends/desktop/error-detail-text.ts:86
 msgid "This device is revoked. Pair it again first."
 msgstr ""
 
-#: src/frontends/desktop/error-detail-text.ts:89
+#: src/frontends/desktop/error-detail-text.ts:88
 msgid "The received data was damaged on the way. The transfer is tried again."
 msgstr ""
 
-#: src/frontends/desktop/error-detail-text.ts:91
+#: src/frontends/desktop/error-detail-text.ts:90
 msgid "The main device runs a newer version of the app. Update this one first."
 msgstr ""
 
-#: src/frontends/desktop/error-detail-text.ts:93
+#: src/frontends/desktop/error-detail-text.ts:92
 msgid "The other device holds other data or follows another main device."
 msgstr ""
 
-#: src/frontends/desktop/error-detail-text.ts:95
+#: src/frontends/desktop/error-detail-text.ts:94
 msgid ""
 "The other device holds only a copy itself. Use the data of the main device "
 "or of a server."
 msgstr ""
 
-#: src/frontends/desktop/error-detail-text.ts:97
+#: src/frontends/desktop/error-detail-text.ts:96
 msgid "The main device is not reachable. This step needs it."
 msgstr ""
 
-#: src/frontends/desktop/error-detail-text.ts:99
+#: src/frontends/desktop/error-detail-text.ts:98
 msgid ""
 "The main device has not answered. It may still do this; look there before "
 "you repeat it."
 msgstr ""
 
-#: src/frontends/desktop/error-detail-text.ts:101
+#: src/frontends/desktop/error-detail-text.ts:100
 msgid "This change no longer exists."
 msgstr ""
 
-#: src/frontends/desktop/error-detail-text.ts:103
+#: src/frontends/desktop/error-detail-text.ts:102
 msgid "This change is already on its way to the main device."
 msgstr ""
 
-#: src/frontends/desktop/error-detail-text.ts:105
+#: src/frontends/desktop/error-detail-text.ts:104
 msgid "Data is being received right now. Try again in a moment."
 msgstr ""
 
-#: src/frontends/desktop/error-detail-text.ts:107
+#: src/frontends/desktop/error-detail-text.ts:106
 msgid "The list of devices cannot be read."
 msgstr ""
 
-#: src/frontends/desktop/error-detail-text.ts:109
+#: src/frontends/desktop/error-detail-text.ts:108
 msgid "The list of devices is being changed by another process. Try again."
 msgstr ""
 
-#: src/frontends/desktop/error-detail-text.ts:111
+#: src/frontends/desktop/error-detail-text.ts:110
 msgid "This device is not paired."
 msgstr ""
 
-#: src/frontends/desktop/error-detail-text.ts:113
+#: src/frontends/desktop/error-detail-text.ts:112
 msgid "A device needs a name."
 msgstr ""
 
-#: src/frontends/desktop/error-detail-text.ts:115
+#: src/frontends/desktop/error-detail-text.ts:114
 msgid "That is not an address. Write it as host:port."
 msgstr ""
 
-#: src/frontends/desktop/error-detail-text.ts:117
+#: src/frontends/desktop/error-detail-text.ts:116
 msgid "That is not a pairing code."
 msgstr ""
 
-#: src/frontends/desktop/error-detail-text.ts:119
+#: src/frontends/desktop/error-detail-text.ts:118
 msgid "This code belongs to another app, or to the demo."
 msgstr ""
 
-#: src/frontends/desktop/error-detail-text.ts:121
+#: src/frontends/desktop/error-detail-text.ts:120
 msgid "This is the code of this device itself."
 msgstr ""
 
-#: src/frontends/desktop/error-detail-text.ts:123
+#: src/frontends/desktop/error-detail-text.ts:122
 msgid ""
 "Pairing did not work. Are both devices in the same network, and is the code "
 "still valid?"
 msgstr ""
 
-#: src/frontends/desktop/error-detail-text.ts:125
+#: src/frontends/desktop/error-detail-text.ts:124
 msgid "A pairing code is already shown in another window or terminal."
 msgstr ""
 
-#: src/frontends/desktop/error-detail-text.ts:127
+#: src/frontends/desktop/error-detail-text.ts:126
 msgid "The device service does not answer. Try again in a moment."
 msgstr ""
 
@@ -6539,7 +6570,7 @@ msgstr ""
 #: src/frontends/desktop/views/auswertungen-view.blp:34
 #: src/frontends/desktop/views/beleg-eingang-view.blp:34
 #: src/frontends/desktop/views/beleg-link-dialog.ts:40
-#: src/frontends/desktop/views/dokumente-view.blp:32
+#: src/frontends/desktop/views/dokumente-view.blp:33
 #: src/frontends/desktop/views/forderungen-view.blp:33
 #: src/frontends/desktop/views/herleitung-dialog.blp:40
 #: src/frontends/desktop/views/home-view.blp:32
@@ -6599,7 +6630,7 @@ msgid "Loading receipt inbox …"
 msgstr ""
 
 #: src/frontends/desktop/views/beleg-eingang-view.ts:55
-#: src/frontends/desktop/views/dokumente-view.ts:42
+#: src/frontends/desktop/views/dokumente-view.ts:49
 msgid "built-in DMS"
 msgstr ""
 
@@ -6613,13 +6644,13 @@ msgstr ""
 
 #: src/frontends/desktop/views/beleg-eingang-view.ts:225
 #: src/frontends/desktop/views/beleg-eingang-view.ts:395
-#: src/frontends/desktop/views/dokumente-view.ts:301
+#: src/frontends/desktop/views/dokumente-view.ts:329
 msgid "(untitled)"
 msgstr ""
 
 #: src/frontends/desktop/views/beleg-eingang-view.ts:229
 #: src/frontends/desktop/views/beleg-link-dialog.ts:236
-#: src/frontends/desktop/views/dokumente-view.ts:295
+#: src/frontends/desktop/views/dokumente-view.ts:323
 #: src/frontends/desktop/views/rechnung-detail-dialog.ts:156
 #: src/frontends/desktop/views/rechnung-detail-dialog.ts:438
 #: src/frontends/desktop/views/rechnungen-view.ts:687
@@ -6665,7 +6696,7 @@ msgid "Invoice no."
 msgstr ""
 
 #: src/frontends/desktop/views/beleg-eingang-view.ts:411
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:99
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:100
 #: src/frontends/desktop/views/steuerkonto-view.ts:102
 #: src/frontends/desktop/views/tx-detail-dialog.ts:215
 msgid "Net"
@@ -6720,7 +6751,7 @@ msgid "Leave the category unchanged (accept the AI suggestion) or correct it."
 msgstr ""
 
 #: src/frontends/desktop/views/beleg-eingang-view.ts:529
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:128
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:129
 #: src/frontends/desktop/views/herleitung-dialog.ts:484
 #: src/frontends/desktop/views/herleitung-dialog.ts:527
 #: src/frontends/desktop/views/regel-aus-auswahl-dialog.ts:126
@@ -6910,82 +6941,87 @@ msgstr ""
 msgid "Linking failed"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:55
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:56
 #: src/frontends/desktop/views/einstellungen/klassifizierung.ts:338
 msgid "Incoming (expense)"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:56
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:57
 msgid "Outgoing (income)"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:86
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:87
 #: src/frontends/desktop/views/einstellungen/vorsteuer-ohne-zahlung.ts:74
 #: src/frontends/desktop/views/tx-detail-dialog.ts:362
 msgid "Invoice number"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:87
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:88
 #: src/frontends/desktop/views/frist-erledigen-dialog.ts:58
 msgid "Date (YYYY-MM-DD)"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:89
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:90
 #: src/frontends/desktop/views/einstellungen/klassifizierung.ts:379
 msgid "Document type"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:94
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:95
 msgid "Remember as rule"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:96
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:97
 msgid ""
 "Future receipts from this correspondent get document type, category and "
 "direction automatically — without AI."
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:101
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:102
 #: src/frontends/desktop/views/tx-detail-dialog.ts:217
 msgid "Gross"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:122
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:123
 #: src/frontends/desktop/views/einstellungen/klassifizierung.ts:384
 msgid "Direction"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:132
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:133
 msgid "Tax rate"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:133
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:134
 msgid "Complete fills in the other two from one figure"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:138
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:139
 msgid "Edit receipt"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:164
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:165
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:397
 msgid "Untitled"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:179
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:180
 msgid "Invoice type"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:185
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:186
 #: src/frontends/desktop/views/rechnung-detail-dialog.ts:218
 msgid "Amounts"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:186
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:187
 msgid ""
 "Two figures are enough — the third is filled in. Comma as decimal separator."
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:233
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:218
+msgid "Delete receipt"
+msgstr ""
+
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:238
 #: src/frontends/desktop/views/projekt-zuordnen-dialog.ts:106
 #: src/frontends/desktop/views/regel-aus-auswahl-dialog.ts:108
 #: src/frontends/desktop/views/tx-detail-dialog.ts:40
@@ -6993,96 +7029,118 @@ msgstr ""
 msgid "Rule"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:241
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:246
 #: src/frontends/desktop/views/umbuchen-dialog.ts:187
 #: src/frontends/desktop/views/umbuchen-dialog.ts:194
 msgid "Revert"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:243
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:248
 msgid "Remove the rule’s values from this receipt"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:284
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:289
 msgid "tax rate {rate} %"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:294
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:299
 msgid "incoming"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:294
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:299
 msgid "outgoing"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:320
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:345
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:325
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:350
 msgid "Amount is not a number — please check (comma as decimal separator)."
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:351
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:356
 msgid "Not enough information — enter at least one amount."
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:377
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:382
 msgid "Receipt saved"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:381
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:386
 msgid "Saving failed: {error}"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:394
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:392
+msgid "Delete receipt?"
+msgstr ""
+
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:395
+msgid ""
+"“{title}” is deleted for good. Delete only files that do not belong here, "
+"such as a duplicate or a wrong upload. Business receipts have to be kept."
+msgstr ""
+
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:399
+msgid "Delete for good"
+msgstr ""
+
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:409
+msgid "Receipt deleted"
+msgstr ""
+
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:425
 msgid "Receipt saved — a rule needs a correspondent"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:401
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:432
 msgid "Receipt saved · rule for “{pattern}” remembered"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:403
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:434
 msgid "Receipt saved · rule for “{pattern}” updated"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:404
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:435
 msgid "Receipt saved · rule for “{pattern}” already existed"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:406
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:437
 msgid "Receipt saved — rule not remembered: {error}"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:423
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:454
 msgid "Reverting failed: {error}"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-upload.ts:87
+#: src/frontends/desktop/views/beleg-upload.ts:119
+msgid "This is not a local file."
+msgstr ""
+
+#: src/frontends/desktop/views/beleg-upload.ts:136
 msgid "Receipts ({formats})"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-upload.ts:92
+#: src/frontends/desktop/views/beleg-upload.ts:141
 msgid "Add receipt(s)"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-upload.ts:114
+#: src/frontends/desktop/views/beleg-upload.ts:163
 msgid "{n} receipt added"
 msgid_plural "{n} receipts added"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/frontends/desktop/views/beleg-upload.ts:116
+#: src/frontends/desktop/views/beleg-upload.ts:165
 msgid "No receipt added ({failed} failed)"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-upload.ts:117
+#: src/frontends/desktop/views/beleg-upload.ts:166
 msgid "{stored} added, {failed} failed"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-upload.ts:131
+#: src/frontends/desktop/views/beleg-upload.ts:180
 msgid "Not all receipts could be saved"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-upload.ts:131
+#: src/frontends/desktop/views/beleg-upload.ts:180
 msgid "Receipt could not be saved"
 msgstr ""
 
@@ -7113,95 +7171,99 @@ msgstr ""
 msgid "OK"
 msgstr ""
 
-#: src/frontends/desktop/views/dokumente-view.blp:22
+#: src/frontends/desktop/views/dokumente-view.blp:23
 msgid "Loading receipts …"
 msgstr ""
 
-#: src/frontends/desktop/views/dokumente-view.blp:57
+#: src/frontends/desktop/views/dokumente-view.blp:58
 #: src/frontends/desktop/views/setup-assistant.ts:598
 #: src/frontends/desktop/views/setup-assistant.ts:643
 #: src/frontends/desktop/views/ustva-view.ts:167
 msgid "Receipts"
 msgstr ""
 
-#: src/frontends/desktop/views/dokumente-view.ts:92
+#: src/frontends/desktop/views/dokumente-view.blp:73
+msgid "Drop to add receipts"
+msgstr ""
+
+#: src/frontends/desktop/views/dokumente-view.ts:116
 msgid "Could not load the receipts"
 msgstr ""
 
-#: src/frontends/desktop/views/dokumente-view.ts:108
+#: src/frontends/desktop/views/dokumente-view.ts:133
 msgid "Receipts {year}"
 msgstr ""
 
-#: src/frontends/desktop/views/dokumente-view.ts:111
+#: src/frontends/desktop/views/dokumente-view.ts:136
 msgid "{n} receipt"
 msgid_plural "{n} receipts"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/frontends/desktop/views/dokumente-view.ts:112
+#: src/frontends/desktop/views/dokumente-view.ts:137
 msgid "{n} linked to a transaction"
 msgstr ""
 
-#: src/frontends/desktop/views/dokumente-view.ts:122
+#: src/frontends/desktop/views/dokumente-view.ts:147
 msgid "Add receipt"
 msgstr ""
 
-#: src/frontends/desktop/views/dokumente-view.ts:128
+#: src/frontends/desktop/views/dokumente-view.ts:153
 msgid "Classify"
 msgstr ""
 
-#: src/frontends/desktop/views/dokumente-view.ts:129
+#: src/frontends/desktop/views/dokumente-view.ts:154
 msgid "Classify documents by their content using AI"
 msgstr ""
 
-#: src/frontends/desktop/views/dokumente-view.ts:131
-#: src/frontends/desktop/views/dokumente-view.ts:151
-#: src/frontends/desktop/views/dokumente-view.ts:193
+#: src/frontends/desktop/views/dokumente-view.ts:156
+#: src/frontends/desktop/views/dokumente-view.ts:176
+#: src/frontends/desktop/views/dokumente-view.ts:218
 msgid "Review metadata"
 msgstr ""
 
-#: src/frontends/desktop/views/dokumente-view.ts:132
+#: src/frontends/desktop/views/dokumente-view.ts:157
 msgid "Review titles, correspondents and dates with AI"
 msgstr ""
 
-#: src/frontends/desktop/views/dokumente-view.ts:146
-#: src/frontends/desktop/views/dokumente-view.ts:168
-#: src/frontends/desktop/views/dokumente-view.ts:279
+#: src/frontends/desktop/views/dokumente-view.ts:171
+#: src/frontends/desktop/views/dokumente-view.ts:193
+#: src/frontends/desktop/views/dokumente-view.ts:307
 msgid "Classify documents"
 msgstr ""
 
-#: src/frontends/desktop/views/dokumente-view.ts:160
+#: src/frontends/desktop/views/dokumente-view.ts:185
 msgid "Classify documents?"
 msgstr ""
 
-#: src/frontends/desktop/views/dokumente-view.ts:162
+#: src/frontends/desktop/views/dokumente-view.ts:187
 msgid ""
 "The content of the matching documents will be sent to the configured AI "
 "provider, and the document type of matching Paperless documents will be "
 "changed. Documents already processed keep their changes if you cancel."
 msgstr ""
 
-#: src/frontends/desktop/views/dokumente-view.ts:164
 #: src/frontends/desktop/views/dokumente-view.ts:189
+#: src/frontends/desktop/views/dokumente-view.ts:214
 #: src/frontends/desktop/views/rechnungen-view.ts:589
 msgctxt "button"
 msgid "Start"
 msgstr ""
 
-#: src/frontends/desktop/views/dokumente-view.ts:169
-#: src/frontends/desktop/views/dokumente-view.ts:280
+#: src/frontends/desktop/views/dokumente-view.ts:194
+#: src/frontends/desktop/views/dokumente-view.ts:308
 msgid "Reading each document and choosing the best document type …"
 msgstr ""
 
-#: src/frontends/desktop/views/dokumente-view.ts:170
+#: src/frontends/desktop/views/dokumente-view.ts:195
 msgid "Document types are only changed when the AI is confident enough."
 msgstr ""
 
-#: src/frontends/desktop/views/dokumente-view.ts:185
+#: src/frontends/desktop/views/dokumente-view.ts:210
 msgid "Review metadata?"
 msgstr ""
 
-#: src/frontends/desktop/views/dokumente-view.ts:187
+#: src/frontends/desktop/views/dokumente-view.ts:212
 msgid ""
 "The content of the matching documents will be sent to the configured AI "
 "provider, and titles, correspondents, dates and tags of matching Paperless "
@@ -7209,47 +7271,47 @@ msgid ""
 "you cancel."
 msgstr ""
 
-#: src/frontends/desktop/views/dokumente-view.ts:194
+#: src/frontends/desktop/views/dokumente-view.ts:219
 msgid "Reviewing titles, correspondents and dates for each document …"
 msgstr ""
 
-#: src/frontends/desktop/views/dokumente-view.ts:195
-#: src/frontends/desktop/views/dokumente-view.ts:281
+#: src/frontends/desktop/views/dokumente-view.ts:220
+#: src/frontends/desktop/views/dokumente-view.ts:309
 msgid "Documents already processed keep their changes when you cancel."
 msgstr ""
 
-#: src/frontends/desktop/views/dokumente-view.ts:251
+#: src/frontends/desktop/views/dokumente-view.ts:279
 #: src/frontends/desktop/views/transactions-view.ts:309
 msgid "{shown} of {total} shown"
 msgstr ""
 
-#: src/frontends/desktop/views/dokumente-view.ts:252
+#: src/frontends/desktop/views/dokumente-view.ts:280
 #: src/frontends/desktop/views/transactions-view.ts:310
 msgid "{total} total"
 msgstr ""
 
-#: src/frontends/desktop/views/dokumente-view.ts:258
+#: src/frontends/desktop/views/dokumente-view.ts:286
 msgid "No receipts this year"
 msgstr ""
 
-#: src/frontends/desktop/views/dokumente-view.ts:260
+#: src/frontends/desktop/views/dokumente-view.ts:288
 msgid ""
 "Invoices and receipts belong here — they are what input VAT and business "
 "expenses are read from."
 msgstr ""
 
-#: src/frontends/desktop/views/dokumente-view.ts:263
+#: src/frontends/desktop/views/dokumente-view.ts:291
 msgid "Add receipts"
 msgstr ""
 
-#: src/frontends/desktop/views/dokumente-view.ts:290
+#: src/frontends/desktop/views/dokumente-view.ts:318
 #: src/frontends/desktop/views/konten-view.ts:704
 msgid "{n} transaction"
 msgid_plural "{n} transactions"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/frontends/desktop/views/dokumente-view.ts:291
+#: src/frontends/desktop/views/dokumente-view.ts:319
 msgid "no transaction"
 msgstr ""
 

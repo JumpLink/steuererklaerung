@@ -136,7 +136,7 @@ states it is in:
 | `generated` | the MCP server **generates** a tool from the catalog action: same name, same description, same zod input schema, same effects. |
 | `exempt: '<reason>'` | the action is deliberately **not** exposed. The reason is written down in the table. |
 
-The table has **327 entries** — one per catalog action (180 writes and 147 reads), and a test fails if
+The table has **328 entries** — one per catalog action (181 writes and 147 reads), and a test fails if
 an action is missing from it or an entry points at nothing. The current split:
 
 - **298 `generated`** — the rest, including the read actions.
@@ -658,8 +658,8 @@ household budget, the scenarios). The **filing** was the fourth. The consolidati
 way: the reminders joined the **invoices**, the bank statements joined the **transactions**, the
 backups joined the **workspace**.
 
-The catalog holds **327 actions** now: **180 writes** (94 `local`, 86 `external`) and **147 reads**
-(69 with `network: true`, 78 with `network: false`). The coverage table has **327 entries** — 298
+The catalog holds **328 actions** now: **181 writes** (94 `local`, 87 `external`) and **147 reads**
+(69 with `network: true`, 78 with `network: false`). The coverage table has **328 entries** — 299
 `generated`, 29 `exempt`.
 
 ### Still open

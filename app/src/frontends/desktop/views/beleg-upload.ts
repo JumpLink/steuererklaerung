@@ -13,6 +13,7 @@
  */
 
 import Adw from '@girs/adw-1';
+import Gdk from '@girs/gdk-4.0';
 import Gio from '@girs/gio-2.0';
 import Gtk from '@girs/gtk-4.0';
 import { readFileSync } from 'node:fs';
@@ -47,8 +48,15 @@ export async function pickAndStoreReceipts(
     opts: { linkTxId?: string } = {},
 ): Promise<UploadOutcome | null> {
     const paths = await pickReceiptFiles(parent);
-    if (paths.length === 0) return null; // cancelled
+    return paths.length === 0 ? null : storeReceipts(paths, entity, year, opts); // none = cancelled
+}
 
+async function storeReceipts(
+    paths: readonly string[],
+    entity: AppEntity,
+    year: number,
+    opts: { linkTxId?: string } = {},
+): Promise<UploadOutcome> {
     const outcome: UploadOutcome = { stored: 0, failed: [] };
     for (const path of paths) {
         const filename = basename(path);
@@ -70,6 +78,47 @@ export async function pickAndStoreReceipts(
         }
     }
     return outcome;
+}
+
+/**
+ * Let `widget` take receipts dropped onto it, by the same way as the picker: a file of another type is
+ * named in the outcome like any other failure. `onHover` turns the hint on and off while files hover.
+ */
+export function acceptDroppedReceipts(
+    widget: Gtk.Widget,
+    onHover: (hovering: boolean) => void,
+    onDrop: (store: (entity: AppEntity, year: number) => Promise<UploadOutcome>) => void,
+): Gtk.DropTarget {
+    const target = Gtk.DropTarget.new(Gdk.FileList.$gtype, Gdk.DragAction.COPY);
+    target.connect('enter', () => {
+        onHover(true);
+        return Gdk.DragAction.COPY;
+    });
+    target.connect('leave', () => onHover(false));
+    target.connect('drop', (_target, value) => {
+        onHover(false);
+        const files = droppedFiles((value as unknown as Gdk.FileList).get_files());
+        if (files.paths.length + files.failed.length === 0) return false;
+        onDrop(async (entity, year) => {
+            const outcome = await storeReceipts(files.paths, entity, year);
+            return { stored: outcome.stored, failed: [...files.failed, ...outcome.failed] };
+        });
+        return true;
+    });
+    widget.add_controller(target);
+    return target;
+}
+
+/** The local paths behind dropped files. One that is only reachable over the network has none. */
+function droppedFiles(files: readonly Gio.File[]): { paths: string[]; failed: UploadOutcome['failed'] } {
+    const paths: string[] = [];
+    const failed: UploadOutcome['failed'] = [];
+    for (const file of files) {
+        const path = file.get_path();
+        if (path) paths.push(path);
+        else failed.push({ filename: file.get_basename() ?? file.get_uri(), reason: _('This is not a local file.') });
+    }
+    return { paths, failed };
 }
 
 /**
