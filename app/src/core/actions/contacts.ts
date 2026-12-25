@@ -147,19 +147,21 @@ export async function ensureQontoClientForContact(contactId: string): Promise<{ 
 
 /**
  * Resolve the contact for a recurring schedule's customer: by explicit contactId, else by name/email
- * match, else create a fresh customer contact from the schedule data. Pure store I/O (no network).
+ * match, else create a fresh customer contact from the schedule data. A known contact without an email
+ * address gets the schedule's, so a Qonto client created from it has one. Pure store I/O (no network).
  */
 export function resolveOrCreateContactForCustomer(
     entityId: string,
     customer: { name: string; contactId?: string; email?: string },
 ): Contact {
     return withLedger((db) => {
-        if (customer.contactId) {
-            const byId = getContact(db, customer.contactId);
-            if (byId) return byId;
+        const known =
+            (customer.contactId ? getContact(db, customer.contactId) : null) ??
+            matchContact({ name: customer.name, email: customer.email }, listContacts(db, entityId));
+        if (known) {
+            if (known.email || !customer.email) return known;
+            return upsertContact(db, { id: known.id, entityId: known.entityId, email: customer.email }, nowIso());
         }
-        const hit = matchContact({ name: customer.name, email: customer.email }, listContacts(db, entityId));
-        if (hit) return hit;
         return upsertContact(
             db,
             { entityId, name: customer.name, email: customer.email ?? null, isCustomer: true },
