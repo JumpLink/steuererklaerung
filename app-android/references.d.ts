@@ -5,3 +5,9 @@ declare module "*.blp?shared-tree" {
   const tree: Parameters<typeof build>[0];
   export default tree;
 }
+
+/** The address of a worker's bundle, from the root of the app. */
+declare module "*?worker&url" {
+  const url: string;
+  export default url;
+}

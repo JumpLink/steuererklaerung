@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eu.jumplink.Steuererklaerung\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/steuererklaerung/issues\n"
-"POT-Creation-Date: 2026-12-25 12:20+0100\n"
+"POT-Creation-Date: 2026-12-25 12:27+0100\n"
 "PO-Revision-Date: 2026-10-09 19:00+0200\n"
 "Last-Translator: Steuererklärung contributors\n"
 "Language-Team: German\n"
@@ -56,7 +56,23 @@ msgstr "{label}: {host} ist aus diesem Netzwerk nicht erreichbar."
 msgid "{label}: request to {host} failed ({error})."
 msgstr "{label}: Die Anfrage an {host} ist fehlgeschlagen ({error})."
 
+#: ../app-android/app/scan/bitmap.ts:27 ../app-android/app/scan/bitmap.ts:32
+#: src/frontends/desktop/scan/pictures.ts:24
+msgid "This picture cannot be read."
+msgstr "Dieses Bild lässt sich nicht lesen."
+
+#: ../app-android/app/scan/bitmap.ts:61
+#: src/frontends/desktop/scan/pictures.ts:59
+msgid "The page could not be saved as a picture."
+msgstr "Die Seite ließ sich nicht als Bild speichern."
+
+#: ../app-android/app/scan/scan-worker.ts:50
+#: src/frontends/desktop/worker/client.ts:133
+msgid "The background task stopped while it was working."
+msgstr "Die Hintergrundaufgabe brach mitten in der Arbeit ab."
+
 #: ../app-android/app/ui/beleg-detail-view.ts:11
+#: ../app-android/app/ui/scan-view.ts:101
 #: src/frontends/desktop/views/scan-camera-page.ts:31
 #: src/frontends/desktop/views/scan-scanner-page.ts:50
 msgid "Back"
@@ -82,76 +98,137 @@ msgstr "Erstellt"
 msgid "Tags"
 msgstr "Tags"
 
-#: ../app-android/app/ui/beleg-eingang-view.ts:29
+#: ../app-android/app/ui/beleg-eingang-view.ts:34
 msgid "Inbox is empty"
 msgstr "Der Eingang ist leer"
 
-#: ../app-android/app/ui/beleg-eingang-view.ts:30
+#: ../app-android/app/ui/beleg-eingang-view.ts:35
 msgid "No document carries the tag {tag}."
 msgstr "Kein Dokument trägt das Tag {tag}."
 
-#: ../app-android/app/ui/beleg-eingang-view.ts:32
+#: ../app-android/app/ui/beleg-eingang-view.ts:37
 msgid "Could not load the inbox"
 msgstr "Der Eingang konnte nicht geladen werden"
 
-#: ../app-android/app/ui/beleg-eingang-view.ts:35
+#: ../app-android/app/ui/beleg-eingang-view.ts:40
 msgid "Connect Paperless"
 msgstr "Paperless verbinden"
 
-#: ../app-android/app/ui/beleg-eingang-view.ts:36
+#: ../app-android/app/ui/beleg-eingang-view.ts:41
 msgid "Enter the address and API token of your Paperless-ngx."
 msgstr "Gib die Adresse und das API-Token deines Paperless-ngx ein."
 
-#: ../app-android/app/ui/beleg-eingang-view.ts:42
+#: ../app-android/app/ui/beleg-eingang-view.ts:47
 #: src/frontends/desktop/views/tx-detail-dialog.ts:383
 #: src/frontends/desktop/views/vertrag-vorschlag-dialog.ts:151
 msgid "Document"
 msgstr "Dokument"
 
-#: ../app-android/app/ui/beleg-eingang-view.ts:61
+#: ../app-android/app/ui/beleg-eingang-view.ts:52
+#: ../app-android/app/ui/beleg-eingang-view.ts:54
+#: ../app-android/app/ui/scan-view.ts:95
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:71
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:147
+#: src/frontends/desktop/views/dokumente-view.ts:136
+#: src/frontends/desktop/views/dokumente-view.ts:160
+msgid "Scan receipt"
+msgstr "Beleg scannen"
+
+#: ../app-android/app/ui/beleg-eingang-view.ts:79
 #: src/core/actions/elster/wizard.ts:261 src/core/actions/elster/wizard.ts:347
 #: src/core/actions/elster/wizard.ts:511
 msgid "Open settings"
 msgstr "Einstellungen öffnen"
 
-#: ../app-android/app/ui/beleg-eingang-view.ts:62
+#: ../app-android/app/ui/beleg-eingang-view.ts:80
 msgid "Check settings"
 msgstr "Einstellungen prüfen"
 
-#: ../app-android/app/ui/beleg-eingang-view.ts:70
-#: ../app-android/app/window.ts:79
+#: ../app-android/app/ui/beleg-eingang-view.ts:88
+#: ../app-android/app/window.ts:85
 msgid "Document inbox"
 msgstr "Belegeingang"
 
-#: ../app-android/app/ui/beleg-eingang-view.ts:108
+#: ../app-android/app/ui/beleg-eingang-view.ts:131
 msgid "Loading…"
 msgstr "Lädt …"
 
-#: ../app-android/app/ui/beleg-eingang-view.ts:108
+#: ../app-android/app/ui/beleg-eingang-view.ts:131
 msgid "Load more"
 msgstr "Mehr laden"
 
-#. TRANSLATORS: Explains the phone's Paperless connection form
-#: ../app-android/app/ui/settings-view.blp:16
-msgid ""
-"The phone talks to your Paperless-ngx directly. The token stays in the "
-"Android Keystore."
+#: ../app-android/app/ui/beleg-eingang-view.ts:158
+msgid "Paperless is not connected."
+msgstr "Paperless ist nicht verbunden."
+
+#: ../app-android/app/ui/beleg-eingang-view.ts:160
+msgid "Sent to Paperless. It appears here once Paperless has read it."
 msgstr ""
-"Das Telefon spricht direkt mit deinem Paperless-ngx. Das Token bleibt im "
-"Android-Keystore."
+"An Paperless geschickt. Der Beleg erscheint hier, sobald Paperless ihn "
+"gelesen hat."
 
-#. TRANSLATORS: Label of the Paperless address field
-#: ../app-android/app/ui/settings-view.blp:30
-msgid "Paperless address"
-msgstr "Paperless-Adresse"
+#: ../app-android/app/ui/scan-view.ts:49
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:115
+msgid "Corners"
+msgstr "Ecken"
 
-#. TRANSLATORS: Label of the Paperless API token field
-#: ../app-android/app/ui/settings-view.blp:38
-#: src/frontends/desktop/views/setup-assistant.ts:584
-msgid "API token"
-msgstr "API-Token"
+#: ../app-android/app/ui/scan-view.ts:49
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:115
+msgid "Change the crop"
+msgstr "Zuschnitt ändern"
+
+#: ../app-android/app/ui/scan-view.ts:96
+msgid ""
+"The app finds the paper in the photo, straightens it and evens out shadows "
+"on this device."
+msgstr ""
+"Die App findet das Papier im Foto, richtet es gerade und gleicht Schatten "
+"aus, alles auf diesem Gerät."
+
+#: ../app-android/app/ui/scan-view.ts:99 ../app-android/app/ui/scan-view.ts:297
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:84
+#: src/frontends/desktop/views/scan-camera-page.ts:23
+msgid "Take photo"
+msgstr "Foto aufnehmen"
+
+#: ../app-android/app/ui/scan-view.ts:100
+#: ../app-android/app/ui/scan-view.ts:298
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:87
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:238
+msgid "Choose photos"
+msgstr "Fotos wählen"
+
+#: ../app-android/app/ui/scan-view.ts:123
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:117
+msgid "Automatic"
+msgstr "Automatisch"
+
+#: ../app-android/app/ui/scan-view.ts:124
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:183
+msgid "Whole photo"
+msgstr "Ganzes Foto"
+
+#: ../app-android/app/ui/scan-view.ts:129
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:189
+msgid "Rotate right"
+msgstr "Nach rechts drehen"
+
+#: ../app-android/app/ui/scan-view.ts:131
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:191
+msgid "Remove page"
+msgstr "Seite entfernen"
+
+#: ../app-android/app/ui/scan-view.ts:136
+#: ../app-android/app/ui/scan-view.ts:230
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:415
+#: src/frontends/desktop/views/einstellungen/geraete.ts:148
+#: src/frontends/desktop/views/einstellungen/geraete.ts:163
+#: src/frontends/desktop/views/rechnung-versand-dialog.ts:282
+msgid "Discard"
+msgstr "Verwerfen"
 
 #. TRANSLATORS: Button that stores the Paperless address and token
+#: ../app-android/app/ui/scan-view.ts:137
 #: ../app-android/app/ui/settings-view.blp:50
 #: src/frontends/desktop/views/aufteilen-dialog.ts:121
 #: src/frontends/desktop/views/beleg-metadaten-dialog.ts:232
@@ -175,6 +252,92 @@ msgstr "API-Token"
 msgid "Save"
 msgstr "Speichern"
 
+#: ../app-android/app/ui/scan-view.ts:164
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:276
+msgid "Looking for the paper …"
+msgstr "Suche das Papier …"
+
+#: ../app-android/app/ui/scan-view.ts:190
+#: src/frontends/desktop/worker/client.ts:60
+msgid "The background task was closed."
+msgstr "Die Hintergrundaufgabe wurde beendet."
+
+#: ../app-android/app/ui/scan-view.ts:215
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:398
+#: src/frontends/desktop/views/kontakt-form-dialog.ts:110
+#: src/frontends/desktop/views/projekt-form-dialog.ts:165
+#: src/frontends/desktop/views/rechnung-form-dialog.ts:426
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:376
+msgid "Saving …"
+msgstr "Speichere …"
+
+#: ../app-android/app/ui/scan-view.ts:218
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:400
+msgid "Scan {date}"
+msgstr "Scan {date}"
+
+#: ../app-android/app/ui/scan-view.ts:228
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:413
+msgid "Discard this scan?"
+msgstr "Diesen Scan verwerfen?"
+
+#: ../app-android/app/ui/scan-view.ts:228
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:414
+msgid "The pages have not been saved yet."
+msgstr "Die Seiten sind noch nicht gespeichert."
+
+#: ../app-android/app/ui/scan-view.ts:229
+#: src/frontends/desktop/fints-interaction.ts:58
+#: src/frontends/desktop/lotsman-panel.ts:130
+#: src/frontends/desktop/lotsman-panel.ts:224
+#: src/frontends/desktop/views/absenden-dialog.ts:81
+#: src/frontends/desktop/views/absenden-dialog.ts:292
+#: src/frontends/desktop/views/datenschutz-dialog.ts:78
+#: src/frontends/desktop/views/dialogs.ts:24
+#: src/frontends/desktop/views/einstellungen/land-steuer.ts:37
+#: src/frontends/desktop/views/entity-dialogs.ts:44
+#: src/frontends/desktop/views/entity-dialogs.ts:107
+#: src/frontends/desktop/views/konten-view.ts:908
+#: src/frontends/desktop/views/konten-view.ts:989
+#: src/frontends/desktop/views/laufende-kosten-view.ts:303
+#: src/frontends/desktop/views/pairing-dialogs.ts:189
+#: src/frontends/desktop/views/rechnung-detail-dialog.ts:489
+#: src/frontends/desktop/views/vertrag-vorschlag-dialog.ts:76
+#: src/frontends/desktop/widgets/ai-job-dialog.ts:79
+#: src/frontends/desktop/window.ts:347
+msgid "Cancel"
+msgstr "Abbrechen"
+
+#: ../app-android/app/ui/scan-view.ts:267
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:113
+msgid "No paper was found. Drag the corners into place."
+msgstr "Kein Papier gefunden. Zieh die Ecken an die richtige Stelle."
+
+#: ../app-android/app/ui/scan-view.ts:294
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:374
+msgid "Page {number}"
+msgstr "Seite {number}"
+
+#. TRANSLATORS: Explains the phone's Paperless connection form
+#: ../app-android/app/ui/settings-view.blp:16
+msgid ""
+"The phone talks to your Paperless-ngx directly. The token stays in the "
+"Android Keystore."
+msgstr ""
+"Das Telefon spricht direkt mit deinem Paperless-ngx. Das Token bleibt im "
+"Android-Keystore."
+
+#. TRANSLATORS: Label of the Paperless address field
+#: ../app-android/app/ui/settings-view.blp:30
+msgid "Paperless address"
+msgstr "Paperless-Adresse"
+
+#. TRANSLATORS: Label of the Paperless API token field
+#: ../app-android/app/ui/settings-view.blp:38
+#: src/frontends/desktop/views/setup-assistant.ts:584
+msgid "API token"
+msgstr "API-Token"
+
 #: ../app-android/app/ui/settings-view.ts:38
 msgid "Enter an http:// or https:// address."
 msgstr "Gib eine Adresse mit http:// oder https:// ein."
@@ -183,15 +346,15 @@ msgstr "Gib eine Adresse mit http:// oder https:// ein."
 msgid "Enter the API token."
 msgstr "Gib das API-Token ein."
 
-#: ../app-android/app/window.ts:76
+#: ../app-android/app/window.ts:82
 msgid "Connection saved"
 msgstr "Verbindung gespeichert"
 
-#: ../app-android/app/window.ts:80
+#: ../app-android/app/window.ts:86
 msgid "Paperless connection"
 msgstr "Paperless-Verbindung"
 
-#: ../app-android/app/window.ts:102
+#: ../app-android/app/window.ts:108
 msgid "Not connected"
 msgstr "Nicht verbunden"
 
@@ -6236,27 +6399,6 @@ msgstr "Der Gerätedienst antwortet nicht. Versuche es gleich noch einmal."
 msgid "No window is open in which the bank could ask."
 msgstr "Kein Fenster offen, in dem die Bank gefragt werden könnte."
 
-#: src/frontends/desktop/fints-interaction.ts:58
-#: src/frontends/desktop/lotsman-panel.ts:130
-#: src/frontends/desktop/lotsman-panel.ts:224
-#: src/frontends/desktop/views/absenden-dialog.ts:81
-#: src/frontends/desktop/views/absenden-dialog.ts:292
-#: src/frontends/desktop/views/datenschutz-dialog.ts:78
-#: src/frontends/desktop/views/dialogs.ts:24
-#: src/frontends/desktop/views/einstellungen/land-steuer.ts:37
-#: src/frontends/desktop/views/entity-dialogs.ts:44
-#: src/frontends/desktop/views/entity-dialogs.ts:107
-#: src/frontends/desktop/views/konten-view.ts:908
-#: src/frontends/desktop/views/konten-view.ts:989
-#: src/frontends/desktop/views/laufende-kosten-view.ts:303
-#: src/frontends/desktop/views/pairing-dialogs.ts:189
-#: src/frontends/desktop/views/rechnung-detail-dialog.ts:489
-#: src/frontends/desktop/views/vertrag-vorschlag-dialog.ts:76
-#: src/frontends/desktop/widgets/ai-job-dialog.ts:79
-#: src/frontends/desktop/window.ts:347
-msgid "Cancel"
-msgstr "Abbrechen"
-
 #: src/frontends/desktop/fints-interaction.ts:71
 msgid "Cancelled — the bank received no answer."
 msgstr "Abgebrochen — die Bank hat keine Antwort bekommen."
@@ -6500,14 +6642,6 @@ msgstr "Die Kamera hat noch kein Bild geliefert. Versuch es noch einmal."
 #: src/frontends/desktop/scan/model-files.ts:25
 msgid "The files of the scanner are missing in this installation."
 msgstr "In dieser Installation fehlen die Dateien des Scanners."
-
-#: src/frontends/desktop/scan/pictures.ts:24
-msgid "This picture cannot be read."
-msgstr "Dieses Bild lässt sich nicht lesen."
-
-#: src/frontends/desktop/scan/pictures.ts:59
-msgid "The page could not be saved as a picture."
-msgstr "Die Seite ließ sich nicht als Bild speichern."
 
 #: src/frontends/desktop/scan/scanner.ts:41
 msgid "The photo is no longer open. Add it again."
@@ -8067,26 +8201,9 @@ msgstr "Schwarz-Weiß"
 msgid "As photographed"
 msgstr "Wie fotografiert"
 
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:71
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:147
-#: src/frontends/desktop/views/dokumente-view.ts:136
-#: src/frontends/desktop/views/dokumente-view.ts:160
-msgid "Scan receipt"
-msgstr "Beleg scannen"
-
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:84
-#: src/frontends/desktop/views/scan-camera-page.ts:23
-msgid "Take photo"
-msgstr "Foto aufnehmen"
-
 #: src/frontends/desktop/views/beleg-scan-dialog.ts:86
 msgid "Use a scanner"
 msgstr "Scanner benutzen"
-
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:87
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:238
-msgid "Choose photos"
-msgstr "Fotos wählen"
 
 #: src/frontends/desktop/views/beleg-scan-dialog.ts:92
 msgid "The camera does not work"
@@ -8096,22 +8213,6 @@ msgstr "Die Kamera funktioniert nicht"
 msgid "The page as it will be saved"
 msgstr "Die Seite, wie sie gespeichert wird"
 
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:113
-msgid "No paper was found. Drag the corners into place."
-msgstr "Kein Papier gefunden. Zieh die Ecken an die richtige Stelle."
-
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:115
-msgid "Corners"
-msgstr "Ecken"
-
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:115
-msgid "Change the crop"
-msgstr "Zuschnitt ändern"
-
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:117
-msgid "Automatic"
-msgstr "Automatisch"
-
 #: src/frontends/desktop/views/beleg-scan-dialog.ts:148
 msgid ""
 "The app finds the paper in the photo, straightens it and reads its text on "
@@ -8120,21 +8221,9 @@ msgstr ""
 "Die App findet das Papier im Foto, richtet es gerade und liest den Text auf "
 "diesem Gerät."
 
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:183
-msgid "Whole photo"
-msgstr "Ganzes Foto"
-
 #: src/frontends/desktop/views/beleg-scan-dialog.ts:188
 msgid "Rotate left"
 msgstr "Nach links drehen"
-
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:189
-msgid "Rotate right"
-msgstr "Nach rechts drehen"
-
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:191
-msgid "Remove page"
-msgstr "Seite entfernen"
 
 #: src/frontends/desktop/views/beleg-scan-dialog.ts:214
 msgid "Look of the page"
@@ -8156,10 +8245,6 @@ msgstr "Scanne … {number} fertig"
 msgid "The scan did not work"
 msgstr "Der Scan hat nicht geklappt"
 
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:276
-msgid "Looking for the paper …"
-msgstr "Suche das Papier …"
-
 #: src/frontends/desktop/views/beleg-scan-dialog.ts:286
 msgid "Not every photo could be added"
 msgstr "Nicht alle Fotos konnten hinzugefügt werden"
@@ -8167,10 +8252,6 @@ msgstr "Nicht alle Fotos konnten hinzugefügt werden"
 #: src/frontends/desktop/views/beleg-scan-dialog.ts:360
 msgid "Could not show the page"
 msgstr "Die Seite kann nicht angezeigt werden"
-
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:374
-msgid "Page {number}"
-msgstr "Seite {number}"
 
 #: src/frontends/desktop/views/beleg-scan-dialog.ts:387
 msgid "Add pages"
@@ -8180,36 +8261,9 @@ msgstr "Seiten hinzufügen"
 msgid "Reading the text of page {number} of {count} …"
 msgstr "Lese den Text von Seite {number} von {count} …"
 
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:398
-#: src/frontends/desktop/views/kontakt-form-dialog.ts:110
-#: src/frontends/desktop/views/projekt-form-dialog.ts:165
-#: src/frontends/desktop/views/rechnung-form-dialog.ts:426
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:376
-msgid "Saving …"
-msgstr "Speichere …"
-
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:400
-msgid "Scan {date}"
-msgstr "Scan {date}"
-
 #: src/frontends/desktop/views/beleg-scan-dialog.ts:407
 msgid "The receipt could not be saved"
 msgstr "Der Beleg konnte nicht gespeichert werden"
-
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:413
-msgid "Discard this scan?"
-msgstr "Diesen Scan verwerfen?"
-
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:414
-msgid "The pages have not been saved yet."
-msgstr "Die Seiten sind noch nicht gespeichert."
-
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:415
-#: src/frontends/desktop/views/einstellungen/geraete.ts:148
-#: src/frontends/desktop/views/einstellungen/geraete.ts:163
-#: src/frontends/desktop/views/rechnung-versand-dialog.ts:282
-msgid "Discard"
-msgstr "Verwerfen"
 
 #: src/frontends/desktop/views/beleg-upload.ts:137
 msgid "This is not a local file."
@@ -17326,10 +17380,6 @@ msgstr ""
 "„{view}“ — diese Ansicht wird Schritt für Schritt auf native Adwaita-Widgets "
 "portiert. In der Web-Oberfläche (steuer web) ist sie bereits verfügbar."
 
-#: src/frontends/desktop/worker/client.ts:60
-msgid "The background task was closed."
-msgstr "Die Hintergrundaufgabe wurde beendet."
-
 #: src/frontends/desktop/worker/client.ts:78
 msgid ""
 "The background task did not answer within {seconds} seconds and was "
@@ -17337,10 +17387,6 @@ msgid ""
 msgstr ""
 "Die Hintergrundaufgabe hat {seconds} Sekunden lang nicht geantwortet und "
 "wurde neu gestartet."
-
-#: src/frontends/desktop/worker/client.ts:133
-msgid "The background task stopped while it was working."
-msgstr "Die Hintergrundaufgabe brach mitten in der Arbeit ab."
 
 #: data/eu.jumplink.Steuererklaerung.metainfo.xml:7
 msgid "Steuererklärung"

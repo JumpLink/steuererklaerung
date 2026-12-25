@@ -15,8 +15,8 @@ The roles, joining, writing from a copy and the desktop app are done; the ADR de
 
 ## 2. Receipt scanner (#358)
 
-Photos, the camera (Linux) and network scanners (eSCL) to a searchable PDF in the desktop app is done
-(`packages/scan`, `desktop/scan`, `clients/escl`). Next: the Android app with the same package.
+Done in the desktop app (photos, camera on Linux, network scanners over eSCL) and in the Android app
+(camera, photos), both with `packages/scan`. Later: suggest amount and date from the text without AI.
 
 ## 3. Backlog
 

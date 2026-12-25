@@ -12,5 +12,9 @@ export default defineNativescriptConfig(
       domain: "eu.jumplink.Steuererklaerung",
     },
   },
-  { plugins: [blueprintPlugin({ template: { renderer: "adwaita-nativescript" } })] }
+  {
+    plugins: [blueprintPlugin({ template: { renderer: "adwaita-nativescript" } })],
+    // `packages/scan` lies outside this app, which has its own node_modules.
+    resolve: { alias: { scanic: fileURLToPath(new URL("node_modules/scanic/dist/scanic.js", import.meta.url)) } },
+  }
 );
