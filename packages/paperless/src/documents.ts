@@ -159,6 +159,7 @@ export async function postDocument(
     filename: string,
     options?: PostDocumentOptions,
     contentType?: string,
+    cfg?: PaperlessConfig,
 ): Promise<PostDocumentResponse> {
     const bytes =
         file instanceof Blob ? new Uint8Array(await file.arrayBuffer()) : Uint8Array.from(file as ArrayLike<number>);
@@ -169,6 +170,7 @@ export async function postDocument(
         filename,
         bytes,
         contentType ?? contentTypeForFilename(filename),
+        cfg,
     );
 }
 

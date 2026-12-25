@@ -18,6 +18,8 @@ Stammdaten, Buchungen, Belege und erzeugte Steuerdateien liegen als Dateien auf 
 - Buchungen, die SQLite-Datenbank (`ledger.db`) und Belege des eingebauten Dokumentenspeichers: `~/.local/share/steuererklaerung/transactions-data` ([paths.ts](https://github.com/JumpLink/steuererklaerung/blob/main/app/src/core/paths.ts), [Buchungsspeicher](https://github.com/JumpLink/steuererklaerung/blob/main/packages/store/src/transactions/store.ts), [Datenbankpfad](https://github.com/JumpLink/steuererklaerung/blob/main/packages/store/src/ledger/path.ts)). Beide Orte lassen sich über Umgebungsvariablen ändern.
 - Zugangsdaten für Dienste werden aus Umgebungsvariablen oder einer `.env`-Datei gelesen ([main.ts](https://github.com/JumpLink/steuererklaerung/blob/main/app/src/frontends/desktop/main.ts)).
 
+Der Belegscanner findet das Papier im Foto und liest den Text auf deinem Gerät; das Foto geht an keinen Dienst ([scanner.ts](https://github.com/JumpLink/steuererklaerung/blob/main/app/src/frontends/desktop/scan/scanner.ts)). Gespeichert wird nur die fertige PDF, nicht das Foto.
+
 Im Flatpak liegen diese Pfade innerhalb der Sandbox der App. Das Flatpak fordert keinen Zugriff auf dein Home-Verzeichnis oder andere Ordner an ([Flatpak-Manifest](https://github.com/JumpLink/steuererklaerung/blob/main/eu.jumplink.Steuererklaerung.json)).
 
 ## 3. Passwörter und PINs liegen im Schlüsselbund

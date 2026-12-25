@@ -422,6 +422,58 @@ export default async () => {
                 expect(tags.join(',')).toBe('3,71');
             });
 
+            /** Paperless answers for one upload; every request with its target, token and body. */
+            async function upload(own: { url: string; token: string }, filename: string) {
+                const calls: Array<{ url: string; token: string; body: string }> = [];
+                vi.stubGlobal(
+                    'fetch',
+                    async (url: string, init: { headers: Record<string, string>; body?: Uint8Array }) => {
+                        const body = init.body ? new TextDecoder().decode(init.body) : '';
+                        calls.push({ url, token: init.headers.Authorization, body });
+                        const task = [{ status: 'SUCCESS', related_document: '5' }];
+                        const answer = url.includes('post_document')
+                            ? 'task-1'
+                            : url.includes('/tasks/')
+                              ? task
+                              : { id: 5, tags: [] };
+                        return new Response(JSON.stringify(answer), { status: 200 });
+                    },
+                );
+                const before = { ...process.env };
+                process.env.PAPERLESS_BASE_URL = 'https://global.test';
+                process.env.PAPERLESS_API_TOKEN = 'global-token';
+                try {
+                    const p = new PaperlessDmsProvider(PL_CONFIG, own);
+                    await p.ingest({ bytes: new Uint8Array([1]), filename, title: 'Scan' }).catch(() => undefined);
+                } finally {
+                    for (const key of ['PAPERLESS_BASE_URL', 'PAPERLESS_API_TOKEN']) {
+                        if (before[key] === undefined) delete process.env[key];
+                        else process.env[key] = before[key];
+                    }
+                }
+                return calls;
+            }
+
+            await it("uploads to the entity's own server, never to the global one", async () => {
+                const calls = await upload(creds, 'a.pdf');
+                expect(calls.some((c) => c.url.includes('post_document'))).toBe(true);
+                expect(calls.some((c) => c.url.includes('/tasks/'))).toBe(true);
+                expect(calls.every((c) => c.url.startsWith('https://pl.test/') && c.token === 'Token token')).toBe(
+                    true,
+                );
+                expect((await upload({ url: '', token: 'token' }, 'a.pdf')).length).toBe(0);
+            });
+
+            await it('a file name cannot add a field to the upload', async () => {
+                const calls = await upload(
+                    creds,
+                    'a.pdf"\r\n\r\nx\r\n--b\r\nContent-Disposition: form-data; name="owner',
+                );
+                const head = calls.find((c) => c.url.includes('post_document'))!.body;
+                expect(head.includes('filename="a.pdf%22%0D%0A')).toBe(true);
+                expect(/^Content-Disposition: form-data; name="owner/m.test(head)).toBe(false);
+            });
+
             await it('writes payment status as the select option id', async () => {
                 const calls = stubPaperless();
                 const p = new PaperlessDmsProvider(PL_CONFIG, creds);

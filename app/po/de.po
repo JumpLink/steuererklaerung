@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eu.jumplink.Steuererklaerung\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/steuererklaerung/issues\n"
-"POT-Creation-Date: 2026-12-25 10:22+0100\n"
+"POT-Creation-Date: 2026-12-25 11:56+0100\n"
 "PO-Revision-Date: 2026-10-09 19:00+0200\n"
 "Last-Translator: Steuererklärung contributors\n"
 "Language-Team: German\n"
@@ -153,6 +153,7 @@ msgstr "API-Token"
 #: ../app-android/app/ui/settings-view.blp:50
 #: src/frontends/desktop/views/aufteilen-dialog.ts:121
 #: src/frontends/desktop/views/beleg-metadaten-dialog.ts:232
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:80
 #: src/frontends/desktop/views/einstellungen/kinder.ts:174
 #: src/frontends/desktop/views/einstellungen/klassifizierung.ts:223
 #: src/frontends/desktop/views/einstellungen/klassifizierung.ts:317
@@ -4733,7 +4734,7 @@ msgid "via rule {rule} (catch-all)"
 msgstr "via Regel {rule} (Auffangregel)"
 
 #: src/core/elster/zu-pruefen.ts:114
-#: src/frontends/desktop/views/dokumente-view.ts:325
+#: src/frontends/desktop/views/dokumente-view.ts:341
 msgid "via rule {rule}"
 msgstr "via Regel {rule}"
 
@@ -5647,7 +5648,7 @@ msgstr "Assistent"
 #. TRANSLATORS: Tooltip on the button that hides the assistant panel
 #: src/frontends/desktop/assistent-panel.blp:40
 #: src/frontends/desktop/lotsman-panel.blp:36
-#: src/frontends/desktop/views/beleg-upload.ts:195
+#: src/frontends/desktop/views/beleg-upload.ts:216
 #: src/frontends/desktop/views/konten-view.ts:812
 #: src/frontends/desktop/widgets/ai-job-dialog.ts:61
 #: src/frontends/desktop/window.blp:295
@@ -6456,19 +6457,21 @@ msgstr "Einstellungen"
 msgid "assistant · connections · master data"
 msgstr "Assistent · Anbindungen · Stammdaten"
 
-#: src/frontends/desktop/read/client.ts:60
-msgid "The reader was closed."
-msgstr "Der Leser wurde beendet."
+#: src/frontends/desktop/scan/model-files.ts:25
+msgid "The files of the scanner are missing in this installation."
+msgstr "In dieser Installation fehlen die Dateien des Scanners."
 
-#: src/frontends/desktop/read/client.ts:78
-msgid "The reader did not answer within {seconds} seconds and was restarted."
-msgstr ""
-"Der Leser hat nicht innerhalb von {seconds} Sekunden geantwortet und wurde "
-"neu gestartet."
+#: src/frontends/desktop/scan/pictures.ts:24
+msgid "This picture cannot be read."
+msgstr "Dieses Bild lässt sich nicht lesen."
 
-#: src/frontends/desktop/read/client.ts:143
-msgid "The reader stopped while it was working."
-msgstr "Der Leser wurde bei der Arbeit angehalten."
+#: src/frontends/desktop/scan/pictures.ts:59
+msgid "The page could not be saved as a picture."
+msgstr "Die Seite ließ sich nicht als Bild speichern."
+
+#: src/frontends/desktop/scan/scanner.ts:41
+msgid "The photo is no longer open. Add it again."
+msgstr "Das Foto ist nicht mehr geöffnet. Füge es noch einmal hinzu."
 
 #: src/frontends/desktop/shortcuts.ts:51
 #: src/frontends/desktop/views/transactions-view.ts:123
@@ -7498,13 +7501,13 @@ msgstr "Beleg-Eingang konnte nicht geladen werden"
 
 #: src/frontends/desktop/views/beleg-eingang-view.ts:225
 #: src/frontends/desktop/views/beleg-eingang-view.ts:395
-#: src/frontends/desktop/views/dokumente-view.ts:329
+#: src/frontends/desktop/views/dokumente-view.ts:345
 msgid "(untitled)"
 msgstr "(ohne Titel)"
 
 #: src/frontends/desktop/views/beleg-eingang-view.ts:229
 #: src/frontends/desktop/views/beleg-link-dialog.ts:236
-#: src/frontends/desktop/views/dokumente-view.ts:323
+#: src/frontends/desktop/views/dokumente-view.ts:339
 #: src/frontends/desktop/views/rechnung-detail-dialog.ts:156
 #: src/frontends/desktop/views/rechnung-detail-dialog.ts:438
 #: src/frontends/desktop/views/rechnungen-view.ts:687
@@ -8008,41 +8011,180 @@ msgstr "Beleg gespeichert — Regel nicht gemerkt: {error}"
 msgid "Reverting failed: {error}"
 msgstr "Zurücknehmen fehlgeschlagen: {error}"
 
-#: src/frontends/desktop/views/beleg-upload.ts:124
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:27
+msgid "Colour"
+msgstr "Farbe"
+
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:28
+msgid "Greyscale"
+msgstr "Graustufen"
+
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:29
+msgid "Black and white"
+msgstr "Schwarz-Weiß"
+
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:30
+msgid "As photographed"
+msgstr "Wie fotografiert"
+
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:56
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:113
+#: src/frontends/desktop/views/dokumente-view.ts:136
+#: src/frontends/desktop/views/dokumente-view.ts:160
+msgid "Scan receipt"
+msgstr "Beleg scannen"
+
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:76
+msgid "The page as it will be saved"
+msgstr "Die Seite, wie sie gespeichert wird"
+
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:79
+msgid "No paper was found. Drag the corners into place."
+msgstr "Kein Papier gefunden. Zieh die Ecken an die richtige Stelle."
+
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:81
+msgid "Corners"
+msgstr "Ecken"
+
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:81
+msgid "Change the crop"
+msgstr "Zuschnitt ändern"
+
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:83
+msgid "Automatic"
+msgstr "Automatisch"
+
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:114
+msgid ""
+"The app finds the paper in the photo, straightens it and reads its text on "
+"this device."
+msgstr ""
+"Die App findet das Papier im Foto, richtet es gerade und liest den Text auf "
+"diesem Gerät."
+
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:117
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:191
+msgid "Choose photos"
+msgstr "Fotos wählen"
+
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:140
+msgid "Whole photo"
+msgstr "Ganzes Foto"
+
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:145
+msgid "Rotate left"
+msgstr "Nach links drehen"
+
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:146
+msgid "Rotate right"
+msgstr "Nach rechts drehen"
+
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:148
+msgid "Remove page"
+msgstr "Seite entfernen"
+
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:171
+msgid "Look of the page"
+msgstr "Aussehen der Seite"
+
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:189
+msgid "Photos"
+msgstr "Fotos"
+
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:200
+msgid "Looking for the paper …"
+msgstr "Suche das Papier …"
+
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:210
+msgid "Not every photo could be added"
+msgstr "Nicht alle Fotos konnten hinzugefügt werden"
+
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:282
+msgid "Could not show the page"
+msgstr "Die Seite kann nicht angezeigt werden"
+
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:296
+msgid "Page {number}"
+msgstr "Seite {number}"
+
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:301
+msgid "Add pages"
+msgstr "Seiten hinzufügen"
+
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:310
+msgid "Reading the text of page {number} of {count} …"
+msgstr "Lese den Text von Seite {number} von {count} …"
+
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:312
+#: src/frontends/desktop/views/kontakt-form-dialog.ts:110
+#: src/frontends/desktop/views/projekt-form-dialog.ts:165
+#: src/frontends/desktop/views/rechnung-form-dialog.ts:426
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:376
+msgid "Saving …"
+msgstr "Speichere …"
+
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:314
+msgid "Scan {date}"
+msgstr "Scan {date}"
+
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:322
+msgid "The receipt could not be saved"
+msgstr "Der Beleg konnte nicht gespeichert werden"
+
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:328
+msgid "Discard this scan?"
+msgstr "Diesen Scan verwerfen?"
+
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:329
+msgid "The pages have not been saved yet."
+msgstr "Die Seiten sind noch nicht gespeichert."
+
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:330
+#: src/frontends/desktop/views/einstellungen/geraete.ts:148
+#: src/frontends/desktop/views/einstellungen/geraete.ts:163
+#: src/frontends/desktop/views/rechnung-versand-dialog.ts:282
+msgid "Discard"
+msgstr "Verwerfen"
+
+#: src/frontends/desktop/views/beleg-upload.ts:137
 msgid "This is not a local file."
 msgstr "Das ist keine lokale Datei."
 
-#: src/frontends/desktop/views/beleg-upload.ts:141
+#: src/frontends/desktop/views/beleg-upload.ts:143
 msgid "Receipts ({formats})"
 msgstr "Belege ({formats})"
 
-#: src/frontends/desktop/views/beleg-upload.ts:146
+#: src/frontends/desktop/views/beleg-upload.ts:145
 msgid "Add receipt(s)"
 msgstr "Beleg(e) hinzufügen"
 
-#: src/frontends/desktop/views/beleg-upload.ts:169
+#: src/frontends/desktop/views/beleg-upload.ts:184
+msgid "{message}. New receipts wait in the Paperless inbox."
+msgstr "{message}. Neue Belege warten im Posteingang von Paperless."
+
+#: src/frontends/desktop/views/beleg-upload.ts:190
 msgid "{message}. Also in: {entities}"
 msgstr "{message}. Auch in: {entities}"
 
-#: src/frontends/desktop/views/beleg-upload.ts:175
+#: src/frontends/desktop/views/beleg-upload.ts:196
 msgid "{n} receipt added"
 msgid_plural "{n} receipts added"
 msgstr[0] "{n} Beleg hinzugefügt"
 msgstr[1] "{n} Belege hinzugefügt"
 
-#: src/frontends/desktop/views/beleg-upload.ts:177
+#: src/frontends/desktop/views/beleg-upload.ts:198
 msgid "No receipt added ({failed} failed)"
 msgstr "Kein Beleg hinzugefügt ({failed} fehlgeschlagen)"
 
-#: src/frontends/desktop/views/beleg-upload.ts:178
+#: src/frontends/desktop/views/beleg-upload.ts:199
 msgid "{stored} added, {failed} failed"
 msgstr "{stored} hinzugefügt, {failed} fehlgeschlagen"
 
-#: src/frontends/desktop/views/beleg-upload.ts:192
+#: src/frontends/desktop/views/beleg-upload.ts:213
 msgid "Not all receipts could be saved"
 msgstr "Nicht alle Belege konnten gespeichert werden"
 
-#: src/frontends/desktop/views/beleg-upload.ts:192
+#: src/frontends/desktop/views/beleg-upload.ts:213
 msgid "Receipt could not be saved"
 msgstr "Beleg konnte nicht gespeichert werden"
 
@@ -8088,49 +8230,50 @@ msgstr "Belege"
 msgid "Drop to add receipts"
 msgstr "Loslassen, um Belege hinzuzufügen"
 
-#: src/frontends/desktop/views/dokumente-view.ts:116
+#: src/frontends/desktop/views/dokumente-view.ts:108
 msgid "Could not load the receipts"
 msgstr "Belege konnten nicht geladen werden"
 
-#: src/frontends/desktop/views/dokumente-view.ts:133
+#: src/frontends/desktop/views/dokumente-view.ts:124
 msgid "Receipts {year}"
 msgstr "Belege {year}"
 
-#: src/frontends/desktop/views/dokumente-view.ts:136
+#: src/frontends/desktop/views/dokumente-view.ts:127
 msgid "{n} receipt"
 msgid_plural "{n} receipts"
 msgstr[0] "{n} Beleg"
 msgstr[1] "{n} Belege"
 
-#: src/frontends/desktop/views/dokumente-view.ts:137
+#: src/frontends/desktop/views/dokumente-view.ts:128
 msgid "{n} linked to a transaction"
 msgstr "{n} mit Buchung verknüpft"
 
-#: src/frontends/desktop/views/dokumente-view.ts:147
+#: src/frontends/desktop/views/dokumente-view.ts:138
+#: src/frontends/desktop/views/dokumente-view.ts:165
 msgid "Add receipt"
 msgstr "Beleg hinzufügen"
 
-#: src/frontends/desktop/views/dokumente-view.ts:153
+#: src/frontends/desktop/views/dokumente-view.ts:143
 msgid "Classify"
 msgstr "Klassifizieren"
 
-#: src/frontends/desktop/views/dokumente-view.ts:154
+#: src/frontends/desktop/views/dokumente-view.ts:144
 msgid "Classify documents by their content using AI"
 msgstr "Belege anhand ihres Inhalts per KI klassifizieren"
 
-#: src/frontends/desktop/views/dokumente-view.ts:156
+#: src/frontends/desktop/views/dokumente-view.ts:146
 #: src/frontends/desktop/views/dokumente-view.ts:176
 #: src/frontends/desktop/views/dokumente-view.ts:218
 msgid "Review metadata"
 msgstr "Metadaten prüfen"
 
-#: src/frontends/desktop/views/dokumente-view.ts:157
+#: src/frontends/desktop/views/dokumente-view.ts:147
 msgid "Review titles, correspondents and dates with AI"
 msgstr "Titel, Korrespondenten und Daten per KI prüfen"
 
 #: src/frontends/desktop/views/dokumente-view.ts:171
 #: src/frontends/desktop/views/dokumente-view.ts:193
-#: src/frontends/desktop/views/dokumente-view.ts:307
+#: src/frontends/desktop/views/dokumente-view.ts:323
 msgid "Classify documents"
 msgstr "Belege klassifizieren"
 
@@ -8156,7 +8299,7 @@ msgid "Start"
 msgstr "Starten"
 
 #: src/frontends/desktop/views/dokumente-view.ts:194
-#: src/frontends/desktop/views/dokumente-view.ts:308
+#: src/frontends/desktop/views/dokumente-view.ts:324
 msgid "Reading each document and choosing the best document type …"
 msgstr "Jeden Beleg lesen und den besten Dokumententyp wählen …"
 
@@ -8186,26 +8329,26 @@ msgid "Reviewing titles, correspondents and dates for each document …"
 msgstr "Titel, Korrespondenten und Daten für jeden Beleg prüfen …"
 
 #: src/frontends/desktop/views/dokumente-view.ts:220
-#: src/frontends/desktop/views/dokumente-view.ts:309
+#: src/frontends/desktop/views/dokumente-view.ts:325
 msgid "Documents already processed keep their changes when you cancel."
 msgstr ""
 "Bereits verarbeitete Belege behalten ihre Änderungen, wenn du abbrichst."
 
-#: src/frontends/desktop/views/dokumente-view.ts:279
+#: src/frontends/desktop/views/dokumente-view.ts:288
 #: src/frontends/desktop/views/transactions-view.ts:309
 msgid "{shown} of {total} shown"
 msgstr "{shown} von {total} angezeigt"
 
-#: src/frontends/desktop/views/dokumente-view.ts:280
+#: src/frontends/desktop/views/dokumente-view.ts:289
 #: src/frontends/desktop/views/transactions-view.ts:310
 msgid "{total} total"
 msgstr "{total} gesamt"
 
-#: src/frontends/desktop/views/dokumente-view.ts:286
+#: src/frontends/desktop/views/dokumente-view.ts:295
 msgid "No receipts this year"
 msgstr "Keine Belege in diesem Jahr"
 
-#: src/frontends/desktop/views/dokumente-view.ts:288
+#: src/frontends/desktop/views/dokumente-view.ts:297
 msgid ""
 "Invoices and receipts belong here — they are what input VAT and business "
 "expenses are read from."
@@ -8213,18 +8356,18 @@ msgstr ""
 "Rechnungen und Quittungen gehören hierher — sie sind es, aus denen Vorsteuer "
 "und Betriebsausgaben gelesen werden."
 
-#: src/frontends/desktop/views/dokumente-view.ts:291
+#: src/frontends/desktop/views/dokumente-view.ts:300
 msgid "Add receipts"
 msgstr "Belege hinzufügen"
 
-#: src/frontends/desktop/views/dokumente-view.ts:318
+#: src/frontends/desktop/views/dokumente-view.ts:334
 #: src/frontends/desktop/views/konten-view.ts:700
 msgid "{n} transaction"
 msgid_plural "{n} transactions"
 msgstr[0] "{n} Buchung"
 msgstr[1] "{n} Buchungen"
 
-#: src/frontends/desktop/views/dokumente-view.ts:319
+#: src/frontends/desktop/views/dokumente-view.ts:335
 msgid "no transaction"
 msgstr "ohne Buchung"
 
@@ -9009,12 +9152,6 @@ msgid "{n} change"
 msgid_plural "{n} changes"
 msgstr[0] "{n} Änderung"
 msgstr[1] "{n} Änderungen"
-
-#: src/frontends/desktop/views/einstellungen/geraete.ts:148
-#: src/frontends/desktop/views/einstellungen/geraete.ts:163
-#: src/frontends/desktop/views/rechnung-versand-dialog.ts:282
-msgid "Discard"
-msgstr "Verwerfen"
 
 #: src/frontends/desktop/views/einstellungen/geraete.ts:159
 msgid "Discard this change?"
@@ -11721,13 +11858,6 @@ msgstr "Rechnungen → Qonto"
 #: src/frontends/desktop/views/kontakt-form-dialog.ts:76
 msgid "Receipts → Paperless"
 msgstr "Belege → Paperless"
-
-#: src/frontends/desktop/views/kontakt-form-dialog.ts:110
-#: src/frontends/desktop/views/projekt-form-dialog.ts:165
-#: src/frontends/desktop/views/rechnung-form-dialog.ts:426
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:376
-msgid "Saving …"
-msgstr "Speichere …"
 
 #: src/frontends/desktop/views/kontakt-form-dialog.ts:114
 msgid "Contact updated"
@@ -16997,6 +17127,10 @@ msgstr[1] "{n} Fehler"
 msgid "Entity and year"
 msgstr "Entität und Jahr"
 
+#: src/frontends/desktop/widgets/corner-editor.ts:49
+msgid "Drag the corners onto the corners of the paper"
+msgstr "Zieh die Ecken auf die Ecken des Papiers"
+
 #: src/frontends/desktop/widgets/entity-switcher.ts:100
 msgid "New entity …"
 msgstr "Neue Entität …"
@@ -17087,6 +17221,22 @@ msgid ""
 msgstr ""
 "„{view}“ — diese Ansicht wird Schritt für Schritt auf native Adwaita-Widgets "
 "portiert. In der Web-Oberfläche (steuer web) ist sie bereits verfügbar."
+
+#: src/frontends/desktop/worker/client.ts:60
+msgid "The background task was closed."
+msgstr "Die Hintergrundaufgabe wurde beendet."
+
+#: src/frontends/desktop/worker/client.ts:78
+msgid ""
+"The background task did not answer within {seconds} seconds and was "
+"restarted."
+msgstr ""
+"Die Hintergrundaufgabe hat {seconds} Sekunden lang nicht geantwortet und "
+"wurde neu gestartet."
+
+#: src/frontends/desktop/worker/client.ts:133
+msgid "The background task stopped while it was working."
+msgstr "Die Hintergrundaufgabe brach mitten in der Arbeit ab."
 
 #: data/eu.jumplink.Steuererklaerung.metainfo.xml:7
 msgid "Steuererklärung"
@@ -17294,6 +17444,12 @@ msgstr "ELSTER"
 #: data/eu.jumplink.Steuererklaerung.metainfo.xml:123
 msgid "EÜR"
 msgstr "EÜR"
+
+#~ msgid "Scan"
+#~ msgstr "Scannen"
+
+#~ msgid "Make a clean page out of a photo"
+#~ msgstr "Aus einem Foto eine saubere Seite machen"
 
 #~ msgid ""
 #~ "separate, with your ELSTER certificate — deliberately not offered here."

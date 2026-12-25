@@ -33,7 +33,19 @@ export interface UploadOutcome {
     failed: Array<{ filename: string; reason: string }>;
     /** Entities that have one of the stored files too. */
     alsoIn: string[];
+    /** Paperless took the files: they wait in its inbox and are not in the list yet. */
+    inInbox: boolean;
 }
+
+/** A file on its way into the DMS. */
+export interface ReceiptFile {
+    filename: string;
+    read(): Uint8Array;
+    /** Its text, when it was read already. */
+    text?: string;
+}
+
+const fromDisk = (path: string): ReceiptFile => ({ filename: basename(path), read: () => readFileSync(path) });
 
 /**
  * Pick one or more receipts and store them.
@@ -52,31 +64,32 @@ export async function pickAndStoreReceipts(
     opts: { linkTxId?: string } = {},
 ): Promise<UploadOutcome | null> {
     const paths = await pickReceiptFiles(parent);
-    return paths.length === 0 ? null : storeReceipts(paths, entity, year, opts); // none = cancelled
+    return paths.length === 0 ? null : storeReceipts(paths.map(fromDisk), entity, year, opts); // none = cancelled
 }
 
-async function storeReceipts(
-    paths: readonly string[],
+export async function storeReceipts(
+    files: readonly ReceiptFile[],
     entity: AppEntity,
     year: number,
     opts: { linkTxId?: string } = {},
 ): Promise<UploadOutcome> {
-    const outcome: UploadOutcome = { stored: 0, failed: [], alsoIn: [] };
-    for (const path of paths) {
-        const filename = basename(path);
+    const outcome: UploadOutcome = { stored: 0, failed: [], alsoIn: [], inInbox: false };
+    for (const { filename, read, text } of files) {
         try {
             const doc = (await runAction(
                 'store_receipt',
                 {
                     entityId: entity.id,
-                    bytes: readFileSync(path),
+                    bytes: read(),
                     filename,
                     viewYear: year,
                     linkTxId: opts.linkTxId,
+                    text,
                 },
                 { origin: 'desktop' },
             )) as DmsDocument;
             outcome.stored++;
+            outcome.inInbox ||= doc.dms === 'paperless';
             outcome.alsoIn = [...new Set([...outcome.alsoIn, ...(doc.alsoIn ?? [])])];
         } catch (err) {
             outcome.failed.push({ filename, reason: errorText(err) });
@@ -105,7 +118,7 @@ export function acceptDroppedReceipts(
         const files = droppedFiles((value as unknown as Gdk.FileList).get_files());
         if (files.paths.length + files.failed.length === 0) return false;
         onDrop(async (entity, year) => {
-            const outcome = await storeReceipts(files.paths, entity, year);
+            const outcome = await storeReceipts(files.paths.map(fromDisk), entity, year);
             return { ...outcome, failed: [...files.failed, ...outcome.failed] };
         });
         return true;
@@ -126,8 +139,14 @@ function droppedFiles(files: readonly Gio.File[]): { paths: string[]; failed: Up
     return { paths, failed };
 }
 
+async function pickReceiptFiles(parent: Gtk.Window): Promise<string[]> {
+    const filter = new Gtk.FileFilter({ name: fmt(_('Receipts ({formats})'), { formats: RECEIPT_FORMATS_LABEL }) });
+    for (const pattern of RECEIPT_PATTERNS) filter.add_pattern(pattern);
+    return pickFiles(parent, _('Add receipt(s)'), filter);
+}
+
 /**
- * Multi-select file picker for receipts.
+ * Pick any number of files.
  *
  * `Gtk.FileDialog` directly rather than `@gjsify/adwaita-app`'s `pickFile`, which only takes ONE
  * file — and receipts arrive as a stack, so a one-at-a-time picker turns "add this month's
@@ -137,13 +156,10 @@ function droppedFiles(files: readonly Gio.File[]): { paths: string[]; failed: Up
  * Cancelling rejects rather than returning null, hence the catch: a cancelled dialog is a normal
  * outcome, not an error to report.
  */
-async function pickReceiptFiles(parent: Gtk.Window): Promise<string[]> {
-    const filter = new Gtk.FileFilter({ name: fmt(_('Receipts ({formats})'), { formats: RECEIPT_FORMATS_LABEL }) });
-    for (const pattern of RECEIPT_PATTERNS) filter.add_pattern(pattern);
+export async function pickFiles(parent: Gtk.Window, title: string, filter: Gtk.FileFilter): Promise<string[]> {
     const filters = new Gio.ListStore({ itemType: Gtk.FileFilter.$gtype });
     filters.append(filter);
-
-    const dialog = new Gtk.FileDialog({ title: _('Add receipt(s)'), filters, defaultFilter: filter });
+    const dialog = new Gtk.FileDialog({ title, filters, defaultFilter: filter });
 
     return new Promise<string[]>((resolve) => {
         dialog.open_multiple(parent, null, (source, result) => {
@@ -164,6 +180,11 @@ async function pickReceiptFiles(parent: Gtk.Window): Promise<string[]> {
 
 /** One line summarising an upload, for a toast. */
 export function summarizeUpload(outcome: UploadOutcome): string {
+    if (outcome.inInbox) {
+        return fmt(_('{message}. New receipts wait in the Paperless inbox.'), {
+            message: summarizeUpload({ ...outcome, inInbox: false }),
+        });
+    }
     if (outcome.alsoIn.length > 0) {
         // Worth a word: the same receipt must not be deducted twice.
         return fmt(_('{message}. Also in: {entities}'), {

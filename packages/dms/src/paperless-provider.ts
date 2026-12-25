@@ -42,6 +42,9 @@ import { fetchInvoiceDocsInPeriod } from './reconcile.ts';
 import type { DmsProvider, DmsDocument, DmsFile, DmsIngestInput, DmsVocabularyEntry, DmsVocabularyKind } from './types.ts';
 import { findVocabularyEntry } from './vocabulary.ts';
 
+/** Paperless reads the text of a scan before a document exists; a small server takes its time. */
+const CONSUME_TIMEOUT_MS = 180_000;
+
 interface VocabMaps {
     correspondent: Map<number, string>;
     documentType: Map<number, string>;
@@ -136,6 +139,8 @@ export class PaperlessDmsProvider implements DmsProvider {
     readonly kind = 'paperless' as const;
     /** Resolved per-entity config, or undefined to use the global env credentials. */
     private readonly cfg: PaperlessConfig | undefined;
+    /** Why the entity's own credentials cannot be used. An upload must not go to the global server instead. */
+    private readonly unresolved: string | undefined;
     /** Lazily-fetched id → name maps (documents only carry ids). Dropped when an entry is created. */
     private vocabCache: Partial<Record<DmsVocabularyKind, Map<number, string>>> = {};
 
@@ -143,7 +148,9 @@ export class PaperlessDmsProvider implements DmsProvider {
         private readonly config: PaperlessFieldConfig,
         creds?: PaperlessCreds,
     ) {
-        this.cfg = creds && (creds.url || creds.token) ? resolvePaperlessConfig(creds).config : undefined;
+        const own = creds && (creds.url || creds.token) ? resolvePaperlessConfig(creds) : undefined;
+        this.cfg = own?.config;
+        this.unresolved = own?.error;
     }
 
     /** The server's own list for one kind, cached per provider instance. */
@@ -206,6 +213,7 @@ export class PaperlessDmsProvider implements DmsProvider {
     }
 
     async ingest(input: DmsIngestInput): Promise<{ document: DmsDocument; created: boolean }> {
+        if (this.unresolved) throw new Error(`Der Paperless-Zugang dieser Entität ist unvollständig: ${this.unresolved}`);
         const tags = input.tags ? await Promise.all(input.tags.map((t) => this.idOf('tag', t))) : undefined;
         const taskId = await postDocument(input.bytes, input.filename, {
             title: input.title,
@@ -213,9 +221,9 @@ export class PaperlessDmsProvider implements DmsProvider {
             document_type: input.documentType ? await this.idOf('documentType', input.documentType) : undefined,
             correspondent: input.correspondent ? await this.idOf('correspondent', input.correspondent) : undefined,
             tags,
-        }, input.mimeType);
+        }, input.mimeType, this.cfg);
         // A repeated checksum fails the task with "duplicate of …": that is "already there", not an error.
-        const outcome = await waitForTaskResult(taskId);
+        const outcome = await waitForTaskResult(taskId, { timeoutMs: CONSUME_TIMEOUT_MS }, this.cfg);
         const document = await this.get(String(outcome.documentId));
         if (!document) throw new Error(`Dokument ${outcome.documentId} konnte nach dem Hochladen nicht gelesen werden.`);
         return { document, created: outcome.created };

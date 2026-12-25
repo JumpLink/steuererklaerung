@@ -85,6 +85,13 @@ die Web-Oberfläche benutzt: beim eingebauten DMS ein lokaler SQLite-Zugriff, be
 Paperless-Entität ein HTTP-Abruf. Kopfkarte mit Anzahl und Verknüpfungsquote, je Zeile
 Korrespondent, Datum, Belegnummer, Betrag und die Buchungsverknüpfung.
 
+Das Kamera-Symbol **Beleg scannen** macht aus Fotos einen Beleg: Die App findet das Papier im Foto, schneidet es aus, richtet es
+gerade und hellt Schatten auf. Beim Speichern liest sie den Text und legt alle Seiten als eine
+durchsuchbare PDF ab. Stimmt etwas nicht, lassen sich die Ecken verschieben, die Seite drehen und das
+Aussehen ändern (Farbe, Graustufen, Schwarz-Weiß, wie fotografiert). Das alles rechnet das Gerät selbst,
+ohne KI-Anbieter und ohne Netz; der gelesene Text dient der Suche und den Dokumentregeln. Bei einer
+Paperless-Entität gehen Scans und hinzugefügte Belege in den Posteingang von Paperless.
+
 Im eingebauten DMS kann eine Datei zu mehreren Entitäten gehören, etwa ein Brief vom Finanzamt, der die
 GbR und dich privat betrifft: Füge sie einfach in beiden hinzu. Sie liegt nur einmal auf der Platte, aber
 jede Entität hat eigene Angaben und Verknüpfungen. Löschen entfernt den Beleg nur aus der einen Entität;

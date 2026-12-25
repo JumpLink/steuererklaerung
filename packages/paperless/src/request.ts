@@ -348,6 +348,11 @@ export async function postMultipart<T>(
     return JSON.parse(text) as T;
 }
 
+/** As the form-data encoding of the WHATWG does it, so that a file name cannot start a header or a field of its own. */
+function headerValue(text: string): string {
+    return text.replace(/"/g, '%22').replace(/\r/g, '%0D').replace(/\n/g, '%0A');
+}
+
 /**
  * POST multipart/form-data with the body assembled MANUALLY: one binary file part
  * plus text fields, serialized into a single Uint8Array with an explicit boundary.
@@ -363,11 +368,12 @@ export async function postMultipartManual<T>(
     filename: string,
     fileBytes: Uint8Array,
     fileContentType = 'application/octet-stream',
+    cfg?: PaperlessConfig,
 ): Promise<T> {
-    const { baseUrl, headers } = getConfig();
+    const { baseUrl, headers } = cfg ?? getConfig();
     const url = fullUrl(path, baseUrl);
     const { 'Content-Type': _ct, ...restHeaders } = headers;
-    const boundary = `----steuerFormBoundary${Date.now().toString(16)}`;
+    const boundary = `----steuerFormBoundary${crypto.randomUUID()}`;
     const enc = new TextEncoder();
     const chunks: Uint8Array[] = [];
     for (const [name, value] of fields) {
@@ -375,7 +381,7 @@ export async function postMultipartManual<T>(
     }
     chunks.push(
         enc.encode(
-            `--${boundary}\r\nContent-Disposition: form-data; name="${fileFieldName}"; filename="${filename}"\r\nContent-Type: ${fileContentType}\r\n\r\n`,
+            `--${boundary}\r\nContent-Disposition: form-data; name="${fileFieldName}"; filename="${headerValue(filename)}"\r\nContent-Type: ${headerValue(fileContentType)}\r\n\r\n`,
         ),
     );
     chunks.push(fileBytes);

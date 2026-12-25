@@ -27,6 +27,7 @@
     "yargs@^18.2.0",
     "zod@^4.6.5",
     "@girs/adw-1@^5.5.0",
+    "@girs/gdkpixbuf-2.0@^5.5.0",
     "@girs/gio-2.0@^5.5.0",
     "@girs/gjs@^5.5.0",
     "@girs/glib-2.0@^5.5.0",
@@ -61,7 +62,11 @@
     "@gjsify/node-runtime-darwin-arm64@0.64.74",
     "@gjsify/node-runtime-darwin-x64@0.64.74",
     "@gjsify/node-runtime-win32-x64@0.64.74",
-    "koffi@^3.3.3"
+    "koffi@^3.3.3",
+    "scanic@2.0.0",
+    "scanic-ml@0.3.0",
+    "tesseract.js-core@6.1.2",
+    "@tesseract.js-data/deu@1.0.0"
   ],
   "packages": {
     "node_modules/@amplitude/analytics-browser": {
@@ -438,18 +443,6 @@
         "@girs/pangocairo-1.0": "^5.5.0"
       }
     },
-    "node_modules/@girs/adw-1/node_modules/@girs/gdkpixbuf-2.0": {
-      "version": "5.5.0",
-      "resolved": "https://registry.npmjs.org/@girs/gdkpixbuf-2.0/-/gdkpixbuf-2.0-5.5.0.tgz",
-      "integrity": "sha512-o36S7oxry1nApEDWNT6qAu+wie1bvL0HsR6DuqXH8RDO0vGKLCcev5/K1Vgqf6CLRv6krL4v9gFKLViWQjh2lA==",
-      "dependencies": {
-        "@girs/gjs": "^5.5.0",
-        "@girs/gio-2.0": "^5.5.0",
-        "@girs/glib-2.0": "^5.5.0",
-        "@girs/gmodule-2.0": "^5.5.0",
-        "@girs/gobject-2.0": "^5.5.0"
-      }
-    },
     "node_modules/@girs/cairo-1.0": {
       "version": "5.5.0",
       "resolved": "https://registry.npmjs.org/@girs/cairo-1.0/-/cairo-1.0-5.5.0.tgz",
@@ -487,7 +480,7 @@
         "@girs/pangocairo-1.0": "^5.5.0"
       }
     },
-    "node_modules/@girs/gdk-4.0/node_modules/@girs/gdkpixbuf-2.0": {
+    "node_modules/@girs/gdkpixbuf-2.0": {
       "version": "5.5.0",
       "resolved": "https://registry.npmjs.org/@girs/gdkpixbuf-2.0/-/gdkpixbuf-2.0-5.5.0.tgz",
       "integrity": "sha512-o36S7oxry1nApEDWNT6qAu+wie1bvL0HsR6DuqXH8RDO0vGKLCcev5/K1Vgqf6CLRv6krL4v9gFKLViWQjh2lA==",
@@ -497,18 +490,6 @@
         "@girs/glib-2.0": "^5.5.0",
         "@girs/gmodule-2.0": "^5.5.0",
         "@girs/gobject-2.0": "^5.5.0"
-      }
-    },
-    "node_modules/@girs/gdkpixbuf-2.0": {
-      "version": "5.4.0",
-      "resolved": "https://registry.npmjs.org/@girs/gdkpixbuf-2.0/-/gdkpixbuf-2.0-5.4.0.tgz",
-      "integrity": "sha512-GgA4Vm55EgHV0CSVbYKPilbK7Vvby74iPOwHKF0tCERCtfLcXPwqQnnSlRGDwaiP0WucbXExDtez4jeBVU84bg==",
-      "dependencies": {
-        "@girs/gjs": "^5.4.0",
-        "@girs/gio-2.0": "^5.4.0",
-        "@girs/glib-2.0": "^5.4.0",
-        "@girs/gmodule-2.0": "^5.4.0",
-        "@girs/gobject-2.0": "^5.4.0"
       }
     },
     "node_modules/@girs/gio-2.0": {
@@ -603,18 +584,6 @@
         "@girs/pangocairo-1.0": "^5.5.0"
       }
     },
-    "node_modules/@girs/gsk-4.0/node_modules/@girs/gdkpixbuf-2.0": {
-      "version": "5.5.0",
-      "resolved": "https://registry.npmjs.org/@girs/gdkpixbuf-2.0/-/gdkpixbuf-2.0-5.5.0.tgz",
-      "integrity": "sha512-o36S7oxry1nApEDWNT6qAu+wie1bvL0HsR6DuqXH8RDO0vGKLCcev5/K1Vgqf6CLRv6krL4v9gFKLViWQjh2lA==",
-      "dependencies": {
-        "@girs/gjs": "^5.5.0",
-        "@girs/gio-2.0": "^5.5.0",
-        "@girs/glib-2.0": "^5.5.0",
-        "@girs/gmodule-2.0": "^5.5.0",
-        "@girs/gobject-2.0": "^5.5.0"
-      }
-    },
     "node_modules/@girs/gst-1.0": {
       "version": "5.4.0",
       "resolved": "https://registry.npmjs.org/@girs/gst-1.0/-/gst-1.0-5.4.0.tgz",
@@ -645,18 +614,6 @@
         "@girs/freetype2-2.0": "^5.5.0",
         "@girs/gdkpixbuf-2.0": "^5.5.0",
         "@girs/pangocairo-1.0": "^5.5.0"
-      }
-    },
-    "node_modules/@girs/gtk-4.0/node_modules/@girs/gdkpixbuf-2.0": {
-      "version": "5.5.0",
-      "resolved": "https://registry.npmjs.org/@girs/gdkpixbuf-2.0/-/gdkpixbuf-2.0-5.5.0.tgz",
-      "integrity": "sha512-o36S7oxry1nApEDWNT6qAu+wie1bvL0HsR6DuqXH8RDO0vGKLCcev5/K1Vgqf6CLRv6krL4v9gFKLViWQjh2lA==",
-      "dependencies": {
-        "@girs/gjs": "^5.5.0",
-        "@girs/gio-2.0": "^5.5.0",
-        "@girs/glib-2.0": "^5.5.0",
-        "@girs/gmodule-2.0": "^5.5.0",
-        "@girs/gobject-2.0": "^5.5.0"
       }
     },
     "node_modules/@girs/gtksource-5": {
@@ -1141,6 +1098,18 @@
         "@girs/pangocairo-1.0": "^5.4.0"
       }
     },
+    "node_modules/@gjsify/canvas2d-core/node_modules/@girs/gdkpixbuf-2.0": {
+      "version": "5.4.0",
+      "resolved": "https://registry.npmjs.org/@girs/gdkpixbuf-2.0/-/gdkpixbuf-2.0-5.4.0.tgz",
+      "integrity": "sha512-GgA4Vm55EgHV0CSVbYKPilbK7Vvby74iPOwHKF0tCERCtfLcXPwqQnnSlRGDwaiP0WucbXExDtez4jeBVU84bg==",
+      "dependencies": {
+        "@girs/gjs": "^5.4.0",
+        "@girs/gio-2.0": "^5.4.0",
+        "@girs/glib-2.0": "^5.4.0",
+        "@girs/gmodule-2.0": "^5.4.0",
+        "@girs/gobject-2.0": "^5.4.0"
+      }
+    },
     "node_modules/@gjsify/canvas2d-core/node_modules/@girs/gio-2.0": {
       "version": "5.4.0",
       "resolved": "https://registry.npmjs.org/@girs/gio-2.0/-/gio-2.0-5.4.0.tgz",
@@ -1575,6 +1544,18 @@
         "@gjsify/node-globals": "0.64.74",
         "@gjsify/canvas2d-core": "0.64.74",
         "@gjsify/abort-controller": "0.64.74"
+      }
+    },
+    "node_modules/@gjsify/dom-elements/node_modules/@girs/gdkpixbuf-2.0": {
+      "version": "5.4.0",
+      "resolved": "https://registry.npmjs.org/@girs/gdkpixbuf-2.0/-/gdkpixbuf-2.0-5.4.0.tgz",
+      "integrity": "sha512-GgA4Vm55EgHV0CSVbYKPilbK7Vvby74iPOwHKF0tCERCtfLcXPwqQnnSlRGDwaiP0WucbXExDtez4jeBVU84bg==",
+      "dependencies": {
+        "@girs/gjs": "^5.4.0",
+        "@girs/gio-2.0": "^5.4.0",
+        "@girs/glib-2.0": "^5.4.0",
+        "@girs/gmodule-2.0": "^5.4.0",
+        "@girs/gobject-2.0": "^5.4.0"
       }
     },
     "node_modules/@gjsify/dom-elements/node_modules/@girs/gjs": {
@@ -2954,6 +2935,18 @@
         "fast-xml-parser": "^5.11.2",
         "qrcode-generator": "^2.0.4",
         "@girs/gdkpixbuf-2.0": "5.4.0"
+      }
+    },
+    "node_modules/@gjsify/site/node_modules/@girs/gdkpixbuf-2.0": {
+      "version": "5.4.0",
+      "resolved": "https://registry.npmjs.org/@girs/gdkpixbuf-2.0/-/gdkpixbuf-2.0-5.4.0.tgz",
+      "integrity": "sha512-GgA4Vm55EgHV0CSVbYKPilbK7Vvby74iPOwHKF0tCERCtfLcXPwqQnnSlRGDwaiP0WucbXExDtez4jeBVU84bg==",
+      "dependencies": {
+        "@girs/gjs": "^5.4.0",
+        "@girs/gio-2.0": "^5.4.0",
+        "@girs/glib-2.0": "^5.4.0",
+        "@girs/gmodule-2.0": "^5.4.0",
+        "@girs/gobject-2.0": "^5.4.0"
       }
     },
     "node_modules/@gjsify/sqlite": {
@@ -5566,6 +5559,11 @@
       "resolved": "https://registry.npmjs.org/@stablelib/base64/-/base64-1.0.1.tgz",
       "integrity": "sha512-1bnPQqSxSuc3Ii6MhBysoWCg58j97aUjuCSZrGSmDxNqtytIi0k8utUenAwTZN4V5mXXYGsVUI9zeBqy+jBOSQ=="
     },
+    "node_modules/@tesseract.js-data/deu": {
+      "version": "1.0.0",
+      "resolved": "https://registry.npmjs.org/@tesseract.js-data/deu/-/deu-1.0.0.tgz",
+      "integrity": "sha512-3ter1p2gFAiCd5CMC+PodZ9YY2UDomkKj+ytlKeeZqOUmhLx1SDnYPf5zog0g5MBbxYveW+8omI3PUflqHfZ4Q=="
+    },
     "node_modules/@types/body-parser": {
       "version": "1.19.6",
       "resolved": "https://registry.npmjs.org/@types/body-parser/-/body-parser-1.19.6.tgz",
@@ -7819,6 +7817,16 @@
         "sass": "sass.js"
       }
     },
+    "node_modules/scanic": {
+      "version": "2.0.0",
+      "resolved": "https://registry.npmjs.org/scanic/-/scanic-2.0.0.tgz",
+      "integrity": "sha512-pO9P7qam+jDyu7pyyrWiT2IAqLHn9C0SZy2qZ8tTBSfoqrJAzr0hAyV8BYlMuJFQY8HWO3OyCFbd3aipGkwBjw=="
+    },
+    "node_modules/scanic-ml": {
+      "version": "0.3.0",
+      "resolved": "https://registry.npmjs.org/scanic-ml/-/scanic-ml-0.3.0.tgz",
+      "integrity": "sha512-p93nxwG1HLV0Be9awm7qsBMD5neTSBvA3UIk+hr7n6M872hIyj/w8OoILcX72DRBFOy0Nn3cePwZ720CUu0ohQ=="
+    },
     "node_modules/send": {
       "version": "1.2.1",
       "resolved": "https://registry.npmjs.org/send/-/send-1.2.1.tgz",
@@ -7991,6 +7999,11 @@
       "version": "4.1.3",
       "resolved": "https://registry.npmjs.org/style-mod/-/style-mod-4.1.3.tgz",
       "integrity": "sha512-i/n8VsZydrugj3Iuzll8+x/00GH2vnYsk1eomD8QiRrSAeW6ItbCQDtfXCeJHd0iwiNagqjQkvpvREEPtW3IoQ=="
+    },
+    "node_modules/tesseract.js-core": {
+      "version": "6.1.2",
+      "resolved": "https://registry.npmjs.org/tesseract.js-core/-/tesseract.js-core-6.1.2.tgz",
+      "integrity": "sha512-pv4GjmramjdObhDyR1q85Td8X60Puu/lGQn7Kw2id05LLgHhAcWgnz6xSdMCSxBMWjQDmMyDXPTC2aqADdpiow=="
     },
     "node_modules/thirty-two": {
       "version": "1.0.2",

@@ -10,7 +10,6 @@ die in das ausgelieferte Bundle eingebunden wird, mit Version und Lizenz.
   @gjsify/web-worker@0.64.74 — MIT
   @gjsify/webcrypto@0.64.74 — MIT
   @hono/node-server@2.1.4 — MIT
-  @inquirer/prompts@8.7.3 — MIT
   @lotsman/core@0.7.0 — LGPL-3.0-or-later  [eigenes Paket, LGPL-3.0-or-later, Quelltext öffentlich]
       Vom selben Autor, unverändert eingebunden. Der vollständige Quelltext dieses Programms samt Build-Anweisung ist öffentlich; die Bibliothek lässt sich also ersetzen und neu bauen.
   @lotsman/session@0.7.0 — LGPL-3.0-or-later  [eigenes Paket, LGPL-3.0-or-later, Quelltext öffentlich]
@@ -30,10 +29,13 @@ die in das ausgelieferte Bundle eingebunden wird, mit Version und Lizenz.
       Vom selben Autor, unverändert eingebunden. Der vollständige Quelltext dieses Programms samt Build-Anweisung ist öffentlich; die Bibliothek lässt sich also ersetzen und neu bauen.
   @steuererklaerung/paperless@0.1.0 — LGPL-3.0-or-later  [eigenes Paket, LGPL-3.0-or-later, Quelltext öffentlich]
       Vom selben Autor, unverändert eingebunden. Der vollständige Quelltext dieses Programms samt Build-Anweisung ist öffentlich; die Bibliothek lässt sich also ersetzen und neu bauen.
+  @steuererklaerung/scan@0.1.0 — LGPL-3.0-or-later  [eigenes Paket, LGPL-3.0-or-later, Quelltext öffentlich]
+      Vom selben Autor, unverändert eingebunden. Der vollständige Quelltext dieses Programms samt Build-Anweisung ist öffentlich; die Bibliothek lässt sich also ersetzen und neu bauen.
   @steuererklaerung/shared@0.1.0 — LGPL-3.0-or-later  [eigenes Paket, LGPL-3.0-or-later, Quelltext öffentlich]
       Vom selben Autor, unverändert eingebunden. Der vollständige Quelltext dieses Programms samt Build-Anweisung ist öffentlich; die Bibliothek lässt sich also ersetzen und neu bauen.
   @steuererklaerung/store@0.1.0 — LGPL-3.0-or-later  [eigenes Paket, LGPL-3.0-or-later, Quelltext öffentlich]
       Vom selben Autor, unverändert eingebunden. Der vollständige Quelltext dieses Programms samt Build-Anweisung ist öffentlich; die Bibliothek lässt sich also ersetzen und neu bauen.
+  @tesseract.js-data/deu@1.0.0 — MIT
   age-encryption@0.3.1 — BSD-3-Clause
   comlink@4.4.2 — Apache-2.0
   domrobot-client@3.3.1 — UNKNOWN  [MIT laut README]
@@ -43,9 +45,14 @@ die in das ausgelieferte Bundle eingebunden wird, mit Version und Lizenz.
   fast-xml-parser@5.11.2 — MIT
   hono@4.13.13 — MIT
   jsonrepair@3.15.0 — ISC
+  koffi@3.3.3 — MIT
   lib-fints@1.5.2 — LGPL-2.1-or-later  [mitgebündelt, LGPL-Auflagen erfüllt]
       LGPL-2.1-or-later, unverändert und statisch ins Bundle gelinkt. Die Auflagen sind erfüllt: der Lizenztext liegt unter licenses/, die Version steht oben, und der vollständige Quelltext dieses Programms samt Build-Anweisung ist öffentlich — damit kann jeder die Bibliothek durch eine eigene Fassung ersetzen und neu bauen (§6). Upstream: https://github.com/robocode13/lib-fints
   qrcode@1.5.4 — MIT
+  scanic@2.0.0 — MIT
+  scanic-ml@0.3.0 — MIT
+  tesseract.js-core@6.1.2 — Apache-2.0  [unverändert mitgeliefert, Lizenztext liegt bei]
+      Apache-2.0, die Texterkennung des Belegscanners als WebAssembly. §4 verlangt eine Kopie der Lizenz. Upstream: https://github.com/naptha/tesseract.js-core
   typescript@7.0.2 — Apache-2.0
   yargs@18.2.0 — MIT
   zod@4.6.5 — MIT
@@ -54,6 +61,9 @@ Eingebundene Daten:
   EFF Large Wordlist for Passphrases (src/core/archive/eff-wordlist.ts) — CC-BY-3.0-US
       © Electronic Frontier Foundation, https://www.eff.org/dice; unverändert übernommen.
       https://creativecommons.org/licenses/by/3.0/us/
+  Deutsche Sprachdaten für Tesseract (scan/deu.traineddata.gz) — Apache-2.0
+      © Google Inc., https://github.com/tesseract-ocr/tessdata_best; Text der Lizenz wie bei tesseract.js-core.
 Vollständige Lizenztexte liegen unter licenses/:
   licenses/lib-fints.txt
+  licenses/tesseract.js-core.txt
 

@@ -5,12 +5,14 @@
 
 import { describe, expect, it } from '@gjsify/unit';
 
-import { ReadClient, type ReadChannel } from '../../../src/frontends/desktop/read/client.ts';
-import { serializeError, type ReadApi } from '../../../src/frontends/desktop/read/protocol.ts';
+import { ReadClient } from '../../../src/frontends/desktop/read/client.ts';
+import type { ReadApi } from '../../../src/frontends/desktop/read/protocol.ts';
+import type { WorkerChannel } from '../../../src/frontends/desktop/worker/client.ts';
+import { serializeError } from '../../../src/frontends/desktop/worker/reply.ts';
 import { ManifestMissingError, PaperlessSetupError } from '../../../src/core/lib/errors.ts';
 
 interface Fake {
-    channel: ReadChannel;
+    channel: WorkerChannel<ReadApi>;
     closed: boolean;
     invalidated: Array<[string | undefined, number | undefined]>;
 }
@@ -18,8 +20,8 @@ interface Fake {
 /** A worker whose `home` runs `onHome`; every other op is inert. */
 function fakeFactory(onHome: (n: number) => Promise<unknown>) {
     const made: Fake[] = [];
-    const spawn = (): ReadChannel => {
-        const fake: Fake = { closed: false, invalidated: [], channel: undefined as unknown as ReadChannel };
+    const spawn = (): WorkerChannel<ReadApi> => {
+        const fake: Fake = { closed: false, invalidated: [], channel: undefined as unknown as WorkerChannel<ReadApi> };
         const api = {
             home: () => onHome(made.length) as never,
             invalidate: async (e?: string, y?: number) => {

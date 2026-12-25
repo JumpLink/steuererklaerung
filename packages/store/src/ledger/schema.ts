@@ -112,7 +112,7 @@ const STATEMENTS: readonly string[] = [
   // doc → store transaction link; tx_id = unified transaction id (Sammelrechnung ⇒ many rows)
   DOCUMENT_LINKS_TABLE,
   DOCUMENT_LINKS_INDEX,
-  // DMS-agnostic OCR/full-text store (dms = builtin|paperless; source = ai|paperless|…)
+  // DMS-agnostic OCR/full-text store (dms = builtin|paperless; source = ai|paperless|scan)
   `CREATE TABLE IF NOT EXISTS document_ocr (
      dms TEXT NOT NULL, doc_id TEXT NOT NULL, text TEXT NOT NULL, source TEXT NOT NULL, at TEXT NOT NULL,
      PRIMARY KEY (dms, doc_id))`,

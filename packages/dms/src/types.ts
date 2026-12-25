@@ -40,6 +40,9 @@ export interface DmsOrigin {
     date: string;
 }
 
+/** Who read a document's text: an AI, Paperless, or the scanner on the person's own device. */
+export type DmsOcrSource = 'ai' | 'paperless' | 'scan';
+
 /** A receipt/invoice document, normalized across back-ends. */
 export interface DmsDocument {
     /** Provider-scoped id (Paperless: the numeric doc id as a string; built-in: the content hash). */
@@ -64,10 +67,9 @@ export interface DmsDocument {
     alsoIn?: string[];
     mimeType: string | null;
     pageCount: number | null;
-    /** Full text, supplied by the AI (Vision) in one pass — see src/dms/extract.ts. */
+    /** Full text: from the AI (src/dms/extract.ts) or from the receipt scanner. */
     ocrText: string | null;
-    /** Union deliberately left open for a future external OCR provider. */
-    ocrSource: 'ai' | 'paperless' | null;
+    ocrSource: DmsOcrSource | null;
     /** KI-Hinweis: the AI's short German rationale/uncertainty note (Paperless `ai_note` custom
      *  field). null for the built-in DMS or when unset. Owner-facing, Paperless-authored text. */
     aiNote: string | null;
