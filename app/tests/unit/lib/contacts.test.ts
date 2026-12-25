@@ -1,4 +1,7 @@
-import { describe, expect, it } from '@gjsify/unit';
+import { afterEach, beforeEach, describe, expect, it, vi } from '@gjsify/unit';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import {
     type Contact,
     contactDisplayName,
@@ -15,6 +18,8 @@ import {
     setContactLink,
     upsertContact,
 } from '@steuererklaerung/store';
+
+import { resolveOrCreateContactForCustomer, saveContact } from '../../../src/core/actions/contacts.ts';
 
 const AT = '2026-06-26T10:00:00Z';
 
@@ -148,6 +153,35 @@ export default async () => {
                 'Erika Muster',
             );
             expect(contactDisplayName({ id: 'c_3', name: null, firstName: null, lastName: null })).toBe('c_3');
+        });
+    });
+
+    await describe('the contact of a recurring invoice', async () => {
+        let dir = '';
+        beforeEach(async () => {
+            dir = mkdtempSync(join(tmpdir(), 'steuer-contacts-'));
+            vi.stubEnv('LEDGER_DB_PATH', join(dir, 'ledger.db'));
+        });
+        afterEach(async () => {
+            vi.unstubAllEnvs();
+            rmSync(dir, { recursive: true, force: true });
+        });
+
+        const customer = { name: 'Nordwerk Studios GmbH', email: 'buchhaltung@nordwerk-studios.example' };
+
+        await it('takes over the email address when the contact has none', async () => {
+            const { id } = saveContact({ entityId: 'jumplink', name: customer.name, city: 'Cuxhaven' });
+            for (const known of [customer, { ...customer, contactId: id }]) {
+                const contact = resolveOrCreateContactForCustomer('jumplink', known);
+                expect([contact.id, contact.email, contact.city]).toStrictEqual([id, customer.email, 'Cuxhaven']);
+            }
+        });
+
+        await it('keeps the address the contact has', async () => {
+            const { id } = saveContact({ entityId: 'jumplink', name: customer.name, email: 'neu@nordwerk.example' });
+            expect(resolveOrCreateContactForCustomer('jumplink', { ...customer, contactId: id }).email).toBe(
+                'neu@nordwerk.example',
+            );
         });
     });
 };
