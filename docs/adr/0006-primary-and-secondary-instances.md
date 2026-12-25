@@ -186,7 +186,7 @@ device and a merge of locked periods, for a case one person rarely has.
     snapshots and the mailbox. Where ADR 0156 differs in a detail (the beacon carries no device id
     in the clear; pairing itself grants no right), ADR 0156 wins.
 
-### Frontends and platforms (recorded 2026-12-10, not a priority now)
+### Frontends and platforms (recorded 2026-12-10; Android has priority since 2026-12-25)
 
 18. **All frontends share one core.** The owner plans an **Android** version and a **web** version
     besides desktop, CLI, MCP and headless. None of them gets its own data logic: every write goes
@@ -203,10 +203,9 @@ device and a merge of locked periods, for a case one person rarely has.
     computer out. That is no login for a network. Before it may listen on a network address it needs a login (per
     person, not a shared token in a URL), TLS (its own certificate or behind the person's reverse
     proxy) and a rule that keeps the sync port and the web port apart in what they accept.
-21. **Android** runs the same core through NativeScript (`docs/android/target-gap.md`). A phone is
-    usually a secondary that dials; as a primary it is reached through the mailbox or WebRTC until
-    gjsify's NativeScript target has a server stack. The gjsify gaps for NativeScript are listed in
-    the research note.
+21. **Android** runs the same core through NativeScript, with gjsify's Node modules on the real
+    GLib/Gio of the phone ([what was measured](../android/shared-core.md)). A phone is a client that
+    dials the main device or a server.
 
 ## Order of work
 
