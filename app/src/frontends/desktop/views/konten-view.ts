@@ -63,9 +63,6 @@ const SOURCE_LABEL: Record<string, string> = {
     paypal: 'PayPal',
 };
 
-/** Module-load time marker for view construction-to-first-paint measurement. */
-const viewConstructionStart = performance.now();
-
 export class BhKontenView extends Adw.Bin {
     declare private _scroller: Gtk.ScrolledWindow;
     declare private _stack: Gtk.Stack;
@@ -120,7 +117,6 @@ export class BhKontenView extends Adw.Bin {
         super();
         this.eric = new GroupRows(this._eric_group);
         this.connect('unrealize', () => this.cancelEricIdle());
-        timeLog('konten-view.constructor', performance.now() - viewConstructionStart);
     }
 
     private cancelEricIdle(): void {
