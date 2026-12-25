@@ -63,7 +63,16 @@ function licenseFile(name) {
 }
 
 const pkg = readJson(join(ROOT, 'package.json'));
-const deps = Object.keys(pkg.dependencies ?? {});
+// Our own packages are linked in with everything they depend on themselves.
+const ownPackages = Object.keys(pkg.dependencies ?? {}).filter((name) => name.startsWith('@steuererklaerung/'));
+/** Marked `--external` in every build script: used when the person installed it, never shipped. */
+const NOT_SHIPPED = '@anthropic-ai/claude-agent-sdk';
+const deps = [
+    ...new Set([
+        ...Object.keys(pkg.dependencies ?? {}),
+        ...ownPackages.flatMap((name) => Object.keys(resolvePackage(name)?.dependencies ?? {})),
+    ]),
+].filter((name) => name !== NOT_SHIPPED);
 const acknowledged = existsSync(ACK_FILE) ? readJson(ACK_FILE) : {};
 
 const entries = [];
@@ -102,6 +111,8 @@ lines.push(
     '  EFF Large Wordlist for Passphrases (src/core/archive/eff-wordlist.ts) — CC-BY-3.0-US',
     '      © Electronic Frontier Foundation, https://www.eff.org/dice; unverändert übernommen.',
     '      https://creativecommons.org/licenses/by/3.0/us/',
+    '  Deutsche Sprachdaten für Tesseract (scan/deu.traineddata.gz) — Apache-2.0',
+    '      © Google Inc., https://github.com/tesseract-ocr/tessdata_best; Text der Lizenz wie bei tesseract.js-core.',
     '',
 );
 

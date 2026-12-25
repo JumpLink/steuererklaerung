@@ -984,6 +984,7 @@ define(
                 today: input.today,
                 entityId: input.entityId,
                 rules: input.rules as never,
+                text: input.text,
                 origin: input.source as never,
             }),
     }),

@@ -2,21 +2,11 @@
  * What crosses the thread boundary between the window and the read worker.
  *
  * Plain data only: results are the same JSON-shaped models the web API serves, and a failure is a
- * {@link SerializedError} rather than a thrown value. Comlink would carry an `Error` across as
- * name + message + stack and drop everything else, so `ConfigError.detail`, `PaperlessSetupError.fields`
- * and the class itself (which `remedyFor` in views/util.ts tests with `instanceof`) would be lost.
+ * `SerializedError` (worker/reply.ts) rather than a thrown value.
  *
  * Pure TS — no gi://, so the tests and the Node build use it unchanged.
  */
 
-import {
-    ApiError,
-    ConfigError,
-    DmsUnsupportedError,
-    ManifestMissingError,
-    PaperlessSetupError,
-    type ErrorDetail,
-} from '../../../core/lib/errors.ts';
 import type { HomeModel } from '../../../core/elster/home.ts';
 import type { FreiVerfuegbarModel } from '../../../core/elster/frei-verfuegbar.ts';
 import type { AuswertungenData } from '../data/auswertungen.ts';
@@ -33,21 +23,7 @@ import type { FigureExplanation, FigureRef } from '../../../core/actions/elster/
 import type { DocumentsResult } from '../../../core/presenters/belege.ts';
 import type { SubmissionOverview, SubmissionTarget } from '../../../core/actions/elster/submission-overview.ts';
 import type { YearHinweis } from '../../../core/actions/elster/hinweise.ts';
-
-export interface SerializedError {
-    name: string;
-    message: string;
-    detail?: ErrorDetail;
-    fields?: string[];
-    capability?: string;
-    dmsType?: string;
-    configPath?: string;
-    service?: string;
-    statusCode?: number;
-    body?: string;
-}
-
-export type Reply<T> = { ok: true; value: T } | { ok: false; error: SerializedError };
+import type { Reply } from '../worker/reply.ts';
 
 /** The Transaktionen page: the bookings plus, for a business entity, the project of each. */
 export interface TransaktionenData {
@@ -97,61 +73,4 @@ export interface ReadApi {
     /** Rebuild one entity's DMS provider after a DMS switch in the settings. */
     reloadDms(entityId: string): Promise<void>;
     ping(): Promise<'pong'>;
-}
-
-/** Turn a thrown value into something that survives a structured clone. */
-export function serializeError(err: unknown): SerializedError {
-    if (!(err instanceof Error)) return { name: 'Error', message: String(err) };
-    const e = err as Error & Partial<Omit<SerializedError, 'name' | 'message'>>;
-    const out: SerializedError = { name: e.name, message: e.message };
-    if (e.detail !== undefined) out.detail = e.detail;
-    if (e.fields !== undefined) out.fields = [...e.fields];
-    if (e.capability !== undefined) out.capability = e.capability;
-    if (e.dmsType !== undefined) out.dmsType = e.dmsType;
-    if (e.configPath !== undefined) out.configPath = e.configPath;
-    if (e.service !== undefined) out.service = e.service;
-    if (e.statusCode !== undefined) out.statusCode = e.statusCode;
-    if (e.body !== undefined) out.body = e.body;
-    return out;
-}
-
-/** Rebuild the error class the main thread's `instanceof` checks expect. Unknown names become a plain Error. */
-export function rehydrateError(s: SerializedError): Error {
-    switch (s.name) {
-        case 'ManifestMissingError':
-            return new ManifestMissingError(s.message, s.configPath, s.detail);
-        case 'PaperlessSetupError': {
-            const e = new PaperlessSetupError(s.message, s.fields ?? []);
-            return withDetail(e, s);
-        }
-        case 'DmsUnsupportedError': {
-            const e = new DmsUnsupportedError(s.capability ?? '', s.dmsType ?? '', s.message);
-            return withDetail(e, s);
-        }
-        case 'ConfigError':
-            return new ConfigError(s.message, s.configPath, s.detail);
-        case 'ApiError':
-            return new ApiError(s.service ?? '', s.statusCode ?? 0, s.body ?? '', s.message);
-        default: {
-            const e = new Error(s.message);
-            if (s.name) e.name = s.name;
-            if (s.detail) (e as Error & { detail?: ErrorDetail }).detail = s.detail;
-            return e;
-        }
-    }
-}
-
-function withDetail<E extends ConfigError>(e: E, s: SerializedError): E {
-    if (s.detail) (e as { detail?: ErrorDetail }).detail = s.detail;
-    if (s.configPath) (e as { configPath?: string }).configPath = s.configPath;
-    return e;
-}
-
-/** Run a read and fold its outcome into a {@link Reply} — a thrown error must not go through Comlink raw. */
-export async function guard<T>(run: () => Promise<T>): Promise<Reply<T>> {
-    try {
-        return { ok: true, value: await run() };
-    } catch (err) {
-        return { ok: false, error: serializeError(err) };
-    }
 }

@@ -204,7 +204,7 @@ export function registerDocumentRoutes(app: Hono, deps: DocumentRouteDeps): void
         return c.json({ status: 'preparing' }, 202);
     });
 
-    // ── Upload (built-in DMS only) ──────────────────────────────────────────────────────
+    // ── Upload ─────────────────────────────────────────────────────────────────────────
     app.post('/api/documents', async (c) => {
         const sel = providerFor(c);
         let body: { entity?: string; filename?: string; contentBase64?: string; mimeType?: string; linkTxId?: string };

@@ -1,0 +1,25 @@
+{
+  "name": "@steuererklaerung/scan",
+  "version": "0.1.0",
+  "license": "LGPL-3.0-or-later",
+  "author": "Pascal Garber",
+  "private": true,
+  "type": "module",
+  "description": "From the photo of a receipt to a readable page: find the paper, straighten it, even out shadows, read the text, put the pages into one PDF. Works on plain pixels and runs offline, on Node + GJS via gjsify; the platform only decodes and encodes the pictures.",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "check": "tsc --noEmit --project tsconfig.json"
+  },
+  "files": [
+    "src"
+  ],
+  "dependencies": {
+    "scanic": "2.0.0",
+    "scanic-ml": "0.3.0",
+    "tesseract.js-core": "6.1.2",
+    "@tesseract.js-data/deu": "1.0.0"
+  }
+}

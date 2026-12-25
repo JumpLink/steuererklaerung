@@ -33,6 +33,7 @@ import type {
     DmsDocument,
     DmsIngestInput,
     DmsFile,
+    DmsOcrSource,
     DmsOrigin,
     DmsRuleOrigin,
     DmsRuleField,
@@ -131,6 +132,11 @@ function parseTags(raw: string | null): string[] {
     }
 }
 
+function ocrSourceOf(r: DocRow): DmsOcrSource | null {
+    if (r.ocr_source === 'paperless' || r.ocr_source === 'scan') return r.ocr_source;
+    return r.ocr_text ? 'ai' : null;
+}
+
 function rowToDoc(r: DocRow): DmsDocument {
     return {
         id: r.id,
@@ -151,7 +157,7 @@ function rowToDoc(r: DocRow): DmsDocument {
         mimeType: r.mime_type,
         pageCount: null,
         ocrText: r.ocr_text,
-        ocrSource: r.ocr_source === 'ai' || r.ocr_source === 'paperless' ? r.ocr_source : r.ocr_text ? 'ai' : null,
+        ocrSource: ocrSourceOf(r),
         aiNote: r.note ?? null,
         paymentStatus: r.payment_status ?? null,
         dueDate: r.due_date ?? null,

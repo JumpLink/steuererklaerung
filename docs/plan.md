@@ -13,7 +13,12 @@ The roles, joining, writing from a copy and the desktop app are done; the ADR de
 
 **Later:** states as deltas, less data on a phone, a storage mailbox (folder, WebDAV, S3), WebRTC.
 
-## 2. Backlog
+## 2. Receipt scanner (#358)
+
+Photos to a searchable PDF in the desktop app is done (`packages/scan`, `desktop/scan`). Next: the
+camera and network scanners as sources, then the Android app with the same package.
+
+## 3. Backlog
 
 #295 (a host-installed Claude Code from the Flatpak), #159, #158 (objections, receipts through ERiC),
 #63 to #66 (ELSTER mailbox and data retrieval), #55 (ARM), #61 (edition badges), #92, #161.

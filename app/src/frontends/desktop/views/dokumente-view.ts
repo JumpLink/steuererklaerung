@@ -8,7 +8,6 @@
  */
 
 import Adw from '@girs/adw-1';
-import Gdk from '@girs/gdk-4.0';
 import Gtk from '@girs/gtk-4.0';
 import GObject from '@girs/gobject-2.0';
 
@@ -17,6 +16,7 @@ import { loadDocuments, type DmsDocument } from '../../../core/presenters/belege
 import { appSession } from '../data/session.ts';
 import { showToast } from '../toast.ts';
 import { BhBelegMetadatenDialog } from './beleg-metadaten-dialog.ts';
+import { BelegScanDialog } from './beleg-scan-dialog.ts';
 import {
     acceptDroppedReceipts,
     pickAndStoreReceipts,
@@ -32,7 +32,7 @@ import { prefillRecordOf } from '../../../core/invoices/e-rechnung/index.ts';
 import { rechnungsartLabel } from './rechnungsart-row.ts';
 import { GroupRows, LoadToken, amountLabel, emptyState, loadIntoStack, markup } from './util.ts';
 import { onNarrow } from '../widgets/narrow.ts';
-import { pinnableCluster, rowActions } from '../widgets/responsive.ts';
+import { hideOnPhone, pinnableCluster, rowActions } from '../widgets/responsive.ts';
 import { _, _n, _p, fmt } from '../i18n.ts';
 import { BhAiJobDialog, type AiJobResult } from '../widgets/ai-job-dialog.ts';
 import { aiJobSummaryLines } from '../widgets/ai-job-summary.ts';
@@ -70,13 +70,12 @@ export class BhDokumenteView extends Adw.Bin {
     private readonly summary: GroupRows;
     private readonly list: GroupRows;
     private readonly aiJobDialog = new BhAiJobDialog();
-    private readonly dropTarget: Gtk.DropTarget;
 
     constructor() {
         super();
         this.summary = new GroupRows(this._summary_group);
         this.list = new GroupRows(this._list_group);
-        this.dropTarget = acceptDroppedReceipts(
+        acceptDroppedReceipts(
             this,
             (hovering) => this._drop_hint.set_reveal_child(hovering),
             (store) => {
@@ -84,12 +83,6 @@ export class BhDokumenteView extends Adw.Bin {
                 if (entity) void store(entity, year).then((outcome) => this.onStored(entity, year, outcome));
             },
         );
-        this.allowDrop(false);
-    }
-
-    /** Only the built-in DMS takes files here; Paperless has its own ways in. */
-    private allowDrop(allowed: boolean): void {
-        this.dropTarget.set_actions(allowed ? Gdk.DragAction.COPY : (0 as Gdk.DragAction));
     }
 
     private entity: AppEntity | null = null;
@@ -107,7 +100,6 @@ export class BhDokumenteView extends Adw.Bin {
         } catch {
             this.paperlessReady = false;
         }
-        this.allowDrop(false); // until it is known which DMS this entity has
         headerActionsChanged(this);
         loadIntoStack({
             stack: this._stack,
@@ -122,7 +114,6 @@ export class BhDokumenteView extends Adw.Bin {
     private fill(docs: DmsDocument[], kind: 'builtin' | 'paperless', year: number): void {
         const sorted = [...docs].sort((a, b) => ((a.created ?? '') < (b.created ?? '') ? 1 : -1));
         this.docs = sorted;
-        this.allowDrop(kind === 'builtin');
         this.fillSummary(sorted, kind, year);
         this.fillList(sorted);
         if (process.env.STEUER_APP_DEBUG) console.error(`[app] Belege ${year} ok: ${docs.length} (${kind})`);
@@ -139,16 +130,14 @@ export class BhDokumenteView extends Adw.Bin {
 
         // The way IN. There was no file upload anywhere in the desktop tree, so this list could
         // only ever review what the web UI or a file manager had put there — in an app whose
-        // central promise is linking receipts to bookings.
-        //
-        // Paperless has its own ingestion (mail rules, consume folder) and no store() in this
-        // provider, so offering the button there would only ever produce an error.
-        if (kind === 'builtin') {
-            const add = new Gtk.Button({ label: _('Add receipt'), valign: Gtk.Align.CENTER });
-            add.add_css_class('suggested-action');
-            add.connect('clicked', () => void this.onAddReceipts());
-            row.add_suffix(add);
-        }
+        // central promise is linking receipts to bookings. On a phone both are in the header bar.
+        const scan = new Gtk.Button({ label: _('Scan'), valign: Gtk.Align.CENTER });
+        scan.set_tooltip_text(_('Make a clean page out of a photo'));
+        scan.connect('clicked', () => this.onScan());
+        const add = new Gtk.Button({ label: _('Add receipt'), valign: Gtk.Align.CENTER });
+        add.add_css_class('suggested-action');
+        add.connect('clicked', () => void this.onAddReceipts());
+        for (const button of [scan, add]) row.add_suffix(hideOnPhone(button));
         if (this.paperlessReady) {
             const classify = new Gtk.Button({ label: _('Classify'), valign: Gtk.Align.CENTER });
             classify.set_tooltip_text(_('Classify documents by their content using AI'));
@@ -165,8 +154,18 @@ export class BhDokumenteView extends Adw.Bin {
     }
 
     headerActions(): ViewAction[] {
-        if (!this.paperlessReady) return [];
+        const add: ViewAction[] = [
+            {
+                label: _('Scan receipt'),
+                iconName: 'camera-photo-symbolic',
+                primary: true,
+                run: () => this.onScan(),
+            },
+            { label: _('Add receipt'), iconName: 'list-add-symbolic', run: () => void this.onAddReceipts() },
+        ];
+        if (!this.paperlessReady) return add;
         return [
+            ...add,
             {
                 label: _('Classify documents'),
                 iconName: 'folder-documents-symbolic',
@@ -261,6 +260,15 @@ export class BhDokumenteView extends Adw.Bin {
         if (outcome) this.onStored(entity, year, outcome);
     }
 
+    private onScan(photos: string[] = []): void {
+        const { entity, year } = this;
+        const root = this.get_root() as Gtk.Window | null;
+        if (!entity || !root) return;
+        const dialog = new BelegScanDialog(root, entity, year, (outcome) => this.onStored(entity, year, outcome));
+        dialog.open();
+        void dialog.addPhotos(photos);
+    }
+
     private onStored(entity: AppEntity, year: number, outcome: UploadOutcome): void {
         showToast(summarizeUpload(outcome));
         presentUploadFailures(this, outcome);
@@ -299,6 +307,13 @@ export class BhDokumenteView extends Adw.Bin {
         // so the form can be captured. An Adw.Dialog renders inside the window and shows up in the
         // devtools screenshot — unlike a popover.
         if (process.env.STEUER_APP_EDIT_DOC === '1' && shown[0]) this.onEditDocument(shown[0]);
+
+        // STEUER_APP_SCAN=<photo>[,<photo>] (dev/testing hook): open the scanner with these photos, once.
+        const photos = process.env.STEUER_APP_SCAN;
+        if (photos) {
+            delete process.env.STEUER_APP_SCAN;
+            this.onScan(photos.split(','));
+        }
 
         // STEUER_APP_AI_JOB_DIALOG=1 (dev/testing hook): open the AI-job runner on a fake run that
         // never finishes, so the loading/cancel state can be captured.

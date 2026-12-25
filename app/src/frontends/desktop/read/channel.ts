@@ -9,9 +9,9 @@
 import { Worker } from '@gjsify/web-worker';
 import * as Comlink from 'comlink';
 import type { ReadApi } from './protocol.ts';
-import type { ReadChannel } from './client.ts';
+import type { WorkerChannel } from '../worker/client.ts';
 
-export function workerChannel(): ReadChannel {
+export function workerChannel(): WorkerChannel<ReadApi> {
     const worker = new Worker(new URL('./reader.ts', import.meta.url), { type: 'module', name: 'steuer-read' });
     const api = Comlink.wrap<ReadApi>(worker as unknown as Comlink.Endpoint);
     return {

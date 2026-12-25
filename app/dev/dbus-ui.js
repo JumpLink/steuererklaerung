@@ -48,6 +48,7 @@ const TEXT_PROP = {
     AdwAlertDialog: ['heading', 'body'],
     GtkLabel: ['label'],
     GtkButton: ['label'],
+    GtkToggleButton: ['label'],
     GtkCheckButton: ['label'],
 };
 

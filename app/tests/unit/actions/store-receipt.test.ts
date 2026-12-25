@@ -25,7 +25,7 @@ import {
     uploadDate,
     validateReceiptMetadata,
 } from '../../../src/core/actions/documents.ts';
-import type { DmsDocument, DmsProvider } from '@steuererklaerung/dms';
+import type { DmsDocument, DmsIngestInput, DmsProvider } from '@steuererklaerung/dms';
 
 /** A built-in-shaped provider that records what it was asked to do. */
 function fakeProvider(over: Partial<DmsProvider> = {}) {
@@ -146,10 +146,44 @@ export default async () => {
             expect(stored[0].created).toBe('2023-12-31');
         });
 
-        await it('refuses a provider that cannot store, with an actionable message', async () => {
+        await it('refuses a provider that cannot take files', async () => {
             const { provider } = fakeProvider({ store: undefined });
             const err = await caught(() => storeReceipt(provider, { bytes: bytes(), filename: 'b.pdf' }));
-            expect(err.message.includes('Paperless')).toBe(true);
+            expect(err.message.includes('keine Dateien')).toBe(true);
+        });
+
+        await it('uploads to Paperless without a date of its own, so Paperless reads it', async () => {
+            const uploads: DmsIngestInput[] = [];
+            const written: unknown[] = [];
+            const { provider, linked } = fakeProvider({
+                kind: 'paperless',
+                store: undefined,
+                ingest: async (input) => {
+                    uploads.push(input);
+                    return { document: { id: '7', linkedTxIds: [] } as unknown as DmsDocument, created: true };
+                },
+                setMetadata: async (_id, meta) => void written.push(meta),
+            });
+            const doc = await storeReceipt(provider, {
+                bytes: bytes(),
+                filename: 'Scan 1.pdf',
+                viewYear: 2023,
+                linkTxId: 'tx-1',
+                text: 'Rechnung',
+            });
+            expect(doc.id).toBe('7');
+            expect(uploads[0].title).toBe('Scan 1');
+            expect(uploads[0].mimeType).toBe('application/pdf');
+            expect('created' in uploads[0]).toBe(false);
+            expect(linked).toStrictEqual([{ id: '7', txId: 'tx-1' }]);
+            expect(written.length).toBe(0);
+        });
+
+        await it('keeps the text a scan came with', async () => {
+            const written: Array<Partial<DmsDocument>> = [];
+            const { provider } = fakeProvider({ setMetadata: async (_id, meta) => void written.push(meta) });
+            await storeReceipt(provider, { bytes: bytes(), filename: 'scan.pdf', text: 'SUMME 12,50', rules: [] });
+            expect(written[0]).toStrictEqual({ ocrText: 'SUMME 12,50', ocrSource: 'scan' });
         });
 
         await it('refuses an unsupported type and names what IS allowed', async () => {

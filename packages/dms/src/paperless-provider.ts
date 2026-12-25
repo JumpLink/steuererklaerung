@@ -42,6 +42,9 @@ import { fetchInvoiceDocsInPeriod } from './reconcile.ts';
 import type { DmsProvider, DmsDocument, DmsFile, DmsIngestInput, DmsVocabularyEntry, DmsVocabularyKind } from './types.ts';
 import { findVocabularyEntry } from './vocabulary.ts';
 
+/** Paperless reads the text of a scan before a document exists; a small server takes its time. */
+const CONSUME_TIMEOUT_MS = 180_000;
+
 interface VocabMaps {
     correspondent: Map<number, string>;
     documentType: Map<number, string>;
@@ -215,7 +218,7 @@ export class PaperlessDmsProvider implements DmsProvider {
             tags,
         }, input.mimeType);
         // A repeated checksum fails the task with "duplicate of …": that is "already there", not an error.
-        const outcome = await waitForTaskResult(taskId);
+        const outcome = await waitForTaskResult(taskId, { timeoutMs: CONSUME_TIMEOUT_MS });
         const document = await this.get(String(outcome.documentId));
         if (!document) throw new Error(`Dokument ${outcome.documentId} konnte nach dem Hochladen nicht gelesen werden.`);
         return { document, created: outcome.created };

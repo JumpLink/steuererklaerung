@@ -272,6 +272,7 @@ export const storeReceiptInput = z.object({
     linkTxId: z.string().optional().describe('The transaction the receipt is linked to. Omit to store it unlinked.'),
     today: z.string().optional().describe("Today's date (ISO). Omit for the current day."),
     rules: z.array(z.unknown()).optional().describe('The document rules.'),
+    text: z.string().optional().describe('The text of the receipt, when it was already read (a scan).'),
     /** Where the file came from, when not from the person's own hand (a mail). */
     source: z.string().optional().describe("Where the file came from, when not from the person's own hand."),
 });

@@ -103,6 +103,8 @@ export interface StoreReceiptInput {
     entityId?: string;
     /** Rules to apply instead of the entity's stored ones — the seam tests use. */
     rules?: readonly DokumentRegel[];
+    /** The text of the receipt, when the caller has read it already (the scanner). */
+    text?: string;
     /** Where the file came from, when not from the person's own hand (a mail); stored with the receipt. */
     origin?: DmsOrigin;
     /** The document date to start from instead of {@link uploadDate} — a mail's date, until the file says better. */
@@ -122,17 +124,14 @@ export function uploadDate(viewYear: number | undefined, today: string): string 
 }
 
 /**
- * Store a receipt in the given DMS, optionally linking it to a transaction.
+ * Store a receipt in the given DMS, optionally linking it to a transaction. Paperless takes it in
+ * like any other upload: it reads the text and the date itself, and the receipt waits in its inbox.
  *
  * Throws with a message written for a human on every refusal — the provider cannot store, the type
  * is not allowed, the file is too large. Callers surface the message as-is.
  */
 export async function storeReceipt(provider: DmsProvider, input: StoreReceiptInput): Promise<DmsDocument> {
-    if (!provider.store) {
-        throw new Error(
-            'Diese Belegquelle kann keine Dateien aufnehmen. Belege für Paperless-ngx werden dort hochgeladen.',
-        );
-    }
+    if (!provider.store && !provider.ingest) throw new Error('Diese Belegquelle kann keine Dateien aufnehmen.');
     const type = effectiveReceiptType(input.mimeType, input.filename);
     if (!type) throw new Error(`Nicht unterstützter Dateityp — erlaubt sind ${RECEIPT_FORMATS_LABEL}.`);
     if (input.bytes.length > MAX_RECEIPT_BYTES) {
@@ -140,14 +139,16 @@ export async function storeReceipt(provider: DmsProvider, input: StoreReceiptInp
         throw new Error(`Datei zu groß (max. ${mb} MB).`);
     }
 
-    const today = input.today ?? new Date().toISOString().slice(0, 10);
-    const doc = await provider.store({
-        bytes: input.bytes,
-        filename: input.filename,
-        mimeType: type, // the validated, allowlisted type — never the caller's claim
-        created: input.created ?? uploadDate(input.viewYear, today),
-        ...(input.origin ? { origin: input.origin } : {}),
-    });
+    // The validated, allowlisted type — never the caller's claim.
+    const file = { bytes: input.bytes, filename: input.filename, mimeType: type };
+    const doc = provider.store
+        ? await provider.store({
+              ...file,
+              created:
+                  input.created ?? uploadDate(input.viewYear, input.today ?? new Date().toISOString().slice(0, 10)),
+              ...(input.origin ? { origin: input.origin } : {}),
+          })
+        : await ingestReceipt(provider, file, input.created);
 
     // A failing link does NOT undo the store — the receipt is already safe, and deleting it again
     // would lose a file the user just handed us. But it is not swallowed either: a GoBD refusal on
@@ -163,23 +164,38 @@ export async function storeReceipt(provider: DmsProvider, input: StoreReceiptInp
             );
         }
     }
-    const classified = await classifyStoredReceipt(provider, doc, input.bytes);
+    if (!provider.store) return doc;
+    const read = input.text ? await keepText(provider, doc, input.text) : doc;
+    const classified = await classifyStoredReceipt(provider, read, input.bytes);
     // Dokumentregeln (Idee 11) come after the file's own data (an e-invoice states its sender) and
     // before any AI step, which only fills what is still open.
     const rules = input.rules ?? (input.entityId ? loadDokumentRegeln(input.entityId) : []);
-    return applyRulesBestEffort(provider, classified, input.bytes, type, rules);
+    if (rules.length === 0) return classified;
+    const text = input.text ?? (type === 'application/pdf' ? extractPdfText(input.bytes) : null);
+    return applyRulesBestEffort(provider, classified, text, rules);
+}
+
+async function ingestReceipt(
+    provider: DmsProvider,
+    file: { bytes: Uint8Array; filename: string; mimeType: string },
+    created: string | undefined,
+): Promise<DmsDocument> {
+    const title = file.filename.replace(/\.[a-zA-Z0-9]+$/, '');
+    return (await provider.ingest!({ ...file, title, ...(created ? { created } : {}) })).document;
+}
+
+async function keepText(provider: DmsProvider, doc: DmsDocument, text: string): Promise<DmsDocument> {
+    await provider.setMetadata?.(doc.id, { ocrText: text, ocrSource: 'scan' });
+    return (await provider.get(doc.id)) ?? doc;
 }
 
 async function applyRulesBestEffort(
     provider: DmsProvider,
     doc: DmsDocument,
-    bytes: Uint8Array,
-    mimeType: string,
+    text: string | null,
     rules: readonly DokumentRegel[],
 ): Promise<DmsDocument> {
-    if (rules.length === 0) return doc;
     try {
-        const text = mimeType === 'application/pdf' ? extractPdfText(bytes) : null;
         return await applyDokumentRegeln(provider, doc, rules, text);
     } catch (err) {
         log.warn(`Dokumentregeln failed for ${doc.id}: ${err instanceof Error ? err.message : err}`);
