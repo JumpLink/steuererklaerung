@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach } from '@gjsify/unit';
 import { writeFileSync, mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { getInvoiceCapabilities, getOutgoingInvoiceXml } from '../../../src/core/actions/outgoing-invoices.ts';
 
@@ -8,7 +9,7 @@ export default async () => {
         let tmpDir = '';
         let path = '';
         beforeEach(() => {
-            tmpDir = mkdtempSync('/tmp/invoice-actions-test-');
+            tmpDir = mkdtempSync(join(tmpdir(), 'invoice-actions-test-'));
             path = join(tmpDir, 'steuererklaerung.json');
             writeFileSync(
                 path,

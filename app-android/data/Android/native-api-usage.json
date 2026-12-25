@@ -111,6 +111,12 @@
     "android.security.keystore:*",
     "android.content:SharedPreferences",
     "android.content:SharedPreferences.Editor",
-    "android.os:Process"
+    "android.os:Process",
+    "android.icu.text:*",
+    "android.icu.util:*",
+    "java.math:BigDecimal",
+    "java.text:Normalizer",
+    "java.text:Normalizer.Form",
+    "java.util:Date"
   ]
 }

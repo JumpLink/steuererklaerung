@@ -100,6 +100,7 @@ export default async () => {
             previousLedger = process.env.LEDGER_DB_PATH;
             process.env.LEDGER_DB_PATH = dbPath;
 
+            upsertAccount('fints:demo-giro', [tx({ id: 'demo-giro-1', accountKey: 'fints:demo-giro' })]);
             upsertAccount('qonto:demo-fw-geschaeft', [
                 tx({
                     id: 'demo-qonto-1',

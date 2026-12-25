@@ -7,7 +7,8 @@
   "main": "app/app.ts",
   "scripts": {
     "check": "tsc --noEmit",
-    "test": "node --test app/data/*.test.ts",
+    "test": "node --test app/data/*.test.ts app/platform/*.test.ts",
+    "test:device": "npm run sync && node device-tests/run.mjs",
     "build:bundle": "npm run sync && ns prepare android",
     "sync": "npm run sync:theme && npm run sync:scan",
     "sync:theme": "cp node_modules/@gjsify/adwaita-nativescript/src/theme/adwaita.css app/adwaita.css",

@@ -34,5 +34,3 @@ app/mdx/*.xml
 app/adwaita.css
 app/assets/doccornernet_lean.bin
 
-# Trial of the shared core: a copy of app/demo
-app/assets/demo/

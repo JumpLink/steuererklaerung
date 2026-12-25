@@ -19,7 +19,7 @@
       "scanic": ["./node_modules/scanic/src/scanic.d.ts"]
     }
   },
-  "include": ["app/**/*"],
+  "include": ["app/**/*", "device-tests/**/*.ts", "*.ts"],
   "files": ["./references.d.ts"],
-  "exclude": ["node_modules", "platforms", "app/probe"]
+  "exclude": ["node_modules", "platforms"]
 }
