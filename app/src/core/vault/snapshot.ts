@@ -13,7 +13,7 @@
  * change under their name and are sent from where they are.
  */
 
-import { createHash, createPublicKey, verify } from 'node:crypto';
+import { createHash } from 'node:crypto';
 import {
     copyFileSync,
     createReadStream,
@@ -28,13 +28,14 @@ import {
 import { dirname, join, relative, sep } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 
-import { deviceIdOf, signWithIdentity, type DeviceIdentity } from '@gjsify/peer';
+import type { DeviceIdentity } from '@gjsify/peer';
 import { SCHEMA_VERSION } from '@steuererklaerung/store';
 import { z } from 'zod';
 
 import { currentBackupSources, snapshotDatabase, type BackupSources } from '../actions/backup.ts';
 import { MANIFEST_FILENAME } from '../config/manifest.ts';
 import { writePrivate } from '../lib/private-file.ts';
+import { openSigned, signText } from './signed.ts';
 import { VaultError } from './state.ts';
 
 export const LIST_FILE = 'list.json';
@@ -66,40 +67,22 @@ const SnapshotListSchema = z.object({
 export type SnapshotList = z.infer<typeof SnapshotListSchema>;
 export type SnapshotFile = SnapshotList['files'][number];
 
+const LIST_KIND = 'steuererklaerung-state-1';
+
 /**
- * A list as it travels: its text, signed by the main device. A server passes on what it received
- * and cannot change it, and a paired device cannot pass books of its own off as the main device's.
+ * A list as it travels: signed by the main device. A server passes on what it received and cannot
+ * change it, and a paired device cannot pass books of its own off as the main device's.
  */
-const SignedListSchema = z.object({ list: z.string(), key: z.string(), signature: z.string() });
-
-/** The fixed DER prefix of a raw Ed25519 public key (RFC 8410). */
-const ED25519_SPKI = Buffer.from('302a300506032b6570032100', 'hex');
-
-/** Keeps a signature of this file from being taken for one of another kind of message. */
-const signedText = (list: string): Uint8Array => new TextEncoder().encode(`steuererklaerung-state-1\n${list}`);
-
 export function signSnapshotList(list: SnapshotList, identity: DeviceIdentity): string {
-    const text = JSON.stringify(list);
-    return JSON.stringify({
-        list: text,
-        key: Buffer.from(identity.publicKey).toString('base64'),
-        signature: Buffer.from(signWithIdentity(identity, signedText(text))).toString('base64'),
-    });
+    return signText(LIST_KIND, JSON.stringify(list), identity);
 }
 
 /** Read a list another device sent. It must be signed by the main device it names. */
 export function parseSnapshotList(json: string): SnapshotList {
     try {
-        const signed = SignedListSchema.parse(JSON.parse(json));
-        const list = SnapshotListSchema.parse(JSON.parse(signed.list));
-        const raw = Buffer.from(signed.key, 'base64');
-        // The id of a device is made from its key, so the key needs no other proof.
-        if (raw.length !== 32 || deviceIdOf(raw) !== list.mainId)
-            throw new Error('it is not signed by the main device');
-        const key = createPublicKey({ key: Buffer.concat([ED25519_SPKI, raw]), format: 'der', type: 'spki' });
-        if (!verify(null, signedText(signed.list), key, Buffer.from(signed.signature, 'base64'))) {
-            throw new Error('the signature does not fit');
-        }
+        const { text, by } = openSigned(LIST_KIND, json);
+        const list = SnapshotListSchema.parse(JSON.parse(text));
+        if (by !== list.mainId) throw new Error('it is not signed by the main device');
         return list;
     } catch (err) {
         throw new VaultError('bad-snapshot', `The received list of files is not valid: ${(err as Error).message}`);

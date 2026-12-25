@@ -127,10 +127,23 @@ export interface ActionGuards {
      *   - `offline`: like `live`, but the change also shows on the copy at once and waits there for
      *     the main device. For drafts and notes only, never for what gives a number, sends or books.
      *
+     *   - `sealed`: like `live`, but it needs a secret the person types for this call. The secret is
+     *     encrypted for the main device and is written down nowhere. Only for the app and the
+     *     terminal, never for an agent.
+     *
      * Unset, the write is refused there. An action with a secret, a person-only one and one that reads
      * or writes a file on this device cannot be `live` or `offline`.
+     *
+     * A read runs on the copy, which holds the same books. `live` sends it to the main device, for
+     * what only that one has (ERiC, the certificate). It leaves no journal row there either.
      */
-    onCopy?: 'here' | 'live' | 'offline';
+    onCopy?: 'here' | 'live' | 'offline' | 'sealed';
+    /**
+     * For a `live` read: true when this device can answer the call itself. Without the rule, or on
+     * false, a copy asks the main device.
+     */
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- the registry holds actions of every input type
+    answersHere?: (input: any) => boolean | Promise<boolean>;
     /** How an `offline` action is made ready to run twice: now on the copy, later on the main device. */
     offline?: OfflineRules;
     /**
@@ -421,8 +434,20 @@ export function defineAction<Shape extends z.ZodRawShape>(
         throw new Error(`The action ${definition.name} waits for the person, so its effects have to be external.`);
     }
     const travels = definition.onCopy === 'live' || definition.onCopy === 'offline';
-    if (travels && (definition.personOnly || definition.neverUnattended || hasSecretField(definition.input))) {
+    // The secret of a read stays behind: the main device has its own (see `askMainDevice`).
+    const secret = hasSecretField(definition.input);
+    const leaksSecret = secret && !(definition.effects === 'read' && definition.agentOmitsSecrets);
+    if (travels && (definition.personOnly || definition.neverUnattended || leaksSecret)) {
         throw new Error(`The action ${definition.name} may not be sent to the main device: it needs the person there.`);
+    }
+    if (definition.effects === 'read' && definition.onCopy && definition.onCopy !== 'live') {
+        throw new Error(`The read ${definition.name} runs on a copy anyway; it can only be sent as live.`);
+    }
+    if (definition.onCopy === 'sealed' && !(definition.personOnly && secret)) {
+        throw new Error(`The action ${definition.name} has nothing to seal: that is for the person's own secret.`);
+    }
+    if (definition.answersHere && !(definition.effects === 'read' && definition.onCopy === 'live')) {
+        throw new Error(`The action ${definition.name} says when it answers here, but it is not a read that travels.`);
     }
     if (definition.offline && definition.onCopy !== 'offline') {
         throw new Error(`The action ${definition.name} has rules for offline use but does not allow it.`);
@@ -483,6 +508,7 @@ export function defineAction<Shape extends z.ZodRawShape>(
         waitsForPerson: definition.waitsForPerson,
         onCopy: definition.onCopy,
         offline: definition.offline,
+        answersHere: definition.answersHere,
         neverUnattended: definition.neverUnattended,
         destructive: definition.destructive,
         idempotent: definition.idempotent,

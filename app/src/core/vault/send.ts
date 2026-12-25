@@ -7,14 +7,15 @@ import { randomUUID } from 'node:crypto';
 
 import { ledgerDbPath, openLedger, rowState } from '@steuererklaerung/store';
 
-import type { CommandEnvelope, CommandOrigin, CommandPrecondition } from '../commands/envelope.ts';
+import { uuidv7, type CommandEnvelope, type CommandOrigin, type CommandPrecondition } from '../commands/envelope.ts';
 import type { CommandResult } from '../commands/execute.ts';
 import type { ActionDefinition } from '../commands/registry.ts';
 import { getManifestPath } from '../config/manifest.ts';
 import { devicesDir } from '../devices/files.ts';
-import { OPEN, Outbox, withVaultLock, type OutboxEntry } from './outbox.ts';
+import { onlyAsks, OPEN, Outbox, withVaultLock, type OutboxEntry } from './outbox.ts';
 import { readSyncProgress } from './progress.ts';
-import { readVaultState, VaultError, vaultStatePath } from './state.ts';
+import { carriesSecret, missingSecret, pathField, seal, withoutSecrets } from './sealed.ts';
+import { currentEpoch, readVaultState, VaultError, vaultStatePath, type VaultState } from './state.ts';
 
 /** How long the main device may take. It may fetch from a bank or a document server. */
 const ANSWER_MS = 10 * 60_000;
@@ -78,16 +79,94 @@ export function buildsOn(entries: readonly OutboxEntry[], input: Input): string[
 function withoutManifestPath(input: Input): Input {
     if (input.path === undefined) return input;
     if (input.path !== getManifestPath()) {
-        throw new VaultError('not-main', 'A path on this device means nothing on the main device. Do this there.');
+        throw foreignPath();
     }
     const { path: _path, ...rest } = input;
     return rest;
 }
 
+const foreignPath = (): VaultError =>
+    new VaultError('not-main', 'A path on this device means nothing on the main device. Do this there.');
+
 /** Where the copy lives. Tests give a directory of their own. */
 export interface CopyPlace {
     dir?: string;
     dbPath?: string;
+}
+
+function receivedState(dir: string): VaultState & { vaultId: string } {
+    const state = readVaultState(vaultStatePath(dir));
+    if (state.vaultId === null) {
+        throw new VaultError('nothing-received', 'This device joined another one and has not received the books yet.');
+    }
+    return { ...state, vaultId: state.vaultId };
+}
+
+/** Let the main device answer a read. It uses its own ERiC, certificate and PIN. */
+export async function askMainDevice(
+    action: ActionDefinition,
+    input: Input,
+    origin: CommandOrigin,
+    { dir = devicesDir(), waitMs }: CopyPlace & { waitMs?: number } = {},
+): Promise<unknown> {
+    const { vaultId } = receivedState(dir);
+    if (carriesSecret(input)) throw new VaultError('not-main', 'A secret given here is not sent to the main device.');
+    if (pathField(input)) throw foreignPath();
+    const question = { action: action.name, schema: action.schemaVersion, input, origin };
+    return ask('question', question, vaultId, dir, waitMs);
+}
+
+async function ask(
+    kind: 'question' | 'key',
+    asked: Pick<CommandEnvelope, 'action' | 'schema' | 'input' | 'origin'> & { id?: string },
+    vaultId: string,
+    dir: string,
+    waitMs?: number,
+): Promise<unknown> {
+    const envelope = { id: uuidv7(), device: '', epoch: currentEpoch(), createdAt: new Date().toISOString(), ...asked };
+    const { answer } = await sendLive({ ...unsent(envelope, vaultId), kind }, dir, waitMs);
+    return answer;
+}
+
+/**
+ * Send a command with a secret the person typed for it. The main device makes a key for it first, and
+ * only the encrypted input leaves this process.
+ */
+async function sendSealed(
+    envelope: CommandEnvelope,
+    action: ActionDefinition,
+    runHere: (envelope: CommandEnvelope) => Promise<CommandResult>,
+    { vaultId, mainId }: VaultState & { vaultId: string },
+    dir: string,
+): Promise<CommandResult> {
+    if (!mayBeSealed(envelope.origin)) {
+        throw new VaultError('not-main', `Only the person can do this, in the app or in a terminal: ${action.name}.`);
+    }
+    const parsed = action.input.safeParse(envelope.input);
+    if (!parsed.success) return runHere(envelope);
+    const input = parsed.data as Input;
+    if (pathField(input)) throw foreignPath();
+    if (missingSecret(action, input)) {
+        throw new VaultError(
+            'needs-secret',
+            'On this device the PIN has to be entered each time. A stored one is not used.',
+        );
+    }
+    const { origin } = envelope;
+    const id = uuidv7();
+    const offered = await ask(
+        'key',
+        { id, action: action.name, schema: action.schemaVersion, input: {}, origin },
+        vaultId,
+        dir,
+    );
+    const sealed = await seal({ ...envelope, input }, offered, { id, vaultId, mainId });
+    return sendLive({ ...unsent({ ...envelope, input: withoutSecrets(input) }, vaultId), sealed }, dir);
+}
+
+/** A secret travels only for the person: in the app, or typed in a terminal. */
+export function mayBeSealed(origin: CommandOrigin): boolean {
+    return origin === 'desktop' || origin === 'cli';
 }
 
 /** Send a change to the main device, or queue it. `runHere` runs it on the copy, without a journal row. */
@@ -97,27 +176,16 @@ export async function runOnCopy(
     runHere: (envelope: CommandEnvelope) => Promise<CommandResult>,
     { dir = devicesDir(), dbPath = ledgerDbPath() }: CopyPlace = {},
 ): Promise<CommandResult> {
-    const state = readVaultState(vaultStatePath(dir));
-    if (state.vaultId === null) {
-        throw new VaultError('nothing-received', 'This device joined another one and has not received the books yet.');
-    }
+    const state = receivedState(dir);
     if (needsPersonThere(action, envelope.origin)) {
         throw new VaultError('not-main', `The assistant can only do this on the main device: ${action.name}.`);
     }
+    if (action.onCopy === 'sealed') return sendSealed(envelope, action, runHere, state, dir);
     const parsed = action.input.safeParse(envelope.input);
     // The same answer as on the main device, without the way there.
     if (!parsed.success) return runHere(envelope);
     const input = withoutManifestPath(action.ownInput?.(parsed.data) ?? parsed.data);
-    const entry: NewEntry = {
-        envelope: { ...envelope, input },
-        vaultId: state.vaultId,
-        from: null,
-        kind: 'live',
-        touches: [],
-        dependsOn: [],
-        state: 'queued',
-        answer: null,
-    };
+    const entry = unsent({ ...envelope, input }, state.vaultId);
     const offline = action.onCopy === 'offline' && action.offline?.applies?.(input) !== false;
     // A server hands its copy on, so it shows only what the main device confirmed.
     if (!offline || state.role === 'server') return sendLive(entry, dir);
@@ -130,6 +198,17 @@ export function needsPersonThere(action: ActionDefinition, origin: CommandOrigin
 }
 
 type NewEntry = Omit<OutboxEntry, 'changedAt'>;
+
+const unsent = (envelope: CommandEnvelope, vaultId: string): NewEntry => ({
+    envelope,
+    vaultId,
+    from: null,
+    kind: 'live',
+    touches: [],
+    dependsOn: [],
+    state: 'queued',
+    answer: null,
+});
 
 async function queue(
     entry: NewEntry,
@@ -178,32 +257,39 @@ function receivedRow(row: { table: string; key: string } | null, dbPath: string)
 }
 
 /** Hand the change to the node and wait for the answer of the main device. */
-async function sendLive(entry: NewEntry, dir: string): Promise<CommandResult> {
+async function sendLive(entry: NewEntry, dir: string, waitMs = ANSWER_MS): Promise<CommandResult> {
     const connected = (): boolean => !!readSyncProgress(dir)?.source;
     if (!connected()) throw notConnected();
     const outbox = new Outbox(dir);
     const { id } = entry.envelope;
-    const until = Date.now() + ANSWER_MS;
+    const until = Date.now() + waitMs;
     outbox.put(entry);
     let shownUntil = Number.POSITIVE_INFINITY;
     for (;;) {
         await new Promise((resolve) => setTimeout(resolve, LOOK_MS));
         const now = outbox.get(id);
         if (!now) throw new VaultError('no-answer', 'The change was discarded.');
-        if (now.state === 'accepted') shownUntil = Math.min(shownUntil, Date.now() + SHOWN_MS);
+        // An answer changes nothing here, so no state follows it.
+        if (now.state === 'accepted' && onlyAsks(now)) shownUntil = 0;
+        else if (now.state === 'accepted') shownUntil = Math.min(shownUntil, Date.now() + SHOWN_MS);
         if (now.state === 'settled' || Date.now() > shownUntil) {
             // Not settled yet: the entry stays until its state arrives, and the node removes it.
-            if (now.state === 'settled') outbox.remove(id);
+            if (now.state === 'settled' || onlyAsks(now)) outbox.remove(id);
             return { answer: now.answer, entry: { seq: 0, id, status: 'accepted' }, replayed: false, elsewhere: true };
         }
         if (now.state === 'conflict' || now.state === 'rejected') {
             outbox.remove(id);
-            // A refusal is a text, like the message of the error the action would have thrown here.
-            if (now.state === 'rejected') throw new Error(String(now.answer));
+            // A refusal is a text, like the message of the error the action would have thrown here. An
+            // action that reports its failure answers with an object, and the caller reads that.
+            if (now.state === 'rejected' && typeof now.answer === 'string') throw new Error(now.answer);
             return { answer: now.answer, entry: { seq: 0, id, status: now.state }, replayed: false, elsewhere: true };
         }
         if (now.state === 'queued' && !connected() && (await withdraw(outbox, id, dir))) throw notConnected();
         if (Date.now() > until) {
+            if (onlyAsks(now)) {
+                outbox.remove(id);
+                throw new VaultError('no-answer', 'The main device has not answered.');
+            }
             throw new VaultError('no-answer', 'The main device has not answered. The change may still arrive there.');
         }
     }

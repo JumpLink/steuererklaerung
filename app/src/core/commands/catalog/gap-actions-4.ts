@@ -40,6 +40,8 @@ import { recurringDashboard, recurringIcs } from '../../actions/recurring-invoic
 import { buildReminder } from '../../invoices/recurring.ts';
 import { storeMailEingangPassword } from '../../mail/mail-eingang-secret.ts';
 import { sendDesktopNotification, type NotificationResult } from '../../notify/desktop.ts';
+import { devicesDir } from '../../devices/files.ts';
+import { readSyncProgress } from '../../vault/progress.ts';
 import { REDACTED } from '../execute.ts';
 import { defineCatalogAction } from './group.ts';
 
@@ -391,7 +393,7 @@ const GAP_ACTIONS_4 = {
         group: 'elster',
         name: 'read_eric_status',
         description:
-            'The ERiC library in use: whether it loads (`available`), its version, its folder and where that folder comes from, the missing files and what looks out of date (`warnings`). Read-only.',
+            'The ERiC library in use: whether it loads (`available`), its version, its folder and where that folder comes from, the missing files and what looks out of date (`warnings`). A device without ERiC answers with the one of its main device. Read-only.',
         schemaVersion: 1,
         input: z.object({
             entityId: z
@@ -402,6 +404,11 @@ const GAP_ACTIONS_4 = {
         }),
         effects: 'read',
         network: false,
+        onCopy: 'live',
+        // Without a connection the answer about this device is still an answer.
+        answersHere: async (input) =>
+            !readSyncProgress(devicesDir())?.source ||
+            (await ericStatusOf(input.entityId ?? defaultEntityId())).available,
         run: (input) => ericStatusOf(input.entityId ?? defaultEntityId()),
     }),
 
@@ -469,6 +476,9 @@ const GAP_ACTIONS_4 = {
         effects: 'read',
         network: true,
         requiresCapability: 'taxFiling',
+        // The certificate and the PIN are on the main device, unless the person gives their own here.
+        onCopy: 'live',
+        answersHere: (input) => !!(input.pin || input.keystorePath),
         run: (input) => queryTaxAccount(input),
     }),
 

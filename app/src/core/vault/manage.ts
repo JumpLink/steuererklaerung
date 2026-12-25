@@ -19,7 +19,7 @@ import {
     writeVaultState,
     type VaultRole,
 } from './state.ts';
-import { bookPending, OPEN, Outbox, PROBLEMS, withVaultLock, type OutboxState } from './outbox.ts';
+import { bookPending, onlyAsks, OPEN, Outbox, PROBLEMS, withVaultLock, type OutboxState } from './outbox.ts';
 import { readSyncProgress, type SyncProgress } from './progress.ts';
 
 export interface SyncStatus {
@@ -46,7 +46,7 @@ export function syncStatus(files: DeviceFiles = new DeviceFiles()): SyncStatus {
         const self = files.existingIdentity()?.deviceId === id;
         return { id, name: self ? deviceName() : (files.read().get(id)?.name ?? id) };
     };
-    const changes = new Outbox(files.dir).list().filter((entry) => entry.from === null);
+    const changes = new Outbox(files.dir).list().filter((entry) => entry.from === null && !onlyAsks(entry));
     return {
         role: state.role,
         changesBooks: mayChangeBooks(state),
@@ -76,7 +76,7 @@ export interface PendingChange {
 export function pendingChanges(files: DeviceFiles = new DeviceFiles()): PendingChange[] {
     return new Outbox(files.dir)
         .list()
-        .filter((entry) => entry.from === null && entry.state !== 'settled')
+        .filter((entry) => entry.from === null && entry.state !== 'settled' && !onlyAsks(entry))
         .map(({ envelope, state, answer }) => ({
             id: envelope.id,
             action: envelope.action,

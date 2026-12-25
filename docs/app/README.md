@@ -312,6 +312,12 @@ sichern; der Datenschutzdialog vor der ersten Übermittlung nennt ihn ebenfalls.
 Übermittlung und auch sonst regelmäßig eine Sicherung an: **Einstellungen → Sicherung → „Jetzt
 sichern"** (Details: [Sicherung und Wiederherstellung](backup.md)).
 
+**Vom Telefon oder einem anderen Gerät abgeben.** ERiC gibt es nur für x86-Prozessoren. Auf einem
+Gerät mit einer Kopie der Daten prüft und sendet deshalb das Hauptgerät, mit dem dort eingerichteten
+Zertifikat. Snapshot und Freigabe entstehen am Hauptgerät. Danach reicht auf dem anderen Gerät die
+PIN des Zertifikats: Du gibst sie jedes Mal neu ein, sie geht verschlüsselt an das Hauptgerät und wird
+nirgends gespeichert. Das Hauptgerät muss dafür laufen und verbunden sein.
+
 ![Datenschutzdialog mit Sicherungshinweis](../screenshots/datenschutz-dialog-de.png)
 
 ## 10. Steuer › EÜR — Anlage EÜR

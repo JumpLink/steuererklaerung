@@ -96,6 +96,10 @@ export function translateDetail(detail: ErrorDetail, _: Translate): string | nul
             return _('The main device is not reachable. This step needs it.');
         case 'vault-no-answer':
             return _('The main device has not answered. It may still do this; look there before you repeat it.');
+        case 'vault-bad-key':
+            return _('The connection to the main device could not be verified, so the PIN was not sent.');
+        case 'vault-needs-secret':
+            return _('On this device the PIN has to be entered each time.');
         case 'vault-unknown-change':
             return _('This change no longer exists.');
         case 'vault-already-sent':

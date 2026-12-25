@@ -16,8 +16,10 @@
  *                            test transmission (Testmerker, discarded at the clearing house). Disabled
  *                            unless ERiC is available AND the form is test-ready.
  *
- * A live send is deliberately NOT offered here (it needs the real certificate + is a separate careful
- * step); an informational row names it. All state/gating comes from core (data/submission.ts) — this
+ *   - "Verbindlich absenden" → the binding submission, behind a heavier dialog.
+ *
+ * On a device that holds a copy of the books the main device checks and sends; the dialog then asks
+ * for the PIN only. All state/gating comes from core (data/submission.ts) — this
  * file is widgets only. Above the forms, „Vor der Abgabe klären" (vor-abgabe-group.ts) lists the open
  * double payments and the Prüfungen vor der Abgabe with their bookings and actions — a warning, no gate.
  */
@@ -31,6 +33,7 @@ import {
     loadKeystorePath,
     lookupElsterPin,
     releaseSignoff,
+    sendingDevice,
     sendLive,
     sendTest,
     storeElsterPin,
@@ -38,6 +41,7 @@ import {
     type FilingSnapshot,
     type FilingFormType,
     type FormSubmissionState,
+    type SendingDevice,
     type SubmissionOverview,
     type SubmissionTarget,
     ustvaPortalXml,
@@ -61,7 +65,7 @@ import { ericVersionLabel } from '../../../core/actions/elster/eric-warnings.ts'
 import { ericWarningMessage, ericWarningRow } from './eric-warning-rows.ts';
 import { showSupportPrompt } from './support-dialog.ts';
 import { runAction } from '../../../core/commands/catalog/run.ts';
-import { promptLiveSend, promptRelease, promptTestSend } from './absenden-dialog.ts';
+import { promptLiveSend, promptRelease, promptTestSend, type SendDefaults } from './absenden-dialog.ts';
 import { ensurePrivacyAck } from './datenschutz-dialog.ts';
 import { vorAbgabeGroup } from './vor-abgabe-group.ts';
 import { showToast } from '../toast.ts';
@@ -101,6 +105,13 @@ function statusPill(opts: { icon: string; css: 'success' | 'warning' | 'error'; 
     return box;
 }
 
+function senderText({ name, eric }: SendingDevice): string {
+    const device = name || _('The main device');
+    if (!eric) return fmt(_('{device} checks and sends, and it is not connected right now'), { device });
+    if (!eric.available) return fmt(_('{device} checks and sends, and has no ERiC'), { device });
+    return `${fmt(_('{device} checks and sends'), { device })} · ${eric.label}`;
+}
+
 export class SubmissionSection {
     /** The section root — the Steuererklärung view appends this to its content box. */
     readonly root = new Gtk.Box({ orientation: Gtk.Orientation.VERTICAL, spacing: 18 });
@@ -113,6 +124,8 @@ export class SubmissionSection {
     /** The Prüfungen vor der Abgabe + Geld-Prüfungen' warnings with a finding (Idee 10) — fail-soft too. */
     private hinweise: YearHinweis[] = [];
     private ericBundled = false;
+    /** The main device, when this one holds a copy: it checks and sends. */
+    private sender: SendingDevice | null = null;
     private readonly token = new LoadToken();
 
     /** (Re)load the overview for entity/year/targets and rebuild. Also the after-action refresh. */
@@ -140,10 +153,12 @@ export class SubmissionSection {
             .then(async () => {
                 return await reads.absenden(this.entity, this.year, [...this.targets]);
             })
-            .then(({ overview, warnings, hinweise }) => {
+            .then(async (data) => ({ ...data, sender: await sendingDevice(this.entity) }))
+            .then(({ overview, warnings, hinweise, sender }) => {
                 if (token !== this.token.current) return; // superseded by a newer reload
                 this.warnings = warnings;
                 this.hinweise = hinweise;
+                this.sender = sender;
                 this.fill(overview);
             })
             .catch((err: unknown) => {
@@ -183,7 +198,24 @@ export class SubmissionSection {
             this.root.append(klaeren);
             applyScrollToHook(klaeren, 'vor-abgabe');
         }
-        for (const form of overview.forms) this.root.append(this.formGroup(form, overview.ericAvailable));
+        for (const form of overview.forms) this.root.append(this.formGroup(form, this.canSend(overview)));
+    }
+
+    /** ERiC is there where the return is sent from. */
+    private canSend(overview: SubmissionOverview): boolean {
+        return this.sender ? this.sender.eric?.available === true : overview.ericAvailable;
+    }
+
+    private ericText(overview: SubmissionOverview): string {
+        if (this.sender) return senderText(this.sender);
+        if (overview.ericAvailable) {
+            return overview.ericVersion
+                ? `${_('available')} · ${ericVersionLabel(overview.ericVersion)}`
+                : _('available');
+        }
+        return ericPlatformSupported()
+            ? _('not available — set it up in the accounts view')
+            : _('there is no ERiC for this architecture — upload the XML in Mein ELSTER');
     }
 
     /** ERiC availability + version — a form can't be sent without it (set up in the Konten-Ansicht). */
@@ -194,32 +226,26 @@ export class SubmissionSection {
                 'Per form: capture a snapshot → release it → send it to ELSTER as a test. The live submission happens separately, with your ELSTER certificate.',
             ),
         });
+        const available = this.canSend(overview);
         const row = new Adw.ActionRow({
             title: 'ERiC (ELSTER Rich Client)',
-            subtitle: overview.ericAvailable
-                ? markup(
-                      overview.ericVersion
-                          ? `${_('available')} · ${ericVersionLabel(overview.ericVersion)}`
-                          : _('available'),
-                  )
-                : ericPlatformSupported()
-                  ? _('not available — set it up in the accounts view')
-                  : _('there is no ERiC for this architecture — upload the XML in Mein ELSTER'),
+            subtitle: markup(this.ericText(overview)),
         });
+        row.set_subtitle_lines(0);
         row.add_prefix(
             new Gtk.Image({
-                iconName: overview.ericAvailable ? 'object-select-symbolic' : 'dialog-warning-symbolic',
-                cssClasses: [overview.ericAvailable ? 'success' : 'warning'],
+                iconName: available ? 'object-select-symbolic' : 'dialog-warning-symbolic',
+                cssClasses: [available ? 'success' : 'warning'],
                 valign: Gtk.Align.CENTER,
             }),
         );
         row.add_suffix(
-            overview.ericAvailable
+            available
                 ? statusPill({ icon: 'object-select-symbolic', css: 'success', label: _('available') })
                 : statusPill({ icon: 'dialog-warning-symbolic', css: 'warning', label: _('not available') }),
         );
         group.add(row);
-        if (!overview.ericAvailable) {
+        if (!available) {
             const fallback = new Adw.ActionRow({
                 title: _('Without ERiC: upload the XML yourself'),
                 subtitle: _(
@@ -230,6 +256,7 @@ export class SubmissionSection {
             fallback.add_prefix(new Gtk.Image({ iconName: 'document-save-symbolic', valign: Gtk.Align.CENTER }));
             group.add(fallback);
         }
+        if (this.sender) return group;
         for (const warning of overview.ericWarnings) group.add(ericWarningRow(warning, overview.ericBundled));
         return group;
     }
@@ -312,22 +339,10 @@ export class SubmissionSection {
 
         // Only the missing plugin belongs to this form; the runtime's own age is in the ERiC group.
         for (const warning of form.ericWarnings) {
-            if (warning.kind === 'missing-plugin') group.add(ericWarningRow(warning, this.ericBundled));
+            if (!this.sender && warning.kind === 'missing-plugin') group.add(ericWarningRow(warning, this.ericBundled));
         }
 
         group.add(this.actionRow(form, ericAvailable));
-
-        // Live send — intentionally not offered here; named so its absence is honest, not a gap.
-        const live = new Adw.ActionRow({
-            title: _('Live submission'),
-            subtitle: _('separate, with your ELSTER certificate — deliberately not offered here.'),
-            cssClasses: ['dim-label'],
-        });
-        live.add_prefix(
-            new Gtk.Image({ iconName: 'security-high-symbolic', cssClasses: ['dim-label'], valign: Gtk.Align.CENTER }),
-        );
-        group.add(live);
-
         return group;
     }
 
@@ -364,6 +379,7 @@ export class SubmissionSection {
             cssClasses: ['flat'],
             valign: Gtk.Align.CENTER,
         });
+        if (this.sender) this.leaveToMain(capture);
         capture.connect('clicked', () => void this.onCapture(form));
         box.append(capture);
 
@@ -407,6 +423,7 @@ export class SubmissionSection {
                       : _('Already released'),
             );
         }
+        if (this.sender) this.leaveToMain(release);
         release.connect('clicked', () => void this.onRelease(form));
         box.append(release);
 
@@ -466,6 +483,24 @@ export class SubmissionSection {
 
         row.add_suffix(box);
         return row;
+    }
+
+    /** Capturing and releasing freeze the figures, so the person does both where the books are. */
+    private leaveToMain(button: Gtk.Button): void {
+        button.set_sensitive(false);
+        button.set_tooltip_text(_('Only on the main device'));
+    }
+
+    /** What the send dialog starts with. From a copy the main device sends, so there is only the PIN to enter. */
+    private sendDefaults(form: FormSubmissionState): SendDefaults {
+        if (this.sender) return { canSavePin: false, mainDevice: this.sender.name };
+        const canSavePin = keyringAvailable();
+        return {
+            keystorePath: loadKeystorePath(this.entity),
+            pin: canSavePin ? (lookupElsterPin(this.entity.id) ?? undefined) : undefined,
+            canSavePin,
+            ericNotices: this.ericNotices(form),
+        };
     }
 
     // ── Actions (each reloads the section afterwards so the state reflects the write) ────────────────
@@ -556,18 +591,10 @@ export class SubmissionSection {
 
     private async onTestSend(form: FormSubmissionState): Promise<void> {
         if (!(await ensurePrivacyAck(this.root))) return; // licence § 5: before the first send
-        // Pre-fill the dialog from the entity's configured certificate + any keyring-stored PIN, and
-        // offer to keep the PIN only when a keyring is reachable.
-        const canSavePin = keyringAvailable();
-        const creds = await promptTestSend(this.root, form.title, {
-            keystorePath: loadKeystorePath(this.entity),
-            pin: canSavePin ? (lookupElsterPin(this.entity.id) ?? undefined) : undefined,
-            canSavePin,
-            ericNotices: this.ericNotices(form),
-        });
+        const creds = await promptTestSend(this.root, form.title, this.sendDefaults(form));
         if (!creds) return; // cancelled — nothing is ever sent without the explicit "Test senden"
         try {
-            const result = await sendTest(this.entity, this.year, form.form, creds, form.period);
+            const result = await sendTest(this.entity, this.year, form.form, creds, form.period, form.snapshot?.id);
             showToast(result.message, 6);
             if (result.ok) {
                 // Persist the PIN ONLY after a successful test proved it correct — a wrong PIN fails
@@ -585,9 +612,8 @@ export class SubmissionSection {
     private async onLiveSend(form: FormSubmissionState): Promise<void> {
         if (!(await ensurePrivacyAck(this.root))) return; // licence § 5: before the first send
         // A binding, irreversible filing. Collect creds behind the heavier promptLiveSend dialog (with the
-        // headline figure for a final read); pre-fill path + keyring PIN like the test send. The PIN never
+        // headline figure for a final read). The PIN never
         // touches the shell/history — it stays in the masked field / the OS keyring.
-        const canSavePin = keyringAvailable();
         const headline = (form.snapshot?.figures as { headline?: Record<string, number> } | null)?.headline;
         const erstattung = headline?.erstattung;
         const figure =
@@ -600,20 +626,10 @@ export class SubmissionSection {
             [figure, ...this.warnings.map((w) => `⚠ ${w}`), ...this.hinweise.map((h) => `⚠ ${h.title}`)]
                 .filter(Boolean)
                 .join('\n') || undefined;
-        const creds = await promptLiveSend(
-            this.root,
-            form.title,
-            {
-                keystorePath: loadKeystorePath(this.entity),
-                pin: canSavePin ? (lookupElsterPin(this.entity.id) ?? undefined) : undefined,
-                canSavePin,
-                ericNotices: this.ericNotices(form),
-            },
-            summary,
-        );
+        const creds = await promptLiveSend(this.root, form.title, this.sendDefaults(form), summary);
         if (!creds) return; // cancelled — nothing is ever sent without the explicit "Jetzt verbindlich senden"
         try {
-            const result = await sendLive(this.entity, this.year, form.form, creds, form.period);
+            const result = await sendLive(this.entity, this.year, form.form, creds, form.period, form.snapshot?.id);
             if (result.ok) {
                 // Persist the PIN ONLY after a successful send proved it correct.
                 if (creds.savePin) storeElsterPin(this.entity.id, creds.pin);

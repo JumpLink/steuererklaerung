@@ -165,8 +165,8 @@ export default async () => {
             // Not signed at all, signed by somebody else, or changed on the way.
             expect(codeOf(() => parseSnapshotList(JSON.stringify(own)))).toBe('bad-snapshot');
             expect(codeOf(() => parseSnapshotList(signSnapshotList(own, generateIdentity())))).toBe('bad-snapshot');
-            const changed = JSON.parse(signed) as { list: string };
-            changed.list = JSON.stringify({ ...own, version: 2 });
+            const changed = JSON.parse(signed) as { text: string };
+            changed.text = JSON.stringify({ ...own, version: 2 });
             expect(codeOf(() => parseSnapshotList(JSON.stringify(changed)))).toBe('bad-snapshot');
         });
     });

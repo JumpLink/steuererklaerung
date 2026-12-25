@@ -1,5 +1,5 @@
 /** Devices for the tests of the shared books: each with its own keys, books and running node. */
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
 import { listCommands, migrate, openLedger, upsertContact, type CommandJournalEntry } from '@steuererklaerung/store';
@@ -8,6 +8,7 @@ import type { BackupSources } from '../../src/core/actions/backup.ts';
 import { CATALOG } from '../../src/core/commands/catalog/index.ts';
 import { uuidv7, type CommandEnvelope } from '../../src/core/commands/envelope.ts';
 import { executeCommand, runWithoutJournal } from '../../src/core/commands/execute.ts';
+import type { ActionDefinition } from '../../src/core/commands/registry.ts';
 import { DeviceFiles, type DeviceNode, pairWithCode } from '../../src/core/devices/index.ts';
 import {
     joinDevice,
@@ -20,7 +21,7 @@ import {
     type PendingChange,
     type VaultState,
 } from '../../src/core/vault/index.ts';
-import { runOnCopy } from '../../src/core/vault/send.ts';
+import { askMainDevice, runOnCopy } from '../../src/core/vault/send.ts';
 
 export const AT = '2026-01-01T00:00:00.000Z';
 
@@ -38,6 +39,8 @@ export class Machine {
     readonly sources: BackupSources;
     readonly log: string[] = [];
     backups = 0;
+    /** Stand-ins for actions of the catalog, for what a test must not reach. */
+    actions: Record<string, ActionDefinition> = {};
     node: DeviceNode | undefined;
     /** Kept over a restart, as the real one is: the other devices know the address. */
     #port = 0;
@@ -64,7 +67,11 @@ export class Machine {
             link: { baseDelayMs: 25, maxDelayMs: 100, watch: async () => () => undefined },
             refreshMs: 25,
             log: (line) => this.log.push(line),
-            vault: { sources: () => this.sources, backup: async () => void this.backups++ },
+            vault: {
+                sources: () => this.sources,
+                backup: async () => void this.backups++,
+                action: (name) => this.actions[name] ?? CATALOG[name],
+            },
         });
         this.#port = this.node.port;
         return this;
@@ -102,7 +109,7 @@ export class Machine {
 
     /** Run a write of the catalog on this device, as `runAction` does with the app's own files. */
     async run(name: string, input: Record<string, unknown>, over: Partial<CommandEnvelope> = {}): Promise<unknown> {
-        const action = CATALOG[name];
+        const action = this.actions[name] ?? CATALOG[name];
         const dbPath = this.sources.ledgerPath;
         const envelope: CommandEnvelope = {
             id: uuidv7(),
@@ -122,6 +129,17 @@ export class Machine {
                   dbPath,
               });
         return result.answer;
+    }
+
+    /** Ask the main device to answer a read. */
+    ask(name: string, input: Record<string, unknown>): Promise<unknown> {
+        return askMainDevice(this.actions[name] ?? CATALOG[name], input, 'desktop', { dir: this.files.dir });
+    }
+
+    /** What lies in the outbox, as text. */
+    outbox(): string[] {
+        const dir = join(this.files.dir, 'outbox');
+        return existsSync(dir) ? readdirSync(dir).map((name) => readFileSync(join(dir, name), 'utf-8')) : [];
     }
 
     get pending(): PendingChange[] {

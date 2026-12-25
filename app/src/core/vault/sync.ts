@@ -147,6 +147,7 @@ export class VaultSync implements NodeService {
             target: () => this.#pickTarget(),
             action: options.action,
             revoked: options.revoked,
+            identity: options.identity,
             changed: () => {
                 this.#noteChanged();
                 this.#hurry = true;

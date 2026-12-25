@@ -14,7 +14,10 @@ import {
     ustvaTargetsForYear,
 } from '../../../core/actions/elster/submission-overview.ts';
 import { buildUstvaPortalXml } from '../../../core/actions/elster/portal-xml.ts';
+import { CATALOG } from '../../../core/commands/catalog/index.ts';
 import { runAction } from '../../../core/commands/catalog/run.ts';
+import { syncStatus } from '../../../core/vault/manage.ts';
+import { askMainDevice } from '../../../core/vault/send.ts';
 import type { AppEntity } from '../entities.ts';
 import type { SubmissionTarget } from '../../../core/actions/elster/submission-overview.ts';
 import type { FilingFormType, FilingSnapshot } from '../../../core/actions/elster/snapshots.ts';
@@ -43,6 +46,34 @@ export type { SubmitFilingResult, SnapshotValidationResult } from '../../../core
  */
 export function loadSubmissionOverview(entity: AppEntity, year: number, targets: readonly SubmissionTarget[]) {
     return buildSubmissionOverview(entity.id, year, targets);
+}
+
+/** The page waits for this answer, so it does not wait long. */
+const ERIC_ANSWER_MS = 8_000;
+
+/** The main device, which checks and sends the returns when this device holds a copy of the books. */
+export interface SendingDevice {
+    name: string;
+    /** The ERiC there. Null while the main device cannot be asked. */
+    eric: { available: boolean; label: string } | null;
+}
+
+/** Who sends the returns, when it is not this device. */
+export async function sendingDevice(entity: AppEntity): Promise<SendingDevice | null> {
+    const { role, mainDevice, progress } = syncStatus();
+    if (role === 'main') return null;
+    // Behind a server its name is not known here, only its id.
+    const name = mainDevice && mainDevice.name !== mainDevice.id ? mainDevice.name : '';
+    if (!progress?.source) return { name, eric: null };
+    try {
+        const eric = await askMainDevice(CATALOG.read_eric_status, { entityId: entity.id }, 'desktop', {
+            waitMs: ERIC_ANSWER_MS,
+        });
+        return { name, eric: eric as SendingDevice['eric'] };
+    } catch (err) {
+        console.error(`[app] ERiC on the main device: ${err instanceof Error ? err.message : String(err)}`);
+        return { name, eric: null };
+    }
 }
 
 /** Capture an IMMUTABLE snapshot of one form (a safe, local-only write — nothing is transmitted). */
@@ -124,8 +155,9 @@ export function sendTest(
     entity: AppEntity,
     year: number,
     form: FilingFormType,
-    creds: { keystorePath: string; pin: string },
+    creds: { keystorePath?: string; pin: string },
     period?: string,
+    snapshotId?: string,
 ): Promise<SubmitFilingResult> {
     return runAction(
         'submit_filing',
@@ -135,6 +167,7 @@ export function sendTest(
             formType: form,
             period,
             mode: 'test',
+            snapshotId,
             keystorePath: creds.keystorePath,
             pin: creds.pin,
         },
@@ -153,8 +186,9 @@ export function sendLive(
     entity: AppEntity,
     year: number,
     form: FilingFormType,
-    creds: { keystorePath: string; pin: string },
+    creds: { keystorePath?: string; pin: string },
     period?: string,
+    snapshotId?: string,
 ): Promise<SubmitFilingResult> {
     return runAction(
         'submit_filing',
@@ -164,6 +198,7 @@ export function sendLive(
             formType: form,
             period,
             mode: 'live',
+            snapshotId,
             allowLive: true,
             keystorePath: creds.keystorePath,
             pin: creds.pin,

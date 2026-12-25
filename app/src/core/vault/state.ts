@@ -67,6 +67,8 @@ export type VaultErrorCode =
     | 'joined-client'
     | 'not-connected'
     | 'no-answer'
+    | 'bad-key'
+    | 'needs-secret'
     | 'unknown-change'
     | 'already-sent'
     | 'busy';

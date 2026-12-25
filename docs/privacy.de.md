@@ -22,7 +22,7 @@ Im Flatpak liegen diese Pfade innerhalb der Sandbox der App. Das Flatpak fordert
 
 ## 3. Passwörter und PINs liegen im Schlüsselbund
 
-Die ELSTER-Zertifikats-PIN und Mail-Passwörter (Rechnungsversand, Belege-Postfach) liegen im geheimen Speicher des Betriebssystems, nicht in einer Datei: Secret Service (GNOME-Schlüsselbund) unter Linux, Schlüsselbund unter macOS, eine DPAPI-verschlüsselte Datei unter Windows ([store.ts](https://github.com/JumpLink/steuererklaerung/blob/main/app/src/core/secrets/store.ts)). Funktioniert kein Speicher, fragt die App jedes Mal, statt auf Klartext auszuweichen. Das Flatpak darf dafür mit dem Secret Service sprechen. Das Speichern der ELSTER-PIN ist freiwillig ([submission.ts](https://github.com/JumpLink/steuererklaerung/blob/main/app/src/frontends/desktop/data/submission.ts)).
+Die ELSTER-Zertifikats-PIN und Mail-Passwörter (Rechnungsversand, Belege-Postfach) liegen im geheimen Speicher des Betriebssystems, nicht in einer Datei: Secret Service (GNOME-Schlüsselbund) unter Linux, Schlüsselbund unter macOS, eine DPAPI-verschlüsselte Datei unter Windows ([store.ts](https://github.com/JumpLink/steuererklaerung/blob/main/app/src/core/secrets/store.ts)). Funktioniert kein Speicher, fragt die App jedes Mal, statt auf Klartext auszuweichen. Das Flatpak darf dafür mit dem Secret Service sprechen. Das Speichern der ELSTER-PIN ist freiwillig ([submission.ts](https://github.com/JumpLink/steuererklaerung/blob/main/app/src/frontends/desktop/data/submission.ts)). Gibst du eine Erklärung von einem anderen Gerät ab, tippst du die PIN dort ein. Sie geht für diese eine Übermittlung verschlüsselt an dein Hauptgerät und wird weder auf den Geräten noch auf einem Server dazwischen gespeichert.
 
 ## 4. Verbindungen der App
 

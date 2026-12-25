@@ -9,7 +9,7 @@
 import { existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { RpcError, type BlobDecision, type Channel } from '@gjsify/peer';
+import { RpcError, type BlobDecision, type Channel, type DeviceIdentity } from '@gjsify/peer';
 import {
     appendCommand,
     getCommandById,
@@ -23,8 +23,18 @@ import type { CommandEnvelope } from '../commands/envelope.ts';
 import { executeCommand, runWithoutJournal } from '../commands/execute.ts';
 import type { ActionDefinition } from '../commands/registry.ts';
 import { writePrivate } from '../lib/private-file.ts';
-import { OPEN, Outbox, packChange, unpackChange, withVaultLock, type OutboxEntry } from './outbox.ts';
-import { buildsOn, needsPersonThere, prepareOffline, touchedIds, withdraw } from './send.ts';
+import {
+    onlyAsks,
+    OPEN,
+    Outbox,
+    OUTBOX_KINDS,
+    packChange,
+    unpackChange,
+    withVaultLock,
+    type OutboxEntry,
+} from './outbox.ts';
+import { carriesSecret, missingSecret, pathField, SealingKeys } from './sealed.ts';
+import { buildsOn, mayBeSealed, needsPersonThere, prepareOffline, touchedIds, withdraw } from './send.ts';
 import { mayChangeBooks, readVaultState, vaultStatePath, writeVaultState } from './state.ts';
 
 export const METHOD_COMMAND = 'vault.command';
@@ -46,7 +56,8 @@ const MessageSchema = z.object({
     vaultId: z.string().min(1),
     /** The client a server passes this on for. */
     from: z.string().max(64).nullable(),
-    kind: z.enum(['live', 'offline']),
+    kind: z.enum(OUTBOX_KINDS),
+    sealed: z.object({ keyId: z.uuid(), text: z.string() }).optional(),
     dependsOn: z.array(z.uuid()),
     envelope: z.object({
         id: z.uuid(),
@@ -80,18 +91,22 @@ export interface CommandExchangeOptions {
     action: (name: string) => ActionDefinition | undefined;
     /** Whether the person revoked this device. The node only checks who is connected. */
     revoked: (deviceId: string) => boolean;
+    /** The keys of this device: they sign what only the main device may say. */
+    identity: () => DeviceIdentity;
     /** The books changed, or a state has to be fetched again. */
     changed: () => void;
     log: (line: string) => void;
 }
 
 const messageOf = (err: unknown): string => (err instanceof Error ? err.message : String(err));
+const OTHER_VERSION = 'The devices run different versions of the app. Update them first.';
 const refused = (answer: string): Reply => ({ status: 'refused', answer });
 const pause = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
 
 export class CommandExchange {
     readonly #options: CommandExchangeOptions;
     readonly #outbox: Outbox;
+    readonly #keys: SealingKeys;
     readonly #received = new Map<string, string>();
     readonly #running = new Map<string, Promise<Reply>>();
     /** Changes a server holds, and when to ask it again. The ones behind them go on. */
@@ -104,6 +119,7 @@ export class CommandExchange {
     constructor(options: CommandExchangeOptions) {
         this.#options = options;
         this.#outbox = new Outbox(options.dir);
+        this.#keys = new SealingKeys(options.identity);
         this.#timer = setInterval(() => this.#pump(), PUMP_MS);
     }
 
@@ -137,12 +153,15 @@ export class CommandExchange {
         const path = this.#received.get(key);
         if (!path) throw new RpcError('gone', 'The change did not arrive.');
         this.#received.delete(key);
-        let message: Message;
+        let read: ReturnType<typeof MessageSchema.safeParse>;
         try {
-            message = MessageSchema.parse(unpackChange(readFileSync(path, 'utf-8')));
+            read = MessageSchema.safeParse(unpackChange(readFileSync(path, 'utf-8')));
         } finally {
             rmSync(path, { force: true });
         }
+        // Refused and not thrown: the sender would repeat it for ever.
+        if (!read.success) return refused(OTHER_VERSION);
+        const message = read.data;
         if (message.envelope.id !== id) throw new RpcError('bad-request', 'The change has another id.');
         const state = this.#state;
         if (message.vaultId !== state.vaultId) return refused('The change belongs to other books.');
@@ -164,15 +183,19 @@ export class CommandExchange {
         return running;
     }
 
-    async #runOnce({ envelope, dependsOn }: Message, device: string): Promise<Reply> {
+    async #runOnce(message: Message, device: string): Promise<Reply> {
+        const { envelope, dependsOn, kind, sealed } = message;
+        if (onlyAsks(message)) return this.#answerQuestion(kind, envelope);
         const known = this.#journalled(envelope.id);
         if (known) return { status: known.status, answer: known.answer };
         const action = this.#options.action(envelope.action);
-        if (!action || (action.onCopy !== 'live' && action.onCopy !== 'offline')) {
+        const goesPlain = action?.onCopy === 'live' || action?.onCopy === 'offline';
+        const goesSealed = action?.onCopy === 'sealed' && sealed !== undefined && mayBeSealed(envelope.origin);
+        if (!action || action.effects === 'read' || !(sealed ? goesSealed : goesPlain)) {
             return refused(`The main device does not take this from another device: ${envelope.action}.`);
         }
         if (action.schemaVersion !== envelope.schema) {
-            return refused('The devices run different versions of the app. Update them first.');
+            return refused(OTHER_VERSION);
         }
         if (needsPersonThere(action, envelope.origin)) {
             return refused(`The assistant can only do this on the main device: ${action.name}.`);
@@ -181,7 +204,20 @@ export class CommandExchange {
         if (dependsOn.some((id) => this.#journalled(id)?.status !== 'accepted')) {
             return refused('It builds on a change that was not accepted.');
         }
-        const command = { ...envelope, device };
+        let { input } = envelope;
+        if (sealed) {
+            try {
+                // What the action will see: the schema drops fields it does not know, so the checks
+                // below must not find a secret or miss a path in one of them.
+                input = action.input.parse(await this.#keys.open(sealed, envelope));
+            } catch (err) {
+                return refused(messageOf(err));
+            }
+            const missing = missingSecret(action, input);
+            if (missing) return refused(`The ${missing} is missing. A stored one is not used for another device.`);
+            if (pathField(input)) return refused('A file path means nothing on another device.');
+        }
+        const command = { ...envelope, input, device };
         // Its journal row follows the action, so a crash in between leaves only this note.
         const note = join(this.#options.dir, 'running', envelope.id);
         if (existsSync(note)) {
@@ -193,12 +229,38 @@ export class CommandExchange {
         if (action.effects === 'external') writePrivate(note, action.name);
         try {
             const { entry, answer } = await executeCommand(command, { action, dbPath: this.#options.ledgerPath() });
+            if (sealed && entry.status === 'accepted') this.#keys.accepted();
             return { status: entry.status, answer };
         } catch (err) {
             return { status: 'rejected', answer: messageOf(err) };
         } finally {
             rmSync(note, { force: true });
             this.#options.changed();
+        }
+    }
+
+    /** Answer a read, or give out a key. Nothing changes, so nothing is written down. */
+    async #answerQuestion(
+        kind: Message['kind'],
+        { id, action: name, schema, input }: Message['envelope'],
+    ): Promise<Reply> {
+        const action = this.#options.action(name);
+        const allowed =
+            kind === 'key' ? action?.onCopy === 'sealed' : action?.onCopy === 'live' && action.effects === 'read';
+        if (!action || !allowed) return refused(`The main device does not answer this: ${name}.`);
+        if (action.schemaVersion !== schema) return refused(OTHER_VERSION);
+        try {
+            if (kind === 'key') return { status: 'accepted', answer: await this.#keys.offer(id, this.#state.vaultId!) };
+            if (carriesSecret(input) || pathField(input))
+                return refused('A secret or a file path does not belong here.');
+            const parsed = action.input.safeParse(input);
+            if (!parsed.success)
+                return refused(`The input does not fit the schema of ${name}: ${parsed.error.message}`);
+            const answer = (await action.run(parsed.data)) ?? null;
+            if (tooLong(answer)) return refused('The answer is too long to send. Ask on the main device.');
+            return { status: 'accepted', answer };
+        } catch (err) {
+            return refused(messageOf(err));
         }
     }
 
@@ -222,6 +284,8 @@ export class CommandExchange {
         if (held && held.from !== message.from) return refused('Another device sent this change.');
         if (!held) {
             const envelope = { ...message.envelope, device: message.from! };
+            // The clocks of two devices differ, and a question expires by this one.
+            if (onlyAsks(message)) envelope.createdAt = new Date().toISOString();
             this.#outbox.put({ ...message, envelope, touches: [], state: 'queued', answer: null });
         }
         for (const until = Date.now() + ANSWER_MS; ; await pause(PUMP_MS)) {
@@ -229,14 +293,18 @@ export class CommandExchange {
             const journalled = entry ? null : this.#journalled(id);
             if (journalled) return { status: journalled.status, answer: journalled.answer };
             if (!entry) return refused('The server no longer holds this change.');
-            if (entry.state === 'accepted') return { status: 'accepted', answer: entry.answer };
+            if (entry.state === 'accepted') {
+                // A change stays until the received state shows it. An answer has nothing to wait for.
+                if (onlyAsks(entry)) this.#outbox.remove(id);
+                return { status: 'accepted', answer: entry.answer };
+            }
             if (entry.state === 'conflict' || entry.state === 'rejected') {
                 this.#outbox.remove(id);
                 return { status: entry.state, answer: entry.answer };
             }
             if (this.#options.target() && Date.now() < until && !this.#stopped) continue;
             if (
-                entry.kind === 'live' &&
+                entry.kind !== 'offline' &&
                 entry.state === 'queued' &&
                 (await withdraw(this.#outbox, id, this.#options.dir))
             ) {
@@ -259,6 +327,11 @@ export class CommandExchange {
     async #sendAll(): Promise<void> {
         for (const entry of this.#outbox.list()) {
             if (this.#stopped) return;
+            // Whoever asked this no longer waits for the answer.
+            if (onlyAsks(entry) && Date.now() - Date.parse(entry.envelope.createdAt ?? '') > ANSWER_MS) {
+                this.#outbox.remove(entry.envelope.id);
+                continue;
+            }
             if (entry.state !== 'queued' && entry.state !== 'sent') continue;
             // Revoked since it handed the change over: it goes nowhere any more.
             if (entry.from !== null && this.#options.revoked(entry.from)) {
@@ -295,10 +368,10 @@ export class CommandExchange {
             return true;
         });
         if (!taken) return true;
-        const { vaultId, from, kind, dependsOn, envelope } = entry;
+        const { vaultId, from, kind, dependsOn, envelope, sealed } = entry;
         let reply: Reply;
         try {
-            const message = new TextEncoder().encode(packChange({ vaultId, from, kind, dependsOn, envelope }));
+            const message = new TextEncoder().encode(packChange({ vaultId, from, kind, dependsOn, envelope, sealed }));
             await channel.sendBlob({ name: `${BLOB_PREFIX}${id}`, size: message.length }, message);
             reply = ReplySchema.parse(await channel.request(METHOD_COMMAND, { id }, ANSWER_MS));
         } catch (err) {
@@ -333,6 +406,7 @@ export class CommandExchange {
     async #adopt(entry: OutboxEntry): Promise<void> {
         const { id } = entry.envelope;
         if (entry.from === null || entry.vaultId !== this.#state.vaultId) return;
+        if (onlyAsks(entry)) return this.#outbox.remove(id);
         const reply = await this.#run(entry as OutboxEntry & Message, entry.from);
         this.#outbox.remove(id);
         this.#options.log(`a change held for a client was ${reply.status}`);
@@ -424,8 +498,12 @@ function journalOf(ledgerPath: string): CommandJournalEntry[] {
     }
 }
 
+function tooLong(answer: unknown): boolean {
+    return (JSON.stringify(answer) ?? '').length > MAX_ANSWER_CHARS;
+}
+
 function short(reply: Reply, log: (line: string) => void): Reply {
-    if ((JSON.stringify(reply.answer) ?? '').length <= MAX_ANSWER_CHARS) return reply;
+    if (!tooLong(reply.answer)) return reply;
     log('an answer was too long to send, so it was left out');
     return { ...reply, answer: null };
 }
