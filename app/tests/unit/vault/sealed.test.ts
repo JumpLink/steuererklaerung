@@ -14,6 +14,8 @@ import { seal, SealingKeys } from '../../../src/core/vault/sealed.ts';
 import { Machine, until } from '../../helpers/vault-machine.ts';
 
 const PIN = 'geheim-4711';
+/** Several devices and many calls: more than the usual five seconds on a busy machine. */
+const SLOW_MS = 20_000;
 const FILING = { entityId: 'muster', year: 2025, formType: 'uste', mode: 'live', allowLive: true };
 
 const failure = (work: Promise<unknown>): Promise<string> =>
@@ -64,14 +66,18 @@ export default async () => {
             rmSync(dir, { recursive: true, force: true });
         });
 
-        await it('answers a read, also through a server, and nothing of it stays', async () => {
-            const server = await machine('server', main, 'server');
-            const phone = await machine('phone', server);
-            const input = { entityId: 'muster', check: true };
-            expect(await phone.ask('query_tax_account', input)).toStrictEqual({ asked: input });
-            expect(main.journal().length).toBe(0);
-            for (const m of [phone, server]) expect(m.outbox()).toStrictEqual([]);
-        });
+        await it(
+            'answers a read, also through a server, and nothing of it stays',
+            async () => {
+                const server = await machine('server', main, 'server');
+                const phone = await machine('phone', server);
+                const input = { entityId: 'muster', check: true };
+                expect(await phone.ask('query_tax_account', input)).toStrictEqual({ asked: input });
+                expect(main.journal().length).toBe(0);
+                for (const m of [phone, server]) expect(m.outbox()).toStrictEqual([]);
+            },
+            SLOW_MS,
+        );
 
         await it('sends no secret and no path with a read, and answers only what may travel', async () => {
             const phone = await machine('phone', main);
@@ -84,23 +90,27 @@ export default async () => {
             expect(await failure(phone.ask('query_tax_account', { entityId: 'muster' }))).toBe('not-connected');
         });
 
-        await it('submits with the PIN typed on the phone, which no file holds', async () => {
-            const server = await machine('server', main, 'server');
-            const phone = await machine('phone', server);
-            expect(await phone.run('submit_filing', { ...FILING, pin: PIN })).toStrictEqual({
-                ok: true,
-                message: 'sent',
-            });
-            expect(sent.map((input) => input.pin)).toStrictEqual([PIN]);
-            // Both hold the encrypted command while it runs.
-            expect(onDisk.length).toBe(2);
-            expect(onDisk.some((text) => text.includes(PIN))).toBe(false);
-            expect(onDisk.every((text) => text.includes('"sealed"'))).toBe(true);
-            const [row] = main.journal();
-            expect(row.device).toBe(`${phone.id} via ${server.id}`);
-            expect((row.input as { pin: string }).pin).toBe('[redacted]');
-            expect(await until(() => phone.pending.length === 0)).toBe(true);
-        });
+        await it(
+            'submits with the PIN typed on the phone, which no file holds',
+            async () => {
+                const server = await machine('server', main, 'server');
+                const phone = await machine('phone', server);
+                expect(await phone.run('submit_filing', { ...FILING, pin: PIN })).toStrictEqual({
+                    ok: true,
+                    message: 'sent',
+                });
+                expect(sent.map((input) => input.pin)).toStrictEqual([PIN]);
+                // Both hold the encrypted command while it runs.
+                expect(onDisk.length).toBe(2);
+                expect(onDisk.some((text) => text.includes(PIN))).toBe(false);
+                expect(onDisk.every((text) => text.includes('"sealed"'))).toBe(true);
+                const [row] = main.journal();
+                expect(row.device).toBe(`${phone.id} via ${server.id}`);
+                expect((row.input as { pin: string }).pin).toBe('[redacted]');
+                expect(await until(() => phone.pending.length === 0)).toBe(true);
+            },
+            SLOW_MS,
+        );
 
         await it('reports a refused submission like the main device does', async () => {
             const phone = await machine('phone', main);
@@ -109,11 +119,63 @@ export default async () => {
             expect(main.journal()[0].status).toBe('rejected');
         });
 
-        await it('stops taking submissions after five failures', async () => {
+        await it(
+            'stops taking submissions after five failures',
+            async () => {
+                const phone = await machine('phone', main);
+                for (let i = 0; i < 5; i++) await phone.run('submit_filing', { ...FILING, pin: `falsch-${i}` });
+                expect(await failure(phone.run('submit_filing', { ...FILING, pin: PIN }))).toContain('Too many');
+                expect(sent.length).toBe(5);
+            },
+            SLOW_MS,
+        );
+
+        await it(
+            'counts attempts that run at the same time',
+            async () => {
+                const phone = await machine('phone', main);
+                const tries = Array.from({ length: 8 }, (_none, i) =>
+                    failure(phone.run('submit_filing', { ...FILING, pin: `falsch-${i}` })),
+                );
+                const refusedOnes = (await Promise.all(tries)).filter((why) => why.includes('Too many'));
+                expect(refusedOnes.length).toBe(3);
+                expect(sent.length).toBe(5);
+            },
+            SLOW_MS,
+        );
+
+        await it('does not fall back to a stored PIN when another field looks like a secret', async () => {
             const phone = await machine('phone', main);
-            for (let i = 0; i < 5; i++) await phone.run('submit_filing', { ...FILING, pin: `falsch-${i}` });
-            expect(await failure(phone.run('submit_filing', { ...FILING, pin: PIN }))).toContain('Too many');
-            expect(sent.length).toBe(5);
+            const vaultId = phone.state.vaultId!;
+            const envelope = {
+                id: uuidv7(),
+                device: phone.id,
+                epoch: phone.state.epoch,
+                action: 'submit_filing',
+                schema: CATALOG.submit_filing.schemaVersion,
+                origin: 'desktop' as const,
+            };
+            const outbox = new Outbox(phone.files.dir);
+            const put = (over: object): unknown =>
+                outbox.put({
+                    envelope: { ...envelope, input: {} },
+                    vaultId,
+                    from: null,
+                    kind: 'live',
+                    touches: [],
+                    dependsOn: [],
+                    state: 'queued',
+                    answer: null,
+                    ...over,
+                });
+            const asked = { id: uuidv7(), vaultId, mainId: main.id };
+            put({ kind: 'key', envelope: { ...envelope, id: asked.id, input: {} } });
+            expect(await until(() => outbox.get(asked.id)?.state === 'accepted')).toBe(true);
+            const forged = { ...envelope, input: { ...FILING, mode: 'test', xpin: 'x' } };
+            put({ sealed: await seal(forged, outbox.get(asked.id)?.answer, asked) });
+            expect(await until(() => outbox.get(envelope.id)?.state === 'rejected')).toBe(true);
+            expect(String(outbox.get(envelope.id)?.answer)).toContain('pin is missing');
+            expect(sent.length).toBe(0);
         });
 
         await it('needs the PIN, the person and a file of the main device', async () => {

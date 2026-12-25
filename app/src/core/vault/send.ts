@@ -14,7 +14,7 @@ import { getManifestPath } from '../config/manifest.ts';
 import { devicesDir } from '../devices/files.ts';
 import { onlyAsks, OPEN, Outbox, withVaultLock, type OutboxEntry } from './outbox.ts';
 import { readSyncProgress } from './progress.ts';
-import { carriesSecret, pathField, seal, withoutSecrets } from './sealed.ts';
+import { carriesSecret, missingSecret, pathField, seal, withoutSecrets } from './sealed.ts';
 import { currentEpoch, readVaultState, VaultError, vaultStatePath, type VaultState } from './state.ts';
 
 /** How long the main device may take. It may fetch from a bank or a document server. */
@@ -146,7 +146,7 @@ async function sendSealed(
     if (!parsed.success) return runHere(envelope);
     const input = parsed.data as Input;
     if (pathField(input)) throw foreignPath();
-    if (!carriesSecret(input)) {
+    if (missingSecret(action, input)) {
         throw new VaultError(
             'needs-secret',
             'On this device the PIN has to be entered each time. A stored one is not used.',

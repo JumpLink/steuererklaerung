@@ -14,6 +14,7 @@ import type { DeviceIdentity } from '@gjsify/peer';
 
 import { newHybridIdentity } from '../archive/age.ts';
 import type { CommandEnvelope } from '../commands/envelope.ts';
+import type { ActionDefinition } from '../commands/registry.ts';
 import { SECRET_FIELD } from '../commands/secret-fields.ts';
 import { openSigned, signText } from './signed.ts';
 import { VaultError } from './state.ts';
@@ -48,6 +49,11 @@ export function carriesSecret(input: Input): boolean {
     return Object.entries(input).some(([key, value]) => isSecret(key, value));
 }
 
+/** The secret an action takes and this input lacks: without it the action would look for a stored one. */
+export function missingSecret(action: ActionDefinition, input: Input): string | undefined {
+    return Object.keys(action.input.shape).find((key) => SECRET_FIELD.test(key) && !isSecret(key, input[key]));
+}
+
 /** The first field that names a file on the device it was entered on. */
 export function pathField(input: Input): string | undefined {
     return Object.keys(input).find((key) => /path$/i.test(key) && input[key] !== undefined);
@@ -77,7 +83,8 @@ export async function seal(
 /** The main device's side: the keys it gave out, and how often a sealed command failed. */
 export class SealingKeys {
     readonly #keys = new Map<string, { identity: string; until: number }>();
-    #failures: number[] = [];
+    /** When the attempts were made that failed or still run. */
+    #attempts: number[] = [];
 
     constructor(
         readonly identity: () => DeviceIdentity,
@@ -93,12 +100,16 @@ export class SealingKeys {
         return signText(KEY_KIND, JSON.stringify({ id, vaultId, recipient: made.recipient }), this.identity());
     }
 
-    /** The input of the command. Its key is used up, whatever comes of it. */
+    /**
+     * The input of the command. Its key is used up, whatever comes of it. It counts as failed from here
+     * on, so many at once get no further than many in a row; {@link accepted} takes that back.
+     */
     async open(
         sealed: { keyId: string; text: string },
         envelope: Pick<CommandEnvelope, 'id' | 'action' | 'schema'>,
     ): Promise<Input> {
         this.#refuseTooMany();
+        this.#attempts.push(this.now());
         const key = this.#keys.get(sealed.keyId);
         this.#keys.delete(sealed.keyId);
         if (!key || key.until < this.now()) throw new Error('It arrived too late. Enter the PIN again.');
@@ -112,13 +123,14 @@ export class SealingKeys {
         return input;
     }
 
-    failed(): void {
-        this.#failures.push(this.now());
+    /** The command succeeded, so its attempt no longer counts. */
+    accepted(): void {
+        this.#attempts.pop();
     }
 
     #refuseTooMany(): void {
-        this.#failures = this.#failures.filter((at) => at > this.now() - FAILURE_MS);
-        if (this.#failures.length >= MAX_FAILURES) {
+        this.#attempts = this.#attempts.filter((at) => at > this.now() - FAILURE_MS);
+        if (this.#attempts.length >= MAX_FAILURES) {
             throw new Error('Too many failed attempts from other devices. Do this on the main device, or in an hour.');
         }
     }

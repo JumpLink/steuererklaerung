@@ -33,7 +33,7 @@ import {
     withVaultLock,
     type OutboxEntry,
 } from './outbox.ts';
-import { carriesSecret, pathField, SealingKeys } from './sealed.ts';
+import { carriesSecret, missingSecret, pathField, SealingKeys } from './sealed.ts';
 import { buildsOn, mayBeSealed, needsPersonThere, prepareOffline, touchedIds, withdraw } from './send.ts';
 import { mayChangeBooks, readVaultState, vaultStatePath, writeVaultState } from './state.ts';
 
@@ -207,11 +207,14 @@ export class CommandExchange {
         let { input } = envelope;
         if (sealed) {
             try {
-                input = await this.#keys.open(sealed, envelope);
+                // What the action will see: the schema drops fields it does not know, so the checks
+                // below must not find a secret or miss a path in one of them.
+                input = action.input.parse(await this.#keys.open(sealed, envelope));
             } catch (err) {
                 return refused(messageOf(err));
             }
-            if (!carriesSecret(input)) return refused('The PIN is missing.');
+            const missing = missingSecret(action, input);
+            if (missing) return refused(`The ${missing} is missing. A stored one is not used for another device.`);
             if (pathField(input)) return refused('A file path means nothing on another device.');
         }
         const command = { ...envelope, input, device };
@@ -226,10 +229,9 @@ export class CommandExchange {
         if (action.effects === 'external') writePrivate(note, action.name);
         try {
             const { entry, answer } = await executeCommand(command, { action, dbPath: this.#options.ledgerPath() });
-            if (sealed && entry.status !== 'accepted') this.#keys.failed();
+            if (sealed && entry.status === 'accepted') this.#keys.accepted();
             return { status: entry.status, answer };
         } catch (err) {
-            if (sealed) this.#keys.failed();
             return { status: 'rejected', answer: messageOf(err) };
         } finally {
             rmSync(note, { force: true });
