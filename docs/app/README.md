@@ -101,6 +101,10 @@ Die Seiten kommen aus drei Quellen, auch gemischt in einem Beleg:
   Scanner nicht, geht auch seine Adresse. USB-Scanner ohne Netzwerk werden nicht unterstützt.
 - **Fotos wählen** nimmt vorhandene Bilder.
 
+Die Android-App hat denselben Scanner: Im Belegeingang öffnet **Beleg scannen** die Kamera-App des Telefons
+oder die Fotoauswahl. Zuschnitt, Ecken, Drehen und Aussehen gehen wie am Schreibtisch, die fertige PDF geht
+an Paperless, das den Text selbst liest.
+
 Im eingebauten DMS kann eine Datei zu mehreren Entitäten gehören, etwa ein Brief vom Finanzamt, der die
 GbR und dich privat betrifft: Füge sie einfach in beiden hinzu. Sie liegt nur einmal auf der Platte, aber
 jede Entität hat eigene Angaben und Verknüpfungen. Löschen entfernt den Beleg nur aus der einen Entität;

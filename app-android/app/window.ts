@@ -1,3 +1,4 @@
+import { viewRefreshSymbolic } from "@gjsify/adwaita-icons/actions";
 import { Adw, Gtk } from "@gjsify/adwaita-nativescript";
 import * as GObject from "@gjsify/adwaita-nativescript/gobject";
 import windowTree from "../../app/src/frontends/desktop/window.blp?shared-tree";
@@ -66,9 +67,14 @@ export class BhMainWindow extends Adw.ApplicationWindow {
     this._assistant_panel.onClose = () => {
       this._assistant_split.showSidebar = false;
     };
+    // The app carries only a few icons by name, and the one of the shared template is not among them.
+    this._sync_button.iconName = viewRefreshSymbolic;
     this._sync_button.connect("clicked", () => void this.refresh());
 
-    this.inbox = new BelegEingangView({ onOpenSettings: () => this.show("settings") });
+    this.inbox = new BelegEingangView({
+      onOpenSettings: () => this.show("settings"),
+      onNotice: (text) => this.toast(text),
+    });
     this.settings = new BhPaperlessSettings();
     this.settings.onSaved = (creds) => {
       savePaperlessCreds(creds);
