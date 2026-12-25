@@ -87,6 +87,11 @@ export default async () => {
             expect(all('PRAGMA foreign_key_check')).toStrictEqual([]);
             expect(all("SELECT name FROM sqlite_master WHERE name LIKE '%v31%'")).toStrictEqual([]);
 
+            // An older app that still runs fails loudly instead of losing the link.
+            expect(() =>
+                db.exec("INSERT OR IGNORE INTO document_links (document_id, tx_id) VALUES ('d1', 'tx9')"),
+            ).toThrow(/FOREIGN KEY/);
+
             // A second process that runs the same step must not hand links to the wrong entity.
             db.exec("INSERT INTO documents (id, entity_id, filename, file_path) VALUES ('d1', 'privat', 'f', '/f')");
             db.exec("UPDATE schema_meta SET value = '31' WHERE key = 'schema_version'");

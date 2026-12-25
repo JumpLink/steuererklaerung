@@ -49,8 +49,10 @@ const DOCUMENT_INDEXES = [
   `CREATE INDEX IF NOT EXISTS idx_doc_entity ON documents(entity_id)`,
   `CREATE INDEX IF NOT EXISTS idx_doc_created ON documents(created)`,
 ];
+// The default never fits a document. An app from before v32 still running on this ledger links with
+// `INSERT OR IGNORE` and no entity: a missing value would be ignored silently, the foreign key is not.
 const DOCUMENT_LINKS_TABLE = `CREATE TABLE IF NOT EXISTS document_links (
-     document_id TEXT NOT NULL, entity_id TEXT NOT NULL, tx_id TEXT NOT NULL,
+     document_id TEXT NOT NULL, entity_id TEXT NOT NULL DEFAULT '', tx_id TEXT NOT NULL,
      PRIMARY KEY (document_id, entity_id, tx_id),
      FOREIGN KEY (document_id, entity_id) REFERENCES documents(id, entity_id) ON DELETE CASCADE)`;
 const DOCUMENT_LINKS_INDEX = `CREATE INDEX IF NOT EXISTS idx_doclink_tx ON document_links(tx_id)`;
