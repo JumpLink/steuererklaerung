@@ -16,6 +16,8 @@ const PAGE_MS = 120_000;
 const BUSY_WAIT_MS = 1000;
 const MOST_PAGES = 100;
 const MOST_BYTES = 64 * 1024 * 1024;
+const MOST_JOB_BYTES = 512 * 1024 * 1024;
+const MOST_XML_BYTES = 1024 * 1024;
 
 const parser = new XMLParser({ removeNSPrefix: true, parseTagValue: false });
 
@@ -34,10 +36,32 @@ async function request(url: string, init: RequestInit = {}, timeoutMs = ANSWER_M
     }
 }
 
+/** Read an answer, but stop when it gets larger than it can honestly be. */
+async function readBody(answer: Response, most: number): Promise<Uint8Array> {
+    const parts: Uint8Array[] = [];
+    let size = 0;
+    const reader = answer.body?.getReader();
+    for (let part = await reader?.read(); part?.value; part = await reader?.read()) {
+        size += part.value.length;
+        if (size > most) {
+            await reader?.cancel().catch(() => undefined);
+            throw new Error(_('The scanner sent too much data.'));
+        }
+        parts.push(part.value);
+    }
+    const body = new Uint8Array(size);
+    let at = 0;
+    for (const part of parts) {
+        body.set(part, at);
+        at += part.length;
+    }
+    return body;
+}
+
 async function readXml(url: string): Promise<unknown> {
     const answer = await request(url);
     if (!answer.ok) throw refused(answer.status);
-    return parser.parse(await answer.text());
+    return parser.parse(new TextDecoder().decode(await readBody(answer, MOST_XML_BYTES)));
 }
 
 const refused = (status: number): Error =>
@@ -75,20 +99,24 @@ function settings(version: string, source: Source, caps: unknown): string {
 }
 
 /** The next page of a job, or null after the last one. */
-async function nextPage(job: string): Promise<Uint8Array | null> {
+async function nextPage(job: string, most: number): Promise<Uint8Array | null> {
     const until = Date.now() + PAGE_MS;
     while (Date.now() < until) {
         const answer = await request(`${job}/NextDocument`, {}, PAGE_MS);
-        if (answer.ok) {
-            const page = new Uint8Array(await answer.arrayBuffer());
-            if (page.length > MOST_BYTES) throw new Error(_('The scanner sent a page that is too large.'));
-            return page;
-        }
+        if (answer.ok) return await readBody(answer, most);
         if (answer.status === 404 || answer.status === 410) return null;
         if (answer.status !== 503) throw refused(answer.status);
         await new Promise((resolve) => setTimeout(resolve, BUSY_WAIT_MS));
     }
     throw new Error(_('The scanner does not answer.'));
+}
+
+/** The address of a job. Some scanners name themselves by a host nobody can resolve: only the path counts. */
+function jobUrl(url: string, location: string): string {
+    const job = new URL(url);
+    // Two slashes at the start would name another host.
+    job.pathname = new URL(location, url).pathname.replace(/^\/+/, '/').replace(/\/$/, '');
+    return job.href;
 }
 
 /**
@@ -111,14 +139,15 @@ export async function scanPages(
     const location = started.headers.get('location');
     if (started.status === 503) throw new Error(_('The scanner is busy.'));
     if (!started.ok || !location) throw refused(started.status);
-    // Some scanners name themselves by a host name nobody can resolve: only the path counts.
-    const job = new URL(new URL(location, url).pathname, url).href.replace(/\/$/, '');
+    const job = jobUrl(url, location);
     const pages: Uint8Array[] = [];
+    let left = MOST_JOB_BYTES;
     try {
         while (pages.length < MOST_PAGES && !stop?.aborted) {
-            const page = await nextPage(job);
+            const page = await nextPage(job, Math.min(MOST_BYTES, left));
             if (!page) break;
             pages.push(page);
+            left -= page.length;
             onPage(pages.length);
             // The glass has one page; some scanners would scan it again and again.
             if (source === 'Platen') break;

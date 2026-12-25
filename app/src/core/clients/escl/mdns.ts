@@ -8,7 +8,7 @@ import { createSocket } from 'node:dgram';
 const GROUP = '224.0.0.251';
 const PORT = 5353;
 const SERVICE = '_uscan._tcp.local';
-const TYPE = { A: 1, PTR: 12, TXT: 16, SRV: 33 } as const;
+const TYPE = { PTR: 12, TXT: 16, SRV: 33 } as const;
 /** A name has at most 255 bytes, so more jumps than this are a loop. */
 const MOST_JUMPS = 32;
 
@@ -21,10 +21,9 @@ export interface FoundScanner {
 interface Answer {
     name: string;
     type: number;
-    /** PTR and SRV: the name it points to. */
+    /** PTR: the name it points to. */
     target?: string;
     port?: number;
-    address?: string;
     texts?: string[];
 }
 
@@ -42,7 +41,7 @@ export function question(service = SERVICE): Uint8Array {
 function readName(view: DataView, start: number): { labels: string[]; end: number } {
     const labels: string[] = [];
     let end: number | undefined;
-    for (let at = start, jumps = 0; ; ) {
+    for (let at = start, jumps = 0; ;) {
         const length = view.getUint8(at);
         if (length >= 0xc0) {
             end ??= at + 2;
@@ -61,7 +60,7 @@ const joined = (labels: string[]): string => labels.join('.').toLowerCase();
 
 function readTexts(view: DataView, start: number, end: number): string[] {
     const texts: string[] = [];
-    for (let at = start; at < end; ) {
+    for (let at = start; at < end;) {
         const length = view.getUint8(at);
         texts.push(new TextDecoder().decode(new Uint8Array(view.buffer, view.byteOffset + at + 1, length)));
         at += length + 1;
@@ -85,9 +84,6 @@ function readAnswers(packet: Uint8Array): { answers: Answer[]; titles: Map<strin
             titles.set(answer.target, target[0] ?? '');
         } else if (type === TYPE.SRV) {
             answer.port = view.getUint16(data + 4);
-            answer.target = joined(readName(view, data + 6).labels);
-        } else if (type === TYPE.A && length === 4) {
-            answer.address = [0, 1, 2, 3].map((j) => view.getUint8(data + j)).join('.');
         } else if (type === TYPE.TXT) {
             answer.texts = readTexts(view, data, data + length);
         }
@@ -97,7 +93,10 @@ function readAnswers(packet: Uint8Array): { answers: Answer[]; titles: Map<strin
     return { answers, titles };
 }
 
-/** The scanners one answer names. `from` is who sent it, for an answer that leaves its address out. */
+/**
+ * The scanners one answer names. `from` is who sent it, and the only address we take: an answer that
+ * names another one could send us to any computer.
+ */
 export function scannersIn(packet: Uint8Array, from: string, service = SERVICE): FoundScanner[] {
     let read;
     try {
@@ -117,8 +116,7 @@ export function scannersIn(packet: Uint8Array, from: string, service = SERVICE):
             texts.find((text) => text.toLowerCase().startsWith(`${key}=`))?.slice(key.length + 1);
         const path = (value('rs') ?? 'eSCL').replace(/^\/+|\/+$/g, '');
         if (!/^[\w./-]*$/.test(path)) return [];
-        const address = find(place.target, TYPE.A)?.address ?? from;
-        return [{ name: value('ty') || titles.get(target) || address, url: `http://${address}:${place.port}/${path}` }];
+        return [{ name: value('ty') || titles.get(target) || from, url: `http://${from}:${place.port}/${path}` }];
     });
 }
 

@@ -106,7 +106,9 @@ function camerasOf(gst: Gst): GstNamespace.Device[] {
     provider.set_property('fd', fd);
     try {
         if (!provider.start()) return [];
-        const devices = provider.get_devices().filter((device) => device.has_classes('Video/Source') && !isInfrared(device));
+        const devices = provider
+            .get_devices()
+            .filter((device) => device.has_classes('Video/Source') && !isInfrared(device));
         provider.stop();
         return devices;
     } finally {
@@ -178,13 +180,19 @@ export class Camera {
     }
 
     /** Open a camera, counted from 0 and starting over after the last. Null when the person refused. */
-    static async open(index: number, onError: (message: string) => void): Promise<{ camera: Camera; count: number } | null> {
+    static async open(
+        index: number,
+        onError: (message: string) => void,
+    ): Promise<{ camera: Camera; count: number } | null> {
         const gst = (await import('gi://Gst?version=1.0')).default as unknown as Gst;
         const video = (await import('gi://GstVideo?version=1.0' as string)).default as GstVideo;
         gst.init([]);
         const test = testSource();
         if (test) {
-            return { camera: new Camera(gst, video, [gst.parse_bin_from_description(test, true)], null, onError), count: 1 };
+            return {
+                camera: new Camera(gst, video, [gst.parse_bin_from_description(test, true)], null, onError),
+                count: 1,
+            };
         }
         if (!(await askPermission())) return null;
         const devices = camerasOf(gst);

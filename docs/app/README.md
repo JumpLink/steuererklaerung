@@ -92,6 +92,15 @@ Aussehen ändern (Farbe, Graustufen, Schwarz-Weiß, wie fotografiert). Das alles
 ohne KI-Anbieter und ohne Netz; der gelesene Text dient der Suche und den Dokumentregeln. Bei einer
 Paperless-Entität gehen Scans und hinzugefügte Belege in den Posteingang von Paperless.
 
+Die Seiten kommen aus drei Quellen, auch gemischt in einem Beleg:
+
+- **Foto aufnehmen** nimmt die Webcam oder die Kamera eines Linux-Telefons. Der Desktop fragt beim ersten
+  Mal um Erlaubnis. Unter macOS und Windows gibt es diesen Knopf nicht.
+- **Scanner benutzen** sucht Netzwerkscanner und Multifunktionsgeräte, die AirScan (eSCL) sprechen. Liegt
+  Papier im Einzug, werden alle Blätter gescannt, sonst das Blatt auf dem Glas. Findet die Suche den
+  Scanner nicht, geht auch seine Adresse. USB-Scanner ohne Netzwerk werden nicht unterstützt.
+- **Fotos wählen** nimmt vorhandene Bilder.
+
 Im eingebauten DMS kann eine Datei zu mehreren Entitäten gehören, etwa ein Brief vom Finanzamt, der die
 GbR und dich privat betrifft: Füge sie einfach in beiden hinzu. Sie liegt nur einmal auf der Platte, aber
 jede Entität hat eigene Angaben und Verknüpfungen. Löschen entfernt den Beleg nur aus der einen Entität;

@@ -28,7 +28,10 @@ export class ScanScannerPage {
         description: _('Works with scanners that support AirScan (eSCL). Put the paper in first.'),
     });
     private readonly rows = new GroupRows(this.group);
-    private readonly address = new Adw.EntryRow({ title: _('Address, for example 192.168.1.20'), showApplyButton: true });
+    private readonly address = new Adw.EntryRow({
+        title: _('Address, for example 192.168.1.20'),
+        showApplyButton: true,
+    });
 
     constructor(private readonly events: ScannerPageEvents) {
         const again = new Gtk.Button({ iconName: 'view-refresh-symbolic', tooltipText: _('Search again') });
@@ -69,7 +72,11 @@ export class ScanScannerPage {
         this.rows.clear();
         if (found.length === 0) this.rows.add(new Adw.ActionRow({ title: _('No scanner answered') }));
         for (const { name, url } of found) {
-            const row = new Adw.ActionRow({ title: markup(name), subtitle: new URL(url).host, activatable: true });
+            const row = new Adw.ActionRow({
+                title: markup(name),
+                subtitle: markup(new URL(url).host),
+                activatable: true,
+            });
             row.add_suffix(new Gtk.Image({ iconName: 'go-next-symbolic' }));
             row.connect('activated', () => this.events.onScanner(url));
             this.rows.add(row);

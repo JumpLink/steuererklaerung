@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eu.jumplink.Steuererklaerung\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/steuererklaerung/issues\n"
-"POT-Creation-Date: 2026-12-25 12:17+0100\n"
+"POT-Creation-Date: 2026-12-25 12:20+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -58,7 +58,7 @@ msgstr ""
 
 #: ../app-android/app/ui/beleg-detail-view.ts:11
 #: src/frontends/desktop/views/scan-camera-page.ts:31
-#: src/frontends/desktop/views/scan-scanner-page.ts:47
+#: src/frontends/desktop/views/scan-scanner-page.ts:50
 msgid "Back"
 msgstr ""
 
@@ -2270,23 +2270,23 @@ msgstr ""
 msgid "The passphrase is a common password."
 msgstr ""
 
-#: src/core/clients/escl/client.ts:33 src/core/clients/escl/client.ts:91
+#: src/core/clients/escl/client.ts:35 src/core/clients/escl/client.ts:111
 msgid "The scanner does not answer."
 msgstr ""
 
-#: src/core/clients/escl/client.ts:44
+#: src/core/clients/escl/client.ts:48
+msgid "The scanner sent too much data."
+msgstr ""
+
+#: src/core/clients/escl/client.ts:68
 msgid "The scanner refused the scan (HTTP {status})."
 msgstr ""
 
-#: src/core/clients/escl/client.ts:84
-msgid "The scanner sent a page that is too large."
-msgstr ""
-
-#: src/core/clients/escl/client.ts:112
+#: src/core/clients/escl/client.ts:140
 msgid "The scanner is busy."
 msgstr ""
 
-#: src/core/clients/escl/client.ts:129
+#: src/core/clients/escl/client.ts:158
 msgid "The scanner sent no page."
 msgstr ""
 
@@ -5751,20 +5751,20 @@ msgstr ""
 msgid "assistant · connections · master data"
 msgstr ""
 
-#: src/frontends/desktop/scan/camera.ts:148
+#: src/frontends/desktop/scan/camera.ts:150
 msgid "This system lacks a part of GStreamer that the camera needs."
 msgstr ""
 
-#: src/frontends/desktop/scan/camera.ts:172
-#: src/frontends/desktop/scan/camera.ts:194
+#: src/frontends/desktop/scan/camera.ts:174
+#: src/frontends/desktop/scan/camera.ts:202
 msgid "The camera cannot be shown."
 msgstr ""
 
-#: src/frontends/desktop/scan/camera.ts:191
+#: src/frontends/desktop/scan/camera.ts:199
 msgid "No camera was found."
 msgstr ""
 
-#: src/frontends/desktop/scan/camera.ts:215
+#: src/frontends/desktop/scan/camera.ts:223
 msgid "The camera gave no picture yet. Try again."
 msgstr ""
 
@@ -13398,23 +13398,23 @@ msgid ""
 "Works with scanners that support AirScan (eSCL). Put the paper in first."
 msgstr ""
 
-#: src/frontends/desktop/views/scan-scanner-page.ts:31
+#: src/frontends/desktop/views/scan-scanner-page.ts:32
 msgid "Address, for example 192.168.1.20"
 msgstr ""
 
-#: src/frontends/desktop/views/scan-scanner-page.ts:34
+#: src/frontends/desktop/views/scan-scanner-page.ts:37
 msgid "Search again"
 msgstr ""
 
-#: src/frontends/desktop/views/scan-scanner-page.ts:39
+#: src/frontends/desktop/views/scan-scanner-page.ts:42
 msgid "Not in the list?"
 msgstr ""
 
-#: src/frontends/desktop/views/scan-scanner-page.ts:58
+#: src/frontends/desktop/views/scan-scanner-page.ts:61
 msgid "Searching …"
 msgstr ""
 
-#: src/frontends/desktop/views/scan-scanner-page.ts:70
+#: src/frontends/desktop/views/scan-scanner-page.ts:73
 msgid "No scanner answered"
 msgstr ""
 

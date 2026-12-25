@@ -41,7 +41,11 @@ interface Fake {
 }
 
 /** A scanner with `pages` in its feeder, or one page on the glass. */
-async function withScanner(pages: number, use: (fake: Fake) => Promise<void>): Promise<void> {
+async function withScanner(
+    pages: number,
+    use: (fake: Fake) => Promise<void>,
+    { host = '//unknown-host.invalid', capabilities = '' } = {},
+): Promise<void> {
     const fake: Fake = { url: '', requests: [], settings: '' };
     let [left, busy] = [Math.max(1, pages), true];
     const server = createServer((req, res) => {
@@ -54,14 +58,15 @@ async function withScanner(pages: number, use: (fake: Fake) => Promise<void>): P
         if (req.url === '/eSCL/ScannerCapabilities') {
             send(
                 200,
-                `<s:ScannerCapabilities xmlns:s="s" xmlns:p="p"><p:Version>2.63</p:Version><s:Platen><s:PlatenInputCaps>${caps}</s:PlatenInputCaps></s:Platen><s:Adf><s:AdfSimplexInputCaps>${caps}</s:AdfSimplexInputCaps></s:Adf></s:ScannerCapabilities>`,
+                capabilities ||
+                    `<s:ScannerCapabilities xmlns:s="s" xmlns:p="p"><p:Version>2.63</p:Version><s:Platen><s:PlatenInputCaps>${caps}</s:PlatenInputCaps></s:Platen><s:Adf><s:AdfSimplexInputCaps>${caps}</s:AdfSimplexInputCaps></s:Adf></s:ScannerCapabilities>`,
             );
         } else if (req.url === '/eSCL/ScannerStatus') {
             const state = pages > 0 ? 'ScannerAdfLoaded' : 'ScannerAdfEmpty';
             send(200, `<s:ScannerStatus xmlns:s="s"><s:AdfState>${state}</s:AdfState></s:ScannerStatus>`);
         } else if (req.url === '/eSCL/ScanJobs') {
             req.on('data', (chunk: Uint8Array) => (fake.settings += new TextDecoder().decode(chunk)));
-            req.on('end', () => send(201, '', { Location: 'http://unknown-host.invalid/eSCL/ScanJobs/7' }));
+            req.on('end', () => send(201, '', { Location: `http:${host}/eSCL/ScanJobs/7` }));
         } else if (req.url === '/eSCL/ScanJobs/7/NextDocument') {
             if (busy) {
                 busy = false;
@@ -87,13 +92,11 @@ export default async () => {
             expect(Array.from(ask.subarray(-4))).toStrictEqual([0, 12, 0x80, 1]);
         });
 
-        await it('reads name, address and path from an answer', async () => {
-            expect(scannersIn(answer(), '192.168.1.99')).toStrictEqual([
-                { name: 'Büro Scanner', url: 'http://192.168.1.20:8080/eSCL' },
-            ]);
-            expect(scannersIn(answer({ withAddress: false }), '192.168.1.99')[0].url).toBe(
-                'http://192.168.1.99:8080/eSCL',
-            );
+        await it('reads name, port and path, and goes only to who answered', async () => {
+            const expected = [{ name: 'Büro Scanner', url: 'http://192.168.1.99:8080/eSCL' }];
+            // This one names 192.168.1.20 as its address.
+            expect(scannersIn(answer(), '192.168.1.99')).toStrictEqual(expected);
+            expect(scannersIn(answer({ withAddress: false }), '192.168.1.99')).toStrictEqual(expected);
         });
 
         await it('ignores rubbish, loops and strange paths', async () => {
@@ -141,6 +144,29 @@ export default async () => {
                 expect((await scanPages(fake.url)).length).toBe(1);
                 expect(fake.settings.includes('<pwg:InputSource>Platen<')).toBe(true);
             });
+        });
+
+        await it('stays with the chosen scanner when the job names another host', async () => {
+            await withScanner(
+                1,
+                async (fake) => {
+                    await scanPages(fake.url).catch(() => undefined);
+                    expect(fake.requests).toContain('GET /other-host.invalid/eSCL/ScanJobs/7/NextDocument');
+                },
+                { host: '//scanner.invalid//other-host.invalid' },
+            );
+        });
+
+        await it('stops reading an answer that never ends', async () => {
+            await withScanner(
+                1,
+                async (fake) => {
+                    let message = '';
+                    await scanPages(fake.url).catch((err: Error) => (message = err.message));
+                    expect(message).toBe('The scanner sent too much data.');
+                },
+                { capabilities: 'x'.repeat(2 * 1024 * 1024) },
+            );
         });
 
         await it('says so when nothing answers', async () => {

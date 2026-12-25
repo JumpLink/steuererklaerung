@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eu.jumplink.Steuererklaerung\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/steuererklaerung/issues\n"
-"POT-Creation-Date: 2026-12-25 12:17+0100\n"
+"POT-Creation-Date: 2026-12-25 12:20+0100\n"
 "PO-Revision-Date: 2026-10-09 19:00+0200\n"
 "Last-Translator: Steuererklärung contributors\n"
 "Language-Team: German\n"
@@ -58,7 +58,7 @@ msgstr "{label}: Die Anfrage an {host} ist fehlgeschlagen ({error})."
 
 #: ../app-android/app/ui/beleg-detail-view.ts:11
 #: src/frontends/desktop/views/scan-camera-page.ts:31
-#: src/frontends/desktop/views/scan-scanner-page.ts:47
+#: src/frontends/desktop/views/scan-scanner-page.ts:50
 msgid "Back"
 msgstr "Zurück"
 
@@ -2595,23 +2595,23 @@ msgstr "Die Passphrase ist eine Buchstaben- oder Tastaturreihe."
 msgid "The passphrase is a common password."
 msgstr "Die Passphrase ist ein gängiges Passwort."
 
-#: src/core/clients/escl/client.ts:33 src/core/clients/escl/client.ts:91
+#: src/core/clients/escl/client.ts:35 src/core/clients/escl/client.ts:111
 msgid "The scanner does not answer."
 msgstr "Der Scanner antwortet nicht."
 
-#: src/core/clients/escl/client.ts:44
+#: src/core/clients/escl/client.ts:48
+msgid "The scanner sent too much data."
+msgstr "Der Scanner hat zu viele Daten geschickt."
+
+#: src/core/clients/escl/client.ts:68
 msgid "The scanner refused the scan (HTTP {status})."
 msgstr "Der Scanner hat den Scan abgelehnt (HTTP {status})."
 
-#: src/core/clients/escl/client.ts:84
-msgid "The scanner sent a page that is too large."
-msgstr "Der Scanner hat eine zu große Seite geschickt."
-
-#: src/core/clients/escl/client.ts:112
+#: src/core/clients/escl/client.ts:140
 msgid "The scanner is busy."
 msgstr "Der Scanner ist beschäftigt."
 
-#: src/core/clients/escl/client.ts:129
+#: src/core/clients/escl/client.ts:158
 msgid "The scanner sent no page."
 msgstr "Der Scanner hat keine Seite geschickt."
 
@@ -6479,21 +6479,21 @@ msgstr "Einstellungen"
 msgid "assistant · connections · master data"
 msgstr "Assistent · Anbindungen · Stammdaten"
 
-#: src/frontends/desktop/scan/camera.ts:148
+#: src/frontends/desktop/scan/camera.ts:150
 msgid "This system lacks a part of GStreamer that the camera needs."
 msgstr ""
 "Auf diesem System fehlt ein Teil von GStreamer, den die Kamera braucht."
 
-#: src/frontends/desktop/scan/camera.ts:172
-#: src/frontends/desktop/scan/camera.ts:194
+#: src/frontends/desktop/scan/camera.ts:174
+#: src/frontends/desktop/scan/camera.ts:202
 msgid "The camera cannot be shown."
 msgstr "Das Kamerabild kann nicht angezeigt werden."
 
-#: src/frontends/desktop/scan/camera.ts:191
+#: src/frontends/desktop/scan/camera.ts:199
 msgid "No camera was found."
 msgstr "Keine Kamera gefunden."
 
-#: src/frontends/desktop/scan/camera.ts:215
+#: src/frontends/desktop/scan/camera.ts:223
 msgid "The camera gave no picture yet. Try again."
 msgstr "Die Kamera hat noch kein Bild geliefert. Versuch es noch einmal."
 
@@ -14479,23 +14479,23 @@ msgstr ""
 "Geht mit Scannern, die AirScan (eSCL) unterstützen. Leg zuerst das Papier "
 "ein."
 
-#: src/frontends/desktop/views/scan-scanner-page.ts:31
+#: src/frontends/desktop/views/scan-scanner-page.ts:32
 msgid "Address, for example 192.168.1.20"
 msgstr "Adresse, zum Beispiel 192.168.1.20"
 
-#: src/frontends/desktop/views/scan-scanner-page.ts:34
+#: src/frontends/desktop/views/scan-scanner-page.ts:37
 msgid "Search again"
 msgstr "Noch einmal suchen"
 
-#: src/frontends/desktop/views/scan-scanner-page.ts:39
+#: src/frontends/desktop/views/scan-scanner-page.ts:42
 msgid "Not in the list?"
 msgstr "Nicht in der Liste?"
 
-#: src/frontends/desktop/views/scan-scanner-page.ts:58
+#: src/frontends/desktop/views/scan-scanner-page.ts:61
 msgid "Searching …"
 msgstr "Suche …"
 
-#: src/frontends/desktop/views/scan-scanner-page.ts:70
+#: src/frontends/desktop/views/scan-scanner-page.ts:73
 msgid "No scanner answered"
 msgstr "Kein Scanner hat geantwortet"
 
