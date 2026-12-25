@@ -1,0 +1,20 @@
+/** The tests of the shared core, run in the app on a phone or an emulator. `run.mjs` starts it and reads the log. */
+import "../app/platform";
+import "../../app/tests/helpers/isolate-env.ts";
+import { Application, Label } from "@nativescript/core";
+import { run } from "@gjsify/unit";
+import suites from "virtual:core-tests";
+
+import { SKIPPED } from "./left-out";
+
+// The limits are for a developer's computer. Several devices in one process take longer here.
+const limits = { testTimeout: 20_000, suiteTimeout: 120_000, timeout: 600_000 };
+
+Application.on("launch", () => setTimeout(() => void run(suites, { ...limits, skip: SKIPPED }), 500));
+Application.run({
+  create: () => {
+    const label = new Label();
+    label.text = "Tests";
+    return label;
+  },
+});

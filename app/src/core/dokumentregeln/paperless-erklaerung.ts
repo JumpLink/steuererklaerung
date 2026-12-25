@@ -101,10 +101,13 @@ function escapeRegExp(s: string): string {
     return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
+/** A literal, not text for `new RegExp`: the Android build writes the classes out in literals, its engine has none. */
+const WORD_CHARACTER = /[\p{L}\p{N}_]/u.source;
+
 /** Whole-word search: Python's `\b` is Unicode-aware, JavaScript's is not, so spell the boundary out. */
 function ganzesWort(text: string, wort: string, insensitive: boolean): boolean {
     const body = escapeRegExp(wort).replace(/ /g, '\\s+');
-    const re = new RegExp(`(?<![\\p{L}\\p{N}_])${body}(?![\\p{L}\\p{N}_])`, insensitive ? 'iu' : 'u');
+    const re = new RegExp(`(?<!${WORD_CHARACTER})${body}(?!${WORD_CHARACTER})`, insensitive ? 'iu' : 'u');
     return re.test(text);
 }
 

@@ -1,6 +1,13 @@
 {
   "whitelist-plugins-usages": true,
   "whitelist": [
+    "androidx.sqlite.driver.bundled:BundledSQLiteDriver",
+    "androidx.sqlite.driver:AndroidSQLiteDriver",
+    "androidx.sqlite:SQLiteDriver",
+    "androidx.sqlite:SQLiteConnection",
+    "androidx.sqlite:SQLiteStatement",
+    "androidx.sqlite:SQLiteException",
+    "androidx.sqlite:SQLite",
     "androidx.core.view:WindowCompat",
     "androidx.core.view:WindowInsetsControllerCompat",
     "androidx.core.view:WindowInsetsCompat",
@@ -48,7 +55,6 @@
     "android.os:Build",
     "android.os:Build.VERSION",
     "android.os:Build.VERSION.SDK_INT",
-    "android.os:Process",
     "android.content:Intent",
     "android.content:Intent.FLAG_ACTIVITY_NEW_TASK",
     "android.content:Intent.FLAG_ACTIVITY_CLEAR_TASK",
@@ -104,6 +110,13 @@
     "javax.crypto.spec:*",
     "android.security.keystore:*",
     "android.content:SharedPreferences",
-    "android.content:SharedPreferences.Editor"
+    "android.content:SharedPreferences.Editor",
+    "android.os:Process",
+    "android.icu.text:*",
+    "android.icu.util:*",
+    "java.math:BigDecimal",
+    "java.text:Normalizer",
+    "java.text:Normalizer.Form",
+    "java.util:Date"
   ]
 }
