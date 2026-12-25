@@ -131,8 +131,9 @@ export class BhDokumenteView extends Adw.Bin {
         // The way IN. There was no file upload anywhere in the desktop tree, so this list could
         // only ever review what the web UI or a file manager had put there — in an app whose
         // central promise is linking receipts to bookings. On a phone both are in the header bar.
-        const scan = new Gtk.Button({ label: _('Scan'), valign: Gtk.Align.CENTER });
-        scan.set_tooltip_text(_('Make a clean page out of a photo'));
+        // The scanner is an icon: two labels do not fit beside the text in a window just above phone size.
+        const scan = new Gtk.Button({ iconName: 'camera-photo-symbolic', valign: Gtk.Align.CENTER });
+        scan.set_tooltip_text(_('Scan receipt'));
         scan.connect('clicked', () => this.onScan());
         const add = new Gtk.Button({ label: _('Add receipt'), valign: Gtk.Align.CENTER });
         add.add_css_class('suggested-action');

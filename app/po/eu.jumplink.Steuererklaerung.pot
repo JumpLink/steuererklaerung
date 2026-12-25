@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eu.jumplink.Steuererklaerung\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/steuererklaerung/issues\n"
-"POT-Creation-Date: 2026-12-25 11:15+0100\n"
+"POT-Creation-Date: 2026-12-25 11:56+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -4166,7 +4166,7 @@ msgid "via rule {rule} (catch-all)"
 msgstr ""
 
 #: src/core/elster/zu-pruefen.ts:114
-#: src/frontends/desktop/views/dokumente-view.ts:340
+#: src/frontends/desktop/views/dokumente-view.ts:341
 msgid "via rule {rule}"
 msgstr ""
 
@@ -5741,7 +5741,7 @@ msgstr ""
 msgid "The page could not be saved as a picture."
 msgstr ""
 
-#: src/frontends/desktop/scan/scanner.ts:40
+#: src/frontends/desktop/scan/scanner.ts:41
 msgid "The photo is no longer open. Add it again."
 msgstr ""
 
@@ -6740,13 +6740,13 @@ msgstr ""
 
 #: src/frontends/desktop/views/beleg-eingang-view.ts:225
 #: src/frontends/desktop/views/beleg-eingang-view.ts:395
-#: src/frontends/desktop/views/dokumente-view.ts:344
+#: src/frontends/desktop/views/dokumente-view.ts:345
 msgid "(untitled)"
 msgstr ""
 
 #: src/frontends/desktop/views/beleg-eingang-view.ts:229
 #: src/frontends/desktop/views/beleg-link-dialog.ts:236
-#: src/frontends/desktop/views/dokumente-view.ts:338
+#: src/frontends/desktop/views/dokumente-view.ts:339
 #: src/frontends/desktop/views/rechnung-detail-dialog.ts:156
 #: src/frontends/desktop/views/rechnung-detail-dialog.ts:438
 #: src/frontends/desktop/views/rechnungen-view.ts:687
@@ -7250,7 +7250,8 @@ msgstr ""
 
 #: src/frontends/desktop/views/beleg-scan-dialog.ts:56
 #: src/frontends/desktop/views/beleg-scan-dialog.ts:113
-#: src/frontends/desktop/views/dokumente-view.ts:159
+#: src/frontends/desktop/views/dokumente-view.ts:136
+#: src/frontends/desktop/views/dokumente-view.ts:160
 msgid "Scan receipt"
 msgstr ""
 
@@ -7281,59 +7282,59 @@ msgid ""
 msgstr ""
 
 #: src/frontends/desktop/views/beleg-scan-dialog.ts:117
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:193
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:191
 msgid "Choose photos"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:141
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:140
 msgid "Whole photo"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:147
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:145
 msgid "Rotate left"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:148
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:146
 msgid "Rotate right"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:150
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:148
 msgid "Remove page"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:173
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:171
 msgid "Look of the page"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:191
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:189
 msgid "Photos"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:202
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:200
 msgid "Looking for the paper …"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:212
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:210
 msgid "Not every photo could be added"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:284
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:282
 msgid "Could not show the page"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:298
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:296
 msgid "Page {number}"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:303
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:301
 msgid "Add pages"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:312
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:310
 msgid "Reading the text of page {number} of {count} …"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:314
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:312
 #: src/frontends/desktop/views/kontakt-form-dialog.ts:110
 #: src/frontends/desktop/views/projekt-form-dialog.ts:165
 #: src/frontends/desktop/views/rechnung-form-dialog.ts:426
@@ -7341,23 +7342,23 @@ msgstr ""
 msgid "Saving …"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:316
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:314
 msgid "Scan {date}"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:324
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:322
 msgid "The receipt could not be saved"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:330
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:328
 msgid "Discard this scan?"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:331
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:329
 msgid "The pages have not been saved yet."
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:332
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:330
 #: src/frontends/desktop/views/einstellungen/geraete.ts:148
 #: src/frontends/desktop/views/einstellungen/geraete.ts:163
 #: src/frontends/desktop/views/rechnung-versand-dialog.ts:282
@@ -7466,75 +7467,67 @@ msgstr[1] ""
 msgid "{n} linked to a transaction"
 msgstr ""
 
-#: src/frontends/desktop/views/dokumente-view.ts:134
-msgid "Scan"
-msgstr ""
-
-#: src/frontends/desktop/views/dokumente-view.ts:135
-msgid "Make a clean page out of a photo"
-msgstr ""
-
-#: src/frontends/desktop/views/dokumente-view.ts:137
-#: src/frontends/desktop/views/dokumente-view.ts:164
+#: src/frontends/desktop/views/dokumente-view.ts:138
+#: src/frontends/desktop/views/dokumente-view.ts:165
 msgid "Add receipt"
 msgstr ""
 
-#: src/frontends/desktop/views/dokumente-view.ts:142
+#: src/frontends/desktop/views/dokumente-view.ts:143
 msgid "Classify"
 msgstr ""
 
-#: src/frontends/desktop/views/dokumente-view.ts:143
+#: src/frontends/desktop/views/dokumente-view.ts:144
 msgid "Classify documents by their content using AI"
 msgstr ""
 
-#: src/frontends/desktop/views/dokumente-view.ts:145
-#: src/frontends/desktop/views/dokumente-view.ts:175
-#: src/frontends/desktop/views/dokumente-view.ts:217
+#: src/frontends/desktop/views/dokumente-view.ts:146
+#: src/frontends/desktop/views/dokumente-view.ts:176
+#: src/frontends/desktop/views/dokumente-view.ts:218
 msgid "Review metadata"
 msgstr ""
 
-#: src/frontends/desktop/views/dokumente-view.ts:146
+#: src/frontends/desktop/views/dokumente-view.ts:147
 msgid "Review titles, correspondents and dates with AI"
 msgstr ""
 
-#: src/frontends/desktop/views/dokumente-view.ts:170
-#: src/frontends/desktop/views/dokumente-view.ts:192
-#: src/frontends/desktop/views/dokumente-view.ts:322
+#: src/frontends/desktop/views/dokumente-view.ts:171
+#: src/frontends/desktop/views/dokumente-view.ts:193
+#: src/frontends/desktop/views/dokumente-view.ts:323
 msgid "Classify documents"
 msgstr ""
 
-#: src/frontends/desktop/views/dokumente-view.ts:184
+#: src/frontends/desktop/views/dokumente-view.ts:185
 msgid "Classify documents?"
 msgstr ""
 
-#: src/frontends/desktop/views/dokumente-view.ts:186
+#: src/frontends/desktop/views/dokumente-view.ts:187
 msgid ""
 "The content of the matching documents will be sent to the configured AI "
 "provider, and the document type of matching Paperless documents will be "
 "changed. Documents already processed keep their changes if you cancel."
 msgstr ""
 
-#: src/frontends/desktop/views/dokumente-view.ts:188
-#: src/frontends/desktop/views/dokumente-view.ts:213
+#: src/frontends/desktop/views/dokumente-view.ts:189
+#: src/frontends/desktop/views/dokumente-view.ts:214
 #: src/frontends/desktop/views/rechnungen-view.ts:589
 msgctxt "button"
 msgid "Start"
 msgstr ""
 
-#: src/frontends/desktop/views/dokumente-view.ts:193
-#: src/frontends/desktop/views/dokumente-view.ts:323
+#: src/frontends/desktop/views/dokumente-view.ts:194
+#: src/frontends/desktop/views/dokumente-view.ts:324
 msgid "Reading each document and choosing the best document type …"
 msgstr ""
 
-#: src/frontends/desktop/views/dokumente-view.ts:194
+#: src/frontends/desktop/views/dokumente-view.ts:195
 msgid "Document types are only changed when the AI is confident enough."
 msgstr ""
 
-#: src/frontends/desktop/views/dokumente-view.ts:209
+#: src/frontends/desktop/views/dokumente-view.ts:210
 msgid "Review metadata?"
 msgstr ""
 
-#: src/frontends/desktop/views/dokumente-view.ts:211
+#: src/frontends/desktop/views/dokumente-view.ts:212
 msgid ""
 "The content of the matching documents will be sent to the configured AI "
 "provider, and titles, correspondents, dates and tags of matching Paperless "
@@ -7542,47 +7535,47 @@ msgid ""
 "you cancel."
 msgstr ""
 
-#: src/frontends/desktop/views/dokumente-view.ts:218
+#: src/frontends/desktop/views/dokumente-view.ts:219
 msgid "Reviewing titles, correspondents and dates for each document …"
 msgstr ""
 
-#: src/frontends/desktop/views/dokumente-view.ts:219
-#: src/frontends/desktop/views/dokumente-view.ts:324
+#: src/frontends/desktop/views/dokumente-view.ts:220
+#: src/frontends/desktop/views/dokumente-view.ts:325
 msgid "Documents already processed keep their changes when you cancel."
 msgstr ""
 
-#: src/frontends/desktop/views/dokumente-view.ts:287
+#: src/frontends/desktop/views/dokumente-view.ts:288
 #: src/frontends/desktop/views/transactions-view.ts:309
 msgid "{shown} of {total} shown"
 msgstr ""
 
-#: src/frontends/desktop/views/dokumente-view.ts:288
+#: src/frontends/desktop/views/dokumente-view.ts:289
 #: src/frontends/desktop/views/transactions-view.ts:310
 msgid "{total} total"
 msgstr ""
 
-#: src/frontends/desktop/views/dokumente-view.ts:294
+#: src/frontends/desktop/views/dokumente-view.ts:295
 msgid "No receipts this year"
 msgstr ""
 
-#: src/frontends/desktop/views/dokumente-view.ts:296
+#: src/frontends/desktop/views/dokumente-view.ts:297
 msgid ""
 "Invoices and receipts belong here — they are what input VAT and business "
 "expenses are read from."
 msgstr ""
 
-#: src/frontends/desktop/views/dokumente-view.ts:299
+#: src/frontends/desktop/views/dokumente-view.ts:300
 msgid "Add receipts"
 msgstr ""
 
-#: src/frontends/desktop/views/dokumente-view.ts:333
+#: src/frontends/desktop/views/dokumente-view.ts:334
 #: src/frontends/desktop/views/konten-view.ts:700
 msgid "{n} transaction"
 msgid_plural "{n} transactions"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/frontends/desktop/views/dokumente-view.ts:334
+#: src/frontends/desktop/views/dokumente-view.ts:335
 msgid "no transaction"
 msgstr ""
 
