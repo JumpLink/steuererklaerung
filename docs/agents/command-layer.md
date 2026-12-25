@@ -136,7 +136,7 @@ states it is in:
 | `generated` | the MCP server **generates** a tool from the catalog action: same name, same description, same zod input schema, same effects. |
 | `exempt: '<reason>'` | the action is deliberately **not** exposed. The reason is written down in the table. |
 
-The table has **332 entries** — one per catalog action (184 writes and 148 reads), and a test fails if
+The table has **332 entries** — one per catalog action (183 writes and 149 reads), and a test fails if
 an action is missing from it or an entry points at nothing. The current split:
 
 - **303 `generated`** — the rest, including the read actions.
@@ -173,7 +173,9 @@ the code**, not written down by hand:
   - Today exactly one action uses it: **`query_tax_account`** drops `pin` (the secret) and
     `keystorePath` (the person's own certificate — an agent that named one would point the query at
     a certificate it picked). The PIN comes from `ELSTER_PIN` or the OS keyring; with neither the
-    action refuses and names `manage_elster_pin` as the way to store one.
+    action refuses and names `manage_elster_pin` as the way to store one. It is a **read** (decided by
+    the owner on 2026-12-25): it asks the tax office and files nothing, so it runs at `read-only` too
+    and leaves no journal row.
   - This exempts the **secret rule only**. A person-only action stays out of the agent's reach,
     secret or not.
 - **A twin of an approval-gated or withheld tool** no longer exists: every tool is a catalog
@@ -369,12 +371,12 @@ defineAction({
   `openWorldHint = action.effects === 'external' || (action.effects === 'read' && action.network ===
   true)`. A second list of "which reads reach the network" would be a second truth that drifts from
   the catalog.
-- **The current split**: **148 reads** — **69 reach the network**, **79 stay on the machine**.
+- **The current split**: **149 reads** — **70 reach the network**, **79 stay on the machine**.
 
 | | Reads | Count |
 |---|---|---|
-| `network: true` | the Paperless and Qonto lookups, the reports that ask the DMS for invoices, `check_apis`, `suggest_zve`, the ELSTER XML builds and the ERiC checks except the ESt | 69 |
-| `network: false` | the ledger, the manifest, the config, the store, the time entries, the projects, the approvals, the journal, the ESt report, the ESt XML build and its ERiC check, the ERiC status | 78 |
+| `network: true` | the Paperless and Qonto lookups, the reports that ask the DMS for invoices, `check_apis`, `suggest_zve`, `query_tax_account`, the ELSTER XML builds and the ERiC checks except the ESt | 70 |
+| `network: false` | the ledger, the manifest, the config, the store, the time entries, the projects, the approvals, the journal, the ESt report, the ESt XML build and its ERiC check, the ERiC status | 79 |
 
 **ERiC itself is local**: it is a library that is loaded from disk, it asks no server and needs no PIN.
 The **ELSTER XML builds** and the checks that build the form first are network reads, because they
@@ -658,8 +660,8 @@ household budget, the scenarios). The **filing** was the fourth. The consolidati
 way: the reminders joined the **invoices**, the bank statements joined the **transactions**, the
 backups joined the **workspace**.
 
-The catalog holds **332 actions** now: **184 writes** (97 `local`, 87 `external`) and **148 reads**
-(69 with `network: true`, 79 with `network: false`). The coverage table has **332 entries** — 303
+The catalog holds **332 actions** now: **183 writes** (97 `local`, 86 `external`) and **149 reads**
+(70 with `network: true`, 79 with `network: false`). The coverage table has **332 entries** — 303
 `generated`, 29 `exempt`.
 
 ### Still open

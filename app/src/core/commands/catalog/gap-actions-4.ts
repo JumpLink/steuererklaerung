@@ -465,7 +465,9 @@ const GAP_ACTIONS_4 = {
         // the store the person filled, and the certificate is the person's own.
         agentOmitsSecrets: true,
         agentOmittedFields: ['keystorePath'],
-        effects: 'external',
+        // It asks the tax office and files nothing, so it also runs at `read-only`.
+        effects: 'read',
+        network: true,
         requiresCapability: 'taxFiling',
         run: (input) => queryTaxAccount(input),
     }),
