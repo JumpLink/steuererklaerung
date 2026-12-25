@@ -385,6 +385,8 @@ export class CommandExchange {
         }
         this.#kept.delete(id);
         await withVaultLock(dir, async () => {
+            // The state that shows the change can be faster than the answer: then it is settled already.
+            if (this.#outbox.get(id)?.state === 'settled') return;
             const refusal = reply.status === 'refused';
             this.#outbox.update(id, {
                 state: refusal ? 'rejected' : (reply.status as 'accepted'),
