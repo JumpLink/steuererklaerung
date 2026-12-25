@@ -322,7 +322,15 @@ import timeInvoice from './unit/actions/time-invoice.test.ts';
 import contractsExtract from './unit/actions/contracts-extract.test.ts';
 import buildProfileTest from './unit/core/build-profile.test.ts';
 
-run({
+/**
+ * The usual limits, 30 seconds for a group and 120 for all, are too close: "encrypted backup" derives keys
+ * from passphrases and takes 11 to 13 seconds in CI, all together 75 to 97, and a busy computer needs more.
+ * A group that runs out of time also goes on in the background and disturbs the ones after it. The
+ * limit of a single test stays, so one that hangs still ends there.
+ */
+const LIMITS = { suiteTimeout: 90_000, timeout: 300_000 };
+
+const suites = {
     timeStoreRepo,
     timeRules,
     timeImport,
@@ -634,4 +642,6 @@ run({
     privacyAck,
     testIsolation,
     fieldCoverageScan,
-});
+};
+
+run(suites, LIMITS);
