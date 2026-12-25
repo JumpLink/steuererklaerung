@@ -243,11 +243,13 @@ jobs:
       - name: Build the app bundle
         run: cd app && gjsify run build:app
 
-      - name: Responsive check at 360, 481, 768 and 1280 px
+      - name: Responsive check at 360, 481, 768 and 1280 px, then the page switches
         working-directory: app
         env:
           GSK_RENDERER: cairo
           RESPONSIVE_OUT: ${{ github.workspace }}/responsive-shots
+        # The page-switch limits are wider than on a desktop: a runner is slow and draws in software. They
+        # still catch blocking work on the UI thread.
         # mutter, not Xvfb: without a compositor X11 GTK reserves the CSD shadow margin, so the content
         # is ~10 px narrower than the window and 481 px would land in the phone layout.
         run: |
@@ -257,7 +259,7 @@ jobs:
             M=$!; trap "kill $M" EXIT
             for _ in $(seq 100); do [ -S "$XDG_RUNTIME_DIR/resp-wl" ] && break; sleep 0.1; done
             unset DISPLAY; export WAYLAND_DISPLAY=resp-wl GDK_BACKEND=wayland GTK_A11Y=none GSETTINGS_BACKEND=memory
-            bash dev/responsive-check.sh'
+            bash dev/responsive-check.sh && bash dev/page-switch-check.sh --stall-ms 1000 --cold-stall-ms 5000 --cold-ready-ms 10000'
 
       - name: Upload the screenshots
         if: always()
