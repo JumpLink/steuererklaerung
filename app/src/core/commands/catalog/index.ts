@@ -1307,6 +1307,8 @@ define(
         personOnly: true,
         personOnlyReason: "It submits the return to ELSTER. The submission is the person's.",
         effects: 'external',
+        // From another device the person types the PIN each time, and the main device submits.
+        onCopy: 'sealed',
         requiresCapability: 'electronicFiling',
         rejection: notOkRejection,
         run: async (input) => {

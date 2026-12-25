@@ -14,13 +14,13 @@ import { readFileSync, writeFileSync } from 'node:fs';
 
 import { z } from 'zod';
 
-import { applyEricHome } from '../../actions/elster/eric-status.ts';
+import { applyEricHome, getEricStatus } from '../../actions/elster/eric-status.ts';
 import { buildForm, type BuiltForm, type FormScope } from '../../actions/elster/form-build.ts';
 import { FILING_FORMS } from '../../actions/elster/filing-keys.ts';
 import type { FilingFormType } from '../../actions/elster/snapshots.ts';
 import { writeSteuerblattPdf } from '../../actions/elster/steuerblatt-pdf.ts';
 import { datenartVersionFor } from '../../actions/elster/submit.ts';
-import { resolveDefaultElster, resolveEntityElster } from '../../config/index.ts';
+import { resolveDefaultElster, resolveEntityElster, type ElsterConfig } from '../../config/index.ts';
 import { ensureFolderOf, exportPath, fileSize, summarize } from './export-files.ts';
 import { withPeriod } from '../../config/index.ts';
 import { defineCatalogAction } from './group.ts';
@@ -127,6 +127,15 @@ interface EricVerdict {
     message?: string;
 }
 
+/** Whether this device checks the form itself: it has ERiC, or the form is a file that lies here. */
+async function checksHere(input: { entityId?: string; xmlPath?: string }): Promise<boolean> {
+    return !!input.xmlPath || (await getEricStatus(elsterFor(input)?.eric_home)).available;
+}
+
+function elsterFor(input: { entityId?: string }): ElsterConfig | undefined {
+    return (input.entityId ? resolveEntityElster(input.entityId) : undefined) ?? resolveDefaultElster();
+}
+
 async function validate(form: FilingFormType, input: FormInput & { xmlPath?: string }): Promise<EricVerdict> {
     const xml = input.xmlPath
         ? readFileSync(input.xmlPath, 'utf-8')
@@ -136,7 +145,7 @@ async function validate(form: FilingFormType, input: FormInput & { xmlPath?: str
     const { isEricAvailable, validateXml, ERIC_NOT_FOUND_MESSAGE, shutdownEric } =
         await import('@steuererklaerung/eric');
     // A person may keep ERiC in a folder of their own. It has to be known before ERiC is looked for.
-    const elster = (input.entityId ? resolveEntityElster(input.entityId) : undefined) ?? resolveDefaultElster();
+    const elster = elsterFor(input);
     if (elster) applyEricHome(elster);
     if (!isEricAvailable()) {
         return {
@@ -268,6 +277,8 @@ export const ELSTER_FORM_ACTIONS = {
         network: true,
         requiresCapability: 'vatReturn',
         agentOmittedFields: ['xmlPath'],
+        onCopy: 'live',
+        answersHere: checksHere,
         rejection: verdictRejection,
         run: (input) => validate('ustva', input),
     }),
@@ -283,6 +294,8 @@ export const ELSTER_FORM_ACTIONS = {
         network: true,
         requiresCapability: 'taxFiling',
         agentOmittedFields: ['xmlPath'],
+        onCopy: 'live',
+        answersHere: checksHere,
         rejection: verdictRejection,
         run: (input) => validate('euer', input),
     }),
@@ -298,6 +311,8 @@ export const ELSTER_FORM_ACTIONS = {
         network: true,
         requiresCapability: 'vatReturn',
         agentOmittedFields: ['xmlPath'],
+        onCopy: 'live',
+        answersHere: checksHere,
         rejection: verdictRejection,
         run: (input) => validate('uste', input),
     }),
@@ -313,6 +328,8 @@ export const ELSTER_FORM_ACTIONS = {
         network: true,
         requiresCapability: 'tradeTax',
         agentOmittedFields: ['xmlPath'],
+        onCopy: 'live',
+        answersHere: checksHere,
         rejection: verdictRejection,
         run: (input) => validate('gewst', input),
     }),
@@ -328,6 +345,8 @@ export const ELSTER_FORM_ACTIONS = {
         network: true,
         requiresCapability: 'taxFiling',
         agentOmittedFields: ['xmlPath'],
+        onCopy: 'live',
+        answersHere: checksHere,
         rejection: verdictRejection,
         run: (input) => validate('feststellung', input),
     }),
@@ -344,6 +363,8 @@ export const ELSTER_FORM_ACTIONS = {
         requiresCapability: 'incomeTax',
         defaultEntityKind: 'privat',
         agentOmittedFields: ['xmlPath'],
+        onCopy: 'live',
+        answersHere: checksHere,
         rejection: verdictRejection,
         run: (input) => validate('est', input),
     }),

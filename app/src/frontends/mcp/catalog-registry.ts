@@ -43,6 +43,7 @@ import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 
 import { CATALOG, listCatalogActions } from '../../core/commands/catalog/index.ts';
+import { runRead } from '../../core/commands/execute.ts';
 import type { ActionDefinition } from '../../core/commands/registry.ts';
 import { agentDroppedFieldsOf, binaryFieldsOf, secretFieldsOf } from '../../core/commands/catalog/risks.ts';
 import {
@@ -293,7 +294,10 @@ export function registerCatalogTools(server: McpServer, group: McpGroup): void {
                     // A read runs straight: it is not a command, so it gets no id, no journal row
                     // and no serialization. The command layer does not wrap it (its annotation
                     // says `readOnlyHint: true`), so the handler is the one that runs.
-                    const answer = await action.run(toActionInput(name, args), { extra: {} });
+                    const input = toActionInput(name, args) as Record<string, unknown>;
+                    const answer = await (action.effects === 'read'
+                        ? runRead(action, input, { extra: {}, origin: 'mcp' })
+                        : action.run(input, { extra: {} }));
                     return mcpSuccess(answer);
                 } catch (err) {
                     return mcpErrorFrom(err);

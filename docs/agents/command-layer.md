@@ -836,13 +836,24 @@ says what `executeCommand` does with a write:
 
 | `onCopy` | On a copy |
 |---|---|
-| unset | Refused (`VaultError`, code `not-main`). For what needs the person, a secret, a local file, a bank or the AI provider of the main device. |
+| unset | A write is refused (`VaultError`, code `not-main`): it needs the person, a local file, a bank or the AI provider of the main device. A read runs here, on the same books. |
 | `'here'` | Runs on this device, without a journal row: it changes nothing in the books, only this device's own settings, keys, backups or approval queue, or it writes a file for the person. |
 | `'live'` | The main device runs it, and the caller gets its answer. Without a connection it is refused (`not-connected`). |
 | `'offline'` | Runs on the copy at once and is sent to the main device as soon as there is a connection. Only drafts and notes: contacts, time entries, own invoice drafts. |
+| `'sealed'` | Like `live`, with a secret the person types for this call. Only `submit_filing`, only from the app or a terminal. |
 
 - `defineAction` refuses `live` and `offline` for a person-only action, one that is never unattended
   and one with a secret in its input. An approval-gated action does not travel for an assistant.
+- A **read** with `live` is answered by the main device, for what only that one has: ERiC, the
+  certificate and the PIN (`query_tax_account`, `validate_*_eric`, `read_eric_status`). With
+  `answersHere` the device answers itself when it can, for example when it has its own ERiC. No secret
+  and no path goes along, no journal names it, and its file is gone with the answer. Every caller of a
+  read goes through `runRead`.
+- A **sealed** command asks the main device for a key first (`core/vault/sealed.ts`). The key is made
+  for this one command, lives five minutes in the memory of the main device and is signed by it, so a
+  server in between cannot swap it. The whole input is encrypted to it; the outbox file and a server
+  see the input without the secret. The main device refuses such an action when it arrives in the
+  clear, from an agent or from the web page, and after five failed ones in an hour.
 - An `offline` action runs twice, so **both runs must give the same rows**. Its `offline` rules say
   how: `newId` (where the id of a new row goes), `stamp` (write "now" and "the running entry" into the
   input), `applies` (false when this call reaches another system; it is then `live`) and `row` (the

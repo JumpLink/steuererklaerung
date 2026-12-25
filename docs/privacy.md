@@ -22,7 +22,7 @@ In the Flatpak, these paths are inside the app's sandbox. The Flatpak asks for n
 
 ## 3. Passwords and PINs are kept in the keyring
 
-The ELSTER certificate PIN and mail passwords (invoice mailing, receipt mailbox) are stored in the operating system's secret store, not in a file: the Secret Service (GNOME Keyring) on Linux, the Keychain on macOS, a DPAPI-encrypted file on Windows ([store.ts](https://github.com/JumpLink/steuererklaerung/blob/main/app/src/core/secrets/store.ts)). If no secret store works, the app asks every time instead of falling back to plain text. The Flatpak is allowed to talk to the Secret Service for this. Storing the ELSTER PIN is optional ([submission.ts](https://github.com/JumpLink/steuererklaerung/blob/main/app/src/frontends/desktop/data/submission.ts)).
+The ELSTER certificate PIN and mail passwords (invoice mailing, receipt mailbox) are stored in the operating system's secret store, not in a file: the Secret Service (GNOME Keyring) on Linux, the Keychain on macOS, a DPAPI-encrypted file on Windows ([store.ts](https://github.com/JumpLink/steuererklaerung/blob/main/app/src/core/secrets/store.ts)). If no secret store works, the app asks every time instead of falling back to plain text. The Flatpak is allowed to talk to the Secret Service for this. Storing the ELSTER PIN is optional ([submission.ts](https://github.com/JumpLink/steuererklaerung/blob/main/app/src/frontends/desktop/data/submission.ts)). When you submit a return from another device, you type the PIN there. It travels encrypted to your main device for this one submission and is stored on neither device nor on a server in between.
 
 ## 4. Connections the app makes
 

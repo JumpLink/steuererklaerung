@@ -69,7 +69,7 @@ import { deviceId } from './device.ts';
 import { checkPreconditions, type PreconditionConflict, type PreconditionConflictAnswer } from './preconditions.ts';
 import { getAction, type ActionDefinition, type CommandContext } from './registry.ts';
 import { SECRET_FIELD } from './secret-fields.ts';
-import { runOnCopy } from '../vault/send.ts';
+import { askMainDevice, runOnCopy } from '../vault/send.ts';
 import { mayChangeBooks, readVaultState, VaultError } from '../vault/state.ts';
 
 export interface CommandDeps {
@@ -210,6 +210,20 @@ export function runWithoutJournal(envelope: CommandEnvelope, deps: CommandDeps):
     return serialise(() => withStoreWritesAsync(() => runCommand(envelope, { ...deps, journal: noJournal })));
 }
 
+/**
+ * Run a read whose input was validated: here, or on the main device when only that one can answer it
+ * (`onCopy: 'live'`, for example a form that needs ERiC on a device without it).
+ */
+export async function runRead(
+    action: ActionDefinition,
+    input: Record<string, unknown>,
+    context: CommandContext = {},
+): Promise<unknown> {
+    const asks = action.onCopy === 'live' && readVaultState().role !== 'main';
+    if (!asks || (await action.answersHere?.(input))) return action.run(input, context);
+    return askMainDevice(action, input, context.origin ?? 'mcp');
+}
+
 /** The command's own work — runs inside the chain, one command at a time. */
 async function runCommand(envelope: CommandEnvelope, deps: CommandDeps): Promise<CommandResult> {
     const now = deps.now ?? (() => new Date());
@@ -246,7 +260,8 @@ async function runCommand(envelope: CommandEnvelope, deps: CommandDeps): Promise
             const reason = `The input does not fit the schema of ${action.name}: ${readParsed.error.message}`;
             return { answer: reason, entry: { seq: 0, id: envelope.id, status: 'rejected' }, replayed: false };
         }
-        const readAnswer = await action.run(readParsed.data, { ...deps.context, origin });
+        const input = readParsed.data as Record<string, unknown>;
+        const readAnswer = await runRead(action, input, { ...deps.context, origin });
         return { answer: readAnswer, entry: { seq: 0, id: envelope.id, status: 'accepted' }, replayed: false };
     }
 

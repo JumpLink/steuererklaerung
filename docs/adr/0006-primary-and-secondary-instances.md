@@ -133,7 +133,16 @@ device and a merge of locked periods, for a case one person rarely has.
 
 14. **Bank sync, mail sending, DMS upload and ELSTER submission run on the main device**, with its
     credentials. A connected client may ask for those that need nobody at the main device; what asks
-    for a TAN, a PIN or a sign-off is done there. An external action cannot share a transaction with the
+    for a TAN or a sign-off is done there.
+    - **ERiC runs on x86 only, so an ARM phone or tablet uses the main device's** (decided by the owner
+      on 2026-12-25): the checks with ERiC and the question to the tax office run there, and the phone
+      gets the answer.
+    - **A return may be submitted from another device.** The person sees the released return there and
+      types the certificate PIN each time. It is encrypted to a key the main device makes for this one
+      submission and signs; it is stored nowhere, and a server that passes it on cannot read it.
+      Capturing the figures and the release stay on the main device, and no agent can submit.
+
+    An external action cannot share a transaction with the
     journal, so for a command of another device the main device leaves a note while it runs. If it is
     interrupted, the command is answered as rejected ("check there whether it was done") and never run
     a second time.
@@ -336,8 +345,9 @@ core, with tests.
 - **A paired device speaks for the person.** The main device believes where a command says it came from
   (the app, the CLI, an assistant), so the approval of an assistant's write is asked on the device
   where the assistant runs. This is the same boundary as on the main device itself, where a CLI call
-  counts as the person's. What must never be done from elsewhere (sign-off, submission, period locks)
-  does not travel at all. A revoked device is refused, also for what a server still holds for it.
+  counts as the person's. What must never be done from elsewhere (sign-off, period locks) does not
+  travel at all. A submission travels only with the PIN typed for it, which the main device checks by
+  using it; after five failures in an hour it takes none from other devices. A revoked device is refused, also for what a server still holds for it.
 - A server that relays a command is trusted like any paired device: the journal names it beside the
   device the command came from, but that device does not sign the command.
 - Two clients never sync with each other directly.

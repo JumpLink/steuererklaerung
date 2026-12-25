@@ -244,13 +244,7 @@ export default async () => {
             const sent = Object.values(CATALOG).filter((a) => a.onCopy === 'live' || a.onCopy === 'offline');
             expect(sent.length).toBeGreaterThan(50);
             expect(sent.filter((a) => a.personOnly || a.neverUnattended).length).toBe(0);
-            for (const name of [
-                'submit_filing',
-                'sign_off_filing',
-                'lock_period',
-                'restore_backup',
-                'sync_transactions',
-            ])
+            for (const name of ['sign_off_filing', 'lock_period', 'restore_backup', 'sync_transactions'])
                 expect(CATALOG[name].onCopy).toBe(undefined);
             const offline = sent.filter((a) => a.onCopy === 'offline').map((a) => a.name);
             expect(offline.sort()).toStrictEqual([

@@ -207,7 +207,7 @@ export class AssistantApprovals {
             d.mode === 'live'
                 ? await promptLiveSend(this.parent, d.title, defaults, submissionSummary(d))
                 : await promptTestSend(this.parent, d.title, defaults);
-        if (!creds) return false;
+        if (!creds?.keystorePath) return false;
         const result = await completeSubmissionApproval(record.id, {
             keystorePath: creds.keystorePath,
             pin: creds.pin,

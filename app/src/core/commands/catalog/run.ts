@@ -17,7 +17,7 @@
  * of a silently missing write.
  */
 
-import { executeCommand } from '../execute.ts';
+import { executeCommand, runRead } from '../execute.ts';
 import { uuidv7, type CommandEnvelope, type CommandOrigin } from '../envelope.ts';
 import { deviceId } from '../device.ts';
 import { getAction, type ActionDefinition, type CommandContext } from '../registry.ts';
@@ -85,7 +85,7 @@ export async function runAction(name: string, input: unknown, opts: RunActionOpt
         if (!parsed.success) {
             throw new Error(`The input for ${name} does not fit its schema: ${parsed.error.message}`);
         }
-        return action.run(parsed.data, { ...opts.context, origin: opts.origin });
+        return runRead(action, parsed.data as Record<string, unknown>, { ...opts.context, origin: opts.origin });
     }
 
     const now = opts.now ?? (() => new Date());

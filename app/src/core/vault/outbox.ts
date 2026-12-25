@@ -29,13 +29,26 @@ export const PROBLEMS: readonly OutboxState[] = ['conflict', 'rejected', 'not-sh
 /** States in which the change is not in the received books. */
 export const OPEN: readonly OutboxState[] = ['queued', 'sent', 'accepted'];
 
+export const OUTBOX_KINDS = ['live', 'offline', 'question', 'key'] as const;
+export type OutboxKind = (typeof OUTBOX_KINDS)[number];
+
+/** Whether an entry only asks. Somebody waits for the answer, and then it is gone. */
+export function onlyAsks(entry: { kind: OutboxKind }): boolean {
+    return entry.kind === 'question' || entry.kind === 'key';
+}
+
 export interface OutboxEntry {
     envelope: CommandEnvelope;
     vaultId: string;
     /** The client a server holds this for; null for a change of this device. */
     from: string | null;
-    /** `offline` changes are shown on the copy while they wait. */
-    kind: 'live' | 'offline';
+    /**
+     * `offline` changes are shown on the copy while they wait. A `question` is a read and a `key` the
+     * request for a one-time key (`sealed.ts`): both change nothing and no journal names them.
+     */
+    kind: OutboxKind;
+    /** The encrypted command, when the main device needs a secret for it. The envelope then holds the input without it. */
+    sealed?: { keyId: string; text: string };
     /** Ids of the rows it creates or changes. */
     touches: string[];
     /** Earlier changes it builds on: the main device refuses it when one of them was not accepted. */

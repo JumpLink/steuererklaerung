@@ -15,13 +15,14 @@
 
 import { keyringNote } from '../data/elster-secret.ts';
 import { _, _p, fmt } from '../i18n.ts';
+import { markup } from './util.ts';
 import Adw from '@girs/adw-1';
 import Gtk from '@girs/gtk-4.0';
 
 /** The ELSTER keystore credentials for one transmission (test or live). */
 export interface SendCredentials {
-    /** Absolute path to the PKCS#12 keystore (.pfx/.p12) that signs the transfer. */
-    keystorePath: string;
+    /** Absolute path to the PKCS#12 keystore (.pfx/.p12) that signs the transfer. Unset: the main device has it. */
+    keystorePath?: string;
     /** Keystore PIN — used for this call. Persisted to the keyring ONLY when {@link savePin} is set. */
     pin: string;
     /** Whether the user opted to keep this PIN in the OS keyring after the (successful) send. */
@@ -40,6 +41,8 @@ export interface SendDefaults {
     canSavePin: boolean;
     /** Non-blocking doubts about the installed ERiC (too old, no check plugin), shown above the fields. */
     ericNotices?: string[];
+    /** The main device sends: its name. The dialog then asks for the PIN only and stores nothing. */
+    mainDevice?: string;
 }
 export type TestSendDefaults = SendDefaults;
 
@@ -126,7 +129,21 @@ function promptSend(
             content.append(new Gtk.Label({ label: opts.summary, xalign: 0, cssClasses: ['heading'] }));
         }
 
-        const group = new Adw.PreferencesGroup();
+        const mainDevice = opts.defaults?.mainDevice;
+        const group = new Adw.PreferencesGroup(
+            mainDevice === undefined
+                ? {}
+                : {
+                      description: markup(
+                          fmt(
+                              _(
+                                  '{device} sends it, with the certificate that is set up there. The PIN goes there encrypted, for this one submission, and is stored nowhere.',
+                              ),
+                              { device: mainDevice || _('The main device') },
+                          ),
+                      ),
+                  },
+        );
         const pathRow = new Adw.EntryRow({ title: _('Keystore path (.pfx/.p12)') });
         const browse = new Gtk.Button({
             iconName: 'document-open-symbolic',
@@ -147,7 +164,7 @@ function promptSend(
         });
         pathRow.add_suffix(browse);
         const pinRow = new Adw.PasswordEntryRow({ title: _('Keystore PIN') });
-        group.add(pathRow);
+        if (mainDevice === undefined) group.add(pathRow);
         group.add(pinRow);
 
         // Pre-fill from the entity's configured certificate path + any keyring-stored PIN.
@@ -168,7 +185,7 @@ function promptSend(
         content.append(group);
 
         const syncSensitive = (): void => {
-            const hasPath = (pathRow.get_text() ?? '').trim().length > 0;
+            const hasPath = mainDevice !== undefined || (pathRow.get_text() ?? '').trim().length > 0;
             const hasPin = (pinRow.get_text() ?? '').length > 0;
             send.set_sensitive(hasPath && hasPin);
         };
@@ -177,9 +194,9 @@ function promptSend(
         syncSensitive(); // pre-fill may already satisfy both fields
 
         send.connect('clicked', () => {
-            const keystorePath = (pathRow.get_text() ?? '').trim();
+            const keystorePath = mainDevice === undefined ? (pathRow.get_text() ?? '').trim() : undefined;
             const pin = pinRow.get_text() ?? '';
-            if (!keystorePath || !pin) return; // guarded by sensitivity, but never send with a blank field
+            if (keystorePath === '' || !pin) return; // guarded by sensitivity, but never send with a blank field
             finish({ keystorePath, pin, savePin: saveRow?.get_active() ?? false });
         });
 
