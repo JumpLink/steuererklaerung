@@ -9,7 +9,8 @@
 # beleg_regeln). A second Beleg of the same sender is then stored through the CLI (`store_receipt`,
 # the upload path of every surface): its sender, type, category and direction are set by the rule, the
 # ledger row names the rule, and the Belege list reads „via Regel …". „Zurücknehmen" clears the values
-# again. At last „Beleg löschen" removes that Beleg and its file. Screenshots: dokumentregel-*.png.
+# again. „Beleg löschen" removes that Beleg and its file; a Beleg that a second entity has too only goes
+# from the first one. Screenshots: dokumentregel-*.png.
 #
 # Same isolation as erstattungen-e2e.sh (copy of app/demo in a throwaway dir, empty environment, Paperless
 # stub, HOME/XDG inside it); the committed demo is never modified. On a locked screen run it on a private
@@ -201,5 +202,28 @@ for _ in $(seq 1 20); do [ "$(docfile 'Fernmelde AG 2026-02.pdf')" = none ] && b
 [ ! -e "$FILE" ] || fail "the file is still there"
 absent "Fernmelde AG 2026-02"
 step "„Beleg löschen“ asks first, then removes the row and the file"
+
+# ── 6. A file of two entities: removing it here leaves it there ──────────────────────
+stop_app
+for ENTITY in gbr privat; do
+  cli store_receipt --bytes "$T/Fernmelde AG 2026-02.pdf" --filename "Brief.pdf" --entityId "$ENTITY" --viewYear 2026 > "$T/cli.out" 2>"$T/cli.err" \
+    || { cat "$T/cli.err" >&2; fail "store_receipt for $ENTITY"; }
+done
+grep -A1 '"alsoIn": \[' "$T/cli.out" | grep -q '"gbr"' || { cat "$T/cli.out" >&2; fail "the CLI does not name the other entity"; }
+FILE="$(docfile Brief.pdf)"
+KEEP=1 launch STEUER_APP_VIEW=review STEUER_APP_TAB=alle
+await "Brief.pdf"
+click "Brief.pdf" AdwActionRow
+await "Auch in"
+shot geteilt
+click "Beleg löschen"
+await "Beleg aus dieser Entität entfernen?"
+shot geteilt-frage
+click "Entfernen"
+absent "Brief.pdf"
+OWNERS="$(python3 -c 'import sqlite3, sys; print(sqlite3.connect(sys.argv[1]).execute("SELECT GROUP_CONCAT(entity_id) FROM documents WHERE filename = ?", ("Brief.pdf",)).fetchone()[0])' "$T/demo/ledger.db")"
+[ "$OWNERS" = privat ] || fail "expected the receipt with privat only: $OWNERS"
+[ -f "$FILE" ] || fail "the file is gone although the other entity has it"
+step "a file of two entities stays with the other one"
 
 echo "dokumentregel e2e: all steps passed"

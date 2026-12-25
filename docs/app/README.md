@@ -85,6 +85,11 @@ die Web-Oberfläche benutzt: beim eingebauten DMS ein lokaler SQLite-Zugriff, be
 Paperless-Entität ein HTTP-Abruf. Kopfkarte mit Anzahl und Verknüpfungsquote, je Zeile
 Korrespondent, Datum, Belegnummer, Betrag und die Buchungsverknüpfung.
 
+Im eingebauten DMS kann eine Datei zu mehreren Entitäten gehören, etwa ein Brief vom Finanzamt, der die
+GbR und dich privat betrifft: Füge sie einfach in beiden hinzu. Sie liegt nur einmal auf der Platte, aber
+jede Entität hat eigene Angaben und Verknüpfungen. Löschen entfernt den Beleg nur aus der einen Entität;
+die Datei verschwindet erst mit der letzten. So gilt immer die längste Aufbewahrung.
+
 ## 5. Buchungen — das Journal
 
 ![Buchungen](../screenshots/05-buchungen-de.png)

@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eu.jumplink.Steuererklaerung\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/steuererklaerung/issues\n"
-"POT-Creation-Date: 2026-12-25 07:33+0100\n"
+"POT-Creation-Date: 2026-12-25 07:56+0100\n"
 "PO-Revision-Date: 2026-10-09 19:00+0200\n"
 "Last-Translator: Steuererklärung contributors\n"
 "Language-Team: German\n"
@@ -61,13 +61,13 @@ msgid "Back"
 msgstr "Zurück"
 
 #: ../app-android/app/ui/beleg-detail-view.ts:20
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:85
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:86
 #: src/frontends/desktop/views/tx-detail-dialog.ts:363
 msgid "Title"
 msgstr "Titel"
 
 #: ../app-android/app/ui/beleg-detail-view.ts:21
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:86
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:87
 #: src/frontends/desktop/views/einstellungen/klassifizierung.ts:377
 msgid "Correspondent"
 msgstr "Korrespondent"
@@ -152,7 +152,7 @@ msgstr "API-Token"
 #. TRANSLATORS: Button that stores the Paperless address and token
 #: ../app-android/app/ui/settings-view.blp:50
 #: src/frontends/desktop/views/aufteilen-dialog.ts:121
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:223
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:232
 #: src/frontends/desktop/views/einstellungen/kinder.ts:174
 #: src/frontends/desktop/views/einstellungen/klassifizierung.ts:223
 #: src/frontends/desktop/views/einstellungen/klassifizierung.ts:317
@@ -160,7 +160,7 @@ msgstr "API-Token"
 #: src/frontends/desktop/views/filing-event-dialog.ts:130
 #: src/frontends/desktop/views/kontakt-form-dialog.ts:84
 #: src/frontends/desktop/views/kontakt-form-dialog.ts:118
-#: src/frontends/desktop/views/konten-view.ts:994
+#: src/frontends/desktop/views/konten-view.ts:990
 #: src/frontends/desktop/views/projekt-form-dialog.ts:136
 #: src/frontends/desktop/views/projekt-form-dialog.ts:174
 #: src/frontends/desktop/views/rechnung-detail-dialog.ts:490
@@ -260,11 +260,11 @@ msgstr "Kontakt gehört zu einer anderen Firma."
 msgid "Contact {id} not found."
 msgstr "Kontakt {id} nicht gefunden."
 
-#: src/core/actions/contacts.ts:282
+#: src/core/actions/contacts.ts:284
 msgid "Paperless: {error}"
 msgstr "Paperless: {error}"
 
-#: src/core/actions/contacts.ts:282
+#: src/core/actions/contacts.ts:284
 msgid "no configuration"
 msgstr "keine Konfiguration"
 
@@ -1661,7 +1661,7 @@ msgid "Completeness"
 msgstr "Vollständigkeit"
 
 #: src/core/actions/elster/wizard.ts:257 src/core/actions/elster/wizard.ts:268
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:194
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:203
 msgid "Complete"
 msgstr "Vollständig"
 
@@ -1780,7 +1780,7 @@ msgid "Cross-check"
 msgstr "Gegenprüfung"
 
 #: src/core/actions/elster/wizard.ts:361 src/core/actions/elster/wizard.ts:622
-#: src/frontends/desktop/views/konten-view.ts:422
+#: src/frontends/desktop/views/konten-view.ts:418
 msgid "Check"
 msgstr "Prüfung"
 
@@ -2260,13 +2260,13 @@ msgstr ""
 msgid "„{file}“ is too large."
 msgstr "„{file}“ ist zu groß."
 
-#: src/core/actions/mail-eingang.ts:267
+#: src/core/actions/mail-eingang.ts:265
 msgid "{count} error"
 msgid_plural "{count} errors"
 msgstr[0] "{count} Fehler"
 msgstr[1] "{count} Fehler"
 
-#: src/core/actions/mail-eingang.ts:288
+#: src/core/actions/mail-eingang.ts:286
 msgid "Error: {message}"
 msgstr "Fehler: {message}"
 
@@ -2401,43 +2401,51 @@ msgstr ""
 msgid "“{entity}” does not bill through Qonto."
 msgstr "„{entity}“ rechnet nicht über Qonto ab."
 
-#: src/core/actions/receipt-delete.ts:24
+#: src/core/actions/receipt-delete.ts:27
 msgid "This is the archived file of an outgoing invoice. It cannot be deleted."
 msgstr ""
 "Das ist die archivierte Datei einer Ausgangsrechnung. Sie lässt sich nicht "
 "löschen."
 
-#: src/core/actions/receipt-delete.ts:26
+#: src/core/actions/receipt-delete.ts:29
 msgid "This receipt belongs to a tax return. Remove it there first."
 msgstr ""
 "Dieser Beleg gehört zu einer Steuererklärung. Entferne ihn zuerst dort."
 
-#: src/core/actions/receipt-delete.ts:28
+#: src/core/actions/receipt-delete.ts:31
 msgid "This receipt belongs to a contract. Remove it there first."
 msgstr "Dieser Beleg gehört zu einem Vertrag. Entferne ihn zuerst dort."
 
-#: src/core/actions/receipt-delete.ts:30
+#: src/core/actions/receipt-delete.ts:33
 msgid "This receipt is the proof of a tax assessment. It cannot be deleted."
 msgstr ""
 "Dieser Beleg ist der Nachweis zu einem Steuerbescheid. Er lässt sich nicht "
 "löschen."
 
-#: src/core/actions/receipt-delete.ts:32
+#: src/core/actions/receipt-delete.ts:35
 msgid "This receipt belongs to a transaction. Remove the link first."
 msgstr "Dieser Beleg gehört zu einer Buchung. Löse zuerst die Verknüpfung."
 
-#: src/core/actions/receipt-delete.ts:44
+#: src/core/actions/receipt-delete.ts:47
 msgid "The year {year} is locked. Its receipts have to be kept."
 msgstr ""
 "Das Jahr {year} ist festgeschrieben. Seine Belege müssen erhalten bleiben."
 
-#: src/core/actions/receipt-delete.ts:57
+#: src/core/actions/receipt-delete.ts:71
 msgid "This document source cannot delete receipts."
 msgstr "Diese Belegquelle kann keine Belege löschen."
 
-#: src/core/actions/receipt-delete.ts:59
+#: src/core/actions/receipt-delete.ts:73
 msgid "There is no receipt {id}."
 msgstr "Es gibt keinen Beleg {id}."
+
+#: src/core/actions/receipt-delete.ts:78
+msgid ""
+"No other entity has this file any more, so it would be deleted for good. Try "
+"again."
+msgstr ""
+"Keine andere Entität hat diese Datei mehr, sie würde also endgültig "
+"gelöscht. Versuche es noch einmal."
 
 #: src/core/actions/recurring-invoice-mail.ts:105
 msgid "Not ready to send: unknown placeholders {list}. Fix the template."
@@ -2994,7 +3002,7 @@ msgstr "Beleg #{id}"
 #: src/core/elster/euer-transactions.ts:260
 #: src/frontends/desktop/views/beleg-eingang-view.ts:390
 #: src/frontends/desktop/views/beleg-eingang-view.ts:704
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:164
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:165
 #: src/frontends/desktop/views/herleitung-dialog.ts:639
 #: src/frontends/desktop/views/tx-detail-dialog.ts:39
 msgid "Receipt"
@@ -5639,8 +5647,8 @@ msgstr "Assistent"
 #. TRANSLATORS: Tooltip on the button that hides the assistant panel
 #: src/frontends/desktop/assistent-panel.blp:40
 #: src/frontends/desktop/lotsman-panel.blp:36
-#: src/frontends/desktop/views/beleg-upload.ts:183
-#: src/frontends/desktop/views/konten-view.ts:816
+#: src/frontends/desktop/views/beleg-upload.ts:195
+#: src/frontends/desktop/views/konten-view.ts:812
 #: src/frontends/desktop/widgets/ai-job-dialog.ts:61
 #: src/frontends/desktop/window.blp:295
 msgid "Close"
@@ -6203,8 +6211,8 @@ msgstr "Kein Fenster offen, in dem die Bank gefragt werden könnte."
 #: src/frontends/desktop/views/einstellungen/land-steuer.ts:37
 #: src/frontends/desktop/views/entity-dialogs.ts:44
 #: src/frontends/desktop/views/entity-dialogs.ts:107
-#: src/frontends/desktop/views/konten-view.ts:912
-#: src/frontends/desktop/views/konten-view.ts:993
+#: src/frontends/desktop/views/konten-view.ts:908
+#: src/frontends/desktop/views/konten-view.ts:989
 #: src/frontends/desktop/views/laufende-kosten-view.ts:303
 #: src/frontends/desktop/views/pairing-dialogs.ts:189
 #: src/frontends/desktop/views/rechnung-detail-dialog.ts:489
@@ -6485,7 +6493,7 @@ msgid "Navigation"
 msgstr "Navigation"
 
 #: src/frontends/desktop/sync-controller.ts:36
-#: src/frontends/desktop/views/konten-view.ts:942
+#: src/frontends/desktop/views/konten-view.ts:938
 msgid "just now"
 msgstr "gerade eben"
 
@@ -6665,7 +6673,7 @@ msgstr ""
 #: src/frontends/desktop/views/absenden-section.ts:202
 #: src/frontends/desktop/views/absenden-section.ts:203
 #: src/frontends/desktop/views/absenden-section.ts:218
-#: src/frontends/desktop/views/konten-view.ts:217
+#: src/frontends/desktop/views/konten-view.ts:213
 msgid "available"
 msgstr "verfügbar"
 
@@ -7505,7 +7513,7 @@ msgid "Invoice no."
 msgstr "Rechnungsnr."
 
 #: src/frontends/desktop/views/beleg-eingang-view.ts:411
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:100
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:101
 #: src/frontends/desktop/views/steuerkonto-view.ts:102
 #: src/frontends/desktop/views/tx-detail-dialog.ts:215
 msgid "Net"
@@ -7563,7 +7571,7 @@ msgstr ""
 "Kategorie unverändert lassen (KI-Vorschlag übernehmen) oder korrigieren."
 
 #: src/frontends/desktop/views/beleg-eingang-view.ts:529
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:129
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:130
 #: src/frontends/desktop/views/herleitung-dialog.ts:484
 #: src/frontends/desktop/views/herleitung-dialog.ts:527
 #: src/frontends/desktop/views/regel-aus-auswahl-dialog.ts:126
@@ -7760,36 +7768,36 @@ msgstr "Beleg verknüpft"
 msgid "Linking failed"
 msgstr "Verknüpfen fehlgeschlagen"
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:56
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:57
 #: src/frontends/desktop/views/einstellungen/klassifizierung.ts:338
 msgid "Incoming (expense)"
 msgstr "Eingang (Ausgabe)"
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:57
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:58
 msgid "Outgoing (income)"
 msgstr "Ausgang (Einnahme)"
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:87
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:88
 #: src/frontends/desktop/views/einstellungen/vorsteuer-ohne-zahlung.ts:74
 #: src/frontends/desktop/views/tx-detail-dialog.ts:362
 msgid "Invoice number"
 msgstr "Rechnungsnummer"
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:88
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:89
 #: src/frontends/desktop/views/frist-erledigen-dialog.ts:58
 msgid "Date (YYYY-MM-DD)"
 msgstr "Datum (JJJJ-MM-TT)"
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:90
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:91
 #: src/frontends/desktop/views/einstellungen/klassifizierung.ts:379
 msgid "Document type"
 msgstr "Dokumenttyp"
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:95
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:96
 msgid "Remember as rule"
 msgstr "Als Regel merken"
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:97
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:98
 msgid ""
 "Future receipts from this correspondent get document type, category and "
 "direction automatically — without AI."
@@ -7797,53 +7805,57 @@ msgstr ""
 "Künftige Belege mit diesem Korrespondenten bekommen Dokumenttyp, Kategorie "
 "und Richtung automatisch — ohne KI."
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:102
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:103
 #: src/frontends/desktop/views/tx-detail-dialog.ts:217
 msgid "Gross"
 msgstr "Brutto"
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:123
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:124
 #: src/frontends/desktop/views/einstellungen/klassifizierung.ts:384
 msgid "Direction"
 msgstr "Richtung"
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:133
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:134
 msgid "Tax rate"
 msgstr "Steuersatz"
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:134
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:135
 msgid "Complete fills in the other two from one figure"
 msgstr "Ergänzen füllt aus einer Zahl die beiden anderen"
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:139
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:140
 msgid "Edit receipt"
 msgstr "Beleg bearbeiten"
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:165
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:397
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:166
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:400
 msgid "Untitled"
 msgstr "Ohne Titel"
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:180
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:177
+msgid "Also in"
+msgstr "Auch in"
+
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:189
 msgid "Invoice type"
 msgstr "Rechnungsart"
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:186
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:195
 #: src/frontends/desktop/views/rechnung-detail-dialog.ts:218
 msgid "Amounts"
 msgstr "Beträge"
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:187
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:196
 msgid ""
 "Two figures are enough — the third is filled in. Comma as decimal separator."
 msgstr ""
 "Zwei Zahlen genügen — die dritte wird ergänzt. Komma als Dezimaltrennzeichen."
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:218
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:227
 msgid "Delete receipt"
 msgstr "Beleg löschen"
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:238
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:247
 #: src/frontends/desktop/views/projekt-zuordnen-dialog.ts:106
 #: src/frontends/desktop/views/regel-aus-auswahl-dialog.ts:108
 #: src/frontends/desktop/views/tx-detail-dialog.ts:40
@@ -7851,50 +7863,70 @@ msgstr "Beleg löschen"
 msgid "Rule"
 msgstr "Regel"
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:246
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:255
 #: src/frontends/desktop/views/umbuchen-dialog.ts:187
 #: src/frontends/desktop/views/umbuchen-dialog.ts:194
 msgid "Revert"
 msgstr "Zurücknehmen"
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:248
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:257
 msgid "Remove the rule’s values from this receipt"
 msgstr "Werte der Regel von diesem Beleg entfernen"
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:289
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:298
 msgid "tax rate {rate} %"
 msgstr "Steuersatz {rate} %"
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:299
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:308
 msgid "incoming"
 msgstr "Eingang"
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:299
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:308
 msgid "outgoing"
 msgstr "Ausgang"
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:325
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:350
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:334
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:359
 msgid "Amount is not a number — please check (comma as decimal separator)."
 msgstr "Betrag ist keine Zahl — bitte prüfen (Komma als Dezimaltrennzeichen)."
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:356
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:365
 msgid "Not enough information — enter at least one amount."
 msgstr "Zu wenig Angaben — trage mindestens einen Betrag ein."
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:382
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:391
 msgid "Receipt saved"
 msgstr "Beleg gespeichert"
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:386
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:395
 msgid "Saving failed: {error}"
 msgstr "Speichern fehlgeschlagen: {error}"
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:392
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:406
+msgid "Remove receipt from this entity?"
+msgstr "Beleg aus dieser Entität entfernen?"
+
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:409
+msgid ""
+"“{title}” is removed from {entity}, with the details entered here. The file "
+"stays with: {others}."
+msgstr ""
+"„{title}“ wird aus {entity} entfernt, mit den hier erfassten Angaben. Die "
+"Datei bleibt erhalten bei: {others}."
+
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:413
+#: src/frontends/desktop/views/einstellungen/gewerbe-aufgabe.ts:220
+#: src/frontends/desktop/views/entity-dialogs.ts:108
+#: src/frontends/desktop/views/konten-view.ts:503
+#: src/frontends/desktop/views/projekt-detail-dialog.ts:156
+msgid "Remove"
+msgstr "Entfernen"
+
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:417
 msgid "Delete receipt?"
 msgstr "Beleg löschen?"
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:395
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:420
 msgid ""
 "“{title}” is deleted for good. Delete only files that do not belong here, "
 "such as a duplicate or a wrong upload. Business receipts have to be kept."
@@ -7903,69 +7935,77 @@ msgstr ""
 "gehören, zum Beispiel ein Duplikat oder einen falschen Upload. Geschäftliche "
 "Belege musst du aufbewahren."
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:399
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:424
 msgid "Delete for good"
 msgstr "Endgültig löschen"
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:409
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:435
+msgid "Receipt removed from this entity"
+msgstr "Beleg aus dieser Entität entfernt"
+
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:435
 msgid "Receipt deleted"
 msgstr "Beleg gelöscht"
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:425
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:451
 msgid "Receipt saved — a rule needs a correspondent"
 msgstr "Beleg gespeichert — für eine Regel fehlt der Korrespondent"
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:432
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:458
 msgid "Receipt saved · rule for “{pattern}” remembered"
 msgstr "Beleg gespeichert · Regel für „{pattern}“ gemerkt"
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:434
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:460
 msgid "Receipt saved · rule for “{pattern}” updated"
 msgstr "Beleg gespeichert · Regel für „{pattern}“ aktualisiert"
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:435
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:461
 msgid "Receipt saved · rule for “{pattern}” already existed"
 msgstr "Beleg gespeichert · Regel für „{pattern}“ gab es schon"
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:437
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:463
 msgid "Receipt saved — rule not remembered: {error}"
 msgstr "Beleg gespeichert — Regel nicht gemerkt: {error}"
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:454
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:480
 msgid "Reverting failed: {error}"
 msgstr "Zurücknehmen fehlgeschlagen: {error}"
 
-#: src/frontends/desktop/views/beleg-upload.ts:119
+#: src/frontends/desktop/views/beleg-upload.ts:124
 msgid "This is not a local file."
 msgstr "Das ist keine lokale Datei."
 
-#: src/frontends/desktop/views/beleg-upload.ts:136
+#: src/frontends/desktop/views/beleg-upload.ts:141
 msgid "Receipts ({formats})"
 msgstr "Belege ({formats})"
 
-#: src/frontends/desktop/views/beleg-upload.ts:141
+#: src/frontends/desktop/views/beleg-upload.ts:146
 msgid "Add receipt(s)"
 msgstr "Beleg(e) hinzufügen"
 
-#: src/frontends/desktop/views/beleg-upload.ts:163
+#: src/frontends/desktop/views/beleg-upload.ts:169
+msgid "{message}. Also in: {entities}"
+msgstr "{message}. Auch in: {entities}"
+
+#: src/frontends/desktop/views/beleg-upload.ts:175
 msgid "{n} receipt added"
 msgid_plural "{n} receipts added"
 msgstr[0] "{n} Beleg hinzugefügt"
 msgstr[1] "{n} Belege hinzugefügt"
 
-#: src/frontends/desktop/views/beleg-upload.ts:165
+#: src/frontends/desktop/views/beleg-upload.ts:177
 msgid "No receipt added ({failed} failed)"
 msgstr "Kein Beleg hinzugefügt ({failed} fehlgeschlagen)"
 
-#: src/frontends/desktop/views/beleg-upload.ts:166
+#: src/frontends/desktop/views/beleg-upload.ts:178
 msgid "{stored} added, {failed} failed"
 msgstr "{stored} hinzugefügt, {failed} fehlgeschlagen"
 
-#: src/frontends/desktop/views/beleg-upload.ts:180
+#: src/frontends/desktop/views/beleg-upload.ts:192
 msgid "Not all receipts could be saved"
 msgstr "Nicht alle Belege konnten gespeichert werden"
 
-#: src/frontends/desktop/views/beleg-upload.ts:180
+#: src/frontends/desktop/views/beleg-upload.ts:192
 msgid "Receipt could not be saved"
 msgstr "Beleg konnte nicht gespeichert werden"
 
@@ -8141,7 +8181,7 @@ msgid "Add receipts"
 msgstr "Belege hinzufügen"
 
 #: src/frontends/desktop/views/dokumente-view.ts:318
-#: src/frontends/desktop/views/konten-view.ts:704
+#: src/frontends/desktop/views/konten-view.ts:700
 msgid "{n} transaction"
 msgid_plural "{n} transactions"
 msgstr[0] "{n} Buchung"
@@ -9128,13 +9168,6 @@ msgstr "In den eigenen Betrieb des Gesellschafters"
 #: src/frontends/desktop/views/einstellungen/gewerbe-aufgabe.ts:206
 msgid "Realteilung: the book value carries over, no cessation gain"
 msgstr "Realteilung: Buchwert wird fortgeführt, kein Aufgabegewinn"
-
-#: src/frontends/desktop/views/einstellungen/gewerbe-aufgabe.ts:220
-#: src/frontends/desktop/views/entity-dialogs.ts:108
-#: src/frontends/desktop/views/konten-view.ts:507
-#: src/frontends/desktop/views/projekt-detail-dialog.ts:156
-msgid "Remove"
-msgstr "Entfernen"
 
 #: src/frontends/desktop/views/einstellungen/gewerbe-aufgabe.ts:230
 msgid "＋ Add fair value"
@@ -11681,9 +11714,9 @@ msgstr "Lade Konten …"
 msgid "System libraries (ELSTER/ERiC)"
 msgstr "Systembibliotheken (ELSTER/ERiC)"
 
-#: src/frontends/desktop/views/konten-view.ts:110
-#: src/frontends/desktop/views/konten-view.ts:604
-#: src/frontends/desktop/views/konten-view.ts:625
+#: src/frontends/desktop/views/konten-view.ts:107
+#: src/frontends/desktop/views/konten-view.ts:600
+#: src/frontends/desktop/views/konten-view.ts:621
 #: src/frontends/desktop/views/konto-hinzufuegen-dialog.blp:7
 #: src/frontends/desktop/views/konto-hinzufuegen-dialog.ts:254
 #: src/frontends/desktop/views/konto-hinzufuegen-dialog.ts:551
@@ -11691,16 +11724,16 @@ msgid "Add account"
 msgstr "Konto hinzufügen"
 
 #
-#: src/frontends/desktop/views/konten-view.ts:112
-#: src/frontends/desktop/views/konten-view.ts:594
+#: src/frontends/desktop/views/konten-view.ts:109
+#: src/frontends/desktop/views/konten-view.ts:590
 msgid "Check connections"
 msgstr "Anbindungen prüfen"
 
-#: src/frontends/desktop/views/konten-view.ts:141
+#: src/frontends/desktop/views/konten-view.ts:137
 msgid "Accounts could not be loaded"
 msgstr "Konten konnten nicht geladen werden"
 
-#: src/frontends/desktop/views/konten-view.ts:174
+#: src/frontends/desktop/views/konten-view.ts:170
 msgid ""
 "Needed to check and send to ELSTER. Official builds include ERiC; otherwise "
 "install it yourself (ELSTER developer area). Empty = ERIC_HOME, bundled ERiC "
@@ -11710,24 +11743,24 @@ msgstr ""
 "Builds bringen ERiC mit; sonst selbst installieren (ELSTER-"
 "Entwicklerbereich). Leer = ERIC_HOME, mitgeliefertes ERiC oder Standardpfad."
 
-#: src/frontends/desktop/views/konten-view.ts:195
-#: src/frontends/desktop/views/konten-view.ts:201
+#: src/frontends/desktop/views/konten-view.ts:191
+#: src/frontends/desktop/views/konten-view.ts:197
 msgid "ERiC status not available: {error}"
 msgstr "ERiC-Status nicht verfügbar: {error}"
 
-#: src/frontends/desktop/views/konten-view.ts:213
+#: src/frontends/desktop/views/konten-view.ts:209
 msgid "ERiC version unknown"
 msgstr "ERiC-Version unbekannt"
 
-#: src/frontends/desktop/views/konten-view.ts:220
+#: src/frontends/desktop/views/konten-view.ts:216
 msgid "found at {path} — reading version"
 msgstr "gefunden unter {path} — Version wird gelesen"
 
-#: src/frontends/desktop/views/konten-view.ts:222
+#: src/frontends/desktop/views/konten-view.ts:218
 msgid "checking"
 msgstr "wird geprüft"
 
-#: src/frontends/desktop/views/konten-view.ts:225
+#: src/frontends/desktop/views/konten-view.ts:221
 msgid ""
 "The native FFI module of this installation is missing, so ERiC cannot be "
 "loaded: {error}"
@@ -11735,7 +11768,7 @@ msgstr ""
 "Das FFI-Modul dieser Installation fehlt, daher lässt sich ERiC nicht laden: "
 "{error}"
 
-#: src/frontends/desktop/views/konten-view.ts:230
+#: src/frontends/desktop/views/konten-view.ts:226
 msgid ""
 "The ERiC binding of this installation is broken. Rebuild it with \"gjsify "
 "run -w @steuererklaerung/eric build:meson\" or reinstall the app."
@@ -11743,38 +11776,38 @@ msgstr ""
 "Die ERiC-Anbindung dieser Installation ist defekt. Baue sie mit „gjsify run "
 "-w @steuererklaerung/eric build:meson“ neu oder installiere die App neu."
 
-#: src/frontends/desktop/views/konten-view.ts:233
+#: src/frontends/desktop/views/konten-view.ts:229
 msgid "Library cannot be loaded: {error}"
 msgstr "Bibliothek nicht ladbar: {error}"
 
-#: src/frontends/desktop/views/konten-view.ts:234
+#: src/frontends/desktop/views/konten-view.ts:230
 msgid "not found — expected at {path}"
 msgstr "nicht gefunden — erwartet unter {path}"
 
-#: src/frontends/desktop/views/konten-view.ts:236
+#: src/frontends/desktop/views/konten-view.ts:232
 msgid " · missing: {names}"
 msgstr " · fehlend: {names}"
 
-#: src/frontends/desktop/views/konten-view.ts:238
+#: src/frontends/desktop/views/konten-view.ts:234
 msgid " · {n} plugin"
 msgid_plural " · {n} plugins"
 msgstr[0] " · {n} Plugin(s)"
 msgstr[1] " · {n} Plugin(s)"
 
-#: src/frontends/desktop/views/konten-view.ts:240
+#: src/frontends/desktop/views/konten-view.ts:236
 #: src/frontends/desktop/views/rechnung-detail-dialog.ts:546
 msgid "Error"
 msgstr "Fehler"
 
-#: src/frontends/desktop/views/konten-view.ts:240
+#: src/frontends/desktop/views/konten-view.ts:236
 msgid "not found"
 msgstr "nicht gefunden"
 
-#: src/frontends/desktop/views/konten-view.ts:247
+#: src/frontends/desktop/views/konten-view.ts:243
 msgid "ERiC log files"
 msgstr "ERiC-Protokolldateien"
 
-#: src/frontends/desktop/views/konten-view.ts:251
+#: src/frontends/desktop/views/konten-view.ts:247
 msgid ""
 "ERiC writes its log files locally to {path}. They stay on this computer and "
 "are passed on only in a support case and only with your explicit permission."
@@ -11783,15 +11816,15 @@ msgstr ""
 "Rechner und werden nur im Supportfall und nur mit deiner ausdrücklichen "
 "Erlaubnis weitergegeben."
 
-#: src/frontends/desktop/views/konten-view.ts:263
+#: src/frontends/desktop/views/konten-view.ts:259
 msgid "there is no ERiC for this architecture"
 msgstr "für diese Architektur gibt es kein ERiC"
 
-#: src/frontends/desktop/views/konten-view.ts:265
+#: src/frontends/desktop/views/konten-view.ts:261
 msgid "Sending to ELSTER is not possible"
 msgstr "Absenden an ELSTER nicht möglich"
 
-#: src/frontends/desktop/views/konten-view.ts:268
+#: src/frontends/desktop/views/konten-view.ts:264
 msgid ""
 "Generating and checking the XML still works; to send, upload the XML to Mein "
 "ELSTER or start the app on an x86_64 system."
@@ -11799,28 +11832,28 @@ msgstr ""
 "XML erzeugen und prüfen funktioniert weiter; zum Absenden das XML in Mein "
 "ELSTER hochladen oder die App auf einem x86_64-System starten."
 
-#: src/frontends/desktop/views/konten-view.ts:278
+#: src/frontends/desktop/views/konten-view.ts:274
 msgid "Own ERiC folder (overrides ERIC_HOME and the bundled one)"
 msgstr "Eigener ERiC-Ordner (hat Vorrang vor ERIC_HOME und dem mitgelieferten)"
 
-#: src/frontends/desktop/views/konten-view.ts:293
+#: src/frontends/desktop/views/konten-view.ts:289
 msgid "Choose ERiC folder (contains lib/libericapi.so)"
 msgstr "ERiC-Ordner wählen (enthält lib/libericapi.so)"
 
 #
-#: src/frontends/desktop/views/konten-view.ts:296
+#: src/frontends/desktop/views/konten-view.ts:292
 msgid "Choose ERiC folder"
 msgstr "ERiC-Ordner wählen"
 
-#: src/frontends/desktop/views/konten-view.ts:316
+#: src/frontends/desktop/views/konten-view.ts:312
 msgid "Reset to the bundled or detected ERiC"
 msgstr "Auf mitgeliefertes oder erkanntes ERiC zurücksetzen"
 
-#: src/frontends/desktop/views/konten-view.ts:329
+#: src/frontends/desktop/views/konten-view.ts:325
 msgid "Download ERiC yourself"
 msgstr "ERiC selbst herunterladen"
 
-#: src/frontends/desktop/views/konten-view.ts:332
+#: src/frontends/desktop/views/konten-view.ts:328
 msgid ""
 "This build does not bring ERiC with it (the licence allows redistribution "
 "only in the official release). After unpacking, choose the folder here that "
@@ -11835,125 +11868,125 @@ msgstr ""
 "hochladen geht."
 
 #
-#: src/frontends/desktop/views/konten-view.ts:339
+#: src/frontends/desktop/views/konten-view.ts:335
 msgid "Open elster.de"
 msgstr "elster.de öffnen"
 
-#: src/frontends/desktop/views/konten-view.ts:350
+#: src/frontends/desktop/views/konten-view.ts:346
 msgid "ELSTER certificate (.pfx)"
 msgstr "ELSTER-Zertifikat (.pfx)"
 
-#: src/frontends/desktop/views/konten-view.ts:356
+#: src/frontends/desktop/views/konten-view.ts:352
 msgid "Choose certificate file"
 msgstr "Zertifikatsdatei wählen"
 
-#: src/frontends/desktop/views/konten-view.ts:359
+#: src/frontends/desktop/views/konten-view.ts:355
 msgid "Choose ELSTER certificate"
 msgstr "ELSTER-Zertifikat wählen"
 
-#: src/frontends/desktop/views/konten-view.ts:393
+#: src/frontends/desktop/views/konten-view.ts:389
 msgid "ELSTER Hersteller-ID (bundled with the app, enter your own to override)"
 msgstr ""
 "ELSTER-Hersteller-ID (mitgeliefert; eigene eintragen zum Überschreiben)"
 
-#: src/frontends/desktop/views/konten-view.ts:394
+#: src/frontends/desktop/views/konten-view.ts:390
 msgid "ELSTER Hersteller-ID (elster.de)"
 msgstr "ELSTER-Hersteller-ID (elster.de)"
 
-#: src/frontends/desktop/views/konten-view.ts:397
+#: src/frontends/desktop/views/konten-view.ts:393
 msgid "bundled"
 msgstr "mitgeliefert"
 
-#: src/frontends/desktop/views/konten-view.ts:407
+#: src/frontends/desktop/views/konten-view.ts:403
 msgid "DatenLieferant (name)"
 msgstr "DatenLieferant (Name)"
 
-#: src/frontends/desktop/views/konten-view.ts:436
+#: src/frontends/desktop/views/konten-view.ts:432
 msgid "Certificate path could not be saved: {error}"
 msgstr "Zertifikat-Pfad konnte nicht gespeichert werden: {error}"
 
-#: src/frontends/desktop/views/konten-view.ts:439
+#: src/frontends/desktop/views/konten-view.ts:435
 msgid "Certificate path saved"
 msgstr "Zertifikat-Pfad gespeichert"
 
-#: src/frontends/desktop/views/konten-view.ts:439
+#: src/frontends/desktop/views/konten-view.ts:435
 msgid "Certificate path removed"
 msgstr "Zertifikat-Pfad entfernt"
 
-#: src/frontends/desktop/views/konten-view.ts:455
+#: src/frontends/desktop/views/konten-view.ts:451
 msgid "{label} could not be saved: {error}"
 msgstr "{label} konnte nicht gespeichert werden: {error}"
 
-#: src/frontends/desktop/views/konten-view.ts:458
+#: src/frontends/desktop/views/konten-view.ts:454
 msgid "{label} saved"
 msgstr "{label} gespeichert"
 
-#: src/frontends/desktop/views/konten-view.ts:470
-#: src/frontends/desktop/views/konten-view.ts:487
-#: src/frontends/desktop/views/konten-view.ts:989
+#: src/frontends/desktop/views/konten-view.ts:466
+#: src/frontends/desktop/views/konten-view.ts:483
+#: src/frontends/desktop/views/konten-view.ts:985
 msgid "Certificate PIN"
 msgstr "Zertifikat-PIN"
 
-#: src/frontends/desktop/views/konten-view.ts:471
+#: src/frontends/desktop/views/konten-view.ts:467
 msgid "Keyring not available — the PIN is asked for when sending."
 msgstr "Schlüsselbund nicht verfügbar — die PIN wird beim Senden abgefragt."
 
-#: src/frontends/desktop/views/konten-view.ts:488
+#: src/frontends/desktop/views/konten-view.ts:484
 msgid "stored in the keyring"
 msgstr "im Schlüsselbund hinterlegt"
 
-#: src/frontends/desktop/views/konten-view.ts:488
+#: src/frontends/desktop/views/konten-view.ts:484
 msgid "no PIN stored"
 msgstr "keine PIN hinterlegt"
 
-#: src/frontends/desktop/views/konten-view.ts:499
+#: src/frontends/desktop/views/konten-view.ts:495
 msgid "Change"
 msgstr "Ändern"
 
-#: src/frontends/desktop/views/konten-view.ts:499
+#: src/frontends/desktop/views/konten-view.ts:495
 msgid "Store"
 msgstr "Hinterlegen"
 
-#: src/frontends/desktop/views/konten-view.ts:524
+#: src/frontends/desktop/views/konten-view.ts:520
 msgid "Certificate PIN stored in the keyring"
 msgstr "Zertifikat-PIN im Schlüsselbund hinterlegt"
 
-#: src/frontends/desktop/views/konten-view.ts:525
+#: src/frontends/desktop/views/konten-view.ts:521
 msgid "Certificate PIN could not be saved."
 msgstr "Zertifikat-PIN konnte nicht gespeichert werden."
 
-#: src/frontends/desktop/views/konten-view.ts:534
+#: src/frontends/desktop/views/konten-view.ts:530
 msgid "Certificate PIN removed"
 msgstr "Zertifikat-PIN entfernt"
 
-#: src/frontends/desktop/views/konten-view.ts:547
+#: src/frontends/desktop/views/konten-view.ts:543
 msgid "ERiC path could not be saved: {error}"
 msgstr "ERiC-Pfad konnte nicht gespeichert werden: {error}"
 
-#: src/frontends/desktop/views/konten-view.ts:550
+#: src/frontends/desktop/views/konten-view.ts:546
 msgid "ERiC path saved"
 msgstr "ERiC-Pfad gespeichert"
 
-#: src/frontends/desktop/views/konten-view.ts:557
+#: src/frontends/desktop/views/konten-view.ts:553
 msgid "No entity is selected."
 msgstr "Keine aktive Entität ausgewählt."
 
 #
-#: src/frontends/desktop/views/konten-view.ts:577
+#: src/frontends/desktop/views/konten-view.ts:573
 msgid "Active connections"
 msgstr "Aktive Verbindungen"
 
-#: src/frontends/desktop/views/konten-view.ts:582
+#: src/frontends/desktop/views/konten-view.ts:578
 msgid "{total} account · {live} live"
 msgid_plural "{total} accounts · {live} live"
 msgstr[0] "{total} Konto · {live} live"
 msgstr[1] "{total} Konten · {live} live"
 
-#: src/frontends/desktop/views/konten-view.ts:618
+#: src/frontends/desktop/views/konten-view.ts:614
 msgid "No accounts yet"
 msgstr "Noch keine Konten"
 
-#: src/frontends/desktop/views/konten-view.ts:621
+#: src/frontends/desktop/views/konten-view.ts:617
 msgid ""
 "Import a bank statement (CAMT, PayPal) or connect Qonto or your bank via "
 "FinTS — then the app calculates from your transactions."
@@ -11961,144 +11994,144 @@ msgstr ""
 "Importiere einen Kontoauszug (CAMT, PayPal) oder verbinde Qonto bzw. deine "
 "Bank über FinTS — danach rechnet die App aus deinen Buchungen."
 
-#: src/frontends/desktop/views/konten-view.ts:655
+#: src/frontends/desktop/views/konten-view.ts:651
 msgid "Accounts could not be reloaded: {error}"
 msgstr "Konten konnten nicht neu geladen werden: {error}"
 
-#: src/frontends/desktop/views/konten-view.ts:691
+#: src/frontends/desktop/views/konten-view.ts:687
 msgctxt "account source"
 msgid "live"
 msgstr "live"
 
-#: src/frontends/desktop/views/konten-view.ts:691
+#: src/frontends/desktop/views/konten-view.ts:687
 msgctxt "account source"
 msgid "File"
 msgstr "Datei"
 
-#: src/frontends/desktop/views/konten-view.ts:701
+#: src/frontends/desktop/views/konten-view.ts:697
 msgid "Synced {when}"
 msgstr "Synchronisiert {when}"
 
-#: src/frontends/desktop/views/konten-view.ts:703
+#: src/frontends/desktop/views/konten-view.ts:699
 msgid "Imported {range}"
 msgstr "Importiert {range}"
 
 #. TRANSLATORS: Tooltip on the headerbar button that syncs Qonto and Paperless
-#: src/frontends/desktop/views/konten-view.ts:724
-#: src/frontends/desktop/views/konten-view.ts:762
-#: src/frontends/desktop/views/konten-view.ts:856
+#: src/frontends/desktop/views/konten-view.ts:720
+#: src/frontends/desktop/views/konten-view.ts:758
+#: src/frontends/desktop/views/konten-view.ts:852
 #: src/frontends/desktop/window.blp:218
 msgid "Sync"
 msgstr "Abgleichen"
 
-#: src/frontends/desktop/views/konten-view.ts:736
-#: src/frontends/desktop/views/konten-view.ts:766
-#: src/frontends/desktop/views/konten-view.ts:902
+#: src/frontends/desktop/views/konten-view.ts:732
+#: src/frontends/desktop/views/konten-view.ts:762
+#: src/frontends/desktop/views/konten-view.ts:898
 msgid "Disconnect"
 msgstr "Verbindung trennen"
 
 #. TRANSLATORS: Tooltip on the headerbar button holding a page's secondary actions
-#: src/frontends/desktop/views/konten-view.ts:779
+#: src/frontends/desktop/views/konten-view.ts:775
 #: src/frontends/desktop/widgets/responsive.ts:259
 #: src/frontends/desktop/window.blp:235
 msgid "More actions"
 msgstr "Weitere Aktionen"
 
 #
-#: src/frontends/desktop/views/konten-view.ts:813
+#: src/frontends/desktop/views/konten-view.ts:809
 msgid "All connections reachable"
 msgstr "Alle Anbindungen erreichbar"
 
 #
-#: src/frontends/desktop/views/konten-view.ts:813
+#: src/frontends/desktop/views/konten-view.ts:809
 msgid "Not all connections reachable"
 msgstr "Nicht alle Anbindungen erreichbar"
 
 #
-#: src/frontends/desktop/views/konten-view.ts:819
+#: src/frontends/desktop/views/konten-view.ts:815
 msgid "Check failed: {error}"
 msgstr "Prüfung fehlgeschlagen: {error}"
 
-#: src/frontends/desktop/views/konten-view.ts:843
+#: src/frontends/desktop/views/konten-view.ts:839
 msgid "Syncing …"
 msgstr "Synchronisiere …"
 
-#: src/frontends/desktop/views/konten-view.ts:857
+#: src/frontends/desktop/views/konten-view.ts:853
 msgid "Sync failed: {error}"
 msgstr "Sync fehlgeschlagen: {error}"
 
-#: src/frontends/desktop/views/konten-view.ts:879
+#: src/frontends/desktop/views/konten-view.ts:875
 msgid "Disconnected · {n} transaction deleted"
 msgid_plural "Disconnected · {n} transactions deleted"
 msgstr[0] "Getrennt · {n} Buchung gelöscht"
 msgstr[1] "Getrennt · {n} Buchungen gelöscht"
 
-#: src/frontends/desktop/views/konten-view.ts:885
+#: src/frontends/desktop/views/konten-view.ts:881
 msgid "Sync stopped — data kept"
 msgstr "Sync gestoppt — Daten behalten"
 
-#: src/frontends/desktop/views/konten-view.ts:889
+#: src/frontends/desktop/views/konten-view.ts:885
 msgid "Disconnect failed"
 msgstr "Trennen fehlgeschlagen"
 
-#: src/frontends/desktop/views/konten-view.ts:905
+#: src/frontends/desktop/views/konten-view.ts:901
 msgid "{source} · {ref} — {n} transaction. What should happen?"
 msgid_plural "{source} · {ref} — {n} transactions. What should happen?"
 msgstr[0] "{source} · {ref} — {n} Buchung. Was soll passieren?"
 msgstr[1] "{source} · {ref} — {n} Buchungen. Was soll passieren?"
 
-#: src/frontends/desktop/views/konten-view.ts:913
+#: src/frontends/desktop/views/konten-view.ts:909
 msgid "Only stop syncing"
 msgstr "Nur Sync stoppen"
 
-#: src/frontends/desktop/views/konten-view.ts:914
+#: src/frontends/desktop/views/konten-view.ts:910
 msgid "Delete everything"
 msgstr "Alles löschen"
 
 #
-#: src/frontends/desktop/views/konten-view.ts:938
+#: src/frontends/desktop/views/konten-view.ts:934
 msgid "never"
 msgstr "noch nie"
 
-#: src/frontends/desktop/views/konten-view.ts:944
+#: src/frontends/desktop/views/konten-view.ts:940
 msgid "{n} minute ago"
 msgid_plural "{n} minutes ago"
 msgstr[0] "vor {n} Minute"
 msgstr[1] "vor {n} Minuten"
 
-#: src/frontends/desktop/views/konten-view.ts:946
+#: src/frontends/desktop/views/konten-view.ts:942
 msgid "{n} hour ago"
 msgid_plural "{n} hours ago"
 msgstr[0] "vor {n} Stunde"
 msgstr[1] "vor {n} Stunden"
 
-#: src/frontends/desktop/views/konten-view.ts:948
+#: src/frontends/desktop/views/konten-view.ts:944
 msgid "{n} day ago"
 msgid_plural "{n} days ago"
 msgstr[0] "vor {n} Tag"
 msgstr[1] "vor {n} Tagen"
 
-#: src/frontends/desktop/views/konten-view.ts:949
+#: src/frontends/desktop/views/konten-view.ts:945
 msgid "on {date}"
 msgstr "am {date}"
 
-#: src/frontends/desktop/views/konten-view.ts:955
+#: src/frontends/desktop/views/konten-view.ts:951
 msgid "{label}: nothing to sync"
 msgstr "{label}: nichts zu synchronisieren"
 
-#: src/frontends/desktop/views/konten-view.ts:958
+#: src/frontends/desktop/views/konten-view.ts:954
 msgid "{label}: error — {errors}"
 msgstr "{label}: Fehler — {errors}"
 
-#: src/frontends/desktop/views/konten-view.ts:961
+#: src/frontends/desktop/views/konten-view.ts:957
 msgid "{label}: +{added} new · {updated} updated"
 msgstr "{label}: +{added} neu · {updated} aktualisiert"
 
-#: src/frontends/desktop/views/konten-view.ts:985
+#: src/frontends/desktop/views/konten-view.ts:981
 msgid "Store certificate PIN"
 msgstr "Zertifikat-PIN hinterlegen"
 
-#: src/frontends/desktop/views/konten-view.ts:986
+#: src/frontends/desktop/views/konten-view.ts:982
 msgid "{note} Never in clear text in the configuration."
 msgstr "{note} Nie im Klartext in der Konfiguration."
 

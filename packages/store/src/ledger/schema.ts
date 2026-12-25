@@ -19,7 +19,7 @@
 
 import { type LedgerDatabase, withTransaction } from "./db.ts";
 
-export const SCHEMA_VERSION = 31;
+export const SCHEMA_VERSION = 32;
 
 /**
  * The `classifications` DDL (schema v6). Defined once so the fresh-database baseline
@@ -32,6 +32,28 @@ const CLASSIFICATIONS_TABLE = `CREATE TABLE IF NOT EXISTS classifications (
      status TEXT NOT NULL DEFAULT 'open', source TEXT, document_id INTEGER, note TEXT,
      ai_note TEXT, ai_note_accepted INTEGER,
      decided_at TEXT, decided_by TEXT)`;
+
+/** The built-in DMS (schema v32), shared by the baseline and the v31→v32 rebuild like the table above. */
+const DOCUMENTS_TABLE = `CREATE TABLE IF NOT EXISTS documents (
+     id TEXT NOT NULL, entity_id TEXT NOT NULL,
+     title TEXT, correspondent TEXT, document_type TEXT, direction TEXT,
+     created TEXT, added TEXT, filename TEXT NOT NULL, mime_type TEXT, size_bytes INTEGER NOT NULL DEFAULT 0,
+     file_path TEXT NOT NULL, invoice_number TEXT, net REAL, gross REAL, vat REAL,
+     tags TEXT, ai_extracted_at TEXT, note TEXT, created_by TEXT,
+     invoice_kind TEXT, invoice_kind_reason TEXT, category TEXT, rule_origin TEXT, origin TEXT,
+     payment_status TEXT, due_date TEXT, amount_to_pay REAL, PRIMARY KEY (id, entity_id))`;
+const DOCUMENT_COLUMNS = `id, entity_id, title, correspondent, document_type, direction, created, added, filename,
+     mime_type, size_bytes, file_path, invoice_number, net, gross, vat, tags, ai_extracted_at, note, created_by,
+     invoice_kind, invoice_kind_reason, category, rule_origin, origin, payment_status, due_date, amount_to_pay`;
+const DOCUMENT_INDEXES = [
+  `CREATE INDEX IF NOT EXISTS idx_doc_entity ON documents(entity_id)`,
+  `CREATE INDEX IF NOT EXISTS idx_doc_created ON documents(created)`,
+];
+const DOCUMENT_LINKS_TABLE = `CREATE TABLE IF NOT EXISTS document_links (
+     document_id TEXT NOT NULL, entity_id TEXT NOT NULL, tx_id TEXT NOT NULL,
+     PRIMARY KEY (document_id, entity_id, tx_id),
+     FOREIGN KEY (document_id, entity_id) REFERENCES documents(id, entity_id) ON DELETE CASCADE)`;
+const DOCUMENT_LINKS_INDEX = `CREATE INDEX IF NOT EXISTS idx_doclink_tx ON document_links(tx_id)`;
 
 // One statement per entry, executed individually. We deliberately do NOT put SQL
 // comments inside these strings or rely on multi-statement exec(): gjsify's
@@ -81,21 +103,13 @@ const STATEMENTS: readonly string[] = [
   // <store>/documents/<entityId>/…, the metadata here. entity_id is the WORKSPACE
   // entity id (gbr|jumplink|privat) — a free scoping tag, NOT the ledger entities
   // space (artcode|jumplink|private), so no FK to entities(id). created = doc date.
-  `CREATE TABLE IF NOT EXISTS documents (
-     id TEXT PRIMARY KEY, entity_id TEXT NOT NULL,
-     title TEXT, correspondent TEXT, document_type TEXT, direction TEXT,
-     created TEXT, added TEXT, filename TEXT NOT NULL, mime_type TEXT, size_bytes INTEGER NOT NULL DEFAULT 0,
-     file_path TEXT NOT NULL, invoice_number TEXT, net REAL, gross REAL, vat REAL,
-     tags TEXT, ai_extracted_at TEXT, note TEXT, created_by TEXT,
-     invoice_kind TEXT, invoice_kind_reason TEXT, category TEXT, rule_origin TEXT, origin TEXT,
-     payment_status TEXT, due_date TEXT, amount_to_pay REAL)`,
-  `CREATE INDEX IF NOT EXISTS idx_doc_entity ON documents(entity_id)`,
-  `CREATE INDEX IF NOT EXISTS idx_doc_created ON documents(created)`,
+  // id = content hash: a file of several entities has one row per entity (own metadata and links),
+  // all with the same file_path.
+  DOCUMENTS_TABLE,
+  ...DOCUMENT_INDEXES,
   // doc → store transaction link; tx_id = unified transaction id (Sammelrechnung ⇒ many rows)
-  `CREATE TABLE IF NOT EXISTS document_links (
-     document_id TEXT NOT NULL REFERENCES documents(id) ON DELETE CASCADE,
-     tx_id TEXT NOT NULL, PRIMARY KEY (document_id, tx_id))`,
-  `CREATE INDEX IF NOT EXISTS idx_doclink_tx ON document_links(tx_id)`,
+  DOCUMENT_LINKS_TABLE,
+  DOCUMENT_LINKS_INDEX,
   // DMS-agnostic OCR/full-text store (dms = builtin|paperless; source = ai|paperless|…)
   `CREATE TABLE IF NOT EXISTS document_ocr (
      dms TEXT NOT NULL, doc_id TEXT NOT NULL, text TEXT NOT NULL, source TEXT NOT NULL, at TEXT NOT NULL,
@@ -446,7 +460,12 @@ const STATEMENTS: readonly string[] = [
 // database (ALTER TABLE, data backfills). Each entry runs once — when the persisted
 // version is below `to` — inside a transaction. Same statement rules as STATEMENTS:
 // one clean statement per string, no SQL comments.
-const UPGRADES: ReadonlyArray<{ to: number; statements: readonly string[] }> = [
+// `unless` names a [table, column] that shows the step has been done already.
+const UPGRADES: ReadonlyArray<{
+  to: number;
+  statements: readonly string[];
+  unless?: readonly [string, string];
+}> = [
   // v5 → v6: activate the decision layer. The pre-v6 `classifications` table was an
   // unused scaffold keyed by `dedupe_key` with FKs to transactions/chart_of_accounts;
   // it is guaranteed empty (nothing ever wrote it), so we DROP + recreate it in the new
@@ -585,6 +604,29 @@ const UPGRADES: ReadonlyArray<{ to: number; statements: readonly string[] }> = [
   // SCHEMA_VERSION bump to 29 records the addition. Existing rows are untouched.
   // v29 → v30: add `invoice_payments` (which credit settled a Qonto invoice). Purely additive.
   // v30 → v31: add `filing_events`. Purely additive.
+  // v31 → v32: one file can belong to several entities, so a document is keyed by file AND entity and
+  // its links name the entity. SQLite cannot change a primary key, so both tables are rebuilt. The
+  // links go first: dropping `documents` while they point at it would delete them (ON DELETE CASCADE).
+  // The condition matters: run twice, the join would give a link to every entity of the file.
+  {
+    to: 32,
+    unless: ['document_links', 'entity_id'],
+    statements: [
+      `CREATE TABLE document_links_v31 AS SELECT l.document_id, d.entity_id, l.tx_id
+       FROM document_links l JOIN documents d ON d.id = l.document_id`,
+      `DROP TABLE document_links`,
+      `ALTER TABLE documents RENAME TO documents_v31`,
+      DOCUMENTS_TABLE,
+      `INSERT INTO documents (${DOCUMENT_COLUMNS}) SELECT ${DOCUMENT_COLUMNS} FROM documents_v31`,
+      `DROP TABLE documents_v31`,
+      ...DOCUMENT_INDEXES,
+      DOCUMENT_LINKS_TABLE,
+      `INSERT INTO document_links (document_id, entity_id, tx_id)
+       SELECT document_id, entity_id, tx_id FROM document_links_v31`,
+      `DROP TABLE document_links_v31`,
+      DOCUMENT_LINKS_INDEX,
+    ],
+  },
 ];
 
 /** True when the database carries no schema yet (fresh file or :memory:). */
@@ -634,6 +676,7 @@ export function migrate(db: LedgerDatabase): void {
   for (const upgrade of UPGRADES) {
     if (upgrade.to <= from) continue;
     withTransaction(db, () => {
+      if (upgrade.unless && tableHasColumn(db, ...upgrade.unless)) return;
       for (const stmt of upgrade.statements) execUpgradeStatement(db, stmt);
     });
   }

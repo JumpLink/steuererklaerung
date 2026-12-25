@@ -42,7 +42,7 @@ export interface DmsOrigin {
 
 /** A receipt/invoice document, normalized across back-ends. */
 export interface DmsDocument {
-    /** Provider-scoped id (Paperless: the numeric doc id as a string; built-in: a uuid). */
+    /** Provider-scoped id (Paperless: the numeric doc id as a string; built-in: the content hash). */
     id: string;
     dms: 'builtin' | 'paperless';
     title: string | null;
@@ -60,6 +60,8 @@ export interface DmsDocument {
     vat: number | null;
     /** Linked store-transaction ids — already comma-split, empties removed. */
     linkedTxIds: string[];
+    /** The other entities that have the same file, each with its own metadata. Built-in DMS only. */
+    alsoIn?: string[];
     mimeType: string | null;
     pageCount: number | null;
     /** Full text, supplied by the AI (Vision) in one pass — see src/dms/extract.ts. */
@@ -182,8 +184,9 @@ export interface DmsProvider {
     /** Remove one document ⇄ transaction link (the inverse of {@link link}) — powers Undo. */
     unlink?(id: string, txId: string): Promise<void>;
     /**
-     * Delete a document: the built-in DMS for good, Paperless into its trash. The caller has checked
-     * that nothing points at it (`deleteReceipt`).
+     * Delete a document: the built-in DMS takes it out of this entity and deletes the file with the last
+     * entity that has it, Paperless moves it into its trash. The caller has checked that nothing points
+     * at it (`deleteReceipt`).
      */
     remove?(id: string): Promise<void>;
 }

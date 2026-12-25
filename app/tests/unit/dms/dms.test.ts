@@ -15,7 +15,6 @@ import {
 import { seedEntities } from '../../../src/core/lib/ledger/seed.ts';
 import {
     BuiltinDmsProvider,
-    DocumentOfOtherEntityError,
     parseExtraction,
     extractionToMeta,
     proposeTransactionLinks,
@@ -213,29 +212,51 @@ export default async () => {
                 expect((await p.list({ from: '2000-01-01', to: '2999-12-31' })).length).toBe(1);
             });
 
-            await it('refuses a file that is already a document of another entity, without touching it', async () => {
+            await it('lets several entities have one file, each with its own details and links', async () => {
                 const a = new BuiltinDmsProvider('alpha');
                 const b = new BuiltinDmsProvider('beta');
                 const bytes = Buffer.from('shared-bytes');
-                const doc = await a.store({ bytes, filename: 'a.pdf', mimeType: 'application/pdf' });
-                let err: unknown;
-                try {
-                    await b.store({ bytes, filename: 'b.pdf', mimeType: 'application/pdf' });
-                } catch (e) {
-                    err = e;
-                }
-                expect(err instanceof DocumentOfOtherEntityError).toBe(true);
-                expect((err as DocumentOfOtherEntityError).ownerEntityId).toBe('alpha');
-                const db = openLedger(ledgerDbPath());
-                const row = db.prepare('SELECT entity_id, file_path FROM documents WHERE id = ?').get(doc.id) as {
-                    entity_id: string;
-                    file_path: string;
-                };
-                db.close();
-                expect(row.entity_id).toBe('alpha');
-                expect(row.file_path.includes('/alpha/')).toBe(true);
+                const { id } = await a.store({ bytes, filename: 'a.pdf', mimeType: 'application/pdf' });
+                await a.setMetadata(id, { title: 'Alpha', category: '4921', ocrText: 'text' });
+                await a.link(id, 'tx-a');
+
+                const doc = await b.store({ bytes, filename: 'b.txt', mimeType: 'application/pdf' });
+                expect(doc.id).toBe(id);
+                expect(doc.alsoIn).toStrictEqual(['alpha']);
+                expect(doc.category).toBeNull();
+                expect(doc.linkedTxIds).toStrictEqual([]);
+                // One file on disk, whatever the second upload was called.
                 expect(existsSync(join(dir, 'documents', 'beta'))).toBe(false);
-                expect((await b.list({ from: '2000-01-01', to: '2999-12-31' })).length).toBe(0);
+                expect(Buffer.from((await b.getFile(id))!.bytes).toString()).toBe('shared-bytes');
+
+                await b.setMetadata(id, { title: 'Beta' });
+                await b.link(id, 'tx-b');
+                await b.unlink(id, 'tx-a'); // not a link of beta
+                const again = await a.get(id);
+                expect(again?.title).toBe('Alpha');
+                expect(again?.category).toBe('4921');
+                expect(again?.linkedTxIds).toStrictEqual(['tx-a']);
+                expect(again?.alsoIn).toStrictEqual(['beta']);
+
+                await a.remove(id);
+                expect(await a.get(id)).toBeNull();
+                const left = await b.get(id);
+                expect(left?.linkedTxIds).toStrictEqual(['tx-b']);
+                expect(left?.alsoIn).toStrictEqual([]);
+                expect(left?.ocrText).toBe('text');
+                expect(Buffer.from((await b.getFile(id))!.bytes).toString()).toBe('shared-bytes');
+            });
+
+            await it('brings back a missing file for every entity that has it', async () => {
+                const a = new BuiltinDmsProvider('alpha');
+                const b = new BuiltinDmsProvider('beta');
+                const file = { bytes: Buffer.from('lost'), filename: 'a.pdf', mimeType: 'application/pdf' };
+                const { id } = await a.store(file);
+                rmSync(join(dir, 'documents', 'alpha'), { recursive: true });
+                expect(await a.getFile(id)).toBeNull();
+                await b.store(file);
+                expect(Buffer.from((await a.getFile(id))!.bytes).toString()).toBe('lost');
+                expect(Buffer.from((await b.getFile(id))!.bytes).toString()).toBe('lost');
             });
 
             await it('refuses to link a transaction in a festgeschriebene (locked) period (GoBD)', async () => {

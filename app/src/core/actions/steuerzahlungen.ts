@@ -43,6 +43,12 @@ export function manifestEntities(): SteuerzahlungEntity[] {
     return entities;
 }
 
+/** The names of these entities for a sentence; an id the manifest does not know stays as it is. */
+export function entityNames(ids: readonly string[]): string {
+    const names = new Map(manifestEntities().map((e) => [e.entityId, e.entityName]));
+    return ids.map((id) => names.get(id) ?? id).join(', ');
+}
+
 export function listOffeneSteuerzahlungen(opts: { today?: string } = {}): OffeneSteuerzahlung[] {
     const today = opts.today ?? new Date().toISOString().slice(0, 10);
     return computeOffeneSteuerzahlungen(listFilings(), manifestEntities(), today);
