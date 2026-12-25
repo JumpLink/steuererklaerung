@@ -4,6 +4,9 @@ dependencies {
   // (@gjsify/adwaita-nativescript) on plain AppCompat/framework views.
   // AndroidX Activity is required by NativeScript for OnBackPressedDispatcher
   implementation 'androidx.activity:activity:1.9.3'
+  // node:sqlite on Android (@gjsify/native-sqlite-bridge): SQLite from the AAR, not the OS image's.
+  implementation 'androidx.sqlite:sqlite:2.7.1'
+  implementation 'androidx.sqlite:sqlite-bundled:2.7.1'
 }
 
 android {

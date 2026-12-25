@@ -1,0 +1,14 @@
+import "./setup";
+import "../engine";
+import "./setup2";
+import "../i18n";
+import * as core from "@nativescript/core";
+import { registerAdwaita } from "@gjsify/adwaita-nativescript";
+import { applyDemoEnv } from "../../../app/src/core/config/demo.ts";
+import { ensureDemoSeeded } from "../../../app/src/core/actions/demo-seed.ts";
+import { MainWindow } from "../../../app/src/frontends/desktop/window.ts";
+registerAdwaita();
+process.env.STEUER_DEMO = "1";
+applyDemoEnv();
+(globalThis as any).__open = async (page: any) => { try { await ensureDemoSeeded(); console.log("SPROBE seeded"); page.content = new (MainWindow as any)({}); console.log("SPROBE DONE window"); } catch (e: any) { console.log("SPROBE FAIL " + e?.message + "\n" + e?.stack); } };
+core.Application.run({ create: () => { const p = new core.Page(); p.actionBarHidden = true; const f = new core.Frame(); p.once("loaded", () => setTimeout(() => (globalThis as any).__open(p), 500)); f.navigate({ create: () => p }); return f; } });

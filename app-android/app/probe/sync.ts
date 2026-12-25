@@ -1,0 +1,11 @@
+import "./setup";
+import "../engine";
+import "./setup2";
+import "../../../app/tests/helpers/isolate-env.ts";
+import * as core from "@nativescript/core";
+import { run } from "@gjsify/unit";
+import commands from "../../../app/tests/unit/vault/commands.test.ts";
+import guard from "../../../app/tests/unit/vault/guard.test.ts";
+import sealed from "../../../app/tests/unit/vault/sealed.test.ts";
+core.Application.on("launch", () => setTimeout(async () => { console.log("SPROBE start"); try { await run({ commands, guard, sealed } as never); } catch (e: any) { console.log("SPROBE FAIL " + e?.stack); } }, 1500));
+core.Application.run({ create: () => { const l = new core.Label(); l.text = "probe"; return l; } });
