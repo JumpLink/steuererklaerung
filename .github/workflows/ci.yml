@@ -235,6 +235,9 @@ jobs:
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
           TOOLS="$ANDROID_HOME/cmdline-tools/latest/bin"
           yes | "$TOOLS/sdkmanager" --install emulator platform-tools "$IMAGE" > /dev/null
+          # The two tools look in different places unless they are told.
+          export ANDROID_AVD_HOME="$RUNNER_TEMP/avd" && mkdir -p "$ANDROID_AVD_HOME"
+          echo "ANDROID_AVD_HOME=$ANDROID_AVD_HOME" >> "$GITHUB_ENV"
           echo no | "$TOOLS/avdmanager" create avd --name core --package "$IMAGE"
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
 
