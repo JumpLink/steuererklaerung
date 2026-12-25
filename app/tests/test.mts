@@ -124,6 +124,7 @@ import qontoFinalize from './unit/actions/qonto-finalize.test.ts';
 import qontoInvoiceLifecycle from './unit/actions/qonto-invoice-lifecycle.test.ts';
 import invoicesOverviewAction from './unit/actions/invoices-overview.test.ts';
 import fileLock from './unit/lib/file-lock.test.ts';
+import filingEvents from './unit/actions/filing-events.test.ts';
 import receiptDelete from './unit/actions/receipt-delete.test.ts';
 import webGuard from './unit/web/guard.test.ts';
 import webSessionToken from './unit/web/session-token.test.ts';
@@ -413,6 +414,7 @@ run({
     qontoMapping,
     fileLock,
     receiptDelete,
+    filingEvents,
     webGuard,
     webSessionToken,
     webWrites,

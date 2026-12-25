@@ -30,6 +30,7 @@ import type { KontoabfrageQuery, KontoabfrageSteuerart } from '../../elster/kont
 import { fehlendeAnmeldungen, parseKontoabfrage } from '../../elster/kontoabfrage-parse.ts';
 import { clearPinFromKeyring, resolveElsterPin, storePinInKeyring } from '../../elster/pin.ts';
 import { listOpenItems } from '../../actions/fristen.ts';
+import { listFilingEvents } from '../../actions/filing-events.ts';
 import { buildFristenIcsEvents, buildTaxIcsEvents } from '../../actions/fristen-reminder.ts';
 import { listSteuertermine } from '../../actions/steuertermine.ts';
 import { listOffeneSteuerzahlungen } from '../../actions/steuerzahlungen.ts';
@@ -497,7 +498,7 @@ const GAP_ACTIONS_4 = {
                 .boolean()
                 .optional()
                 .describe(
-                    'Also write the tax returns that are not filed yet and the filed amounts that are not paid yet.',
+                    'Also write the tax returns that are not filed yet, the filed amounts that are not paid yet and the open letters and notices from the tax office.',
                 ),
         }),
         effects: 'local',
@@ -507,7 +508,13 @@ const GAP_ACTIONS_4 = {
         run: async (input) => {
             const events = buildFristenIcsEvents(await listOpenItems());
             if (input.includeTaxDates) {
-                events.push(...buildTaxIcsEvents(listSteuertermine(), listOffeneSteuerzahlungen()));
+                events.push(
+                    ...buildTaxIcsEvents(
+                        listSteuertermine(),
+                        listOffeneSteuerzahlungen(),
+                        listFilingEvents({ open: true }),
+                    ),
+                );
             }
             writeFileSync(input.out, buildIcs(events, { dtstamp: icsStamp(), calName: 'Fristen-Wächter' }));
             return { written: input.out, events: events.length };

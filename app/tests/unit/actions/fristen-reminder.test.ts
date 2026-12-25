@@ -104,6 +104,7 @@ export default async () => {
             const events = buildTaxIcsEvents(
                 [steuertermin({}), steuertermin({ key: 'x', status: 'eingereicht' })],
                 [zahlung({}), zahlung({ key: 'y', dueDate: null })],
+                [],
             );
             expect(events.map((e) => [e.uid, e.date, e.summary, e.alarmDaysBefore])).toStrictEqual([
                 ['gbr:ustva:2026-Q3', '2026-10-12', '[Tax] GbR: USt-VA Q3', 7],

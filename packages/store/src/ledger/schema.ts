@@ -19,7 +19,7 @@
 
 import { type LedgerDatabase, withTransaction } from "./db.ts";
 
-export const SCHEMA_VERSION = 30;
+export const SCHEMA_VERSION = 31;
 
 /**
  * The `classifications` DDL (schema v6). Defined once so the fresh-database baseline
@@ -262,6 +262,16 @@ const STATEMENTS: readonly string[] = [
      note TEXT, created_at TEXT NOT NULL,
      PRIMARY KEY (entity_id, kind, period, document_ref))`,
   `CREATE INDEX IF NOT EXISTS idx_filing_documents_doc ON filing_documents(document_ref)`,
+
+  // --- Filing events (schema v31) ---
+  // What happens to a filing after it was sent, see FilingEvent in filings/types.ts. Several rows per
+  // filing, so each has its own id; entity_id/kind/period name the filing without a foreign key, like
+  // filing_documents. closed_at NULL = still open.
+  `CREATE TABLE IF NOT EXISTS filing_events (
+     id TEXT PRIMARY KEY, entity_id TEXT NOT NULL, kind TEXT NOT NULL, period TEXT NOT NULL,
+     type TEXT NOT NULL, date TEXT NOT NULL, due_date TEXT, document_ref TEXT, note TEXT,
+     closed_at TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL)`,
+  `CREATE INDEX IF NOT EXISTS idx_filing_events_filing ON filing_events(entity_id, kind, period)`,
 
   // --- Time tracking (schema v12) ---
   // entity_id is the WORKSPACE entity id (jumplink|gbr|privat), a free scoping tag like
@@ -574,6 +584,7 @@ const UPGRADES: ReadonlyArray<{ to: number; statements: readonly string[] }> = [
   // AND existing databases), so per this file's doctrine it needs no UPGRADES entry; the
   // SCHEMA_VERSION bump to 29 records the addition. Existing rows are untouched.
   // v29 → v30: add `invoice_payments` (which credit settled a Qonto invoice). Purely additive.
+  // v30 → v31: add `filing_events`. Purely additive.
 ];
 
 /** True when the database carries no schema yet (fresh file or :memory:). */

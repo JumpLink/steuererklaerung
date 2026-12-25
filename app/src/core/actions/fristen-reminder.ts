@@ -7,6 +7,7 @@
  */
 
 import { _, _n, fmt } from '../lib/i18n.ts';
+import { filingEventLabel, type FilingEventItem } from './filing-events.ts';
 import type { OpenItem } from './fristen.ts';
 import type { IcsEvent } from './ics.ts';
 import type { SteuerTermin } from '../elster/steuertermine.ts';
@@ -18,9 +19,25 @@ export const FRISTEN_ALARM_DAYS = 3;
 /** How many items the notification lists before it summarises the rest. */
 const MAX_LINES = 5;
 
+/** What the reminder needs to know about a deadline. */
+export type ReminderItem = Omit<OpenItem, 'id' | 'dataScope'> & { id: string | number };
+
+/** An open letter, notice or note of a filing as an item of the reminder. */
+export function reminderItem(event: FilingEventItem): ReminderItem {
+    return {
+        id: event.id,
+        correspondent: filingEventLabel(event.type),
+        title: `${event.entityName}: ${event.filing}`,
+        amount: null,
+        dueDate: event.dueDate,
+        daysUntil: event.daysUntil,
+        overdue: event.overdue,
+    };
+}
+
 export interface FristenReminder {
     /** Overdue first, then soonest due — only items that need action inside the lead window. */
-    items: OpenItem[];
+    items: ReminderItem[];
     overdue: number;
     dueSoon: number;
     /** One line: how many, how many of them late. */
@@ -38,7 +55,7 @@ function formatAmount(value: number): string {
     return `${value < 0 ? '-' : ''}${grouped},${cents} €`;
 }
 
-function label(item: OpenItem): string {
+function label(item: ReminderItem): string {
     return [item.correspondent, item.title].filter(Boolean).join(' — ') || `#${item.id}`;
 }
 
@@ -48,11 +65,11 @@ function label(item: OpenItem): string {
  *
  * Returns `null` when nothing needs action, so a caller cannot notify about an empty list.
  */
-export function buildFristenReminder(items: OpenItem[], opts: { leadDays?: number } = {}): FristenReminder | null {
+export function buildFristenReminder(items: ReminderItem[], opts: { leadDays?: number } = {}): FristenReminder | null {
     const lead = opts.leadDays ?? 7;
     const actionable = items
         .filter((i) => i.dueDate != null && i.daysUntil != null && i.daysUntil <= lead)
-        .sort((a, b) => (a.dueDate! < b.dueDate! ? -1 : a.dueDate! > b.dueDate! ? 1 : a.id - b.id));
+        .sort((a, b) => (a.dueDate! < b.dueDate! ? -1 : a.dueDate! > b.dueDate! ? 1 : 0));
     if (actionable.length === 0) return null;
 
     const overdue = actionable.filter((i) => i.overdue).length;
@@ -96,10 +113,14 @@ export function buildFristenIcsEvents(items: OpenItem[]): IcsEvent[] {
 const TAX_RETURN_ALARM_DAYS = 7;
 
 /**
- * The tax side of the calendar: every return that is not filed yet, and every filed amount that is not
- * paid yet. An amount whose due date only the assessment names has no date, and so no event.
+ * The tax side of the calendar: every return that is not filed yet, every filed amount that is not
+ * paid yet, and every open letter or notice with a deadline. An amount whose due date only the assessment names has no date, and so no event.
  */
-export function buildTaxIcsEvents(returns: SteuerTermin[], payments: OffeneSteuerzahlung[]): IcsEvent[] {
+export function buildTaxIcsEvents(
+    returns: SteuerTermin[],
+    payments: OffeneSteuerzahlung[],
+    letters: FilingEventItem[],
+): IcsEvent[] {
     return [
         ...returns
             .filter((r) => !r.status)
@@ -119,6 +140,19 @@ export function buildTaxIcsEvents(returns: SteuerTermin[], payments: OffeneSteue
                           summary: `${_('[Tax payment]')} ${p.entityName}: ${p.label} · ${formatAmount(p.amount)}`,
                           description: p.note,
                           alarmDaysBefore: FRISTEN_ALARM_DAYS,
+                      },
+                  ]
+                : [],
+        ),
+        ...letters.flatMap((l) =>
+            l.dueDate
+                ? [
+                      {
+                          uid: l.id,
+                          date: l.dueDate,
+                          summary: `${_('[Tax]')} ${l.entityName}: ${filingEventLabel(l.type)} — ${l.filing}`,
+                          description: l.note ?? undefined,
+                          alarmDaysBefore: TAX_RETURN_ALARM_DAYS,
                       },
                   ]
                 : [],

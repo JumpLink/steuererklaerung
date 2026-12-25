@@ -15,11 +15,13 @@ import {
     type FilingInput,
     getFiling,
     listFilingDocuments as listFilingDocumentsRepo,
+    listFilingEvents,
     listFilings as listFilingsRepo,
     removeFiling as removeFilingRepo,
     removeFilingDocument as removeFilingDocumentRepo,
     upsertFiling,
 } from '@steuererklaerung/store';
+import { _ } from '../lib/i18n.ts';
 import { withLedger } from './ledger-scope.ts';
 
 function nowIso(): string {
@@ -36,9 +38,14 @@ export function listFilings(opts: { entityId?: string; year?: number } = {}): Fi
     return withLedger((db) => listFilingsRepo(db, opts));
 }
 
-/** Delete a filing; returns true if one was removed. */
+/** Delete a filing; returns true if one was removed. Its letters and notices have to go first. */
 export function removeFiling(entityId: string, kind: string, period: string): boolean {
-    return withLedger((db) => removeFilingRepo(db, entityId, kind, period));
+    return withLedger((db) => {
+        if (listFilingEvents(db, { entityId, kind, period }).length > 0) {
+            throw new Error(_('Letters, notices or notes are recorded for this filing. Remove them first.'));
+        }
+        return removeFilingRepo(db, entityId, kind, period);
+    });
 }
 
 /**

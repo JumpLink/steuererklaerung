@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eu.jumplink.Steuererklaerung\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/steuererklaerung/issues\n"
-"POT-Creation-Date: 2026-12-24 21:35+0100\n"
+"POT-Creation-Date: 2026-12-25 07:33+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -155,6 +155,7 @@ msgstr ""
 #: src/frontends/desktop/views/einstellungen/klassifizierung.ts:223
 #: src/frontends/desktop/views/einstellungen/klassifizierung.ts:317
 #: src/frontends/desktop/views/einstellungen/klassifizierung.ts:422
+#: src/frontends/desktop/views/filing-event-dialog.ts:130
 #: src/frontends/desktop/views/kontakt-form-dialog.ts:84
 #: src/frontends/desktop/views/kontakt-form-dialog.ts:118
 #: src/frontends/desktop/views/konten-view.ts:994
@@ -1792,6 +1793,52 @@ msgid ""
 "sources.md."
 msgstr ""
 
+#: src/core/actions/filing-events.ts:52
+msgid "“{date}” is not a date. Use YYYY-MM-DD."
+msgstr ""
+
+#: src/core/actions/filing-events.ts:65
+msgid "Only a notice has an assessed amount."
+msgstr ""
+
+#: src/core/actions/filing-events.ts:68
+msgid "Say what the next return has to do differently."
+msgstr ""
+
+#: src/core/actions/filing-events.ts:76
+msgid ""
+"{filing} is not recorded as filed for {entity}. Record the filing first."
+msgstr ""
+
+#: src/core/actions/filing-events.ts:97
+msgid "There is no filing event “{id}”."
+msgstr ""
+
+#: src/core/actions/filing-events.ts:140
+msgid "Letter from the tax office"
+msgstr ""
+
+#: src/core/actions/filing-events.ts:141
+msgid "Tax notice"
+msgstr ""
+
+#: src/core/actions/filing-events.ts:142
+msgid "For the next return"
+msgstr ""
+
+#: src/core/actions/filing-events.ts:153
+msgid "Noted for this return: {filing}"
+msgstr ""
+
+#: src/core/actions/filing-events.ts:156
+msgid "Open deadlines"
+msgstr ""
+
+#: src/core/actions/filings.ts:45
+msgid ""
+"Letters, notices or notes are recorded for this filing. Remove them first."
+msgstr ""
+
 #: src/core/actions/fints-statements.ts:150
 msgid "This DMS cannot list documents by type."
 msgstr ""
@@ -1813,42 +1860,43 @@ msgstr ""
 msgid "This DMS cannot ingest documents."
 msgstr ""
 
-#: src/core/actions/fristen-reminder.ts:60
+#: src/core/actions/fristen-reminder.ts:77
 msgid "{n} deadline"
 msgid_plural "{n} deadlines"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/core/actions/fristen-reminder.ts:61
+#: src/core/actions/fristen-reminder.ts:78
 msgid ", {n} overdue"
 msgstr ""
 
-#: src/core/actions/fristen-reminder.ts:62
+#: src/core/actions/fristen-reminder.ts:79
 msgid ", {n} in {days} days or sooner"
 msgstr ""
 
-#: src/core/actions/fristen-reminder.ts:65
-#: src/core/actions/fristen-reminder.ts:87
+#: src/core/actions/fristen-reminder.ts:82
+#: src/core/actions/fristen-reminder.ts:104
 msgid "OVERDUE"
 msgstr ""
 
-#: src/core/actions/fristen-reminder.ts:65
+#: src/core/actions/fristen-reminder.ts:82
 msgid "due soon"
 msgstr ""
 
-#: src/core/actions/fristen-reminder.ts:69
+#: src/core/actions/fristen-reminder.ts:86
 msgid "… and {n} more"
 msgstr ""
 
-#: src/core/actions/fristen-reminder.ts:87
+#: src/core/actions/fristen-reminder.ts:104
 msgid "[Open]"
 msgstr ""
 
-#: src/core/actions/fristen-reminder.ts:109
+#: src/core/actions/fristen-reminder.ts:130
+#: src/core/actions/fristen-reminder.ts:153
 msgid "[Tax]"
 msgstr ""
 
-#: src/core/actions/fristen-reminder.ts:119
+#: src/core/actions/fristen-reminder.ts:140
 msgid "[Tax payment]"
 msgstr ""
 
@@ -2537,6 +2585,10 @@ msgstr ""
 msgid "Open the document"
 msgstr ""
 
+#: src/core/elster/einspruchsfrist.ts:20
+msgid "For a notice from before 2025 the objection deadline has to be given."
+msgstr ""
+
 #: src/core/elster/erstattung.ts:212
 msgid "booking of {date} ({who})"
 msgstr ""
@@ -2558,7 +2610,7 @@ msgstr ""
 #: src/core/elster/euer-transactions.ts:260
 #: src/frontends/desktop/views/beleg-link-dialog.ts:241
 #: src/frontends/desktop/views/beleg-link-dialog.ts:257
-#: src/frontends/desktop/views/fristen-view.ts:257
+#: src/frontends/desktop/views/fristen-view.ts:342
 #: src/frontends/desktop/views/herleitung-dialog.ts:385
 #: src/frontends/desktop/views/herleitung-dialog.ts:647
 msgid "Receipt #{id}"
@@ -2726,9 +2778,10 @@ msgstr ""
 
 #: src/core/elster/frei-verfuegbar.ts:487 src/core/elster/home.ts:372
 #: src/frontends/desktop/views/forderungen-view.ts:215
-#: src/frontends/desktop/views/fristen-view.ts:166
-#: src/frontends/desktop/views/fristen-view.ts:213
-#: src/frontends/desktop/views/fristen-view.ts:253
+#: src/frontends/desktop/views/fristen-view.ts:186
+#: src/frontends/desktop/views/fristen-view.ts:251
+#: src/frontends/desktop/views/fristen-view.ts:298
+#: src/frontends/desktop/views/fristen-view.ts:338
 #: src/frontends/desktop/views/invoices-overview-view.ts:63
 #: src/frontends/desktop/views/invoices-overview-view.ts:274
 #: src/frontends/desktop/views/rechnungen-view.ts:689
@@ -3839,13 +3892,13 @@ msgid ""
 "only one of the two."
 msgstr ""
 
-#: src/core/elster/splitbuchung.ts:356
+#: src/core/elster/splitbuchung.ts:363
 msgid "{list} has already been filed."
 msgid_plural "{list} have already been filed."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/core/elster/splitbuchung.ts:362
+#: src/core/elster/splitbuchung.ts:369
 msgid ""
 "Removing the split changes this period’s figures; the filed values stay in "
 "the register as they are. The Finanzamt only learns of the change through a "
@@ -3853,7 +3906,7 @@ msgid ""
 "Anmeldung, § 168 AO)."
 msgstr ""
 
-#: src/core/elster/splitbuchung.ts:365
+#: src/core/elster/splitbuchung.ts:372
 msgid ""
 "The split changes this period’s figures; the filed values stay in the "
 "register as they are. The Finanzamt only learns of the change through a "
@@ -4827,7 +4880,7 @@ msgstr ""
 msgid "the Gewerbesteuer estimate failed: {error}"
 msgstr ""
 
-#: src/core/presenters/hinweise.ts:132
+#: src/core/presenters/hinweise.ts:135
 msgid "No insight “{key}” for {entity} {year}. Available: {known}"
 msgstr ""
 
@@ -8088,6 +8141,7 @@ msgstr ""
 #: src/frontends/desktop/views/einstellungen/geraete.ts:194
 #: src/frontends/desktop/views/einstellungen/geraete.ts:221
 #: src/frontends/desktop/views/einstellungen-view.ts:510
+#: src/frontends/desktop/views/filing-event-dialog.ts:151
 msgid "Saved"
 msgstr ""
 
@@ -8719,6 +8773,8 @@ msgid "Contracts and projects naming it fall back to the next level."
 msgstr ""
 
 #: src/frontends/desktop/views/einstellungen/mail-vorlagen.ts:218
+#: src/frontends/desktop/views/filing-event-dialog.ts:126
+#: src/frontends/desktop/views/filing-event-dialog.ts:187
 #: src/frontends/desktop/views/kontakte-view.ts:303
 #: src/frontends/desktop/views/kontakte-view.ts:330
 #: src/frontends/desktop/views/projekte-view.ts:193
@@ -9463,6 +9519,92 @@ msgid_plural "{n} candidates"
 msgstr[0] ""
 msgstr[1] ""
 
+#: src/frontends/desktop/views/filing-event-dialog.ts:34
+#: src/frontends/desktop/views/tab-hub.ts:209
+msgid "Tax return"
+msgstr ""
+
+#: src/frontends/desktop/views/filing-event-dialog.ts:41
+msgid "What arrived"
+msgstr ""
+
+#: src/frontends/desktop/views/filing-event-dialog.ts:44
+msgid "Date on the letter (YYYY-MM-DD)"
+msgstr ""
+
+#: src/frontends/desktop/views/filing-event-dialog.ts:46
+msgid "Assessed amount (negative for a refund)"
+msgstr ""
+
+#: src/frontends/desktop/views/filing-event-dialog.ts:47
+msgid "Document (reference, e.g. paperless:42)"
+msgstr ""
+
+#: src/frontends/desktop/views/filing-event-dialog.ts:48
+#: src/frontends/desktop/views/frist-erledigen-dialog.ts:61
+#: src/frontends/desktop/views/projekt-form-dialog.ts:130
+#: src/frontends/desktop/views/projekt-form-dialog.ts:131
+msgctxt "project"
+msgid "Note"
+msgstr ""
+
+#: src/frontends/desktop/views/filing-event-dialog.ts:57
+#: src/frontends/desktop/views/fristen-view.ts:109
+msgid "Add a letter or note"
+msgstr ""
+
+#: src/frontends/desktop/views/filing-event-dialog.ts:87
+msgid ""
+"The objection period is estimated from the date of the notice. The "
+"instructions on legal remedies in it are what counts."
+msgstr ""
+
+#: src/frontends/desktop/views/filing-event-dialog.ts:93
+msgid "Object by (YYYY-MM-DD), empty = estimated"
+msgstr ""
+
+#: src/frontends/desktop/views/filing-event-dialog.ts:94
+msgid "Deadline (YYYY-MM-DD)"
+msgstr ""
+
+#: src/frontends/desktop/views/filing-event-dialog.ts:141
+msgid "No tax return is recorded as filed yet. Record one with “Filed” first."
+msgstr ""
+
+#: src/frontends/desktop/views/filing-event-dialog.ts:160
+#: src/frontends/desktop/views/frist-erledigen-dialog.ts:140
+msgid ""
+"The amount is not a number — please check (comma as the decimal separator)."
+msgstr ""
+
+#: src/frontends/desktop/views/filing-event-dialog.ts:177
+msgid "Recorded"
+msgstr ""
+
+#: src/frontends/desktop/views/filing-event-dialog.ts:183
+msgid "Delete this entry?"
+msgstr ""
+
+#: src/frontends/desktop/views/filing-event-dialog.ts:185
+msgid ""
+"The document stays attached to the tax return. An entry you have dealt with "
+"is better marked as done."
+msgstr ""
+
+#: src/frontends/desktop/views/filing-event-dialog.ts:190
+msgid "Deleted"
+msgstr ""
+
+#: src/frontends/desktop/views/filing-event-dialog.ts:196
+#: src/frontends/desktop/views/frist-erledigen-dialog.ts:135
+msgid "The date must be in the format YYYY-MM-DD."
+msgstr ""
+
+#: src/frontends/desktop/views/filing-event-dialog.ts:204
+#: src/frontends/desktop/views/frist-erledigen-dialog.ts:171
+msgid "Could not record: {error}"
+msgstr ""
+
 #: src/frontends/desktop/views/forderungen-view.blp:23
 msgid "Loading receivables …"
 msgstr ""
@@ -9668,105 +9810,132 @@ msgstr ""
 msgid "Trend: {trend}"
 msgstr ""
 
-#: src/frontends/desktop/views/fristen-view.ts:40
+#: src/frontends/desktop/views/fristen-view.ts:46
 msgid "overdue"
 msgstr ""
 
-#: src/frontends/desktop/views/fristen-view.ts:40
+#: src/frontends/desktop/views/fristen-view.ts:46
 msgid "overdue by {n} day"
 msgid_plural "overdue by {n} days"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/frontends/desktop/views/fristen-view.ts:44
+#: src/frontends/desktop/views/fristen-view.ts:50
 msgid "no deadline"
 msgstr ""
 
-#: src/frontends/desktop/views/fristen-view.ts:45
+#: src/frontends/desktop/views/fristen-view.ts:51
 msgid "due today"
 msgstr ""
 
-#: src/frontends/desktop/views/fristen-view.ts:46
+#: src/frontends/desktop/views/fristen-view.ts:52
 msgid "due tomorrow"
 msgstr ""
 
-#: src/frontends/desktop/views/fristen-view.ts:49
+#: src/frontends/desktop/views/fristen-view.ts:55
 #: src/frontends/desktop/views/rechnungen-view.ts:324
 msgid "in {n} day"
 msgid_plural "in {n} days"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/frontends/desktop/views/fristen-view.ts:62
-#: src/frontends/desktop/views/fristen-view.ts:296
+#: src/frontends/desktop/views/fristen-view.ts:68
+#: src/frontends/desktop/views/fristen-view.ts:381
 msgid "Deadlines could not be loaded"
 msgstr ""
 
-#: src/frontends/desktop/views/fristen-view.ts:66
+#: src/frontends/desktop/views/fristen-view.ts:72
+msgid "From the tax office"
+msgstr ""
+
+#: src/frontends/desktop/views/fristen-view.ts:73
 msgid "Open tax payments"
 msgstr ""
 
-#: src/frontends/desktop/views/fristen-view.ts:67
+#: src/frontends/desktop/views/fristen-view.ts:74
 msgid "Upcoming tax dates"
 msgstr ""
 
-#: src/frontends/desktop/views/fristen-view.ts:68
+#: src/frontends/desktop/views/fristen-view.ts:75
 msgid "Open items"
 msgstr ""
 
-#: src/frontends/desktop/views/fristen-view.ts:90
+#: src/frontends/desktop/views/fristen-view.ts:100
 msgid "Loading deadlines …"
 msgstr ""
 
-#: src/frontends/desktop/views/fristen-view.ts:139
+#: src/frontends/desktop/views/fristen-view.ts:159
 msgid "Could not be loaded"
 msgstr ""
 
-#: src/frontends/desktop/views/fristen-view.ts:151
+#: src/frontends/desktop/views/fristen-view.ts:171
+msgid ""
+"Letters and notices about filed returns, and what to do differently in the "
+"next one. The end of an objection period is estimated — check the "
+"instructions in the notice."
+msgstr ""
+
+#: src/frontends/desktop/views/fristen-view.ts:179
+msgid "Nothing to answer or check"
+msgstr ""
+
+#: src/frontends/desktop/views/fristen-view.ts:202
+#: src/frontends/desktop/views/setup-assistant.ts:653
+#: src/frontends/desktop/views/transactions-view.ts:373
+#: src/frontends/desktop/widgets/ai-job-dialog.ts:135
+msgid "Done"
+msgstr ""
+
+#: src/frontends/desktop/views/fristen-view.ts:223
+msgid "Marked as done"
+msgstr ""
+
+#: src/frontends/desktop/views/fristen-view.ts:226
+#: src/frontends/desktop/views/herleitung-dialog.ts:464
+#: src/frontends/desktop/views/projekt-detail-dialog.ts:294
+#: src/frontends/desktop/views/vertrag-detail-dialog.ts:442
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:390
+msgid "Could not save"
+msgstr ""
+
+#: src/frontends/desktop/views/fristen-view.ts:236
 msgid ""
 "Filed, but not yet recorded as paid. Amounts and dates are estimated from "
 "the rules — check them against the notice and the bank statement."
 msgstr ""
 
-#: src/frontends/desktop/views/fristen-view.ts:159
+#: src/frontends/desktop/views/fristen-view.ts:244
 msgid "No open tax payments"
 msgstr ""
 
-#: src/frontends/desktop/views/fristen-view.ts:177
+#: src/frontends/desktop/views/fristen-view.ts:262
 msgid "Paid"
 msgstr ""
 
-#: src/frontends/desktop/views/fristen-view.ts:199
+#: src/frontends/desktop/views/fristen-view.ts:284
 msgid ""
 "Standard deadlines from the entities’ master data — not yet recorded as "
 "filed."
 msgstr ""
 
-#: src/frontends/desktop/views/fristen-view.ts:206
+#: src/frontends/desktop/views/fristen-view.ts:291
 msgid "No upcoming tax dates"
 msgstr ""
 
-#: src/frontends/desktop/views/fristen-view.ts:220
+#: src/frontends/desktop/views/fristen-view.ts:305
 msgid "Filed"
 msgstr ""
 
-#: src/frontends/desktop/views/fristen-view.ts:240
+#: src/frontends/desktop/views/fristen-view.ts:325
 msgid "Receipts with payment status “open”."
 msgstr ""
 
-#: src/frontends/desktop/views/fristen-view.ts:246
+#: src/frontends/desktop/views/fristen-view.ts:331
 msgid "No open items"
 msgstr ""
 
 #: src/frontends/desktop/views/frist-erledigen-dialog.ts:60
 msgid "Transfer ticket / receipt"
-msgstr ""
-
-#: src/frontends/desktop/views/frist-erledigen-dialog.ts:61
-#: src/frontends/desktop/views/projekt-form-dialog.ts:130
-#: src/frontends/desktop/views/projekt-form-dialog.ts:131
-msgctxt "project"
-msgid "Note"
 msgstr ""
 
 #: src/frontends/desktop/views/frist-erledigen-dialog.ts:70
@@ -9812,15 +9981,6 @@ msgstr ""
 msgid "Payment receipt"
 msgstr ""
 
-#: src/frontends/desktop/views/frist-erledigen-dialog.ts:135
-msgid "The date must be in the format YYYY-MM-DD."
-msgstr ""
-
-#: src/frontends/desktop/views/frist-erledigen-dialog.ts:140
-msgid ""
-"The amount is not a number — please check (comma as the decimal separator)."
-msgstr ""
-
 #: src/frontends/desktop/views/frist-erledigen-dialog.ts:151
 msgid "Transfer ticket: {reference}"
 msgstr ""
@@ -9835,10 +9995,6 @@ msgstr ""
 
 #: src/frontends/desktop/views/frist-erledigen-dialog.ts:168
 msgid "Recorded as paid"
-msgstr ""
-
-#: src/frontends/desktop/views/frist-erledigen-dialog.ts:171
-msgid "Could not record: {error}"
 msgstr ""
 
 #: src/frontends/desktop/views/herleitung-dialog.blp:7
@@ -9945,13 +10101,6 @@ msgstr ""
 
 #: src/frontends/desktop/views/herleitung-dialog.ts:460
 msgid "Booking updated"
-msgstr ""
-
-#: src/frontends/desktop/views/herleitung-dialog.ts:464
-#: src/frontends/desktop/views/projekt-detail-dialog.ts:294
-#: src/frontends/desktop/views/vertrag-detail-dialog.ts:442
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:390
-msgid "Could not save"
 msgstr ""
 
 #: src/frontends/desktop/views/herleitung-dialog.ts:472
@@ -10094,48 +10243,48 @@ msgstr ""
 msgid "Decision"
 msgstr ""
 
-#: src/frontends/desktop/views/hinweis-handlung.ts:69
+#: src/frontends/desktop/views/hinweis-handlung.ts:70
 msgid "Checked, nothing found: {what}"
 msgstr ""
 
-#: src/frontends/desktop/views/hinweis-handlung.ts:70
+#: src/frontends/desktop/views/hinweis-handlung.ts:71
 msgid "Checked, nothing found"
 msgstr ""
 
-#: src/frontends/desktop/views/hinweis-handlung.ts:72
+#: src/frontends/desktop/views/hinweis-handlung.ts:73
 msgid "Not checkable because {reason}"
 msgstr ""
 
-#: src/frontends/desktop/views/hinweis-handlung.ts:72
+#: src/frontends/desktop/views/hinweis-handlung.ts:73
 msgid "Not checkable"
 msgstr ""
 
-#: src/frontends/desktop/views/hinweis-handlung.ts:80
+#: src/frontends/desktop/views/hinweis-handlung.ts:81
 msgid "The transaction was not found in this year."
 msgstr ""
 
-#: src/frontends/desktop/views/hinweis-handlung.ts:109
+#: src/frontends/desktop/views/hinweis-handlung.ts:110
 #: src/frontends/desktop/views/home-view.ts:404
 msgid "The invoice was not found."
 msgstr ""
 
-#: src/frontends/desktop/views/hinweis-handlung.ts:119
+#: src/frontends/desktop/views/hinweis-handlung.ts:120
 msgid "The receipt was not found in this year."
 msgstr ""
 
-#: src/frontends/desktop/views/hinweis-handlung.ts:152
+#: src/frontends/desktop/views/hinweis-handlung.ts:153
 msgid "Marked as fine"
 msgstr ""
 
-#: src/frontends/desktop/views/hinweis-handlung.ts:241
+#: src/frontends/desktop/views/hinweis-handlung.ts:242
 msgid "Could not open"
 msgstr ""
 
-#: src/frontends/desktop/views/hinweis-handlung.ts:255
+#: src/frontends/desktop/views/hinweis-handlung.ts:256
 msgid "What does this mean?"
 msgstr ""
 
-#: src/frontends/desktop/views/hinweis-handlung.ts:300
+#: src/frontends/desktop/views/hinweis-handlung.ts:301
 #: src/frontends/desktop/views/offene-belege-view.ts:178
 msgid "and {n} more"
 msgid_plural "and {n} more"
@@ -13213,12 +13362,6 @@ msgstr ""
 msgid "German tax features off"
 msgstr ""
 
-#: src/frontends/desktop/views/setup-assistant.ts:653
-#: src/frontends/desktop/views/transactions-view.ts:373
-#: src/frontends/desktop/widgets/ai-job-dialog.ts:135
-msgid "Done"
-msgstr ""
-
 #: src/frontends/desktop/views/setup-assistant.ts:654
 #: src/frontends/desktop/window.blp:306
 msgid "Finish setup"
@@ -13545,10 +13688,6 @@ msgstr ""
 
 #: src/frontends/desktop/views/support-dialog.ts:36
 msgid "Not Now"
-msgstr ""
-
-#: src/frontends/desktop/views/tab-hub.ts:209
-msgid "Tax return"
 msgstr ""
 
 #: src/frontends/desktop/views/tab-hub.ts:212

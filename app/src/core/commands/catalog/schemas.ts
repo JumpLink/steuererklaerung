@@ -15,6 +15,8 @@
 
 import { z } from 'zod';
 
+import { FILING_EVENT_TYPES } from '@steuererklaerung/store';
+
 import { IMPORT_FORMATS } from '../../actions/accounts.ts';
 import { FILING_FORMS } from '../../actions/elster/filing-keys.ts';
 import { EstKindSchema } from '../../config/schema/est.ts';
@@ -123,6 +125,40 @@ export const attachFilingDocumentInput = filingKeyInput.extend({
         .optional()
         .describe('Role of the document (default: sonstiges).'),
     note: z.string().nullable().optional().describe('A free-text note.'),
+});
+
+const isoDateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+
+/** One entry of a filing's timeline. */
+export const filingEventInput = filingKeyInput.extend({
+    type: z
+        .enum(FILING_EVENT_TYPES)
+        .describe(
+            'query = the tax office asks something; notice = the Bescheid; next-year = what the next return has to do differently.',
+        ),
+    date: isoDateSchema.describe('The date on the letter or notice (YYYY-MM-DD); for a note, today.'),
+    dueDate: isoDateSchema
+        .optional()
+        .describe(
+            'Answer or object by this day (YYYY-MM-DD). Omitted for a notice from 2025 on, the end of the objection period is estimated from its date.',
+        ),
+    documentRef: z.string().min(1).optional().describe('The letter, for example "paperless:2777".'),
+    note: z.string().optional().describe('A short text without amounts or personal data. Required for next-year.'),
+    assessedAmount: z
+        .number()
+        .optional()
+        .describe('Only for a notice: the assessed amount in EUR (signed, negative = refund).'),
+});
+
+/** What can change on an entry of a filing's timeline. */
+export const updateFilingEventInput = z.object({
+    id: z.string().min(1).describe('The entry, by its id from list_filing_events.'),
+    dueDate: isoDateSchema.nullable().optional().describe('The new deadline (YYYY-MM-DD), or null for none.'),
+    note: z.string().nullable().optional().describe('The new text. Omit to keep it.'),
+    closedAt: isoDateSchema
+        .nullable()
+        .optional()
+        .describe('The day it was dealt with (YYYY-MM-DD), or null to open it again.'),
 });
 
 /** One document↔filing link to take away. */
