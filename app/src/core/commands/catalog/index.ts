@@ -1010,17 +1010,22 @@ define(
         name: 'delete_receipt',
         group: 'dms',
         description:
-            "Delete a receipt that should not be there: the wrong file, a duplicate, a test. Refused while it belongs to a transaction, an invoice, a tax return or a contract, and in a locked year. The built-in DMS deletes the file for good; Paperless moves the document to its trash. The call waits for the person's approval.",
+            "Delete a receipt that should not be there: the wrong file, a duplicate, a test. Refused while it belongs to a transaction, an invoice, a tax return or a contract, and in a locked year. The built-in DMS takes it out of this entity and deletes the file for good when no other entity has it (`keptBy` names the ones that do); Paperless moves the document to its trash. The call waits for the person's approval.",
         schemaVersion: 1,
         input: z.object({
             entityId: s.entityIdSchema.describe('The entity (workspace) the receipt belongs to.'),
             documentId: s.documentIdSchema.describe('The id of the document in the DMS (a number for Paperless).'),
+            expectKept: z
+                .boolean()
+                .optional()
+                .describe('Refuse when no other entity has the file, so that it cannot go for good.'),
         }),
         approval: true,
-        approvalReason: 'The built-in DMS deletes the file for good, so the person decides whether it goes.',
+        approvalReason:
+            'The built-in DMS deletes the file for good once no other entity has it, so the person decides whether it goes.',
         effects: 'external',
         onCopy: 'live',
-        run: (input) => deleteReceipt(providerFor(input.entityId), input.entityId, input.documentId),
+        run: (input) => deleteReceipt(providerFor(input.entityId), input.entityId, input.documentId, input.expectKept),
     }),
 );
 

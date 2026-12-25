@@ -36,14 +36,16 @@ export default async () => {
             main.write('config/invoices/2026/r1.pdf', '%PDF-1.4');
             main.write('store/konto.ndjson', '{"id":"t1"}\n');
             main.write('store/documents/muster/ab/abc.pdf', 'beleg');
-            main.ledger((db) =>
-                db
-                    .prepare(
+            // One file that two entities have.
+            main.ledger((db) => {
+                for (const entity of ['muster', 'verein']) {
+                    db.prepare(
                         `INSERT INTO documents (id, entity_id, title, created, added, filename, file_path, created_by)
-                         VALUES ('abc', 'muster', 'Beleg', '2026-01-01', '2026-01-01', 'abc.pdf', ?, 'test')`,
-                    )
-                    .run(join(main.sources.storeDir, 'documents', 'muster', 'ab', 'abc.pdf')),
-            );
+                         VALUES ('abc', ?, 'Beleg', '2026-01-01', '2026-01-01', 'abc.pdf', ?, 'test')`,
+                    ).run(entity, join(main.sources.storeDir, 'documents', 'muster', 'ab', 'abc.pdf'));
+                }
+                db.exec("INSERT INTO document_links (document_id, entity_id, tx_id) VALUES ('abc', 'verein', 't1')");
+            });
             return main;
         };
 
@@ -72,11 +74,18 @@ export default async () => {
             expect(laptop.read('store/alt.ndjson')).toBe(null);
             expect(laptop.ledger((db) => listApprovals(db)).length).toBe(1);
             // The document is found on this device.
-            const path = laptop.ledger((db) => db.prepare('SELECT file_path FROM documents').get()) as {
-                file_path: string;
-            };
-            expect(path.file_path).toBe(join(laptop.sources.storeDir, 'documents', 'muster', 'ab', 'abc.pdf'));
-            expect(readFileSync(path.file_path, 'utf-8')).toBe('beleg');
+            const file = join(laptop.sources.storeDir, 'documents', 'muster', 'ab', 'abc.pdf');
+            const rows = laptop.ledger((db) =>
+                db.prepare('SELECT entity_id, file_path FROM documents ORDER BY entity_id').all(),
+            ) as { entity_id: string; file_path: string }[];
+            expect(rows.map((r) => [r.entity_id, r.file_path])).toStrictEqual([
+                ['muster', file],
+                ['verein', file],
+            ]);
+            expect(readFileSync(file, 'utf-8')).toBe('beleg');
+            expect(laptop.ledger((db) => db.prepare('SELECT entity_id FROM document_links').get()?.entity_id)).toBe(
+                'verein',
+            );
 
             main.contact('c2', 'Max Muster');
             expect(await until(() => laptop.state.version === 2)).toBe(true);

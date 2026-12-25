@@ -5,6 +5,10 @@
  * `<store>/documents/<entityId>/<sha[0:2]>/<sha>.<ext>`; metadata, the tx-links and the
  * OCR text live in the `documents` / `document_links` / `document_ocr` tables.
  *
+ * A file can belong to several entities. It then lies on disk once (in the folder of the entity that
+ * stored it first), and each entity has its own row with its own metadata and links. Removing takes
+ * one row away; the file and its text go with the last one.
+ *
  * Metadata (incl. the OCR full text) is filled by the AI — see src/dms/extract.ts — so
  * there is no local OCR dependency. Linking a receipt to a booked transaction is gated by
  * the GoBD period lock, derived from the transaction's own account/year.
@@ -12,14 +16,16 @@
 
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync, unlinkSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join, sep } from 'node:path';
 import {
     assertStoreWritable,
     getStoreDir,
     entityForAccountKey,
     getPeriodStatus,
     searchTransactions,
+    withFileLock,
     withLedger,
+    withTransaction,
     type LedgerDatabase,
 } from '@steuererklaerung/store';
 import type {
@@ -38,6 +44,14 @@ import { renderPdfThumbnail } from './pdf-thumb.ts';
 /** Directory holding every built-in DMS file (per entity), under the gitignored store. */
 function documentsRoot(): string {
     return join(getStoreDir(), 'documents');
+}
+
+/**
+ * One program at a time adds or removes files: between "nobody has it" and deleting it, another one must
+ * not take the file for its own entity.
+ */
+function withDocumentFiles<T>(fn: () => T): T {
+    return withFileLock(documentsRoot(), fn);
 }
 
 /** Sanitised file extension from the filename, else derived from the MIME type. */
@@ -67,6 +81,7 @@ interface DocRow {
     vat: number | null;
     tags: string | null;
     tx_ids: string | null;
+    also_in: string | null;
     ocr_text: string | null;
     ocr_source: string | null;
     invoice_kind: string | null;
@@ -132,6 +147,7 @@ function rowToDoc(r: DocRow): DmsDocument {
         gross: r.gross,
         vat: r.vat,
         linkedTxIds: r.tx_ids ? r.tx_ids.split(',').filter(Boolean) : [],
+        alsoIn: r.also_in ? r.also_in.split(',').sort() : [],
         mimeType: r.mime_type,
         pageCount: null,
         ocrText: r.ocr_text,
@@ -149,18 +165,11 @@ function rowToDoc(r: DocRow): DmsDocument {
 }
 
 const SELECT_DOC = `SELECT d.*,
-     (SELECT GROUP_CONCAT(tx_id) FROM document_links WHERE document_id = d.id) AS tx_ids,
+     (SELECT GROUP_CONCAT(tx_id) FROM document_links WHERE document_id = d.id AND entity_id = d.entity_id) AS tx_ids,
+     (SELECT GROUP_CONCAT(entity_id) FROM documents WHERE id = d.id AND entity_id <> d.entity_id) AS also_in,
      ocr.text AS ocr_text, ocr.source AS ocr_source
    FROM documents d
    LEFT JOIN document_ocr ocr ON ocr.dms = 'builtin' AND ocr.doc_id = d.id`;
-
-/** The file is already a document of another entity (the content hash is the id over all entities). */
-export class DocumentOfOtherEntityError extends Error {
-    constructor(readonly ownerEntityId: string) {
-        super(`Dieses Dokument gehört schon zur Entität '${ownerEntityId}'.`);
-        this.name = 'DocumentOfOtherEntityError';
-    }
-}
 
 export class BuiltinDmsProvider implements DmsProvider {
     readonly kind = 'builtin' as const;
@@ -273,50 +282,56 @@ export class BuiltinDmsProvider implements DmsProvider {
         assertStoreWritable(); // before the file: a refused row would leave it behind
         const bytes = input.bytes instanceof Buffer ? input.bytes : Buffer.from(input.bytes);
         const sha = createHash('sha256').update(bytes).digest('hex');
-        // The id is the content hash and is unique over all entities: the same file cannot be a
-        // document of two entities. Refuse before writing, so the other entity's row stays as it is.
-        const owner = this.withDb(
-            (db) => db.prepare('SELECT entity_id FROM documents WHERE id = ?').get(sha) as { entity_id: string } | undefined,
-        )?.entity_id;
-        if (owner && owner !== this.entityId) throw new DocumentOfOtherEntityError(owner);
-        const ext = extOf(input.filename, input.mimeType);
-        const dir = join(documentsRoot(), this.entityId, sha.slice(0, 2));
-        if (!existsSync(dir)) mkdirSync(dir, { recursive: true });
-        const filePath = join(dir, `${sha}.${ext}`);
-        writeFileSync(filePath, bytes);
         const today = new Date().toISOString().slice(0, 10);
         const created = input.created ?? today; // land an un-analyzed upload in the viewed year
         const at = new Date().toISOString();
-        this.withDb((db) => {
-            // Content-addressed: re-uploading the same bytes updates the same row (natural dedup).
-            db.prepare(
-                `INSERT INTO documents (id, entity_id, title, created, added, filename, mime_type, size_bytes, file_path, created_by, origin)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                 ON CONFLICT(id) DO UPDATE SET filename = excluded.filename, mime_type = excluded.mime_type,
-                   size_bytes = excluded.size_bytes, file_path = excluded.file_path
-                 WHERE documents.entity_id = excluded.entity_id`,
-            ).run(
-                sha,
-                this.entityId,
-                input.filename,
-                created,
-                today,
-                input.filename,
-                input.mimeType ?? null,
-                bytes.length,
-                filePath,
-                input.origin ? input.origin.kind : 'web-upload',
-                input.origin ? JSON.stringify(input.origin) : null,
-            );
-            db.prepare('INSERT INTO audit_log(at, action, detail) VALUES(?, ?, ?)').run(
-                at,
-                'dms_store',
-                JSON.stringify({ entity: this.entityId, id: sha, filename: input.filename }),
-            );
+        withDocumentFiles(() => {
+            const filePath =
+                this.sharedPath(sha) ??
+                join(documentsRoot(), this.entityId, sha.slice(0, 2), `${sha}.${extOf(input.filename, input.mimeType)}`);
+            mkdirSync(dirname(filePath), { recursive: true });
+            writeFileSync(filePath, bytes);
+            this.withDb((db) => {
+                // Content-addressed: re-uploading the same bytes updates the same row (natural dedup).
+                db.prepare(
+                    `INSERT INTO documents (id, entity_id, title, created, added, filename, mime_type, size_bytes, file_path, created_by, origin)
+                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                     ON CONFLICT(id, entity_id) DO UPDATE SET filename = excluded.filename, mime_type = excluded.mime_type,
+                       size_bytes = excluded.size_bytes, file_path = excluded.file_path`,
+                ).run(
+                    sha,
+                    this.entityId,
+                    input.filename,
+                    created,
+                    today,
+                    input.filename,
+                    input.mimeType ?? null,
+                    bytes.length,
+                    filePath,
+                    input.origin ? input.origin.kind : 'web-upload',
+                    input.origin ? JSON.stringify(input.origin) : null,
+                );
+                // An entity whose file was missing gets it back.
+                db.prepare('UPDATE documents SET file_path = ? WHERE id = ? AND file_path <> ?').run(filePath, sha, filePath);
+                db.prepare('INSERT INTO audit_log(at, action, detail) VALUES(?, ?, ?)').run(
+                    at,
+                    'dms_store',
+                    JSON.stringify({ entity: this.entityId, id: sha, filename: input.filename }),
+                );
+            });
         });
         const doc = await this.get(sha);
         if (!doc) throw new Error('Dokument konnte nach dem Speichern nicht gelesen werden.');
         return doc;
+    }
+
+    /** Where the file lies already, stored by this or another entity. */
+    private sharedPath(sha: string): string | undefined {
+        const rows = this.withDb((db) => db.prepare('SELECT file_path FROM documents WHERE id = ?').all(sha)) as unknown as {
+            file_path: string;
+        }[];
+        const root = `${documentsRoot()}${sep}`;
+        return rows.map((r) => r.file_path).find((path) => path.startsWith(root) && existsSync(path));
     }
 
     async ingest(input: DmsIngestInput): Promise<{ document: DmsDocument; created: boolean }> {
@@ -409,7 +424,7 @@ export class BuiltinDmsProvider implements DmsProvider {
             }
             const exists = db.prepare('SELECT 1 FROM documents WHERE id = ? AND entity_id = ?').get(id, this.entityId);
             if (!exists) throw new Error(`Dokument ${id} nicht gefunden.`);
-            db.prepare('INSERT OR IGNORE INTO document_links (document_id, tx_id) VALUES (?, ?)').run(id, txId);
+            db.prepare('INSERT OR IGNORE INTO document_links (document_id, entity_id, tx_id) VALUES (?, ?, ?)').run(id, this.entityId, txId);
             db.prepare('INSERT INTO audit_log(at, action, detail) VALUES(?, ?, ?)').run(
                 new Date().toISOString(),
                 'dms_link',
@@ -432,7 +447,7 @@ export class BuiltinDmsProvider implements DmsProvider {
             }
             const exists = db.prepare('SELECT 1 FROM documents WHERE id = ? AND entity_id = ?').get(id, this.entityId);
             if (!exists) throw new Error(`Dokument ${id} nicht gefunden.`);
-            db.prepare('DELETE FROM document_links WHERE document_id = ? AND tx_id = ?').run(id, txId);
+            db.prepare('DELETE FROM document_links WHERE document_id = ? AND entity_id = ? AND tx_id = ?').run(id, this.entityId, txId);
             db.prepare('INSERT INTO audit_log(at, action, detail) VALUES(?, ?, ?)').run(
                 new Date().toISOString(),
                 'dms_unlink',
@@ -441,29 +456,33 @@ export class BuiltinDmsProvider implements DmsProvider {
         });
     }
 
-    /** Delete a document and its file for good. */
+    /** Take a document out of this entity; the file goes for good when no other entity has it. */
     async remove(id: string): Promise<void> {
-        const row = this.withDb((db) => {
-            const r = db
-                .prepare('SELECT file_path FROM documents WHERE id = ? AND entity_id = ?')
-                .get(id, this.entityId) as { file_path: string } | undefined;
-            if (r) {
-                db.prepare('DELETE FROM documents WHERE id = ? AND entity_id = ?').run(id, this.entityId);
-                db.prepare("DELETE FROM document_ocr WHERE dms = 'builtin' AND doc_id = ?").run(id);
-                db.prepare('INSERT INTO audit_log(at, action, detail) VALUES(?, ?, ?)').run(
-                    new Date().toISOString(),
-                    'dms_remove',
-                    JSON.stringify({ entity: this.entityId, id }),
-                );
-            }
-            return r;
-        });
-        if (row?.file_path && existsSync(row.file_path)) {
+        withDocumentFiles(() => {
+            const unused = this.withDb((db) => withTransaction(db, () => this.removeRow(db, id)));
+            if (!unused || !existsSync(unused)) return;
             try {
-                unlinkSync(row.file_path);
+                unlinkSync(unused);
             } catch {
                 /* best-effort */
             }
-        }
+        });
+    }
+
+    /** Delete this entity's row. Returns the path of the file when nobody has it any more. */
+    private removeRow(db: LedgerDatabase, id: string): string | null {
+        const row = db
+            .prepare('SELECT file_path FROM documents WHERE id = ? AND entity_id = ?')
+            .get(id, this.entityId) as { file_path: string } | undefined;
+        if (!row) return null;
+        db.prepare('DELETE FROM documents WHERE id = ? AND entity_id = ?').run(id, this.entityId);
+        const kept = db.prepare('SELECT 1 FROM documents WHERE id = ? LIMIT 1').get(id) !== undefined;
+        if (!kept) db.prepare("DELETE FROM document_ocr WHERE dms = 'builtin' AND doc_id = ?").run(id);
+        db.prepare('INSERT INTO audit_log(at, action, detail) VALUES(?, ?, ?)').run(
+            new Date().toISOString(),
+            'dms_remove',
+            JSON.stringify({ entity: this.entityId, id, fileKept: kept }),
+        );
+        return kept ? null : row.file_path;
     }
 }

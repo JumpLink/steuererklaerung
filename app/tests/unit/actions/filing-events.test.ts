@@ -122,7 +122,7 @@ export default async () => {
             const db = openLedger(ledgerDbPath());
             migrate(db);
             db.exec('DELETE FROM filing_documents');
-            expect(documentUse(db, 'paperless', '7')).toBe('filing');
+            expect(documentUse(db, 'paperless', '7', EST.entityId)).toBe('filing');
             db.close();
         });
 

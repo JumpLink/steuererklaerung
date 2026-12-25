@@ -25,6 +25,7 @@ import {
     sharedFiles,
     tableNames,
     vaultTarget,
+    type DocumentPath,
     type SnapshotList,
 } from './snapshot.ts';
 import { VaultError } from './state.ts';
@@ -57,12 +58,12 @@ function prepareLedger(file: string, sources: BackupSources): void {
     const db = openLedger(file);
     try {
         migrate(db);
-        const rows = db.prepare('SELECT id, file_path FROM documents').all() as { id: string; file_path: string }[];
-        const update = db.prepare('UPDATE documents SET file_path = ? WHERE id = ?');
-        for (const { id, file_path } of rows) {
+        const rows = db.prepare('SELECT id, entity_id, file_path FROM documents').all() as unknown as DocumentPath[];
+        const update = db.prepare('UPDATE documents SET file_path = ? WHERE id = ? AND entity_id = ?');
+        for (const { id, entity_id, file_path } of rows) {
             // Any other path names a file of the main device, or one this device must not touch for it.
             const here = file_path.startsWith(DOCUMENTS_PREFIX) ? vaultTarget(`store/${file_path}`, sources) : '';
-            update.run(here, id);
+            update.run(here, id, entity_id);
         }
         db.exec('PRAGMA journal_mode = DELETE;');
     } finally {

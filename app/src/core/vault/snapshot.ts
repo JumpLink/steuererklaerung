@@ -195,6 +195,13 @@ export class HashCache {
     }
 }
 
+/** Where a row of `documents` says its file is. */
+export interface DocumentPath {
+    id: string;
+    entity_id: string;
+    file_path: string;
+}
+
 /** Copy the ledger, without the rows of this device and with document paths any device can use. */
 function stageLedger(sources: BackupSources, dest: string): void {
     snapshotDatabase(sources.ledgerPath, dest);
@@ -204,11 +211,13 @@ function stageLedger(sources: BackupSources, dest: string): void {
         for (const table of DEVICE_TABLES) if (tables.includes(table)) db.exec(`DELETE FROM ${quoted(table)}`);
         if (tables.includes('documents')) {
             const prefix = `${join(sources.storeDir, 'documents')}${sep}`;
-            const update = db.prepare('UPDATE documents SET file_path = ? WHERE id = ?');
-            const rows = db.prepare('SELECT id, file_path FROM documents').all() as { id: string; file_path: string }[];
-            for (const { id, file_path } of rows) {
+            const update = db.prepare('UPDATE documents SET file_path = ? WHERE id = ? AND entity_id = ?');
+            const rows = db
+                .prepare('SELECT id, entity_id, file_path FROM documents')
+                .all() as unknown as DocumentPath[];
+            for (const { id, entity_id, file_path } of rows) {
                 if (!file_path.startsWith(prefix)) continue;
-                update.run(DOCUMENTS_PREFIX + file_path.slice(prefix.length).split(sep).join('/'), id);
+                update.run(DOCUMENTS_PREFIX + file_path.slice(prefix.length).split(sep).join('/'), id, entity_id);
             }
         }
         db.exec('VACUUM');

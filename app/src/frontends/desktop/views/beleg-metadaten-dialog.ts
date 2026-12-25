@@ -29,6 +29,7 @@ import {
     VAT_RATES,
     validateReceiptMetadata,
 } from '../../../core/actions/documents.ts';
+import { entityNames } from '../../../core/actions/steuerzahlungen.ts';
 import { runAction } from '../../../core/commands/catalog/run.ts';
 import { confirmDialog } from './dialogs.ts';
 import type { DmsDocument } from '../../../core/presenters/belege.ts';
@@ -171,6 +172,14 @@ export class BhBelegMetadatenDialog extends Adw.Dialog {
         identity.add(this.direction);
         identity.add(this.documentType);
         identity.add(this.category);
+        if (this.doc.alsoIn?.length) {
+            const row = new Adw.ActionRow({
+                title: _('Also in'),
+                subtitle: markup(entityNames(this.doc.alsoIn)),
+                cssClasses: ['property'],
+            });
+            identity.add(row);
+        }
         box.append(identity);
 
         box.append(this.ruleGroup());
@@ -388,25 +397,42 @@ export class BhBelegMetadatenDialog extends Adw.Dialog {
     }
 
     private async onDelete(): Promise<void> {
-        const confirmed = await confirmDialog(this, {
-            heading: _('Delete receipt?'),
-            body: fmt(
-                _(
-                    '“{title}” is deleted for good. Delete only files that do not belong here, such as a duplicate or a wrong upload. Business receipts have to be kept.',
-                ),
-                { title: this.doc.title ?? _('Untitled') },
-            ),
-            confirmLabel: _('Delete for good'),
-            destructive: true,
-        });
+        const title = this.doc.title ?? _('Untitled');
+        const keptBy = this.doc.alsoIn ?? [];
+        const confirmed = await confirmDialog(
+            this,
+            keptBy.length > 0
+                ? {
+                      heading: _('Remove receipt from this entity?'),
+                      body: fmt(
+                          _(
+                              '“{title}” is removed from {entity}, with the details entered here. The file stays with: {others}.',
+                          ),
+                          { title, entity: this.entity.name, others: entityNames(keptBy) },
+                      ),
+                      confirmLabel: _('Remove'),
+                      destructive: true,
+                  }
+                : {
+                      heading: _('Delete receipt?'),
+                      body: fmt(
+                          _(
+                              '“{title}” is deleted for good. Delete only files that do not belong here, such as a duplicate or a wrong upload. Business receipts have to be kept.',
+                          ),
+                          { title },
+                      ),
+                      confirmLabel: _('Delete for good'),
+                      destructive: true,
+                  },
+        );
         if (!confirmed) return;
         try {
             await runAction(
                 'delete_receipt',
-                { entityId: this.entity.id, documentId: this.doc.id },
+                { entityId: this.entity.id, documentId: this.doc.id, expectKept: keptBy.length > 0 },
                 { origin: 'desktop' },
             );
-            this.done(_('Receipt deleted'), true);
+            this.done(keptBy.length > 0 ? _('Receipt removed from this entity') : _('Receipt deleted'), true);
             this.close();
         } catch (err) {
             this.warn(errorText(err));

@@ -47,7 +47,7 @@ export default async () => {
             await dms.setMetadata(doc.id, { ocrText: 'text' });
             expect(files().length).toBe(1);
             const result = await deleteReceipt(dms, 'gbr', doc.id);
-            expect(result).toStrictEqual({ id: doc.id, title: 'x.pdf', restorable: false });
+            expect(result).toStrictEqual({ id: doc.id, title: 'x.pdf', restorable: false, keptBy: [] });
             expect(await dms.get(doc.id)).toBeNull();
             expect(files().length).toBe(0);
             sql((db) => {
@@ -110,6 +110,41 @@ export default async () => {
             );
             expect(existsSync(join(dir, 'documents'))).toBe(true);
             expect(await dms.get(doc.id)).not.toBeNull();
+        });
+
+        await it('takes a shared receipt out of one entity and deletes the file with the last one', async () => {
+            const privat = new BuiltinDmsProvider('privat');
+            await privat.store({ bytes: Buffer.from('%PDF-1.4 x'), filename: 'x.pdf', created: '2025-03-01' });
+            // The year is locked for the GbR only: it keeps its receipt, and with it the file.
+            sql((db) => lockPeriod(db, 'artcode', 2025, AT));
+            await refuses('The year 2025 is locked');
+            expect((await deleteReceipt(privat, 'privat', doc.id, true)).keptBy).toStrictEqual(['gbr']);
+            expect(await privat.get(doc.id)).toBeNull();
+            expect(await dms.get(doc.id)).not.toBeNull();
+            expect(files().length).toBe(1);
+        });
+
+        await it('does not delete for good what the person was told another entity keeps', async () => {
+            await expect(deleteReceipt(dms, 'gbr', doc.id, true)).rejects.toThrow('deleted for good');
+            expect(files().length).toBe(1);
+        });
+
+        await it('asks only for the uses of the own entity, and of those that have no copy', async () => {
+            const privat = new BuiltinDmsProvider('privat');
+            await privat.store({ bytes: Buffer.from('%PDF-1.4 x'), filename: 'x.pdf', created: '2025-03-01' });
+            const filingOf = (entity: string) =>
+                sql((db) => {
+                    db.prepare('DELETE FROM filing_documents').run();
+                    db.prepare(
+                        `INSERT INTO filing_documents (entity_id, kind, period, document_ref, created_at) VALUES (?, 'est', '2025', ?, '${AT}')`,
+                    ).run(entity, doc.id);
+                });
+            filingOf('gbr');
+            await refuses('belongs to a tax return');
+            filingOf('jumplink'); // has no copy of its own, so it relies on this one
+            await refuses('belongs to a tax return');
+            filingOf('privat');
+            expect((await deleteReceipt(dms, 'gbr', doc.id)).keptBy).toStrictEqual(['privat']);
         });
 
         await it('moves a Paperless document to its trash, unless a decision was read from it', async () => {

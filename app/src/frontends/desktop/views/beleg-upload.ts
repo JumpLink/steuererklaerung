@@ -20,7 +20,9 @@ import { readFileSync } from 'node:fs';
 import { basename } from 'node:path';
 
 import { RECEIPT_FORMATS_LABEL, RECEIPT_PATTERNS } from '../../../core/actions/documents.ts';
+import { entityNames } from '../../../core/actions/steuerzahlungen.ts';
 import { runAction } from '../../../core/commands/catalog/run.ts';
+import type { DmsDocument } from '../../../core/presenters/belege.ts';
 import type { AppEntity } from '../entities.ts';
 import { markup } from './util.ts';
 import { _, _n, fmt } from '../i18n.ts';
@@ -29,6 +31,8 @@ import { errorText } from '../error-text.ts';
 export interface UploadOutcome {
     stored: number;
     failed: Array<{ filename: string; reason: string }>;
+    /** Entities that have one of the stored files too. */
+    alsoIn: string[];
 }
 
 /**
@@ -57,11 +61,11 @@ async function storeReceipts(
     year: number,
     opts: { linkTxId?: string } = {},
 ): Promise<UploadOutcome> {
-    const outcome: UploadOutcome = { stored: 0, failed: [] };
+    const outcome: UploadOutcome = { stored: 0, failed: [], alsoIn: [] };
     for (const path of paths) {
         const filename = basename(path);
         try {
-            await runAction(
+            const doc = (await runAction(
                 'store_receipt',
                 {
                     entityId: entity.id,
@@ -71,8 +75,9 @@ async function storeReceipts(
                     linkTxId: opts.linkTxId,
                 },
                 { origin: 'desktop' },
-            );
+            )) as DmsDocument;
             outcome.stored++;
+            outcome.alsoIn = [...new Set([...outcome.alsoIn, ...(doc.alsoIn ?? [])])];
         } catch (err) {
             outcome.failed.push({ filename, reason: errorText(err) });
         }
@@ -101,7 +106,7 @@ export function acceptDroppedReceipts(
         if (files.paths.length + files.failed.length === 0) return false;
         onDrop(async (entity, year) => {
             const outcome = await storeReceipts(files.paths, entity, year);
-            return { stored: outcome.stored, failed: [...files.failed, ...outcome.failed] };
+            return { ...outcome, failed: [...files.failed, ...outcome.failed] };
         });
         return true;
     });
@@ -159,6 +164,13 @@ async function pickReceiptFiles(parent: Gtk.Window): Promise<string[]> {
 
 /** One line summarising an upload, for a toast. */
 export function summarizeUpload(outcome: UploadOutcome): string {
+    if (outcome.alsoIn.length > 0) {
+        // Worth a word: the same receipt must not be deducted twice.
+        return fmt(_('{message}. Also in: {entities}'), {
+            message: summarizeUpload({ ...outcome, alsoIn: [] }),
+            entities: entityNames(outcome.alsoIn),
+        });
+    }
     if (outcome.failed.length === 0) {
         return fmt(_n('{n} receipt added', '{n} receipts added', outcome.stored), { n: outcome.stored });
     }
