@@ -12,6 +12,8 @@ export interface DraftPage {
     readonly photo: Picture;
     /** What the search for the paper gave; null when it found none. */
     readonly found: Corners | null;
+    /** A photo without a paper in sight: the person has to place the corners. */
+    readonly unsure: boolean;
     edit: PageEdit;
 }
 
@@ -35,12 +37,16 @@ export class ScanDraft {
         }
     }
 
-    /** Add a photo as the last page. It takes over the look of the page before it. */
-    async add(file: string | Uint8Array): Promise<DraftPage> {
+    /**
+     * Add a photo as the last page. It takes over the look of the page before it. A page from a scanner
+     * is `whole`: it has no table around it, and what looks like a paper on it may be a part of the page.
+     */
+    async add(file: string | Uint8Array, { whole = false } = {}): Promise<DraftPage> {
         const id = `page-${++this.count}`;
         const { photo, corners } = await this.ask((api) => api.open(id, file));
         const look = this.pages.at(-1)?.edit.look ?? 'colour';
-        const page: DraftPage = { id, photo, found: corners, edit: { corners: corners ?? WHOLE, turn: 0, look } };
+        const edit = { corners: (!whole && corners) || WHOLE, turn: 0, look } satisfies PageEdit;
+        const page: DraftPage = { id, photo, found: corners, unsure: !whole && !corners, edit };
         this.pages.push(page);
         return page;
     }

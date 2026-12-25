@@ -309,10 +309,11 @@ export class BhDokumenteView extends Adw.Bin {
         if (process.env.STEUER_APP_EDIT_DOC === '1' && shown[0]) this.onEditDocument(shown[0]);
 
         // STEUER_APP_SCAN=<photo>[,<photo>] (dev/testing hook): open the scanner with these photos, once.
+        // `STEUER_APP_SCAN=` opens it with none.
         const photos = process.env.STEUER_APP_SCAN;
-        if (photos) {
+        if (photos !== undefined) {
             delete process.env.STEUER_APP_SCAN;
-            this.onScan(photos.split(','));
+            this.onScan(photos.split(',').filter(Boolean));
         }
 
         // STEUER_APP_AI_JOB_DIALOG=1 (dev/testing hook): open the AI-job runner on a fake run that

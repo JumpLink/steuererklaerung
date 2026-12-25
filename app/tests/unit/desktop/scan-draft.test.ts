@@ -43,6 +43,13 @@ export default async () => {
             expect(second.edit.corners).toStrictEqual(WHOLE);
         });
 
+        await it('keeps the whole page of a scanner, and still offers what was found', async () => {
+            const page = await fake().draft.add('a', { whole: true });
+            expect(page.edit.corners).toStrictEqual(WHOLE);
+            expect(page.found).toStrictEqual(FOUND);
+            expect(page.unsure).toBe(false);
+        });
+
         await it('gives a new page the look of the page before it', async () => {
             const { draft } = fake();
             (await draft.add('a')).edit.look = 'grey';
