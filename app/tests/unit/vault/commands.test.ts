@@ -4,14 +4,16 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { withStoreWrites } from '@steuererklaerung/store';
+import { appendCommand, migrate, openLedger, withStoreWrites } from '@steuererklaerung/store';
 
 import { CATALOG } from '../../../src/core/commands/catalog/index.ts';
 import { uuidv7 } from '../../../src/core/commands/envelope.ts';
 import { revokeDevice } from '../../../src/core/devices/index.ts';
+import { CommandExchange } from '../../../src/core/vault/commands.ts';
 import { becomeMainDevice, discardChange, syncStatus } from '../../../src/core/vault/index.ts';
 import { Outbox, packChange, unpackChange } from '../../../src/core/vault/outbox.ts';
 import { buildsOn } from '../../../src/core/vault/send.ts';
+import { ALONE, vaultStatePath, writeVaultState } from '../../../src/core/vault/state.ts';
 import { Machine, until } from '../../helpers/vault-machine.ts';
 
 const failure = (work: Promise<unknown>): Promise<string> =>
@@ -225,6 +227,72 @@ export default async () => {
     });
 
     await describe('a change on its way', async () => {
+        await it('stays settled when the state that shows it was faster than the answer', async () => {
+            const dir = mkdtempSync(join(tmpdir(), 'steuer-answer-'));
+            const ledgerPath = join(dir, 'ledger.db');
+            const id = uuidv7();
+            const command = {
+                id,
+                device: 'phone',
+                epoch: 0,
+                action: 'x',
+                schema: 1,
+                input: {},
+                origin: 'cli' as const,
+            };
+            const outbox = new Outbox(dir);
+            writeVaultState({ ...ALONE, role: 'client', vaultId: 'v', mainId: 'main' }, vaultStatePath(dir));
+            outbox.put({
+                envelope: command,
+                vaultId: 'v',
+                from: null,
+                kind: 'live',
+                touches: [],
+                dependsOn: [],
+                state: 'queued',
+                answer: null,
+            });
+            let answered = false;
+            const channel = {
+                device: { id: 'main', name: 'main' },
+                sendBlob: async () => undefined,
+                request: async () => {
+                    const db = openLedger(ledgerPath);
+                    migrate(db);
+                    const at = new Date().toISOString();
+                    withStoreWrites(() =>
+                        appendCommand(db, { ...command, createdAt: at, status: 'accepted', answer: 'done' }, at),
+                    );
+                    db.close();
+                    await exchange.settle();
+                    expect(outbox.get(id)?.state).toBe('settled');
+                    answered = true;
+                    return { status: 'accepted', answer: 'done' };
+                },
+            };
+            const exchange: CommandExchange = new CommandExchange({
+                dir,
+                ledgerPath: () => ledgerPath,
+                target: () => (answered ? null : (channel as never)),
+                action: () => undefined,
+                revoked: () => false,
+                identity: () => {
+                    throw new Error('not needed');
+                },
+                changed: () => undefined,
+                log: () => undefined,
+            });
+            try {
+                expect(await until(() => answered)).toBe(true);
+                // Long enough for the answer to be written down.
+                await new Promise((resolve) => setTimeout(resolve, 300));
+                expect(outbox.get(id)?.state).toBe('settled');
+            } finally {
+                exchange.stop();
+                rmSync(dir, { recursive: true, force: true });
+            }
+        });
+
         await it('carries bytes', async () => {
             const back = unpackChange(packChange({ a: { file: new Uint8Array([0, 255, 7]) } })) as {
                 a: { file: Uint8Array };
