@@ -305,22 +305,33 @@ export async function nimmProjektZuordnungZurueck(
     txIds: readonly string[],
     opts: { teilNr?: number; decidedBy?: string } = {},
 ): Promise<ProjektZuruecknehmenErgebnis> {
+    const danach = await projektDanach(session, entity, year, txIds, opts.teilNr);
+    const entfernt = nimmProjektEntscheidungZurueck(txIds, { teilNr: opts.teilNr, decidedBy: opts.decidedBy ?? 'app' });
+    session.invalidate(entity.id);
+    return { ok: entfernt.length > 0, zurueckgenommen: danach.filter((d) => entfernt.includes(d.id)) };
+}
+
+/** What would apply to each booking once the person's decision is taken back. Nothing is written. */
+export async function projektDanach(
+    session: PresenterSession,
+    entity: EntityModel,
+    year: number,
+    txIds: readonly string[],
+    teilNr?: number,
+): Promise<Array<{ id: string; danach: string }>> {
     const rows = new Map((await loadEnrichedTransactions(session, entity, year)).rows.map((r) => [r.id, r]));
     const regeln = loadProjektRegeln(entity.id);
     const namen = new Map(listProjects(entity.id).map((p) => [p.id, p.name]));
-    const vorher = loadProjektEntscheidungen(txIds);
-    const entfernt = nimmProjektEntscheidungZurueck(txIds, { teilNr: opts.teilNr, decidedBy: opts.decidedBy ?? 'app' });
-    const zurueckgenommen = entfernt.map((id) => {
+    const entscheidungen = loadProjektEntscheidungen(txIds);
+    return txIds.map((id) => {
         const row = rows.get(id);
         return {
             id,
             danach: row
-                ? danachGilt(quelle(row), vorher.get(id) ?? [], regeln, namen, opts.teilNr)
+                ? danachGilt(quelle(row), entscheidungen.get(id) ?? [], regeln, namen, teilNr)
                 : _('Then this applies: no project.'),
         };
     });
-    session.invalidate(entity.id);
-    return { ok: entfernt.length > 0, zurueckgenommen };
 }
 
 // --- Rules ----------------------------------------------------------------------------------

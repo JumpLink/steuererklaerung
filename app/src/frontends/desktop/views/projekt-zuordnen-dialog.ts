@@ -12,9 +12,10 @@ import Adw from '@girs/adw-1';
 import GObject from '@girs/gobject-2.0';
 import Gtk from '@girs/gtk-4.0';
 
-import { projektRegelVorschau, type ProjektRegelVorschau } from '../../../core/presenters/projekt.ts';
+import type { ProjektRegelVorschau } from '../../../core/presenters/projekt.ts';
 import { runAction } from '../../../core/commands/catalog/run.ts';
 import { appSession } from '../data/session.ts';
+import { reads } from '../read/index.ts';
 import { _, _n, fmt } from '../i18n.ts';
 import { errorText } from '../error-text.ts';
 import type { AppEntity } from '../entities.ts';
@@ -106,7 +107,7 @@ export class BhProjektZuordnenDialog extends Adw.Dialog {
         if (projectId == null) return;
         const seq = ++this.loadSeq;
         try {
-            const v = await projektRegelVorschau(appSession(), this.entity, this.year, this.ids, projectId, {
+            const v = await reads.projektRegelVorschau(this.entity, this.year, this.ids, projectId, {
                 muster: muster || undefined,
             });
             if (seq !== this.loadSeq) return;

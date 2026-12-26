@@ -59,6 +59,21 @@ already run the same `resolveWorkspace` + year-probe the server runs at startup.
 (EÜR, transactions, documents, …) gets wired the same way, one view at a time; outbound fetches
 (Paperless/Qonto) follow the server's deferral discipline (see `data.ts`).
 
+
+### One way to the core
+
+A view reads through `reads` (`read/`) and writes through `runAction`. It never calls a presenter or an
+action of the core itself, so the same view also runs where the core is not in its process.
+
+- **A new read** goes into the list at the end of `read/queries.ts`. `reads` then has it under that name,
+  typed, without the session. Arguments and results are plain data: they leave the thread.
+- **A new write** is an action of the catalogue. Only then it is in the journal and reaches another device.
+- **Pure functions** (formats, texts, sums) may be called directly, as long as their module needs no files
+  and no database.
+
+`gjsify run check:core-access` keeps new direct calls out. What still breaks the rule is listed in
+`dev/core-access.json`; the list only gets shorter.
+
 ## Porting a view
 
 1. Add `data/<view>.ts` — call the backend action(s) directly, return a plain shape.

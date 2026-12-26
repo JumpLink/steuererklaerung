@@ -1,0 +1,45 @@
+/** What the pages get that no presenter answers in one piece. */
+
+import type { EnrichedTxData } from '../../../core/presenters/buchungen.ts';
+import type { ProjektAnsicht } from '../../../core/presenters/projekt.ts';
+import type { EuerData } from '../../../core/presenters/steuer.ts';
+import type { UsteAggregate } from '../../../core/elster/uste-aggregate.ts';
+import type { GewstReport } from '../../../core/actions/elster/gewst.ts';
+import type { FeststellungReport } from '../../../core/actions/elster/feststellung.ts';
+import type { TaxReturnPlan } from '../../../core/actions/elster/wizard.ts';
+import type { CrossCheckResult } from '../../../core/actions/elster/cross-checks.ts';
+import type { SubmissionOverview, SubmissionTarget } from '../../../core/actions/elster/submission-overview.ts';
+import type { YearHinweis } from '../../../core/actions/elster/hinweise.ts';
+
+/** The Transaktionen page: the bookings plus, for a business entity, the project of each. */
+export interface TransaktionenData {
+    data: EnrichedTxData;
+    /** Null for a privat entity, or when the project view failed (an extra that must not hide the bookings). */
+    projekte: ProjektAnsicht | null;
+    /** Why `projekte` is null for a business entity, for the log; undefined otherwise. */
+    projekteFehler?: string;
+}
+
+/** The four tax reports the Steuer page shows; the last three are null when they don't apply. */
+export interface SteuerData {
+    euer: EuerData;
+    uste: UsteAggregate | null;
+    gewst: GewstReport | null;
+    fest: FeststellungReport | null;
+}
+
+/** The Steuererklärung page: the plan and the machine cross-checks derived from the same aggregate. */
+export interface SteuererklaerungData {
+    plan: TaxReturnPlan;
+    checks: CrossCheckResult[];
+}
+
+/** The Absenden section: the per-form filing state plus what to clear before filing. */
+export interface AbsendenData {
+    overview: SubmissionOverview;
+    warnings: string[];
+    hinweise: YearHinweis[];
+}
+
+/** The forms that have a check sheet; the USt-VA has none. */
+export type PruefblattForm = 'est' | 'euer' | 'uste' | 'gewst' | 'feststellung';

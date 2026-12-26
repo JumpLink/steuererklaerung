@@ -14,9 +14,10 @@ import GObject from '@girs/gobject-2.0';
 
 import Template from './zu-pruefen-view.blp';
 import { nextOpenId, reviewProgressLabel, stepOpenId } from '../../../core/presenters/belege.ts';
-import { loadZuPruefen, type ZuPruefenRow } from '../../../core/presenters/zu-pruefen.ts';
+import type { ZuPruefenRow } from '../../../core/presenters/zu-pruefen.ts';
 import { runAction } from '../../../core/commands/catalog/run.ts';
 import { appSession } from '../data/session.ts';
+import { reads } from '../read/index.ts';
 import { loadDms } from '../data/settings.ts';
 import type { AppEntity } from '../entities.ts';
 import { LoadToken, loadIntoStack, markup } from './util.ts';
@@ -107,7 +108,7 @@ export class BhZuPruefenView extends Adw.Bin {
             errorPage: this._error_page,
             token: this.token,
             errorContext: _('Transactions to review could not be loaded'),
-            load: () => loadZuPruefen(appSession(), entity, year),
+            load: () => reads.zuPruefen(entity, year),
             fill: (data) => {
                 this.items = data.rows;
                 this.done.clear();
@@ -131,7 +132,7 @@ export class BhZuPruefenView extends Adw.Bin {
         if (!entity) return;
         appSession().invalidate(entity.id, this.year);
         try {
-            const { rows } = await loadZuPruefen(appSession(), entity, this.year);
+            const { rows } = await reads.zuPruefen(entity, this.year);
             const now = new Map(rows.map((r) => [r.id, r]));
             for (const item of this.items) {
                 if (!now.has(item.id) && !this.done.has(item.id)) this.done.set(item.id, why);

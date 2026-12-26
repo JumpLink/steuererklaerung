@@ -22,11 +22,13 @@ import GLib from '@girs/glib-2.0';
 
 import Template from './transactions-view.blp';
 import type { EnrichedTxData, EnrichedTxRow } from '../../../core/presenters/buchungen.ts';
-import { nimmProjektZuordnungZurueck, type ProjektAnsicht } from '../../../core/presenters/projekt.ts';
+import type { ProjektAnsicht } from '../../../core/presenters/projekt.ts';
 import { appSession } from '../data/session.ts';
 import { reads } from '../read/index.ts';
 import { loadDms } from '../data/settings.ts';
-import { loadEntityProjects } from '../data/projects.ts';
+import { loadEntityProjects, takeProjectBack } from '../data/projects.ts';
+import { errorText } from '../error-text.ts';
+import { errorDialog } from './dialogs.ts';
 import type { AppEntity } from '../entities.ts';
 import { eur } from '../../../core/lib/format.ts';
 import { showToast, showUndoToast } from '../toast.ts';
@@ -358,10 +360,12 @@ export class BhTransactionsView extends Adw.Bin {
                 this.reload(entity, this.year);
                 if (geaendert.length === 0) return showToast(message);
                 showUndoToast(message, () => {
-                    void nimmProjektZuordnungZurueck(appSession(), entity, this.year, geaendert).then((r) => {
-                        showToast(r.zurueckgenommen[0]?.danach ?? _('Assignment taken back'));
-                        this.reload(entity, this.year);
-                    });
+                    takeProjectBack(entity, this.year, geaendert)
+                        .then((danach) => {
+                            showToast(danach);
+                            this.reload(entity, this.year);
+                        })
+                        .catch((err: unknown) => errorDialog(this, _('Could not take back'), errorText(err)));
                 });
             },
             this,

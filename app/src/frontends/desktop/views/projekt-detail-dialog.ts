@@ -14,9 +14,11 @@ import type Gtk from '@girs/gtk-4.0';
 
 import { deDate, eur } from '../../../core/lib/format.ts';
 import { fmtDe } from '../../../core/lib/money.ts';
-import { loadProjektAnsicht, type ProjektAnsicht } from '../../../core/presenters/projekt.ts';
+import type { ProjektAnsicht } from '../../../core/presenters/projekt.ts';
 import { runAction } from '../../../core/commands/catalog/run.ts';
+import { takeProjectBack } from '../data/projects.ts';
 import { appSession } from '../data/session.ts';
+import { reads } from '../read/index.ts';
 import { _, _n, _p, fmt } from '../i18n.ts';
 import { errorText } from '../error-text.ts';
 import type { AppEntity } from '../entities.ts';
@@ -102,7 +104,7 @@ export class BhProjektDetailDialog extends Adw.Dialog {
     /** Re-read the figures and refill the groups — after every write, so the dialog never shows stale costs. */
     private async refresh(): Promise<void> {
         try {
-            this.fill(await loadProjektAnsicht(appSession(), this.entity, this.year));
+            this.fill(await reads.projektAnsicht(this.entity, this.year));
         } catch (err) {
             void errorDialog(this, _('The project could not be loaded'), errorText(err));
         }
@@ -235,20 +237,13 @@ export class BhProjektDetailDialog extends Adw.Dialog {
     /** Take an expense out of the project: a decision is taken back, a rule's hit is told „kein Projekt". */
     private async nimmHeraus(txId: string, teilNr: number | undefined, manuell: boolean): Promise<void> {
         try {
-            const session = appSession();
-            const opts = { origin: 'desktop' as const, context: { extra: { session } } };
             if (manuell) {
-                const r = (await runAction(
-                    'unassign_project',
-                    { entityId: this.entity.id, year: this.year, transactionIds: [txId], partNumber: teilNr },
-                    opts,
-                )) as { zurueckgenommen?: Array<{ id: string; danach: string }> };
-                showToast(r.zurueckgenommen?.[0]?.danach ?? _('Assignment taken back'));
+                showToast(await takeProjectBack(this.entity, this.year, [txId], teilNr));
             } else {
                 await runAction(
                     'assign_project',
                     { entityId: this.entity.id, year: this.year, transactionIds: [txId], projectId: null },
-                    opts,
+                    { origin: 'desktop', context: { extra: { session: appSession() } } },
                 );
                 showToast(_('Taken out of the project — the rule now leaves this expense alone'));
             }
