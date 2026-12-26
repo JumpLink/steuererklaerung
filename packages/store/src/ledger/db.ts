@@ -24,15 +24,23 @@ export type LedgerDatabase = DatabaseSync;
  */
 const BUSY_TIMEOUT_MS = 5_000;
 
-export function openLedger(path: string): DatabaseSync {
+/** @param waitMs how long this connection waits for another program, from opening on. */
+export function openLedger(path: string, waitMs: number = BUSY_TIMEOUT_MS): DatabaseSync {
   // sqlite creates the file, never its folder: on a fresh install (nothing synced yet, so nothing
   // made the store dir) it fails with "unable to open database file".
   if (path !== ':memory:' && !path.startsWith('file:')) mkdirSync(dirname(path), { recursive: true });
   const db = new DatabaseSync(path);
-  // WAL + FK enforcement; WAL is a no-op for in-memory DBs (tests).
-  db.exec('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;');
-  db.exec(`PRAGMA busy_timeout = ${BUSY_TIMEOUT_MS};`);
-  if (path === ledgerDbPath() && storeIsReadOnly()) db.exec('PRAGMA query_only = ON;');
+  try {
+    // The timeout comes FIRST: switching to WAL needs the lock as well, and without a timeout opening
+    // the ledger fails on the spot with "database is locked" while another program writes.
+    db.exec(`PRAGMA busy_timeout = ${waitMs};`);
+    // WAL + FK enforcement; WAL is a no-op for in-memory DBs (tests).
+    db.exec('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;');
+    if (path === ledgerDbPath() && storeIsReadOnly()) db.exec('PRAGMA query_only = ON;');
+  } catch (err) {
+    db.close();
+    throw err;
+  }
   return db;
 }
 
