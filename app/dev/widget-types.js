@@ -6,7 +6,10 @@
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 
-const VIEWS = Gio.File.new_for_uri(import.meta.url).get_parent().get_parent().resolve_relative_path('src/frontends/desktop');
+const VIEWS = Gio.File.new_for_uri(import.meta.url)
+    .get_parent()
+    .get_parent()
+    .resolve_relative_path('src/frontends/desktop');
 
 const parents = new Map();
 
