@@ -1,0 +1,26 @@
+using Gtk 4.0;
+using Adw 1;
+// What a person sets for themselves, whatever they work on.
+template $BhAllgemeinGroup: Adw.PreferencesGroup {
+  title: _("General");
+
+  Adw.ActionRow data {
+    title: _("Data");
+
+    [suffix]
+    Gtk.Button switch_mode {
+      valign: center;
+      clicked => $_onSwitchMode();
+    }
+  }
+
+  Adw.ButtonRow {
+    title: _("Show welcome again");
+    activated => $_onWelcome();
+  }
+
+  Adw.SwitchRow assistant {
+    title: _("AI assistant");
+    subtitle-lines: 0;
+  }
+}

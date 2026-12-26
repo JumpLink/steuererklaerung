@@ -1,0 +1,68 @@
+using Gtk 4.0;
+using Adw 1;
+// One invoice settled by offset.
+template $BhVorsteuerOhneZahlungRow: Adw.ExpanderRow {
+  title: _("New invoice without payment");
+  use-markup: false;
+
+  Adw.EntryRow received {
+    title: _("Invoice received (YYYY-MM-DD)");
+    show-apply-button: true;
+    apply => $_onChanged();
+  }
+
+  Adw.EntryRow designation {
+    title: _("Designation");
+    show-apply-button: true;
+    apply => $_onDesignation();
+  }
+
+  Adw.SpinRow net {
+    title: _("Net (€)");
+    digits: 2;
+
+    adjustment: Gtk.Adjustment {
+      lower: 0;
+      upper: 100000000;
+      step-increment: 0.01;
+      page-increment: 100;
+    };
+
+    notify::value => $_onChanged();
+  }
+
+  Adw.SpinRow input_vat {
+    title: _("Input VAT (€)");
+    digits: 2;
+
+    adjustment: Gtk.Adjustment {
+      lower: 0;
+      upper: 100000000;
+      step-increment: 0.01;
+      page-increment: 100;
+    };
+
+    notify::value => $_onChanged();
+  }
+
+  Adw.EntryRow invoice_number {
+    title: _("Invoice number");
+    show-apply-button: true;
+    apply => $_onChanged();
+  }
+
+  Adw.EntryRow document {
+    title: _("Document ID");
+    show-apply-button: true;
+    apply => $_onChanged();
+  }
+
+  Adw.ButtonRow {
+    title: _("Remove invoice without payment");
+    activated => $_onRemove();
+
+    styles [
+      "destructive-action",
+    ]
+  }
+}

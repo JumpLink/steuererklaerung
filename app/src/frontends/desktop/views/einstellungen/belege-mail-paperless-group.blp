@@ -1,0 +1,15 @@
+using Gtk 4.0;
+using Adw 1;
+// With Paperless, its own mail rules fetch the receipts.
+template $BhBelegeMailPaperlessGroup: Adw.PreferencesGroup {
+  title: _("Receipts from mail");
+  description: _(
+    "PDF and e-invoice attachments of new messages in a folder land in the receipt inbox. It only reads — nothing is marked, moved or deleted. The password lives in the keyring."
+  );
+
+  header-suffix: $BhGlossaryHelp help {};
+
+  Adw.ActionRow hint {
+    title: _("Set up with Paperless");
+  }
+}

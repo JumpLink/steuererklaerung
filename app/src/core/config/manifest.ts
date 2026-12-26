@@ -202,7 +202,7 @@ export function loadManifest(path = getManifestPath()): Manifest {
  *
  * This exists because of a real lost-update path, not a theoretical one. The Einstellungen view
  * fills its widgets from the manifest ONCE, then rebuilds and writes back whole blocks from widget
- * state on every field edit (see `views/einstellungen/betrieb-ust.ts`, which assembles all five
+ * state on every field edit (see `views/einstellungen/betrieb-group.ts`, which assembles all five
  * required `betrieb` keys). `mutateManifest` re-reading the file does not help there: the stale
  * values are in the widgets, so a `betrieb.ort` changed meanwhile by the CLI or the resident MCP
  * server is silently overwritten the next time someone edits `betrieb.name` in the GUI.

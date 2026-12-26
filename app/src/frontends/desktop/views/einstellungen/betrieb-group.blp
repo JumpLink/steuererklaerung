@@ -1,0 +1,79 @@
+using Gtk 4.0;
+using Adw 1;
+// The master data of the business.
+template $BhBetriebGroup: Adw.PreferencesGroup {
+  title: _("Business (master data)");
+  description: _("Details for the Anlage EÜR / tax return.");
+
+  Adw.EntryRow business_name {
+    title: _("Name");
+    show-apply-button: true;
+    apply => $_onChanged();
+  }
+
+  Adw.EntryRow street {
+    title: _("Street");
+    show-apply-button: true;
+    apply => $_onChanged();
+  }
+
+  Adw.EntryRow house_number {
+    title: _("House number");
+    show-apply-button: true;
+    apply => $_onChanged();
+  }
+
+  Adw.EntryRow postcode {
+    title: _("Postcode");
+    show-apply-button: true;
+    apply => $_onChanged();
+  }
+
+  Adw.EntryRow city {
+    title: _("City");
+    show-apply-button: true;
+    apply => $_onChanged();
+  }
+
+  Adw.EntryRow activity {
+    title: _("Type of activity");
+    show-apply-button: true;
+    apply => $_onChanged();
+  }
+
+  // Both usually carry the SAME value. ELSTER takes the 11-character core, never the -00001 suffix.
+  Adw.EntryRow business_id {
+    title: _("W-IdNr, 11 characters without -00001 (DE123456789)");
+    show-apply-button: true;
+    apply => $_onChanged();
+  }
+
+  Adw.EntryRow vat_id {
+    title: _("USt-IdNr (DE123456789)");
+    show-apply-button: true;
+    apply => $_onChanged();
+  }
+
+  // ELSTER codes the form requires; the choices are filled in code, with the code behind each.
+  Adw.ComboRow legal_form {
+    title: _("Legal form");
+    notify::selected => $_onChanged();
+  }
+
+  Adw.ComboRow income_type {
+    title: _("Type of income");
+    notify::selected => $_onChanged();
+  }
+
+  Adw.EntryRow tax_number {
+    title: _("Tax number");
+    show-apply-button: true;
+    apply => $_onTaxNumber();
+  }
+
+  Adw.EntryRow opened {
+    title: _("Business opened on (YYYY-MM-DD)");
+    show-apply-button: true;
+    apply => $_onOpened();
+  }
+}

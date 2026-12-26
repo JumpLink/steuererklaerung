@@ -1,0 +1,15 @@
+using Gtk 4.0;
+using Adw 1;
+// The fixed assets.
+template $BhAnlagenGroup: Adw.PreferencesGroup {
+  title: _("Fixed assets (AfA)");
+  description: _("Depreciable assets (straight-line AfA) for the Anlage AVEÜR.");
+
+  header-suffix: $BhGlossaryHelp help {};
+
+  // The entries go here, in front of the row below.
+  Adw.ButtonRow add {
+    title: _("＋ Add asset");
+    activated => $_onAdd();
+  }
+}

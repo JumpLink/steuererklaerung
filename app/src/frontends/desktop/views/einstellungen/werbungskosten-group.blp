@@ -1,0 +1,29 @@
+using Gtk 4.0;
+using Adw 1;
+// The work-related expenses of one year.
+template $BhWerbungskostenGroup: Adw.PreferencesGroup {
+  description: _(
+    "Individual work-expense items and the commuting allowance are currently maintained through the configuration / the assistant."
+  );
+
+  Adw.SpinRow home_office {
+    title: _("Home-office days");
+
+    adjustment: Gtk.Adjustment {
+      lower: 0;
+      upper: 365;
+      step-increment: 1;
+      page-increment: 10;
+    };
+  }
+
+  // Two lines of the form, not a nuance: E0204507 with another workplace available, E0206206 without.
+  Adw.SwitchRow other_workplace {
+    title: _("Another workplace was available");
+    subtitle: _("Off for “permanently no other workplace” — that is a line of its own on the form.");
+  }
+
+  Adw.ActionRow further {
+    title: _("Further items");
+  }
+}

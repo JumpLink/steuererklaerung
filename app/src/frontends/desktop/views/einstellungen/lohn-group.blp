@@ -1,0 +1,101 @@
+using Gtk 4.0;
+using Adw 1;
+// The Lohnsteuerbescheinigung of one year, and the income from a business.
+template $BhLohnGroup: Adw.PreferencesGroup {
+  Adw.SpinRow gross {
+    title: _("Gross wages (€)");
+    digits: 2;
+
+    adjustment: Gtk.Adjustment {
+      lower: 0;
+      upper: 100000000;
+      step-increment: 0.01;
+      page-increment: 100;
+    };
+  }
+
+  Adw.ComboRow tax_class {
+    title: _("Tax class");
+
+    model: Gtk.StringList {
+      strings [
+        _("(not specified)"),
+        "I",
+        "II",
+        "III",
+        "IV",
+        "V",
+        "VI",
+      ]
+    };
+  }
+
+  Adw.SpinRow wage_tax {
+    title: _("Wage tax (€)");
+    digits: 2;
+
+    adjustment: Gtk.Adjustment {
+      lower: 0;
+      upper: 100000000;
+      step-increment: 0.01;
+      page-increment: 100;
+    };
+  }
+
+  Adw.SpinRow solidarity {
+    title: _("Solidarity surcharge (€)");
+    digits: 2;
+
+    adjustment: Gtk.Adjustment {
+      lower: 0;
+      upper: 100000000;
+      step-increment: 0.01;
+      page-increment: 100;
+    };
+  }
+
+  Adw.SpinRow church_tax {
+    title: _("Church tax (€)");
+    digits: 2;
+
+    adjustment: Gtk.Adjustment {
+      lower: 0;
+      upper: 100000000;
+      step-increment: 0.01;
+      page-increment: 100;
+    };
+  }
+
+  Adw.SpinRow prepayments {
+    title: _("Income tax prepayments made (€)");
+    digits: 2;
+
+    adjustment: Gtk.Adjustment {
+      lower: 0;
+      upper: 100000000;
+      step-increment: 0.01;
+      page-increment: 100;
+    };
+  }
+
+  Adw.SpinRow profit {
+    title: _("Income from a trade or business (EÜR profit) (€)");
+    digits: 2;
+
+    adjustment: Gtk.Adjustment {
+      lower: -100000000;
+      upper: 100000000;
+      step-increment: 0.01;
+      page-increment: 100;
+    };
+  }
+
+  // WHICH entity's Anlage EÜR the profit is a copy of, so the cross-checks can compare the two.
+  Adw.EntryRow profit_source {
+    title: _("Source of the EÜR profit (entity ID)");
+  }
+
+  Adw.EntryRow business {
+    title: _("Name of the trade or business");
+  }
+}

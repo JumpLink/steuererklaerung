@@ -117,13 +117,34 @@ export async function runAction(name: string, input: unknown, opts: RunActionOpt
 }
 
 /**
- * Refuse a field the action does not have. The schema would drop it without a word, and the caller
- * would believe it was used: a dialog once lost the project of an invoice that way.
+ * Refuse a field the action does not have, however deep it sits. The schema would drop it without a
+ * word, and the caller would believe it was used: a dialog once lost the project of an invoice that
+ * way, and the settings the sender and the document type of every document rule.
  */
 function refuseUnknownFields(action: ActionDefinition, input: unknown): void {
     if (typeof input !== 'object' || input === null) return;
-    const unknown = Object.entries(input)
-        .filter(([key, value]) => value !== undefined && !(key in action.input.shape))
-        .map(([key]) => key);
+    const parsed = action.input.safeParse(input);
+    // An input that does not fit has no parsed form to compare with; its own fields can still be named.
+    const unknown = parsed.success
+        ? droppedFields(input, parsed.data)
+        : Object.entries(input)
+              .filter(([key, value]) => value !== undefined && !(key in action.input.shape))
+              .map(([key]) => key);
     if (unknown.length) throw new Error(`The action ${action.name} has no field ${unknown.join(', ')}.`);
+}
+
+/** The paths of the fields `input` has and `parsed` lost, e.g. `rules.0.korrespondent`. */
+function droppedFields(input: unknown, parsed: unknown, path = ''): string[] {
+    if (!isContainer(input) || !isContainer(parsed)) return [];
+    return Object.entries(input).flatMap(([key, value]) => {
+        if (value === undefined) return [];
+        if (!(key in parsed)) return [path + key];
+        return droppedFields(value, parsed[key], `${path}${key}.`);
+    });
+}
+
+/** A plain object or an array; a date, a buffer or a class is a value of its own. */
+function isContainer(value: unknown): value is Record<string, unknown> {
+    if (typeof value !== 'object' || value === null) return false;
+    return Array.isArray(value) || Object.getPrototypeOf(value) === Object.prototype;
 }

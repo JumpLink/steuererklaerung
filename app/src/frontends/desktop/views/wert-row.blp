@@ -1,0 +1,15 @@
+using Gtk 4.0;
+using Adw 1;
+// A fact with its value at the end of the line. Hidden until it has one.
+template $BhWertRow: Adw.ActionRow {
+  visible: false;
+
+  [suffix]
+  Gtk.Label words {
+    valign: center;
+
+    styles [
+      "dim-label",
+    ]
+  }
+}

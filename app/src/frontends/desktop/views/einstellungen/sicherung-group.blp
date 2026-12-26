@@ -1,0 +1,63 @@
+using Gtk 4.0;
+using Adw 1;
+// The copies of a person's data.
+template $BhSicherungGroup: Adw.PreferencesGroup {
+  title: _("Backup");
+  description: _("A copy of your configuration, transactions and receipts. Restoring is done by hand, see the manual.");
+
+  Adw.ButtonRow now {
+    title: _("Back up now");
+    start-icon-name: "document-save-symbolic";
+    activated => $_onNow();
+
+    styles [
+      "suggested-action",
+    ]
+  }
+
+  Adw.ActionRow last {
+    title: _("Last backup");
+
+    styles [
+      "property",
+    ]
+
+    [suffix]
+    Adw.Spinner spinner {
+      visible: false;
+      valign: center;
+    }
+  }
+
+  Adw.ActionRow folder {
+    title: _("Backup folder");
+
+    styles [
+      "property",
+    ]
+
+    [suffix]
+    Gtk.Button {
+      icon-name: "folder-open-symbolic";
+      tooltip-text: _("Choose folder");
+      valign: center;
+      clicked => $_onChooseFolder();
+
+      styles [
+        "flat",
+      ]
+    }
+  }
+
+  Adw.SpinRow keep {
+    title: _("Keep backups");
+    subtitle: _("Older ones are deleted after each new backup");
+
+    adjustment: Gtk.Adjustment {
+      lower: 1;
+      upper: 100;
+      step-increment: 1;
+      page-increment: 5;
+    };
+  }
+}

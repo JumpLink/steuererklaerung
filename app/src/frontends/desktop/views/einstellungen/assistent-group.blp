@@ -1,0 +1,62 @@
+using Gtk 4.0;
+using Adw 1;
+// The app's own assistant: is somebody there to answer, and how far may it go. Shown while it is switched on.
+template $BhAssistentGroup: Adw.PreferencesGroup {
+  title: _("Assistant");
+  description: _(
+    "Big steps are finalizing, sending or cancelling an invoice, deleting a receipt or locking a period. Only you can submit to ELSTER, whatever you choose here. A change of this setting applies the next time you start the app."
+  );
+
+  Adw.ActionRow connection {
+    title: _("Connection");
+    use-markup: false;
+    subtitle-lines: 0;
+
+    [suffix]
+    Gtk.Button test {
+      label: _("Test connection");
+      tooltip-text: _("Asks the AI a tiny question, which may cost a fraction of a cent.");
+      valign: center;
+      clicked => $_onTest();
+    }
+  }
+
+  Adw.ActionRow {
+    title: _("AI providers");
+    subtitle: _("Connect one, or remove one you no longer want to use");
+    activatable: true;
+    activated => $_onProviders();
+
+    [suffix]
+    Gtk.Image {
+      icon-name: "go-next-symbolic";
+    }
+  }
+
+  Adw.ComboRow autonomy {
+    title: _("May change things");
+    // The choice below the title: beside it a phone has room for three dots only.
+    use-subtitle: true;
+
+    model: Gtk.StringList {
+      strings [
+        _("Ask only before big steps"),
+        _("Ask before every change"),
+        _("Read only — no changes at all"),
+        _("Never ask"),
+      ]
+    };
+  }
+
+  Adw.ActionRow {
+    title: _("Conversations");
+    subtitle: _("Read or delete what you have asked so far");
+    activatable: true;
+    activated => $_onConversations();
+
+    [suffix]
+    Gtk.Image {
+      icon-name: "go-next-symbolic";
+    }
+  }
+}

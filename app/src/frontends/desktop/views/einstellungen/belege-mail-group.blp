@@ -1,0 +1,80 @@
+using Gtk 4.0;
+using Adw 1;
+// The mail folder that receipts are fetched from.
+template $BhBelegeMailGroup: Adw.PreferencesGroup {
+  title: _("Receipts from mail");
+  description: _(
+    "PDF and e-invoice attachments of new messages in a folder land in the receipt inbox. It only reads — nothing is marked, moved or deleted. The password lives in the keyring."
+  );
+
+  header-suffix: $BhGlossaryHelp help {};
+
+  Adw.EntryRow server {
+    title: _("Server");
+  }
+
+  Adw.EntryRow port {
+    title: _("Port");
+  }
+
+  Adw.ComboRow encryption {
+    title: _("Encryption");
+
+    model: Gtk.StringList {
+      strings [
+        "TLS (Port 993)",
+        _("None (local only)"),
+      ]
+    };
+  }
+
+  Adw.EntryRow user {
+    title: _("User");
+  }
+
+  Adw.PasswordEntryRow password {
+    title: _("Password");
+  }
+
+  Adw.EntryRow folder {
+    title: _("Folder (e.g. INBOX or Belege)");
+  }
+
+  Adw.EntryRow sender {
+    title: _("Only from senders containing … (optional)");
+  }
+
+  Adw.SwitchRow at_start {
+    title: _("Fetch when the app starts");
+    subtitle: _("Otherwise only on „Jetzt abrufen“.");
+  }
+
+  Adw.ButtonRow {
+    title: _("Save mailbox");
+    activated => $_onSave();
+
+    styles [
+      "suggested-action",
+    ]
+  }
+
+  Adw.ButtonRow fetch {
+    title: _("Fetch now");
+    activated => $_onFetch();
+  }
+
+  Adw.ActionRow last {
+    title: _("Last fetch");
+    use-markup: false;
+    subtitle-lines: 0;
+  }
+
+  Adw.ButtonRow {
+    title: _("Delete the saved password");
+    activated => $_onForget();
+
+    styles [
+      "destructive-action",
+    ]
+  }
+}

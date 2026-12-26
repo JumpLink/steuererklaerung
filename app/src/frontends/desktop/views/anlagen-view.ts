@@ -9,7 +9,7 @@
  * `reload` (same pattern as BhSteuerAssistentView).
  *
  * Erfassen: the "＋ Wirtschaftsgut erfassen" button writes through the SAME path as the Einstellungen
- * editor ({@link saveAnlageverzeichnis} in abschluss.ts) — it appends the new Anlagegut to the list,
+ * editor ({@link saveAnlageverzeichnis} in data/anlagen.ts) — it appends the new Anlagegut to the list,
  * keeps the in-memory model (`entity.elster`) fresh and drops the EÜR aggregate cache so the tax
  * views recompute. That way the list stays the one source for `adjustments.anlageverzeichnis`.
  *
@@ -23,7 +23,7 @@ import Adw from '@girs/adw-1';
 import type { AppEntity } from '../entities.ts';
 import { appSession } from '../data/session.ts';
 import { loadElster, type ElsterAnlagegut, type ElsterConfig } from '../data/settings.ts';
-import { appendAnlagegut, newAnlage } from './einstellungen/abschluss.ts';
+import { appendAnlagegut, newAnlage } from '../data/anlagen.ts';
 import {
     afaGroupTotals,
     computeAfa,
@@ -397,7 +397,7 @@ async function persistErfassen(
     }
 }
 
-/** Round a money value to 2 decimals — SpinRow stepping can accumulate float noise (see abschluss.ts). */
+/** Round a money value to 2 decimals — SpinRow stepping can accumulate float noise . */
 function money2(value: number): number {
     return Math.round(value * 100) / 100;
 }

@@ -1,0 +1,14 @@
+using Gtk 4.0;
+using Adw 1;
+// A change that has not arrived at the main device yet.
+template $BhAenderungRow: Adw.ActionRow {
+  use-markup: false;
+  subtitle-lines: 0;
+
+  [suffix]
+  Gtk.Button discard {
+    label: _("Discard");
+    valign: center;
+    clicked => $_onDiscard();
+  }
+}

@@ -1,0 +1,137 @@
+using Gtk 4.0;
+using Adw 1;
+// What the Gewerbesteuer return needs.
+template $BhGewerbeGroup: Adw.PreferencesGroup {
+  title: _("Gewerbesteuer");
+  description: _("The levying municipality and the Hebesatz for the GewSt 1 A.");
+
+  header-suffix: $BhGlossaryHelp help {};
+
+  Adw.EntryRow municipality {
+    title: _("Municipality");
+  }
+
+  // What the municipality is called in the ELSTER form; neither name can be derived from the other.
+  Adw.EntryRow municipality_key {
+    title: _("Official municipality key (AGS)");
+    show-apply-button: true;
+    apply => $_onKey();
+  }
+
+  Adw.SpinRow rate {
+    title: _("Hebesatz (%)");
+
+    adjustment: Gtk.Adjustment {
+      lower: 0;
+      upper: 1000;
+      step-increment: 1;
+      page-increment: 10;
+    };
+  }
+
+  Adw.ExpanderRow {
+    title: _("Add-backs (§ 8 GewStG)");
+    subtitle: _("Only fill in if there were such items — otherwise 0.");
+
+    Adw.SpinRow financing {
+      title: _("Financing shares (consideration for debts, rents, licences)");
+      digits: 2;
+
+      adjustment: Gtk.Adjustment {
+        lower: 0;
+        upper: 100000000;
+        step-increment: 0.01;
+        page-increment: 100;
+      };
+    }
+
+    Adw.SpinRow dividends {
+      title: _("Free-float dividends");
+      digits: 2;
+
+      adjustment: Gtk.Adjustment {
+        lower: 0;
+        upper: 100000000;
+        step-increment: 0.01;
+        page-increment: 100;
+      };
+    }
+
+    Adw.SpinRow loss_shares {
+      title: _("Loss shares from partnerships");
+      digits: 2;
+
+      adjustment: Gtk.Adjustment {
+        lower: 0;
+        upper: 100000000;
+        step-increment: 0.01;
+        page-increment: 100;
+      };
+    }
+
+    Adw.SpinRow other_additions {
+      title: _("Other add-backs");
+      digits: 2;
+
+      adjustment: Gtk.Adjustment {
+        lower: 0;
+        upper: 100000000;
+        step-increment: 0.01;
+        page-increment: 100;
+      };
+    }
+  }
+
+  Adw.ExpanderRow {
+    title: _("Reductions (§ 9 GewStG)");
+    subtitle: _("Only fill in if there were such items — otherwise 0.");
+
+    Adw.SpinRow property {
+      title: _("Real property (1.2 % of the assessed value)");
+      digits: 2;
+
+      adjustment: Gtk.Adjustment {
+        lower: 0;
+        upper: 100000000;
+        step-increment: 0.01;
+        page-increment: 100;
+      };
+    }
+
+    Adw.SpinRow profit_shares {
+      title: _("Profit shares from partnerships");
+      digits: 2;
+
+      adjustment: Gtk.Adjustment {
+        lower: 0;
+        upper: 100000000;
+        step-increment: 0.01;
+        page-increment: 100;
+      };
+    }
+
+    Adw.SpinRow donations {
+      title: _("Donations and membership dues");
+      digits: 2;
+
+      adjustment: Gtk.Adjustment {
+        lower: 0;
+        upper: 100000000;
+        step-increment: 0.01;
+        page-increment: 100;
+      };
+    }
+
+    Adw.SpinRow other_reductions {
+      title: _("Other reductions");
+      digits: 2;
+
+      adjustment: Gtk.Adjustment {
+        lower: 0;
+        upper: 100000000;
+        step-increment: 0.01;
+        page-increment: 100;
+      };
+    }
+  }
+}

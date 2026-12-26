@@ -1,0 +1,56 @@
+using Gtk 4.0;
+using Adw 1;
+// The VAT of the business.
+template $BhUstGroup: Adw.PreferencesGroup {
+  title: _("VAT");
+
+  header-suffix: $BhGlossaryHelp help {};
+
+  Adw.SpinRow prepaid {
+    title: _("VAT prepayments already made (€)");
+    digits: 2;
+
+    adjustment: Gtk.Adjustment {
+      lower: -100000000;
+      upper: 100000000;
+      step-increment: 0.01;
+      page-increment: 100;
+    };
+  }
+
+  Adw.ComboRow basis {
+    title: _("Taxation basis");
+
+    model: Gtk.StringList {
+      strings [
+        _("Cash accounting (Ist)"),
+        _("Accrual accounting (Soll)"),
+      ]
+    };
+  }
+
+  Adw.SwitchRow test_mode {
+    title: _("Test mode (ELSTER Testmerker)");
+    subtitle: _("Transmissions go to the ELSTER test server.");
+  }
+
+  Adw.SwitchRow extension {
+    title: _("VAT permanent deadline extension");
+  }
+
+  Adw.SwitchRow released {
+    title: _("Released from VAT returns");
+    subtitle: _("The tax office released you (§ 18 (2) UStG): annual VAT return only, no VAT return deadlines.");
+  }
+
+  Adw.SpinRow extension_months {
+    title: _("Deadline extension (months)");
+
+    adjustment: Gtk.Adjustment {
+      lower: 0;
+      upper: 12;
+      step-increment: 1;
+      page-increment: 10;
+    };
+  }
+}

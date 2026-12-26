@@ -535,6 +535,8 @@ export const saveDokumentRegelnInput = z.object({
         .array(
             z.object({
                 muster: z.string().describe('The text that identifies the document.'),
+                korrespondent: z.string().optional().describe('The sender to write on the document.'),
+                dokumenttyp: z.string().optional().describe('The document type.'),
                 kategorie: z.string().optional().describe('The category the document belongs to.'),
                 richtung: z
                     .enum(['incoming', 'outgoing'])

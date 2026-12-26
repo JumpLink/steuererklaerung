@@ -1,0 +1,39 @@
+using Gtk 4.0;
+using Adw 1;
+// Where the receipts of an entity are kept. The rows about Paperless show only with Paperless.
+template $BhDmsGroup: Adw.PreferencesGroup {
+  title: _("Receipt management");
+  description: _("Where this entity’s receipts come from.");
+
+  Adw.ComboRow kind {
+    title: C_("dms", "Type");
+    notify::selected => $_onKind();
+
+    model: Gtk.StringList {
+      strings [
+        _("Built-in DMS"),
+        "Paperless-ngx",
+      ]
+    };
+  }
+
+  Adw.EntryRow url {
+    title: _("Paperless URL");
+  }
+
+  Adw.PasswordEntryRow token {
+    title: _("Paperless token");
+  }
+
+  Adw.ActionRow setup {
+    title: _("Create the fields in Paperless");
+    subtitle: _("Creates the document types, custom fields and tags that receipts and the USt-VA need.");
+
+    [suffix]
+    Gtk.Button setup_button {
+      label: _("Set up");
+      valign: center;
+      clicked => $_onSetup();
+    }
+  }
+}

@@ -17,6 +17,7 @@ import {
     removeDokumentRegel,
 } from '../../../src/core/actions/dokumentregeln.ts';
 import { storeReceipt, updateReceiptMetadata } from '../../../src/core/actions/documents.ts';
+import { runAction } from '../../../src/core/commands/catalog/run.ts';
 
 export default async () => {
     await describe('Dokumentregeln — Ablauf im eingebauten DMS', async () => {
@@ -89,6 +90,26 @@ export default async () => {
             expect(loadDokumentRegeln('gbr').length).toBe(1);
             const raw = JSON.parse(readFileSync(manifestPath(), 'utf8'));
             expect(raw.entities[0].elster.klassifizierung.beleg_regeln[0].dokumenttyp).toBe('Mahnung');
+        });
+
+        await it('saving the whole list as the settings do keeps every field of a rule', async () => {
+            // The input of the action did not know the sender and the document type, and dropped them.
+            rememberDokumentRegel('gbr', telefon);
+            const rules = [...loadDokumentRegeln('gbr'), { muster: 'Kantine', kategorie: '4650 Bewirtung' }];
+            await runAction('save_document_rules', { entityId: 'gbr', rules }, { origin: 'desktop' });
+            expect(loadDokumentRegeln('gbr')).toStrictEqual(rules);
+        });
+
+        await it('refuses a field inside a rule that the action does not know, instead of dropping it', async () => {
+            let msg = '';
+            try {
+                const rules = [telefon, { ...telefon, muster: 'Kantine', farbe: 'rot' }];
+                await runAction('save_document_rules', { entityId: 'gbr', rules }, { origin: 'desktop' });
+            } catch (e) {
+                msg = (e as Error).message;
+            }
+            expect(msg).toContain('rules.1.farbe');
+            expect(loadDokumentRegeln('gbr')).toStrictEqual([]);
         });
 
         await it('refuses a rule without a pattern or without any value', async () => {

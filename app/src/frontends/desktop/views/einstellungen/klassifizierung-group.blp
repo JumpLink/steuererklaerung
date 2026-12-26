@@ -1,0 +1,11 @@
+using Gtk 4.0;
+using Adw 1;
+// The rules that classify a booking without a receipt; one row per list goes in here.
+template $BhKlassifizierungGroup: Adw.PreferencesGroup {
+  title: _("Classification");
+  description: _(
+    "Who your customers are, what is private for you, which supplier is booked where. Bookings without a receipt are classified by this — the part that replaces the AI."
+  );
+
+  header-suffix: $BhGlossaryHelp help {};
+}

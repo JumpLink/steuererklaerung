@@ -1,0 +1,81 @@
+using Gtk 4.0;
+using Adw 1;
+// One child: who it is, and what counts for the year.
+template $BhKindDialog: Adw.Dialog {
+  title: _("Add child");
+  content-width: 560;
+  content-height: 620;
+
+  child: Adw.ToolbarView {
+    [top]
+    Adw.HeaderBar {}
+
+    [top]
+    Adw.Banner banner {
+      revealed: false;
+      use-markup: false;
+    }
+
+    content: Adw.PreferencesPage {
+      Adw.PreferencesGroup {
+        title: _("Child");
+
+        Adw.EntryRow first_name {
+          title: _("First name");
+        }
+
+        Adw.EntryRow surname {
+          title: _("Surname (only if different)");
+        }
+
+        Adw.EntryRow born {
+          title: _("Date of birth (YYYY-MM-DD)");
+        }
+
+        Adw.EntryRow tax_id {
+          title: _("The child’s Steuer-IdNr (11 digits)");
+        }
+
+        Adw.EntryRow benefits_office {
+          title: _("Familienkasse");
+        }
+
+        Adw.ComboRow relation {
+          title: _("Relationship to the child");
+
+          model: Gtk.StringList {
+            strings [
+              _("Biological or adopted child"),
+              _("Foster child"),
+              _("Grandchild or stepchild"),
+            ]
+          };
+        }
+      }
+
+      Adw.PreferencesGroup year_group {
+        description: _(
+          "The yearly Kindergeld claim — with a halved Kinderfreibetrag the HALF claim, exactly as in the previous year’s filed return."
+        );
+
+        Adw.EntryRow benefit {}
+      }
+    };
+
+    [bottom]
+    Gtk.Button {
+      label: _("Save");
+      halign: end;
+      margin-top: 10;
+      margin-bottom: 12;
+      margin-start: 12;
+      margin-end: 12;
+      clicked => $_onSave();
+
+      styles [
+        "pill",
+        "suggested-action",
+      ]
+    }
+  };
+}
