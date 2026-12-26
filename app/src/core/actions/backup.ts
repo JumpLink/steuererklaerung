@@ -8,7 +8,8 @@
  *     from before the rename), the pre-v1 config files beside it and their `*.bak-*` copies;
  *   - `invoices/` beside the manifest (downloaded supplier invoices);
  *   - the transaction store (`transactions-data/`) — NDJSON files as they are, every SQLite
- *     database through SQLite itself.
+ *     database through SQLite itself;
+ *   - the assistant's change log and its conversations (`assistant/`), without the assistant's login.
  *
  * Not copied: `.env` (secrets belong in a password manager, not in a second plain-text copy), ERiC
  * and its generated XML, `fints-data/`.
@@ -54,6 +55,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { getStoreDir, ledgerDbPath } from '@steuererklaerung/store';
 import { userDataDir } from '../paths.ts';
 import { CHANGE_LOG_FILE, changeLogPath } from './assistant/change-log.ts';
+import { assistantConversationPaths } from './assistant/data-dir.ts';
 import type { ErrorDetail } from '../lib/errors.ts';
 import { processAlive, takeProcessLock } from '../lib/process-lock.ts';
 import { getManifestPath, LEGACY_MANIFEST_FILENAME, MANIFEST_FILENAME } from '../config/manifest.ts';
@@ -234,6 +236,32 @@ function copyTree(srcDir: string, destDir: string, backupDir: string, out: Colle
     }
 }
 
+/**
+ * The conversations with the assistant, under `assistant/`. The assistant may be writing one of them right
+ * now (the backup before its first change), and it replaces files by a rename: a file that is gone by the time
+ * it is copied was a temporary one, and must not fail the backup.
+ */
+function copyConversations(backupDir: string, out: Collector): void {
+    const { file, dir } = assistantConversationPaths();
+    const take = (src: string, dest: string): void => {
+        try {
+            out.bytes += copyPrivateFile(src, join(backupDir, dest));
+            out.files.push(dest);
+        } catch (err) {
+            if ((err as NodeJS.ErrnoException).code !== 'ENOENT') throw err;
+        }
+    };
+    const records = existsSync(dir)
+        ? readdirSync(dir, { withFileTypes: true }).filter((e) => e.isFile() && /\.jsonl?$/.test(e.name))
+        : [];
+    if (!existsSync(file) && records.length === 0) return;
+    ensurePrivateDir(join(backupDir, 'assistant'));
+    if (existsSync(file)) take(file, join('assistant', 'sessions.json'));
+    if (records.length === 0) return;
+    ensurePrivateDir(join(backupDir, 'assistant', 'sessions.d'));
+    for (const { name } of records) take(join(dir, name), join('assistant', 'sessions.d', name));
+}
+
 /** A backup that failed for a reason worth telling the person; `detail` lets the app word it in its language. */
 export class BackupError extends Error {
     constructor(
@@ -366,6 +394,10 @@ export function writeBackup(opts: CreateBackupOptions): BackupResult {
             out.bytes += copyPrivateFile(changeLog, join(work, CHANGE_LOG_FILE));
             out.files.push(CHANGE_LOG_FILE);
         }
+
+        // 6. The assistant's conversations. Not the downloaded agent (it can be fetched again) and never
+        // its login: a backup is no second copy of an account.
+        copyConversations(work, out);
 
         const meta: BackupMeta = {
             kind: BACKUP_KIND,

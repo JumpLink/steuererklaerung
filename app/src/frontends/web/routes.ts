@@ -211,7 +211,8 @@ export function registerApiRoutes(
     const now = () => Date.now();
 
     app.post('/api/chat', async (c) => {
-        if (!isAssistantEnabled()) return c.json({ error: 'Der integrierte Assistent ist deaktiviert.' }, 403);
+        if (!isAssistantEnabled())
+            return c.json({ error: 'Der KI-Assistent ist aus. Du kannst ihn in den Einstellungen einschalten.' }, 403);
         let body: { entity?: string; year?: number; question?: string };
         try {
             body = await c.req.json();
@@ -263,7 +264,8 @@ export function registerApiRoutes(
     // needs the setTimeout(0) job pattern (a Paperless fetch in a handler deadlocks libsoup) and is a
     // separate follow-up. The NATIVE app refreshes its est snapshot live (window.refreshEstAfterApply).
     app.post('/api/est-intake/apply', async (c) => {
-        if (!isAssistantEnabled()) return c.json({ error: 'Der integrierte Assistent ist deaktiviert.' }, 403);
+        if (!isAssistantEnabled())
+            return c.json({ error: 'Der KI-Assistent ist aus. Du kannst ihn in den Einstellungen einschalten.' }, 403);
         let body: { entity?: string; year?: number; proposal?: EstIntakeProposal };
         try {
             body = await c.req.json();

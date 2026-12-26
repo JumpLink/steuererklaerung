@@ -1,11 +1,8 @@
 /**
- * What the AI engine actually is, and whether it answers — the honest answer to a question the app
- * never let anyone ask.
+ * What the assistant runs on, and whether it answers — for the row in the settings.
  *
- * The assistant is a switch labelled "Integrierter Assistent" and nothing else: no provider, no
- * model, no way to find out whether it works before typing a question into it and waiting. The
- * commonest state on a fresh installation is "nobody is logged in", and that state was reported as
- * a dead child process after three retries (see `clients/llm/claude-agent-provider.ts`).
+ * The commonest state on a fresh installation is "nobody is logged in", and it must be readable there before
+ * anybody types a question and waits.
  *
  * The probe deliberately asks the model something trivial rather than pinging a URL: an endpoint
  * that answers proves nothing about credentials, and credentials are what actually fail here.
@@ -13,7 +10,9 @@
 
 import type { AgentCommand, LoginSession } from '@lotsman/core';
 
-import { getLLMProvider } from '../../clients/llm/index.ts';
+import { isAssistantEnabled } from '../../config/assistant-preference.ts';
+import { getLLMProvider, llmProviderName } from '../../clients/llm/index.ts';
+import { _, fmt } from '../../lib/i18n.ts';
 
 export interface EngineStatus {
     /** Provider id as configured (`claude` | `scaleway` | `opencode`). */
@@ -29,21 +28,22 @@ export function engineStatus(): EngineStatus {
     const configured = process.env.LLM_PROVIDER?.trim();
     const provider = getLLMProvider();
     return {
-        provider: configured || 'claude',
+        provider: llmProviderName(),
         model: provider.model,
         source: configured ? 'env' : 'default',
     };
 }
 
 /**
- * Whether the engine has a provider connected — asked without running a job.
+ * Whether the assistant could answer — asked without running a job.
  *
  * - `connected`: at least one provider (or a local custom one) is logged in.
- * - `none`: the agent answered and nobody is logged in; the free hosted models still work.
+ * - `none`: the agent answered and nobody is logged in; the person has to connect a provider first.
+ * - `no-agent`: there is no agent on this computer yet; the assistant's first page offers one.
  * - `unknown`: this engine has no cheap way to tell, or the question failed. Say nothing then —
  *   the probe button is the honest answer for those.
  */
-export type EngineConnection = 'connected' | 'none' | 'unknown';
+export type EngineConnection = 'connected' | 'none' | 'no-agent' | 'unknown';
 
 export interface EngineConnectionDeps {
     /** Test seam: the real login server is never opened in a test. */
@@ -62,14 +62,15 @@ export interface EngineConnectionDeps {
  */
 export async function engineConnection(deps: EngineConnectionDeps = {}): Promise<EngineConnection> {
     try {
-        if ((process.env.LLM_PROVIDER ?? '').trim().toLowerCase() !== 'opencode') return 'unknown';
+        // Asking starts the agent's login server for a moment, so it needs the person's yes like everything else.
+        if (!isAssistantEnabled() || llmProviderName() !== 'opencode') return 'unknown';
         const lotsman = await import('@lotsman/core');
         let command = deps.command;
         if (!command) {
             const embed = await import('./lotsman-embed.ts');
-            const { agent } = embed.resolveLotsmanAgent(lotsman.lotsmanPathsUnder(embed.lotsmanDataRoot()));
-            if (!agent) return 'unknown';
-            command = agent.command;
+            const found = await embed.resolveLotsmanAgent();
+            if (!found) return 'no-agent';
+            command = found.agent.command;
         }
         const facts = await lotsman.probeConnections(command, deps.probe);
         return facts.kind === 'connected' || facts.kind === 'none' ? facts.kind : 'unknown';
@@ -80,7 +81,7 @@ export async function engineConnection(deps: EngineConnectionDeps = {}): Promise
 
 export interface EngineProbeResult {
     ok: boolean;
-    /** German, ready to show. */
+    /** Ready to show. */
     message: string;
     /** Round-trip in ms — only meaningful when `ok`. */
     durationMs: number;
@@ -106,7 +107,10 @@ export async function probeEngine(): Promise<EngineProbeResult> {
         const text = result.text.trim().slice(0, 40);
         return {
             ok: true,
-            message: `Antwort in ${(durationMs / 1000).toFixed(1)} s: „${text}"`,
+            message: fmt(_('The AI answered after {seconds} seconds: “{text}”'), {
+                seconds: (durationMs / 1000).toFixed(1),
+                text,
+            }),
             durationMs,
         };
     } catch (err) {

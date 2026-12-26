@@ -1,5 +1,5 @@
 /**
- * The five promises `lotsman-embed.ts` makes, each as a test that would fail without it.
+ * The promises `lotsman-embed.ts` makes, each as a test that would fail without it.
  *
  * The interesting one is the first: "no AI" has to mean no process, and the only way to check that
  * without a display is to check that the caller is handed NOTHING to build from. A test that
@@ -16,41 +16,50 @@ import {
     hostConfirmed,
     isFreeModel,
     lotsmanPathsUnder,
+    type AgentCommand,
     type AgentDetection,
+    type AgentSetupOptions,
     type McpServer,
-    type ResolveContext,
+    type NewSessionMemory,
+    type NewSessionMemoryStore,
     type ToolRef,
 } from '@lotsman/core';
 
 import {
-    agentInstallOffer,
-    AI_ENGINE_ENV,
     assistantGateAnswer,
+    assistantJobLimits,
     ensureLotsmanDataRoot,
-    installOfferedAgent,
     launchIsAssistant,
     launchIsReadOnly,
     lotsmanHostTools,
-    lotsmanDataRoot,
     lotsmanEmbedPlan,
     lotsmanMcpLaunch,
-    LOTSMAN_DATA_DIR_NAME,
     LOTSMAN_MODEL_POLICY,
-    resolveAgentSource,
-    resolveAiEngine,
-    resolveLotsmanAgentIn,
-    DEFAULT_AGENT_SOURCE,
+    resolveLotsmanAgent,
     type LotsmanEmbedOptions,
 } from '../../../src/core/actions/assistant/lotsman-embed.ts';
+import { asksInChat, needsApproval } from '../../../src/core/actions/assistant/autonomy.ts';
+import {
+    assistantConversationPaths,
+    LOTSMAN_DATA_DIR_NAME,
+    lotsmanDataRoot,
+} from '../../../src/core/actions/assistant/data-dir.ts';
 import {
     ACP_SESSION_ENV,
+    ASSISTANT_ASKS_ENV,
     ASSISTANT_AUTONOMY_ENV,
     ASSISTANT_ENV,
     assistantSessionId,
     isAssistantServer,
     submitFilingRefusal,
 } from '../../../src/core/actions/assistant/change-log.ts';
-import { hostConfirmedTools, writeTierOf } from '../../../src/core/actions/assistant/write-tiers.ts';
+import {
+    hostConfirmedTools,
+    isSelfQueueing,
+    unaskedTools,
+    writeTierOf,
+} from '../../../src/core/actions/assistant/write-tiers.ts';
+import { AI_ENGINE_ENV, resolveAiEngine } from '../../../src/core/config/ai-engine.ts';
 import type { AppContext } from '../../../src/core/context.ts';
 import { describeMcpTools } from '../../../src/frontends/mcp/server.ts';
 import { generatedActions } from '../../../src/frontends/mcp/catalog-tools.ts';
@@ -63,7 +72,11 @@ import {
 import type { McpServer as SdkMcpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { MCP_SERVER_NAME, resolveMcpLaunch, type McpInstallation } from '../../../src/core/actions/mcp-clients.ts';
 import { MCP_READONLY_ENV, readOnlyRequested, restrictMcpToReadOnly } from '../../../src/core/config/mcp-readonly.ts';
-import { defaultAppSettings } from '../../../src/core/config/schema/app-settings.ts';
+import {
+    ASSISTANT_AUTONOMY_LEVELS,
+    defaultAppSettings,
+    type AssistantAutonomy,
+} from '../../../src/core/config/schema/app-settings.ts';
 import { DEFAULT_SYNC_CONFIG } from '../../../src/core/config/schema/paperless.ts';
 import { UserSettingsSchema, type UserSettings } from '../../../src/core/config/user-settings.ts';
 
@@ -133,15 +146,20 @@ export default async () => {
             ).toBe(null);
         });
 
-        await it('returns null for the built-in engine, which is what an unset setting is', async () => {
+        await it('returns null for somebody who was never asked', async () => {
+            expect(lotsmanEmbedPlan({ installation, settings: settings(), env: {}, appDataDir: APP_DATA })).toBe(null);
+        });
+
+        await it('returns null for the old engine, and a plan for everybody who chose none', async () => {
             expect(plan({ settings: settings({ aiEngine: 'builtin' }) })).toBe(null);
-            expect(plan({ settings: settings() })).toBe(null);
+            expect(plan({ settings: settings() })).not.toBe(null);
         });
 
         await it('ignores the engine env hook unless it names an engine', async () => {
-            expect(plan({ settings: settings(), env: { [AI_ENGINE_ENV]: 'lotsman' } })).not.toBe(null);
-            // A typo falls back to the setting (builtin), it does not become a default yes.
-            expect(plan({ settings: settings(), env: { [AI_ENGINE_ENV]: 'lotze' } })).toBe(null);
+            const old = settings({ aiEngine: 'builtin' });
+            expect(plan({ settings: old, env: { [AI_ENGINE_ENV]: 'lotsman' } })).not.toBe(null);
+            // A typo falls back to the setting.
+            expect(plan({ settings: old, env: { [AI_ENGINE_ENV]: 'lotze' } })).toBe(null);
         });
     });
 
@@ -151,17 +169,13 @@ export default async () => {
             expect(built).not.toBe(null);
             if (!built) return;
             expect(built.dataRoot).toBe(join(APP_DATA, LOTSMAN_DATA_DIR_NAME));
-            expect(built.cwd).toBe(built.dataRoot);
-            for (const path of Object.values(built.paths)) {
-                expect(path.startsWith(`${built.dataRoot}/`)).toBe(true);
-            }
         });
 
-        await it('never resolves into the personal lotsman directory', async () => {
-            const built = plan();
-            if (!built) return;
-            expect(built.paths.sessionsFile.includes('/.local/share/lotsman/')).toBe(false);
-            expect(lotsmanDataRoot(APP_DATA)).toBe(`${APP_DATA}/${LOTSMAN_DATA_DIR_NAME}`);
+        await it('never is the personal lotsman directory, and names the files a backup takes', async () => {
+            const root = lotsmanDataRoot(APP_DATA);
+            expect(root).toBe(`${APP_DATA}/${LOTSMAN_DATA_DIR_NAME}`);
+            expect(root.includes('/.local/share/lotsman')).toBe(false);
+            expect(assistantConversationPaths(root).file).toBe(lotsmanPathsUnder(root).sessionsFile);
         });
 
         await it('creates the data root 0700 even when it already exists wider', async () => {
@@ -201,23 +215,22 @@ export default async () => {
         await it('hands the autonomy level to the child, defaulting to autonomous', async () => {
             expect(lotsmanMcpLaunch(installation).env[ASSISTANT_AUTONOMY_ENV]).toBe('autonomous');
             expect(lotsmanMcpLaunch(installation, 'confirm-writes').env[ASSISTANT_AUTONOMY_ENV]).toBe('confirm-writes');
-            const flat = lotsmanMcpLaunch({ ...installation, flatpakId: 'eu.jumplink.Steuererklaerung' }, 'read-only');
-            expect(flat.args.includes(`--env=${ASSISTANT_AUTONOMY_ENV}=read-only`)).toBe(true);
             const built = plan({ autonomy: 'read-only' });
             if (!built) return;
             const env = envPairs(built.mcpServers[0]);
             expect(env.some((e) => e.name === ASSISTANT_AUTONOMY_ENV && e.value === 'read-only')).toBe(true);
         });
 
-        await it('carries it as an --env flag in a Flatpak, where the env block is filtered', async () => {
-            const launch = lotsmanMcpLaunch({
-                ...installation,
-                flatpakId: 'eu.jumplink.Steuererklaerung',
-            });
-            expect(launch.command).toBe('flatpak');
-            expect(launch.args.includes(`--env=${ASSISTANT_ENV}=1`)).toBe(true);
-            expect(launchIsAssistant(launch)).toBe(true);
-            expect(launchIsReadOnly(launch)).toBe(false);
+        await it('starts the server directly in a Flatpak too: it is inside the sandbox already', async () => {
+            const launch = lotsmanMcpLaunch({ ...installation, flatpakId: 'eu.jumplink.Steuererklaerung' });
+            expect(launch.command).not.toBe('flatpak');
+            expect(launch.env[ASSISTANT_ENV]).toBe('1');
+        });
+
+        await it('tells the server that the chat asks, and only the assistant’s server believes it', async () => {
+            expect(asksInChat(lotsmanMcpLaunch(installation).env)).toBe(true);
+            expect(asksInChat({ [ASSISTANT_ASKS_ENV]: '1' })).toBe(false);
+            expect(asksInChat({ [ASSISTANT_ENV]: '1' })).toBe(false);
         });
 
         await it('leaves what an externally configured client is handed untouched', async () => {
@@ -246,7 +259,7 @@ export default async () => {
             expect(lotsmanHostTools().alwaysAllow).toBe('session');
         });
 
-        await it('the pane hands the plan’s policy and a confirmation to LotsmanChat', async () => {
+        await it('the pane hands the plan’s policy and a confirmation to the chat', async () => {
             const panel = readFileSync(join(process.cwd(), 'src/frontends/desktop/lotsman-panel.ts'), 'utf-8');
             expect(panel.includes('hostTools: plan.hostTools')).toBe(true);
             expect(panel.includes('confirmTool:')).toBe(true);
@@ -299,7 +312,7 @@ export default async () => {
         });
     });
 
-    await describe('free hosted models — warned about in the pane, blocked in unattended jobs', async () => {
+    await describe('free hosted models — not in the pane, not in unattended jobs', async () => {
         await it('keeps lotsman’s rule unmodified for background jobs', async () => {
             // Not a copy of the rule that could drift from it.
             expect(LOTSMAN_MODEL_POLICY).toBe(denyFreeHostedModels);
@@ -316,50 +329,60 @@ export default async () => {
             expect(LOTSMAN_MODEL_POLICY('anthropic/claude-opus-5')).toBe('allow');
         });
 
-        await it('the plan carries no policy, so the pane shows lotsman’s warning card instead', async () => {
-            const built = plan();
-            if (!built) return;
-            expect('modelPolicy' in built).toBe(false);
-        });
-
         /**
-         * The panel needs GTK and cannot be built headless (Sandbox Exit 144), so the source is
-         * checked: the interactive pane must not pass a policy (#95), or the warning card never
-         * shows and a free model stays hidden. The headless job in `opencode-provider.ts` must
-         * keep passing one, since nobody is there to read a card.
+         * The panel needs GTK and cannot be built headless (Sandbox Exit 144), so the source is checked. In
+         * the pane the limits themselves rule free models out (lotsman's ADR 0062, point 15); the job says it
+         * once more, since nobody is there to read anything.
          */
-        await it('the pane passes no modelPolicy, the unattended job still does', async () => {
+        await it('the pane keeps every agent to the limits, and the unattended job has the rule as well', async () => {
             const panel = readFileSync(join(process.cwd(), 'src/frontends/desktop/lotsman-panel.ts'), 'utf-8');
-            expect(panel.includes('modelPolicy:')).toBe(false);
+            expect(panel.includes('limits: plan.limits')).toBe(true);
+            expect(panel.includes("limits: 'none'")).toBe(false);
             const job = readFileSync(join(process.cwd(), 'src/core/clients/llm/opencode-provider.ts'), 'utf-8');
             expect(job.includes('modelPolicy: embed.LOTSMAN_MODEL_POLICY')).toBe(true);
         });
     });
 
-    await describe('agentInstallOffer — the "no agent" page offers lotsman’s pin, never a "latest"', async () => {
-        const paths = lotsmanPathsUnder(mkdtempSync(join(tmpdir(), 'lotsman-offer-')));
+    await describe('unaskedTools — one question for one change, never two and never none', async () => {
+        const runsInChat = (level: AssistantAutonomy): ((tool: string) => boolean) => {
+            const names = new Set(unaskedTools(level).map((match) => match.name));
+            return (tool) => names.has(`${MCP_SERVER_NAME}.${tool}`);
+        };
 
-        await it('offers the pinned opencode on a platform the catalog has a pin for, with its size', async () => {
-            const offer = agentInstallOffer(paths, 'linux', 'x64');
-            expect(offer?.agent.id).toBe('opencode');
-            expect((offer?.megabytes ?? 0) > 0).toBe(true);
-            expect(agentInstallOffer(paths, 'linux', 'arm64')?.agent.id).toBe('opencode');
+        await it('asks nothing about a read at every level', async () => {
+            for (const level of ASSISTANT_AUTONOMY_LEVELS)
+                expect(unaskedTools(level)[0]).toStrictEqual({ kind: 'read' });
+            expect(unaskedTools('read-only').length).toBe(1);
         });
 
-        await it('offers nothing where the catalog has no pin', async () => {
-            expect(agentInstallOffer(paths, 'darwin', 'arm64')).toBe(null);
-            expect(agentInstallOffer(paths, 'win32', 'x64')).toBe(null);
-            expect(agentInstallOffer(paths, 'linux', 'riscv64')).toBe(null);
+        await it('asks exactly once about each write under "Ask before every change"', async () => {
+            const unasked = runsInChat('confirm-writes');
+            for (const tool of tieredWrites()) {
+                const inChat = !unasked(tool);
+                // A self-queueing tool only files a request, which the person then decides on.
+                const byServer = needsApproval(tool, 'confirm-writes', true) || isSelfQueueing(tool);
+                expect([tool, inChat !== byServer]).toStrictEqual([tool, true]);
+            }
         });
 
-        await it('reports a failed download as lotsman’s sentence and leaves nothing behind', async () => {
-            const offer = agentInstallOffer(paths, 'linux', 'x64');
-            if (!offer) return;
-            const failing = (() => Promise.resolve(new Response('', { status: 503 }))) as unknown as typeof fetch;
-            const failure = await installOfferedAgent(offer, paths, { fetch: failing });
-            expect(typeof failure).toBe('string');
-            // Still offered: nothing was installed.
-            expect(agentInstallOffer(paths, 'linux', 'x64')?.agent.id).toBe('opencode');
+        await it('leaves the big steps to the server at the default level, and asks about nothing else', async () => {
+            const unasked = runsInChat('autonomous');
+            for (const tool of tieredWrites()) expect([tool, unasked(tool)]).toStrictEqual([tool, true]);
+            expect(needsApproval('lock_period', 'autonomous', true)).toBe(true);
+            expect(needsApproval('save_contact', 'autonomous', true)).toBe(false);
+        });
+
+        await it('keeps the server’s queue for a server nobody asks in front of', async () => {
+            for (const tool of tieredWrites().filter((name) => !isSelfQueueing(name)))
+                expect([tool, needsApproval(tool, 'confirm-writes')]).toStrictEqual([tool, true]);
+        });
+
+        await it('never names a withheld tool, so a forgotten one costs a question', async () => {
+            tieredWrites();
+            for (const level of ASSISTANT_AUTONOMY_LEVELS) {
+                const unasked = runsInChat(level);
+                for (const tool of [...WITHHELD_TOOLS, 'unknown_tool']) expect(unasked(tool)).toBe(false);
+            }
         });
     });
 
@@ -491,8 +514,9 @@ export default async () => {
     });
 
     await describe('resolveAiEngine', async () => {
-        await it('defaults to the assistant an existing installation has', async () => {
-            expect(resolveAiEngine(settings(), {})).toBe('builtin');
+        await it('is lotsman for everybody who chose none', async () => {
+            expect(resolveAiEngine(settings(), {})).toBe('lotsman');
+            expect(resolveAiEngine(settings({ aiEngine: 'builtin' }), {})).toBe('builtin');
         });
 
         await it('lets the env hook win over the setting, in either direction', async () => {
@@ -509,61 +533,74 @@ export default async () => {
         });
     });
 
-    await describe('agent source — which opencode the pane and the jobs start', async () => {
-        const hostDetection: AgentDetection = {
-            id: 'opencode',
+    await describe('resolveLotsmanAgent — a job runs on what the chat uses', async () => {
+        const isolationFor = (id: string) => ({
+            home: `/tmp/x/${id}/home`,
+            config: `/tmp/x/${id}/config`,
+            data: `/tmp/x/${id}/data`,
+            state: `/tmp/x/${id}/state`,
+            cache: `/tmp/x/${id}/cache`,
+        });
+        const host = (id: string, version: string): AgentDetection => ({
+            id,
             source: 'host',
-            path: '/usr/bin/opencode',
-            version: '1.0.0',
-        };
-        const context = (opts: { host: boolean; bundled: boolean }): ResolveContext => ({
-            detections: opts.host ? [hostDetection] : [],
-            isolationFor: (id) => ({
-                home: `/tmp/x/${id}/home`,
-                config: `/tmp/x/${id}/config`,
-                data: `/tmp/x/${id}/data`,
-                state: `/tmp/x/${id}/state`,
-                cache: `/tmp/x/${id}/cache`,
-            }),
-            bundledAvailable: () => opts.bundled,
+            path: `/usr/bin/${id}`,
+            version,
+        });
+        const memoryOf = (memory: NewSessionMemory): NewSessionMemoryStore => ({ read: () => memory, write: () => {} });
+        /** Two agents of the person's own, both new enough, and no program is started to learn that. */
+        const here = (
+            detections: AgentDetection[],
+            memory: NewSessionMemory = { byAgent: {} },
+            bundled = false,
+        ): Partial<AgentSetupOptions> => ({
+            accounts: () => undefined,
+            memory: memoryOf(memory),
+            gather: async () => ({ detections, isolationFor, bundledAvailable: () => bundled }),
+            lookup: {
+                version: async (command: AgentCommand) =>
+                    detections.find(({ id }) => id === command.id)?.version ?? null,
+                which: async (program: string) => `/usr/bin/${program}`,
+                sandboxed: () => false,
+            } as never,
+        });
+        const root = mkdtempSync(join(tmpdir(), 'steuer-agent-'));
+
+        await it('is null when there is none', async () => {
+            expect(await resolveLotsmanAgent(root, here([]))).toBe(null);
         });
 
-        await it('is bundled unless the person chose otherwise', async () => {
-            expect(DEFAULT_AGENT_SOURCE).toBe('bundled');
-            expect(resolveAgentSource(settings())).toBe('bundled');
-            expect(resolveAgentSource(settings({ aiAgentSource: 'host' }))).toBe('host');
+        await it('takes the one the person has', async () => {
+            const found = await resolveLotsmanAgent(root, here([host('opencode', '99.0.0')]));
+            expect(found?.agent.command.id).toBe('opencode');
+            expect(found?.agent.source).toBe('host');
+            expect(found?.model).toBe(null);
         });
 
-        await it('rejects a value that names no source', async () => {
-            expect(UserSettingsSchema.safeParse({ aiAgentSource: 'cloud' }).success).toBe(false);
-            expect(UserSettingsSchema.safeParse({ aiAgentSource: 'host' }).success).toBe(true);
+        await it('takes the shipped or downloaded one where the person has none', async () => {
+            const shipped: AgentDetection = { ...host('opencode', '99.0.0'), source: 'bundled' };
+            const found = await resolveLotsmanAgent(root, here([shipped], undefined, true));
+            expect(found?.agent.source).toBe('bundled');
         });
 
-        await it('keeps a host install out of the way while bundled is chosen', async () => {
-            const r = resolveLotsmanAgentIn(context({ host: true, bundled: true }), 'bundled');
-            expect(r.agent?.source).toBe('bundled');
-            expect(r.note).toBe(null);
+        await it('takes the model the person picked for it in the chat', async () => {
+            const memory = {
+                agent: { id: 'opencode', source: 'host' },
+                byAgent: { opencode: { model: 'some/model' } },
+            } as unknown as NewSessionMemory;
+            const found = await resolveLotsmanAgent(root, here([host('opencode', '99.0.0')], memory));
+            expect(found?.model).toBe('some/model');
         });
 
-        await it('starts the host install only when asked for it', async () => {
-            const r = resolveLotsmanAgentIn(context({ host: true, bundled: true }), 'host');
-            expect(r.agent?.source).toBe('host');
+        await it('gives a job no tool at all', async () => {
+            const limits = assistantJobLimits(root);
+            expect(limits.tools).toBe('host-only');
+            expect(limits.dir.startsWith(`${root}/`)).toBe(true);
+            const job = readFileSync(join(process.cwd(), 'src/core/clients/llm/opencode-provider.ts'), 'utf-8');
+            expect(job.includes('limits: embed.assistantJobLimits(')).toBe(true);
+            expect(job.includes('mcpServers')).toBe(false);
         });
 
-        await it('says so when the choice is unavailable, and has no agent when nothing is', async () => {
-            const fallback = resolveLotsmanAgentIn(context({ host: true, bundled: false }), 'bundled');
-            expect(fallback.note === null).toBe(false);
-            const none = resolveLotsmanAgentIn(context({ host: false, bundled: false }), 'host');
-            expect(none.agent).toBe(null);
-            expect(none.note === null).toBe(false);
-        });
-
-        await it('is the one resolver both the pane and the jobs call', async () => {
-            for (const file of ['frontends/desktop/lotsman-panel.ts', 'core/clients/llm/opencode-provider.ts']) {
-                const text = readFileSync(join(process.cwd(), 'src', file), 'utf-8');
-                expect(text.includes('resolveLotsmanAgent(')).toBe(true);
-                expect(text.includes('resolveDefaultWithNote')).toBe(false);
-            }
-        });
+        rmSync(root, { recursive: true, force: true });
     });
 };

@@ -27,6 +27,7 @@ import cliInterrupt from './unit/frontends/cli/interrupt.test.ts';
 import withheldActions from './unit/frontends/withheld-actions.test.ts';
 import toolGroups from './unit/frontends/tool-groups.test.ts';
 import tierMap from './unit/assistant/tier-map.test.ts';
+import assistantToolWords from './unit/assistant/tool-words.test.ts';
 import paperlessCancel from './unit/core/actions/paperless/cancel.test.ts';
 import launchModeSuite from './unit/desktop/launch-mode.test.ts';
 import breakpointOrder from './unit/desktop/breakpoint-order.test.ts';
@@ -633,6 +634,7 @@ const suites = {
     withheldActions,
     toolGroups,
     tierMap,
+    assistantToolWords,
     paperlessCancel,
     launchModeSuite,
     breakpointOrder,

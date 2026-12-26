@@ -59,7 +59,14 @@ export function fakeAgent(fake: FakeAgentOptions): (options: OpenAgentOptions) =
             },
             cancel: () => {},
         };
-        return { client, logLines: [], agentInfo: 'fake 0.0.0', close: () => {} } as unknown as AgentHandle;
+        // `wire`: what lotsman hands the agent under limits (ADR 0062); this one has no server to stand before.
+        return {
+            client,
+            logLines: [],
+            agentInfo: 'fake 0.0.0',
+            close: () => {},
+            wire: <T>(servers: T): T => servers,
+        } as unknown as AgentHandle;
     };
 }
 

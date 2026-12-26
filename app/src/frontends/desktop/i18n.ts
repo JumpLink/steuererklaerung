@@ -43,7 +43,12 @@ export { TEXT_DOMAIN, _p, _, _n, fmt } from './i18n-helpers.ts';
  * Call once, before any widget is built: a label already realised keeps the string it was given.
  */
 export function initI18n(): string | undefined {
-    return initLocale(TEXT_DOMAIN, { fallbackDir: devLocaleDir() }).localeDir;
+    const { localeDir } = initLocale(TEXT_DOMAIN, { fallbackDir: devLocaleDir() });
+    // The assistant's chat has a domain of its own, and its catalogue lies beside ours (`dev/i18n.sh`). The
+    // widget binds it when it is imported, from this variable, which a `gjsify ship` launcher sets and a run
+    // from the build tree does not. `i18n-init.ts` is the first import, so this is early enough.
+    if (localeDir !== undefined) process.env.GJSIFY_LOCALE_DIR ??= localeDir;
+    return localeDir;
 }
 
 /**

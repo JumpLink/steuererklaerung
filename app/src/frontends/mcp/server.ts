@@ -20,7 +20,7 @@ import { guardAssistantWrites } from './write-guard.ts';
 import { registerAwaitApprovalTool, routeWritesThroughApprovals } from './approvals.ts';
 import { routeWritesThroughCommands } from './command-layer.ts';
 import { registerCatalogTools } from './catalog-registry.ts';
-import { assistantAutonomy, writesExposed } from '../../core/actions/assistant/autonomy.ts';
+import { asksInChat, assistantAutonomy, writesExposed } from '../../core/actions/assistant/autonomy.ts';
 import { assistantSessionId } from '../../core/actions/assistant/change-log.ts';
 import { SessionBackupGate } from '../../core/actions/assistant/session-backup.ts';
 import { runConfiguredBackup } from '../../core/actions/backup-encrypted.ts';
@@ -150,7 +150,11 @@ export function createMcpServerWithTools(ctx: AppContext): McpServer {
     const autonomy = assistantAutonomy();
     const router =
         autonomy && autonomy !== 'read-only'
-            ? routeWritesThroughApprovals(server, { session: session ?? 'assistant', autonomy })
+            ? routeWritesThroughApprovals(server, {
+                  session: session ?? 'assistant',
+                  autonomy,
+                  askedInChat: asksInChat(),
+              })
             : null;
     if (session) guardAssistantWrites(server, { session, gate: sessionBackups });
     // The command layer goes in LAST: it must wrap the actual execution and not the queueing.

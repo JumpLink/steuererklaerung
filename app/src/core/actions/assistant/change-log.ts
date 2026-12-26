@@ -36,6 +36,13 @@ export const ASSISTANT_ENV = 'STEUER_ASSISTANT';
  */
 export const ASSISTANT_AUTONOMY_ENV = 'STEUER_ASSISTANT_AUTONOMY';
 
+/**
+ * Set by the app's own pane, whose chat asks the person before every change under `confirm-writes`
+ * (lotsman stands between the agent and this server, ADR 0008's addendum of 2026-12-26). Without it the
+ * server queues each of those changes itself. Only read under {@link ASSISTANT_ENV}.
+ */
+export const ASSISTANT_ASKS_ENV = 'STEUER_ASSISTANT_ASKS_IN_CHAT';
+
 type Env = Record<string, string | undefined>;
 
 export function isAssistantServer(env: Env = process.env): boolean {
