@@ -17,8 +17,9 @@ import { runAction } from '../../../core/commands/catalog/run.ts';
 import type { BmfImportResult } from '../../../core/config/bmf-import.ts';
 import { errorDialog } from './dialogs.ts';
 import { appSession } from '../data/session.ts';
+import { reads } from '../read/index.ts';
 import { showToast } from '../toast.ts';
-import { loadVorAbgabeHinweise, type YearHinweis } from '../../../core/presenters/hinweise.ts';
+import type { YearHinweis } from '../../../core/presenters/hinweise.ts';
 import { BhUstvaQuartal } from './ustva-quartal.ts';
 import { vorAbgabeGroup } from './vor-abgabe-group.ts';
 
@@ -54,7 +55,7 @@ export class BhUstvaView extends Adw.Bin {
                 Promise.all([
                     loadUstvaYear(entity, year),
                     // Fail-soft: a hint that cannot be computed must not hide the Voranmeldung itself.
-                    loadVorAbgabeHinweise(appSession(), entity, year).catch(() => [] as YearHinweis[]),
+                    reads.vorAbgabeHinweise(entity, year).catch(() => [] as YearHinweis[]),
                 ]),
             fill: ([quarters, hinweise]) => {
                 this.fill(quarters, year);

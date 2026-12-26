@@ -8,7 +8,8 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { UnifiedTransaction } from '@steuererklaerung/store';
-import { steuerQuery, transaktionenQuery } from '../../../src/frontends/desktop/read/queries.ts';
+import { createReadApi } from '../../../src/frontends/desktop/read/api.ts';
+import { queries, steuerQuery, transaktionenQuery } from '../../../src/frontends/desktop/read/queries.ts';
 import type { PresenterSession } from '../../../src/core/presenters/session.ts';
 import type { EntityModel } from '../../../src/core/presenters/workspace.ts';
 import { aggregateEuerByTransactions } from '../../../src/core/elster/euer-transactions.ts';
@@ -147,6 +148,16 @@ export default async () => {
                 msg = e instanceof Error ? e.message : String(e);
             }
             expect(msg).toBe('keine Daten');
+        });
+    });
+
+    await describe('createReadApi', async () => {
+        await it('answers every read of the list, a failure as data', async () => {
+            const api = createReadApi() as unknown as Record<string, (...args: unknown[]) => Promise<{ ok: boolean }>>;
+            const names = Object.keys(queries);
+            expect(names.filter((name) => typeof api[name] !== 'function').join()).toBe('');
+            // Without a year or an entity a read fails; it must answer with the error, never throw.
+            expect((await api.steuerkonto!(undefined, undefined)).ok).toBe(false);
         });
     });
 };

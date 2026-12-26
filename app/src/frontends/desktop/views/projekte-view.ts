@@ -12,9 +12,9 @@ import type Gtk from '@girs/gtk-4.0';
 import { contactDisplayName } from '@steuererklaerung/store';
 
 import { eur } from '../../../core/lib/format.ts';
-import { loadProjektAnsicht, type ProjektAnsicht } from '../../../core/presenters/projekt.ts';
+import type { ProjektAnsicht } from '../../../core/presenters/projekt.ts';
 import { loadProjectsData, type Project, type ProjectsData, removeProject } from '../data/projects.ts';
-import { appSession } from '../data/session.ts';
+import { reads } from '../read/index.ts';
 import type { AppEntity } from '../entities.ts';
 import { errorText } from '../error-text.ts';
 import { _, _n, fmt } from '../i18n.ts';
@@ -94,7 +94,7 @@ export class BhProjekteView extends Adw.Bin {
             load: async () => ({
                 data: loadProjectsData(entity.id),
                 // The result needs the year's EÜR; a project list must not fail with it.
-                ansicht: await loadProjektAnsicht(appSession(), entity, this.year).catch((err: unknown) => {
+                ansicht: await reads.projektAnsicht(entity, this.year).catch((err: unknown) => {
                     console.error(`[app] Projektergebnis: ${err instanceof Error ? err.message : err}`);
                     return null;
                 }),

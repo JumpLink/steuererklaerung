@@ -1,0 +1,363 @@
+{
+    "frontends/desktop/assistent-panel.ts": [
+        "core/actions/elster/est-intake-topics.ts"
+    ],
+    "frontends/desktop/background-backup.ts": [
+        "core/actions/backup.ts"
+    ],
+    "frontends/desktop/blocking-backup.ts": [
+        "core/actions/backup.ts"
+    ],
+    "frontends/desktop/data/assistent.ts": [
+        "core/context.ts",
+        "core/presenters/year-snapshot.ts"
+    ],
+    "frontends/desktop/data/auswertungen.ts": [
+        "core/presenters/hinweise.ts"
+    ],
+    "frontends/desktop/data/contacts.ts": [
+        "@steuererklaerung/store",
+        "core/actions/contacts.ts",
+        "core/actions/recurring-invoices.ts"
+    ],
+    "frontends/desktop/data/contract-extract.ts": [
+        "core/actions/contracts-extract.ts"
+    ],
+    "frontends/desktop/data/decisions.ts": [
+        "core/actions/classifications.ts",
+        "core/context.ts"
+    ],
+    "frontends/desktop/data/elster-secret.ts": [
+        "core/secrets/store.ts"
+    ],
+    "frontends/desktop/data/filings.ts": [
+        "core/actions/filings.ts",
+        "core/actions/steuerzahlungen.ts"
+    ],
+    "frontends/desktop/data/fristen.ts": [
+        "core/actions/filing-events.ts",
+        "core/actions/fristen.ts",
+        "core/actions/steuertermine.ts",
+        "core/actions/steuerzahlungen.ts"
+    ],
+    "frontends/desktop/data/link-candidates.ts": [
+        "core/actions/link-candidates.ts"
+    ],
+    "frontends/desktop/data/mail-secret.ts": [
+        "core/secrets/store.ts"
+    ],
+    "frontends/desktop/data/projects.ts": [
+        "core/actions/contacts.ts",
+        "core/actions/projects.ts",
+        "core/actions/recurring-schedules.ts"
+    ],
+    "frontends/desktop/data/settings.ts": [
+        "core/config/accessors.ts",
+        "core/config/index.ts"
+    ],
+    "frontends/desktop/data/submission.ts": [
+        "core/actions/elster/portal-xml.ts",
+        "core/actions/elster/submission-overview.ts",
+        "core/commands/catalog/index.ts",
+        "core/vault/manage.ts",
+        "core/vault/send.ts"
+    ],
+    "frontends/desktop/data/time.ts": [
+        "@steuererklaerung/store",
+        "core/actions/projects.ts",
+        "core/actions/time-invoice.ts",
+        "core/actions/time.ts",
+        "core/presenters/zeiten.ts"
+    ],
+    "frontends/desktop/data/ustva.ts": [
+        "core/actions/elster/ustva.ts",
+        "core/actions/erstattungen.ts",
+        "core/elster/ustva-aggregate.ts"
+    ],
+    "frontends/desktop/device-service.ts": [
+        "core/devices/index.ts"
+    ],
+    "frontends/desktop/device-watch.ts": [
+        "core/devices/index.ts",
+        "core/vault/index.ts"
+    ],
+    "frontends/desktop/entities.ts": [
+        "core/presenters/workspace.ts"
+    ],
+    "frontends/desktop/icons.ts": [
+        "core/lib/icons-dir.ts"
+    ],
+    "frontends/desktop/last-section.ts": [
+        "core/config/user-settings.ts"
+    ],
+    "frontends/desktop/lotsman-panel.ts": [
+        "core/actions/assistant/lotsman-embed.ts",
+        "core/actions/assistant/tool-words.ts"
+    ],
+    "frontends/desktop/self-launch.ts": [
+        "core/actions/mcp-clients.ts",
+        "core/config/demo.ts",
+        "core/config/manifest.ts"
+    ],
+    "frontends/desktop/sync-controller.ts": [
+        "core/config/demo.ts",
+        "core/config/index.ts",
+        "core/sync/entity-info.ts",
+        "core/sync/runners.ts",
+        "core/vault/state.ts"
+    ],
+    "frontends/desktop/views/assistant-approvals.ts": [
+        "core/actions/assistant/approvals.ts",
+        "core/actions/assistant/bank-request.ts",
+        "core/actions/assistant/submission-request.ts",
+        "core/actions/assistant/tool-words.ts",
+        "core/config/accessors.ts"
+    ],
+    "frontends/desktop/views/aufteilen-dialog.ts": [
+        "core/presenters/aufteilung.ts"
+    ],
+    "frontends/desktop/views/beleg-eingang-view.ts": [
+        "core/actions/mail-eingang.ts"
+    ],
+    "frontends/desktop/views/beleg-metadaten-dialog.ts": [
+        "core/actions/documents.ts",
+        "core/actions/steuerzahlungen.ts",
+        "core/invoices/e-rechnung/index.ts"
+    ],
+    "frontends/desktop/views/beleg-scan-dialog.ts": [
+        "core/clients/escl/index.ts"
+    ],
+    "frontends/desktop/views/beleg-upload.ts": [
+        "core/actions/documents.ts",
+        "core/actions/steuerzahlungen.ts"
+    ],
+    "frontends/desktop/views/datenschutz-dialog.ts": [
+        "core/actions/elster/privacy-ack.ts",
+        "core/paths.ts"
+    ],
+    "frontends/desktop/views/dokumente-view.ts": [
+        "core/config/index.ts",
+        "core/invoices/e-rechnung/index.ts"
+    ],
+    "frontends/desktop/views/dokumentregel-row.ts": [
+        "core/actions/paperless/zuordnung.ts"
+    ],
+    "frontends/desktop/views/doppelzahlung-box.ts": [
+        "core/presenters/rechnungen.ts"
+    ],
+    "frontends/desktop/views/einstellungen/allgemein-group.ts": [
+        "core/config/assistant-preference.ts",
+        "core/config/demo.ts"
+    ],
+    "frontends/desktop/views/einstellungen/assistent-group.ts": [
+        "core/actions/assistant/engine-status.ts",
+        "core/config/index.ts"
+    ],
+    "frontends/desktop/views/einstellungen/belege-mail-group.ts": [
+        "core/actions/mail-eingang.ts",
+        "core/config/index.ts",
+        "core/mail/mail-eingang-secret.ts"
+    ],
+    "frontends/desktop/views/einstellungen/belege-mail-paperless-group.ts": [
+        "core/actions/mail-eingang.ts"
+    ],
+    "frontends/desktop/views/einstellungen/entlastung-group.ts": [
+        "core/actions/elster/est-intake-topics.ts"
+    ],
+    "frontends/desktop/views/einstellungen/geraete-group.ts": [
+        "core/devices/index.ts",
+        "core/vault/index.ts"
+    ],
+    "frontends/desktop/views/einstellungen/kinder-group.ts": [
+        "core/actions/est-kinder.ts"
+    ],
+    "frontends/desktop/views/einstellungen/klassifizierung-group.ts": [
+        "core/actions/classification-rules.ts",
+        "core/actions/dokumentregeln.ts"
+    ],
+    "frontends/desktop/views/einstellungen/land-steuer-group.ts": [
+        "core/countries/index.ts"
+    ],
+    "frontends/desktop/views/einstellungen/sicherung-group.ts": [
+        "core/actions/backup.ts",
+        "core/config/user-settings.ts"
+    ],
+    "frontends/desktop/views/entity-dialogs.ts": [
+        "core/actions/entities.ts"
+    ],
+    "frontends/desktop/views/eric-bereich.ts": [
+        "core/paths.ts"
+    ],
+    "frontends/desktop/views/filing-event-dialog.ts": [
+        "@steuererklaerung/store",
+        "core/actions/filing-events.ts"
+    ],
+    "frontends/desktop/views/forderung-row.ts": [
+        "core/presenters/forderungen.ts"
+    ],
+    "frontends/desktop/views/forderungen-view.ts": [
+        "core/presenters/forderungen.ts",
+        "core/presenters/rechnungen.ts"
+    ],
+    "frontends/desktop/views/fristen-view.ts": [
+        "core/actions/filing-events.ts"
+    ],
+    "frontends/desktop/views/hinweis-handlung.ts": [
+        "core/invoices/e-rechnung/index.ts",
+        "core/presenters/rechnungen.ts"
+    ],
+    "frontends/desktop/views/home-view.ts": [
+        "core/presenters/rechnungen.ts"
+    ],
+    "frontends/desktop/views/invoices-overview-view.ts": [
+        "core/presenters/rechnungen.ts"
+    ],
+    "frontends/desktop/views/kontakt-row.ts": [
+        "@steuererklaerung/store"
+    ],
+    "frontends/desktop/views/kontakte-view.ts": [
+        "@steuererklaerung/store"
+    ],
+    "frontends/desktop/views/konten-view.ts": [
+        "core/actions/check-apis.ts",
+        "core/presenters/konten.ts"
+    ],
+    "frontends/desktop/views/konto-datei-page.ts": [
+        "core/actions/accounts.ts"
+    ],
+    "frontends/desktop/views/konto-hinzufuegen-dialog.ts": [
+        "core/actions/accounts.ts",
+        "core/config/index.ts"
+    ],
+    "frontends/desktop/views/konto-quelle.ts": [
+        "core/actions/accounts.ts"
+    ],
+    "frontends/desktop/views/konto-zuordnen-page.ts": [
+        "core/actions/entities.ts",
+        "core/actions/entity-setup.ts"
+    ],
+    "frontends/desktop/views/mahnung-dialog.ts": [
+        "@steuererklaerung/store",
+        "core/presenters/forderungen.ts",
+        "core/presenters/rechnungen.ts"
+    ],
+    "frontends/desktop/views/mailverlauf-group.ts": [
+        "core/actions/send-invoice-email.ts",
+        "core/config/index.ts"
+    ],
+    "frontends/desktop/views/mcp-clients-dialog.ts": [
+        "core/actions/mcp-clients.ts"
+    ],
+    "frontends/desktop/views/pairing-code-dialog.ts": [
+        "core/devices/index.ts"
+    ],
+    "frontends/desktop/views/projekt-form-dialog.ts": [
+        "@steuererklaerung/store"
+    ],
+    "frontends/desktop/views/projekte-view.ts": [
+        "@steuererklaerung/store"
+    ],
+    "frontends/desktop/views/rechnung-bezahlt-dialog.ts": [
+        "core/presenters/rechnungen.ts"
+    ],
+    "frontends/desktop/views/rechnung-dateien.ts": [
+        "core/presenters/rechnungen.ts"
+    ],
+    "frontends/desktop/views/rechnung-detail-dialog.ts": [
+        "core/presenters/rechnungen.ts"
+    ],
+    "frontends/desktop/views/rechnung-form-dialog.ts": [
+        "@steuererklaerung/store",
+        "core/actions/projects.ts",
+        "core/actions/rechnung-projekt.ts",
+        "core/actions/time-invoice.ts",
+        "core/actions/time.ts",
+        "core/presenters/rechnungen.ts"
+    ],
+    "frontends/desktop/views/rechnung-projekt-group.ts": [
+        "core/actions/projects.ts",
+        "core/actions/rechnung-projekt.ts"
+    ],
+    "frontends/desktop/views/rechnung-versand-dialog.ts": [
+        "core/actions/outgoing-invoices.ts",
+        "core/actions/send-invoice-email.ts"
+    ],
+    "frontends/desktop/views/rechnungen-view.ts": [
+        "core/actions/paperless/extract-invoice.ts",
+        "core/actions/recurring-schedules.ts",
+        "core/actions/send-invoice-email.ts",
+        "core/config/index.ts",
+        "core/presenters/rechnungen.ts"
+    ],
+    "frontends/desktop/views/rechnungsart-row.ts": [
+        "core/invoices/e-rechnung/index.ts"
+    ],
+    "frontends/desktop/views/scan-scanner-page.ts": [
+        "core/clients/escl/index.ts",
+        "core/lib/logger.ts"
+    ],
+    "frontends/desktop/views/setup-assistant.ts": [
+        "@steuererklaerung/store",
+        "core/actions/entities.ts",
+        "core/actions/entity-setup.ts",
+        "core/actions/transactions.ts",
+        "core/config/index.ts",
+        "core/countries/index.ts"
+    ],
+    "frontends/desktop/views/steuer-assistent-view.ts": [
+        "core/actions/elster/est-intake-topics.ts"
+    ],
+    "frontends/desktop/views/steuer-thema-group.ts": [
+        "core/actions/elster/est-intake.ts"
+    ],
+    "frontends/desktop/views/steuer-view.ts": [
+        "core/presenters/steuer.ts"
+    ],
+    "frontends/desktop/views/steuererklaerung-view.ts": [
+        "core/actions/elster/cross-checks.ts"
+    ],
+    "frontends/desktop/views/support-dialog.ts": [
+        "core/config/support-prompt.ts"
+    ],
+    "frontends/desktop/views/umbuchen-dialog.ts": [
+        "core/actions/classification-rules.ts"
+    ],
+    "frontends/desktop/views/vertraege-view.ts": [
+        "core/presenters/contracts.ts"
+    ],
+    "frontends/desktop/views/vertrag-detail-dialog.ts": [
+        "@steuererklaerung/store",
+        "core/presenters/contracts.ts"
+    ],
+    "frontends/desktop/views/vertrag-form-dialog.ts": [
+        "@steuererklaerung/store",
+        "core/presenters/contracts.ts"
+    ],
+    "frontends/desktop/views/vertrag-row.ts": [
+        "core/presenters/contracts.ts"
+    ],
+    "frontends/desktop/views/welcome.ts": [
+        "core/config/demo.ts",
+        "core/config/index.ts",
+        "core/config/user-settings.ts",
+        "core/paths.ts"
+    ],
+    "frontends/desktop/views/wiederkehrend-dialog.ts": [
+        "@steuererklaerung/store",
+        "core/actions/recurring-invoices.ts",
+        "core/actions/recurring-schedules.ts"
+    ],
+    "frontends/desktop/widgets/glossary-help.ts": [
+        "core/config/index.ts"
+    ],
+    "frontends/desktop/window.ts": [
+        "core/actions/assistant/lotsman-embed.ts",
+        "core/actions/entities.ts",
+        "core/config/demo.ts",
+        "core/config/index.ts",
+        "core/config/user-settings.ts",
+        "core/countries/index.ts",
+        "core/vault/manage.ts",
+        "core/vault/state.ts"
+    ]
+}

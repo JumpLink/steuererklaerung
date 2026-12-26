@@ -1,5 +1,9 @@
 /**
- * The reads the window moves off its main thread, as plain functions of a session.
+ * Everything a page may ask the core for, as plain functions of a session.
+ *
+ * {@link queries} at the end is the list: a read a view needs is added there, and `reads` offers it under
+ * the same name with the same arguments, minus the session. A view never calls a presenter itself, so the
+ * same view also runs where the core is not in its process.
  *
  * Nothing here knows about workers: the worker (read.worker.ts) calls these with its own session, and
  * the tests call them with a test session — the same functions, so what runs in the worker is what is
@@ -14,24 +18,40 @@ import type { EntityModel } from '../../../core/presenters/workspace.ts';
 import type { FreiVerfuegbarModel } from '../../../core/elster/frei-verfuegbar.ts';
 import { loadAuswertungen, type AuswertungenData } from '../data/auswertungen.ts';
 import { loadEnrichedTransactions, loadRawTransactions } from '../../../core/presenters/buchungen.ts';
-import { loadProjektAnsicht } from '../../../core/presenters/projekt.ts';
+import { loadProjektAnsicht, projektDanach, projektRegelVorschau } from '../../../core/presenters/projekt.ts';
+import { aufteilungAnsicht } from '../../../core/presenters/aufteilung.ts';
+import { erstattungFrage } from '../../../core/presenters/erstattungen.ts';
+import { loadLaufendeKosten } from '../../../core/presenters/laufende-kosten.ts';
+import { loadZuPruefen, regelAusAuswahl } from '../../../core/presenters/zu-pruefen.ts';
 import {
     loadCrossChecks,
+    loadEstPdf,
     loadEuer,
+    loadEuerPdf,
     loadFeststellung,
+    loadFeststellungPdf,
     loadFigureExplanation,
     loadGewst,
+    loadGewstPdf,
+    loadSteuerkonto,
     loadTaxReturnPlan,
     loadUste,
+    loadUstePdf,
+    type PdfResult,
 } from '../../../core/presenters/steuer.ts';
-import { loadDocuments, type DocumentsResult } from '../../../core/presenters/belege.ts';
+import {
+    loadBelegEingang,
+    loadDocuments,
+    loadOffeneBelege,
+    type DocumentsResult,
+} from '../../../core/presenters/belege.ts';
 import type { EnrichedTxData } from '../../../core/presenters/buchungen.ts';
 import type { FigureExplanation, FigureRef } from '../../../core/actions/elster/explain.ts';
 import { buildSubmissionOverview, type SubmissionTarget } from '../../../core/actions/elster/submission-overview.ts';
 import { doppelzahlungHinweisCounts } from '../../../core/actions/invoices/doppelzahlung.ts';
 import { loadVorAbgabeHinweise } from '../../../core/presenters/hinweise.ts';
 import { abgabeWarnungen } from '../../../core/invoices/doppelzahlung-text.ts';
-import type { AbsendenData, SteuerData, SteuererklaerungData, TransaktionenData } from './protocol.ts';
+import type { AbsendenData, PruefblattForm, SteuerData, SteuererklaerungData, TransaktionenData } from './models.ts';
 
 export function homeQuery(session: PresenterSession, entity: EntityModel, year: number) {
     return loadHome(session, entity, year);
@@ -146,3 +166,49 @@ export function enrichedTransactionsQuery(
 export function documentsQuery(session: PresenterSession, entity: EntityModel, year: number): Promise<DocumentsResult> {
     return loadDocuments(session, entity, year);
 }
+
+const PRUEFBLATT = {
+    est: loadEstPdf,
+    euer: loadEuerPdf,
+    uste: loadUstePdf,
+    gewst: loadGewstPdf,
+    feststellung: loadFeststellungPdf,
+} satisfies Record<PruefblattForm, unknown>;
+
+/** The check sheet of a form as a PDF file. */
+export function pruefblattQuery(
+    session: PresenterSession,
+    entity: EntityModel,
+    year: number,
+    form: PruefblattForm,
+): Promise<PdfResult> {
+    return PRUEFBLATT[form](session, entity, year);
+}
+
+/** The reads by name. Arguments and results are plain data: they leave the thread, or the machine. */
+export const queries = {
+    absenden: absendenQuery,
+    aufteilung: aufteilungAnsicht,
+    auswertungen: auswertungenQuery,
+    belegEingang: loadBelegEingang,
+    documents: documentsQuery,
+    enrichedTransactions: enrichedTransactionsQuery,
+    erstattungFrage,
+    euerCategories: euerCategoriesQuery,
+    figureExplanation: figureExplanationQuery,
+    freiVerfuegbar: freiVerfuegbarQuery,
+    home: homeQuery,
+    laufendeKosten: (session: PresenterSession, entity: EntityModel) => loadLaufendeKosten(session, entity),
+    offeneBelege: loadOffeneBelege,
+    projektAnsicht: loadProjektAnsicht,
+    projektDanach,
+    projektRegelVorschau,
+    pruefblatt: pruefblattQuery,
+    regelAusAuswahl,
+    steuer: steuerQuery,
+    steuererklaerung: steuererklaerungQuery,
+    steuerkonto: loadSteuerkonto,
+    transaktionen: transaktionenQuery,
+    vorAbgabeHinweise: loadVorAbgabeHinweise,
+    zuPruefen: loadZuPruefen,
+};

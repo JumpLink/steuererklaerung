@@ -10,8 +10,8 @@ import type Gtk from '@girs/gtk-4.0';
 import GObject from '@girs/gobject-2.0';
 
 import Template from './offene-belege-view.blp';
-import { loadOffeneBelege, type BelegGapRow, type OffeneBelegeData } from '../../../core/presenters/belege.ts';
-import { appSession } from '../data/session.ts';
+import type { BelegGapRow, OffeneBelegeData } from '../../../core/presenters/belege.ts';
+import { reads } from '../read/index.ts';
 import { runAutoLink, undoAutoLink } from '../data/beleg-review.ts';
 import type { AppEntity } from '../entities.ts';
 import { deDate, eur } from '../../../core/lib/format.ts';
@@ -62,7 +62,7 @@ export class BhOffeneBelegeView extends Adw.Bin {
             errorPage: this._error_page,
             token: this.token,
             errorContext: _('Could not determine the missing receipts'),
-            load: () => loadOffeneBelege(appSession(), entity, year),
+            load: () => reads.offeneBelege(entity, year),
             fill: (data) => this.fill(data, year),
         });
     }

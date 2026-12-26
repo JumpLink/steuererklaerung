@@ -16,48 +16,9 @@
 import '../i18n-init.ts';
 
 import * as Comlink from 'comlink';
-import { createPresenterSession, type PresenterSession } from '../../../core/presenters/session.ts';
 import { guardStore } from '../../../core/vault/state.ts';
-import { guard } from '../worker/reply.ts';
-import type { ReadApi } from './protocol.ts';
-import {
-    absendenQuery,
-    auswertungenQuery,
-    documentsQuery,
-    enrichedTransactionsQuery,
-    euerCategoriesQuery,
-    figureExplanationQuery,
-    freiVerfuegbarQuery,
-    homeQuery,
-    steuerQuery,
-    steuererklaerungQuery,
-    transaktionenQuery,
-} from './queries.ts';
+import { createReadApi } from './api.ts';
 
 guardStore();
 
-let session: PresenterSession | undefined;
-const sess = (): PresenterSession => (session ??= createPresenterSession());
-
-const api: ReadApi = {
-    home: (entity, year) => guard(() => homeQuery(sess(), entity, year)),
-    freiVerfuegbar: (entity, year) => guard(() => freiVerfuegbarQuery(sess(), entity, year)),
-    auswertungen: (entity, year) => guard(() => auswertungenQuery(sess(), entity, year)),
-    transaktionen: (entity, year) => guard(() => transaktionenQuery(sess(), entity, year)),
-    steuer: (entity, year) => guard(() => steuerQuery(sess(), entity, year)),
-    steuererklaerung: (entity, year) => guard(() => steuererklaerungQuery(sess(), entity, year)),
-    absenden: (entity, year, targets) => guard(() => absendenQuery(sess(), entity, year, targets)),
-    figureExplanation: (entity, year, ref) => guard(() => figureExplanationQuery(sess(), entity, year, ref)),
-    euerCategories: (entity, year) => guard(() => euerCategoriesQuery(sess(), entity, year)),
-    enrichedTransactions: (entity, year) => guard(() => enrichedTransactionsQuery(sess(), entity, year)),
-    documents: (entity, year) => guard(() => documentsQuery(sess(), entity, year)),
-    invalidate: async (entityId, year) => {
-        session?.invalidate(entityId, year);
-    },
-    reloadDms: async (entityId) => {
-        session?.reloadDms(entityId);
-    },
-    ping: async () => 'pong',
-};
-
-Comlink.expose(api);
+Comlink.expose(createReadApi());

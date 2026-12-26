@@ -17,17 +17,11 @@ import { neueBelegeAusMailZaehlen } from '../../../core/actions/mail-eingang.ts'
 import { impliedRate } from '../../../core/elster/euer-transactions.ts';
 import { isConfidentPair } from '../../../core/lib/transactions/auto-link.ts';
 import { neueBelegeSatz } from '../../../core/mail-eingang/herkunft.ts';
-import {
-    loadBelegEingang,
-    nextOpenId,
-    reviewProgressLabel,
-    stepOpenId,
-    type DmsDocument,
-} from '../../../core/presenters/belege.ts';
+import { nextOpenId, reviewProgressLabel, stepOpenId, type DmsDocument } from '../../../core/presenters/belege.ts';
 import { confirmBeleg, undoConfirmBeleg, type BelegConfirmUndo } from '../data/beleg-review.ts';
 import { loadEuerCategories } from '../data/decisions.ts';
 import { loadLinkCandidates, type LinkCandidate } from '../data/link-candidates.ts';
-import { appSession } from '../data/session.ts';
+import { reads } from '../read/index.ts';
 import type { AppEntity } from '../entities.ts';
 import { errorText } from '../error-text.ts';
 import { _, fmt } from '../i18n.ts';
@@ -155,7 +149,7 @@ export class BhBelegEingangView extends Adw.Bin {
             token: this.token,
             errorContext: _('Could not load the receipt inbox'),
             load: async () => ({
-                data: await loadBelegEingang(appSession(), entity, year),
+                data: await reads.belegEingang(entity, year),
                 // Without categories a receipt can still be confirmed as the AI suggests.
                 categories: await loadEuerCategories(entity, year).catch(() => []),
             }),

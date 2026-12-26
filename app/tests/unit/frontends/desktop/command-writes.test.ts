@@ -7,9 +7,10 @@
  * does with a rejected input. That is exactly what a later CLI or web frontend has to reproduce,
  * so it is worth pinning down.
  *
- * Two seams are covered, both of them write-only and both local:
+ * The seams covered, all of them write-only:
  *   - `data/contacts.ts` — the contact master (save / delete);
- *   - `data/outgoing-invoices.ts` — the invoice's project assignment (set / clear).
+ *   - `data/outgoing-invoices.ts` — the invoice's project assignment (set / clear);
+ *   - `data/refunds.ts`, `data/recurring-costs.ts`, `data/duplicate-payments.ts` — the decisions on bookings.
  *
  * A temp manifest, a temp store and a temp ledger throughout — nothing writes real data.
  */
@@ -24,6 +25,9 @@ import { writeManifestFixture } from '../../../helpers/manifest-fixture.ts';
 import { resetDeviceIdCache } from '../../../../src/core/commands/device.ts';
 import { saveContact, removeContact } from '../../../../src/frontends/desktop/data/contacts.ts';
 import { setInvoiceProject, clearInvoiceProject } from '../../../../src/frontends/desktop/data/outgoing-invoices.ts';
+import { decideDuplicatePayment } from '../../../../src/frontends/desktop/data/duplicate-payments.ts';
+import { decideRecurringCost } from '../../../../src/frontends/desktop/data/recurring-costs.ts';
+import { linkRefund, rejectRefundCandidate } from '../../../../src/frontends/desktop/data/refunds.ts';
 import type { AppEntity } from '../../../../src/frontends/desktop/entities.ts';
 
 const ENTITY = 'e-1';
@@ -162,6 +166,31 @@ export default async () => {
             expect(actions).toContain('clear_invoice_project');
             // Every row the desktop leaves carries the desktop's origin.
             for (const row of rows) expect(row.origin).toBe('desktop');
+        });
+
+        // ── The decisions on bookings ─────────────────────────────────────────────────────────
+
+        await it('journals a decision with the words of the action, also when it is refused', async () => {
+            const pair = { entity: entity(), year: 2025, txId: 't-1', originalId: 't-2' };
+            // None of the bookings exists: the core refuses, and the journal still shows what was asked.
+            const refused = await Promise.allSettled([
+                linkRefund(pair),
+                rejectRefundCandidate(pair),
+                decideRecurringCost(entity(), 'k-1', { status: 'bestaetigt', abstand: 'vierteljaehrlich', betrag: 12 }),
+                decideRecurringCost(entity(), 'k-1', { status: 'abgelehnt' }),
+                decideDuplicatePayment(ENTITY, 't-1', { art: 'rueckzahlung', refundTxId: 't-3' }),
+            ]);
+            expect(refused.map((r) => r.status).join()).toBe('rejected,rejected,rejected,rejected,rejected');
+
+            const asked = readJournal(join(dataDir, 'ledger.db')).map((r) => [r.action, r.input]);
+            const refund = { entityId: ENTITY, year: 2025, transactionId: 't-1', originalTransactionId: 't-2' };
+            const inputOf = (action: string, at = 0) => asked.filter(([a]) => a === action).map(([, i]) => i)[at];
+            expect(inputOf('link_refund')).toMatchObject(refund);
+            expect(inputOf('reject_refund_candidate')).toMatchObject(refund);
+            const costs = asked.filter(([a]) => a === 'decide_recurring_cost').map(([, i]) => JSON.stringify(i));
+            expect(costs.some((c) => /confirmed/.test(c) && /quarterly/.test(c) && /12/.test(c))).toBe(true);
+            expect(costs.some((c) => /refused/.test(c))).toBe(true);
+            expect(inputOf('decide_duplicate_payment')).toMatchObject({ txId: 't-1', rueckzahlung: 't-3' });
         });
     });
 };

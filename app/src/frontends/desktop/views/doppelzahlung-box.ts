@@ -12,7 +12,6 @@ import type Gtk from '@girs/gtk-4.0';
 import { verdachtTitel, zahlungZeile } from '../../../core/invoices/doppelzahlung-text.ts';
 import { deDate, eur } from '../../../core/lib/format.ts';
 import {
-    entscheideDoppelzahlung,
     loadInvoiceDoppelzahlung,
     loadOpenInvoicesForPicker,
     loadRueckzahlungKandidaten,
@@ -20,6 +19,7 @@ import {
     type DoppelzahlungVerdachtDetail,
     type OffeneRueckzahlung,
 } from '../../../core/presenters/rechnungen.ts';
+import { decideDuplicatePayment } from '../data/duplicate-payments.ts';
 import { errorText } from '../error-text.ts';
 import { _, fmt } from '../i18n.ts';
 import { showToast } from '../toast.ts';
@@ -166,7 +166,7 @@ export class BhDoppelzahlungBox extends Adw.Bin {
 
     private async decide(txId: string, decision: DoppelzahlungEntscheidung, done: string): Promise<void> {
         try {
-            await entscheideDoppelzahlung(this.entityId, txId, decision);
+            await decideDuplicatePayment(this.entityId, txId, decision);
             showToast(done);
             await this.refresh();
             this.onDecided();

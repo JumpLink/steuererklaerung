@@ -11,8 +11,9 @@ import type Gtk from '@girs/gtk-4.0';
 import GObject from '@girs/gobject-2.0';
 
 import Template from './dokumente-view.blp';
-import { loadDocuments, type DmsDocument } from '../../../core/presenters/belege.ts';
+import type { DmsDocument } from '../../../core/presenters/belege.ts';
 import { appSession } from '../data/session.ts';
+import { reads } from '../read/index.ts';
 import { showToast } from '../toast.ts';
 import { BhBelegMetadatenDialog } from './beleg-metadaten-dialog.ts';
 import { BhBelegScanDialog } from './beleg-scan-dialog.ts';
@@ -123,7 +124,7 @@ export class BhDokumenteView extends Adw.Bin {
             errorPage: this._error_page,
             token: this.token,
             errorContext: _('Could not load the receipts'),
-            load: () => loadDocuments(appSession(), entity, year),
+            load: () => reads.documents(entity, year),
             fill: ({ docs, kind }) => this.fill(docs, kind, year),
         });
     }
