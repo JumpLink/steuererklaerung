@@ -38,6 +38,8 @@ export const AWAIT_DEFAULT_SECONDS = 60;
 export interface ApprovalRouting {
     session: string;
     autonomy: AssistantAutonomy;
+    /** The chat asked the person about this call already (`asksInChat`). Default: it did not. */
+    askedInChat?: boolean;
     store?: ApprovalStoreOptions;
 }
 
@@ -67,7 +69,7 @@ export function routeWritesThroughApprovals(server: McpServer, opts: ApprovalRou
         if (
             config?.annotations?.readOnlyHint !== false ||
             typeof cb !== 'function' ||
-            !needsApproval(name, opts.autonomy)
+            !needsApproval(name, opts.autonomy, opts.askedInChat)
         ) {
             return orig(name, config, cb);
         }

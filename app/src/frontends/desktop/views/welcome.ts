@@ -33,8 +33,9 @@ import { loadUserSettings } from '../../../core/config/user-settings.ts';
 import { runAction } from '../../../core/commands/catalog/run.ts';
 import { defaultManifestPath } from '../../../core/paths.ts';
 import { ISSUES_URL } from '../constants.ts';
+import { assistantPrivacyShort, presentAssistantPrivacy } from './assistant-privacy.ts';
 import { _, fmt } from '../i18n.ts';
-import { phoneDialogScroller, phoneSizeDialog } from '../widgets/responsive.ts';
+import { onNarrow } from '../widgets/narrow.ts';
 import { markup } from './util.ts';
 
 /** What the person chose, handed to the window, which owns restarts and the setup assistant. */
@@ -67,7 +68,9 @@ export class BhWelcome extends Adw.Dialog {
         this.set_content_width(560);
         this.set_content_height(620);
         this.set_child(this.nav);
-        phoneSizeDialog(this, 620, this.narrowSource);
+        // The whole sheet on a phone, not the height of the content: the page about the AI assistant asks for a
+        // consent, and what it says about the data has to be readable beside the switch.
+        onNarrow(this, (narrow) => this.set_content_height(narrow ? 720 : 620), this.narrowSource);
         this.nav.push(this.pageIntro());
         this.applyStartPageHook();
     }
@@ -94,13 +97,13 @@ export class BhWelcome extends Adw.Dialog {
 
         const scroller = new Gtk.ScrolledWindow({ hexpand: true, vexpand: true });
         scroller.set_child(body);
-        phoneDialogScroller(scroller, this.narrowSource);
         toolbar.set_content(scroller);
 
-        const bottom = new Gtk.Box({
-            orientation: Gtk.Orientation.HORIZONTAL,
-            halign: Gtk.Align.END,
-            spacing: 8,
+        // Wraps: side by side, two long labels are wider than a phone.
+        const bottom = new Adw.WrapBox({
+            align: 1,
+            childSpacing: 8,
+            lineSpacing: 8,
             marginTop: 10,
             marginBottom: 12,
             marginStart: 12,
@@ -316,7 +319,7 @@ export class BhWelcome extends Adw.Dialog {
         group.add(this.infoRow('network-server-symbolic', 'FinTS', _('Online banking with German banks')));
         if (assistantOffered())
             group.add(
-                this.infoRow('starred-symbolic', _('AI assistant'), _('Answers questions and proposes bookings')),
+                this.infoRow('starred-symbolic', _('AI assistant'), _('Answers questions and enters things for you')),
             );
         group.add(
             this.infoRow('object-select-symbolic', 'ERiC', _('Validate returns with the official ELSTER library')),
@@ -339,17 +342,23 @@ export class BhWelcome extends Adw.Dialog {
         const box = this.formColumn();
         const group = new Adw.PreferencesGroup({
             title: _('AI assistant'),
-            description: _(
-                'When you use the assistant, your question and the data it needs to answer go to the ' +
-                    'AI provider you configure. Nothing is sent unless you ask. Without it, every ' +
-                    'feature of the app still works.',
-            ),
+            description: `${_(
+                'Ask questions about your bookings and documents in your own words, and let the assistant enter ' +
+                    'things for you. It is optional: without it, every function of the app still works.',
+            )}\n\n${assistantPrivacyShort()}`,
         });
-        const toggle = new Adw.SwitchRow({ title: _('Built-in AI assistant'), active: this.ai });
+        const toggle = new Adw.SwitchRow({
+            title: _('Use the assistant'),
+            subtitle: _('You connect an AI provider when you open it for the first time'),
+            active: this.ai,
+        });
         toggle.connect('notify::active', () => {
             this.ai = toggle.get_active();
         });
         group.add(toggle);
+        const more = new Adw.ButtonRow({ title: _('What is sent?') });
+        more.connect('activated', () => presentAssistantPrivacy(this));
+        group.add(more);
         box.append(group);
         return this.wizardPage('ai', _('AI assistant'), box, {
             label: this.finishLabel(),

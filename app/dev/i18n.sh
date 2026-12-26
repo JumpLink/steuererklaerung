@@ -2,7 +2,7 @@
 # Extract translatable strings and compile the catalogues.
 #
 #   dev/i18n.sh extract    refresh po/<domain>.pot and merge it into every po/*.po
-#   dev/i18n.sh compile    build dist/locale/<lang>/LC_MESSAGES/<domain>.mo
+#   dev/i18n.sh compile    build dist/locale/<lang>/LC_MESSAGES/<domain>.mo, and lotsman.mo beside it
 #
 # ONE xgettext invocation covers TypeScript and Blueprint, which is not obvious: xgettext has no
 # Blueprint parser at all (0.26 rejects `--language=Blueprint` outright), but Blueprint's `_("…")`
@@ -14,6 +14,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 DOMAIN='eu.jumplink.Steuererklaerung'
 POT="po/$DOMAIN.pot"
+LOTSMAN_PO='../node_modules/@lotsman/widget/po'
 
 case "${1:-}" in
 extract)
@@ -65,6 +66,15 @@ compile)
         # dropped in translation is a crash at the call site, not a cosmetic defect.
         msgfmt --check --output-file="$out/$DOMAIN.mo" "po/$lang.po"
         printf 'compiled %-6s -> %s\n' "$lang" "$out/$DOMAIN.mo"
+        # The assistant's chat is lotsman's widget with a catalogue of its own, looked up in the same directory.
+        # Without it a German window has an English chat in it, and nothing says so.
+        if [ -f "$LOTSMAN_PO/$lang.po" ]; then
+            msgfmt --check --output-file="$out/lotsman.mo" "$LOTSMAN_PO/$lang.po"
+            printf 'compiled %-6s -> %s\n' "$lang" "$out/lotsman.mo"
+        else
+            printf 'no %s catalogue in %s\n' "$lang" "$LOTSMAN_PO" >&2
+            exit 1
+        fi
     done < po/LINGUAS
     ;;
 *)

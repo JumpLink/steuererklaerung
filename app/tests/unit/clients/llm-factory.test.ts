@@ -1,15 +1,41 @@
 import { describe, it, expect, beforeEach, afterEach } from '@gjsify/unit';
 import { setAssistantOfferedOverride } from '../../../src/core/config/assistant-offered.ts';
-import { getLLMProvider, ClaudeAgentProvider } from '../../../src/core/clients/llm/index.ts';
+import { setAssistantEnabledOverride } from '../../../src/core/config/assistant-preference.ts';
+import {
+    ClaudeAgentProvider,
+    getLLMProvider,
+    llmProviderName,
+    OpencodeProvider,
+} from '../../../src/core/clients/llm/index.ts';
 
 export default async () => {
     await describe('getLLMProvider', async () => {
         // Which provider gets built is only a question in a build that offers the assistant; that
         // a build without one builds none is assistant-offered.test.ts.
-        beforeEach(() => setAssistantOfferedOverride(true));
-        afterEach(() => setAssistantOfferedOverride(null));
+        beforeEach(() => {
+            setAssistantOfferedOverride(true);
+            setAssistantEnabledOverride(true);
+        });
+        afterEach(() => {
+            setAssistantOfferedOverride(null);
+            setAssistantEnabledOverride(null);
+        });
 
-        await it('defaults to the Claude Agent provider', async () => {
+        await it('defaults to the assistant’s own agent, so that one login does for the chat and every job', async () => {
+            const { LLM_PROVIDER: before } = process.env;
+            delete process.env.LLM_PROVIDER;
+            try {
+                expect(llmProviderName()).toBe('opencode');
+                expect(getLLMProvider()).toBeInstanceOf(OpencodeProvider);
+                process.env.LLM_PROVIDER = ' Scaleway ';
+                expect(llmProviderName()).toBe('scaleway');
+            } finally {
+                if (before === undefined) delete process.env.LLM_PROVIDER;
+                else process.env.LLM_PROVIDER = before;
+            }
+        });
+
+        await it('builds the Claude Agent provider when it is named', async () => {
             const p = getLLMProvider({ provider: 'claude' });
             expect(p).toBeInstanceOf(ClaudeAgentProvider);
             expect(p.name).toBe('claude-agent');

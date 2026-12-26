@@ -93,6 +93,13 @@ jobs:
       - name: Install dependencies
         run: gjsify install --immutable
 
+      # With an old copy the Flatpak does not know its own version.
+      - name: The Flatpak is built with the pinned gjsify
+        run: |
+          sum() { sha256sum <"$1"; }
+          [ "$(sum node_modules/@gjsify/cli/dist/cli.gjs.mjs)" = "$(sum build-aux/gjsify.gjs.mjs)" ] ||
+            { echo "::error::copy node_modules/@gjsify/cli/dist/cli.gjs.mjs to build-aux/gjsify.gjs.mjs"; exit 1; }
+
       # EVERY workspace, not a hand-picked two. This step used to name `app` and
       # `packages/eric` explicitly, so the other six packages were type-checked only
       # by whoever remembered to run the root `check` locally — `@steuererklaerung/kredit`
@@ -352,8 +359,8 @@ jobs:
 
   # The Flatpak: the manifest must keep the sandbox narrow and carry the bundled opencode, and the
   # whole thing must build offline from gjsify-sources.json. No --filesystem and no
-  # org.freedesktop.Flatpak, ever: files go through the portal, and `aiAgentSource: host` is
-  # unavailable in the sandbox by design (docs/app/lotsman-entwicklung.md).
+  # org.freedesktop.Flatpak, ever: files go through the portal, and the assistant uses the opencode of
+  # the sandbox, never an agent of the host (docs/app/lotsman-entwicklung.md).
   flatpak:
     runs-on: ubuntu-latest
     container:
@@ -378,6 +385,8 @@ jobs:
           fi
           jq -e '[.modules[].sources[]? | select(type == "object" and .type == "script" and .["dest-filename"] == "apply_extra")] | length == 1' "$m" >/dev/null \
             || { echo "::error::$m has no apply_extra script (bundled opencode)"; exit 1; }
+          jq -e '.modules[-1].name == "opencode"' "$m" >/dev/null \
+            || { echo "::error::opencode is not the last module of $m"; exit 1; }
           echo "manifest ok"
 
       - name: Install the GNOME runtime, SDK and its extensions
@@ -400,6 +409,14 @@ jobs:
             eu.jumplink.Steuererklaerung.json > /tmp/ci-manifest.json
           cp /tmp/ci-manifest.json ./ci-manifest.json
           flatpak-builder --disable-rofiles-fuse --force-clean --state-dir=/tmp/fp-state /tmp/fp-build ci-manifest.json
+
+      # A build that installs may still not start: the one of 0.1.9 had no SQLite library. With a home of its own.
+      - name: The app in the build reads its store
+        run: |
+          set -eu
+          flatpak-builder --run /tmp/fp-build ci-manifest.json \
+            env HOME=/tmp/app-home XDG_DATA_HOME=/tmp/app-home/data XDG_CONFIG_HOME=/tmp/app-home/config \
+            timeout 60 /app/bin/steuererklaerung ledger_status
 
       # The build ships no ERiC (licence § 4), but it must ship the GJS binding that loads a
       # user-provided one (#172): the typelib and the library it names.

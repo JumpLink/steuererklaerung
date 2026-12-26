@@ -75,7 +75,7 @@ A few files of the window have a version for the phone. The list is `OWN` in
 | restart into demo or own data (`restart.ts`) | the activity starts anew |
 | nightly backup in a process of its own (`background-backup.ts`) | in the app's process |
 | scan dialog, camera (`scan/`) | not there yet: "One scanner" in the [plan](../plan.md) |
-| assistant panel (`lotsman-panel.ts`) | empty; an agent needs a program on the device |
+| assistant panel (`lotsman-panel.ts`) | not offered (`start.ts`); an agent needs a program on the device |
 
 Opening and choosing files goes through Android's own dialogs (`platform/files.ts`).
 

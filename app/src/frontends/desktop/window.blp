@@ -320,10 +320,9 @@ template $BhMainWindow: Adw.ApplicationWindow {
             };
           };
 
-          // Two assistant panes, one slot. The in-process one is declared here because it has
-          // always been here; the lotsman pane is appended in TypeScript and ONLY when the embed
-          // plan says so (AI on + `aiEngine: 'lotsman'`), so "no AI" means no pane and no
-          // subprocess — not a hidden pane with a child behind it.
+          // Two assistant panes, one slot. The old in-process one is declared here; the pane with
+          // lotsman's chat, which is what everybody gets, is added in TypeScript when it is first
+          // shown and only for somebody who switched the assistant on.
           sidebar: Gtk.Stack assistant_stack {
             Gtk.StackPage {
               name: "builtin";

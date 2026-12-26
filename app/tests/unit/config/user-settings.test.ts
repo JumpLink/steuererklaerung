@@ -27,6 +27,7 @@ import {
     saveUserSettings,
     shouldShowWelcome,
     updateUserSettings,
+    UserSettingsSchema,
     userSettingsPath,
 } from '../../../src/core/config/user-settings.ts';
 import { setAssistantOfferedOverride } from '../../../src/core/config/assistant-offered.ts';
@@ -207,32 +208,32 @@ export default async () => {
             rmSync(dir, { recursive: true, force: true });
         });
 
-        await it('never decided, no manifest → available, as before the switch existed', async () => {
-            expect(isAssistantEnabled(loadUserSettings(), join(dir, MANIFEST_FILENAME))).toBe(true);
+        await it('never decided is not a yes, whatever a manifest says', async () => {
+            manifest(true);
+            expect(isAssistantEnabled(loadUserSettings())).toBe(false);
+            expect(isAssistantEnabled()).toBe(false);
         });
 
-        await it('never decided → a legacy manifest `assistant.enabled: false` still counts', async () => {
-            expect(isAssistantEnabled(loadUserSettings(), manifest(false))).toBe(false);
-            expect(isAssistantEnabled(loadUserSettings(), manifest())).toBe(true);
-        });
-
-        await it('the per-user decision wins over the manifest, both ways', async () => {
-            const off = manifest(false);
+        await it('the person’s own answer counts, both ways', async () => {
             updateUserSettings((s) => {
                 s.aiAssistant = true;
             });
-            expect(isAssistantEnabled(loadUserSettings(), off)).toBe(true);
-            const on = manifest(true);
+            expect(isAssistantEnabled()).toBe(true);
             updateUserSettings((s) => {
                 s.aiAssistant = false;
             });
-            expect(isAssistantEnabled(loadUserSettings(), on)).toBe(false);
+            expect(isAssistantEnabled()).toBe(false);
+        });
+
+        await it('keeps a setting of an older version that nothing reads any more', async () => {
+            const old = { ...loadUserSettings(), aiAgentSource: 'host' };
+            expect(UserSettingsSchema.parse(old)).toStrictEqual(old);
         });
 
         await it('reading the switch writes nothing to the manifest', async () => {
             const path = manifest();
             const before = readFileSync(path, 'utf-8');
-            isAssistantEnabled(loadUserSettings(), path);
+            isAssistantEnabled(loadUserSettings());
             expect(readFileSync(path, 'utf-8')).toBe(before);
         });
     });

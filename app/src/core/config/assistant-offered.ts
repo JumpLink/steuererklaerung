@@ -1,25 +1,27 @@
 /**
- * Whether this BUILD offers the built-in AI assistant at all — the one question above every
+ * Whether this BUILD offers the AI assistant at all — the one question above every
  * per-user preference, asked by the desktop window, the settings, the welcome, the web nav and
  * every job that would reach an LLM.
  *
- * 0.1.0 ships without it. Not "off by default" but not offered: no pane, no toggle, no setting,
- * no welcome page, and no background job that could start a provider. The code stays exactly
- * where it is — bringing the assistant back for 0.2 (lotsman, issue #95) is this one constant.
+ * `false` is not "off by default" but not offered: no pane, no toggle, no setting, no welcome page, and
+ * no background job that could start a provider. 0.1.0 to 0.1.9 shipped like that. With `true` the
+ * assistant is there and stays off until the person switches it on (`isAssistantEnabled`).
  *
  * Above the person's own switch, never instead of it: an installation whose `settings.json` says
- * `aiAssistant: true` is read as before and left untouched, so it takes effect again the day this
- * flips back.
+ * `aiAssistant: true` is read as before and left untouched, whatever this says.
  */
 
 import { _ } from '../lib/i18n.ts';
 
-/** Flip to `true` to offer the assistant again. */
-const ASSISTANT_OFFERED = false;
+/** The one place that decides it. Both values are tested (`assistant-offered.test.ts`). */
+const ASSISTANT_OFFERED: boolean = true;
 
 let override: boolean | null = null;
 
-/** Test seam: pretend the build does (not) offer the assistant (`null` restores the constant). */
+/**
+ * Say it for this process, `null` for the constant again. The phone calls it with `false`: the agents are
+ * programs, and Android starts none for an app. The tests use it for both answers.
+ */
 export function setAssistantOfferedOverride(value: boolean | null): void {
     override = value;
 }

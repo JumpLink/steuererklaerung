@@ -1,0 +1,33 @@
+{
+  "name": "opencode",
+  "buildsystem": "simple",
+  "build-options": {
+    "no-debuginfo": true,
+    "strip": false
+  },
+  "build-commands": [
+    "mkdir -p /app/lib/agents/opencode",
+    "tar -xzf opencode.tar.gz -C /app/lib/agents/opencode",
+    "chmod 0755 /app/lib/agents/opencode/package/bin/opencode"
+  ],
+  "sources": [
+    {
+      "type": "file",
+      "dest-filename": "opencode.tar.gz",
+      "only-arches": [
+        "x86_64"
+      ],
+      "url": "https://registry.npmjs.org/@opencode/cli-linux-x64/-/cli-linux-x64-2.1.4.tgz",
+      "sha256": "ce05abe2dce1041391c8ec8cdb8da066f640fd471e72ac846dcb089c441e11e1"
+    },
+    {
+      "type": "file",
+      "dest-filename": "opencode.tar.gz",
+      "only-arches": [
+        "aarch64"
+      ],
+      "url": "https://registry.npmjs.org/@opencode/cli-linux-arm64/-/cli-linux-arm64-2.1.4.tgz",
+      "sha256": "e9acb4e23a9ac432139693aa166455a6add8946533394cbe083459a48e788861"
+    }
+  ]
+}

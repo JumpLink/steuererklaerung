@@ -9,9 +9,10 @@
  * argument the desktop entry did not special-case fell through to `runAdwaitaApp()`:
  * `steuererklaerung --help` printed nothing and hung on the GLib loop (issue #133).
  *
- * Call it from a SYNCHRONOUS stack, never from an `await`/`then` continuation. On GJS it ends in
- * `loop.run()`, and a main loop entered from the continuation of a top-level await does not flush
- * the promise-job queue — the commands' async work would never resume.
+ * Await it. On GJS it stays pending until a command calls `process.exit()`, and GJS runs its main loop
+ * for a pending top-level await. It must not run a loop of its own: a module that any import makes
+ * asynchronous (Lotsman's widget does since 0.9) is evaluated in a promise job, and a main loop
+ * entered from there does not flush the promise-job queue. Every command of the packaged app hung.
  */
 
 import 'dotenv/config';
@@ -78,11 +79,11 @@ const parseArgs = () =>
         .parseAsync();
 
 /**
- * Run the CLI for this process' `process.argv`. Returns as soon as parsing is under way — on Node
- * the pending work keeps the event loop alive, on GJS this blocks in `loop.run()` until a command
- * calls `process.exit()`.
+ * Run the CLI for this process' `process.argv`. On Node it resolves as soon as parsing is under way and
+ * the pending work keeps the event loop alive; on GJS it stays pending until a command calls
+ * `process.exit()`.
  */
-export function runCli(): void {
+export function runCli(): Promise<void> {
     // Demo mode (STEUER_DEMO=1 / --demo): redirect config + store paths to app/demo BEFORE anything
     // reads them, so the fictional demo data stays fully isolated from real data. No-op in normal
     // use, and safe to repeat — the packaged entry has already called these for its own startup.
@@ -116,34 +117,21 @@ export function runCli(): void {
 
     if (!isGjs) {
         parsed.catch(reportError);
-        return;
+        return Promise.resolve();
     }
 
-    // GJS has no always-on event loop, so a GLib main loop keeps async command
-    // handlers (and the long-lived MCP stdio server) alive and pumps their I/O.
+    // On GJS the pending promise below keeps the main loop going, which pumps the I/O of async command
+    // handlers (and of the long-lived MCP stdio server).
     //
-    // Most commands kick off async work and call process.exit() themselves when it
-    // finishes relying on Node keeping its event loop
-    // alive in the meantime. So the loop just runs until that happens — we must NOT
-    // quit it merely because parseAsync settled: a synchronous, fire-and-forget
-    // handler settles it long before its work (and its process.exit) completes. We
-    // only step in where nothing else will exit:
+    // Most commands kick off async work and call process.exit() themselves when it finishes, relying
+    // on Node keeping its event loop alive in the meantime. So this waits until that happens — it must
+    // NOT end merely because parseAsync settled: a synchronous, fire-and-forget handler settles it long
+    // before its work (and its process.exit) completes. We only step in where nothing else will exit:
     //   - parse/validation errors (rejection) → report + exit;
     //   - yargs' built-in --help / --version → they resolve with no command running.
     //
-    // A top-level `await` is deliberately avoided: we drive parse fire-and-forget
-    // and run the loop synchronously so it pumps I/O at once and owns teardown.
-    // Always exit via process.exit() (gjsify idle-schedules GLib.MainLoop.quit() +
-    // system.exit()); a bare imports.system.exit() from an async continuation sets
-    // GJS's exit flag without quitting the loop and would hang. (An earlier note
-    // here blamed a TLA microtask-draining stall — that was pre-1.72 GJS behaviour;
-    // modern GJS 1.86+ drains correctly.)
-    const GLib = (
-        globalThis as unknown as {
-            imports: { gi: { GLib: { MainLoop: new (ctx: unknown, running: boolean) => { run(): void } } } };
-        }
-    ).imports.gi.GLib;
-    const loop = new GLib.MainLoop(null, false);
+    // Always exit via process.exit(); a bare imports.system.exit() from an async continuation sets GJS's
+    // exit flag without quitting the loop and would hang.
     parsed.then(
         (argv) => {
             const a = argv as Record<string, unknown> | undefined;
@@ -156,5 +144,5 @@ export function runCli(): void {
             process.exit(typeof process.exitCode === 'number' ? process.exitCode : 1);
         },
     );
-    loop.run();
+    return new Promise<never>(() => {});
 }

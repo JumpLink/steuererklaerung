@@ -70,7 +70,7 @@ import { BhLotsmanPanel } from './lotsman-panel.ts';
 import { lotsmanEmbedPlan } from '../../core/actions/assistant/lotsman-embed.ts';
 import { syncStatus } from '../../core/vault/manage.ts';
 import { mayChangeBooks } from '../../core/vault/state.ts';
-import { registerWithheldCatalogTools } from '../mcp/catalog-registry.ts';
+import { registerCatalogToolTiersForAllGroups } from '../mcp/catalog-registry.ts';
 import { currentMcpInstallation } from './self-launch.ts';
 
 import Template from './window.blp?template';
@@ -157,7 +157,7 @@ export class MainWindow extends Adw.ApplicationWindow {
     private currentEntity: AppEntity | null = null;
     private sync: SyncController | null = null;
     private currentYear = 0;
-    /** The lotsman pane, once {@link buildLotsmanPane} built one. `null` = no agent pane, no subprocess. */
+    /** The assistant's pane, once {@link buildLotsmanPane} built one. `null` = no pane, no process. */
     private lotsman: BhLotsmanPanel | null = null;
     private approvals: AssistantApprovals | null = null;
     private deviceService: DeviceService | null = null;
@@ -305,6 +305,20 @@ export class MainWindow extends Adw.ApplicationWindow {
         const assistant = new Gio.SimpleAction({ name: 'assistant-preference' });
         assistant.connect('activate', () => this.applyAssistantPreference());
         this.add_action(assistant);
+
+        // Rows of the settings lead to the assistant's own dialogs. Without the person's yes there is no pane.
+        for (const [name, show] of [
+            ['assistant-providers', (panel: BhLotsmanPanel) => panel.showProviders()],
+            ['assistant-conversations', (panel: BhLotsmanPanel) => panel.showConversations()],
+        ] as const) {
+            const action = new Gio.SimpleAction({ name });
+            action.connect('activate', () => {
+                if (!isAssistantEnabled()) return;
+                this._assistant_split.set_show_sidebar(true);
+                if (this.lotsman) show(this.lotsman);
+            });
+            this.add_action(action);
+        }
     }
 
     private presentWelcome(): void {
@@ -366,41 +380,56 @@ export class MainWindow extends Adw.ApplicationWindow {
     }
 
     /**
-     * The assistant switched off hides the panel toggle ({@link isAssistantEnabled}) — which a
-     * build that does not offer the assistant always is, so the star never appears there.
+     * The assistant switched on or off ({@link isAssistantEnabled}), at the start and whenever the person changes
+     * it. Off hides the toggle and ends the agent at once; a build that does not offer the assistant is always
+     * off, so the star never appears there.
      */
     private applyAssistantPreference(): void {
-        const visible = isAssistantEnabled();
-        this._assistant_toggle.set_visible(visible);
-        if (!visible) this._assistant_split.set_show_sidebar(false);
+        const enabled = isAssistantEnabled();
+        this._assistant_toggle.set_visible(enabled);
+        if (enabled) {
+            if (!this.approvals) {
+                // The assistant's requests for approval (ADR 0008): the MCP child signals, this reacts.
+                this.approvals = new AssistantApprovals(this);
+                this.approvals.start();
+            }
+            if (this._assistant_split.get_show_sidebar()) this.buildLotsmanPane();
+            return;
+        }
+        this._assistant_split.set_show_sidebar(false);
+        this.approvals?.stop();
+        this.approvals = null;
+        const panel = this.lotsman;
+        this.lotsman = null;
+        if (!panel) return;
+        this._assistant_stack.remove(panel);
+        panel.shutdown().catch((err: unknown) => console.error(`[app] assistant: ${err}`));
     }
 
     /**
-     * Build the lotsman pane — but only if {@link lotsmanEmbedPlan} hands over a plan, which it does
-     * only when AI is on AND `aiEngine` is `lotsman`.
+     * Build the assistant's pane when it is first shown, and only if {@link lotsmanEmbedPlan} hands over a plan:
+     * the person said yes, and did not choose the old engine.
      *
-     * The pane is added to the stack HERE rather than declared in window.blp, because a declared
-     * pane exists whether or not it may: lotsman starts a coding agent as a subprocess, and the
-     * honest way to say "no AI" is for the object that could start one never to be constructed. A
-     * `null` plan therefore leaves the stack with the one page the template declares.
+     * Building it looks for agents on this computer and may start one to ask what it offers, so it does not
+     * happen at the start of the app for somebody who only wants to enter a receipt. The pane is added to the
+     * stack HERE rather than declared in window.blp, because a declared one exists whether or not it may.
      */
     private buildLotsmanPane(): void {
-        // The withheld writes come from the catalog's own flags; the gate and the host list need them.
-        registerWithheldCatalogTools();
+        if (this.lotsman) return;
+        // The chat asks by tier, and the tiers come from the catalog's own flags.
+        registerCatalogToolTiersForAllGroups();
         const plan = lotsmanEmbedPlan({ installation: currentMcpInstallation() });
         if (!plan) return;
         const panel = new BhLotsmanPanel();
         panel.onClose = () => this._assistant_split.set_show_sidebar(false);
-        this._assistant_stack.add_named(panel, 'lotsman');
         try {
             panel.build(plan);
         } catch (err) {
-            // A pane that cannot be built must not take the window with it: the app's actual job
-            // is the tax return. Fall back to the built-in page and say why on stderr.
-            console.error(`[app] Der Assistent (lotsman) ließ sich nicht aufbauen: ${err}`);
-            this._assistant_stack.remove(panel);
-            return;
+            // A pane that cannot be built must not take the window with it: the app's actual job is the tax return.
+            console.error(`[app] assistant: ${err}`);
+            panel.showProblem(err);
         }
+        this._assistant_stack.add_named(panel, 'lotsman');
         this._assistant_stack.set_visible_child_name('lotsman');
         this.lotsman = panel;
     }
@@ -660,11 +689,6 @@ export class MainWindow extends Adw.ApplicationWindow {
         // Views and dialogs reach the overlay through this registration rather than through the
         // window, so a toast works from code that never sees the window.
         registerToastOverlay(this._toast_overlay);
-        // The assistant's requests for approval (ADR 0008): the MCP child signals, this reacts.
-        if (isAssistantEnabled()) {
-            this.approvals = new AssistantApprovals(this);
-            this.approvals.start();
-        }
         this.connect('close-request', () => {
             this.sync?.dispose();
             this.approvals?.stop();
@@ -702,12 +726,11 @@ export class MainWindow extends Adw.ApplicationWindow {
         // applyAssistantPreference() does not survive that. So the preference is enforced on every
         // change, not applied once.
         this._assistant_split.connect('notify::show-sidebar', () => {
-            if (!isAssistantEnabled() && this._assistant_split.get_show_sidebar()) {
-                this._assistant_split.set_show_sidebar(false);
-            }
+            if (!this._assistant_split.get_show_sidebar()) return;
+            if (isAssistantEnabled()) this.buildLotsmanPane();
+            else this._assistant_split.set_show_sidebar(false);
         });
         this.applyAssistantPreference();
-        this.buildLotsmanPane();
         this._banner.connect('button-clicked', () => this.bannerAction());
         this._setup_finish.connect('clicked', () => this.finishSetup());
         this._setup_close.connect('clicked', () => this.dismissSetupBanner());

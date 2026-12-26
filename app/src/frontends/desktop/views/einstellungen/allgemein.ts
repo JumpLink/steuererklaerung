@@ -14,11 +14,6 @@ import type Gio from '@girs/gio-2.0';
 import GLib from '@girs/glib-2.0';
 import Gtk from '@girs/gtk-4.0';
 
-import {
-    type AgentSource,
-    agentSourceLockedToBundled,
-    resolveAgentSource,
-} from '../../../../core/actions/assistant/lotsman-embed.ts';
 import { configuredBackupRoot } from '../../../../core/actions/backup.ts';
 import { assistantOffered } from '../../../../core/config/assistant-offered.ts';
 import { isAssistantEnabled } from '../../../../core/config/assistant-preference.ts';
@@ -29,10 +24,11 @@ import { _, fmt } from '../../i18n.ts';
 import { errorText } from '../../error-text.ts';
 import { isBackupRunning, runBackupInBackground } from '../../background-backup.ts';
 import { showToast } from '../../toast.ts';
+import { assistantPrivacyShort } from '../assistant-privacy.ts';
 import { pathSubtitle } from '../util.ts';
 
 /** Demo/own switch, „Show welcome again", AI opt-in. */
-export function buildGeneralGroup(group: Adw.PreferencesGroup): void {
+export function buildGeneralGroup(group: Adw.PreferencesGroup, onAssistantChanged: () => void = () => {}): void {
     const demo = isDemoMode();
     const mode = new Adw.ActionRow({
         title: _('Data'),
@@ -56,54 +52,25 @@ export function buildGeneralGroup(group: Adw.PreferencesGroup): void {
     welcome.connect('activated', () => welcome.activate_action('win.welcome', null));
     group.add(welcome);
 
-    // A build without the assistant offers no switch for it: an off switch is still an offer, and
-    // the engine rows below it would promise two assistants that cannot run.
+    // A build without the assistant offers no switch for it: an off switch is still an offer.
     if (!assistantOffered()) return;
 
-    const ai = new Adw.SwitchRow({
-        title: _('AI assistant'),
-        subtitle: _(
-            'Questions and the data needed to answer them go to the configured AI provider. ' +
-                'Independent of the MCP server.',
-        ),
-    });
+    const ai = new Adw.SwitchRow({ title: _('AI assistant'), subtitle: assistantPrivacyShort() });
+    ai.set_subtitle_lines(0);
     ai.set_active(isAssistantEnabled());
-    const source = buildAgentSourceRow();
-    source.set_sensitive(ai.get_active());
     ai.connect('notify::active', () => {
-        void runAction('patch_user_settings', { patch: { aiAssistant: ai.get_active() } }, { origin: 'desktop' });
-        source.set_sensitive(ai.get_active());
-        ai.activate_action('win.assistant-preference', null);
+        const on = ai.get_active();
+        // The window reads the setting again, so it is told once the setting is written.
+        void runAction('patch_user_settings', { patch: { aiAssistant: on } }, { origin: 'desktop' })
+            .then(() => {
+                ai.activate_action('win.assistant-preference', null);
+                onAssistantChanged();
+            })
+            .catch((err: unknown) => {
+                showToast(errorText(err), 6);
+            });
     });
     group.add(ai);
-    group.add(source);
-}
-
-/**
- * Which opencode the coding agent runs: the one shipped with the app (own isolated config) or the
- * person's own. The model policy that blocks free hosted models applies to both.
- */
-function buildAgentSourceRow(): Adw.ComboRow {
-    const sources: AgentSource[] = ['bundled', 'host'];
-    const row = new Adw.ComboRow({
-        title: _('Coding agent'),
-        subtitle: _(
-            'Your own opencode uses your login and models from its global configuration. ' +
-                'Takes effect the next time the app starts.',
-        ),
-        model: Gtk.StringList.new([_('Bundled opencode (recommended)'), _('Own opencode (global configuration)')]),
-    });
-    row.set_selected(Math.max(0, sources.indexOf(resolveAgentSource())));
-    if (agentSourceLockedToBundled()) {
-        row.set_subtitle(_('The Flatpak sandbox cannot reach your own opencode, so the bundled one is always used.'));
-        row.set_sensitive(false);
-    }
-    row.connect('notify::selected', () => {
-        const chosen = sources[row.get_selected()];
-        if (!chosen) return;
-        void runAction('patch_user_settings', { patch: { aiAgentSource: chosen } }, { origin: 'desktop' });
-    });
-    return row;
 }
 
 /** „Back up now", the last backup, the folder and how many to keep. Restore is manual (docs/app/backup.md). */

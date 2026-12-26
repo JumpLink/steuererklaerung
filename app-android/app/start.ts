@@ -10,6 +10,7 @@ import { Adw, registerAdwaita } from "@gjsify/adwaita-nativescript";
 
 import { installMigrationBackup } from "../../app/src/core/actions/backup.ts";
 import { ensureDemoSeeded } from "../../app/src/core/actions/demo-seed.ts";
+import { setAssistantOfferedOverride } from "../../app/src/core/config/assistant-offered.ts";
 import { applyDemoEnv } from "../../app/src/core/config/demo.ts";
 import { loadUserSettings } from "../../app/src/core/config/user-settings.ts";
 import { setFinTSInteraction } from "../../app/src/core/clients/fints/interaction.ts";
@@ -24,6 +25,8 @@ import { runBackupInBackground } from "./platform/background-backup";
 import { provideDemo } from "./platform/demo";
 
 registerAdwaita();
+
+setAssistantOfferedOverride(false);
 
 provideDemo();
 if (loadUserSettings().preferredMode === "demo") process.env.STEUER_DEMO = "1";

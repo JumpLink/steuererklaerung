@@ -3,7 +3,7 @@
  * live only in the gitignored JSON (steuererklaerung.json + the per-entity elster/est config).
  *
  * Two layers:
- * - GLOBAL (built once): the built-in assistant toggle + MCP exposure (master · allow-write · per
+ * - GLOBAL (built once): the assistant's rows + MCP exposure (master · allow-write · per
  *   group), persisted to steuererklaerung.json via saveAppSettings — a save failure surfaces in the banner.
  * - PER-ENTITY (rebuilt on every reload, gated by the active entity): Beleg-Verwaltung + Rechnung­stellung
  *   for every entity; Betrieb + Umsatzsteuer + Jahresabschluss-Anpassungen for business entities
@@ -18,12 +18,7 @@
  * the tax views recompute; a failure shows in the banner (never crashes), a success toasts.
  */
 
-import {
-    engineConnection,
-    engineStatus,
-    probeEngine,
-    type EngineStatus,
-} from '../../../core/actions/assistant/engine-status.ts';
+import { engineConnection, probeEngine } from '../../../core/actions/assistant/engine-status.ts';
 import Adw from '@girs/adw-1';
 import GLib from '@girs/glib-2.0';
 import Gtk from '@girs/gtk-4.0';
@@ -40,12 +35,13 @@ import {
     type AppSettings,
     type McpGroup,
 } from '../data/settings.ts';
-import { assistantOffered } from '../../../core/config/index.ts';
+import { isAssistantEnabled } from '../../../core/config/index.ts';
 import { ASSISTANT_AUTONOMY_LEVELS, type AssistantAutonomy } from '../../../core/config/schema/app-settings.ts';
 import { isManifestMissing } from '../../../core/lib/errors.ts';
 import { appSession } from '../data/session.ts';
 import type { AppEntity } from '../entities.ts';
-import { applyScrollHook, markup } from './util.ts';
+import { plainActionRow } from './plain-rows.ts';
+import { applyScrollHook, applyScrollToHook, markup } from './util.ts';
 import { showToast } from '../toast.ts';
 import { openMcpClientsDialog } from './mcp-clients-dialog.ts';
 import type { SettingsHost } from './einstellungen/rows.ts';
@@ -106,6 +102,8 @@ export class BhEinstellungenView extends Adw.Bin {
     declare private _entity_groups: Gtk.Box;
     declare private _lernmodus_group: Adw.PreferencesGroup;
     declare private _sync_group: Adw.PreferencesGroup;
+    /** Asks again whether the assistant can answer; set once the rows are built. */
+    private refreshConnection: (() => void) | null = null;
     declare private _assistant_group: Adw.PreferencesGroup;
     declare private _mcp_group: Adw.PreferencesGroup;
     declare private _groups_group: Adw.PreferencesGroup;
@@ -163,7 +161,7 @@ export class BhEinstellungenView extends Adw.Bin {
         this.year = year;
         if (!this.userBuilt) {
             // Independent of the manifest — see einstellungen/allgemein.ts.
-            buildGeneralGroup(this._general_group);
+            buildGeneralGroup(this._general_group, () => this.refreshAssistantGroup());
             buildBackupGroup(this._backup_group);
             this.devices = new DevicesGroup(this._devices_group);
             this.userBuilt = true;
@@ -171,6 +169,7 @@ export class BhEinstellungenView extends Adw.Bin {
         this.buildGlobalRows();
         this.buildEntityGroups(entity, year);
         applyScrollHook(this._scroller);
+        applyScrollToHook(this._assistant_group, 'assistant');
     }
 
     showDevices(): void {
@@ -187,53 +186,40 @@ export class BhEinstellungenView extends Adw.Bin {
     }
 
     /**
-     * Which engine the assistant would use, and a button that finds out whether it answers.
+     * Whether the assistant can answer, and a button that finds out for sure.
      *
-     * The assistant was a switch and nothing else: no provider, no model, and no way to learn that
-     * nobody is logged in except by typing a question and waiting for a failure that used to be
-     * reported as a dead process. Naming the engine is also plain honesty about what leaves this
-     * machine when the switch is on.
+     * "Nobody is logged in" is the usual state on a fresh installation, and it has to be readable here before
+     * anybody types a question and waits for a failure.
      */
-    private engineRow(): Adw.ActionRow {
-        let status: EngineStatus | null = null;
-        try {
-            status = engineStatus();
-        } catch {
-            // An unknown LLM_PROVIDER throws in the factory. The row still belongs here — saying
-            // "not configured" is the point of it.
-        }
-        const plain = status
-            ? `${status.provider} · ${status.model}` +
-              ` · ${status.source === 'env' ? _('set via LLM_PROVIDER') : _('default')}`
-            : _('Not configured — check LLM_PROVIDER.');
-        const row = new Adw.ActionRow({ title: _('AI engine'), subtitle: markup(plain) });
-        row.set_subtitle_lines(0);
-
-        // Asked after the row is on screen: the answer comes from a login server that has to start.
-        // A test result that arrived first is the more recent fact and stays.
-        let tested = false;
-        if (status) {
-            engineConnection().then((connection) => {
-                if (connection === 'unknown' || tested) return;
-                const line =
-                    connection === 'connected'
-                        ? _('A provider is connected.')
-                        : _('No provider is connected — log in from the assistant.');
-                row.set_subtitle(markup(`${plain} · ${line}`));
+    private connectionRow(): { row: Adw.ActionRow; refresh: () => void } {
+        const row = plainActionRow({ title: _('Connection'), subtitleLines: 0 });
+        // Counts the answers that are still wanted: a test result is a more recent fact than the look before it.
+        let asked = 0;
+        const refresh = (): void => {
+            const mine = ++asked;
+            row.set_subtitle(_('Looking …'));
+            void engineConnection().then((connection) => {
+                if (mine !== asked) return;
+                row.set_subtitle(
+                    {
+                        connected: _('An AI provider is connected.'),
+                        none: _('No AI provider is connected yet. Open the assistant to connect one.'),
+                        'no-agent': _('The assistant is not set up yet. Open it to begin.'),
+                        unknown: _('Not tested yet.'),
+                    }[connection],
+                );
             });
-        }
+        };
 
         const test = new Gtk.Button({ label: _('Test connection'), valign: Gtk.Align.CENTER });
-        test.set_tooltip_text(_('Asks the model a tiny question — costs a few tokens.'));
+        test.set_tooltip_text(_('Asks the AI a tiny question, which may cost a fraction of a cent.'));
         test.connect('clicked', () => {
-            tested = true;
+            const mine = ++asked;
             test.set_sensitive(false);
             test.set_label(_('Testing …'));
             probeEngine()
                 .then((result) => {
-                    row.set_subtitle(markup(`${result.ok ? '✓' : '✗'} ${result.message}`));
-                    if (!result.ok)
-                        this.banner(fmt(_('AI engine does not respond: {message}'), { message: result.message }));
+                    if (mine === asked) row.set_subtitle(result.message);
                 })
                 .finally(() => {
                     test.set_sensitive(true);
@@ -241,7 +227,27 @@ export class BhEinstellungenView extends Adw.Bin {
                 });
         });
         row.add_suffix(test);
+        return { row, refresh };
+    }
+
+    /** A row that opens one of the assistant's own dialogs, beside the chat. */
+    private assistantLinkRow(title: string, subtitle: string, action: string): Adw.ActionRow {
+        const row = plainActionRow({ title, subtitle, activatable: true });
+        row.add_suffix(new Gtk.Image({ iconName: 'go-next-symbolic' }));
+        row.connect('activated', () => {
+            row.activate_action(action, null);
+        });
         return row;
+    }
+
+    /**
+     * The assistant's group: only for somebody who switched it on (General). The rows ask and start nothing
+     * before that.
+     */
+    private refreshAssistantGroup(): void {
+        const enabled = isAssistantEnabled();
+        this._assistant_group.set_visible(enabled);
+        if (enabled) this.refreshConnection?.();
     }
 
     // ── Global settings (assistant + MCP) — built once ────────────────────────────────────────────
@@ -285,13 +291,27 @@ export class BhEinstellungenView extends Adw.Bin {
         for (const [title, subtitle, key] of intervals) {
             this._sync_group.add(this.minutesRow(title, subtitle, s.sync[key], (n) => (s.sync[key] = n)));
         }
-        // The on/off switch of the built-in assistant is per user (General); only the engine is here.
-        // A build that does not offer the assistant shows neither — naming an engine would promise
-        // one. The MCP group below stays: that is other people's clients, not a built-in assistant.
-        if (assistantOffered()) {
-            this._assistant_group.add(this.engineRow());
-            this._assistant_group.add(this.autonomyRow(s));
-        } else this._assistant_group.set_visible(false);
+        // The on/off switch is per user (General); what is here is only shown while it is on. The MCP group below
+        // stays: that is other people's clients, not the app's own assistant.
+        const connection = this.connectionRow();
+        this.refreshConnection = connection.refresh;
+        this._assistant_group.add(connection.row);
+        this._assistant_group.add(
+            this.assistantLinkRow(
+                _('AI providers'),
+                _('Connect one, or remove one you no longer want to use'),
+                'win.assistant-providers',
+            ),
+        );
+        this._assistant_group.add(this.autonomyRow(s));
+        this._assistant_group.add(
+            this.assistantLinkRow(
+                _('Conversations'),
+                _('Read or delete what you have asked so far'),
+                'win.assistant-conversations',
+            ),
+        );
+        this.refreshAssistantGroup();
         this._mcp_group.add(
             this.switchRow(
                 _('MCP server for external agents'),
@@ -329,16 +349,15 @@ export class BhEinstellungenView extends Adw.Bin {
     private autonomyRow(s: AppSettings): Adw.ComboRow {
         const levels = ASSISTANT_AUTONOMY_LEVELS;
         const labels: Record<AssistantAutonomy, string> = {
-            autonomous: _('Autonomous — asks only before locking a period, cancelling an invoice or submitting'),
+            autonomous: _('Ask only before big steps'),
             'confirm-writes': _('Ask before every change'),
             'read-only': _('Read only — no changes at all'),
             full: _('Never ask'),
         };
         const row = new Adw.ComboRow({
-            title: _('Assistant autonomy'),
-            subtitle: _(
-                'What the assistant may change without asking. “Never ask” also finalizes and cancels invoices and locks periods on its own; only the ELSTER submission, your passwords and PINs, and these settings stay with you. Takes effect when the assistant restarts.',
-            ),
+            title: _('May change things'),
+            // The choice below the title: beside it a phone has room for three dots only.
+            useSubtitle: true,
             model: Gtk.StringList.new(levels.map((l) => labels[l])),
         });
         row.set_selected(Math.max(0, levels.indexOf(s.assistant.autonomy)));
