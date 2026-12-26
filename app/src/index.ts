@@ -7,4 +7,4 @@
 
 import { runCli } from './frontends/cli/main.ts';
 
-runCli();
+await runCli();
