@@ -11,7 +11,7 @@ import Adw from '@girs/adw-1';
 import Gtk from '@girs/gtk-4.0';
 import GObject from '@girs/gobject-2.0';
 
-import Template from './dokumente-view.blp';
+import Template from './dokumente-view.blp?template';
 import { loadDocuments, type DmsDocument } from '../../../core/presenters/belege.ts';
 import { appSession } from '../data/session.ts';
 import { showToast } from '../toast.ts';

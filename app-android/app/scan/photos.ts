@@ -31,7 +31,7 @@ export async function takePhoto(): Promise<string[]> {
     const { Intent } = android.content;
     const context = Application.android.context as any;
     const file = newFile('camera', 'jpg');
-    const uri = androidx.core.content.FileProvider.getUriForFile(context, `${context.getPackageName()}.scan`, file);
+    const uri = androidx.core.content.FileProvider.getUriForFile(context, `${context.getPackageName()}.provider`, file);
     const intent = new Intent(android.provider.MediaStore.ACTION_IMAGE_CAPTURE);
     intent.putExtra(android.provider.MediaStore.EXTRA_OUTPUT, uri);
     intent.addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION);

@@ -24,7 +24,6 @@ import './i18n-init.ts';
 import 'dotenv/config';
 import Gtk from '@girs/gtk-4.0';
 import { AdwaitaApp, runApplication } from '@gjsify/adwaita-app';
-import { supportPath } from '@gjsify/distribution';
 import { readClient } from './read/index.ts';
 import { installMigrationBackup } from '../../core/actions/backup.ts';
 import { runConfiguredBackup } from '../../core/actions/backup-encrypted.ts';
@@ -39,14 +38,11 @@ import { ensureDemoSeeded } from '../../core/actions/demo-seed.ts';
 import { runCli } from '../cli/main.ts';
 import { runInstanceChild } from '../instance-child.ts';
 import { BACKUP_RESULT_PREFIX, runBackupInBackground } from './background-backup.ts';
-import { APP_ID, APP_NAME, APP_VERSION, ISSUES_URL } from './constants.ts';
-import { EDITION_BADGE_CSS, installAbout } from './about-dialog.ts';
+import { APP_ID, APP_NAME, APP_VERSION } from './constants.ts';
+import { aboutThisApp, EDITION_BADGE_CSS, installAbout } from './about-dialog.ts';
 import { dialogFinTSInteraction } from './fints-interaction.ts';
-import { _ } from './i18n.ts';
-import { APP_ICON } from './icons.ts';
 import { guiArgv, launchMode } from './launch-mode.ts';
 import { relaunchIfRequested, snapshotLaunchEnv } from './restart.ts';
-import { localizedSitePageUrl, localizedSupportUrl } from './views/support-dialog.ts';
 import { MainWindow } from './window.ts';
 
 // Pin GTK 4 before libadwaita pulls it in; keep the import referenced.
@@ -126,39 +122,11 @@ if (mode === 'cli') {
     // isn't empty out of the box. No-op outside demo mode and when already seeded.
     await ensureDemoSeeded();
 
-    const about = {
-        applicationName: APP_NAME,
-        applicationIcon: APP_ICON,
-        // Keep in sync with the web About dialog (frontends/web/client/components/bh-app.ts):
-        // one project, one vendor line. "Art+Code Studio" was the dissolved GbR.
-        developerName: 'JumpLink',
-        version: APP_VERSION,
-        website: 'https://github.com/JumpLink',
-        issueUrl: ISSUES_URL,
-        copyright: '© 2026 Pascal Garber',
-        // "Support", never "Donate": business income, nothing here implies a tax deduction. A store
-        // channel shows no donation UI at all.
-        links: [
-            ...(supportPath() === 'external-link' ? [{ title: _('Support'), url: localizedSupportUrl() }] : []),
-            { title: _('Privacy'), url: localizedSitePageUrl('privacy') },
-            { title: _('Legal Notice'), url: localizedSitePageUrl('legal-notice') },
-        ],
-        comments:
-            _(
-                'Native Adwaita interface for the tax return — alongside the web interface, ' +
-                    'on the same backend (store, EÜR/tax reports, receipts, contacts).',
-            ) +
-            '\n\n' +
-            _(
-                "An early version (0.x), built for its author's own tax returns and largely written with AI. " +
-                    'It can contain mistakes: check every return before you send it, and report what goes wrong.',
-            ),
-    };
     const guiApp = new AdwaitaApp({
         applicationId: APP_ID,
         css: EDITION_BADGE_CSS,
         // Not the `about` option: the plain dialog has no room for the edition badges.
-        onStartup: (app) => installAbout(app, about),
+        onStartup: (app) => installAbout(app, aboutThisApp()),
         createWindow: (app) => {
             // Boot the read worker now: its module evaluation runs while the window is still being
             // built, instead of after it as the first page load's latency.

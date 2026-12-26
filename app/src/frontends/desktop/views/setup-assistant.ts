@@ -177,7 +177,7 @@ export class BhSetupAssistant extends Adw.Dialog {
      * One page. `later` adds a second button that skips the page's questions — the run continues
      * and nothing is written for them.
      */
-    private page(
+    private wizardPage(
         tag: string,
         title: string,
         body: Gtk.Widget,
@@ -222,7 +222,7 @@ export class BhSetupAssistant extends Adw.Dialog {
     // ── First run · Willkommen ────────────────────────────────────────────────────────────────
 
     private pageWelcome(): Adw.NavigationPage {
-        const box = this.column();
+        const box = this.formColumn();
 
         const status = new Adw.StatusPage({
             iconName: 'accessories-calculator-symbolic',
@@ -256,7 +256,7 @@ export class BhSetupAssistant extends Adw.Dialog {
         );
         box.append(notice);
 
-        return this.page('welcome', _('Welcome'), box, {
+        return this.wizardPage('welcome', _('Welcome'), box, {
             label: _('Let’s go'),
             run: () => this.advance('welcome'),
         });
@@ -265,7 +265,7 @@ export class BhSetupAssistant extends Adw.Dialog {
     // ── First run · Entität ───────────────────────────────────────────────────────────────────
 
     private pageEntity(): Adw.NavigationPage {
-        const box = this.column();
+        const box = this.formColumn();
 
         const group = new Adw.PreferencesGroup({
             title: _('Who are we filing for?'),
@@ -310,7 +310,7 @@ export class BhSetupAssistant extends Adw.Dialog {
         const error = new Adw.Banner({ revealed: false });
         box.append(error);
 
-        return this.page('entity', _('Entity'), box, {
+        return this.wizardPage('entity', _('Entity'), box, {
             label: _('Next'),
             run: () => {
                 this.draft.taxNumber = (steuernummer.get_text() ?? '').trim();
@@ -322,7 +322,7 @@ export class BhSetupAssistant extends Adw.Dialog {
     // ── New entity · Art ──────────────────────────────────────────────────────────────────────
 
     private pageKind(): Adw.NavigationPage {
-        const box = this.column();
+        const box = this.formColumn();
 
         const group = new Adw.PreferencesGroup({
             title: _('Private or business?'),
@@ -357,7 +357,7 @@ export class BhSetupAssistant extends Adw.Dialog {
         const error = new Adw.Banner({ revealed: false });
         box.append(error);
 
-        return this.page('kind', _('Kind'), box, {
+        return this.wizardPage('kind', _('Kind'), box, {
             label: _('Next'),
             run: () => {
                 if (this.takeName(name, error)) this.advance('kind');
@@ -397,7 +397,7 @@ export class BhSetupAssistant extends Adw.Dialog {
     // ── New entity · Betrieb ──────────────────────────────────────────────────────────────────
 
     private pageBusiness(): Adw.NavigationPage {
-        const box = this.column();
+        const box = this.formColumn();
 
         const ust = new Adw.PreferencesGroup({
             title: _('VAT'),
@@ -436,7 +436,7 @@ export class BhSetupAssistant extends Adw.Dialog {
 
         const steuernummer = this.taxNumberGroup(box);
 
-        return this.page(
+        return this.wizardPage(
             'business',
             _('Business'),
             box,
@@ -464,7 +464,7 @@ export class BhSetupAssistant extends Adw.Dialog {
     // ── New entity · Privat ───────────────────────────────────────────────────────────────────
 
     private pagePrivate(): Adw.NavigationPage {
-        const box = this.column();
+        const box = this.formColumn();
 
         const est = new Adw.PreferencesGroup({
             title: _('Income tax'),
@@ -480,7 +480,7 @@ export class BhSetupAssistant extends Adw.Dialog {
 
         const steuernummer = this.taxNumberGroup(box);
 
-        return this.page(
+        return this.wizardPage(
             'private',
             _('Private'),
             box,
@@ -503,7 +503,7 @@ export class BhSetupAssistant extends Adw.Dialog {
     // ── New entity · Bankkonten ───────────────────────────────────────────────────────────────
 
     private pageAccounts(): Adw.NavigationPage {
-        const box = this.column();
+        const box = this.formColumn();
         const group = new Adw.PreferencesGroup({
             title: _('Which bank accounts belong to it?'),
             description: _(
@@ -530,7 +530,7 @@ export class BhSetupAssistant extends Adw.Dialog {
         }
         box.append(group);
 
-        return this.page(
+        return this.wizardPage(
             'accounts',
             _('Bank accounts'),
             box,
@@ -551,7 +551,7 @@ export class BhSetupAssistant extends Adw.Dialog {
     // ── Belege ────────────────────────────────────────────────────────────────────────────────
 
     private pageDms(): Adw.NavigationPage {
-        const box = this.column();
+        const box = this.formColumn();
         const shared = this.draft.dmsFrom !== undefined;
 
         const group = new Adw.PreferencesGroup({
@@ -595,13 +595,13 @@ export class BhSetupAssistant extends Adw.Dialog {
             this.advance('dms');
         };
         // "Later" keeps the default: built-in, or the shared Paperless instance.
-        return this.page('dms', _('Receipts'), box, { label: _('Next'), run: take }, () => this.advance('dms'));
+        return this.wizardPage('dms', _('Receipts'), box, { label: _('Next'), run: take }, () => this.advance('dms'));
     }
 
     // ── Fertig ────────────────────────────────────────────────────────────────────────────────
 
     private pageFinish(): Adw.NavigationPage {
-        const box = this.column();
+        const box = this.formColumn();
         const d = this.draft;
         const later = _('Later');
         const summary = new Adw.PreferencesGroup({ title: _('Summary') });
@@ -650,7 +650,7 @@ export class BhSetupAssistant extends Adw.Dialog {
         const error = new Adw.Banner({ revealed: false });
         box.append(error);
 
-        return this.page('finish', _('Done'), box, {
+        return this.wizardPage('finish', _('Done'), box, {
             label: this.mode === 'first-run' ? _('Finish setup') : _('Add entity'),
             run: () => {
                 // One validated write: on failure nothing is on disk, so stay open and say why.
@@ -710,7 +710,7 @@ export class BhSetupAssistant extends Adw.Dialog {
         }
     }
 
-    private column(): Gtk.Box {
+    private formColumn(): Gtk.Box {
         return new Gtk.Box({
             orientation: Gtk.Orientation.VERTICAL,
             spacing: 18,

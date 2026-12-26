@@ -47,7 +47,7 @@ views/registry.ts  view id → factory; views not listed fall back to a placehol
 views/*.blp + *.ts native views (Blueprint chrome + programmatic data rows)
 data/*.ts        per-view data loaders that call the backend actions directly (no HTTP)
 constants.ts     app id (eu.jumplink.Steuererklaerung), name, version
-blp.d.ts         ambient type for `import Template from './x.blp'`
+blp.d.ts         ambient type for `import Template from './x.blp?template'`
 ```
 
 ### Backend reuse, not duplication

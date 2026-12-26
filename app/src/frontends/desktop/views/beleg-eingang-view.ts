@@ -17,7 +17,7 @@ import GObject from '@girs/gobject-2.0';
 import GLib from '@girs/glib-2.0';
 import Gio from '@girs/gio-2.0';
 
-import Template from './beleg-eingang-view.blp';
+import Template from './beleg-eingang-view.blp?template';
 import type { ViewToggleAction } from '../view.ts';
 import { headerActionsChanged } from '../widgets/header-actions.ts';
 import { onNarrow } from '../widgets/narrow.ts';
@@ -114,7 +114,7 @@ export class BhBelegEingangView extends Adw.Bin {
     private readonly selectedTx = new Map<string, string>();
     /** Form edits per receipt, kept across ←/→ navigation. */
     private readonly edits = new Map<string, { categoryIndex: number; note: string }>();
-    private readonly rows = new Map<string, QueueRow>();
+    private readonly listRows = new Map<string, QueueRow>();
     private confirmButton: Gtk.Button | null = null;
     private confirmBusy = false;
     /** True while select() drives the list selection — the row-selected handler must not re-enter. */
@@ -200,7 +200,7 @@ export class BhBelegEingangView extends Adw.Bin {
             this._list_box.remove(child);
             child = next;
         }
-        this.rows.clear();
+        this.listRows.clear();
         for (const d of this.docs) {
             const action = new Adw.ActionRow({ name: d.id });
             const amount = new Gtk.Label({ cssClasses: ['numeric', 'caption'], valign: Gtk.Align.CENTER });
@@ -209,7 +209,7 @@ export class BhBelegEingangView extends Adw.Bin {
             action.add_suffix(check);
             // An AdwActionRow is a GtkListBoxRow itself; wrapped in a second one it warns.
             const row: Gtk.ListBoxRow = action;
-            this.rows.set(d.id, { row, action, amount, check });
+            this.listRows.set(d.id, { row, action, amount, check });
             this.fillRow(d);
             this._list_box.append(row);
         }
@@ -219,7 +219,7 @@ export class BhBelegEingangView extends Adw.Bin {
 
     /** One queue row: vendor · date/Nr. · amount; struck through + ✓ once confirmed. */
     private fillRow(d: DmsDocument): void {
-        const entry = this.rows.get(d.id);
+        const entry = this.listRows.get(d.id);
         if (!entry) return;
         const isDone = this.done.has(d.id);
         const vendor = markup(d.correspondent?.trim() || d.title?.trim() || _('(untitled)'));
@@ -238,7 +238,7 @@ export class BhBelegEingangView extends Adw.Bin {
 
     private selectRow(id: string | null): void {
         this.selecting = true;
-        const row = id != null ? this.rows.get(id)?.row : undefined;
+        const row = id != null ? this.listRows.get(id)?.row : undefined;
         if (row) this._list_box.select_row(row);
         else this._list_box.unselect_all();
         this.selecting = false;
@@ -310,12 +310,8 @@ export class BhBelegEingangView extends Adw.Bin {
     }
 
     private clearActionBar(): void {
-        let child = this._action_bar.get_first_child();
-        while (child) {
-            const next = child.get_next_sibling();
-            this._action_bar.remove(child);
-            child = next;
-        }
+        // The bar is shown exactly while it holds the buttons. Its own first child is an inner part, not them.
+        if (this.actionButtons && this._action_bar.get_visible()) this._action_bar.remove(this.actionButtons);
         this._action_bar.set_visible(false);
     }
 
@@ -767,7 +763,7 @@ export class BhBelegEingangView extends Adw.Bin {
 
     /** Put keyboard focus back on the queue after a rebuild destroyed the focused widget. */
     private focusCurrentRow(): void {
-        const row = this.currentId != null ? this.rows.get(this.currentId)?.row : undefined;
+        const row = this.currentId != null ? this.listRows.get(this.currentId)?.row : undefined;
         row?.grab_focus();
     }
 

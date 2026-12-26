@@ -15,7 +15,7 @@ import Adw from '@girs/adw-1';
 import Gtk from '@girs/gtk-4.0';
 import GObject from '@girs/gobject-2.0';
 
-import Template from './steuer-view.blp';
+import Template from './steuer-view.blp?template';
 import {
     loadEuerPdf,
     loadUstePdf,

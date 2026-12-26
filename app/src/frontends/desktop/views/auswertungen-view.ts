@@ -16,7 +16,7 @@ import GObject from '@girs/gobject-2.0';
 import GLib from '@girs/glib-2.0';
 import Pango from '@girs/pango-1.0';
 
-import Template from './auswertungen-view.blp';
+import Template from './auswertungen-view.blp?template';
 import { type AuswertungenData, type BwaLine, type BwaResult, type Hinweis } from '../data/auswertungen.ts';
 import { reads } from '../read/index.ts';
 import type { AppEntity } from '../entities.ts';

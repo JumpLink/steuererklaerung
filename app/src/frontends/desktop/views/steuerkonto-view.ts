@@ -11,7 +11,7 @@ import Adw from '@girs/adw-1';
 import type Gtk from '@girs/gtk-4.0';
 import GObject from '@girs/gobject-2.0';
 
-import Template from './steuerkonto-view.blp';
+import Template from './steuerkonto-view.blp?template';
 import { loadSteuerkonto, type SteuerkontoReport } from '../../../core/presenters/steuer.ts';
 import { appSession } from '../data/session.ts';
 import type { AppEntity } from '../entities.ts';

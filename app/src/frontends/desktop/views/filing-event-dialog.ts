@@ -66,7 +66,7 @@ export class BhFilingEventDialog extends Adw.Dialog {
         this.showFieldsOfType();
     }
 
-    open(parent: Gtk.Widget): void {
+    openOver(parent: Gtk.Widget): void {
         phoneSizeDialog(this, this.event ? 340 : 600, parent);
         this.present(parent);
     }

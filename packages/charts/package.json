@@ -5,7 +5,7 @@
   "author": "Pascal Garber",
   "private": true,
   "type": "module",
-  "description": "Framework-agnostic chart + data-viz geometry (bars, line/area, sparkline, category shares, axis ticks). Pure TypeScript — NO DOM, NO GTK, NO node built-ins — so the same math feeds the web SVG component, the native GTK snapshot widget, and unit tests. Designed to be liftable into gjsify as a reusable @gjsify/charts package.",
+  "description": "Framework-agnostic chart + data-viz geometry and painting (bars, line/area, sparkline, category shares, axis ticks). Pure TypeScript — NO DOM, NO GTK, NO node built-ins — so the same math feeds the web SVG component, the native GTK widget, the phone app, and unit tests. Designed to be liftable into gjsify as a reusable @gjsify/charts package.",
   "exports": {
     ".": "./src/index.ts"
   },

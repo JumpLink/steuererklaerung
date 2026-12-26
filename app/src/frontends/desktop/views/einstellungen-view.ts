@@ -29,7 +29,7 @@ import GLib from '@girs/glib-2.0';
 import Gtk from '@girs/gtk-4.0';
 import GObject from '@girs/gobject-2.0';
 
-import Template from './einstellungen-view.blp';
+import Template from './einstellungen-view.blp?template';
 import {
     MCP_GROUPS,
     manifestRevision,

@@ -56,7 +56,7 @@ not re-check is marked *(unverified)*. Proposals are mine and marked as such.
 Writers are the desktop app, the CLI, the web UI and the resident MCP server, all on the same
 `ledger.db` (`db.ts:10-14`). Searched and **not found** in `docs/` and `docs/adr/`: sync, P2P,
 at-rest encryption, CRDT metadata, an archive export. Mobile is planned as a NativeScript port
-(`docs/android/target-gap.md`) without a data-sync concept.
+without a data-sync concept.
 
 **What makes merging hard** (`packages/store/src/ledger/schema.ts`):
 

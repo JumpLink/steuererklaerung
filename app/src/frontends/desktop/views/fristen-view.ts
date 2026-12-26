@@ -213,7 +213,7 @@ export class BhFristenView extends Adw.Bin {
         new BhFilingEventDialog(item, (message) => {
             showToast(message);
             this.reloadSelf();
-        }).open(this);
+        }).openOver(this);
     }
 
     private async closeLetter(item: FilingEventItem): Promise<void> {

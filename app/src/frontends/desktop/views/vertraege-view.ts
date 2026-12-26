@@ -33,7 +33,7 @@ import { errorText } from '../error-text.ts';
 import { showToast } from '../toast.ts';
 import { chipScroller, hideOnPhone, pinnableCluster, rowActions, wrapButtonLabel } from '../widgets/responsive.ts';
 import type { ViewAction } from '../view.ts';
-import Template from './vertraege-view.blp';
+import Template from './vertraege-view.blp?template';
 import { errorDialog } from './dialogs.ts';
 import {
     applyScrollHook,
@@ -95,7 +95,7 @@ export class BhVertraegeView extends Adw.Bin {
     }
 
     private readonly token = new LoadToken();
-    private readonly rows: GroupRows;
+    private readonly listRows: GroupRows;
     private entity: AppEntity | null = null;
     private year = new Date().getFullYear();
     private overview: ContractOverview | null = null;
@@ -107,7 +107,7 @@ export class BhVertraegeView extends Adw.Bin {
 
     constructor() {
         super();
-        this.rows = new GroupRows(this._list_group);
+        this.listRows = new GroupRows(this._list_group);
         // The rows are rebuilt on every filter change, so the switch has to be re-applied rather
         // than connected once per row: `current-breakpoint` fires only when the width crosses the
         // breakpoint, and a row built afterwards would never hear it.
@@ -251,7 +251,7 @@ export class BhVertraegeView extends Adw.Bin {
     }
 
     private render(): void {
-        this.rows.clear();
+        this.listRows.clear();
         // The rows are gone, so are their hooks — contractRow() registers the new ones.
         this.rowWidthHooks.length = 0;
         const overview = this.overview;
@@ -260,10 +260,10 @@ export class BhVertraegeView extends Adw.Bin {
         const live = filterContracts(overview.contracts, 'all').length;
         this._list_group.set_description(fmt(_n('{n} contract', '{n} contracts', live), { n: live }));
         if (shown.length === 0) {
-            this.rows.add(overview.contracts.length === 0 ? this.firstRunState() : this.noMatchState());
+            this.listRows.add(overview.contracts.length === 0 ? this.firstRunState() : this.noMatchState());
             return;
         }
-        for (const c of shown) this.rows.add(this.contractRow(c, overview));
+        for (const c of shown) this.listRows.add(this.contractRow(c, overview));
     }
 
     private firstRunState(): Gtk.Widget {
@@ -374,7 +374,7 @@ export class BhVertraegeView extends Adw.Bin {
                 this,
                 `kuendigungsfristen-${entity.id}.ics`,
                 new TextEncoder().encode(ics),
-                _('Deadlines saved'),
+                _('Deadlines'),
             );
         } catch (err) {
             void errorDialog(this, _('Export failed'), errorText(err));

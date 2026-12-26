@@ -15,7 +15,7 @@ import Gtk from '@girs/gtk-4.0';
 import Gdk from '@girs/gdk-4.0';
 import GObject from '@girs/gobject-2.0';
 
-import Template from './zu-pruefen-view.blp';
+import Template from './zu-pruefen-view.blp?template';
 import { nextOpenId, reviewProgressLabel, stepOpenId } from '../../../core/presenters/belege.ts';
 import { loadZuPruefen, type ZuPruefenRow } from '../../../core/presenters/zu-pruefen.ts';
 import { runAction } from '../../../core/commands/catalog/run.ts';
@@ -79,7 +79,7 @@ export class BhZuPruefenView extends Adw.Bin {
     private items: ZuPruefenRow[] = [];
     /** Handled this session: id → what happened („bestätigt", „umgebucht", „per Regel"). */
     private readonly done = new Map<string, string>();
-    private readonly rows = new Map<string, QueueRow>();
+    private readonly listRows = new Map<string, QueueRow>();
     /** Marked for „Regel aus Auswahl". */
     private readonly marked = new Set<string>();
     private currentId: string | null = null;
@@ -164,7 +164,7 @@ export class BhZuPruefenView extends Adw.Bin {
             this._list_box.remove(child);
             child = next;
         }
-        this.rows.clear();
+        this.listRows.clear();
         for (const item of this.items) {
             const action = new Adw.ActionRow({ titleLines: 1, subtitleLines: 2, name: item.id });
             const check = new Gtk.CheckButton({ valign: Gtk.Align.CENTER, active: this.marked.has(item.id) });
@@ -191,7 +191,7 @@ export class BhZuPruefenView extends Adw.Bin {
             action.add_suffix(done);
             // An AdwActionRow is a GtkListBoxRow itself; wrapped in a second one it warns.
             const row: Gtk.ListBoxRow = action;
-            this.rows.set(item.id, { row, action, check, done });
+            this.listRows.set(item.id, { row, action, check, done });
             this.fillRow(item);
             this._list_box.append(row);
         }
@@ -201,7 +201,7 @@ export class BhZuPruefenView extends Adw.Bin {
     }
 
     private fillRow(item: ZuPruefenRow): void {
-        const entry = this.rows.get(item.id);
+        const entry = this.listRows.get(item.id);
         if (!entry) return;
         const handled = this.done.get(item.id);
         const title = markup(item.counterparty?.trim() || item.purpose?.trim() || '—');
@@ -213,7 +213,7 @@ export class BhZuPruefenView extends Adw.Bin {
 
     private selectRow(id: string | null): void {
         this.selecting = true;
-        const row = id != null ? this.rows.get(id)?.row : undefined;
+        const row = id != null ? this.listRows.get(id)?.row : undefined;
         if (row) this._list_box.select_row(row);
         else this._list_box.unselect_all();
         this.selecting = false;
@@ -494,7 +494,7 @@ export class BhZuPruefenView extends Adw.Bin {
     }
 
     private focusCurrentRow(): void {
-        const row = this.currentId != null ? this.rows.get(this.currentId)?.row : undefined;
+        const row = this.currentId != null ? this.listRows.get(this.currentId)?.row : undefined;
         row?.grab_focus();
     }
 }

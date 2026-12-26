@@ -10,7 +10,7 @@ import Adw from '@girs/adw-1';
 import Gtk from '@girs/gtk-4.0';
 import GObject from '@girs/gobject-2.0';
 
-import Template from './invoices-overview-view.blp';
+import Template from './invoices-overview-view.blp?template';
 import {
     type InvoicesOverview,
     type IssuedOverview,

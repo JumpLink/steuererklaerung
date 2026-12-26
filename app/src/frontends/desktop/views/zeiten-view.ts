@@ -17,7 +17,7 @@ import GLib from '@girs/glib-2.0';
 import GObject from '@girs/gobject-2.0';
 import Gtk from '@girs/gtk-4.0';
 
-import Template from './zeiten-view.blp';
+import Template from './zeiten-view.blp?template';
 import {
     assignTimeProject,
     buildTimeDays,

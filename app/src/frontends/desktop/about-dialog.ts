@@ -1,8 +1,12 @@
 import Adw from '@girs/adw-1';
 import Gio from '@girs/gio-2.0';
 import Gtk from '@girs/gtk-4.0';
-import { pricing } from '@gjsify/distribution';
+import { pricing, supportPath } from '@gjsify/distribution';
 import { editionBadges } from '../../core/lib/edition-badges.ts';
+import { APP_NAME, APP_VERSION, ISSUES_URL } from './constants.ts';
+import { _ } from './i18n.ts';
+import { APP_ICON } from './icons.ts';
+import { localizedSitePageUrl, localizedSupportUrl } from './views/support-dialog.ts';
 
 /**
  * Brand pill for the edition badges: the app's two greens as ONE fixed pair, so the contrast does
@@ -76,6 +80,38 @@ export interface AboutOptions {
     copyright: string;
     links: { title: string; url: string }[];
     comments: string;
+}
+
+/** What the dialog says about this app, on every platform. */
+export function aboutThisApp(): AboutOptions {
+    return {
+        applicationName: APP_NAME,
+        applicationIcon: APP_ICON,
+        // Keep in sync with the web About dialog (frontends/web/client/components/bh-app.ts):
+        // one project, one vendor line. "Art+Code Studio" was the dissolved GbR.
+        developerName: 'JumpLink',
+        version: APP_VERSION,
+        website: 'https://github.com/JumpLink',
+        issueUrl: ISSUES_URL,
+        copyright: '© 2026 Pascal Garber',
+        // "Support", never "Donate": business income, nothing here implies a tax deduction. A store
+        // channel shows no donation UI at all.
+        links: [
+            ...(supportPath() === 'external-link' ? [{ title: _('Support'), url: localizedSupportUrl() }] : []),
+            { title: _('Privacy'), url: localizedSitePageUrl('privacy') },
+            { title: _('Legal Notice'), url: localizedSitePageUrl('legal-notice') },
+        ],
+        comments:
+            _(
+                'Native Adwaita interface for the tax return — alongside the web interface, ' +
+                    'on the same backend (store, EÜR/tax reports, receipts, contacts).',
+            ) +
+            '\n\n' +
+            _(
+                "An early version (0.x), built for its author's own tax returns and largely written with AI. " +
+                    'It can contain mistakes: check every return before you send it, and report what goes wrong.',
+            ),
+    };
 }
 
 export function createAboutDialog(o: AboutOptions): Adw.AboutDialog {

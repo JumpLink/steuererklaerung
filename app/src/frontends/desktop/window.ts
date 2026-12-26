@@ -73,7 +73,7 @@ import { mayChangeBooks } from '../../core/vault/state.ts';
 import { registerWithheldCatalogTools } from '../mcp/catalog-registry.ts';
 import { currentMcpInstallation } from './self-launch.ts';
 
-import Template from './window.blp';
+import Template from './window.blp?template';
 import type { PortedView } from './view.ts';
 import { _, fmt } from './i18n.ts';
 import { errorText } from './error-text.ts';
@@ -642,6 +642,10 @@ export class MainWindow extends Adw.ApplicationWindow {
         this._nav_list.connect('row-selected', (_list, row) => {
             if (row) this.onNavRowSelected(row);
         });
+        // The row that is selected already gives no `row-selected`, yet a tap on it on a phone means "open it".
+        this._nav_list.connect('row-activated', () => {
+            if (this._split_view.get_collapsed()) this._split_view.set_show_content(true);
+        });
 
         this._entity_switcher.onChanged = (id) => this.onEntityChanged(id);
         this._entity_switcher.onManage = (action, id) => this.onEntityManage(action, id);
@@ -1053,6 +1057,7 @@ export class MainWindow extends Adw.ApplicationWindow {
         const row = new Adw.ActionRow({ title: markup(item.label), subtitle: markup(item.sub) });
         row.add_prefix(new Gtk.Image({ iconName: item.icon }));
         row.set_name(item.view);
+        row.set_activatable(true);
         // Numbers only (docs/app/mobile-layout.md): the count's meaning is the row's own subtitle.
         const badge = new Gtk.Label({ visible: false, valign: Gtk.Align.CENTER, cssClasses: ['numeric', 'dim-label'] });
         row.add_suffix(badge);

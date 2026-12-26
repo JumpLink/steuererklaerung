@@ -13,7 +13,7 @@
 
 import GObject from '@girs/gobject-2.0';
 
-import Template from './assistent-panel.blp';
+import Template from './assistent-panel.blp?template';
 import GLib from '@girs/glib-2.0';
 import Gtk from '@girs/gtk-4.0';
 import Pango from '@girs/pango-1.0';

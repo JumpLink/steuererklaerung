@@ -17,7 +17,7 @@ import Adw from '@girs/adw-1';
 import Gtk from '@girs/gtk-4.0';
 import GObject from '@girs/gobject-2.0';
 
-import Template from './ustva-view.blp';
+import Template from './ustva-view.blp?template';
 import { loadUstvaYear, ustvaUploadXml, type UstvaQuarter } from '../data/ustva.ts';
 import type { UstvaDocumentDetail } from '../../../core/elster/ustva-aggregate.ts';
 import type { AppEntity } from '../entities.ts';

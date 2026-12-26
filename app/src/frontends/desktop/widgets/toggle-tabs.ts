@@ -14,7 +14,7 @@ import Gtk from '@girs/gtk-4.0';
 import GObject from '@girs/gobject-2.0';
 import Pango from '@girs/pango-1.0';
 
-import Template from './toggle-tabs.blp';
+import Template from './toggle-tabs.blp?template';
 
 export class BhToggleTabs extends Gtk.Box {
     static {

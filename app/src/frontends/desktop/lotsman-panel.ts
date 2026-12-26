@@ -48,7 +48,7 @@ import {
     type LotsmanEmbedPlan,
 } from '../../core/actions/assistant/lotsman-embed.ts';
 import { _, fmt } from './i18n.ts';
-import Template from './lotsman-panel.blp';
+import Template from './lotsman-panel.blp?template';
 
 export class BhLotsmanPanel extends Gtk.Box {
     /** Called by the window to hide the panel (the header toggle owns the state). */

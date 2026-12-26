@@ -13,7 +13,7 @@ import Adw from '@girs/adw-1';
 import Gtk from '@girs/gtk-4.0';
 import GObject from '@girs/gobject-2.0';
 
-import Template from './kontakte-view.blp';
+import Template from './kontakte-view.blp?template';
 import {
     type Contact,
     type ImportContactsResult,

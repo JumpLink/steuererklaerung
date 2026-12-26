@@ -11,7 +11,7 @@ import Adw from '@girs/adw-1';
 import Gtk from '@girs/gtk-4.0';
 import GObject from '@girs/gobject-2.0';
 
-import Template from './offene-belege-view.blp';
+import Template from './offene-belege-view.blp?template';
 import { loadOffeneBelege, type BelegGapRow, type OffeneBelegeData } from '../../../core/presenters/belege.ts';
 import { appSession } from '../data/session.ts';
 import { runAutoLink, undoAutoLink } from '../data/beleg-review.ts';

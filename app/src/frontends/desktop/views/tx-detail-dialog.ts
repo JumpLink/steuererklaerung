@@ -372,7 +372,7 @@ export class BhTxDetailDialog {
                 title: _('Open in Paperless'),
                 subtitle: fmt(_('Document #{id}'), { id: docId }),
             });
-            open.add_suffix(new Gtk.Image({ iconName: 'external-link-symbolic', valign: Gtk.Align.CENTER }));
+            open.add_suffix(new Gtk.Image({ iconName: 'send-to-symbolic', valign: Gtk.Align.CENTER }));
             open.set_activatable(true);
             const uri = `${base.replace(/\/+$/, '')}/documents/${docId}`;
             open.connect('activated', () => {

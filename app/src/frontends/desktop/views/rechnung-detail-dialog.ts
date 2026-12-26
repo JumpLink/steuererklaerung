@@ -11,7 +11,7 @@ import Gio from '@girs/gio-2.0';
 import GLib from '@girs/glib-2.0';
 import GObject from '@girs/gobject-2.0';
 
-import Template from './rechnung-detail-dialog.blp';
+import Template from './rechnung-detail-dialog.blp?template';
 
 import {
     loadInvoiceDetail,
@@ -45,7 +45,7 @@ import { loadRecurringInvoices } from '../../../core/config/index.ts';
 import { loadInvoiceMailHistory, withLegacySent } from '../../../core/actions/send-invoice-email.ts';
 import { displayInvoiceStatus, invoiceStatusLabel, normalizeInvoiceStatus } from '../../../core/invoices/status.ts';
 import { verdachtTitel, zahlungZeile } from '../../../core/invoices/doppelzahlung-text.ts';
-import { GroupRows, LoadToken, amountLabel, markup } from './util.ts';
+import { GroupRows, LoadToken, amountLabel, markup, saveFileViaDialog } from './util.ts';
 import { confirmDialog, errorDialog } from './dialogs.ts';
 import { phoneDialogScroller, phoneSizeDialog } from '../widgets/responsive.ts';
 import { BhRechnungFormDialog } from './rechnung-form-dialog.ts';
@@ -752,23 +752,9 @@ export class BhRechnungDetailDialog {
             const file = await loadInvoicePdf(this.entity.id, this.summary.id);
             if (!file) return;
             if (file.kind === 'url') return this.openUri(file.url);
+            if (saveAs) return saveFileViaDialog(this.dialog, file.filename, file.bytes, _('Invoice'));
             const path = this.writeCache(file.filename, file.bytes);
-            if (saveAs) {
-                const dialog = new Gtk.FileDialog({ initialName: file.filename });
-                dialog.save(this.rootWindow(), null, (_s, res) => {
-                    try {
-                        const dest = dialog.save_finish(res);
-                        if (dest) {
-                            Gio.File.new_for_path(path).copy(dest, Gio.FileCopyFlags.OVERWRITE, null, null);
-                            showToast(_('Invoice saved'));
-                        }
-                    } catch {
-                        /* user cancelled */
-                    }
-                });
-            } else {
-                new Gtk.FileLauncher({ file: Gio.File.new_for_path(path) }).launch(this.rootWindow(), null, () => {});
-            }
+            new Gtk.FileLauncher({ file: Gio.File.new_for_path(path) }).launch(this.rootWindow(), null, () => {});
         } catch (err) {
             await errorDialog(this.dialog, _('PDF not available'), errorText(err));
         }
@@ -778,19 +764,7 @@ export class BhRechnungDetailDialog {
         try {
             const file = await loadInvoiceXml(this.entity.id, this.summary.id);
             if (!file || file.kind !== 'bytes') return;
-            const path = this.writeCache(file.filename, file.bytes);
-            const dialog = new Gtk.FileDialog({ initialName: file.filename });
-            dialog.save(this.rootWindow(), null, (_s, res) => {
-                try {
-                    const dest = dialog.save_finish(res);
-                    if (dest) {
-                        Gio.File.new_for_path(path).copy(dest, Gio.FileCopyFlags.OVERWRITE, null, null);
-                        showToast(_('XRechnung saved'));
-                    }
-                } catch {
-                    /* cancelled */
-                }
-            });
+            saveFileViaDialog(this.dialog, file.filename, file.bytes, 'XRechnung');
         } catch (err) {
             await errorDialog(this.dialog, _('XRechnung not available'), errorText(err));
         }

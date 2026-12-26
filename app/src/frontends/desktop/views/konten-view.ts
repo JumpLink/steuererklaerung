@@ -15,7 +15,7 @@ import GLib from '@girs/glib-2.0';
 import GObject from '@girs/gobject-2.0';
 import Pango from '@girs/pango-1.0';
 
-import Template from './konten-view.blp';
+import Template from './konten-view.blp?template';
 import {
     type AccountSyncReport,
     type ConnectionInfo,

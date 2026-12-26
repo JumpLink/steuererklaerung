@@ -128,7 +128,7 @@ export class BhAiJobDialog {
 
     private buildResultPage(): Gtk.Widget {
         const box = centerBox(12);
-        const icon = new Gtk.Image({ iconName: 'emblem-ok-symbolic', pixelSize: 48 });
+        const icon = new Gtk.Image({ iconName: 'object-select-symbolic', pixelSize: 48 });
         icon.add_css_class('success-color');
         box.append(icon);
         const title = new Gtk.Label({

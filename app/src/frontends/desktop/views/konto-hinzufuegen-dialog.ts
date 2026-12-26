@@ -27,8 +27,8 @@ import { pickFile } from '@gjsify/adwaita-app';
 import { readFileSync } from 'node:fs';
 import { basename } from 'node:path';
 
-import Template from './konto-hinzufuegen-dialog.blp';
-import PageTemplate from './konto-hinzufuegen-page.blp';
+import Template from './konto-hinzufuegen-dialog.blp?template';
+import PageTemplate from './konto-hinzufuegen-page.blp?template';
 
 import {
     connectionAccountPattern,
@@ -167,11 +167,15 @@ export class BhAddAccountDialog extends Adw.Dialog {
 
     // ── Shell ─────────────────────────────────────────────────────────────────────────────────
 
-    private page(title: string, body: Gtk.Widget, primary?: { label: string; run: () => void }): Adw.NavigationPage {
+    private wizardPage(
+        title: string,
+        body: Gtk.Widget,
+        primary?: { label: string; run: () => void },
+    ): Adw.NavigationPage {
         return new BhAddAccountPage(title, body, primary, this.narrowSource);
     }
 
-    private column(): Gtk.Box {
+    private formColumn(): Gtk.Box {
         return new Gtk.Box({
             orientation: Gtk.Orientation.VERTICAL,
             spacing: 18,
@@ -217,7 +221,7 @@ export class BhAddAccountDialog extends Adw.Dialog {
     // ── 1 · Which way in ──────────────────────────────────────────────────────────────────────
 
     private pageChoose(): Adw.NavigationPage {
-        const box = this.column();
+        const box = this.formColumn();
         const group = new Adw.PreferencesGroup({
             title: _('Where do the transactions come from?'),
             description: _(
@@ -251,13 +255,13 @@ export class BhAddAccountDialog extends Adw.Dialog {
         );
         box.append(group);
         box.append(this.caption(_('Nothing is saved until you confirm on the last page.')));
-        return this.page(_('Add account'), box);
+        return this.wizardPage(_('Add account'), box);
     }
 
     // ── 2a · File import ──────────────────────────────────────────────────────────────────────
 
     private pageFile(): Adw.NavigationPage {
-        const box = this.column();
+        const box = this.formColumn();
         const banner = new Adw.Banner({ revealed: false, useMarkup: false });
         const choices = formats();
         let chosenPath = '';
@@ -308,7 +312,7 @@ export class BhAddAccountDialog extends Adw.Dialog {
             ),
         );
 
-        return this.page(_('File'), box, {
+        return this.wizardPage(_('File'), box, {
             label: _('Next'),
             run: () => {
                 if (!chosenPath) return this.fail(banner, _('Please choose a file first.'));
@@ -384,7 +388,7 @@ export class BhAddAccountDialog extends Adw.Dialog {
     // ── 2b · Qonto ────────────────────────────────────────────────────────────────────────────
 
     private pageQonto(): Adw.NavigationPage {
-        const box = this.column();
+        const box = this.formColumn();
         const banner = new Adw.Banner({ revealed: false, useMarkup: false });
 
         const group = new Adw.PreferencesGroup({
@@ -410,7 +414,7 @@ export class BhAddAccountDialog extends Adw.Dialog {
         more.add(this.settingsRow(_('How often transactions and invoices are fetched')));
         box.append(more);
 
-        return this.page('Qonto', box, {
+        return this.wizardPage('Qonto', box, {
             label: _('Next'),
             run: () => {
                 const l = (login.get_text() ?? '').trim();
@@ -445,7 +449,7 @@ export class BhAddAccountDialog extends Adw.Dialog {
     // ── 2c · FinTS ────────────────────────────────────────────────────────────────────────────
 
     private pageFints(): Adw.NavigationPage {
-        const box = this.column();
+        const box = this.formColumn();
         const banner = new Adw.Banner({ revealed: false, useMarkup: false });
 
         const group = new Adw.PreferencesGroup({
@@ -472,7 +476,7 @@ export class BhAddAccountDialog extends Adw.Dialog {
         more.add(this.settingsRow(_('Automatic sync and the connection test')));
         box.append(more);
 
-        return this.page('FinTS', box, {
+        return this.wizardPage('FinTS', box, {
             label: _('Next'),
             run: () => {
                 const values = {
@@ -523,7 +527,7 @@ export class BhAddAccountDialog extends Adw.Dialog {
     // ── 3 · Which entity ──────────────────────────────────────────────────────────────────────
 
     private pageAssign(pending: PendingAccount): Adw.NavigationPage {
-        const box = this.column();
+        const box = this.formColumn();
         const banner = new Adw.Banner({ revealed: false, useMarkup: false });
         const entities = this.manifest?.entities ?? [];
 
@@ -547,7 +551,7 @@ export class BhAddAccountDialog extends Adw.Dialog {
         box.append(banner);
         box.append(this.caption(_('With “Later” the account is added but counts for no entity until you assign it.')));
 
-        return this.page(_('Entity'), box, {
+        return this.wizardPage(_('Entity'), box, {
             label: _('Add account'),
             run: () => {
                 const target = entities[entity.get_selected() - 1];

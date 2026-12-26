@@ -43,13 +43,13 @@
 		</activity>
 		<activity android:name="com.tns.ErrorReportActivity" />
 
-		<!-- The camera app writes its photo to cache/scan through this. -->
+		<!-- Other apps read and write files of this one through it: the camera its photo, a viewer an opened receipt. -->
 		<provider
 			android:name="androidx.core.content.FileProvider"
-			android:authorities="${applicationId}.scan"
+			android:authorities="${applicationId}.provider"
 			android:exported="false"
 			android:grantUriPermissions="true">
-			<meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/scan_paths" />
+			<meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/shared_paths" />
 		</provider>
 	</application>
 </manifest>

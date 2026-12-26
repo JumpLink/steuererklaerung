@@ -16,7 +16,7 @@ import Adw from '@girs/adw-1';
 import Gtk from '@girs/gtk-4.0';
 import GObject from '@girs/gobject-2.0';
 
-import Template from './projekte-view.blp';
+import Template from './projekte-view.blp?template';
 import { contactDisplayName } from '@steuererklaerung/store';
 import { loadProjektAnsicht, type ProjektAnsicht } from '../../../core/presenters/projekt.ts';
 import { eur } from '../../../core/lib/format.ts';

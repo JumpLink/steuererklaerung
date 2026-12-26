@@ -22,7 +22,7 @@ import Gtk from '@girs/gtk-4.0';
 import GObject from '@girs/gobject-2.0';
 import GLib from '@girs/glib-2.0';
 
-import Template from './transactions-view.blp';
+import Template from './transactions-view.blp?template';
 import type { EnrichedTxData, EnrichedTxRow } from '../../../core/presenters/buchungen.ts';
 import { nimmProjektZuordnungZurueck, type ProjektAnsicht } from '../../../core/presenters/projekt.ts';
 import { appSession } from '../data/session.ts';
@@ -93,7 +93,7 @@ export class BhTransactionsView extends Adw.Bin {
 
     private readonly token = new LoadToken();
     private readonly list: GroupRows;
-    private rows: EnrichedTxRow[] = [];
+    private bookings: EnrichedTxRow[] = [];
     private filter: TxFilter = 'all';
     private search = '';
     private paperlessBase: string | null = null;
@@ -146,7 +146,7 @@ export class BhTransactionsView extends Adw.Bin {
             // Both are rebuilt rather than restyled: a rebuilt block is the simplest way to swap
             // cards for an expander, and the row cap is cheap to re-apply.
             if (this.kpis.length) this.renderKpi();
-            if (this.rows.length) this.renderList();
+            if (this.bookings.length) this.renderList();
         });
         this._search_entry.connect('search-changed', () => {
             this.search = (this._search_entry.get_text() ?? '').trim().toLowerCase();
@@ -190,7 +190,7 @@ export class BhTransactionsView extends Adw.Bin {
     }
 
     private fill(data: EnrichedTxData, year: number): void {
-        this.rows = data.rows;
+        this.bookings = data.rows;
         this.classified = data.classified;
         // A reload (after an assignment) ends the selection; ids of rows that are gone stay out of it.
         this.selecting = false;
@@ -268,7 +268,7 @@ export class BhTransactionsView extends Adw.Bin {
     /** Apply the active chip + the search text, then render the visible rows. */
     private renderList(): void {
         const q = this.search;
-        const shown = this.rows.filter((r) => {
+        const shown = this.bookings.filter((r) => {
             if (this.filter === 'income' && r.kind !== 'income') return false;
             if (this.filter === 'expense' && r.kind !== 'expense') return false;
             if (this.filter === 'ohneBeleg' && !isOhneBeleg(r)) return false;

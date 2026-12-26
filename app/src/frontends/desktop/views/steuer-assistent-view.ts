@@ -54,7 +54,7 @@ export class BhSteuerAssistentView extends Adw.Bin {
     private year = 0;
 
     private readonly toast = new Adw.ToastOverlay();
-    private page?: Adw.PreferencesPage;
+    private questionPage?: Adw.PreferencesPage;
     /** The swappable questions group for the active topic (rebuilt on topic/gate change). */
     private questionsGroup?: Adw.PreferencesGroup;
     private previewRow?: Adw.ActionRow;
@@ -133,7 +133,7 @@ export class BhSteuerAssistentView extends Adw.Bin {
         intro.add(selektor);
         page.add(intro);
 
-        this.page = page;
+        this.questionPage = page;
         this.toast.set_child(page);
         this.buildQuestions();
         this.filling = false;
@@ -141,11 +141,11 @@ export class BhSteuerAssistentView extends Adw.Bin {
 
     /** (Re)build the active topic's question group — called on topic change and on gate-answer change. */
     private buildQuestions(): void {
-        if (!this.page) return;
+        if (!this.questionPage) return;
         const wasFilling = this.filling;
         this.filling = true;
         if (this.questionsGroup) {
-            this.page.remove(this.questionsGroup);
+            this.questionPage.remove(this.questionsGroup);
             this.questionsGroup = undefined;
         }
         const group = new Adw.PreferencesGroup({
@@ -169,7 +169,7 @@ export class BhSteuerAssistentView extends Adw.Bin {
         uebernehmen.connect('activated', () => this.uebernehmen());
         group.add(uebernehmen);
 
-        this.page.add(group);
+        this.questionPage.add(group);
         this.questionsGroup = group;
         this.refreshPreview();
         this.filling = wasFilling;

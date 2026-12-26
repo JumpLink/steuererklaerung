@@ -83,7 +83,7 @@ export class BhWelcome extends Adw.Dialog {
 
     // ── Page shell ────────────────────────────────────────────────────────────────────────────
 
-    private page(
+    private wizardPage(
         tag: string,
         title: string,
         body: Gtk.Widget,
@@ -128,7 +128,7 @@ export class BhWelcome extends Adw.Dialog {
     // ── 1 · What this is ──────────────────────────────────────────────────────────────────────
 
     private pageIntro(): Adw.NavigationPage {
-        const box = this.column();
+        const box = this.formColumn();
         box.append(
             new Adw.StatusPage({
                 iconName: 'accessories-calculator-symbolic',
@@ -157,7 +157,7 @@ export class BhWelcome extends Adw.Dialog {
             ),
         );
         box.append(facts);
-        return this.page('intro', _('Welcome'), box, {
+        return this.wizardPage('intro', _('Welcome'), box, {
             label: _('Next'),
             run: () => this.nav.push(this.pageNotice()),
         });
@@ -166,7 +166,7 @@ export class BhWelcome extends Adw.Dialog {
     // ── 2 · Before you start ───────────────────────────────────────────────────────────────────
 
     private pageNotice(): Adw.NavigationPage {
-        const box = this.column();
+        const box = this.formColumn();
         const facts = new Adw.PreferencesGroup({ title: _('Before you start') });
         facts.add(
             this.infoRow(
@@ -205,7 +205,7 @@ export class BhWelcome extends Adw.Dialog {
         feedback.add_suffix(report);
         facts.add(feedback);
         box.append(facts);
-        return this.page('notice', _('Please note'), box, {
+        return this.wizardPage('notice', _('Please note'), box, {
             label: _('Understood'),
             run: () => this.nav.push(this.pageData()),
         });
@@ -214,7 +214,7 @@ export class BhWelcome extends Adw.Dialog {
     // ── 3 · Demo or own data ──────────────────────────────────────────────────────────────────
 
     private pageData(): Adw.NavigationPage {
-        const box = this.column();
+        const box = this.formColumn();
         const group = new Adw.PreferencesGroup({
             title: _('How do you want to start?'),
             description: _('Demo and own data are kept strictly apart. You can switch later in the Settings.'),
@@ -264,12 +264,12 @@ export class BhWelcome extends Adw.Dialog {
             ),
         );
         box.append(group);
-        return this.page('data', _('Your data'), box);
+        return this.wizardPage('data', _('Your data'), box);
     }
 
     /** Where an existing configuration belongs — the one path the app reads in own-data mode. */
     private pageExisting(): Adw.NavigationPage {
-        const box = this.column();
+        const box = this.formColumn();
         // In demo mode getManifestPath() names the demo workspace, which is not where a person's
         // own file goes.
         const path = isDemoMode() ? defaultManifestPath() : getManifestPath();
@@ -292,7 +292,7 @@ export class BhWelcome extends Adw.Dialog {
         row.add_suffix(open);
         group.add(row);
         box.append(group);
-        return this.page('existing', _('Existing configuration'), box, {
+        return this.wizardPage('existing', _('Existing configuration'), box, {
             label: _('Restart now'),
             run: () => {
                 this.choice = 'existing';
@@ -304,7 +304,7 @@ export class BhWelcome extends Adw.Dialog {
     // ── 4 · Optional connections ──────────────────────────────────────────────────────────────
 
     private pageConnections(): Adw.NavigationPage {
-        const box = this.column();
+        const box = this.formColumn();
         const group = new Adw.PreferencesGroup({
             title: _('Optional connections'),
             description: _('None of them is needed to start. Set them up later in the Settings, whenever you like.'),
@@ -323,7 +323,7 @@ export class BhWelcome extends Adw.Dialog {
         );
         box.append(group);
         // Without the AI page this is the last step, so its button is the one that finishes.
-        return this.page(
+        return this.wizardPage(
             'connections',
             _('Connections'),
             box,
@@ -336,7 +336,7 @@ export class BhWelcome extends Adw.Dialog {
     // ── 5 · AI ────────────────────────────────────────────────────────────────────────────────
 
     private pageAi(): Adw.NavigationPage {
-        const box = this.column();
+        const box = this.formColumn();
         const group = new Adw.PreferencesGroup({
             title: _('AI assistant'),
             description: _(
@@ -351,7 +351,7 @@ export class BhWelcome extends Adw.Dialog {
         });
         group.add(toggle);
         box.append(group);
-        return this.page('ai', _('AI assistant'), box, {
+        return this.wizardPage('ai', _('AI assistant'), box, {
             label: this.finishLabel(),
             run: () => this.finish(),
         });
@@ -409,7 +409,7 @@ export class BhWelcome extends Adw.Dialog {
 
     // ── Small helpers ─────────────────────────────────────────────────────────────────────────
 
-    private column(): Gtk.Box {
+    private formColumn(): Gtk.Box {
         return new Gtk.Box({
             orientation: Gtk.Orientation.VERTICAL,
             spacing: 18,

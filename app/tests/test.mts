@@ -187,6 +187,7 @@ import aufgabebilanz from './unit/lib/aufgabebilanz.test.ts';
 import aufgabeAnlagen from './unit/lib/aufgabe-anlagen.test.ts';
 import bwa from './unit/lib/bwa.test.ts';
 import chartsGeometry from './unit/lib/charts-geometry.test.ts';
+import chartsPaint from './unit/lib/charts-paint.test.ts';
 import dateUtils from './unit/lib/date-utils.test.ts';
 import formatLib from './unit/lib/format.test.ts';
 import euerAggregate from './unit/lib/euer-aggregate.test.ts';
@@ -483,6 +484,7 @@ const suites = {
     aufgabeAnlagen,
     bwa,
     chartsGeometry,
+    chartsPaint,
     dateUtils,
     formatLib,
     euerAggregate,

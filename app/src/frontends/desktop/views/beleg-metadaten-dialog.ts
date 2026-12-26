@@ -87,7 +87,7 @@ export class BhBelegMetadatenDialog extends Adw.Dialog {
     private readonly correspondent = new Adw.EntryRow({ title: _('Correspondent') });
     private readonly invoiceNumber = new Adw.EntryRow({ title: _('Invoice number') });
     private readonly created = new Adw.EntryRow({ title: _('Date (YYYY-MM-DD)') });
-    private readonly direction: Adw.ComboRow;
+    private readonly directionRow: Adw.ComboRow;
     private readonly documentType = new Adw.EntryRow({ title: _('Document type') });
     private readonly category: Adw.ComboRow;
     /** The picker's entries; a category outside the SKR03 list (typed into a rule) is kept, not blanked. */
@@ -120,7 +120,7 @@ export class BhBelegMetadatenDialog extends Adw.Dialog {
         this.done = done;
         this.narrowSource = narrowSource ?? this;
 
-        this.direction = new Adw.ComboRow({
+        this.directionRow = new Adw.ComboRow({
             title: _('Direction'),
             model: Gtk.StringList.new(DIRECTIONS.map((d) => d.label)),
         });
@@ -169,7 +169,7 @@ export class BhBelegMetadatenDialog extends Adw.Dialog {
         identity.add(this.correspondent);
         identity.add(this.invoiceNumber);
         identity.add(this.created);
-        identity.add(this.direction);
+        identity.add(this.directionRow);
         identity.add(this.documentType);
         identity.add(this.category);
         if (this.doc.alsoIn?.length) {
@@ -271,7 +271,7 @@ export class BhBelegMetadatenDialog extends Adw.Dialog {
         this.correspondent.set_text(doc.correspondent ?? '');
         this.invoiceNumber.set_text(doc.invoiceNumber ?? '');
         this.created.set_text(doc.created ?? '');
-        this.direction.set_selected(
+        this.directionRow.set_selected(
             Math.max(
                 0,
                 DIRECTIONS.findIndex((d) => d.id === doc.direction),
@@ -299,7 +299,7 @@ export class BhBelegMetadatenDialog extends Adw.Dialog {
             }
         }
         if (prefill.direction && doc.direction == null) {
-            this.direction.set_selected(
+            this.directionRow.set_selected(
                 Math.max(
                     0,
                     DIRECTIONS.findIndex((d) => d.id === prefill.direction),
@@ -343,7 +343,7 @@ export class BhBelegMetadatenDialog extends Adw.Dialog {
             correspondent: text(this.correspondent),
             invoiceNumber: text(this.invoiceNumber),
             created: text(this.created),
-            direction: DIRECTIONS[this.direction.get_selected()]?.id ?? null,
+            direction: DIRECTIONS[this.directionRow.get_selected()]?.id ?? null,
             documentType: text(this.documentType),
             category: this.selectedCategory(),
             ...amounts,

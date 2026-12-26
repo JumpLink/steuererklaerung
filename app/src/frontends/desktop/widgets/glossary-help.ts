@@ -23,7 +23,7 @@ import { glossaryFor } from '../../../core/lib/glossary.ts';
 import { loadAppSettings } from '../../../core/config/index.ts';
 import { _, uiLanguage } from '../i18n.ts';
 
-import Template from './glossary-help.blp';
+import Template from './glossary-help.blp?template';
 
 export class BhGlossaryHelp extends Gtk.MenuButton {
     static {

@@ -30,7 +30,7 @@
  */
 
 import GLib from '@girs/glib-2.0';
-import { initLocale } from '@gjsify/adwaita-app';
+import { initLocale } from '@gjsify/adwaita-app/locale';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 

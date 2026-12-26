@@ -11,7 +11,7 @@ import GObject from '@girs/gobject-2.0';
 import { markup } from '../views/util.ts';
 import { _ } from '../i18n.ts';
 
-import Template from './entity-switcher.blp';
+import Template from './entity-switcher.blp?template';
 
 export interface EntitySwitcherItem {
     id: string;

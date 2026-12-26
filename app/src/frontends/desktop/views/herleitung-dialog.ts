@@ -26,7 +26,7 @@ import Adw from '@girs/adw-1';
 import Gtk from '@girs/gtk-4.0';
 import GObject from '@girs/gobject-2.0';
 
-import Template from './herleitung-dialog.blp';
+import Template from './herleitung-dialog.blp?template';
 
 import { appSession } from '../data/session.ts';
 import { reads } from '../read/index.ts';
