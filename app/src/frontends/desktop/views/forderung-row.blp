@@ -1,0 +1,23 @@
+using Gtk 4.0;
+using Adw 1;
+
+// One open invoice, with the reminder it may be time for. Its words are plain text.
+template $BhForderungRow: Adw.ActionRow {
+  use-markup: false;
+
+  [suffix]
+  Gtk.Label amount {
+    valign: center;
+
+    styles [
+      "numeric",
+    ]
+  }
+
+  [suffix]
+  Gtk.Button remind {
+    label: _("Draft a reminder");
+    valign: center;
+    clicked => $_onRemind();
+  }
+}

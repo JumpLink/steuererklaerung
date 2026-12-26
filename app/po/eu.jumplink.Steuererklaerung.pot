@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eu.jumplink.Steuererklaerung\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/steuererklaerung/issues\n"
-"POT-Creation-Date: 2026-12-26 10:27+0100\n"
+"POT-Creation-Date: 2026-12-26 10:35+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -291,9 +291,9 @@ msgstr ""
 #: src/frontends/desktop/views/eric-pin-dialog.blp:10
 #: src/frontends/desktop/views/freigabe-dialog.blp:11
 #: src/frontends/desktop/views/konto-trennen-dialog.blp:10
-#: src/frontends/desktop/views/laufende-kosten-view.ts:303
 #: src/frontends/desktop/views/pairing-dialogs.ts:189
 #: src/frontends/desktop/views/rueckzahlung-extern-dialog.blp:11
+#: src/frontends/desktop/views/serie-korrigieren-dialog.blp:11
 #: src/frontends/desktop/views/vertrag-vorschlag-dialog.blp:48
 #: src/frontends/desktop/widgets/ai-job-dialog.ts:79
 #: src/frontends/desktop/window.ts:361
@@ -3630,13 +3630,13 @@ msgid "not computable because no amount is recorded — not deducted"
 msgstr ""
 
 #: src/core/elster/frei-verfuegbar.ts:487 src/core/elster/home.ts:372
-#: src/frontends/desktop/views/forderungen-view.ts:216
+#: src/frontends/desktop/views/forderung-row.ts:62
 #: src/frontends/desktop/views/fristen-view.ts:186
 #: src/frontends/desktop/views/fristen-view.ts:251
 #: src/frontends/desktop/views/fristen-view.ts:298
 #: src/frontends/desktop/views/fristen-view.ts:338
-#: src/frontends/desktop/views/invoices-overview-view.ts:64
-#: src/frontends/desktop/views/invoices-overview-view.ts:275
+#: src/frontends/desktop/views/invoices-overview-view.ts:69
+#: src/frontends/desktop/views/invoices-overview-view.ts:282
 #: src/frontends/desktop/views/rechnungen-view.ts:690
 msgid "due {date}"
 msgstr ""
@@ -5161,7 +5161,7 @@ msgid "probably time-barred since {date}"
 msgstr ""
 
 #: src/core/invoices/forderungen-hinweis.ts:42
-#: src/frontends/desktop/views/forderungen-view.ts:48
+#: src/frontends/desktop/views/forderung-row.ts:20
 msgid "act by {date}"
 msgstr ""
 
@@ -5227,7 +5227,7 @@ msgid "View receivables"
 msgstr ""
 
 #: src/core/invoices/forderungen.ts:116
-#: src/frontends/desktop/views/invoices-overview-view.ts:313
+#: src/frontends/desktop/views/invoices-overview-view.ts:298
 msgctxt "receivables"
 msgid "No customer"
 msgstr ""
@@ -5510,7 +5510,7 @@ msgid "due soon"
 msgstr ""
 
 #: src/core/invoices/status.ts:44
-#: src/frontends/desktop/views/invoices-overview-view.ts:301
+#: src/frontends/desktop/views/invoices-overview-view.ts:262
 msgctxt "invoice status"
 msgid "Draft"
 msgstr ""
@@ -5530,7 +5530,7 @@ msgid "Overdue"
 msgstr ""
 
 #: src/core/invoices/status.ts:50
-#: src/frontends/desktop/views/invoices-overview-view.ts:204
+#: src/frontends/desktop/views/invoices-overview-view.blp:127
 #: src/frontends/desktop/views/rechnungen-view.ts:87
 #: src/frontends/desktop/views/rechnungen-view.ts:527
 msgctxt "invoice status"
@@ -7327,7 +7327,7 @@ msgid "Review"
 msgstr ""
 
 #: src/frontends/desktop/views/assistant-approvals.ts:159
-#: src/frontends/desktop/views/invoices-overview-view.ts:261
+#: src/frontends/desktop/views/invoices-overview-view.blp:93
 #: src/frontends/desktop/views/konto-zuordnen-page.ts:41
 #: src/frontends/desktop/views/setup-assistant.blp:328
 #: src/frontends/desktop/views/setup-assistant.blp:342
@@ -7628,21 +7628,21 @@ msgstr ""
 msgid "Remove part {n}"
 msgstr ""
 
-#: src/frontends/desktop/views/auswertungen-view.blp:24
+#: src/frontends/desktop/views/auswertungen-view.blp:21
 msgid "Calculating reports …"
 msgstr ""
 
-#: src/frontends/desktop/views/auswertungen-view.blp:34
+#: src/frontends/desktop/views/auswertungen-view.blp:31
 #: src/frontends/desktop/views/beleg-eingang-view.blp:41
 #: src/frontends/desktop/views/beleg-link-dialog.blp:44
 #: src/frontends/desktop/views/dokumente-view.blp:33
-#: src/frontends/desktop/views/forderungen-view.blp:33
+#: src/frontends/desktop/views/forderungen-view.blp:32
 #: src/frontends/desktop/views/herleitung-page.blp:41
 #: src/frontends/desktop/views/home-view.blp:32
 #: src/frontends/desktop/views/invoices-overview-view.blp:32
 #: src/frontends/desktop/views/kontakte-view.blp:46
 #: src/frontends/desktop/views/konten-view.blp:35
-#: src/frontends/desktop/views/laufende-kosten-view.blp:48
+#: src/frontends/desktop/views/laufende-kosten-view.blp:47
 #: src/frontends/desktop/views/offene-belege-view.blp:32
 #: src/frontends/desktop/views/projekte-view.blp:32
 #: src/frontends/desktop/views/rechnungen-view.blp:45
@@ -7651,41 +7651,31 @@ msgstr ""
 #: src/frontends/desktop/views/steuer-view.blp:32
 #: src/frontends/desktop/views/transactions-view.blp:32
 #: src/frontends/desktop/views/ustva-view.blp:32
-#: src/frontends/desktop/views/util.ts:484
-#: src/frontends/desktop/views/util.ts:487
+#: src/frontends/desktop/views/util.ts:501
+#: src/frontends/desktop/views/util.ts:504
 #: src/frontends/desktop/views/vertraege-view.blp:54
 #: src/frontends/desktop/views/zeiten-view.blp:47
 #: src/frontends/desktop/views/zu-pruefen-view.blp:33
 msgid "Could not load"
 msgstr ""
 
-#: src/frontends/desktop/views/auswertungen-view.blp:58
+#: src/frontends/desktop/views/auswertungen-view.blp:53
 msgid "BWA · monthly"
 msgstr ""
 
-#: src/frontends/desktop/views/auswertungen-view.blp:76
+#: src/frontends/desktop/views/auswertungen-view.blp:67
 msgid "Insights"
 msgstr ""
 
-#: src/frontends/desktop/views/auswertungen-view.blp:82
+#: src/frontends/desktop/views/auswertungen-view.blp:73
 msgid "Hints from your own numbers — not tax advice"
 msgstr ""
 
-#: src/frontends/desktop/views/auswertungen-view.ts:80
+#: src/frontends/desktop/views/auswertungen-view.ts:84
 msgid "The reports could not be calculated"
 msgstr ""
 
-#: src/frontends/desktop/views/auswertungen-view.ts:143
-#: src/frontends/desktop/views/auswertungen-view.ts:173
-msgid "Item"
-msgstr ""
-
-#: src/frontends/desktop/views/auswertungen-view.ts:145
-#: src/frontends/desktop/views/auswertungen-view.ts:192
-msgid "Σ year"
-msgstr ""
-
-#: src/frontends/desktop/views/auswertungen-view.ts:416
+#: src/frontends/desktop/views/auswertungen-view.ts:100
 msgid "No hints for {year}"
 msgstr ""
 
@@ -7758,7 +7748,7 @@ msgid "Loading receipt inbox …"
 msgstr ""
 
 #: src/frontends/desktop/views/beleg-eingang-view.blp:152
-#: src/frontends/desktop/views/laufende-kosten-view.ts:158
+#: src/frontends/desktop/views/laufende-kosten-view.blp:79
 msgid "Confirmed"
 msgstr ""
 
@@ -7779,8 +7769,8 @@ msgid "Could not determine candidate transactions"
 msgstr ""
 
 #: src/frontends/desktop/views/beleg-eingang-view.blp:196
-#: src/frontends/desktop/views/invoices-overview-view.ts:164
-#: src/frontends/desktop/views/util.ts:502
+#: src/frontends/desktop/views/invoices-overview-view.blp:64
+#: src/frontends/desktop/views/util.ts:519
 msgid "Try again"
 msgstr ""
 
@@ -8390,8 +8380,9 @@ msgid "Take back transfer"
 msgstr ""
 
 #: src/frontends/desktop/views/buchung-detail-inhalt.ts:181
-#: src/frontends/desktop/views/laufende-kosten-view.ts:249
 #: src/frontends/desktop/views/projekt-detail-dialog.ts:170
+#: src/frontends/desktop/views/serie-row.blp:16
+#: src/frontends/desktop/views/serie-row.blp:17
 #: src/frontends/desktop/views/tx-detail-dialog.blp:133
 #: src/frontends/desktop/views/tx-detail-dialog.ts:265
 msgid "Take back"
@@ -8439,6 +8430,14 @@ msgstr ""
 msgid "Decision"
 msgstr ""
 
+#: src/frontends/desktop/views/bwa-matrix.ts:61
+msgid "Item"
+msgstr ""
+
+#: src/frontends/desktop/views/bwa-matrix.ts:69
+msgid "Σ year"
+msgstr ""
+
 #: src/frontends/desktop/views/datenschutz-dialog.ts:41
 msgid "Privacy notice for ELSTER transmissions"
 msgstr ""
@@ -8456,9 +8455,9 @@ msgid "I have read the privacy notice and the privacy letter."
 msgstr ""
 
 #: src/frontends/desktop/views/datenschutz-dialog.ts:79
-#: src/frontends/desktop/views/laufende-kosten-view.ts:233
-#: src/frontends/desktop/views/laufende-kosten-view.ts:234
-#: src/frontends/desktop/views/laufende-kosten-view.ts:304
+#: src/frontends/desktop/views/serie-korrigieren-dialog.blp:12
+#: src/frontends/desktop/views/serie-row.blp:52
+#: src/frontends/desktop/views/serie-row.blp:53
 msgid "Confirm"
 msgstr ""
 
@@ -8678,7 +8677,7 @@ msgid "Refund recorded"
 msgstr ""
 
 #: src/frontends/desktop/views/doppelzahlung-box.ts:174
-#: src/frontends/desktop/views/laufende-kosten-view.ts:273
+#: src/frontends/desktop/views/laufende-kosten-view.ts:196
 msgid "Decision not saved"
 msgstr ""
 
@@ -10418,7 +10417,7 @@ msgid "Partner"
 msgstr ""
 
 #: src/frontends/desktop/views/einstellungen/sonderbetriebsausgabe-row.blp:23
-#: src/frontends/desktop/views/laufende-kosten-view.ts:295
+#: src/frontends/desktop/views/serie-korrigieren-dialog.blp:21
 #: src/frontends/desktop/views/vertrag-form-dialog.blp:53
 #: src/frontends/desktop/views/vertrag-form-dialog.ts:275
 #: src/frontends/desktop/views/vertrag-labels.ts:159
@@ -11075,71 +11074,118 @@ msgstr ""
 msgid "Could not record: {error}"
 msgstr ""
 
-#: src/frontends/desktop/views/forderungen-view.blp:23
+#: src/frontends/desktop/views/forderungen-view.blp:22
 msgid "Loading receivables …"
 msgstr ""
 
-#: src/frontends/desktop/views/forderungen-view.ts:35
-msgid "pays later and later"
-msgstr ""
-
-#: src/frontends/desktop/views/forderungen-view.ts:36
-msgid "pays earlier and earlier"
-msgstr ""
-
-#: src/frontends/desktop/views/forderungen-view.ts:37
-msgid "steady"
-msgstr ""
-
-#: src/frontends/desktop/views/forderungen-view.ts:41
-msgid "{days} day"
-msgid_plural "{days} days"
-msgstr[0] ""
-msgstr[1] ""
-
-#: src/frontends/desktop/views/forderungen-view.ts:47
-msgid "presumably time-barred since {date}"
-msgstr ""
-
-#: src/frontends/desktop/views/forderungen-view.ts:49
-msgid "(soon)"
-msgstr ""
-
-#: src/frontends/desktop/views/forderungen-view.ts:55
-msgid "{days} after the due date"
-msgstr ""
-
-#: src/frontends/desktop/views/forderungen-view.ts:56
-msgid "{days} before the due date"
-msgstr ""
-
-#: src/frontends/desktop/views/forderungen-view.ts:86
-msgid "No outgoing invoices"
-msgstr ""
-
-#: src/frontends/desktop/views/forderungen-view.ts:95
-msgid "Open receivables could not be loaded"
-msgstr ""
-
-#: src/frontends/desktop/views/forderungen-view.ts:115
+#: src/frontends/desktop/views/forderungen-view.blp:55
 msgid "No open receivables"
 msgstr ""
 
-#: src/frontends/desktop/views/forderungen-view.ts:116
+#: src/frontends/desktop/views/forderungen-view.blp:56
 msgid ""
 "As soon as an outgoing invoice is finalised and not yet paid, it appears "
 "here."
 msgstr ""
 
-#: src/frontends/desktop/views/forderungen-view.ts:126
-#: src/frontends/desktop/views/invoices-overview-view.ts:146
-#: src/frontends/desktop/views/zeiten-view.ts:55
-msgid "Open"
+#: src/frontends/desktop/views/forderungen-view.blp:67
+msgid "Open items by age"
 msgstr ""
 
-#: src/frontends/desktop/views/forderungen-view.ts:128
-#: src/frontends/desktop/views/forderungen-view.ts:158
-#: src/frontends/desktop/views/invoices-overview-view.ts:44
+#: src/frontends/desktop/views/forderungen-view.blp:68
+msgid ""
+"Days past the due date; calculated on the balance left after partial "
+"payments."
+msgstr ""
+
+#: src/frontends/desktop/views/forderungen-view.blp:71
+msgctxt "receivables"
+msgid "Total"
+msgstr ""
+
+#: src/frontends/desktop/views/forderungen-view.blp:76
+msgid "Open invoices"
+msgstr ""
+
+#: src/frontends/desktop/views/forderungen-view.blp:77
+msgid ""
+"Reminder stage and limitation period per invoice. “Draft a reminder” only "
+"produces a text — you send it yourself."
+msgstr ""
+
+#: src/frontends/desktop/views/forderungen-view.blp:87
+msgid "Nothing open"
+msgstr ""
+
+#: src/frontends/desktop/views/forderungen-view.blp:88
+msgid "All invoices are paid."
+msgstr ""
+
+#: src/frontends/desktop/views/forderungen-view.blp:94
+#: src/frontends/desktop/views/invoices-overview-view.blp:111
+msgid "Presumably already paid"
+msgstr ""
+
+#: src/frontends/desktop/views/forderungen-view.blp:95
+msgid ""
+"Incoming payments carrying the invoice number cover the full amount, but the "
+"invoice is not marked as paid — no reminder is sent for it."
+msgstr ""
+
+#: src/frontends/desktop/views/forderungen-view.blp:99
+msgid "Payment behaviour per customer"
+msgstr ""
+
+#: src/frontends/desktop/views/forderungen-view.blp:100
+msgid ""
+"Payment date minus due date, across the paid invoices. The trend compares "
+"the last two with the earlier ones, from four paid invoices on."
+msgstr ""
+
+#: src/frontends/desktop/views/forderungen-view.blp:104
+msgid "No paid invoices yet"
+msgstr ""
+
+#: src/frontends/desktop/views/forderungen-view.blp:105
+msgid ""
+"As soon as invoices with a due date and a payment date are paid, this shows "
+"how quickly each customer pays."
+msgstr ""
+
+#: src/frontends/desktop/views/forderungen-view.ts:42
+msgid "pays later and later"
+msgstr ""
+
+#: src/frontends/desktop/views/forderungen-view.ts:43
+msgid "pays earlier and earlier"
+msgstr ""
+
+#: src/frontends/desktop/views/forderungen-view.ts:44
+msgid "steady"
+msgstr ""
+
+#: src/frontends/desktop/views/forderungen-view.ts:50
+msgid "{days} after the due date"
+msgstr ""
+
+#: src/frontends/desktop/views/forderungen-view.ts:51
+msgid "{days} before the due date"
+msgstr ""
+
+#: src/frontends/desktop/views/forderungen-view.ts:57
+msgid "worst case {value}"
+msgstr ""
+
+#: src/frontends/desktop/views/forderungen-view.ts:58
+msgid "{n} paid"
+msgstr ""
+
+#: src/frontends/desktop/views/forderungen-view.ts:59
+msgid "Trend: {trend}"
+msgstr ""
+
+#: src/frontends/desktop/views/forderungen-view.ts:65
+#: src/frontends/desktop/views/invoices-overview-view.ts:49
 #: src/frontends/desktop/views/projekt-detail-dialog.ts:138
 #: src/frontends/desktop/views/projekte-view.ts:169
 #: src/frontends/desktop/views/rechnungen-view.ts:518
@@ -11150,134 +11196,86 @@ msgid_plural "{n} invoices"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/frontends/desktop/views/forderungen-view.ts:131
-#: src/frontends/desktop/views/invoices-overview-view.ts:141
+#: src/frontends/desktop/views/forderungen-view.ts:133
+msgid "No outgoing invoices"
+msgstr ""
+
+#: src/frontends/desktop/views/forderungen-view.ts:142
+msgid "Open receivables could not be loaded"
+msgstr ""
+
+#: src/frontends/desktop/views/forderungen-view.ts:163
+#: src/frontends/desktop/views/invoices-overview-view.ts:205
+#: src/frontends/desktop/views/zeiten-view.ts:55
+msgid "Open"
+msgstr ""
+
+#: src/frontends/desktop/views/forderungen-view.ts:165
+#: src/frontends/desktop/views/invoices-overview-view.ts:200
 msgid "Overdue"
 msgstr ""
 
-#: src/frontends/desktop/views/forderungen-view.ts:136
+#: src/frontends/desktop/views/forderungen-view.ts:171
 msgid "Reminder due"
 msgstr ""
 
-#: src/frontends/desktop/views/forderungen-view.ts:136
+#: src/frontends/desktop/views/forderungen-view.ts:173
 msgid "next stage due"
 msgstr ""
 
-#: src/frontends/desktop/views/forderungen-view.ts:148
-msgid "Open items by age"
-msgstr ""
-
-#: src/frontends/desktop/views/forderungen-view.ts:149
-msgid ""
-"Days past the due date; calculated on the balance left after partial "
-"payments."
-msgstr ""
-
-#: src/frontends/desktop/views/forderungen-view.ts:159
+#: src/frontends/desktop/views/forderungen-view.ts:204
 msgid "none"
 msgstr ""
 
-#: src/frontends/desktop/views/forderungen-view.ts:176
-msgctxt "receivables"
-msgid "Total"
-msgstr ""
-
-#: src/frontends/desktop/views/forderungen-view.ts:186
-msgid "Open invoices"
-msgstr ""
-
-#: src/frontends/desktop/views/forderungen-view.ts:188
-msgid ""
-"Reminder stage and limitation period per invoice. “Draft a reminder” only "
-"produces a text — you send it yourself."
-msgstr ""
-
-#: src/frontends/desktop/views/forderungen-view.ts:199
-msgid "Nothing open"
-msgstr ""
-
-#: src/frontends/desktop/views/forderungen-view.ts:200
-msgid "All invoices are paid."
-msgstr ""
-
-#: src/frontends/desktop/views/forderungen-view.ts:211
-msgid "{days} overdue"
-msgstr ""
-
-#: src/frontends/desktop/views/forderungen-view.ts:213
-msgid "not due yet"
-msgstr ""
-
-#: src/frontends/desktop/views/forderungen-view.ts:214
-#: src/frontends/desktop/views/invoices-overview-view.ts:63
-msgid "no due date"
-msgstr ""
-
-#: src/frontends/desktop/views/forderungen-view.ts:217
-msgid "{paid} of {total} received"
-msgstr ""
-
-#: src/frontends/desktop/views/forderungen-view.ts:220
-msgid "(sent {date})"
-msgstr ""
-
-#: src/frontends/desktop/views/forderungen-view.ts:221
-msgid "stage {n} drafted, not marked as sent"
-msgstr ""
-
-#: src/frontends/desktop/views/forderungen-view.ts:222
-msgid "stage {n} is due"
-msgstr ""
-
-#: src/frontends/desktop/views/forderungen-view.ts:236
+#: src/frontends/desktop/views/forderung-row.blp:19
 msgid "Draft a reminder"
 msgstr ""
 
-#: src/frontends/desktop/views/forderungen-view.ts:238
+#: src/frontends/desktop/views/forderung-row.ts:13
+msgid "{days} day"
+msgid_plural "{days} days"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/frontends/desktop/views/forderung-row.ts:19
+msgid "presumably time-barred since {date}"
+msgstr ""
+
+#: src/frontends/desktop/views/forderung-row.ts:21
+msgid "(soon)"
+msgstr ""
+
+#: src/frontends/desktop/views/forderung-row.ts:26
+msgid "{days} overdue"
+msgstr ""
+
+#: src/frontends/desktop/views/forderung-row.ts:27
+msgid "not due yet"
+msgstr ""
+
+#: src/frontends/desktop/views/forderung-row.ts:27
+#: src/frontends/desktop/views/invoices-overview-view.ts:68
+msgid "no due date"
+msgstr ""
+
+#: src/frontends/desktop/views/forderung-row.ts:31
+msgid "(sent {date})"
+msgstr ""
+
+#: src/frontends/desktop/views/forderung-row.ts:34
+msgid "stage {n} drafted, not marked as sent"
+msgstr ""
+
+#: src/frontends/desktop/views/forderung-row.ts:35
+msgid "stage {n} is due"
+msgstr ""
+
+#: src/frontends/desktop/views/forderung-row.ts:64
+msgid "{paid} of {total} received"
+msgstr ""
+
+#: src/frontends/desktop/views/forderung-row.ts:75
 msgid "Draft a reminder: {invoice}"
-msgstr ""
-
-#: src/frontends/desktop/views/forderungen-view.ts:253
-#: src/frontends/desktop/views/invoices-overview-view.ts:188
-msgid "Presumably already paid"
-msgstr ""
-
-#: src/frontends/desktop/views/forderungen-view.ts:255
-msgid ""
-"Incoming payments carrying the invoice number cover the full amount, but the "
-"invoice is not marked as paid — no reminder is sent for it."
-msgstr ""
-
-#: src/frontends/desktop/views/forderungen-view.ts:268
-msgid "Payment behaviour per customer"
-msgstr ""
-
-#: src/frontends/desktop/views/forderungen-view.ts:270
-msgid ""
-"Payment date minus due date, across the paid invoices. The trend compares "
-"the last two with the earlier ones, from four paid invoices on."
-msgstr ""
-
-#: src/frontends/desktop/views/forderungen-view.ts:277
-msgid "No paid invoices yet"
-msgstr ""
-
-#: src/frontends/desktop/views/forderungen-view.ts:279
-msgid ""
-"As soon as invoices with a due date and a payment date are paid, this shows "
-"how quickly each customer pays."
-msgstr ""
-
-#: src/frontends/desktop/views/forderungen-view.ts:287
-msgid "worst case {value}"
-msgstr ""
-
-#: src/frontends/desktop/views/forderungen-view.ts:288
-msgid "{n} paid"
-msgstr ""
-
-#: src/frontends/desktop/views/forderungen-view.ts:289
-msgid "Trend: {trend}"
 msgstr ""
 
 #: src/frontends/desktop/views/freigabe-dialog.blp:17
@@ -11603,53 +11601,53 @@ msgstr ""
 msgid "does not apply"
 msgstr ""
 
-#: src/frontends/desktop/views/hinweis-handlung.ts:70
-msgid "Checked, nothing found: {what}"
-msgstr ""
-
-#: src/frontends/desktop/views/hinweis-handlung.ts:71
-msgid "Checked, nothing found"
-msgstr ""
-
-#: src/frontends/desktop/views/hinweis-handlung.ts:73
-msgid "Not checkable because {reason}"
-msgstr ""
-
-#: src/frontends/desktop/views/hinweis-handlung.ts:73
-msgid "Not checkable"
-msgstr ""
-
-#: src/frontends/desktop/views/hinweis-handlung.ts:81
-msgid "The transaction was not found in this year."
-msgstr ""
-
-#: src/frontends/desktop/views/hinweis-handlung.ts:110
-#: src/frontends/desktop/views/home-view.ts:289
-msgid "The invoice was not found."
-msgstr ""
-
-#: src/frontends/desktop/views/hinweis-handlung.ts:120
-msgid "The receipt was not found in this year."
-msgstr ""
-
-#: src/frontends/desktop/views/hinweis-handlung.ts:153
-msgid "Marked as fine"
-msgstr ""
-
-#: src/frontends/desktop/views/hinweis-handlung.ts:242
-msgid "Could not open"
-msgstr ""
-
-#: src/frontends/desktop/views/hinweis-handlung.ts:256
+#: src/frontends/desktop/views/hinweis-details.blp:14
 msgid "What does this mean?"
 msgstr ""
 
-#: src/frontends/desktop/views/hinweis-handlung.ts:301
+#: src/frontends/desktop/views/hinweis-details.ts:23
+msgid "Checked, nothing found: {what}"
+msgstr ""
+
+#: src/frontends/desktop/views/hinweis-details.ts:24
+msgid "Checked, nothing found"
+msgstr ""
+
+#: src/frontends/desktop/views/hinweis-details.ts:26
+msgid "Not checkable because {reason}"
+msgstr ""
+
+#: src/frontends/desktop/views/hinweis-details.ts:26
+msgid "Not checkable"
+msgstr ""
+
+#: src/frontends/desktop/views/hinweis-details.ts:77
 #: src/frontends/desktop/views/offene-belege-view.ts:178
 msgid "and {n} more"
 msgid_plural "and {n} more"
 msgstr[0] ""
 msgstr[1] ""
+
+#: src/frontends/desktop/views/hinweis-handlung.ts:56
+msgid "The transaction was not found in this year."
+msgstr ""
+
+#: src/frontends/desktop/views/hinweis-handlung.ts:85
+#: src/frontends/desktop/views/home-view.ts:289
+msgid "The invoice was not found."
+msgstr ""
+
+#: src/frontends/desktop/views/hinweis-handlung.ts:95
+msgid "The receipt was not found in this year."
+msgstr ""
+
+#: src/frontends/desktop/views/hinweis-handlung.ts:128
+msgid "Marked as fine"
+msgstr ""
+
+#: src/frontends/desktop/views/hinweis-handlung.ts:217
+msgid "Could not open"
+msgstr ""
 
 #: src/frontends/desktop/views/home-view.blp:22
 msgid "Loading overview …"
@@ -11748,127 +11746,127 @@ msgstr ""
 msgid "Loading invoices …"
 msgstr ""
 
-#: src/frontends/desktop/views/invoices-overview-view.ts:42
+#: src/frontends/desktop/views/invoices-overview-view.blp:57
+msgid "Issued invoices"
+msgstr ""
+
+#: src/frontends/desktop/views/invoices-overview-view.blp:61
+#: src/frontends/desktop/views/rechnungen-view.ts:428
+msgid "Invoices not available"
+msgstr ""
+
+#: src/frontends/desktop/views/invoices-overview-view.blp:78
+#: src/frontends/desktop/views/invoices-overview-view.ts:194
+msgid "No sending recorded"
+msgstr ""
+
+#: src/frontends/desktop/views/invoices-overview-view.blp:82
+msgid "Next recurring invoices"
+msgstr ""
+
+#: src/frontends/desktop/views/invoices-overview-view.blp:85
+msgid "Nothing is due soon"
+msgstr ""
+
+#: src/frontends/desktop/views/invoices-overview-view.blp:98
+#: src/frontends/desktop/views/invoices-overview-view.ts:186
+msgid "Still to bill"
+msgstr ""
+
+#: src/frontends/desktop/views/invoices-overview-view.blp:99
+msgid ""
+"Recorded time that is on no invoice, and drafts that are not issued yet."
+msgstr ""
+
+#: src/frontends/desktop/views/invoices-overview-view.blp:102
+msgid "Everything is billed"
+msgstr ""
+
+#: src/frontends/desktop/views/invoices-overview-view.blp:112
+msgid ""
+"The bank shows the full amount, but the invoice still counts as unpaid. Mark "
+"it as paid."
+msgstr ""
+
+#: src/frontends/desktop/views/invoices-overview-view.blp:116
+msgid "Sent and paid"
+msgstr ""
+
+#: src/frontends/desktop/views/invoices-overview-view.blp:119
+msgid "No sent invoice is open"
+msgstr ""
+
+#: src/frontends/desktop/views/invoices-overview-view.ts:47
 msgid "{n} h"
 msgstr ""
 
-#: src/frontends/desktop/views/invoices-overview-view.ts:46
+#: src/frontends/desktop/views/invoices-overview-view.ts:51
 #: src/frontends/desktop/views/rechnungen-view.ts:320
 msgid "{n} day overdue"
 msgid_plural "{n} days overdue"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/frontends/desktop/views/invoices-overview-view.ts:54
+#: src/frontends/desktop/views/invoices-overview-view.ts:59
 msgid "sending failed on {date}: {error}"
 msgstr ""
 
-#: src/frontends/desktop/views/invoices-overview-view.ts:54
+#: src/frontends/desktop/views/invoices-overview-view.ts:59
 msgid "unknown error"
 msgstr ""
 
-#: src/frontends/desktop/views/invoices-overview-view.ts:56
+#: src/frontends/desktop/views/invoices-overview-view.ts:61
 msgid "sent on {date} to {address}"
 msgstr ""
 
-#: src/frontends/desktop/views/invoices-overview-view.ts:57
+#: src/frontends/desktop/views/invoices-overview-view.ts:62
 msgid "sent on {date}"
 msgstr ""
 
-#: src/frontends/desktop/views/invoices-overview-view.ts:62
+#: src/frontends/desktop/views/invoices-overview-view.ts:67
 #: src/frontends/desktop/views/rechnungen-view.ts:689
 msgid "issued {date}"
 msgstr ""
 
-#: src/frontends/desktop/views/invoices-overview-view.ts:95
+#: src/frontends/desktop/views/invoices-overview-view.ts:147
 msgid "The invoices overview could not be loaded"
 msgstr ""
 
-#: src/frontends/desktop/views/invoices-overview-view.ts:135
-#: src/frontends/desktop/views/invoices-overview-view.ts:174
-msgid "No sending recorded"
-msgstr ""
-
-#: src/frontends/desktop/views/invoices-overview-view.ts:138
-msgid "issued and unpaid"
-msgstr ""
-
-#: src/frontends/desktop/views/invoices-overview-view.ts:150
-#: src/frontends/desktop/views/invoices-overview-view.ts:293
-msgid "Still to bill"
-msgstr ""
-
-#: src/frontends/desktop/views/invoices-overview-view.ts:152
-msgid "and {n} draft"
-msgid_plural "and {n} drafts"
-msgstr[0] ""
-msgstr[1] ""
-
-#: src/frontends/desktop/views/invoices-overview-view.ts:158
-msgid "Issued invoices"
-msgstr ""
-
-#: src/frontends/desktop/views/invoices-overview-view.ts:162
-#: src/frontends/desktop/views/rechnungen-view.ts:428
-msgid "Invoices not available"
-msgstr ""
-
-#: src/frontends/desktop/views/invoices-overview-view.ts:177
+#: src/frontends/desktop/views/invoices-overview-view.ts:175
 msgid ""
 "Issued and unpaid, but not sent from the app. Check whether the customer has "
 "the invoice."
 msgstr ""
 
-#: src/frontends/desktop/views/invoices-overview-view.ts:189
-msgid ""
-"The bank shows the full amount, but the invoice still counts as unpaid. Mark "
-"it as paid."
+#: src/frontends/desktop/views/invoices-overview-view.ts:188
+msgid "and {n} draft"
+msgid_plural "and {n} drafts"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/frontends/desktop/views/invoices-overview-view.ts:197
+msgid "issued and unpaid"
 msgstr ""
 
-#: src/frontends/desktop/views/invoices-overview-view.ts:196
-msgid "Sent and paid"
-msgstr ""
-
-#: src/frontends/desktop/views/invoices-overview-view.ts:201
-msgid "No sent invoice is open"
-msgstr ""
-
-#: src/frontends/desktop/views/invoices-overview-view.ts:206
+#: src/frontends/desktop/views/invoices-overview-view.ts:228
 msgid "{invoices} since {date}"
 msgstr ""
 
-#: src/frontends/desktop/views/invoices-overview-view.ts:219
-msgid "Without a number"
-msgstr ""
-
-#: src/frontends/desktop/views/invoices-overview-view.ts:253
-msgid "Next recurring invoices"
-msgstr ""
-
-#: src/frontends/desktop/views/invoices-overview-view.ts:258
-msgid "Nothing is due soon"
-msgstr ""
-
-#: src/frontends/desktop/views/invoices-overview-view.ts:263
+#: src/frontends/desktop/views/invoices-overview-view.ts:242
 msgid "{n} invoice, on {date}"
 msgid_plural "{n} invoices, the first on {date}"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/frontends/desktop/views/invoices-overview-view.ts:281
+#: src/frontends/desktop/views/invoices-overview-view.ts:252
+msgid "Without a number"
+msgstr ""
+
+#: src/frontends/desktop/views/invoices-overview-view.ts:288
 msgid "period {from} – {to}"
 msgstr ""
 
-#: src/frontends/desktop/views/invoices-overview-view.ts:294
-msgid ""
-"Recorded time that is on no invoice, and drafts that are not issued yet."
-msgstr ""
-
-#: src/frontends/desktop/views/invoices-overview-view.ts:297
-msgid "Everything is billed"
-msgstr ""
-
-#: src/frontends/desktop/views/invoices-overview-view.ts:316
+#: src/frontends/desktop/views/invoices-overview-view.ts:300
 msgid "{n} time entry"
 msgid_plural "{n} time entries"
 msgstr[0] ""
@@ -12537,131 +12535,81 @@ msgstr ""
 msgid "Adding failed: {error}"
 msgstr ""
 
-#: src/frontends/desktop/views/laufende-kosten-view.blp:38
+#: src/frontends/desktop/views/laufende-kosten-view.blp:37
 msgid "Loading recurring costs …"
 msgstr ""
 
-#: src/frontends/desktop/views/laufende-kosten-view.ts:52
-msgid "Confirmed as a recurring cost"
-msgstr ""
-
-#: src/frontends/desktop/views/laufende-kosten-view.ts:54
-msgid "Remembered as “no recurring cost”"
-msgstr ""
-
-#: src/frontends/desktop/views/laufende-kosten-view.ts:56
-msgid "Remembered as ended"
-msgstr ""
-
-#: src/frontends/desktop/views/laufende-kosten-view.ts:58
-msgid "Decision taken back"
-msgstr ""
-
-#: src/frontends/desktop/views/laufende-kosten-view.ts:108
-msgid "Recurring costs could not be loaded"
-msgstr ""
-
-#: src/frontends/desktop/views/laufende-kosten-view.ts:132
-#: src/frontends/desktop/views/tab-hub.ts:228
-msgid "Recurring costs"
-msgstr ""
-
-#: src/frontends/desktop/views/laufende-kosten-view.ts:136
-msgid ""
-"Regular debits to the same recipient, detected from all bookings. Only "
-"confirmed ones count in Free to spend and drop out of the money checks."
-msgstr ""
-
-#: src/frontends/desktop/views/laufende-kosten-view.ts:137
-msgid "Data as of {date}."
-msgstr ""
-
-#: src/frontends/desktop/views/laufende-kosten-view.ts:144
+#: src/frontends/desktop/views/laufende-kosten-view.blp:74
 msgid "Nothing to confirm"
 msgstr ""
 
-#: src/frontends/desktop/views/laufende-kosten-view.ts:146
-msgid "Every detected series is decided."
-msgstr ""
-
-#: src/frontends/desktop/views/laufende-kosten-view.ts:148
-msgid ""
-"No debits at a fixed interval found — monthly and quarterly need three "
-"payments, twice a year and yearly need two."
-msgstr ""
-
-#: src/frontends/desktop/views/laufende-kosten-view.ts:160
+#: src/frontends/desktop/views/laufende-kosten-view.blp:80
 msgid ""
 "The next expected payment per series — Free to spend subtracts those of the "
 "next 30 days."
 msgstr ""
 
-#: src/frontends/desktop/views/laufende-kosten-view.ts:167
-#: src/frontends/desktop/views/laufende-kosten-view.ts:242
+#: src/frontends/desktop/views/laufende-kosten-view.blp:84
+#: src/frontends/desktop/views/serie-row.blp:28
 msgid "No recurring cost"
 msgstr ""
 
-#: src/frontends/desktop/views/laufende-kosten-view.ts:168
-#: src/frontends/desktop/views/laufende-kosten-view.ts:239
+#: src/frontends/desktop/views/laufende-kosten-view.blp:88
+#: src/frontends/desktop/views/serie-row.blp:38
+#: src/frontends/desktop/views/serie-row.blp:39
 msgid "Ended"
 msgstr ""
 
-#: src/frontends/desktop/views/laufende-kosten-view.ts:178
-msgid "last {date}"
+#: src/frontends/desktop/views/laufende-kosten-view.ts:54
+msgid "Confirmed as a recurring cost"
 msgstr ""
 
-#: src/frontends/desktop/views/laufende-kosten-view.ts:182
-msgid "next {date}"
+#: src/frontends/desktop/views/laufende-kosten-view.ts:56
+msgid "Remembered as “no recurring cost”"
 msgstr ""
 
-#: src/frontends/desktop/views/laufende-kosten-view.ts:183
-msgid "ended? — no payment for more than 1.5 intervals"
+#: src/frontends/desktop/views/laufende-kosten-view.ts:58
+msgid "Remembered as ended"
 msgstr ""
 
-#: src/frontends/desktop/views/laufende-kosten-view.ts:186
-msgid "{n} payment"
-msgid_plural "{n} payments"
-msgstr[0] ""
-msgstr[1] ""
-
-#: src/frontends/desktop/views/laufende-kosten-view.ts:190
-msgid "price change on {date}: {from} → {to}"
+#: src/frontends/desktop/views/laufende-kosten-view.ts:60
+msgid "Decision taken back"
 msgstr ""
 
-#: src/frontends/desktop/views/laufende-kosten-view.ts:198
-msgid "corrected (detected: {interval}, {amount})"
+#: src/frontends/desktop/views/laufende-kosten-view.ts:132
+msgid "Recurring costs could not be loaded"
 msgstr ""
 
-#: src/frontends/desktop/views/laufende-kosten-view.ts:238
-#: src/frontends/desktop/views/laufende-kosten-view.ts:248
-msgid "Correct"
+#: src/frontends/desktop/views/laufende-kosten-view.ts:151
+#: src/frontends/desktop/views/tab-hub.ts:228
+msgid "Recurring costs"
 msgstr ""
 
-#: src/frontends/desktop/views/laufende-kosten-view.ts:241
-msgctxt "button"
-msgid "None"
-msgstr ""
-
-#: src/frontends/desktop/views/laufende-kosten-view.ts:280
-msgid "Correct the recurring cost"
-msgstr ""
-
-#: src/frontends/desktop/views/laufende-kosten-view.ts:282
+#: src/frontends/desktop/views/laufende-kosten-view.ts:154
 msgid ""
-"{name}: detected {interval}, last {amount}. The correction applies to the "
-"next expected payment."
+"Regular debits to the same recipient, detected from all bookings. Only "
+"confirmed ones count in Free to spend and drop out of the money checks."
 msgstr ""
 
-#: src/frontends/desktop/views/laufende-kosten-view.ts:290
-msgctxt "series"
-msgid "Interval"
+#: src/frontends/desktop/views/laufende-kosten-view.ts:156
+msgid "Data as of {date}."
 msgstr ""
 
-#: src/frontends/desktop/views/laufende-kosten-view.ts:326
+#: src/frontends/desktop/views/laufende-kosten-view.ts:161
+msgid "Every detected series is decided."
+msgstr ""
+
+#: src/frontends/desktop/views/laufende-kosten-view.ts:163
+msgid ""
+"No debits at a fixed interval found — monthly and quarterly need three "
+"payments, twice a year and yearly need two."
+msgstr ""
+
+#: src/frontends/desktop/views/laufende-kosten-view.ts:212
 msgid "The booking was not found."
 msgstr ""
 
-#: src/frontends/desktop/views/laufende-kosten-view.ts:342
+#: src/frontends/desktop/views/laufende-kosten-view.ts:228
 msgid "Booking not opened"
 msgstr ""
 
@@ -14188,6 +14136,57 @@ msgstr ""
 msgid "No scanner answered"
 msgstr ""
 
+#: src/frontends/desktop/views/serie-korrigieren-dialog.blp:6
+msgid "Correct the recurring cost"
+msgstr ""
+
+#: src/frontends/desktop/views/serie-korrigieren-dialog.blp:17
+msgctxt "series"
+msgid "Interval"
+msgstr ""
+
+#: src/frontends/desktop/views/serie-korrigieren-dialog.ts:35
+msgid ""
+"{name}: detected {interval}, last {amount}. The correction applies to the "
+"next expected payment."
+msgstr ""
+
+#: src/frontends/desktop/views/serie-row.blp:27
+msgctxt "button"
+msgid "None"
+msgstr ""
+
+#: src/frontends/desktop/views/serie-row.blp:46
+#: src/frontends/desktop/views/serie-row.ts:101
+msgid "Correct"
+msgstr ""
+
+#: src/frontends/desktop/views/serie-row.ts:30
+msgid "last {date}"
+msgstr ""
+
+#: src/frontends/desktop/views/serie-row.ts:34
+msgid "next {date}"
+msgstr ""
+
+#: src/frontends/desktop/views/serie-row.ts:35
+msgid "ended? — no payment for more than 1.5 intervals"
+msgstr ""
+
+#: src/frontends/desktop/views/serie-row.ts:38
+msgid "{n} payment"
+msgid_plural "{n} payments"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/frontends/desktop/views/serie-row.ts:42
+msgid "price change on {date}: {from} → {to}"
+msgstr ""
+
+#: src/frontends/desktop/views/serie-row.ts:50
+msgid "corrected (detected: {interval}, {amount})"
+msgstr ""
+
 #. TRANSLATORS: Primary menu item reopening the first-run introduction
 #: src/frontends/desktop/views/setup-assistant.blp:13
 #: src/frontends/desktop/views/setup-assistant.blp:33
@@ -15192,42 +15191,42 @@ msgstr ""
 msgid "More about this"
 msgstr ""
 
-#: src/frontends/desktop/views/util.ts:402
+#: src/frontends/desktop/views/util.ts:419
 msgid "Could not refresh — showing the previous data"
 msgstr ""
 
-#: src/frontends/desktop/views/util.ts:437
+#: src/frontends/desktop/views/util.ts:454
 msgid "Not set up yet"
 msgstr ""
 
-#: src/frontends/desktop/views/util.ts:439
+#: src/frontends/desktop/views/util.ts:456
 msgid ""
 "There is no configuration yet. The assistant creates it — entity, "
 "Steuernummer (tax number) and where the data should live."
 msgstr ""
 
-#: src/frontends/desktop/views/util.ts:442
+#: src/frontends/desktop/views/util.ts:459
 msgid "Start setup"
 msgstr ""
 
-#: src/frontends/desktop/views/util.ts:447
+#: src/frontends/desktop/views/util.ts:464
 msgid "{capability} needs Paperless"
 msgstr ""
 
-#: src/frontends/desktop/views/util.ts:448
+#: src/frontends/desktop/views/util.ts:465
 msgid "Receipt management can be switched in the settings."
 msgstr ""
 
-#: src/frontends/desktop/views/util.ts:449
-#: src/frontends/desktop/views/util.ts:459
+#: src/frontends/desktop/views/util.ts:466
+#: src/frontends/desktop/views/util.ts:476
 msgid "Go to settings"
 msgstr ""
 
-#: src/frontends/desktop/views/util.ts:454
+#: src/frontends/desktop/views/util.ts:471
 msgid "Paperless is not set up yet"
 msgstr ""
 
-#: src/frontends/desktop/views/util.ts:456
+#: src/frontends/desktop/views/util.ts:473
 msgid ""
 "Paperless lacks the document types and custom fields the figures are read "
 "from. They can be created in the settings."

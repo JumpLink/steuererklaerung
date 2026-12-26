@@ -4,7 +4,7 @@
  *
  * The open double-payment cases come as plain warning lines (their decision lives at the invoice); the
  * Prüfungen vor der Abgabe and the Geld-Prüfungen' warnings come as hint cards with the affected
- * bookings and their actions — the same {@link hinweisDetails} the Einblicke use. A warning, never a
+ * bookings and their actions, the same cards as among the hints of the reports. A warning, never a
  * block: the submission buttons below stay as they are.
  */
 
@@ -13,7 +13,7 @@ import GObject from '@girs/gobject-2.0';
 import type Gtk from '@girs/gtk-4.0';
 
 import type { YearHinweis } from '../../../core/presenters/hinweise.ts';
-import { hinweisDetails, type HinweisKontext } from './hinweis-handlung.ts';
+import type { HinweisKontext } from './hinweis-handlung.ts';
 import { BhHinweisKarte } from './hinweis-karte.ts';
 import { BhInfoRow } from './info-row.ts';
 import Template from './vor-abgabe-group.blp';
@@ -34,7 +34,11 @@ export class BhVorAbgabeGroup extends Adw.PreferencesGroup {
             row.set_title_lines(0);
             this.add(row);
         }
-        for (const h of hinweise) this.add(new BhHinweisKarte(h, hinweisDetails(parent, ctx, h)));
+        for (const h of hinweise) {
+            const card = new BhHinweisKarte(h, parent, ctx);
+            card.set_margin_top(6); // a group sets rows apart, not cards
+            this.add(card);
+        }
     }
 }
 

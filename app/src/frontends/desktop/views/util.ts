@@ -196,16 +196,28 @@ export function pathSubtitle(row: Adw.ActionRow): { set(line: string, value?: st
 }
 
 /**
- * Tracks the rows appended to an `Adw.PreferencesGroup` so a reload can clear them
- * (PreferencesGroup has no "remove all"). `add` returns the row for convenience.
+ * The rows of a group or of an expander that come from the data, so that a reload can take them out
+ * again (neither has a "remove all"). Rows from the template stay; those that belong below the data
+ * are named as `last`, because both only append.
  */
 export class GroupRows {
     private rows: Gtk.Widget[] = [];
 
-    constructor(private readonly group: Adw.PreferencesGroup) {}
+    constructor(
+        private readonly group: Adw.PreferencesGroup | Adw.ExpanderRow,
+        private readonly last: readonly Gtk.Widget[] = [],
+    ) {}
+
+    /** Put these rows in place of the ones before. */
+    fill(rows: Gtk.Widget[]): void {
+        this.clear();
+        for (const row of this.last) this.group.remove(row);
+        for (const row of rows) this.add(row);
+        for (const row of this.last) this.append(row);
+    }
 
     add<T extends Gtk.Widget>(row: T): T {
-        this.group.add(row);
+        this.append(row);
         this.rows.push(row);
         return row;
     }
@@ -213,6 +225,11 @@ export class GroupRows {
     clear(): void {
         for (const row of this.rows) this.group.remove(row);
         this.rows = [];
+    }
+
+    private append(row: Gtk.Widget): void {
+        if (this.group instanceof Adw.ExpanderRow) this.group.add_row(row);
+        else this.group.add(row);
     }
 }
 

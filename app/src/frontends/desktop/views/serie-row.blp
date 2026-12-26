@@ -1,0 +1,70 @@
+using Gtk 4.0;
+using Adw 1;
+
+// One recurring cost. Which of the buttons are there depends on what was decided about it.
+template $BhSerieRow: Adw.ExpanderRow {
+  use-markup: false;
+
+  [suffix]
+  Adw.WrapBox cluster {
+    child-spacing: 6;
+    line-spacing: 6;
+    align: 1;
+    valign: center;
+
+    Gtk.Button take_back {
+      label: _("Take back");
+      tooltip-text: _("Take back");
+      valign: center;
+      clicked => $_onTakeBack();
+
+      styles [
+        "flat",
+      ]
+    }
+
+    Gtk.Button decline {
+      label: C_("button", "None");
+      tooltip-text: _("No recurring cost");
+      valign: center;
+      clicked => $_onDecline();
+
+      styles [
+        "flat",
+      ]
+    }
+
+    Gtk.Button end {
+      label: _("Ended");
+      tooltip-text: _("Ended");
+      valign: center;
+      clicked => $_onEnd();
+    }
+
+    Gtk.Button correct {
+      icon-name: "document-edit-symbolic";
+      tooltip-text: _("Correct");
+      valign: center;
+      clicked => $_onCorrect();
+    }
+
+    Gtk.Button confirm {
+      label: _("Confirm");
+      tooltip-text: _("Confirm");
+      valign: center;
+      clicked => $_onConfirm();
+
+      styles [
+        "suggested-action",
+      ]
+    }
+
+    Gtk.Label amount {
+      valign: center;
+
+      styles [
+        "numeric",
+      ]
+    }
+  }
+}

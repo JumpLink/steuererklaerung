@@ -1,0 +1,23 @@
+using Gtk 4.0;
+using Adw 1;
+
+// A line with an amount that may lead somewhere. Its words are plain text.
+template $BhAmountNextRow: Adw.ActionRow {
+  use-markup: false;
+  activated => $_onOpen();
+
+  [suffix]
+  Gtk.Label amount {
+    valign: center;
+  }
+
+  [suffix]
+  Gtk.Image arrow {
+    icon-name: "go-next-symbolic";
+    visible: false;
+
+    styles [
+      "dim-label",
+    ]
+  }
+}
