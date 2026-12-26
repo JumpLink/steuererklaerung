@@ -188,6 +188,7 @@ function writeWords(): Readonly<Record<string, string>> {
 
 /** What a tool that only reads looks at, by the subject in its name. The first match wins. */
 function readWords(name: string): string {
+    if (name === 'open_tools') return _('Look for a suitable function');
     if (/contract/.test(name)) return _('Look at the contracts');
     if (/project|time/.test(name)) return _('Look at projects and time');
     if (/deadline|open_tax_payment/.test(name)) return _('Look at the deadlines');
@@ -249,4 +250,4 @@ export function assistantToolWords(call: ToolCallWords): { title: string } | nul
 
 /** How a tool that only reads starts or ends; the names are the server's own, so this is a wording rule, no guard. */
 const READ_NAME =
-    /^(get|list|read|show|search|find|check|compute|calculate|query|match|plan|suggest|explain|preview|propose|summarize|validate|generate|build|financing|current|camt|qonto_export|ledger_status|tax_return_plan)|_report$/;
+    /^(get|list|read|show|search|find|check|compute|calculate|query|match|plan|suggest|explain|preview|propose|summarize|validate|generate|build|financing|current|camt|qonto_export|ledger_status|tax_return_plan|open_tools$)|_report$/;

@@ -406,15 +406,14 @@ export default async () => {
             const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
             await Promise.all([client.connect(clientTransport), server.connect(serverTransport)]);
 
-            const listed = await client.listTools();
-            const names = listed.tools.map((tool) => tool.name);
-            // The reads are there …
-            expect(names.includes('ledger_status')).toBe(true);
-            expect(names.includes('show_config')).toBe(true);
-            expect(names.includes('list_projects')).toBe(true);
-            // … and a write is not.
-            expect(names.includes('add_time_entry')).toBe(false);
-            expect(names.includes('trash_paperless_document')).toBe(false);
+            // The reads are there, some of them once they are asked for …
+            const wanted = ['ledger_status', 'show_config', 'list_projects'];
+            const writes = ['add_time_entry', 'trash_paperless_document'];
+            await client.callTool({ name: 'open_tools', arguments: { names: [...wanted, ...writes] } });
+            const names = (await client.listTools()).tools.map((tool) => tool.name);
+            for (const name of wanted) expect(names).toContain(name);
+            // … and a write is not, asked for or not.
+            for (const name of writes) expect(names).not.toContain(name);
 
             await client.close();
         });

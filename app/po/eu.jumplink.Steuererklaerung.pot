@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eu.jumplink.Steuererklaerung\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/steuererklaerung/issues\n"
-"POT-Creation-Date: 2026-12-25 12:53+0100\n"
+"POT-Creation-Date: 2026-12-26 05:13+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -972,42 +972,46 @@ msgid "Change a business or person"
 msgstr ""
 
 #: src/core/actions/assistant/tool-words.ts:191
-msgid "Look at the contracts"
+msgid "Look for a suitable function"
 msgstr ""
 
 #: src/core/actions/assistant/tool-words.ts:192
-msgid "Look at projects and time"
+msgid "Look at the contracts"
 msgstr ""
 
 #: src/core/actions/assistant/tool-words.ts:193
-msgid "Look at the deadlines"
+msgid "Look at projects and time"
 msgstr ""
 
 #: src/core/actions/assistant/tool-words.ts:194
-msgid "Look at the contacts"
+msgid "Look at the deadlines"
 msgstr ""
 
 #: src/core/actions/assistant/tool-words.ts:195
-msgid "Look at the invoices"
+msgid "Look at the contacts"
 msgstr ""
 
 #: src/core/actions/assistant/tool-words.ts:196
+msgid "Look at the invoices"
+msgstr ""
+
+#: src/core/actions/assistant/tool-words.ts:197
 msgid "Look at the documents"
 msgstr ""
 
-#: src/core/actions/assistant/tool-words.ts:198
+#: src/core/actions/assistant/tool-words.ts:199
 msgid "Look at the tax figures"
 msgstr ""
 
-#: src/core/actions/assistant/tool-words.ts:200
+#: src/core/actions/assistant/tool-words.ts:201
 msgid "Look at the bookings"
 msgstr ""
 
-#: src/core/actions/assistant/tool-words.ts:201
+#: src/core/actions/assistant/tool-words.ts:202
 msgid "Look at the money available"
 msgstr ""
 
-#: src/core/actions/assistant/tool-words.ts:202
+#: src/core/actions/assistant/tool-words.ts:203
 msgid "Look something up in the app"
 msgstr ""
 
@@ -3174,7 +3178,7 @@ msgstr ""
 msgid "The AI engine is switched off or not configured — nothing was read."
 msgstr ""
 
-#: src/core/config/assistant-offered.ts:37
+#: src/core/config/assistant-offered.ts:36
 msgid "This version has no built-in AI assistant."
 msgstr ""
 

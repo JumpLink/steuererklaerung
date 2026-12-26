@@ -32,6 +32,12 @@ export default async () => {
             }
         });
 
+        await it('has words for looking for a tool, also when the agent does not say what kind of call it is', async () => {
+            expect(assistantToolWords({ kind: 'other', title: 'steuererklaerung_open_tools' })).toStrictEqual({
+                title: 'Look for a suitable function',
+            });
+        });
+
         await it('knows its own name in every form an agent writes it', async () => {
             for (const name of [
                 'steuererklaerung.lock_period',

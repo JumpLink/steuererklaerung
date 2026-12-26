@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eu.jumplink.Steuererklaerung\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/steuererklaerung/issues\n"
-"POT-Creation-Date: 2026-12-25 12:53+0100\n"
+"POT-Creation-Date: 2026-12-26 05:13+0100\n"
 "PO-Revision-Date: 2026-10-09 19:00+0200\n"
 "Last-Translator: Steuererklärung contributors\n"
 "Language-Team: German\n"
@@ -978,42 +978,46 @@ msgid "Change a business or person"
 msgstr "Einen Betrieb oder eine Person ändern"
 
 #: src/core/actions/assistant/tool-words.ts:191
+msgid "Look for a suitable function"
+msgstr "Eine passende Funktion suchen"
+
+#: src/core/actions/assistant/tool-words.ts:192
 msgid "Look at the contracts"
 msgstr "Verträge ansehen"
 
-#: src/core/actions/assistant/tool-words.ts:192
+#: src/core/actions/assistant/tool-words.ts:193
 msgid "Look at projects and time"
 msgstr "Projekte und Zeiten ansehen"
 
-#: src/core/actions/assistant/tool-words.ts:193
+#: src/core/actions/assistant/tool-words.ts:194
 msgid "Look at the deadlines"
 msgstr "Fristen ansehen"
 
-#: src/core/actions/assistant/tool-words.ts:194
+#: src/core/actions/assistant/tool-words.ts:195
 msgid "Look at the contacts"
 msgstr "Kontakte ansehen"
 
-#: src/core/actions/assistant/tool-words.ts:195
+#: src/core/actions/assistant/tool-words.ts:196
 msgid "Look at the invoices"
 msgstr "Rechnungen ansehen"
 
-#: src/core/actions/assistant/tool-words.ts:196
+#: src/core/actions/assistant/tool-words.ts:197
 msgid "Look at the documents"
 msgstr "Dokumente ansehen"
 
-#: src/core/actions/assistant/tool-words.ts:198
+#: src/core/actions/assistant/tool-words.ts:199
 msgid "Look at the tax figures"
 msgstr "Steuerliche Zahlen ansehen"
 
-#: src/core/actions/assistant/tool-words.ts:200
+#: src/core/actions/assistant/tool-words.ts:201
 msgid "Look at the bookings"
 msgstr "Buchungen ansehen"
 
-#: src/core/actions/assistant/tool-words.ts:201
+#: src/core/actions/assistant/tool-words.ts:202
 msgid "Look at the money available"
 msgstr "Verfügbares Geld ansehen"
 
-#: src/core/actions/assistant/tool-words.ts:202
+#: src/core/actions/assistant/tool-words.ts:203
 msgid "Look something up in the app"
 msgstr "Etwas in der App nachsehen"
 
@@ -3518,7 +3522,7 @@ msgstr ""
 "Die KI-Engine ist ausgeschaltet oder nicht eingerichtet — es wurde nichts "
 "gelesen."
 
-#: src/core/config/assistant-offered.ts:37
+#: src/core/config/assistant-offered.ts:36
 msgid "This version has no built-in AI assistant."
 msgstr "Diese Version hat keinen eingebauten KI-Assistenten."
 
@@ -11129,7 +11133,11 @@ msgid ""
 "receipt or locking a period. Only you can submit to ELSTER, whatever you "
 "choose here. A change of this setting applies the next time you start the "
 "app."
-msgstr "Große Schritte sind: eine Rechnung festschreiben, senden oder stornieren, einen Beleg löschen, einen Zeitraum abschließen. An ELSTER abgeben kannst nur du, egal was du hier wählst. Eine Änderung dieser Einstellung gilt ab dem nächsten Start der App."
+msgstr ""
+"Große Schritte sind: eine Rechnung festschreiben, senden oder stornieren, "
+"einen Beleg löschen, einen Zeitraum abschließen. An ELSTER abgeben kannst "
+"nur du, egal was du hier wählst. Eine Änderung dieser Einstellung gilt ab "
+"dem nächsten Start der App."
 
 #: src/frontends/desktop/views/einstellungen-view.blp:67
 msgid ""

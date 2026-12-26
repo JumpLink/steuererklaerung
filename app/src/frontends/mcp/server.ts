@@ -17,11 +17,16 @@ import type { AppContext } from '../../core/context.ts';
 import { registerMcpPrompts } from './prompts.ts';
 import { guardTaxOnlyTools } from './tax-guard.ts';
 import { guardAssistantWrites } from './write-guard.ts';
-import { registerAwaitApprovalTool, routeWritesThroughApprovals } from './approvals.ts';
+import { AWAIT_APPROVAL_TOOL, registerAwaitApprovalTool, routeWritesThroughApprovals } from './approvals.ts';
 import { routeWritesThroughCommands } from './command-layer.ts';
 import { registerCatalogTools } from './catalog-registry.ts';
+import { openToolsByName, type ToolOpenerOptions } from './open-tools.ts';
+import { assistantSetup, startTools } from '../../core/actions/assistant/start-tools.ts';
+import { CATALOG } from '../../core/commands/catalog/index.ts';
+import { loadManifest } from '../../core/config/manifest.ts';
+import type { Manifest } from '../../core/config/schema/manifest.ts';
 import { asksInChat, assistantAutonomy, writesExposed } from '../../core/actions/assistant/autonomy.ts';
-import { assistantSessionId } from '../../core/actions/assistant/change-log.ts';
+import { assistantSessionId, isAssistantServer } from '../../core/actions/assistant/change-log.ts';
 import { SessionBackupGate } from '../../core/actions/assistant/session-backup.ts';
 import { runConfiguredBackup } from '../../core/actions/backup-encrypted.ts';
 import { createHttpMcpServer, DEFAULT_MCP_HOST } from './http-server.ts';
@@ -125,6 +130,10 @@ export function createMcpServerWithTools(ctx: AppContext): McpServer {
     const mcp = restrictMcpToReadOnly(loadAppSettings().mcp);
     if (!mcp.enabled) return server; // expose nothing
 
+    // The app's own assistant begins with few tools and switches others on by name. Before everything else, so
+    // that it sees the tools as they are finally registered, behind all guards.
+    const listAll = isAssistantServer() ? openToolsByName(server, assistantToolStart()) : null;
+
     // Read-only enrichment-workflow prompts — always exposed (no allowWrite gate).
     // Registered before the write-tool gate below so the wrapper never touches them.
     registerMcpPrompts(server, ctx);
@@ -174,8 +183,45 @@ export function createMcpServerWithTools(ctx: AppContext): McpServer {
         registerCatalogTools(server, group);
     }
     if (router) registerAwaitApprovalTool(server, router);
+    listAll?.();
 
     return server;
+}
+
+/** What each group is about, for the model that looks for a tool. */
+const AREA_WORDS: Readonly<Record<McpGroup, string>> = {
+    dms: 'receipts, documents',
+    paperless: 'the Paperless archive',
+    qonto: 'Qonto accounts and invoices',
+    transactions: 'account files, bank fetch',
+    reconcile: 'open items, filed returns, assessments',
+    documentWorkflow: 'document rules, mailbox',
+    crossSystem: 'matching, expense rules',
+    elster: 'tax reports, categories, refunds, splits',
+    invoices: 'outgoing and recurring invoices',
+    contacts: 'customers, suppliers',
+    contracts: 'contracts',
+    workspace: 'settings, backups, journal',
+    projects: 'projects, time',
+    filing: 'check and prepare returns',
+    financing: 'loans, budget',
+};
+
+/** What the assistant starts with, by the person's setup. A manifest that cannot be read is no setup. */
+function assistantToolStart(): ToolOpenerOptions {
+    let manifest: Manifest | null = null;
+    try {
+        manifest = loadManifest();
+    } catch {
+        // Nothing set up yet, or a broken file: the tools say so when they are called.
+    }
+    const start = startTools(assistantSetup(manifest), (tool) => CATALOG[tool]?.requiresCapability);
+    return {
+        // The answer to a request the assistant made itself, so it is never looked up.
+        start: new Set([...start, AWAIT_APPROVAL_TOOL]),
+        areaOf: (tool) => CATALOG[tool]?.group ?? 'workspace',
+        areas: AREA_WORDS,
+    };
 }
 
 export interface StartMcpServerOptions {
