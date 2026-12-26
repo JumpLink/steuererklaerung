@@ -352,8 +352,8 @@ jobs:
 
   # The Flatpak: the manifest must keep the sandbox narrow and carry the bundled opencode, and the
   # whole thing must build offline from gjsify-sources.json. No --filesystem and no
-  # org.freedesktop.Flatpak, ever: files go through the portal, and `aiAgentSource: host` is
-  # unavailable in the sandbox by design (docs/app/lotsman-entwicklung.md).
+  # org.freedesktop.Flatpak, ever: files go through the portal, and the assistant uses the opencode of
+  # the sandbox, never an agent of the host (docs/app/lotsman-entwicklung.md).
   flatpak:
     runs-on: ubuntu-latest
     container:
@@ -378,6 +378,8 @@ jobs:
           fi
           jq -e '[.modules[].sources[]? | select(type == "object" and .type == "script" and .["dest-filename"] == "apply_extra")] | length == 1' "$m" >/dev/null \
             || { echo "::error::$m has no apply_extra script (bundled opencode)"; exit 1; }
+          jq -e '.modules[-1].name == "opencode"' "$m" >/dev/null \
+            || { echo "::error::opencode is not the last module of $m"; exit 1; }
           echo "manifest ok"
 
       - name: Install the GNOME runtime, SDK and its extensions

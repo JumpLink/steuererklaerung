@@ -51,6 +51,7 @@
         "storybook": "gjsify storybook",
         "storybook:build": "gjsify storybook --build-only --out dist/storybook.gjs.mjs",
         "check:test-bundle": "gjs -m dev/check-test-bundle.js",
+        "flatpak:opencode": "gjsify build dev/flatpak-opencode.ts --app node --outfile dist/dev/flatpak-opencode.mjs && node dist/dev/flatpak-opencode.mjs",
         "i18n:extract": "./dev/i18n.sh extract",
         "i18n:compile": "./dev/i18n.sh compile",
         "check:blp-handlers": "node dev/check-blp-handlers.js",
