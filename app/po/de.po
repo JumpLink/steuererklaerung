@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eu.jumplink.Steuererklaerung\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/steuererklaerung/issues\n"
-"POT-Creation-Date: 2026-12-26 12:36+0100\n"
+"POT-Creation-Date: 2026-12-27 00:11+0100\n"
 "PO-Revision-Date: 2026-10-09 19:00+0200\n"
 "Last-Translator: Steuererklärung contributors\n"
 "Language-Team: German\n"
@@ -1150,57 +1150,57 @@ msgstr "Unbekannte Firma „{id}“."
 msgid "Receipt {id} was not found."
 msgstr "Beleg {id} nicht gefunden."
 
-#: src/core/actions/elster/cross-checks.ts:121
+#: src/core/actions/elster/cross-checks.ts:119
 msgid "USt-VA (Σ quarters) vs. USt-Jahreserklärung"
 msgstr "USt-VA (Σ Quartale) vs. USt-Jahreserklärung"
 
-#: src/core/actions/elster/cross-checks.ts:122
+#: src/core/actions/elster/cross-checks.ts:120
 msgid "Steuerkonto payments vs. declared USt"
 msgstr "Steuerkonto-Zahlungen vs. angemeldete USt"
 
-#: src/core/actions/elster/cross-checks.ts:123
+#: src/core/actions/elster/cross-checks.ts:121
 msgid "EÜR profit vs. Feststellung (current profit)"
 msgstr "EÜR-Gewinn vs. Feststellung (laufender Gewinn)"
 
-#: src/core/actions/elster/cross-checks.ts:124
+#: src/core/actions/elster/cross-checks.ts:122
 msgid "Completeness of the bookings"
 msgstr "Vollständigkeit der Buchungen"
 
-#: src/core/actions/elster/cross-checks.ts:125
+#: src/core/actions/elster/cross-checks.ts:123
 msgid "USt plausibility check (revenue × rate vs. declared USt)"
 msgstr "USt-Verprobung (Umsatz × Satz vs. angemeldete USt)"
 
-#: src/core/actions/elster/cross-checks.ts:126
+#: src/core/actions/elster/cross-checks.ts:124
 msgid "Prior-year comparison"
 msgstr "Vorjahresvergleich"
 
-#: src/core/actions/elster/cross-checks.ts:127
+#: src/core/actions/elster/cross-checks.ts:125
 msgid "EÜR profit vs. ESt (Einkünfte aus Gewerbebetrieb)"
 msgstr "EÜR-Gewinn vs. ESt (Einkünfte aus Gewerbebetrieb)"
 
-#: src/core/actions/elster/cross-checks.ts:129
+#: src/core/actions/elster/cross-checks.ts:127
 msgid "Entity without VAT (private, say) — no USt reconciliation."
 msgstr "Entität ohne Umsatzsteuer (z. B. privat) — USt-Abgleich entfällt."
 
-#: src/core/actions/elster/cross-checks.ts:148
-#: src/core/actions/elster/cross-checks.ts:344
+#: src/core/actions/elster/cross-checks.ts:146
+#: src/core/actions/elster/cross-checks.ts:342
 msgid "USt-Jahreserklärung not available."
 msgstr "USt-Jahreserklärung nicht verfügbar."
 
-#: src/core/actions/elster/cross-checks.ts:149
-#: src/core/actions/elster/cross-checks.ts:215
+#: src/core/actions/elster/cross-checks.ts:147
+#: src/core/actions/elster/cross-checks.ts:213
 msgid "Quarterly USt-VA not available."
 msgstr "Quartals-USt-VA nicht verfügbar."
 
-#: src/core/actions/elster/cross-checks.ts:177
+#: src/core/actions/elster/cross-checks.ts:175
 msgid "config"
 msgstr "Config"
 
-#: src/core/actions/elster/cross-checks.ts:177
+#: src/core/actions/elster/cross-checks.ts:175
 msgid "register"
 msgstr "Register"
 
-#: src/core/actions/elster/cross-checks.ts:181
+#: src/core/actions/elster/cross-checks.ts:179
 msgid ""
 "Σ declared USt-VA Vorauszahlungssoll ({source}) {soll} € vs. Σ computed "
 "quarterly Zahllast {sum} € (Δ {delta} €). A Δ ≠ 0 means a wrong Soll (a "
@@ -1212,7 +1212,7 @@ msgstr ""
 "Soll (z. B. Zahlung oder Säumniszuschlag statt der angemeldeten Zahllast "
 "erfasst) oder eine fehlende/doppelte Periode im Register."
 
-#: src/core/actions/elster/cross-checks.ts:191
+#: src/core/actions/elster/cross-checks.ts:189
 msgid ""
 "CAUTION — the quarterly side is receipt-based (Paperless) and covers only "
 "{covered} € of the {total} € Vorsteuer for the year ({missing} € are "
@@ -1228,24 +1228,24 @@ msgstr ""
 "falschen Soll — nur als Hinweis gewertet. Zum Klären das ELSTER-Steuerkonto "
 "gegenlesen, nicht diese Zahl."
 
-#: src/core/actions/elster/cross-checks.ts:214
+#: src/core/actions/elster/cross-checks.ts:212
 msgid "Steuerkonto overview not available."
 msgstr "Steuerkonto-Übersicht nicht verfügbar."
 
-#: src/core/actions/elster/cross-checks.ts:227
+#: src/core/actions/elster/cross-checks.ts:225
 msgid "No USt declared — nothing to reconcile."
 msgstr "Keine USt angemeldet — nichts abzugleichen."
 
-#: src/core/actions/elster/cross-checks.ts:230
+#: src/core/actions/elster/cross-checks.ts:228
 msgid "USt declared, but no payment found on the Steuerkonto — please check."
 msgstr ""
 "USt angemeldet, aber keine Zahlung auf dem Steuerkonto gefunden — prüfen."
 
-#: src/core/actions/elster/cross-checks.ts:233
+#: src/core/actions/elster/cross-checks.ts:231
 msgid "Declared USt and Steuerkonto payments agree."
 msgstr "Angemeldete USt und Steuerkonto-Zahlungen stimmen überein."
 
-#: src/core/actions/elster/cross-checks.ts:237
+#: src/core/actions/elster/cross-checks.ts:235
 msgid ""
 "A difference is usually a timing effect (Q4/final payment settle in the "
 "following year) — check it by hand against Mein ELSTER."
@@ -1253,7 +1253,7 @@ msgstr ""
 "Differenz ist meist ein Timing-Effekt (Q4/Abschluss zahlen im Folgejahr) — "
 "manuell gegen Mein ELSTER prüfen."
 
-#: src/core/actions/elster/cross-checks.ts:242
+#: src/core/actions/elster/cross-checks.ts:240
 msgid ""
 "Declared USt (Σ Q1–Q4) {declared} € · paid to the Finanzamt over the "
 "accounts (net) {paid} € (Δ {delta} €)."
@@ -1261,15 +1261,15 @@ msgstr ""
 "Angemeldete USt (Σ Q1–Q4) {declared} € · über die Konten an das FA gezahlt "
 "(netto) {paid} € (Δ {delta} €)."
 
-#: src/core/actions/elster/cross-checks.ts:256
+#: src/core/actions/elster/cross-checks.ts:254
 msgid "No GbR/Personengesellschaft — no Feststellung."
 msgstr "Keine GbR/Personengesellschaft — Feststellung entfällt."
 
-#: src/core/actions/elster/cross-checks.ts:259
+#: src/core/actions/elster/cross-checks.ts:257
 msgid "EÜR or Feststellung not available."
 msgstr "EÜR oder Feststellung nicht verfügbar."
 
-#: src/core/actions/elster/cross-checks.ts:266
+#: src/core/actions/elster/cross-checks.ts:264
 msgid ""
 "EÜR profit {expected} € · current profit allocated in the Feststellung "
 "{actual} € (Δ {delta} €)."
@@ -1277,11 +1277,11 @@ msgstr ""
 "EÜR-Gewinn {expected} € · in der Feststellung angesetzter laufender Gewinn "
 "{actual} € (Δ {delta} €)."
 
-#: src/core/actions/elster/cross-checks.ts:279
+#: src/core/actions/elster/cross-checks.ts:277
 msgid "EÜR not available."
 msgstr "EÜR nicht verfügbar."
 
-#: src/core/actions/elster/cross-checks.ts:292
+#: src/core/actions/elster/cross-checks.ts:290
 msgid ""
 "No unclassified booking between {from} and {to}. {m} unclassified booking "
 "outside this period stays open for the annual returns."
@@ -1297,7 +1297,7 @@ msgstr[1] ""
 "unklassifizierte Buchungen außerhalb dieses Zeitraums bleiben für die "
 "Jahreserklärungen offen."
 
-#: src/core/actions/elster/cross-checks.ts:303
+#: src/core/actions/elster/cross-checks.ts:301
 msgid ""
 "All {n} booking in the active period is classified (via receipt {byDoc} / "
 "via rule {byRule})."
@@ -1311,7 +1311,7 @@ msgstr[1] ""
 "Alle {n} Buchungen im aktiven Zeitraum sind klassifiziert (via Beleg "
 "{byDoc} / via Regel {byRule})."
 
-#: src/core/actions/elster/cross-checks.ts:317
+#: src/core/actions/elster/cross-checks.ts:315
 msgid ""
 "{n} unclassified private booking — the ESt rests on configuration values "
 "(wages/insurance/…), not on these bookings. Look through them for deductible "
@@ -1333,7 +1333,7 @@ msgstr[1] ""
 "abziehbare Posten durchsehen: Spenden, § 35a (haushaltsnahe Dienstleistungen/"
 "Handwerkerleistungen), außergewöhnliche Belastungen."
 
-#: src/core/actions/elster/cross-checks.ts:327
+#: src/core/actions/elster/cross-checks.ts:325
 msgid ""
 "{n} unclassified booking — it falsifies the profit, the USt and every "
 "derived figure. Settle it before filing."
@@ -1347,7 +1347,7 @@ msgstr[1] ""
 "{n} unklassifizierte Buchungen — sie verfälschen Gewinn, USt und alle "
 "abgeleiteten Zahlen. Vor der Abgabe klären."
 
-#: src/core/actions/elster/cross-checks.ts:351
+#: src/core/actions/elster/cross-checks.ts:349
 msgid ""
 "USt expected from the revenue: 19 % of {net19} € + 7 % of {net7} € = "
 "{implied} € · USt collected per the return {declared} € (Δ {delta} €)."
@@ -1355,15 +1355,15 @@ msgstr ""
 "Erwartete USt aus Umsätzen: 19 % von {net19} € + 7 % von {net7} € = "
 "{implied} € · vereinnahmte USt lt. Erklärung {declared} € (Δ {delta} €)."
 
-#: src/core/actions/elster/cross-checks.ts:381
+#: src/core/actions/elster/cross-checks.ts:379
 msgid "Entity without an EÜR — no reconciliation with the ESt."
 msgstr "Entität ohne EÜR — Abgleich mit der ESt entfällt."
 
-#: src/core/actions/elster/cross-checks.ts:382
+#: src/core/actions/elster/cross-checks.ts:380
 msgid "EÜR report not available — reconciliation skipped."
 msgstr "EÜR-Bericht nicht verfügbar — Abgleich übersprungen."
 
-#: src/core/actions/elster/cross-checks.ts:389
+#: src/core/actions/elster/cross-checks.ts:387
 msgid ""
 "No ESt declares this profit as its Einkünfte aus Gewerbebetrieb. If one "
 "does, set `einkuenfte_gewerbe_quelle: \"{entity}\"` in that year’s est "
@@ -1375,7 +1375,7 @@ msgstr ""
 "\"{entity}\"` setzen — dann wird die Kopie hier geprüft statt still zu "
 "veralten."
 
-#: src/core/actions/elster/cross-checks.ts:411
+#: src/core/actions/elster/cross-checks.ts:409
 msgid ""
 "ESt profile “{profile}” declares {actual} € as Einkünfte aus Gewerbebetrieb "
 "— matches the EÜR profit {expected} €."
@@ -1383,7 +1383,7 @@ msgstr ""
 "ESt-Profil „{profile}“ erklärt {actual} € als Einkünfte aus Gewerbebetrieb — "
 "deckt sich mit dem EÜR-Gewinn {expected} €."
 
-#: src/core/actions/elster/cross-checks.ts:417
+#: src/core/actions/elster/cross-checks.ts:415
 msgid ""
 "ESt profile “{profile}” declares {actual} € as Einkünfte aus Gewerbebetrieb, "
 "the Anlage EÜR arrives at {expected} € (Δ {delta} €). Both figures go to the "
@@ -1393,7 +1393,7 @@ msgstr ""
 "die Anlage EÜR ergibt {expected} € (Δ {delta} €). Beide Zahlen gehen an "
 "dasselbe Finanzamt und müssen übereinstimmen."
 
-#: src/core/actions/elster/cross-checks.ts:424
+#: src/core/actions/elster/cross-checks.ts:422
 msgid ""
 "This ESt has already been transmitted — filing the Anlage EÜR with the "
 "correct profit is still right (it IS the profit determination, the Finanzamt "
@@ -1405,11 +1405,11 @@ msgstr ""
 "zieht den Gewinn von dort). Danach entscheiden, ob eine berichtigte ESt "
 "nachgereicht wird; §153 AO greift, wenn die Erklärung dadurch zu niedrig war."
 
-#: src/core/actions/elster/cross-checks.ts:426
+#: src/core/actions/elster/cross-checks.ts:424
 msgid "Bring the ESt configuration in line before filing."
 msgstr "Vor der Abgabe die ESt-Konfiguration nachziehen."
 
-#: src/core/actions/elster/cross-checks.ts:436
+#: src/core/actions/elster/cross-checks.ts:434
 msgid ""
 "An automatic prior-year comparison ({prev} ↔ {year}) is not implemented yet "
 "— until then, check the prior-year figures by hand (follow-up)."
@@ -2087,34 +2087,34 @@ msgstr ""
 "Supportfall können sie nach deiner ausdrücklichen Erlaubnis an den "
 "Softwarehersteller übermittelt werden."
 
-#: src/core/actions/elster/signoffs.ts:107
+#: src/core/actions/elster/signoffs.ts:103
 msgid ""
 "The release points at an outdated snapshot state — please release again."
 msgstr ""
 "Freigabe bezieht sich auf einen veralteten Snapshot-Stand — bitte neu "
 "freigeben."
 
-#: src/core/actions/elster/signoffs.ts:120
+#: src/core/actions/elster/signoffs.ts:116
 msgid "No filing snapshot present."
 msgstr "Kein Filing-Snapshot vorhanden."
 
-#: src/core/actions/elster/signoffs.ts:123
-#: src/core/actions/elster/signoffs.ts:175
+#: src/core/actions/elster/signoffs.ts:119
+#: src/core/actions/elster/signoffs.ts:171
 msgid "No release (sign-off) present."
 msgstr "Keine Freigabe (sign-off) vorhanden."
 
-#: src/core/actions/elster/signoffs.ts:126
+#: src/core/actions/elster/signoffs.ts:122
 msgid "The release has been revoked."
 msgstr "Freigabe wurde widerrufen."
 
-#: src/core/actions/elster/signoffs.ts:135
+#: src/core/actions/elster/signoffs.ts:131
 msgid ""
 "The data has changed since the release (drift) — capture and release again."
 msgstr ""
 "Daten haben sich seit der Freigabe geändert (Drift) — neu erfassen und "
 "freigeben."
 
-#: src/core/actions/elster/signoffs.ts:143
+#: src/core/actions/elster/signoffs.ts:139
 msgid ""
 "Release valid, but the cross-checks were not clean at the time (errors) — "
 "settle before filing."
@@ -2122,12 +2122,12 @@ msgstr ""
 "Freigabe gültig, aber die Querprüfungen waren dabei nicht sauber (Fehler) — "
 "vor der Abgabe klären."
 
-#: src/core/actions/elster/signoffs.ts:168
+#: src/core/actions/elster/signoffs.ts:164
 #: src/core/actions/elster/submit.ts:234 src/core/actions/elster/submit.ts:422
 msgid "No filing snapshot present — capture a snapshot first."
 msgstr "Kein Filing-Snapshot vorhanden — zuerst einen Snapshot erfassen."
 
-#: src/core/actions/elster/signoffs.ts:170
+#: src/core/actions/elster/signoffs.ts:166
 msgid ""
 "Snapshot outdated — the underlying data has changed since it was captured; "
 "capture again."
@@ -2135,11 +2135,11 @@ msgstr ""
 "Snapshot veraltet — die zugrunde liegenden Daten haben sich seit der "
 "Erfassung geändert; neu erfassen."
 
-#: src/core/actions/elster/signoffs.ts:177
+#: src/core/actions/elster/signoffs.ts:173
 msgid "The release has been revoked — please release again."
 msgstr "Freigabe wurde widerrufen — bitte neu freigeben."
 
-#: src/core/actions/elster/signoffs.ts:187
+#: src/core/actions/elster/signoffs.ts:183
 msgid ""
 "The cross-checks were not clean at the release (errors) — settle before "
 "filing."
@@ -2147,13 +2147,13 @@ msgstr ""
 "Querprüfungen waren bei der Freigabe nicht sauber (Fehler) — vor der Abgabe "
 "klären."
 
-#: src/core/actions/elster/signoffs.ts:199
+#: src/core/actions/elster/signoffs.ts:195
 msgid "No filing snapshot present — capture a snapshot first, then release."
 msgstr ""
 "Kein Filing-Snapshot vorhanden — zuerst einen Snapshot erfassen, dann "
 "freigeben."
 
-#: src/core/actions/elster/signoffs.ts:204
+#: src/core/actions/elster/signoffs.ts:200
 msgid ""
 "The snapshot is outdated (the data has changed since it was captured) — "
 "capture it again before releasing."
@@ -2161,17 +2161,17 @@ msgstr ""
 "Snapshot ist veraltet (Daten haben sich seit der Erfassung geändert) — vor "
 "der Freigabe neu erfassen."
 
-#: src/core/actions/elster/signoffs.ts:412
+#: src/core/actions/elster/signoffs.ts:408
 msgid "Release “{id}” belongs to entity “{owner}”, not “{entity}”."
 msgstr "Freigabe „{id}“ gehört zu Entität „{owner}“, nicht „{entity}“."
 
-#: src/core/actions/elster/snapshots.ts:184
+#: src/core/actions/elster/snapshots.ts:180
 msgid "The figures are incomplete, so this return cannot be captured."
 msgstr ""
 "Die Zahlen sind unvollständig, deshalb lässt sich diese Erklärung nicht "
 "erfassen."
 
-#: src/core/actions/elster/snapshots.ts:333
+#: src/core/actions/elster/snapshots.ts:329
 msgid "Snapshot “{id}” does not match {wanted} (it is {actual})."
 msgstr "Snapshot „{id}“ passt nicht zu {wanted} (ist {actual})."
 
@@ -2902,46 +2902,34 @@ msgstr ""
 "Die Schätzung gibt es nur für belegte Veranlagungsjahre (aktuell 2025). "
 "Tarif + Konstanten für {year} in docs/references/tax-sources.md ergänzen."
 
-#: src/core/actions/filing-events.ts:52
+#: src/core/actions/filing-events.ts:53
 msgid "“{date}” is not a date. Use YYYY-MM-DD."
 msgstr "„{date}“ ist kein Datum. Bitte JJJJ-MM-TT."
 
-#: src/core/actions/filing-events.ts:65
+#: src/core/actions/filing-events.ts:66
 msgid "Only a notice has an assessed amount."
 msgstr "Nur ein Bescheid hat einen festgesetzten Betrag."
 
-#: src/core/actions/filing-events.ts:68
+#: src/core/actions/filing-events.ts:69
 msgid "Say what the next return has to do differently."
 msgstr "Bitte schreiben, was die nächste Erklärung anders machen soll."
 
-#: src/core/actions/filing-events.ts:76
+#: src/core/actions/filing-events.ts:77
 msgid ""
 "{filing} is not recorded as filed for {entity}. Record the filing first."
 msgstr ""
 "{filing} ist für {entity} nicht als abgegeben erfasst. Bitte zuerst die "
 "Abgabe erfassen."
 
-#: src/core/actions/filing-events.ts:97
+#: src/core/actions/filing-events.ts:98
 msgid "There is no filing event “{id}”."
 msgstr "Zu einer Erklärung gibt es keinen Eintrag „{id}“."
 
-#: src/core/actions/filing-events.ts:140
-msgid "Letter from the tax office"
-msgstr "Schreiben vom Finanzamt"
-
-#: src/core/actions/filing-events.ts:141
-msgid "Tax notice"
-msgstr "Steuerbescheid"
-
-#: src/core/actions/filing-events.ts:142
-msgid "For the next return"
-msgstr "Für die nächste Erklärung"
-
-#: src/core/actions/filing-events.ts:153
+#: src/core/actions/filing-events.ts:166
 msgid "Noted for this return: {filing}"
 msgstr "Vorgemerkt für diese Erklärung: {filing}"
 
-#: src/core/actions/filing-events.ts:156
+#: src/core/actions/filing-events.ts:169
 msgid "Open deadlines"
 msgstr "Fristen öffnen"
 
@@ -2975,43 +2963,43 @@ msgstr "Der Tag \"Neu\" existiert im DMS nicht; ohne ihn hochgeladen."
 msgid "This DMS cannot ingest documents."
 msgstr "Dieses DMS kann keine Dokumente aufnehmen."
 
-#: src/core/actions/fristen-reminder.ts:77
+#: src/core/actions/fristen-reminder.ts:78
 msgid "{n} deadline"
 msgid_plural "{n} deadlines"
 msgstr[0] "{n} Frist"
 msgstr[1] "{n} Fristen"
 
-#: src/core/actions/fristen-reminder.ts:78
+#: src/core/actions/fristen-reminder.ts:79
 msgid ", {n} overdue"
 msgstr ", {n} überfällig"
 
-#: src/core/actions/fristen-reminder.ts:79
+#: src/core/actions/fristen-reminder.ts:80
 msgid ", {n} in {days} days or sooner"
 msgstr ", {n} in {days} Tagen oder früher"
 
-#: src/core/actions/fristen-reminder.ts:82
-#: src/core/actions/fristen-reminder.ts:104
+#: src/core/actions/fristen-reminder.ts:83
+#: src/core/actions/fristen-reminder.ts:105
 msgid "OVERDUE"
 msgstr "ÜBERFÄLLIG"
 
-#: src/core/actions/fristen-reminder.ts:82
+#: src/core/actions/fristen-reminder.ts:83
 msgid "due soon"
 msgstr "bald fällig"
 
-#: src/core/actions/fristen-reminder.ts:86
+#: src/core/actions/fristen-reminder.ts:87
 msgid "… and {n} more"
 msgstr "… und {n} weitere"
 
-#: src/core/actions/fristen-reminder.ts:104
+#: src/core/actions/fristen-reminder.ts:105
 msgid "[Open]"
 msgstr "[Offen]"
 
-#: src/core/actions/fristen-reminder.ts:130
-#: src/core/actions/fristen-reminder.ts:153
+#: src/core/actions/fristen-reminder.ts:131
+#: src/core/actions/fristen-reminder.ts:154
 msgid "[Tax]"
 msgstr "[Steuer]"
 
-#: src/core/actions/fristen-reminder.ts:140
+#: src/core/actions/fristen-reminder.ts:141
 msgid "[Tax payment]"
 msgstr "[Steuerzahlung]"
 
@@ -3843,7 +3831,7 @@ msgstr "Erstattung zu {original}"
 #: src/frontends/desktop/views/beleg-link-dialog.ts:117
 #: src/frontends/desktop/views/beleg-link-dialog.ts:164
 #: src/frontends/desktop/views/buchung-detail-inhalt.ts:159
-#: src/frontends/desktop/views/fristen-view.ts:127
+#: src/frontends/desktop/views/fristen-view.ts:118
 #: src/frontends/desktop/views/herleitung-inhalt.ts:44
 msgid "Receipt #{id}"
 msgstr "Beleg #{id}"
@@ -3856,6 +3844,18 @@ msgstr "Beleg #{id}"
 #: src/frontends/desktop/views/tx-detail-dialog.ts:46
 msgid "Receipt"
 msgstr "Beleg"
+
+#: src/core/elster/filing-event-label.ts:7
+msgid "Letter from the tax office"
+msgstr "Schreiben vom Finanzamt"
+
+#: src/core/elster/filing-event-label.ts:8
+msgid "Tax notice"
+msgstr "Steuerbescheid"
+
+#: src/core/elster/filing-event-label.ts:9
+msgid "For the next return"
+msgstr "Für die nächste Erklärung"
 
 #: src/core/elster/frei-verfuegbar.ts:258
 msgid "Newest advance return in the register: {period}, filed on {date}."
@@ -4028,7 +4028,7 @@ msgstr "nicht berechenbar, weil kein Betrag erfasst ist — nicht abgezogen"
 
 #: src/core/elster/frei-verfuegbar.ts:487 src/core/elster/home.ts:372
 #: src/frontends/desktop/views/forderung-row.ts:60
-#: src/frontends/desktop/views/fristen-view.ts:37
+#: src/frontends/desktop/views/fristen-view.ts:36
 #: src/frontends/desktop/views/invoices-overview-view.ts:62
 #: src/frontends/desktop/views/invoices-overview-view.ts:272
 #: src/frontends/desktop/views/rechnung-row.ts:58
@@ -6443,6 +6443,18 @@ msgstr "eine frühere Regel greift zuerst"
 msgid "Unknown entity: {ref}"
 msgstr "Unbekannte Entität: {ref}"
 
+#: src/core/presenters/ustva.ts:23
+msgid ""
+"The USt-VA is currently calculated from Paperless only; this entity uses the "
+"built-in DMS."
+msgstr ""
+"Die USt-VA wird zur Zeit nur aus Paperless berechnet; diese Entität nutzt "
+"das integrierte DMS."
+
+#: src/core/presenters/ustva.ts:36
+msgid "This entity has no ELSTER config."
+msgstr "Diese Entität hat keine ELSTER-Config."
+
 #: src/core/presenters/zu-pruefen.ts:76
 msgid "Booking {id} is not up for review in {entity} {year}."
 msgstr "Die Buchung {id} ist für {entity} {year} nicht zu prüfen."
@@ -6651,18 +6663,6 @@ msgstr "Entität „{id}“ hat keine ELSTER-Config."
 #: src/frontends/desktop/data/settings.ts:138
 msgid "Entity “{id}” has no ESt config."
 msgstr "Entität „{id}“ hat keine ESt-Config."
-
-#: src/frontends/desktop/data/ustva.ts:37
-msgid ""
-"The USt-VA is currently calculated from Paperless only; this entity uses the "
-"built-in DMS."
-msgstr ""
-"Die USt-VA wird zur Zeit nur aus Paperless berechnet; diese Entität nutzt "
-"das integrierte DMS."
-
-#: src/frontends/desktop/data/ustva.ts:55
-msgid "This entity has no ELSTER config."
-msgstr "Diese Entität hat keine ELSTER-Config."
 
 #: src/frontends/desktop/device-text.ts:15
 msgid "No longer the main device"
@@ -7623,7 +7623,7 @@ msgstr ""
 "nirgends gespeichert."
 
 #: src/frontends/desktop/views/absenden-dialog.ts:134
-#: src/frontends/desktop/views/absenden-section.ts:37
+#: src/frontends/desktop/views/absenden-section.ts:33
 msgid "The main device"
 msgstr "Das Hauptgerät"
 
@@ -7771,33 +7771,33 @@ msgstr ""
 "(XML-Import). Die Jahreserklärungen werden in die Formulare von Mein ELSTER "
 "eingetragen – nimm das Prüf-PDF als Vorlage."
 
-#: src/frontends/desktop/views/absenden-section.ts:38
+#: src/frontends/desktop/views/absenden-section.ts:34
 msgid "{device} checks and sends, and it is not connected right now"
 msgstr "{device} prüft und sendet, ist aber gerade nicht verbunden"
 
-#: src/frontends/desktop/views/absenden-section.ts:39
+#: src/frontends/desktop/views/absenden-section.ts:35
 msgid "{device} checks and sends, and has no ERiC"
 msgstr "{device} prüft und sendet, hat aber kein ERiC"
 
-#: src/frontends/desktop/views/absenden-section.ts:40
+#: src/frontends/desktop/views/absenden-section.ts:36
 msgid "{device} checks and sends"
 msgstr "{device} prüft und sendet"
 
-#: src/frontends/desktop/views/absenden-section.ts:46
-#: src/frontends/desktop/views/absenden-section.ts:130
+#: src/frontends/desktop/views/absenden-section.ts:42
+#: src/frontends/desktop/views/absenden-section.ts:126
 #: src/frontends/desktop/views/eric-bereich.ts:80
 msgid "available"
 msgstr "verfügbar"
 
-#: src/frontends/desktop/views/absenden-section.ts:49
+#: src/frontends/desktop/views/absenden-section.ts:45
 msgid "not available — set it up in the accounts view"
 msgstr "nicht verfügbar — in der Konten-Ansicht einrichten"
 
-#: src/frontends/desktop/views/absenden-section.ts:50
+#: src/frontends/desktop/views/absenden-section.ts:46
 msgid "there is no ERiC for this architecture — upload the XML in Mein ELSTER"
 msgstr "für diese Architektur gibt es kein ERiC — XML in Mein ELSTER hochladen"
 
-#: src/frontends/desktop/views/absenden-section.ts:130
+#: src/frontends/desktop/views/absenden-section.ts:126
 msgid "not available"
 msgstr "nicht verfügbar"
 
@@ -8708,8 +8708,8 @@ msgstr "Beleg-Kandidaten konnten nicht ermittelt werden"
 
 #: src/frontends/desktop/views/beleg-link-dialog.ts:103
 #: src/frontends/desktop/views/offene-belege-view.ts:117
-#: src/frontends/desktop/views/ustva-quartal.ts:122
-#: src/frontends/desktop/views/ustva-quartal.ts:146
+#: src/frontends/desktop/views/ustva-quartal.ts:121
+#: src/frontends/desktop/views/ustva-quartal.ts:145
 msgid "net {amount}"
 msgstr "netto {amount}"
 
@@ -10314,7 +10314,7 @@ msgstr "Verworfen"
 
 #: src/frontends/desktop/views/einstellungen/geraete-group.ts:184
 #: src/frontends/desktop/views/einstellungen-view.ts:311
-#: src/frontends/desktop/views/filing-event-dialog.ts:123
+#: src/frontends/desktop/views/filing-event-dialog.ts:121
 msgid "Saved"
 msgstr "Gespeichert"
 
@@ -10939,7 +10939,7 @@ msgstr ""
 
 #: src/frontends/desktop/views/einstellungen/mail-vorlagen-group.ts:110
 #: src/frontends/desktop/views/filing-event-dialog.blp:72
-#: src/frontends/desktop/views/filing-event-dialog.ts:161
+#: src/frontends/desktop/views/filing-event-dialog.ts:159
 #: src/frontends/desktop/views/gespraeche-dialog.ts:80
 #: src/frontends/desktop/views/kontakte-view.ts:208
 #: src/frontends/desktop/views/kontakt-row.blp:56
@@ -11944,13 +11944,13 @@ msgctxt "project"
 msgid "Note"
 msgstr "Notiz"
 
-#: src/frontends/desktop/views/filing-event-dialog.ts:84
+#: src/frontends/desktop/views/filing-event-dialog.ts:82
 msgid "No tax return is recorded as filed yet. Record one with “Filed” first."
 msgstr ""
 "Es ist noch keine Erklärung als abgegeben erfasst. Bitte zuerst eine mit "
 "„Abgegeben“ erfassen."
 
-#: src/frontends/desktop/views/filing-event-dialog.ts:109
+#: src/frontends/desktop/views/filing-event-dialog.ts:107
 msgid ""
 "The objection period is estimated from the date of the notice. The "
 "instructions on legal remedies in it are what counts."
@@ -11958,29 +11958,29 @@ msgstr ""
 "Die Einspruchsfrist wird aus dem Datum des Bescheids geschätzt. Maßgeblich "
 "ist die Rechtsbehelfsbelehrung im Bescheid."
 
-#: src/frontends/desktop/views/filing-event-dialog.ts:114
+#: src/frontends/desktop/views/filing-event-dialog.ts:112
 msgid "Object by (YYYY-MM-DD), empty = estimated"
 msgstr "Einspruch bis (JJJJ-MM-TT), leer = geschätzt"
 
-#: src/frontends/desktop/views/filing-event-dialog.ts:114
+#: src/frontends/desktop/views/filing-event-dialog.ts:112
 msgid "Deadline (YYYY-MM-DD)"
 msgstr "Frist (JJJJ-MM-TT)"
 
-#: src/frontends/desktop/views/filing-event-dialog.ts:132
-#: src/frontends/desktop/views/frist-erledigen-dialog.ts:106
+#: src/frontends/desktop/views/filing-event-dialog.ts:130
+#: src/frontends/desktop/views/frist-erledigen-dialog.ts:107
 msgid ""
 "The amount is not a number — please check (comma as the decimal separator)."
 msgstr "Betrag ist keine Zahl — bitte prüfen (Komma als Dezimaltrennzeichen)."
 
-#: src/frontends/desktop/views/filing-event-dialog.ts:149
+#: src/frontends/desktop/views/filing-event-dialog.ts:147
 msgid "Recorded"
 msgstr "Erfasst"
 
-#: src/frontends/desktop/views/filing-event-dialog.ts:157
+#: src/frontends/desktop/views/filing-event-dialog.ts:155
 msgid "Delete this entry?"
 msgstr "Diesen Eintrag löschen?"
 
-#: src/frontends/desktop/views/filing-event-dialog.ts:159
+#: src/frontends/desktop/views/filing-event-dialog.ts:157
 msgid ""
 "The document stays attached to the tax return. An entry you have dealt with "
 "is better marked as done."
@@ -11988,17 +11988,17 @@ msgstr ""
 "Das Dokument bleibt der Erklärung zugeordnet. Einen erledigten Eintrag "
 "besser als erledigt markieren."
 
-#: src/frontends/desktop/views/filing-event-dialog.ts:164
+#: src/frontends/desktop/views/filing-event-dialog.ts:162
 msgid "Deleted"
 msgstr "Gelöscht"
 
-#: src/frontends/desktop/views/filing-event-dialog.ts:170
-#: src/frontends/desktop/views/frist-erledigen-dialog.ts:101
+#: src/frontends/desktop/views/filing-event-dialog.ts:168
+#: src/frontends/desktop/views/frist-erledigen-dialog.ts:102
 msgid "The date must be in the format YYYY-MM-DD."
 msgstr "Datum muss im Format JJJJ-MM-TT stehen."
 
-#: src/frontends/desktop/views/filing-event-dialog.ts:178
-#: src/frontends/desktop/views/frist-erledigen-dialog.ts:137
+#: src/frontends/desktop/views/filing-event-dialog.ts:176
+#: src/frontends/desktop/views/frist-erledigen-dialog.ts:139
 msgid "Could not record: {error}"
 msgstr "Konnte nicht erfassen: {error}"
 
@@ -12241,7 +12241,8 @@ msgid "Loading deadlines …"
 msgstr "Lade Fristen …"
 
 #: src/frontends/desktop/views/fristen-view.blp:39
-#: src/frontends/desktop/views/fristen-view.ts:69
+#: src/frontends/desktop/views/fristen-view.ts:68
+#: src/frontends/desktop/views/fristen-view.ts:129
 msgid "Deadlines could not be loaded"
 msgstr "Fristen konnten nicht geladen werden"
 
@@ -12307,26 +12308,26 @@ msgstr "Belege mit Zahlungsstatus „offen“."
 msgid "No open items"
 msgstr "Keine offenen Posten"
 
-#: src/frontends/desktop/views/fristen-view.ts:99
+#: src/frontends/desktop/views/fristen-view.ts:90
 #: src/frontends/desktop/views/setup-assistant.blp:641
 #: src/frontends/desktop/views/transactions-view.ts:330
 #: src/frontends/desktop/widgets/ai-job-dialog.blp:97
 msgid "Done"
 msgstr "Fertig"
 
-#: src/frontends/desktop/views/fristen-view.ts:111
+#: src/frontends/desktop/views/fristen-view.ts:102
 msgid "Paid"
 msgstr "Bezahlt"
 
-#: src/frontends/desktop/views/fristen-view.ts:121
+#: src/frontends/desktop/views/fristen-view.ts:112
 msgid "Filed"
 msgstr "Abgegeben"
 
-#: src/frontends/desktop/views/fristen-view.ts:149
+#: src/frontends/desktop/views/fristen-view.ts:144
 msgid "Marked as done"
 msgstr "Als erledigt markiert"
 
-#: src/frontends/desktop/views/fristen-view.ts:152
+#: src/frontends/desktop/views/fristen-view.ts:147
 #: src/frontends/desktop/views/herleitung-dialog.ts:142
 #: src/frontends/desktop/views/projekt-detail-dialog.ts:289
 #: src/frontends/desktop/views/util.ts:63
@@ -12335,15 +12336,15 @@ msgstr "Als erledigt markiert"
 msgid "Could not save"
 msgstr "Konnte nicht speichern"
 
-#: src/frontends/desktop/views/frist-erledigen-dialog.ts:85
+#: src/frontends/desktop/views/frist-erledigen-dialog.ts:86
 msgid "Record as filed"
 msgstr "Als abgegeben erfassen"
 
-#: src/frontends/desktop/views/frist-erledigen-dialog.ts:85
+#: src/frontends/desktop/views/frist-erledigen-dialog.ts:86
 msgid "Record as paid"
 msgstr "Als bezahlt erfassen"
 
-#: src/frontends/desktop/views/frist-erledigen-dialog.ts:89
+#: src/frontends/desktop/views/frist-erledigen-dialog.ts:90
 msgid ""
 "The annual forms are filed by hand in Mein ELSTER — this only records that "
 "it happened, so the date stops nagging."
@@ -12351,50 +12352,50 @@ msgstr ""
 "Die Jahresformulare werden von Hand in Mein ELSTER abgegeben — hier wird nur "
 "festgehalten, dass es passiert ist, damit der Termin nicht weiter mahnt."
 
-#: src/frontends/desktop/views/frist-erledigen-dialog.ts:91
+#: src/frontends/desktop/views/frist-erledigen-dialog.ts:92
 msgid "Once the payment is recorded, the item leaves the open tax payments."
 msgstr ""
 "Wird die Zahlung erfasst, verschwindet der Posten aus den offenen "
 "Steuerzahlungen."
 
-#: src/frontends/desktop/views/frist-erledigen-dialog.ts:93
+#: src/frontends/desktop/views/frist-erledigen-dialog.ts:94
 msgid "Filed on (YYYY-MM-DD)"
 msgstr "Abgegeben am (JJJJ-MM-TT)"
 
-#: src/frontends/desktop/views/frist-erledigen-dialog.ts:93
+#: src/frontends/desktop/views/frist-erledigen-dialog.ts:94
 #: src/frontends/desktop/views/rechnung-bezahlt-dialog.blp:16
 msgid "Paid on (YYYY-MM-DD)"
 msgstr "Bezahlt am (JJJJ-MM-TT)"
 
-#: src/frontends/desktop/views/frist-erledigen-dialog.ts:94
+#: src/frontends/desktop/views/frist-erledigen-dialog.ts:95
 msgid "Declared amount"
 msgstr "Anmeldungssoll"
 
-#: src/frontends/desktop/views/frist-erledigen-dialog.ts:94
+#: src/frontends/desktop/views/frist-erledigen-dialog.ts:95
 msgid "Amount paid"
 msgstr "Gezahlter Betrag"
 
-#: src/frontends/desktop/views/frist-erledigen-dialog.ts:95
+#: src/frontends/desktop/views/frist-erledigen-dialog.ts:96
 msgid "Transfer ticket"
 msgstr "Transferticket"
 
-#: src/frontends/desktop/views/frist-erledigen-dialog.ts:95
+#: src/frontends/desktop/views/frist-erledigen-dialog.ts:96
 msgid "Payment receipt"
 msgstr "Zahlungsbeleg"
 
-#: src/frontends/desktop/views/frist-erledigen-dialog.ts:117
+#: src/frontends/desktop/views/frist-erledigen-dialog.ts:118
 msgid "Transfer ticket: {reference}"
 msgstr "Transferticket: {reference}"
 
-#: src/frontends/desktop/views/frist-erledigen-dialog.ts:117
+#: src/frontends/desktop/views/frist-erledigen-dialog.ts:118
 msgid "Receipt: {reference}"
 msgstr "Beleg: {reference}"
 
-#: src/frontends/desktop/views/frist-erledigen-dialog.ts:134
+#: src/frontends/desktop/views/frist-erledigen-dialog.ts:136
 msgid "Recorded as filed"
 msgstr "Als abgegeben erfasst"
 
-#: src/frontends/desktop/views/frist-erledigen-dialog.ts:134
+#: src/frontends/desktop/views/frist-erledigen-dialog.ts:136
 msgid "Recorded as paid"
 msgstr "Als bezahlt erfasst"
 
@@ -12427,11 +12428,11 @@ msgid_plural "in {n} days"
 msgstr[0] "in {n} Tag"
 msgstr[1] "in {n} Tagen"
 
-#: src/frontends/desktop/views/gegenpruefung-row.ts:29
+#: src/frontends/desktop/views/gegenpruefung-row.ts:30
 msgid "expected {amount} €"
 msgstr "erwartet {amount} €"
 
-#: src/frontends/desktop/views/gegenpruefung-row.ts:30
+#: src/frontends/desktop/views/gegenpruefung-row.ts:31
 msgid "actual {amount} €"
 msgstr "ist {amount} €"
 
@@ -15646,23 +15647,23 @@ msgstr "Steuer-Themen"
 msgid "Calculation"
 msgstr "Berechnung"
 
-#: src/frontends/desktop/views/steuererklaerung-view.ts:115
+#: src/frontends/desktop/views/steuererklaerung-view.ts:119
 msgid "The tax return could not be checked"
 msgstr "Steuererklärung konnte nicht geprüft werden"
 
-#: src/frontends/desktop/views/steuererklaerung-view.ts:144
+#: src/frontends/desktop/views/steuererklaerung-view.ts:148
 msgid "Tax return {year}"
 msgstr "Steuererklärung {year}"
 
-#: src/frontends/desktop/views/steuererklaerung-view.ts:145
+#: src/frontends/desktop/views/steuererklaerung-view.ts:149
 msgid "Ready to file"
 msgstr "Abgabebereit"
 
-#: src/frontends/desktop/views/steuererklaerung-view.ts:145
+#: src/frontends/desktop/views/steuererklaerung-view.ts:149
 msgid "Not yet ready to file"
 msgstr "Noch nicht abgabebereit"
 
-#: src/frontends/desktop/views/steuererklaerung-view.ts:152
+#: src/frontends/desktop/views/steuererklaerung-view.ts:156
 msgid ""
 "Estimate — check PDF + E10 XML; filing via ELSTER direct submission (release "
 "required) or web form"
@@ -15670,7 +15671,7 @@ msgstr ""
 "Schätzung — Prüf-PDF + E10-XML; Abgabe via ELSTER-Direktversand (Freigabe "
 "erforderlich) oder Web-Formular"
 
-#: src/frontends/desktop/views/steuererklaerung-view.ts:154
+#: src/frontends/desktop/views/steuererklaerung-view.ts:158
 msgid ""
 "{done}/{total} forms · check PDF as a template — type the figures into Mein "
 "ELSTER"
@@ -15678,7 +15679,7 @@ msgstr ""
 "{done}/{total} Formulare · Prüf-PDF als Vorlage — Werte in Mein ELSTER "
 "eintragen"
 
-#: src/frontends/desktop/views/steuererklaerung-view.ts:163
+#: src/frontends/desktop/views/steuererklaerung-view.ts:167
 msgid "{n} cross-check with an error — resolve before filing."
 msgid_plural "{n} cross-checks with errors — resolve before filing."
 msgstr[0] "{n} Querprüfung(en) mit Fehler — vor Abgabe klären."
@@ -15742,23 +15743,23 @@ msgstr "Keine offenen Punkte in diesem Schritt."
 msgid "Also check manually"
 msgstr "Zusätzlich manuell prüfen"
 
-#: src/frontends/desktop/views/steuer-schritt.ts:20
+#: src/frontends/desktop/views/steuer-schritt.ts:21
 msgid "{ok} ok · {warn} warning(s) · {error} error(s)"
 msgstr "{ok} ok · {warn} Warnung(en) · {error} Fehler"
 
-#: src/frontends/desktop/views/steuer-schritt.ts:21
+#: src/frontends/desktop/views/steuer-schritt.ts:22
 msgid "not ready to file until the errors are resolved."
 msgstr "nicht abgabebereit, bis die Fehler geklärt sind."
 
-#: src/frontends/desktop/views/steuer-schritt.ts:22
+#: src/frontends/desktop/views/steuer-schritt.ts:23
 msgid "check the warnings before filing."
 msgstr "Warnungen vor der Abgabe prüfen."
 
-#: src/frontends/desktop/views/steuer-schritt.ts:23
+#: src/frontends/desktop/views/steuer-schritt.ts:24
 msgid "no discrepancies found."
 msgstr "keine Abweichungen gefunden."
 
-#: src/frontends/desktop/views/steuer-schritt.ts:63
+#: src/frontends/desktop/views/steuer-schritt.ts:64
 msgid "Cross-checks"
 msgstr "Querprüfungen"
 
@@ -16253,7 +16254,7 @@ msgid "Save the VAT advance return as XML for the Mein ELSTER upload"
 msgstr "Umsatzsteuer-Voranmeldung als XML für den Mein-ELSTER-Upload speichern"
 
 #: src/frontends/desktop/views/ustva-quartal.blp:24
-#: src/frontends/desktop/views/ustva-quartal.ts:139
+#: src/frontends/desktop/views/ustva-quartal.ts:138
 msgid "Load rates"
 msgstr "Kurse laden"
 
@@ -16281,38 +16282,38 @@ msgstr "Zahllast (Kz 83)"
 msgid "Missing BMF conversion rates"
 msgstr "Fehlende BMF-Umrechnungskurse"
 
-#: src/frontends/desktop/views/ustva-quartal.ts:100
+#: src/frontends/desktop/views/ustva-quartal.ts:99
 msgid ""
 "Load the missing BMF conversion rates ({rates}) from "
 "bundesfinanzministerium.de"
 msgstr ""
 "Fehlende BMF-Umrechnungskurse ({rates}) von bundesfinanzministerium.de laden"
 
-#: src/frontends/desktop/views/ustva-quartal.ts:103
+#: src/frontends/desktop/views/ustva-quartal.ts:102
 msgid "“Load rates” fetches them from the Bundesfinanzministerium."
 msgstr "„Kurse laden“ holt sie vom Bundesfinanzministerium."
 
-#: src/frontends/desktop/views/ustva-quartal.ts:110
+#: src/frontends/desktop/views/ustva-quartal.ts:109
 msgid "{n} outgoing"
 msgstr "{n} Ausgang"
 
-#: src/frontends/desktop/views/ustva-quartal.ts:110
+#: src/frontends/desktop/views/ustva-quartal.ts:109
 msgid "{n} incoming"
 msgstr "{n} Eingang"
 
-#: src/frontends/desktop/views/ustva-quartal.ts:114
+#: src/frontends/desktop/views/ustva-quartal.ts:113
 msgid "Outgoing"
 msgstr "Ausgang"
 
-#: src/frontends/desktop/views/ustva-quartal.ts:115
+#: src/frontends/desktop/views/ustva-quartal.ts:114
 msgid "Incoming"
 msgstr "Eingang"
 
-#: src/frontends/desktop/views/ustva-quartal.ts:120
+#: src/frontends/desktop/views/ustva-quartal.ts:119
 msgid "{n} invoices settled by offset"
 msgstr "{n} Rechnungen durch Verrechnung beglichen"
 
-#: src/frontends/desktop/views/ustva-quartal.ts:136
+#: src/frontends/desktop/views/ustva-quartal.ts:135
 msgid "Loading …"
 msgstr "Lade …"
 

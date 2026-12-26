@@ -460,7 +460,7 @@ export interface PreloadedDocs {
 
 /**
  * Aggregate all four quarters of a reporting year from one base ELSTER config (async; fetches
- * Paperless per quarter, concurrently). Shared by the native app (app/data/ustva.ts) and the web
+ * Paperless per quarter, concurrently). Shared by the native app (core/presenters/ustva.ts) and the web
  * (web/data.ts) so both front-ends show the identical USt-VA. `business_start_date` on the config
  * clamps quarters before the business existed to empty.
  */

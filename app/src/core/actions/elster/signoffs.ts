@@ -26,12 +26,8 @@ import {
     type FilingSnapshot,
 } from '@steuererklaerung/store';
 import { loadPaperlessConfig } from '../../config/index.ts';
-import {
-    computeCrossChecks,
-    summarizeCrossChecks,
-    type CrossCheckResult,
-    type CrossCheckSummary,
-} from './cross-checks.ts';
+import { computeCrossChecks, type CrossCheckResult } from './cross-checks.ts';
+import { summarizeCrossChecks, type CrossCheckSummary } from '../../elster/cross-check-summary.ts';
 import { computeInputFingerprint } from './fingerprint.ts';
 import { ustvaPeriode } from '../../elster/frei-verfuegbar.ts';
 import { _, fmt } from '../../lib/i18n.ts';

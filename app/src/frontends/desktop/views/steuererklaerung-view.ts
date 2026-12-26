@@ -10,15 +10,19 @@ import Adw from '@girs/adw-1';
 import GObject from '@girs/gobject-2.0';
 import type Gtk from '@girs/gtk-4.0';
 
-import {
-    summarizeCrossChecks,
-    type CrossCheckResult,
-    type CrossCheckStatus,
-    type CrossCheckSummary,
-} from '../../../core/actions/elster/cross-checks.ts';
+import type { CrossCheckResult } from '../../../core/actions/elster/cross-checks.ts';
 import type { EstWaterfallRow } from '../../../core/actions/elster/est.ts';
 import type { StepStatus, TaxReturnPlan, WizardStep } from '../../../core/actions/elster/wizard.ts';
-import { snapshotFormsFromPlan, ustvaTargetsForYear, type SubmissionTarget } from '../data/submission.ts';
+import {
+    summarizeCrossChecks,
+    type CrossCheckStatus,
+    type CrossCheckSummary,
+} from '../../../core/elster/cross-check-summary.ts';
+import {
+    snapshotFormsFromPlan,
+    ustvaTargetsForYear,
+    type SubmissionTarget,
+} from '../../../core/elster/submission-targets.ts';
 import type { AppEntity } from '../entities.ts';
 import { _, _n, fmt } from '../i18n.ts';
 import { reads } from '../read/index.ts';

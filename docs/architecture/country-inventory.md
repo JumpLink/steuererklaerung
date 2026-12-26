@@ -29,13 +29,13 @@ Counts: ~34 files are DE-tax-specific (own the whole file), ~12 contain a DE-tax
 | Tab hub Steuer: Tax return / Assistant / EÜR / Annexes / USt-VA / Tax account | `views/tab-hub.ts:120-128` (`estOnly`, `businessOnly` flags) | per-tab flags |
 | EÜR view | `views/steuer-view.ts` (74 hits), `.blp` | businessOnly |
 | Anlagen (Anlage EÜR/AVEÜR/…) | `views/anlagen-view.ts` | businessOnly |
-| USt-VA view | `views/ustva-view.ts`, `data/ustva.ts` | businessOnly |
+| USt-VA view | `views/ustva-view.ts`, `core/presenters/ustva.ts` | businessOnly |
 | Steuerkonto | `views/steuerkonto-view.ts`, `.blp` | businessOnly |
 | Steuererklärung (Return, Kz lines, Vordruck) | `views/steuererklaerung-view.ts`, `.blp` | always in hub |
 | ESt Assistent | `views/steuer-assistent-view.ts`, `assistent-panel.ts` (EST_EXAMPLES) | estOnly |
-| Absenden (submit to ELSTER) | `views/absenden-section.ts`, `absenden-dialog.ts`, `data/submission.ts` | – |
+| Absenden (submit to ELSTER) | `views/absenden-section.ts`, `absenden-dialog.ts`, `data/submission.ts`, `core/presenters/absenden.ts` | – |
 | Vor-Abgabe checklist, Herleitung drill-down, Frist-erledigen | `views/vor-abgabe-group.ts`, `views/herleitung-dialog.ts`, `views/frist-erledigen-dialog.ts` | – |
-| Fristen view (tax deadlines + open items) | `views/fristen-view.ts`, `data/fristen.ts` | **explicitly not entity-scoped** (nav.ts:67 comment). Mixed: open items are country-neutral, Steuertermine are DE |
+| Fristen view (tax deadlines + open items) | `views/fristen-view.ts`, `read/queries.ts` (`fristenQuery`) | **explicitly not entity-scoped** (nav.ts:67 comment). Mixed: open items are country-neutral, Steuertermine are DE |
 
 ### 1b. Settings rows (`views/einstellungen-view.ts:310-380`, `views/einstellungen/*`)
 

@@ -7,7 +7,8 @@ import { api } from '../lib/api.ts';
 import { esc, eur } from '../lib/format.ts';
 import type { TaxReturnPlan } from '../../../../core/actions/elster/wizard.ts';
 import type { EstThemeCard, EstWaterfallRow } from '../../../../core/actions/elster/est.ts';
-import type { CrossCheckResult, CrossCheckSummary } from '../../../../core/actions/elster/cross-checks.ts';
+import type { CrossCheckResult } from '../../../../core/actions/elster/cross-checks.ts';
+import type { CrossCheckSummary } from '../../../../core/elster/cross-check-summary.ts';
 
 type Step = TaxReturnPlan['steps'][number];
 const STEP_ICON = { ok: '✓', warn: '⚠', blocked: '✗', info: 'ⓘ' } as const;

@@ -33,11 +33,8 @@ import { listOffeneSteuerzahlungen } from '../../core/actions/steuerzahlungen.ts
 import { aggregateUstvaYear, type UstvaYearQuarter } from '../../core/elster/ustva-aggregate.ts';
 import { vorsteuerKorrekturenDesJahres } from '../../core/actions/erstattungen.ts';
 import { buildUstvaPortalUpload } from '../../core/elster/ustva-xml.ts';
-import {
-    evaluateCrossChecks,
-    summarizeCrossChecks,
-    type CrossCheckInputs,
-} from '../../core/actions/elster/cross-checks.ts';
+import { evaluateCrossChecks, type CrossCheckInputs } from '../../core/actions/elster/cross-checks.ts';
+import { summarizeCrossChecks } from '../../core/elster/cross-check-summary.ts';
 import { describeMcpTools, type McpGroupTools } from '../mcp/server.ts';
 import { registerApiRoutes, type EntityMeta, type MetaInfo } from './routes.ts';
 import { registerAccountRoutes } from './account-routes.ts';

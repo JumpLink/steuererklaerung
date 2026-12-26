@@ -25,15 +25,9 @@
     "frontends/desktop/data/elster-secret.ts": [
         "core/secrets/store.ts"
     ],
-    "frontends/desktop/data/filings.ts": [
-        "core/actions/filings.ts",
-        "core/actions/steuerzahlungen.ts"
-    ],
-    "frontends/desktop/data/fristen.ts": [
-        "core/actions/filing-events.ts",
-        "core/actions/fristen.ts",
-        "core/actions/steuertermine.ts",
-        "core/actions/steuerzahlungen.ts"
+    "frontends/desktop/data/eric.ts": [
+        "core/actions/elster/eric-status.ts",
+        "core/elster/eds-envelope.ts"
     ],
     "frontends/desktop/data/link-candidates.ts": [
         "core/actions/link-candidates.ts"
@@ -44,18 +38,6 @@
     "frontends/desktop/data/settings.ts": [
         "core/config/accessors.ts",
         "core/config/index.ts"
-    ],
-    "frontends/desktop/data/submission.ts": [
-        "core/actions/elster/portal-xml.ts",
-        "core/actions/elster/submission-overview.ts",
-        "core/commands/catalog/index.ts",
-        "core/vault/manage.ts",
-        "core/vault/send.ts"
-    ],
-    "frontends/desktop/data/ustva.ts": [
-        "core/actions/elster/ustva.ts",
-        "core/actions/erstattungen.ts",
-        "core/elster/ustva-aggregate.ts"
     ],
     "frontends/desktop/device-service.ts": [
         "core/devices/index.ts"
@@ -114,6 +96,7 @@
         "core/actions/steuerzahlungen.ts"
     ],
     "frontends/desktop/views/datenschutz-dialog.ts": [
+        "core/actions/elster/eric-status.ts",
         "core/actions/elster/privacy-ack.ts",
         "core/paths.ts"
     ],
@@ -166,13 +149,6 @@
     "frontends/desktop/views/eric-bereich.ts": [
         "core/paths.ts"
     ],
-    "frontends/desktop/views/filing-event-dialog.ts": [
-        "@steuererklaerung/store",
-        "core/actions/filing-events.ts"
-    ],
-    "frontends/desktop/views/fristen-view.ts": [
-        "core/actions/filing-events.ts"
-    ],
     "frontends/desktop/views/konten-view.ts": [
         "core/actions/check-apis.ts",
         "core/presenters/konten.ts"
@@ -222,9 +198,6 @@
     ],
     "frontends/desktop/views/steuer-thema-group.ts": [
         "core/actions/elster/est-intake.ts"
-    ],
-    "frontends/desktop/views/steuererklaerung-view.ts": [
-        "core/actions/elster/cross-checks.ts"
     ],
     "frontends/desktop/views/support-dialog.ts": [
         "core/config/support-prompt.ts"

@@ -104,7 +104,7 @@ function receivedState(dir: string): VaultState & { vaultId: string } {
 
 /** Let the main device answer a read. It uses its own ERiC, certificate and PIN. */
 export async function askMainDevice(
-    action: ActionDefinition,
+    action: Pick<ActionDefinition, 'name' | 'schemaVersion'>,
     input: Input,
     origin: CommandOrigin,
     { dir = devicesDir(), waitMs }: CopyPlace & { waitMs?: number } = {},

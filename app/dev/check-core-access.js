@@ -15,7 +15,7 @@ const CORE = join(SRC, 'core');
 const LIST = join(ROOT, 'dev/core-access.json');
 
 /** Modules only a computer has. The store is SQLite. */
-const COMPUTER = /^(?:node:|gi:|@gjsify\/|@steuererklaerung\/store$|koffi$|@anthropic-ai\/)/;
+const COMPUTER = /^(?:node:|gi:|@gjsify\/|@steuererklaerung\/(?:store|eric)$|koffi$|@anthropic-ai\/)/;
 const STORE = '@steuererklaerung/store';
 /** The two ways themselves: another build puts its own transport in their place. */
 const WAYS = new Set(['core/commands/catalog/run.ts']);

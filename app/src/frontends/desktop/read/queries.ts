@@ -47,7 +47,16 @@ import {
 } from '../../../core/presenters/belege.ts';
 import type { EnrichedTxData } from '../../../core/presenters/buchungen.ts';
 import type { FigureExplanation, FigureRef } from '../../../core/actions/elster/explain.ts';
-import { buildSubmissionOverview, type SubmissionTarget } from '../../../core/actions/elster/submission-overview.ts';
+import { buildUstvaPortalXml } from '../../../core/actions/elster/portal-xml.ts';
+import { ericPlatformSupported } from '../../../core/actions/elster/eric-status.ts';
+import { buildSubmissionOverview } from '../../../core/actions/elster/submission-overview.ts';
+import { filingChoices, listFilingEvents } from '../../../core/actions/filing-events.ts';
+import { listOpenItems } from '../../../core/actions/fristen.ts';
+import { listSteuertermine } from '../../../core/actions/steuertermine.ts';
+import { listOffeneSteuerzahlungen } from '../../../core/actions/steuerzahlungen.ts';
+import type { SubmissionTarget } from '../../../core/elster/submission-targets.ts';
+import { sendingDevice } from '../../../core/presenters/absenden.ts';
+import { loadUstvaYear, ustvaQuarterXml } from '../../../core/presenters/ustva.ts';
 import { doppelzahlungHinweisCounts } from '../../../core/actions/invoices/doppelzahlung.ts';
 import { loadVorAbgabeHinweise } from '../../../core/presenters/hinweise.ts';
 import { contractDeadlinesIcs } from '../../../core/actions/contracts.ts';
@@ -77,7 +86,15 @@ import { buildProjectTimeDraft, listOpenTimeForInvoice } from '../../../core/act
 import { loadScheduleForm } from '../../../core/presenters/wiederkehrend.ts';
 import { loadTimeView } from '../../../core/presenters/zeiten.ts';
 import { abgabeWarnungen } from '../../../core/invoices/doppelzahlung-text.ts';
-import type { AbsendenData, PruefblattForm, SteuerData, SteuererklaerungData, TransaktionenData } from './models.ts';
+import { guard } from '../worker/reply.ts';
+import type {
+    AbsendenData,
+    FristenData,
+    PruefblattForm,
+    SteuerData,
+    SteuererklaerungData,
+    TransaktionenData,
+} from './models.ts';
 
 export function homeQuery(session: PresenterSession, entity: EntityModel, year: number) {
     return loadHome(session, entity, year);
@@ -159,21 +176,38 @@ export async function steuererklaerungQuery(
     return { plan, checks };
 }
 
-/** Absenden: filing state per form, double-payment warnings and the findings to clear before filing. */
+/**
+ * Fristen: what the tax office wrote, what is open, what is due and what was filed but not paid. Every part
+ * answers for itself: the open documents need Paperless, and without it the tax dates still have to show.
+ */
+export async function fristenQuery(): Promise<FristenData> {
+    const [letters, openItems, dates, payments] = await Promise.all([
+        guard(async () => listFilingEvents({ open: true })),
+        guard(() => listOpenItems()),
+        guard(async () => listSteuertermine()),
+        guard(async () => listOffeneSteuerzahlungen()),
+    ]);
+    return { letters, openItems, dates, payments };
+}
+
+/** Absenden: filing state per form, who sends, double-payment warnings and the findings to clear before filing. */
 export async function absendenQuery(
     session: PresenterSession,
     entity: EntityModel,
     year: number,
     targets: readonly SubmissionTarget[],
 ): Promise<AbsendenData> {
-    const overview = await buildSubmissionOverview(entity.id, year, targets);
+    const [overview, sender] = await Promise.all([
+        buildSubmissionOverview(entity.id, year, targets),
+        sendingDevice(entity.id),
+    ]);
     const counts = await doppelzahlungHinweisCounts(entity.id, year);
     // The findings are an extra: a failure must not hide the filing state.
     const hinweise = await loadVorAbgabeHinweise(session, entity, year).catch((err: unknown) => {
         console.error(`[app] Vor der Abgabe: ${err instanceof Error ? err.message : String(err)}`);
         return [];
     });
-    return { overview, warnings: abgabeWarnungen(counts), hinweise };
+    return { overview, ericSupported: ericPlatformSupported(), sender, warnings: abgabeWarnungen(counts), hinweise };
 }
 
 export function figureExplanationQuery(
@@ -249,7 +283,9 @@ export const queries = {
     erstattungFrage,
     euerCategories: euerCategoriesQuery,
     figureExplanation: figureExplanationQuery,
+    filingChoices: local(filingChoices),
     freiVerfuegbar: freiVerfuegbarQuery,
+    fristen: fristenQuery,
     home: homeQuery,
     invoice: local(findInvoice),
     invoiceDetail: local(loadInvoiceDetail),
@@ -285,6 +321,9 @@ export const queries = {
     steuerkonto: loadSteuerkonto,
     time: local(loadTimeView),
     transaktionen: transaktionenQuery,
+    ustva: local(loadUstvaYear),
+    ustvaPortalXml: local(buildUstvaPortalXml),
+    ustvaQuarterXml: local(ustvaQuarterXml),
     vorAbgabeHinweise: loadVorAbgabeHinweise,
     zuPruefen: loadZuPruefen,
 };

@@ -10,6 +10,7 @@ import type Gtk from '@girs/gtk-4.0';
 
 import { runAction } from '../../../core/commands/catalog/run.ts';
 import { eur } from '../../../core/lib/format.ts';
+import type { SendingDevice } from '../../../core/presenters/absenden.ts';
 import {
     captureSnapshot,
     keyringAvailable,
@@ -19,14 +20,13 @@ import {
     sendLive,
     sendTest,
     storeElsterPin,
-    ustvaPortalXml,
     validateSnapshot,
     type FormSubmissionState,
-    type SendingDevice,
 } from '../data/submission.ts';
 import type { AppEntity } from '../entities.ts';
 import { errorText } from '../error-text.ts';
 import { _, _n, fmt } from '../i18n.ts';
+import { reads } from '../read/index.ts';
 import { showToast } from '../toast.ts';
 import { promptLiveSend, promptRelease, promptTestSend, type SendDefaults } from './absenden-dialog.ts';
 import { BhAbsendenErfolgDialog } from './absenden-erfolg-dialog.ts';
@@ -56,7 +56,7 @@ export class AbsendenAktionen {
 
     async saveXml({ title, period }: FormSubmissionState): Promise<void> {
         try {
-            const { filename, bytes } = await ustvaPortalXml(this.entity, this.year, period);
+            const { filename, bytes } = await reads.ustvaPortalXml(this.entity.id, this.year, period);
             saveFileViaDialog(this.section, filename, bytes, fmt(_('{form} XML'), { form: title }));
         } catch (err) {
             await errorDialog(this.section, _('XML not available'), errorText(err));

@@ -10,6 +10,12 @@ import type { TaxReturnPlan } from '../../../core/actions/elster/wizard.ts';
 import type { CrossCheckResult } from '../../../core/actions/elster/cross-checks.ts';
 import type { SubmissionOverview } from '../../../core/actions/elster/submission-overview.ts';
 import type { YearHinweis } from '../../../core/actions/elster/hinweise.ts';
+import type { FilingEventItem } from '../../../core/actions/filing-events.ts';
+import type { OpenItem } from '../../../core/actions/fristen.ts';
+import type { SteuerTermin } from '../../../core/elster/steuertermine.ts';
+import type { OffeneSteuerzahlung } from '../../../core/elster/steuerzahlungen.ts';
+import type { SendingDevice } from '../../../core/presenters/absenden.ts';
+import type { Reply } from '../worker/reply.ts';
 
 /** The Transaktionen page: the bookings plus, for a business entity, the project of each. */
 export interface TransaktionenData {
@@ -39,8 +45,20 @@ export interface SteuererklaerungData {
 /** The Absenden section: the per-form filing state plus what to clear before filing. */
 export interface AbsendenData {
     overview: SubmissionOverview;
+    /** There is an ERiC for the processor of this device, installed or not. */
+    ericSupported: boolean;
+    /** Null when this device sends itself. */
+    sender: SendingDevice | null;
     warnings: string[];
     hinweise: YearHinweis[];
+}
+
+/** The Fristen page: every part with its rows, or with why it has none. */
+export interface FristenData {
+    letters: Reply<FilingEventItem[]>;
+    openItems: Reply<OpenItem[]>;
+    dates: Reply<SteuerTermin[]>;
+    payments: Reply<OffeneSteuerzahlung[]>;
 }
 
 /** The forms that have a check sheet; the USt-VA has none. */
