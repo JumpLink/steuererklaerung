@@ -1,0 +1,55 @@
+using Gtk 4.0;
+
+// One finding as a card. hinweis-karte.ts adds what can be done about it.
+template $BhHinweisKarte: Gtk.Box {
+  margin-top: 6;
+
+  styles [
+    "card",
+  ]
+
+  Gtk.Box body {
+    orientation: vertical;
+    spacing: 6;
+    margin-top: 12;
+    margin-bottom: 12;
+    margin-start: 14;
+    margin-end: 14;
+
+    Gtk.Box {
+      spacing: 8;
+
+      Gtk.Image icon {
+        valign: start;
+      }
+
+      Gtk.Label title {
+        xalign: 0;
+        hexpand: true;
+        wrap: true;
+
+        styles [
+          "heading",
+        ]
+      }
+
+      Gtk.Label reference {
+        valign: start;
+
+        styles [
+          "caption",
+          "dim-label",
+        ]
+      }
+    }
+
+    Gtk.Label text {
+      xalign: 0;
+      wrap: true;
+
+      styles [
+        "dim-label",
+      ]
+    }
+  }
+}

@@ -1,0 +1,60 @@
+using Gtk 4.0;
+using Adw 1;
+
+// Record that a return was filed or a tax was paid. The words differ, see frist-erledigen-dialog.ts.
+template $BhFristErledigenDialog: Adw.Dialog {
+  content-width: 500;
+  content-height: 480;
+
+  child: Adw.ToolbarView {
+    [top]
+    Adw.HeaderBar {}
+
+    content: Gtk.ScrolledWindow {
+      hexpand: true;
+      vexpand: true;
+
+      child: Gtk.Box {
+        orientation: vertical;
+        spacing: 18;
+        margin-top: 12;
+        margin-bottom: 12;
+        margin-start: 16;
+        margin-end: 16;
+
+        Adw.PreferencesGroup deadline {
+          Adw.EntryRow date {}
+
+          Adw.EntryRow amount {}
+
+          Adw.EntryRow reference {}
+
+          Adw.EntryRow note {
+            title: C_("project", "Note");
+          }
+        }
+
+        Adw.Banner banner {}
+      };
+    };
+
+    [bottom]
+    Gtk.Box {
+      halign: end;
+      margin-top: 10;
+      margin-bottom: 12;
+      margin-start: 12;
+      margin-end: 12;
+
+      Gtk.Button {
+        label: _("Record");
+        clicked => $_onSave();
+
+        styles [
+          "suggested-action",
+          "pill",
+        ]
+      }
+    }
+  };
+}

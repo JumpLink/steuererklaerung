@@ -1,0 +1,25 @@
+using Gtk 4.0;
+
+// One doubt about the installed ERiC.
+template $BhAbsendenNotice: Gtk.Box {
+  spacing: 10;
+
+  Gtk.Image {
+    icon-name: "dialog-warning-symbolic";
+    valign: start;
+
+    styles [
+      "warning",
+    ]
+  }
+
+  Gtk.Label text {
+    wrap: true;
+    xalign: 0;
+    hexpand: true;
+
+    styles [
+      "caption",
+    ]
+  }
+}

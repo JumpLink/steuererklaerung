@@ -1,0 +1,114 @@
+using Gtk 4.0;
+using Adw 1;
+
+// Certificate and PIN for one transmission, a test or a binding one. The window buttons are hidden, so there is
+// exactly one way to cancel and one to send; sending stays off until everything it needs is filled in.
+template $BhAbsendenDialog: Adw.Dialog {
+  content-width: 520;
+  closed => $_onCancel();
+
+  child: Adw.ToolbarView {
+    [top]
+    Adw.HeaderBar {
+      show-start-title-buttons: false;
+      show-end-title-buttons: false;
+
+      [start]
+      Gtk.Button {
+        label: _("Cancel");
+        clicked => $_onCancel();
+      }
+
+      [end]
+      Gtk.Button send {
+        sensitive: false;
+        clicked => $_onSend();
+
+        styles [
+          "suggested-action",
+        ]
+      }
+    }
+
+    content: Gtk.Box {
+      orientation: vertical;
+      spacing: 14;
+      margin-top: 14;
+      margin-bottom: 14;
+      margin-start: 14;
+      margin-end: 14;
+
+      Gtk.Box {
+        styles [
+          "card",
+        ]
+
+        Gtk.Box {
+          spacing: 10;
+          margin-top: 12;
+          margin-bottom: 12;
+          margin-start: 12;
+          margin-end: 12;
+
+          Gtk.Image warning_icon {
+            valign: start;
+          }
+
+          Gtk.Label warning {
+            wrap: true;
+            xalign: 0;
+
+            styles [
+              "caption",
+            ]
+          }
+        }
+      }
+
+      // Doubts about the installed ERiC (absenden-notice.blp). They never stop the send.
+      Gtk.Box notices {
+        orientation: vertical;
+        spacing: 14;
+        visible: false;
+      }
+
+      Gtk.Label summary {
+        xalign: 0;
+        visible: false;
+
+        styles [
+          "heading",
+        ]
+      }
+
+      Adw.PreferencesGroup credentials {
+        Adw.EntryRow keystore {
+          title: _("Keystore path (.pfx/.p12)");
+          changed => $_onChanged();
+
+          [suffix]
+          Gtk.Button {
+            icon-name: "document-open-symbolic";
+            valign: center;
+            tooltip-text: _("Choose a file");
+            clicked => $_onBrowse();
+
+            styles [
+              "flat",
+            ]
+          }
+        }
+
+        Adw.PasswordEntryRow pin {
+          title: _("Keystore PIN");
+          changed => $_onChanged();
+        }
+
+        Adw.SwitchRow save_pin {
+          title: _("Keep the PIN in the keyring");
+          visible: false;
+        }
+      }
+    };
+  };
+}

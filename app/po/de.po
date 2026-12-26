@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eu.jumplink.Steuererklaerung\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/steuererklaerung/issues\n"
-"POT-Creation-Date: 2026-12-26 08:12+0100\n"
+"POT-Creation-Date: 2026-12-26 08:25+0100\n"
 "PO-Revision-Date: 2026-10-09 19:00+0200\n"
 "Last-Translator: Steuererklärung contributors\n"
 "Language-Team: German\n"
@@ -237,7 +237,7 @@ msgstr "Verwerfen"
 #: src/frontends/desktop/views/einstellungen/klassifizierung.ts:223
 #: src/frontends/desktop/views/einstellungen/klassifizierung.ts:317
 #: src/frontends/desktop/views/einstellungen/klassifizierung.ts:422
-#: src/frontends/desktop/views/filing-event-dialog.ts:130
+#: src/frontends/desktop/views/filing-event-dialog.blp:83
 #: src/frontends/desktop/views/kontakt-form-dialog.blp:60
 #: src/frontends/desktop/views/kontakt-form-dialog.ts:103
 #: src/frontends/desktop/views/konten-view.ts:990
@@ -289,13 +289,13 @@ msgstr "Die Seiten sind noch nicht gespeichert."
 #: ../app-android/app/ui/scan-view.ts:229
 #: src/frontends/desktop/fints-interaction.ts:58
 #: src/frontends/desktop/lotsman-panel.ts:169
-#: src/frontends/desktop/views/absenden-dialog.ts:81
-#: src/frontends/desktop/views/absenden-dialog.ts:292
+#: src/frontends/desktop/views/absenden-dialog.blp:18
 #: src/frontends/desktop/views/datenschutz-dialog.ts:78
 #: src/frontends/desktop/views/dialogs.ts:24
 #: src/frontends/desktop/views/einstellungen/land-steuer.ts:37
 #: src/frontends/desktop/views/entity-dialogs.ts:44
 #: src/frontends/desktop/views/entity-dialogs.ts:107
+#: src/frontends/desktop/views/freigabe-dialog.blp:11
 #: src/frontends/desktop/views/konten-view.ts:908
 #: src/frontends/desktop/views/konten-view.ts:989
 #: src/frontends/desktop/views/laufende-kosten-view.ts:303
@@ -2460,7 +2460,7 @@ msgstr "Abschlusszahlung"
 
 #: src/core/actions/elster/wizard.ts:203 src/core/actions/elster/wizard.ts:603
 #: src/frontends/desktop/views/absenden-section.ts:621
-#: src/frontends/desktop/views/erstattung-group.ts:95
+#: src/frontends/desktop/views/erstattung-group.ts:127
 #: src/frontends/desktop/views/steuer-view.ts:313
 msgid "Refund"
 msgstr "Erstattung"
@@ -7425,7 +7425,23 @@ msgstr "Fehler: {source} — {message}"
 msgid "Undo"
 msgstr "Rückgängig"
 
-#: src/frontends/desktop/views/absenden-dialog.ts:140
+#: src/frontends/desktop/views/absenden-dialog.blp:86
+msgid "Keystore path (.pfx/.p12)"
+msgstr "Keystore-Pfad (.pfx/.p12)"
+
+#: src/frontends/desktop/views/absenden-dialog.blp:93
+msgid "Choose a file"
+msgstr "Datei wählen"
+
+#: src/frontends/desktop/views/absenden-dialog.blp:103
+msgid "Keystore PIN"
+msgstr "Keystore-PIN"
+
+#: src/frontends/desktop/views/absenden-dialog.blp:108
+msgid "Keep the PIN in the keyring"
+msgstr "PIN im Schlüsselbund speichern"
+
+#: src/frontends/desktop/views/absenden-dialog.ts:132
 msgid ""
 "{device} sends it, with the certificate that is set up there. The PIN goes "
 "there encrypted, for this one submission, and is stored nowhere."
@@ -7434,36 +7450,20 @@ msgstr ""
 "verschlüsselt dorthin, gilt nur für diese eine Übermittlung und wird "
 "nirgends gespeichert."
 
-#: src/frontends/desktop/views/absenden-dialog.ts:142
+#: src/frontends/desktop/views/absenden-dialog.ts:134
 #: src/frontends/desktop/views/absenden-section.ts:109
 msgid "The main device"
 msgstr "Das Hauptgerät"
 
-#: src/frontends/desktop/views/absenden-dialog.ts:147
-msgid "Keystore path (.pfx/.p12)"
-msgstr "Keystore-Pfad (.pfx/.p12)"
-
-#: src/frontends/desktop/views/absenden-dialog.ts:152
-msgid "Choose a file"
-msgstr "Datei wählen"
-
-#: src/frontends/desktop/views/absenden-dialog.ts:155
+#: src/frontends/desktop/views/absenden-dialog.ts:179
 msgid "Choose the ELSTER keystore"
 msgstr "ELSTER-Keystore wählen"
 
-#: src/frontends/desktop/views/absenden-dialog.ts:166
-msgid "Keystore PIN"
-msgstr "Keystore-PIN"
-
-#: src/frontends/desktop/views/absenden-dialog.ts:179
-msgid "Keep the PIN in the keyring"
-msgstr "PIN im Schlüsselbund speichern"
-
-#: src/frontends/desktop/views/absenden-dialog.ts:225
+#: src/frontends/desktop/views/absenden-dialog.ts:209
 msgid "Test transmission"
 msgstr "Test-Übermittlung"
 
-#: src/frontends/desktop/views/absenden-dialog.ts:231
+#: src/frontends/desktop/views/absenden-dialog.ts:215
 msgid ""
 "Test transmission of “{form}” to the ELSTER clearing house — it is discarded "
 "there (Testmerker). Nothing is filed bindingly."
@@ -7471,17 +7471,17 @@ msgstr ""
 "Test-Übermittlung von „{form}“ an das ELSTER-Clearing-House — wird dort "
 "verworfen (Testmerker). Es wird nichts verbindlich abgegeben."
 
-#: src/frontends/desktop/views/absenden-dialog.ts:236
+#: src/frontends/desktop/views/absenden-dialog.ts:220
 #: src/frontends/desktop/views/absenden-section.ts:433
 msgid "Send a test"
 msgstr "Test senden"
 
-#: src/frontends/desktop/views/absenden-dialog.ts:255
+#: src/frontends/desktop/views/absenden-dialog.ts:239
 #: src/frontends/desktop/views/absenden-section.ts:453
 msgid "Submit bindingly"
 msgstr "Verbindlich absenden"
 
-#: src/frontends/desktop/views/absenden-dialog.ts:261
+#: src/frontends/desktop/views/absenden-dialog.ts:245
 msgid ""
 "“{form}” is transmitted BINDINGLY to the Finanzamt. The step can NOT be "
 "undone — please read the figures in the check sheet first. This is an early "
@@ -7492,29 +7492,9 @@ msgstr ""
 "gegenlesen. Dies ist eine frühe Version: Prüfe jede Zahl selbst, bevor du "
 "abschickst."
 
-#: src/frontends/desktop/views/absenden-dialog.ts:267
+#: src/frontends/desktop/views/absenden-dialog.ts:251
 msgid "Send bindingly now"
 msgstr "Jetzt verbindlich senden"
-
-#: src/frontends/desktop/views/absenden-dialog.ts:279
-#: src/frontends/desktop/views/absenden-dialog.ts:293
-#: src/frontends/desktop/views/absenden-section.ts:412
-msgctxt "button"
-msgid "Release"
-msgstr "Freigeben"
-
-#: src/frontends/desktop/views/absenden-dialog.ts:282
-msgid ""
-"Release “{form}” for transmission. The release is bound to the current "
-"snapshot and lapses automatically as soon as the underlying data change."
-msgstr ""
-"„{form}“ für die Übermittlung freigeben. Die Freigabe ist an den aktuellen "
-"Snapshot gebunden und verfällt automatisch, sobald sich die zugrunde "
-"liegenden Daten ändern."
-
-#: src/frontends/desktop/views/absenden-dialog.ts:288
-msgid "Note (optional)"
-msgstr "Notiz (optional)"
 
 #: src/frontends/desktop/views/absenden-section.ts:89
 #: src/frontends/desktop/views/mahnung-dialog.ts:125
@@ -7696,6 +7676,13 @@ msgstr "Snapshot veraltet — neu erfassen"
 #: src/frontends/desktop/views/absenden-section.ts:404
 msgid "The snapshot is already validated"
 msgstr "Snapshot ist bereits validiert"
+
+#: src/frontends/desktop/views/absenden-section.ts:412
+#: src/frontends/desktop/views/freigabe-dialog.blp:6
+#: src/frontends/desktop/views/freigabe-dialog.blp:12
+msgctxt "button"
+msgid "Release"
+msgstr "Freigeben"
 
 #: src/frontends/desktop/views/absenden-section.ts:423
 msgid "Already released"
@@ -8034,7 +8021,7 @@ msgstr "Art"
 
 #: src/frontends/desktop/views/anlagen-view.ts:347
 #: src/frontends/desktop/views/anlagen-view.ts:395
-#: src/frontends/desktop/views/frist-erledigen-dialog.ts:123
+#: src/frontends/desktop/views/frist-erledigen-dialog.blp:50
 msgid "Record"
 msgstr "Erfassen"
 
@@ -8218,8 +8205,8 @@ msgstr ""
 
 #: src/frontends/desktop/views/assistant-conversations.ts:79
 #: src/frontends/desktop/views/einstellungen/mail-vorlagen.ts:218
-#: src/frontends/desktop/views/filing-event-dialog.ts:126
-#: src/frontends/desktop/views/filing-event-dialog.ts:187
+#: src/frontends/desktop/views/filing-event-dialog.blp:72
+#: src/frontends/desktop/views/filing-event-dialog.ts:161
 #: src/frontends/desktop/views/kontakte-view.ts:303
 #: src/frontends/desktop/views/kontakte-view.ts:330
 #: src/frontends/desktop/views/projekte-view.ts:193
@@ -8347,7 +8334,6 @@ msgstr ""
 "Steuersatz. Ein Teil nimmt den Rest."
 
 #: src/frontends/desktop/views/aufteilen-dialog.blp:46
-#: src/frontends/desktop/views/frist-erledigen-dialog.ts:59
 #: src/frontends/desktop/views/herleitung-dialog.ts:476
 #: src/frontends/desktop/views/rechnung-detail-dialog.ts:560
 msgid "Amount"
@@ -8841,7 +8827,6 @@ msgid "Invoice number"
 msgstr "Rechnungsnummer"
 
 #: src/frontends/desktop/views/beleg-metadaten-dialog.blp:42
-#: src/frontends/desktop/views/frist-erledigen-dialog.ts:58
 msgid "Date (YYYY-MM-DD)"
 msgstr "Datum (JJJJ-MM-TT)"
 
@@ -10106,7 +10091,7 @@ msgstr "Verworfen"
 #: src/frontends/desktop/views/einstellungen/geraete.ts:194
 #: src/frontends/desktop/views/einstellungen/geraete.ts:221
 #: src/frontends/desktop/views/einstellungen-view.ts:529
-#: src/frontends/desktop/views/filing-event-dialog.ts:151
+#: src/frontends/desktop/views/filing-event-dialog.ts:123
 msgid "Saved"
 msgstr "Gespeichert"
 
@@ -11477,27 +11462,15 @@ msgstr "Prüfung noch nicht verfügbar"
 msgid "Check plugin missing"
 msgstr "Prüf-Plugin fehlt"
 
-#: src/frontends/desktop/views/erstattung-group.ts:31
-msgid "same amount"
-msgstr "gleicher Betrag"
-
-#: src/frontends/desktop/views/erstattung-group.ts:32
-msgid "partial refund — {amount} € still open"
-msgstr "Teilerstattung — offen {amount} €"
-
-#: src/frontends/desktop/views/erstattung-group.ts:33
-msgid "reference matches"
-msgstr "Verwendungszweck passt"
-
-#: src/frontends/desktop/views/erstattung-group.ts:45
+#: src/frontends/desktop/views/erstattung-auswahl-dialog.blp:6
 msgid "Which payment does the refund belong to?"
 msgstr "Zu welcher Zahlung gehört die Erstattung?"
 
-#: src/frontends/desktop/views/erstattung-group.ts:79
+#: src/frontends/desktop/views/erstattung-group.blp:6
 msgid "Does this belong to that payment?"
 msgstr "Gehört das zu dieser Zahlung?"
 
-#: src/frontends/desktop/views/erstattung-group.ts:81
+#: src/frontends/desktop/views/erstattung-group.blp:7
 msgid ""
 "\"Yes\" takes over the payment's category and VAT rate and reduces its "
 "expense along with the input VAT."
@@ -11505,79 +11478,97 @@ msgstr ""
 "„Ja“ übernimmt Kategorie und Steuersatz der Zahlung und mindert deren "
 "Ausgabe samt Vorsteuer."
 
-#: src/frontends/desktop/views/erstattung-group.ts:101
-msgid "Refund assigned: {category}"
-msgstr "Erstattung zugeordnet: {category}"
-
-#: src/frontends/desktop/views/erstattung-group.ts:111
+#: src/frontends/desktop/views/erstattung-group.blp:20
 #: src/frontends/desktop/views/setup-assistant.blp:358
 #: src/frontends/desktop/views/setup-assistant.ts:473
 msgid "No"
 msgstr "Nein"
 
-#: src/frontends/desktop/views/erstattung-group.ts:112
-msgid "Does not belong to: {booking}"
-msgstr "Gehört nicht zu: {booking}"
-
-#: src/frontends/desktop/views/erstattung-group.ts:114
-#: src/frontends/desktop/views/setup-assistant.ts:388
-msgid "Not assigned"
-msgstr "Nicht zugeordnet"
-
-#: src/frontends/desktop/views/erstattung-group.ts:117
+#: src/frontends/desktop/views/erstattung-group.blp:26
 #: src/frontends/desktop/views/setup-assistant.ts:473
 msgid "Yes"
 msgstr "Ja"
 
-#: src/frontends/desktop/views/erstattung-group.ts:121
-msgid "Belongs to: {booking}"
-msgstr "Gehört zu: {booking}"
-
-#: src/frontends/desktop/views/erstattung-group.ts:130
+#: src/frontends/desktop/views/erstattung-group.blp:38
 msgid "Pick another payment …"
 msgstr "Andere Zahlung wählen …"
 
-#: src/frontends/desktop/views/erstattung-group.ts:132
+#: src/frontends/desktop/views/erstattung-group.ts:35
+msgid "same amount"
+msgstr "gleicher Betrag"
+
+#: src/frontends/desktop/views/erstattung-group.ts:36
+msgid "partial refund — {amount} € still open"
+msgstr "Teilerstattung — offen {amount} €"
+
+#: src/frontends/desktop/views/erstattung-group.ts:37
+msgid "reference matches"
+msgstr "Verwendungszweck passt"
+
+#: src/frontends/desktop/views/erstattung-group.ts:88
+msgid "Does not belong to: {booking}"
+msgstr "Gehört nicht zu: {booking}"
+
+#: src/frontends/desktop/views/erstattung-group.ts:89
+msgid "Belongs to: {booking}"
+msgstr "Gehört zu: {booking}"
+
+#: src/frontends/desktop/views/erstattung-group.ts:93
 msgid "{n} candidate"
 msgid_plural "{n} candidates"
 msgstr[0] "{n} Kandidat"
 msgstr[1] "{n} Kandidaten"
 
-#: src/frontends/desktop/views/filing-event-dialog.ts:34
+#: src/frontends/desktop/views/erstattung-group.ts:103
+#: src/frontends/desktop/views/setup-assistant.ts:388
+msgid "Not assigned"
+msgstr "Nicht zugeordnet"
+
+#: src/frontends/desktop/views/erstattung-group.ts:114
+msgid "Refund assigned: {category}"
+msgstr "Erstattung zugeordnet: {category}"
+
+#: src/frontends/desktop/views/filing-event-dialog.blp:7
+#: src/frontends/desktop/views/fristen-view.ts:109
+msgid "Add a letter or note"
+msgstr "Schreiben oder Notiz erfassen"
+
+#: src/frontends/desktop/views/filing-event-dialog.blp:29
 #: src/frontends/desktop/views/tab-hub.ts:209
 msgid "Tax return"
 msgstr "Erklärung"
 
-#: src/frontends/desktop/views/filing-event-dialog.ts:41
+#: src/frontends/desktop/views/filing-event-dialog.blp:35
 msgid "What arrived"
 msgstr "Art"
 
-#: src/frontends/desktop/views/filing-event-dialog.ts:44
+#: src/frontends/desktop/views/filing-event-dialog.blp:40
 msgid "Date on the letter (YYYY-MM-DD)"
 msgstr "Datum auf dem Schreiben (JJJJ-MM-TT)"
 
-#: src/frontends/desktop/views/filing-event-dialog.ts:46
+#: src/frontends/desktop/views/filing-event-dialog.blp:46
 msgid "Assessed amount (negative for a refund)"
 msgstr "Festgesetzter Betrag (negativ bei Erstattung)"
 
-#: src/frontends/desktop/views/filing-event-dialog.ts:47
+#: src/frontends/desktop/views/filing-event-dialog.blp:50
 msgid "Document (reference, e.g. paperless:42)"
 msgstr "Dokument (Referenz, z. B. paperless:42)"
 
-#: src/frontends/desktop/views/filing-event-dialog.ts:48
-#: src/frontends/desktop/views/frist-erledigen-dialog.ts:61
+#: src/frontends/desktop/views/filing-event-dialog.blp:54
+#: src/frontends/desktop/views/frist-erledigen-dialog.blp:33
 #: src/frontends/desktop/views/projekt-form-dialog.blp:54
 #: src/frontends/desktop/views/projekt-form-dialog.blp:57
 msgctxt "project"
 msgid "Note"
 msgstr "Notiz"
 
-#: src/frontends/desktop/views/filing-event-dialog.ts:57
-#: src/frontends/desktop/views/fristen-view.ts:109
-msgid "Add a letter or note"
-msgstr "Schreiben oder Notiz erfassen"
+#: src/frontends/desktop/views/filing-event-dialog.ts:84
+msgid "No tax return is recorded as filed yet. Record one with “Filed” first."
+msgstr ""
+"Es ist noch keine Erklärung als abgegeben erfasst. Bitte zuerst eine mit "
+"„Abgegeben“ erfassen."
 
-#: src/frontends/desktop/views/filing-event-dialog.ts:87
+#: src/frontends/desktop/views/filing-event-dialog.ts:109
 msgid ""
 "The objection period is estimated from the date of the notice. The "
 "instructions on legal remedies in it are what counts."
@@ -11585,35 +11576,29 @@ msgstr ""
 "Die Einspruchsfrist wird aus dem Datum des Bescheids geschätzt. Maßgeblich "
 "ist die Rechtsbehelfsbelehrung im Bescheid."
 
-#: src/frontends/desktop/views/filing-event-dialog.ts:93
+#: src/frontends/desktop/views/filing-event-dialog.ts:114
 msgid "Object by (YYYY-MM-DD), empty = estimated"
 msgstr "Einspruch bis (JJJJ-MM-TT), leer = geschätzt"
 
-#: src/frontends/desktop/views/filing-event-dialog.ts:94
+#: src/frontends/desktop/views/filing-event-dialog.ts:114
 msgid "Deadline (YYYY-MM-DD)"
 msgstr "Frist (JJJJ-MM-TT)"
 
-#: src/frontends/desktop/views/filing-event-dialog.ts:141
-msgid "No tax return is recorded as filed yet. Record one with “Filed” first."
-msgstr ""
-"Es ist noch keine Erklärung als abgegeben erfasst. Bitte zuerst eine mit "
-"„Abgegeben“ erfassen."
-
-#: src/frontends/desktop/views/filing-event-dialog.ts:160
-#: src/frontends/desktop/views/frist-erledigen-dialog.ts:140
+#: src/frontends/desktop/views/filing-event-dialog.ts:132
+#: src/frontends/desktop/views/frist-erledigen-dialog.ts:106
 msgid ""
 "The amount is not a number — please check (comma as the decimal separator)."
 msgstr "Betrag ist keine Zahl — bitte prüfen (Komma als Dezimaltrennzeichen)."
 
-#: src/frontends/desktop/views/filing-event-dialog.ts:177
+#: src/frontends/desktop/views/filing-event-dialog.ts:149
 msgid "Recorded"
 msgstr "Erfasst"
 
-#: src/frontends/desktop/views/filing-event-dialog.ts:183
+#: src/frontends/desktop/views/filing-event-dialog.ts:157
 msgid "Delete this entry?"
 msgstr "Diesen Eintrag löschen?"
 
-#: src/frontends/desktop/views/filing-event-dialog.ts:185
+#: src/frontends/desktop/views/filing-event-dialog.ts:159
 msgid ""
 "The document stays attached to the tax return. An entry you have dealt with "
 "is better marked as done."
@@ -11621,17 +11606,17 @@ msgstr ""
 "Das Dokument bleibt der Erklärung zugeordnet. Einen erledigten Eintrag "
 "besser als erledigt markieren."
 
-#: src/frontends/desktop/views/filing-event-dialog.ts:190
+#: src/frontends/desktop/views/filing-event-dialog.ts:164
 msgid "Deleted"
 msgstr "Gelöscht"
 
-#: src/frontends/desktop/views/filing-event-dialog.ts:196
-#: src/frontends/desktop/views/frist-erledigen-dialog.ts:135
+#: src/frontends/desktop/views/filing-event-dialog.ts:170
+#: src/frontends/desktop/views/frist-erledigen-dialog.ts:101
 msgid "The date must be in the format YYYY-MM-DD."
 msgstr "Datum muss im Format JJJJ-MM-TT stehen."
 
-#: src/frontends/desktop/views/filing-event-dialog.ts:204
-#: src/frontends/desktop/views/frist-erledigen-dialog.ts:171
+#: src/frontends/desktop/views/filing-event-dialog.ts:178
+#: src/frontends/desktop/views/frist-erledigen-dialog.ts:137
 msgid "Could not record: {error}"
 msgstr "Konnte nicht erfassen: {error}"
 
@@ -11851,6 +11836,19 @@ msgstr "{n} bezahlt"
 msgid "Trend: {trend}"
 msgstr "Trend: {trend}"
 
+#: src/frontends/desktop/views/freigabe-dialog.blp:17
+msgid "Note (optional)"
+msgstr "Notiz (optional)"
+
+#: src/frontends/desktop/views/freigabe-dialog.ts:22
+msgid ""
+"Release “{form}” for transmission. The release is bound to the current "
+"snapshot and lapses automatically as soon as the underlying data change."
+msgstr ""
+"„{form}“ für die Übermittlung freigeben. Die Freigabe ist an den aktuellen "
+"Snapshot gebunden und verfällt automatisch, sobald sich die zugrunde "
+"liegenden Daten ändern."
+
 #: src/frontends/desktop/views/fristen-view.ts:46
 msgid "overdue"
 msgstr "überfällig"
@@ -11982,19 +11980,15 @@ msgstr "Belege mit Zahlungsstatus „offen“."
 msgid "No open items"
 msgstr "Keine offenen Posten"
 
-#: src/frontends/desktop/views/frist-erledigen-dialog.ts:60
-msgid "Transfer ticket / receipt"
-msgstr "Transferticket / Beleg"
-
-#: src/frontends/desktop/views/frist-erledigen-dialog.ts:70
+#: src/frontends/desktop/views/frist-erledigen-dialog.ts:85
 msgid "Record as filed"
 msgstr "Als abgegeben erfassen"
 
-#: src/frontends/desktop/views/frist-erledigen-dialog.ts:70
+#: src/frontends/desktop/views/frist-erledigen-dialog.ts:85
 msgid "Record as paid"
 msgstr "Als bezahlt erfassen"
 
-#: src/frontends/desktop/views/frist-erledigen-dialog.ts:97
+#: src/frontends/desktop/views/frist-erledigen-dialog.ts:89
 msgid ""
 "The annual forms are filed by hand in Mein ELSTER — this only records that "
 "it happened, so the date stops nagging."
@@ -12002,50 +11996,50 @@ msgstr ""
 "Die Jahresformulare werden von Hand in Mein ELSTER abgegeben — hier wird nur "
 "festgehalten, dass es passiert ist, damit der Termin nicht weiter mahnt."
 
-#: src/frontends/desktop/views/frist-erledigen-dialog.ts:99
+#: src/frontends/desktop/views/frist-erledigen-dialog.ts:91
 msgid "Once the payment is recorded, the item leaves the open tax payments."
 msgstr ""
 "Wird die Zahlung erfasst, verschwindet der Posten aus den offenen "
 "Steuerzahlungen."
 
-#: src/frontends/desktop/views/frist-erledigen-dialog.ts:101
+#: src/frontends/desktop/views/frist-erledigen-dialog.ts:93
 msgid "Filed on (YYYY-MM-DD)"
 msgstr "Abgegeben am (JJJJ-MM-TT)"
 
-#: src/frontends/desktop/views/frist-erledigen-dialog.ts:101
+#: src/frontends/desktop/views/frist-erledigen-dialog.ts:93
 #: src/frontends/desktop/views/rechnung-detail-dialog.ts:672
 msgid "Paid on (YYYY-MM-DD)"
 msgstr "Bezahlt am (JJJJ-MM-TT)"
 
-#: src/frontends/desktop/views/frist-erledigen-dialog.ts:103
+#: src/frontends/desktop/views/frist-erledigen-dialog.ts:94
 msgid "Declared amount"
 msgstr "Anmeldungssoll"
 
-#: src/frontends/desktop/views/frist-erledigen-dialog.ts:103
+#: src/frontends/desktop/views/frist-erledigen-dialog.ts:94
 msgid "Amount paid"
 msgstr "Gezahlter Betrag"
 
-#: src/frontends/desktop/views/frist-erledigen-dialog.ts:105
+#: src/frontends/desktop/views/frist-erledigen-dialog.ts:95
 msgid "Transfer ticket"
 msgstr "Transferticket"
 
-#: src/frontends/desktop/views/frist-erledigen-dialog.ts:105
+#: src/frontends/desktop/views/frist-erledigen-dialog.ts:95
 msgid "Payment receipt"
 msgstr "Zahlungsbeleg"
 
-#: src/frontends/desktop/views/frist-erledigen-dialog.ts:151
+#: src/frontends/desktop/views/frist-erledigen-dialog.ts:117
 msgid "Transfer ticket: {reference}"
 msgstr "Transferticket: {reference}"
 
-#: src/frontends/desktop/views/frist-erledigen-dialog.ts:151
+#: src/frontends/desktop/views/frist-erledigen-dialog.ts:117
 msgid "Receipt: {reference}"
 msgstr "Beleg: {reference}"
 
-#: src/frontends/desktop/views/frist-erledigen-dialog.ts:168
+#: src/frontends/desktop/views/frist-erledigen-dialog.ts:134
 msgid "Recorded as filed"
 msgstr "Als abgegeben erfasst"
 
-#: src/frontends/desktop/views/frist-erledigen-dialog.ts:168
+#: src/frontends/desktop/views/frist-erledigen-dialog.ts:134
 msgid "Recorded as paid"
 msgstr "Als bezahlt erfasst"
 
@@ -13693,7 +13687,7 @@ msgid "Level"
 msgstr "Stufe"
 
 #: src/frontends/desktop/views/mahnung-dialog.blp:82
-#: src/frontends/desktop/views/mcp-clients-dialog.ts:29
+#: src/frontends/desktop/views/mcp-client-group.blp:16
 msgid "Copy"
 msgstr "Kopieren"
 
@@ -13764,27 +13758,27 @@ msgstr "Stufe {level} zu {number} als versandt vermerkt"
 msgid "Not saved"
 msgstr "Nicht gespeichert"
 
-#: src/frontends/desktop/views/mcp-clients-dialog.ts:27
-msgid "Run in a terminal"
-msgstr "Im Terminal ausführen"
-
-#: src/frontends/desktop/views/mcp-clients-dialog.ts:27
-msgid "Add to {file}"
-msgstr "In {file} eintragen"
-
-#: src/frontends/desktop/views/mcp-clients-dialog.ts:33
-msgid "Copied for {client}"
-msgstr "Für {client} kopiert"
-
-#: src/frontends/desktop/views/mcp-clients-dialog.ts:35
+#: src/frontends/desktop/views/mcp-client-group.blp:10
 msgid "Docs"
 msgstr "Doku"
 
-#: src/frontends/desktop/views/mcp-clients-dialog.ts:60
+#: src/frontends/desktop/views/mcp-client-group.ts:26
+msgid "Run in a terminal"
+msgstr "Im Terminal ausführen"
+
+#: src/frontends/desktop/views/mcp-client-group.ts:26
+msgid "Add to {file}"
+msgstr "In {file} eintragen"
+
+#: src/frontends/desktop/views/mcp-client-group.ts:34
+msgid "Copied for {client}"
+msgstr "Für {client} kopiert"
+
+#: src/frontends/desktop/views/mcp-clients-dialog.blp:6
 msgid "Connect an external agent"
 msgstr "Externen Agenten verbinden"
 
-#: src/frontends/desktop/views/mcp-clients-dialog.ts:64
+#: src/frontends/desktop/views/mcp-clients-dialog.blp:16
 msgid ""
 "The agent starts the MCP server itself. Turn on “MCP server for external "
 "agents” first; writing tools stay off unless you allow them. Restart the "
@@ -15229,11 +15223,11 @@ msgstr "Suche das gemeinsame Muster …"
 msgid "No preview possible"
 msgstr "Keine Vorschau möglich"
 
-#: src/frontends/desktop/views/regel-aus-auswahl-dialog.blp:86
+#: src/frontends/desktop/views/regel-aus-auswahl-dialog.blp:88
 msgid "Not matched"
 msgstr "Nicht erfasst"
 
-#: src/frontends/desktop/views/regel-aus-auswahl-dialog.blp:101
+#: src/frontends/desktop/views/regel-aus-auswahl-dialog.blp:103
 msgid "Save rule"
 msgstr "Regel speichern"
 
@@ -17294,11 +17288,11 @@ msgstr "{old} → {new}"
 msgid "{value} — already recorded that way"
 msgstr "{value} — schon so eingetragen"
 
-#: src/frontends/desktop/views/vor-abgabe-group.ts:69
+#: src/frontends/desktop/views/vor-abgabe-group.blp:6
 msgid "Clear before filing"
 msgstr "Vor der Abgabe klären"
 
-#: src/frontends/desktop/views/vor-abgabe-group.ts:70
+#: src/frontends/desktop/views/vor-abgabe-group.blp:7
 msgid "Notices, not a block — nothing changes until you act."
 msgstr "Hinweise, keine Sperre — geändert wird erst mit einer Handlung."
 
@@ -18399,6 +18393,9 @@ msgstr "ELSTER"
 #: data/eu.jumplink.Steuererklaerung.metainfo.xml:123
 msgid "EÜR"
 msgstr "EÜR"
+
+#~ msgid "Transfer ticket / receipt"
+#~ msgstr "Transferticket / Beleg"
 
 #~ msgid "Changes"
 #~ msgstr "Änderungen"

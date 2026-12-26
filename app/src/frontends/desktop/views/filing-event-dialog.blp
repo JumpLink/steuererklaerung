@@ -1,0 +1,93 @@
+using Gtk 4.0;
+using Adw 1;
+
+// Something that came from the tax office, or a note for next year. filing-event-dialog.ts shows the fields
+// that belong to its kind.
+template $BhFilingEventDialog: Adw.Dialog {
+  title: _("Add a letter or note");
+  content-width: 500;
+
+  child: Adw.ToolbarView {
+    [top]
+    Adw.HeaderBar {}
+
+    content: Gtk.ScrolledWindow {
+      hexpand: true;
+      vexpand: true;
+
+      child: Gtk.Box {
+        orientation: vertical;
+        spacing: 18;
+        margin-top: 12;
+        margin-bottom: 12;
+        margin-start: 16;
+        margin-end: 16;
+
+        Adw.PreferencesGroup fields {
+          // The names are longer than the space beside the title.
+          Adw.ComboRow filing {
+            title: _("Tax return");
+            use-subtitle: true;
+            use-markup: false;
+          }
+
+          Adw.ComboRow type {
+            title: _("What arrived");
+            notify::selected => $_onTypeChanged();
+          }
+
+          Adw.EntryRow date {
+            title: _("Date on the letter (YYYY-MM-DD)");
+          }
+
+          Adw.EntryRow due {}
+
+          Adw.EntryRow amount {
+            title: _("Assessed amount (negative for a refund)");
+          }
+
+          Adw.EntryRow document {
+            title: _("Document (reference, e.g. paperless:42)");
+          }
+
+          Adw.EntryRow note {
+            title: C_("project", "Note");
+          }
+        }
+
+        Adw.Banner banner {}
+      };
+    };
+
+    [bottom]
+    Gtk.Box {
+      halign: end;
+      spacing: 12;
+      margin-top: 10;
+      margin-bottom: 12;
+      margin-start: 12;
+      margin-end: 12;
+
+      Gtk.Button remove {
+        label: _("Delete");
+        visible: false;
+        clicked => $_onRemove();
+
+        styles [
+          "destructive-action",
+          "pill",
+        ]
+      }
+
+      Gtk.Button save {
+        label: _("Save");
+        clicked => $_onSave();
+
+        styles [
+          "suggested-action",
+          "pill",
+        ]
+      }
+    }
+  };
+}

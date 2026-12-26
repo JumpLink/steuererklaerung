@@ -43,7 +43,7 @@ import type { AppEntity } from '../entities.ts';
 import { plainActionRow } from './plain-rows.ts';
 import { applyScrollHook, applyScrollToHook, markup } from './util.ts';
 import { showToast } from '../toast.ts';
-import { openMcpClientsDialog } from './mcp-clients-dialog.ts';
+import { BhMcpClientsDialog } from './mcp-clients-dialog.ts';
 import type { SettingsHost } from './einstellungen/rows.ts';
 import { buildDmsGroup, buildInvoicingGroup } from './einstellungen/dms-invoicing.ts';
 import { buildBelegeMailGroup } from './einstellungen/belege-mail.ts';
@@ -333,7 +333,7 @@ export class BhEinstellungenView extends Adw.Bin {
             ),
         );
         const connect = new Adw.ButtonRow({ title: _('Connect an external agent …') });
-        connect.connect('activated', () => openMcpClientsDialog(this));
+        connect.connect('activated', () => new BhMcpClientsDialog().present(this));
         this._mcp_group.add(connect);
         for (const group of MCP_GROUPS) {
             this._groups_group.add(

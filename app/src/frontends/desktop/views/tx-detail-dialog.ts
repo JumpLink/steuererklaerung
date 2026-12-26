@@ -26,7 +26,7 @@ import { appSession } from '../data/session.ts';
 import { herkunftText, istAufteilung, istErstattung, wasGiltDanach } from '../../../core/elster/zu-pruefen.ts';
 import { BhAufteilenDialog, aufteilungAufheben } from './aufteilen-dialog.ts';
 import { runAction } from '../../../core/commands/catalog/run.ts';
-import { erstattungGroup } from './erstattung-group.ts';
+import { BhErstattungGroup } from './erstattung-group.ts';
 import { errorDialog } from './dialogs.ts';
 import { type BuchungProjektAnsicht } from '../../../core/presenters/projekt.ts';
 import { BhProjektZuordnenDialog, type ProjektOption } from './projekt-zuordnen-dialog.ts';
@@ -71,7 +71,7 @@ export class BhTxDetailDialog {
         // answer decides the classification below. Hidden while there is no candidate.
         if (edit && row.category && row.amount > 0 && !istErstattung(row)) {
             page.add(
-                erstattungGroup(dialog, edit.entity, edit.year, row.id, () => {
+                new BhErstattungGroup(dialog, edit.entity, edit.year, row.id, () => {
                     dialog.close();
                     edit.onChanged();
                 }),

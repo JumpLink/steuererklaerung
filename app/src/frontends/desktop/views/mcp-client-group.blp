@@ -1,0 +1,46 @@
+using Gtk 4.0;
+using Adw 1;
+
+// What one program needs to be told, ready to copy.
+template $BhMcpClientGroup: Adw.PreferencesGroup {
+  header-suffix: Gtk.Box {
+    spacing: 4;
+
+    Gtk.LinkButton docs {
+      label: _("Docs");
+      valign: center;
+    }
+
+    Gtk.Button {
+      icon-name: "edit-copy-symbolic";
+      tooltip-text: _("Copy");
+      valign: center;
+      clicked => $_onCopy();
+
+      styles [
+        "flat",
+      ]
+    }
+  };
+
+  Gtk.Box {
+    styles [
+      "card",
+    ]
+
+    Gtk.Label snippet {
+      xalign: 0;
+      selectable: true;
+      wrap: true;
+      wrap-mode: word_char;
+      margin-top: 12;
+      margin-bottom: 12;
+      margin-start: 12;
+      margin-end: 12;
+
+      styles [
+        "monospace",
+      ]
+    }
+  }
+}
