@@ -13,11 +13,10 @@ import type Gtk from '@girs/gtk-4.0';
 import {
     connectionAccountPattern,
     type ImportFormat,
-    type ImportResult,
     importedAccountKeys,
-} from '../../../core/actions/accounts.ts';
+} from '../../../core/accounts/connections.ts';
+import type { ImportResult } from '../../../core/actions/accounts.ts';
 import { runAction } from '../../../core/commands/catalog/run.ts';
-import type { Manifest } from '../../../core/config/index.ts';
 import { errorText } from '../error-text.ts';
 import { _, fmt } from '../i18n.ts';
 
@@ -32,11 +31,9 @@ export interface PendingAccount {
 
 /** What a page of the dialog asks the dialog for. */
 export interface AddAccountHost {
-    /** Null without a workspace: then there is nobody to assign an account to. */
-    readonly manifest: Manifest | null;
     readonly narrowSource: Gtk.Widget;
-    /** Go on to the question whose account it is. */
-    next(pending: PendingAccount): void;
+    /** Go on to the question whose account it is. False when a file has nobody it could be given to. */
+    next(pending: PendingAccount): Promise<boolean>;
     /** Report and close. */
     finish(message: string): void;
     openSettings(): void;

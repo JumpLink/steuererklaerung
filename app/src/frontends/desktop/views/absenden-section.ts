@@ -2,26 +2,22 @@
  * <BhAbsendenSection> — how far every return is on its way to ELSTER, and the steps up to there.
  *
  * It loads by itself, apart from the plan above it, so that a step reloads only this section. All state comes
- * from the core (data/submission.ts). Before the forms stands what to settle first: a warning that stops nothing.
+ * from the core (`reads.absenden`). Before the forms stands what to settle first: a warning that stops nothing.
  */
 
 import Adw from '@girs/adw-1';
 import GObject from '@girs/gobject-2.0';
 import Gtk from '@girs/gtk-4.0';
 
-import { ericPlatformSupported } from '../../../core/actions/elster/eric-status.ts';
 import { ericVersionLabel } from '../../../core/actions/elster/eric-warnings.ts';
-import type { YearHinweis } from '../../../core/presenters/hinweise.ts';
-import {
-    sendingDevice,
-    type SendingDevice,
-    type SubmissionOverview,
-    type SubmissionTarget,
-} from '../data/submission.ts';
+import type { SubmissionTarget } from '../../../core/elster/submission-targets.ts';
+import type { SendingDevice } from '../../../core/presenters/absenden.ts';
+import type { SubmissionOverview } from '../data/submission.ts';
 import type { AppEntity } from '../entities.ts';
 import { errorText } from '../error-text.ts';
 import { _, fmt } from '../i18n.ts';
 import { reads } from '../read/index.ts';
+import type { AbsendenData } from '../read/models.ts';
 import { AbsendenAktionen } from './absenden-aktionen.ts';
 import { BhAbsendenFormGroup } from './absenden-form-group.ts';
 import Template from './absenden-section.blp';
@@ -40,12 +36,12 @@ function senderText({ name, eric }: SendingDevice): string {
     return `${fmt(_('{device} checks and sends'), { device })} · ${eric.label}`;
 }
 
-function ericText({ ericAvailable, ericVersion }: SubmissionOverview): string {
+function ericText({ overview: { ericAvailable, ericVersion }, ericSupported }: AbsendenData): string {
     if (ericAvailable) {
         const version = ericVersionLabel(ericVersion);
         return version ? `${_('available')} · ${version}` : _('available');
     }
-    return ericPlatformSupported()
+    return ericSupported
         ? _('not available — set it up in the accounts view')
         : _('there is no ERiC for this architecture — upload the XML in Mein ELSTER');
 }
@@ -102,10 +98,9 @@ export class BhAbsendenSection extends Gtk.Box {
         this._failed.set_visible(false);
         try {
             const data = await reads.absenden(this.entity, this.year, [...this.targets]);
-            const sender = await sendingDevice(this.entity);
             if (token !== this.token.current) return;
-            this.fillEric(data.overview, sender);
-            this.fillForms(data, sender);
+            this.fillEric(data);
+            this.fillForms(data);
             this.showLoaded(true);
         } catch (err) {
             if (token !== this.token.current) return;
@@ -122,9 +117,10 @@ export class BhAbsendenSection extends Gtk.Box {
         this._forms.set_visible(on);
     }
 
-    private fillEric(overview: SubmissionOverview, sender: SendingDevice | null): void {
+    private fillEric(data: AbsendenData): void {
+        const { overview, sender } = data;
         const available = this.canSend(overview, sender);
-        this._eric.set_subtitle(sender ? senderText(sender) : ericText(overview));
+        this._eric.set_subtitle(sender ? senderText(sender) : ericText(data));
         this._eric_icon.set_from_icon_name(available ? 'object-select-symbolic' : 'dialog-warning-symbolic');
         this._eric_icon.set_css_classes([available ? 'success' : 'warning']);
         this._eric_pill.say(available ? 'success' : 'warning', available ? _('available') : _('not available'));
@@ -139,10 +135,7 @@ export class BhAbsendenSection extends Gtk.Box {
         return sender ? sender.eric?.available === true : ericAvailable;
     }
 
-    private fillForms(
-        { overview, warnings, hinweise }: { overview: SubmissionOverview; warnings: string[]; hinweise: YearHinweis[] },
-        sender: SendingDevice | null,
-    ): void {
+    private fillForms({ overview, sender, warnings, hinweise }: AbsendenData): void {
         const reload = () => void this.reload();
         const actions = new AbsendenAktionen(
             this,

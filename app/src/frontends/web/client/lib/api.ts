@@ -15,13 +15,15 @@ import type { OffeneSteuerzahlung } from '../../../../core/elster/steuerzahlunge
 import type { GewstReport } from '../../../../core/actions/elster/gewst.ts';
 import type { FeststellungReport } from '../../../../core/actions/elster/feststellung.ts';
 import type { TaxReturnPlan } from '../../../../core/actions/elster/wizard.ts';
-import type { CrossCheckResult, CrossCheckSummary } from '../../../../core/actions/elster/cross-checks.ts';
+import type { CrossCheckResult } from '../../../../core/actions/elster/cross-checks.ts';
+import type { CrossCheckSummary } from '../../../../core/elster/cross-check-summary.ts';
 import type { SteuerkontoReport } from '../../../../core/actions/elster/steuerkonto.ts';
 import type { EstIntakeProposal } from '../../../../core/actions/elster/est-intake-topics.ts';
 import { type StoreReconciliationStatus, type DmsDocument, type AnalyzeResult } from '@steuererklaerung/dms';
 import type { TxViewExtras } from '../../../../core/lib/tx-view.ts';
 import type { MetaInfo, EntityMeta, McpGroupTools, McpToolInfo } from '../../routes.ts';
-import type { AccountsResponse, ConnectionInfo, ImportResult, ImportFormat } from '../../../../core/actions/accounts.ts';
+import type { ImportFormat } from '../../../../core/accounts/connections.ts';
+import type { AccountsResponse, ConnectionInfo, ImportResult } from '../../../../core/actions/accounts.ts';
 import type { EntityDmsView, EntityInvoicingView } from '../../../../core/config/index.ts';
 import type { RecurringDueEntry } from '../../../../core/invoices/recurring.ts';
 import type { CreateRecurringResult } from '../../../../core/actions/recurring-invoices.ts';

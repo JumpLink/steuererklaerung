@@ -50,12 +50,8 @@ import { ustvaFindings } from './form-build.ts';
 import { usteReport } from './uste.ts';
 import { gewstReport } from './gewst.ts';
 import { feststellungReport } from './feststellung.ts';
-import {
-    computeCrossChecks,
-    summarizeCrossChecks,
-    type CrossCheckResult,
-    type CrossCheckSummary,
-} from './cross-checks.ts';
+import { computeCrossChecks, type CrossCheckResult } from './cross-checks.ts';
+import { summarizeCrossChecks, type CrossCheckSummary } from '../../elster/cross-check-summary.ts';
 import { computeInputFingerprint } from './fingerprint.ts';
 import { aggregateUstvaDerPeriode, entityUsesPaperless } from './ustva.ts';
 import { withLedger } from '../ledger-scope.ts';

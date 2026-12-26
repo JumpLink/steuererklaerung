@@ -7,7 +7,7 @@ import GObject from '@girs/gobject-2.0';
 import Gtk from '@girs/gtk-4.0';
 import { pickFile } from '@gjsify/adwaita-app';
 
-import { detectFormat } from '../../../core/actions/accounts.ts';
+import { detectFormat } from '../../../core/accounts/connections.ts';
 import { errorText } from '../error-text.ts';
 import { _, fmt } from '../i18n.ts';
 import { phoneDialogScroller } from '../widgets/responsive.ts';
@@ -76,9 +76,9 @@ export class BhKontoDateiPage extends Adw.NavigationPage {
                 fmt(_('Cannot tell the format of “{file}” — please choose one above.'), { file }),
             );
         const pending = fileImport(this.path, format, this._full.get_active());
-        if (this.host.manifest && !ENRICH_ONLY.has(format)) return this.host.next(pending);
-        // Nothing to assign: this is the last page.
         try {
+            if (!ENRICH_ONLY.has(format) && (await this.host.next(pending))) return;
+            // Nothing to assign: this is the last page.
             this.host.finish((await pending.commit()).message);
         } catch (err) {
             revealBanner(this._banner, fmt(_('Import failed: {error}'), { error: errorText(err) }));

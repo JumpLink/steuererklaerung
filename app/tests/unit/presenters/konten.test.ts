@@ -1,5 +1,6 @@
 import { describe, expect, it } from '@gjsify/unit';
-import { accountSyncScope, toEntityAccounts, type ConnectionInfo } from '../../../src/core/presenters/konten.ts';
+import { accountSyncScope } from '../../../src/core/accounts/connections.ts';
+import { toEntityAccounts, type ConnectionInfo } from '../../../src/core/presenters/konten.ts';
 
 // A ConnectionInfo fixture — accountSyncScope only reads `source` + `accountKey`, but the full shape
 // keeps the test honest about the type the desktop Konten view passes in.

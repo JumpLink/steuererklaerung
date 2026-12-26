@@ -10,10 +10,10 @@ import Adw from '@girs/adw-1';
 import GObject from '@girs/gobject-2.0';
 import type Gtk from '@girs/gtk-4.0';
 
-import { connectionAccountPattern } from '../../../core/actions/accounts.ts';
-import { loadManifest, type Manifest } from '../../../core/config/index.ts';
+import { connectionAccountPattern } from '../../../core/accounts/connections.ts';
 import { _ } from '../i18n.ts';
 import { navigateTo } from '../nav.ts';
+import { reads } from '../read/index.ts';
 import { phoneDialogScroller, phoneSizeDialog } from '../widgets/responsive.ts';
 import { BhKontoDateiPage } from './konto-datei-page.ts';
 import { BhKontoFintsPage } from './konto-fints-page.ts';
@@ -25,15 +25,6 @@ import { BhKontoZuordnenPage } from './konto-zuordnen-page.ts';
 /** Report the outcome; the caller toasts it and refreshes the account list. */
 export type AddAccountResult = (message: string, changed: boolean) => void;
 
-function manifestOrNull(): Manifest | null {
-    try {
-        return loadManifest();
-    } catch {
-        // No workspace yet: the account is added, only nobody can own it.
-        return null;
-    }
-}
-
 export class BhAddAccountDialog extends Adw.Dialog implements AddAccountHost {
     static {
         GObject.registerClass(
@@ -44,8 +35,6 @@ export class BhAddAccountDialog extends Adw.Dialog implements AddAccountHost {
 
     declare private _nav: Adw.NavigationView;
     declare private _scroller: Gtk.ScrolledWindow;
-
-    readonly manifest = manifestOrNull();
 
     constructor(
         private readonly done: AddAccountResult,
@@ -62,15 +51,25 @@ export class BhAddAccountDialog extends Adw.Dialog implements AddAccountHost {
         else if (page === 'qonto') this._onQonto();
         else if (page === 'fints') this._onFints();
         else if (page === 'assign')
-            this.next({
+            void this.next({
                 label: 'FinTS · Musterbank',
                 pattern: connectionAccountPattern('fints', 'Musterbank'),
                 commit: () => Promise.reject(new Error(_('Preview only — nothing was saved.'))),
             });
     }
 
-    next(pending: PendingAccount): void {
-        this._nav.push(new BhKontoZuordnenPage(this, pending));
+    async next(pending: PendingAccount): Promise<boolean> {
+        // A second press while the answer is on its way would open the page twice.
+        this._nav.set_sensitive(false);
+        try {
+            const targets = await reads.accountTargets(pending.pattern);
+            // Without a workspace a connection still has its page: there the button is that writes it.
+            if (!targets && !pending.pattern) return false;
+            this._nav.push(new BhKontoZuordnenPage(this, pending, targets));
+            return true;
+        } finally {
+            this._nav.set_sensitive(true);
+        }
     }
 
     finish(message: string): void {

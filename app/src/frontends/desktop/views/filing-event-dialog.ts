@@ -6,13 +6,12 @@
 import Adw from '@girs/adw-1';
 import GObject from '@girs/gobject-2.0';
 import Gtk from '@girs/gtk-4.0';
-import { FILING_EVENT_TYPES } from '@steuererklaerung/store';
+import { FILING_EVENT_TYPES } from '@steuererklaerung/store/model';
 
-import type { FilingEventItem } from '../../../core/actions/filing-events.ts';
-import { filingEventLabel } from '../../../core/actions/filing-events.ts';
+import type { FilingChoice, FilingEventItem } from '../../../core/actions/filing-events.ts';
 import { runAction } from '../../../core/commands/catalog/run.ts';
+import { filingEventLabel } from '../../../core/elster/filing-event-label.ts';
 import { parseGermanInput } from '../../../core/lib/parsing.ts';
-import { loadFilingChoices } from '../data/filings.ts';
 import { errorText } from '../error-text.ts';
 import { _, fmt } from '../i18n.ts';
 import { phoneSizeDialog } from '../widgets/responsive.ts';
@@ -61,11 +60,10 @@ export class BhFilingEventDialog extends Adw.Dialog {
     declare private _remove: Gtk.Button;
     declare private _save: Gtk.Button;
 
-    private readonly filings = loadFilingChoices();
-
-    /** @param event the entry to change; null records a new one. */
+    /** @param event the entry to change; null records a new one, about one of `filings`. */
     constructor(
         private readonly event: FilingEventItem | null,
+        private readonly filings: readonly FilingChoice[],
         private readonly done: FilingEventDone,
     ) {
         super();

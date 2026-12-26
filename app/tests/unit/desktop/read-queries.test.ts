@@ -10,6 +10,8 @@ import { join } from 'node:path';
 import type { UnifiedTransaction } from '@steuererklaerung/store';
 import { saveContact } from '../../../src/core/actions/contacts.ts';
 import { saveContractRecord } from '../../../src/core/actions/contracts.ts';
+import { recordFilingEvent } from '../../../src/core/actions/filing-events.ts';
+import { recordFiling } from '../../../src/core/actions/filings.ts';
 import { addTimeEntry, startTracking } from '../../../src/core/actions/time.ts';
 import { writeManifestFixture } from '../../helpers/manifest-fixture.ts';
 import type { Reply } from '../../../src/frontends/desktop/worker/reply.ts';
@@ -19,6 +21,8 @@ import type { PresenterSession } from '../../../src/core/presenters/session.ts';
 import type { EntityModel } from '../../../src/core/presenters/workspace.ts';
 import { aggregateEuerByTransactions } from '../../../src/core/elster/euer-transactions.ts';
 import type { ElsterConfig } from '../../../src/core/config/index.ts';
+import { CATALOG } from '../../../src/core/commands/catalog/index.ts';
+import { ERIC_STATUS_READ } from '../../../src/core/presenters/absenden.ts';
 import { capabilities } from '../../../src/core/countries/index.ts';
 
 const txs: UnifiedTransaction[] = [
@@ -292,11 +296,60 @@ export default async () => {
             expect(await read(api.invoice('firma', 'gibt-es-nicht'))).toBe(null);
         });
 
+        await it('fristen: every part answers for itself', async () => {
+            const est = { entityId: 'firma', kind: 'est', period: '2025' };
+            recordFiling({ ...est, filedAt: '2026-02-01', declaredAmount: 120 });
+            recordFiling({ entityId: 'firma', kind: 'ustva', period: '2026-Q1' });
+            recordFilingEvent({ ...est, type: 'query', date: '2026-03-02', dueDate: '2026-03-20' });
+            const page = await read(api.fristen());
+            expect(page.letters.ok && page.letters.value.map((e) => e.type)).toStrictEqual(['query']);
+            expect(page.payments.ok).toBe(true);
+            expect(page.dates.ok).toBe(true);
+            // No Paperless is set up here. Its part says so, and the tax dates are there all the same.
+            expect(page.openItems.ok).toBe(false);
+            // Only a filed return can be what a letter is about.
+            const choices = await read(api.filingChoices());
+            expect(choices.map((c) => `${c.kind} ${c.period}`)).toStrictEqual(['est 2025']);
+        });
+
+        await it('ustva: nothing without a config, and a reason when there is no source', async () => {
+            expect(await read(api.ustva(privat, 2026))).toStrictEqual([]);
+            const answer = await api.ustva({ ...business, id: 'andere', dmsType: 'none' as never }, 2026);
+            expect(!answer.ok && answer.error.name).toBe('DmsUnsupportedError');
+            const file = await api.ustvaQuarterXml(privat, 2026, 1, {} as never);
+            expect(file.ok).toBe(false);
+        });
+
+        await it('accountTargets: who may get an account, and nobody without a workspace', async () => {
+            const targets = await read(api.accountTargets('fints:Musterbank:*'));
+            expect(targets?.entities.map((e) => e.id)).toStrictEqual(['firma', 'andere']);
+            expect(targets?.entities.every((e) => e.refusal === undefined)).toBe(true);
+            expect(targets?.owner).toBe(null);
+            process.env.STEUER_WORKSPACE = join(dir, 'fehlt.json');
+            expect(await read(api.accountTargets())).toBe(null);
+        });
+
+        await it('ericCard: what the entity stores, and never the number of the build', async () => {
+            const card = await read(api.ericCard('firma', 'files'));
+            expect(card.configuredHome).toBe(undefined);
+            expect(typeof card.herstellerIdBundled).toBe('boolean');
+            expect(typeof card.libPath).toBe('string');
+            expect((await read(api.ericCard(null, 'files'))).keystorePath).toBe(undefined);
+        });
+
         await it('invoiceForm: the customers and projects to choose from', async () => {
             const form = await read(api.invoiceForm('firma', null));
             expect(form.customers.map((c) => c.id)).toStrictEqual(['c-1']);
             expect(form.projects.map((p) => p.id)).toStrictEqual(['p-1']);
             expect(form.projectId).toBe(null);
+        });
+    });
+
+    await describe('the ERiC of the main device', async () => {
+        await it('is asked for with the read of the catalogue', async () => {
+            const { name, schemaVersion, onCopy } = CATALOG[ERIC_STATUS_READ.name]!;
+            expect({ name, schemaVersion }).toStrictEqual({ ...ERIC_STATUS_READ });
+            expect(onCopy).toBe('live');
         });
     });
 

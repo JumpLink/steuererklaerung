@@ -8,13 +8,13 @@ import type Gtk from '@girs/gtk-4.0';
 import GObject from '@girs/gobject-2.0';
 
 import Template from './ustva-view.blp';
-import { loadUstvaYear, ustvaUploadXml, type UstvaQuarter } from '../data/ustva.ts';
 import type { AppEntity } from '../entities.ts';
 import { clearChildren, LoadToken, loadIntoStack, saveFileViaDialog } from './util.ts';
 import { _, fmt } from '../i18n.ts';
 import { errorText } from '../error-text.ts';
 import { runAction } from '../../../core/commands/catalog/run.ts';
 import type { BmfImportResult } from '../../../core/config/bmf-import.ts';
+import type { UstvaYearQuarter as UstvaQuarter } from '../../../core/elster/ustva-aggregate.ts';
 import { errorDialog } from './dialogs.ts';
 import { appSession } from '../data/session.ts';
 import { reads } from '../read/index.ts';
@@ -53,7 +53,7 @@ export class BhUstvaView extends Adw.Bin {
             errorContext: _('The USt-VA could not be calculated'),
             load: () =>
                 Promise.all([
-                    loadUstvaYear(entity, year),
+                    reads.ustva(entity, year),
                     // Fail-soft: a hint that cannot be computed must not hide the Voranmeldung itself.
                     reads.vorAbgabeHinweise(entity, year).catch(() => [] as YearHinweis[]),
                 ]),
@@ -83,7 +83,7 @@ export class BhUstvaView extends Adw.Bin {
         for (const q of withData) {
             this._quarters_box.append(
                 new BhUstvaQuartal(q, year, {
-                    save: () => this.exportXml(q, year),
+                    save: () => void this.exportXml(q, year),
                     loadRates: () => this.loadBmfRates(year),
                 }),
             );
@@ -121,14 +121,14 @@ export class BhUstvaView extends Adw.Bin {
         }
     }
 
-    private exportXml(q: UstvaQuarter, year: number): void {
+    private async exportXml(q: UstvaQuarter, year: number): Promise<void> {
         const entity = this.currentEntity;
         if (!entity) return;
         try {
-            const { filename, bytes } = ustvaUploadXml(entity, year, q.quarter, q.aggregate);
+            const { filename, bytes } = await reads.ustvaQuarterXml(entity, year, q.quarter, q.aggregate);
             saveFileViaDialog(this, filename, bytes, `USt-VA Q${q.quarter} ${year} (XML)`);
         } catch (err) {
-            void errorDialog(this, _('XML not available'), errorText(err));
+            await errorDialog(this, _('XML not available'), errorText(err));
         }
     }
 }

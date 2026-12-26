@@ -28,6 +28,7 @@ import type { Hinweis } from '../elster/hinweise.ts';
 import { abgabeLabel } from '../elster/splitbuchung.ts';
 import { daysBetween } from '../invoices/recurring.ts';
 import { _, fmt } from '../lib/i18n.ts';
+import { listFilings } from './filings.ts';
 import { withLedger } from './ledger-scope.ts';
 import { manifestEntities } from './steuerzahlungen.ts';
 
@@ -135,11 +136,23 @@ export function listFilingEvents(
         .sort((a, b) => (a.dueDate ?? '9999').localeCompare(b.dueDate ?? '9999'));
 }
 
-/** What an entry is, for a list or a calendar. */
-export function filingEventLabel(type: FilingEventType): string {
-    if (type === 'query') return _('Letter from the tax office');
-    if (type === 'notice') return _('Tax notice');
-    return _('For the next return');
+/** A filed return a letter can be about. */
+export interface FilingChoice {
+    entityId: string;
+    kind: string;
+    period: string;
+    label: string;
+}
+
+/** The filed returns a letter can be about, newest period first. */
+export function filingChoices(): FilingChoice[] {
+    const entities = manifestEntities();
+    return listFilings()
+        .filter((f) => f.filedAt)
+        .map(({ entityId, kind, period }) => {
+            const name = entities.find((e) => e.ids.includes(entityId))?.entityName ?? entityId;
+            return { entityId, kind, period, label: `${abgabeLabel(kind, period)} · ${name}` };
+        });
 }
 
 /** The open notes on earlier returns, as findings to clear before the return of `year` goes out. */

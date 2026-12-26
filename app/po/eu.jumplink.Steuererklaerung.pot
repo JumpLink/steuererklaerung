@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eu.jumplink.Steuererklaerung\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/steuererklaerung/issues\n"
-"POT-Creation-Date: 2026-12-26 12:36+0100\n"
+"POT-Creation-Date: 2026-12-27 00:29+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1130,57 +1130,57 @@ msgstr ""
 msgid "Receipt {id} was not found."
 msgstr ""
 
-#: src/core/actions/elster/cross-checks.ts:121
+#: src/core/actions/elster/cross-checks.ts:119
 msgid "USt-VA (Σ quarters) vs. USt-Jahreserklärung"
 msgstr ""
 
-#: src/core/actions/elster/cross-checks.ts:122
+#: src/core/actions/elster/cross-checks.ts:120
 msgid "Steuerkonto payments vs. declared USt"
 msgstr ""
 
-#: src/core/actions/elster/cross-checks.ts:123
+#: src/core/actions/elster/cross-checks.ts:121
 msgid "EÜR profit vs. Feststellung (current profit)"
 msgstr ""
 
-#: src/core/actions/elster/cross-checks.ts:124
+#: src/core/actions/elster/cross-checks.ts:122
 msgid "Completeness of the bookings"
 msgstr ""
 
-#: src/core/actions/elster/cross-checks.ts:125
+#: src/core/actions/elster/cross-checks.ts:123
 msgid "USt plausibility check (revenue × rate vs. declared USt)"
 msgstr ""
 
-#: src/core/actions/elster/cross-checks.ts:126
+#: src/core/actions/elster/cross-checks.ts:124
 msgid "Prior-year comparison"
 msgstr ""
 
-#: src/core/actions/elster/cross-checks.ts:127
+#: src/core/actions/elster/cross-checks.ts:125
 msgid "EÜR profit vs. ESt (Einkünfte aus Gewerbebetrieb)"
 msgstr ""
 
-#: src/core/actions/elster/cross-checks.ts:129
+#: src/core/actions/elster/cross-checks.ts:127
 msgid "Entity without VAT (private, say) — no USt reconciliation."
 msgstr ""
 
-#: src/core/actions/elster/cross-checks.ts:148
-#: src/core/actions/elster/cross-checks.ts:344
+#: src/core/actions/elster/cross-checks.ts:146
+#: src/core/actions/elster/cross-checks.ts:342
 msgid "USt-Jahreserklärung not available."
 msgstr ""
 
-#: src/core/actions/elster/cross-checks.ts:149
-#: src/core/actions/elster/cross-checks.ts:215
+#: src/core/actions/elster/cross-checks.ts:147
+#: src/core/actions/elster/cross-checks.ts:213
 msgid "Quarterly USt-VA not available."
 msgstr ""
 
-#: src/core/actions/elster/cross-checks.ts:177
+#: src/core/actions/elster/cross-checks.ts:175
 msgid "config"
 msgstr ""
 
-#: src/core/actions/elster/cross-checks.ts:177
+#: src/core/actions/elster/cross-checks.ts:175
 msgid "register"
 msgstr ""
 
-#: src/core/actions/elster/cross-checks.ts:181
+#: src/core/actions/elster/cross-checks.ts:179
 msgid ""
 "Σ declared USt-VA Vorauszahlungssoll ({source}) {soll} € vs. Σ computed "
 "quarterly Zahllast {sum} € (Δ {delta} €). A Δ ≠ 0 means a wrong Soll (a "
@@ -1188,7 +1188,7 @@ msgid ""
 "or a missing/duplicate period in the register."
 msgstr ""
 
-#: src/core/actions/elster/cross-checks.ts:191
+#: src/core/actions/elster/cross-checks.ts:189
 msgid ""
 "CAUTION — the quarterly side is receipt-based (Paperless) and covers only "
 "{covered} € of the {total} € Vorsteuer for the year ({missing} € are "
@@ -1198,53 +1198,53 @@ msgid ""
 "Steuerkonto against it, not this figure."
 msgstr ""
 
-#: src/core/actions/elster/cross-checks.ts:214
+#: src/core/actions/elster/cross-checks.ts:212
 msgid "Steuerkonto overview not available."
 msgstr ""
 
-#: src/core/actions/elster/cross-checks.ts:227
+#: src/core/actions/elster/cross-checks.ts:225
 msgid "No USt declared — nothing to reconcile."
 msgstr ""
 
-#: src/core/actions/elster/cross-checks.ts:230
+#: src/core/actions/elster/cross-checks.ts:228
 msgid "USt declared, but no payment found on the Steuerkonto — please check."
 msgstr ""
 
-#: src/core/actions/elster/cross-checks.ts:233
+#: src/core/actions/elster/cross-checks.ts:231
 msgid "Declared USt and Steuerkonto payments agree."
 msgstr ""
 
-#: src/core/actions/elster/cross-checks.ts:237
+#: src/core/actions/elster/cross-checks.ts:235
 msgid ""
 "A difference is usually a timing effect (Q4/final payment settle in the "
 "following year) — check it by hand against Mein ELSTER."
 msgstr ""
 
-#: src/core/actions/elster/cross-checks.ts:242
+#: src/core/actions/elster/cross-checks.ts:240
 msgid ""
 "Declared USt (Σ Q1–Q4) {declared} € · paid to the Finanzamt over the "
 "accounts (net) {paid} € (Δ {delta} €)."
 msgstr ""
 
-#: src/core/actions/elster/cross-checks.ts:256
+#: src/core/actions/elster/cross-checks.ts:254
 msgid "No GbR/Personengesellschaft — no Feststellung."
 msgstr ""
 
-#: src/core/actions/elster/cross-checks.ts:259
+#: src/core/actions/elster/cross-checks.ts:257
 msgid "EÜR or Feststellung not available."
 msgstr ""
 
-#: src/core/actions/elster/cross-checks.ts:266
+#: src/core/actions/elster/cross-checks.ts:264
 msgid ""
 "EÜR profit {expected} € · current profit allocated in the Feststellung "
 "{actual} € (Δ {delta} €)."
 msgstr ""
 
-#: src/core/actions/elster/cross-checks.ts:279
+#: src/core/actions/elster/cross-checks.ts:277
 msgid "EÜR not available."
 msgstr ""
 
-#: src/core/actions/elster/cross-checks.ts:292
+#: src/core/actions/elster/cross-checks.ts:290
 msgid ""
 "No unclassified booking between {from} and {to}. {m} unclassified booking "
 "outside this period stays open for the annual returns."
@@ -1254,7 +1254,7 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/core/actions/elster/cross-checks.ts:303
+#: src/core/actions/elster/cross-checks.ts:301
 msgid ""
 "All {n} booking in the active period is classified (via receipt {byDoc} / "
 "via rule {byRule})."
@@ -1264,7 +1264,7 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/core/actions/elster/cross-checks.ts:317
+#: src/core/actions/elster/cross-checks.ts:315
 msgid ""
 "{n} unclassified private booking — the ESt rests on configuration values "
 "(wages/insurance/…), not on these bookings. Look through them for deductible "
@@ -1278,7 +1278,7 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/core/actions/elster/cross-checks.ts:327
+#: src/core/actions/elster/cross-checks.ts:325
 msgid ""
 "{n} unclassified booking — it falsifies the profit, the USt and every "
 "derived figure. Settle it before filing."
@@ -1288,21 +1288,21 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/core/actions/elster/cross-checks.ts:351
+#: src/core/actions/elster/cross-checks.ts:349
 msgid ""
 "USt expected from the revenue: 19 % of {net19} € + 7 % of {net7} € = "
 "{implied} € · USt collected per the return {declared} € (Δ {delta} €)."
 msgstr ""
 
-#: src/core/actions/elster/cross-checks.ts:381
+#: src/core/actions/elster/cross-checks.ts:379
 msgid "Entity without an EÜR — no reconciliation with the ESt."
 msgstr ""
 
-#: src/core/actions/elster/cross-checks.ts:382
+#: src/core/actions/elster/cross-checks.ts:380
 msgid "EÜR report not available — reconciliation skipped."
 msgstr ""
 
-#: src/core/actions/elster/cross-checks.ts:389
+#: src/core/actions/elster/cross-checks.ts:387
 msgid ""
 "No ESt declares this profit as its Einkünfte aus Gewerbebetrieb. If one "
 "does, set `einkuenfte_gewerbe_quelle: \"{entity}\"` in that year’s est "
@@ -1310,20 +1310,20 @@ msgid ""
 "silence."
 msgstr ""
 
-#: src/core/actions/elster/cross-checks.ts:411
+#: src/core/actions/elster/cross-checks.ts:409
 msgid ""
 "ESt profile “{profile}” declares {actual} € as Einkünfte aus Gewerbebetrieb "
 "— matches the EÜR profit {expected} €."
 msgstr ""
 
-#: src/core/actions/elster/cross-checks.ts:417
+#: src/core/actions/elster/cross-checks.ts:415
 msgid ""
 "ESt profile “{profile}” declares {actual} € as Einkünfte aus Gewerbebetrieb, "
 "the Anlage EÜR arrives at {expected} € (Δ {delta} €). Both figures go to the "
 "same Finanzamt and have to agree."
 msgstr ""
 
-#: src/core/actions/elster/cross-checks.ts:424
+#: src/core/actions/elster/cross-checks.ts:422
 msgid ""
 "This ESt has already been transmitted — filing the Anlage EÜR with the "
 "correct profit is still right (it IS the profit determination, the Finanzamt "
@@ -1331,11 +1331,11 @@ msgid ""
 "ESt; § 153 AO applies if the return was too low because of it."
 msgstr ""
 
-#: src/core/actions/elster/cross-checks.ts:426
+#: src/core/actions/elster/cross-checks.ts:424
 msgid "Bring the ESt configuration in line before filing."
 msgstr ""
 
-#: src/core/actions/elster/cross-checks.ts:436
+#: src/core/actions/elster/cross-checks.ts:434
 msgid ""
 "An automatic prior-year comparison ({prev} ↔ {year}) is not implemented yet "
 "— until then, check the prior-year figures by hand (follow-up)."
@@ -1893,75 +1893,75 @@ msgid ""
 "vendor in a support case, and only with your explicit permission."
 msgstr ""
 
-#: src/core/actions/elster/signoffs.ts:107
+#: src/core/actions/elster/signoffs.ts:103
 msgid ""
 "The release points at an outdated snapshot state — please release again."
 msgstr ""
 
-#: src/core/actions/elster/signoffs.ts:120
+#: src/core/actions/elster/signoffs.ts:116
 msgid "No filing snapshot present."
 msgstr ""
 
-#: src/core/actions/elster/signoffs.ts:123
-#: src/core/actions/elster/signoffs.ts:175
+#: src/core/actions/elster/signoffs.ts:119
+#: src/core/actions/elster/signoffs.ts:171
 msgid "No release (sign-off) present."
 msgstr ""
 
-#: src/core/actions/elster/signoffs.ts:126
+#: src/core/actions/elster/signoffs.ts:122
 msgid "The release has been revoked."
 msgstr ""
 
-#: src/core/actions/elster/signoffs.ts:135
+#: src/core/actions/elster/signoffs.ts:131
 msgid ""
 "The data has changed since the release (drift) — capture and release again."
 msgstr ""
 
-#: src/core/actions/elster/signoffs.ts:143
+#: src/core/actions/elster/signoffs.ts:139
 msgid ""
 "Release valid, but the cross-checks were not clean at the time (errors) — "
 "settle before filing."
 msgstr ""
 
-#: src/core/actions/elster/signoffs.ts:168
+#: src/core/actions/elster/signoffs.ts:164
 #: src/core/actions/elster/submit.ts:234 src/core/actions/elster/submit.ts:422
 msgid "No filing snapshot present — capture a snapshot first."
 msgstr ""
 
-#: src/core/actions/elster/signoffs.ts:170
+#: src/core/actions/elster/signoffs.ts:166
 msgid ""
 "Snapshot outdated — the underlying data has changed since it was captured; "
 "capture again."
 msgstr ""
 
-#: src/core/actions/elster/signoffs.ts:177
+#: src/core/actions/elster/signoffs.ts:173
 msgid "The release has been revoked — please release again."
 msgstr ""
 
-#: src/core/actions/elster/signoffs.ts:187
+#: src/core/actions/elster/signoffs.ts:183
 msgid ""
 "The cross-checks were not clean at the release (errors) — settle before "
 "filing."
 msgstr ""
 
-#: src/core/actions/elster/signoffs.ts:199
+#: src/core/actions/elster/signoffs.ts:195
 msgid "No filing snapshot present — capture a snapshot first, then release."
 msgstr ""
 
-#: src/core/actions/elster/signoffs.ts:204
+#: src/core/actions/elster/signoffs.ts:200
 msgid ""
 "The snapshot is outdated (the data has changed since it was captured) — "
 "capture it again before releasing."
 msgstr ""
 
-#: src/core/actions/elster/signoffs.ts:412
+#: src/core/actions/elster/signoffs.ts:408
 msgid "Release “{id}” belongs to entity “{owner}”, not “{entity}”."
 msgstr ""
 
-#: src/core/actions/elster/snapshots.ts:184
+#: src/core/actions/elster/snapshots.ts:180
 msgid "The figures are incomplete, so this return cannot be captured."
 msgstr ""
 
-#: src/core/actions/elster/snapshots.ts:333
+#: src/core/actions/elster/snapshots.ts:329
 msgid "Snapshot “{id}” does not match {wanted} (it is {actual})."
 msgstr ""
 
@@ -2206,7 +2206,7 @@ msgid "Abschlusszahlung"
 msgstr ""
 
 #: src/core/actions/elster/wizard.ts:203 src/core/actions/elster/wizard.ts:603
-#: src/frontends/desktop/views/absenden-aktionen.ts:151
+#: src/frontends/desktop/views/absenden-aktionen.ts:148
 #: src/frontends/desktop/views/erstattung-group.ts:131
 #: src/frontends/desktop/views/steuer-view.ts:231
 msgid "Refund"
@@ -2539,7 +2539,7 @@ msgid "Tax reduction §35a"
 msgstr ""
 
 #: src/core/actions/elster/wizard.ts:603
-#: src/frontends/desktop/views/absenden-aktionen.ts:151
+#: src/frontends/desktop/views/absenden-aktionen.ts:148
 msgid "Additional payment"
 msgstr ""
 
@@ -2620,44 +2620,32 @@ msgid ""
 "sources.md."
 msgstr ""
 
-#: src/core/actions/filing-events.ts:52
+#: src/core/actions/filing-events.ts:53
 msgid "“{date}” is not a date. Use YYYY-MM-DD."
 msgstr ""
 
-#: src/core/actions/filing-events.ts:65
+#: src/core/actions/filing-events.ts:66
 msgid "Only a notice has an assessed amount."
 msgstr ""
 
-#: src/core/actions/filing-events.ts:68
+#: src/core/actions/filing-events.ts:69
 msgid "Say what the next return has to do differently."
 msgstr ""
 
-#: src/core/actions/filing-events.ts:76
+#: src/core/actions/filing-events.ts:77
 msgid ""
 "{filing} is not recorded as filed for {entity}. Record the filing first."
 msgstr ""
 
-#: src/core/actions/filing-events.ts:97
+#: src/core/actions/filing-events.ts:98
 msgid "There is no filing event “{id}”."
 msgstr ""
 
-#: src/core/actions/filing-events.ts:140
-msgid "Letter from the tax office"
-msgstr ""
-
-#: src/core/actions/filing-events.ts:141
-msgid "Tax notice"
-msgstr ""
-
-#: src/core/actions/filing-events.ts:142
-msgid "For the next return"
-msgstr ""
-
-#: src/core/actions/filing-events.ts:153
+#: src/core/actions/filing-events.ts:166
 msgid "Noted for this return: {filing}"
 msgstr ""
 
-#: src/core/actions/filing-events.ts:156
+#: src/core/actions/filing-events.ts:169
 msgid "Open deadlines"
 msgstr ""
 
@@ -2687,43 +2675,43 @@ msgstr ""
 msgid "This DMS cannot ingest documents."
 msgstr ""
 
-#: src/core/actions/fristen-reminder.ts:77
+#: src/core/actions/fristen-reminder.ts:78
 msgid "{n} deadline"
 msgid_plural "{n} deadlines"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/core/actions/fristen-reminder.ts:78
+#: src/core/actions/fristen-reminder.ts:79
 msgid ", {n} overdue"
 msgstr ""
 
-#: src/core/actions/fristen-reminder.ts:79
+#: src/core/actions/fristen-reminder.ts:80
 msgid ", {n} in {days} days or sooner"
 msgstr ""
 
-#: src/core/actions/fristen-reminder.ts:82
-#: src/core/actions/fristen-reminder.ts:104
+#: src/core/actions/fristen-reminder.ts:83
+#: src/core/actions/fristen-reminder.ts:105
 msgid "OVERDUE"
 msgstr ""
 
-#: src/core/actions/fristen-reminder.ts:82
+#: src/core/actions/fristen-reminder.ts:83
 msgid "due soon"
 msgstr ""
 
-#: src/core/actions/fristen-reminder.ts:86
+#: src/core/actions/fristen-reminder.ts:87
 msgid "… and {n} more"
 msgstr ""
 
-#: src/core/actions/fristen-reminder.ts:104
+#: src/core/actions/fristen-reminder.ts:105
 msgid "[Open]"
 msgstr ""
 
-#: src/core/actions/fristen-reminder.ts:130
-#: src/core/actions/fristen-reminder.ts:153
+#: src/core/actions/fristen-reminder.ts:131
+#: src/core/actions/fristen-reminder.ts:154
 msgid "[Tax]"
 msgstr ""
 
-#: src/core/actions/fristen-reminder.ts:140
+#: src/core/actions/fristen-reminder.ts:141
 msgid "[Tax payment]"
 msgstr ""
 
@@ -3463,7 +3451,7 @@ msgstr ""
 #: src/frontends/desktop/views/beleg-link-dialog.ts:117
 #: src/frontends/desktop/views/beleg-link-dialog.ts:164
 #: src/frontends/desktop/views/buchung-detail-inhalt.ts:159
-#: src/frontends/desktop/views/fristen-view.ts:127
+#: src/frontends/desktop/views/fristen-view.ts:118
 #: src/frontends/desktop/views/herleitung-inhalt.ts:44
 msgid "Receipt #{id}"
 msgstr ""
@@ -3475,6 +3463,18 @@ msgstr ""
 #: src/frontends/desktop/views/buchung-detail-inhalt.blp:70
 #: src/frontends/desktop/views/tx-detail-dialog.ts:46
 msgid "Receipt"
+msgstr ""
+
+#: src/core/elster/filing-event-label.ts:7
+msgid "Letter from the tax office"
+msgstr ""
+
+#: src/core/elster/filing-event-label.ts:8
+msgid "Tax notice"
+msgstr ""
+
+#: src/core/elster/filing-event-label.ts:9
+msgid "For the next return"
 msgstr ""
 
 #: src/core/elster/frei-verfuegbar.ts:258
@@ -3630,7 +3630,7 @@ msgstr ""
 
 #: src/core/elster/frei-verfuegbar.ts:487 src/core/elster/home.ts:372
 #: src/frontends/desktop/views/forderung-row.ts:60
-#: src/frontends/desktop/views/fristen-view.ts:37
+#: src/frontends/desktop/views/fristen-view.ts:36
 #: src/frontends/desktop/views/invoices-overview-view.ts:62
 #: src/frontends/desktop/views/invoices-overview-view.ts:272
 #: src/frontends/desktop/views/rechnung-row.ts:58
@@ -5787,6 +5787,16 @@ msgstr ""
 msgid "Unknown entity: {ref}"
 msgstr ""
 
+#: src/core/presenters/ustva.ts:23
+msgid ""
+"The USt-VA is currently calculated from Paperless only; this entity uses the "
+"built-in DMS."
+msgstr ""
+
+#: src/core/presenters/ustva.ts:36
+msgid "This entity has no ELSTER config."
+msgstr ""
+
 #: src/core/presenters/zu-pruefen.ts:76
 msgid "Booking {id} is not up for review in {entity} {year}."
 msgstr ""
@@ -5982,16 +5992,6 @@ msgstr ""
 
 #: src/frontends/desktop/data/settings.ts:138
 msgid "Entity “{id}” has no ESt config."
-msgstr ""
-
-#: src/frontends/desktop/data/ustva.ts:37
-msgid ""
-"The USt-VA is currently calculated from Paperless only; this entity uses the "
-"built-in DMS."
-msgstr ""
-
-#: src/frontends/desktop/data/ustva.ts:55
-msgid "This entity has no ELSTER config."
 msgstr ""
 
 #: src/frontends/desktop/device-text.ts:15
@@ -6786,75 +6786,75 @@ msgstr ""
 msgid "Only on the main device"
 msgstr ""
 
-#: src/frontends/desktop/views/absenden-aktionen.ts:54
+#: src/frontends/desktop/views/absenden-aktionen.ts:51
 msgid "Check PDF not available"
 msgstr ""
 
-#: src/frontends/desktop/views/absenden-aktionen.ts:60
+#: src/frontends/desktop/views/absenden-aktionen.ts:57
 msgid "{form} XML"
 msgstr ""
 
-#: src/frontends/desktop/views/absenden-aktionen.ts:62
+#: src/frontends/desktop/views/absenden-aktionen.ts:59
 #: src/frontends/desktop/views/ustva-view.ts:131
 msgid "XML not available"
 msgstr ""
 
-#: src/frontends/desktop/views/absenden-aktionen.ts:67
+#: src/frontends/desktop/views/absenden-aktionen.ts:64
 msgid "Snapshot failed"
 msgstr ""
 
-#: src/frontends/desktop/views/absenden-aktionen.ts:69
+#: src/frontends/desktop/views/absenden-aktionen.ts:66
 msgid "Snapshot captured: {form}"
 msgstr ""
 
-#: src/frontends/desktop/views/absenden-aktionen.ts:74
+#: src/frontends/desktop/views/absenden-aktionen.ts:71
 msgid "Validation failed"
 msgstr ""
 
-#: src/frontends/desktop/views/absenden-aktionen.ts:76
+#: src/frontends/desktop/views/absenden-aktionen.ts:73
 msgid "ERiC validation"
 msgstr ""
 
-#: src/frontends/desktop/views/absenden-aktionen.ts:77
+#: src/frontends/desktop/views/absenden-aktionen.ts:74
 msgid "Validated locally: {form}"
 msgstr ""
 
-#: src/frontends/desktop/views/absenden-aktionen.ts:78
+#: src/frontends/desktop/views/absenden-aktionen.ts:75
 msgid "(with ERiC notices)"
 msgstr ""
 
-#: src/frontends/desktop/views/absenden-aktionen.ts:85
+#: src/frontends/desktop/views/absenden-aktionen.ts:82
 msgid "Release failed"
 msgstr ""
 
-#: src/frontends/desktop/views/absenden-aktionen.ts:92
+#: src/frontends/desktop/views/absenden-aktionen.ts:89
 msgid "Released: {form}"
 msgstr ""
 
-#: src/frontends/desktop/views/absenden-aktionen.ts:95
+#: src/frontends/desktop/views/absenden-aktionen.ts:92
 msgid "Released — cross-checks clean ({ok} ok · {warn} warning)."
 msgstr ""
 
-#: src/frontends/desktop/views/absenden-aktionen.ts:104
+#: src/frontends/desktop/views/absenden-aktionen.ts:101
 msgid "Released — but {n} cross-check has an error; clear it before filing."
 msgid_plural ""
 "Released — but {n} cross-checks have errors; clear them before filing."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/frontends/desktop/views/absenden-aktionen.ts:119
+#: src/frontends/desktop/views/absenden-aktionen.ts:116
 msgid "Test submission failed"
 msgstr ""
 
-#: src/frontends/desktop/views/absenden-aktionen.ts:122
+#: src/frontends/desktop/views/absenden-aktionen.ts:119
 msgid "Test submission"
 msgstr ""
 
-#: src/frontends/desktop/views/absenden-aktionen.ts:137
+#: src/frontends/desktop/views/absenden-aktionen.ts:134
 msgid "Live submission failed"
 msgstr ""
 
-#: src/frontends/desktop/views/absenden-aktionen.ts:139
+#: src/frontends/desktop/views/absenden-aktionen.ts:136
 msgid "Live submission"
 msgstr ""
 
@@ -6881,7 +6881,7 @@ msgid ""
 msgstr ""
 
 #: src/frontends/desktop/views/absenden-dialog.ts:134
-#: src/frontends/desktop/views/absenden-section.ts:37
+#: src/frontends/desktop/views/absenden-section.ts:33
 msgid "The main device"
 msgstr ""
 
@@ -7018,33 +7018,33 @@ msgid ""
 "as the template."
 msgstr ""
 
-#: src/frontends/desktop/views/absenden-section.ts:38
+#: src/frontends/desktop/views/absenden-section.ts:34
 msgid "{device} checks and sends, and it is not connected right now"
 msgstr ""
 
-#: src/frontends/desktop/views/absenden-section.ts:39
+#: src/frontends/desktop/views/absenden-section.ts:35
 msgid "{device} checks and sends, and has no ERiC"
 msgstr ""
 
-#: src/frontends/desktop/views/absenden-section.ts:40
+#: src/frontends/desktop/views/absenden-section.ts:36
 msgid "{device} checks and sends"
 msgstr ""
 
-#: src/frontends/desktop/views/absenden-section.ts:46
-#: src/frontends/desktop/views/absenden-section.ts:130
-#: src/frontends/desktop/views/eric-bereich.ts:80
+#: src/frontends/desktop/views/absenden-section.ts:42
+#: src/frontends/desktop/views/absenden-section.ts:126
+#: src/frontends/desktop/views/eric-bereich.ts:70
 msgid "available"
 msgstr ""
 
-#: src/frontends/desktop/views/absenden-section.ts:49
+#: src/frontends/desktop/views/absenden-section.ts:45
 msgid "not available — set it up in the accounts view"
 msgstr ""
 
-#: src/frontends/desktop/views/absenden-section.ts:50
+#: src/frontends/desktop/views/absenden-section.ts:46
 msgid "there is no ERiC for this architecture — upload the XML in Mein ELSTER"
 msgstr ""
 
-#: src/frontends/desktop/views/absenden-section.ts:130
+#: src/frontends/desktop/views/absenden-section.ts:126
 msgid "not available"
 msgstr ""
 
@@ -7332,7 +7332,7 @@ msgstr ""
 
 #: src/frontends/desktop/views/assistant-approvals.ts:134
 #: src/frontends/desktop/views/invoices-overview-view.blp:93
-#: src/frontends/desktop/views/konto-zuordnen-page.ts:41
+#: src/frontends/desktop/views/konto-zuordnen-page.ts:42
 #: src/frontends/desktop/views/setup-assistant.blp:328
 #: src/frontends/desktop/views/setup-assistant.blp:342
 #: src/frontends/desktop/views/setup-assistant.blp:357
@@ -7916,8 +7916,8 @@ msgstr ""
 
 #: src/frontends/desktop/views/beleg-link-dialog.ts:103
 #: src/frontends/desktop/views/offene-belege-view.ts:117
-#: src/frontends/desktop/views/ustva-quartal.ts:122
-#: src/frontends/desktop/views/ustva-quartal.ts:146
+#: src/frontends/desktop/views/ustva-quartal.ts:121
+#: src/frontends/desktop/views/ustva-quartal.ts:145
 msgid "net {amount}"
 msgstr ""
 
@@ -8413,7 +8413,7 @@ msgstr ""
 msgid "I have read the privacy notice and the privacy letter."
 msgstr ""
 
-#: src/frontends/desktop/views/datenschutz-dialog.ts:62
+#: src/frontends/desktop/views/datenschutz-dialog.ts:47
 msgid "Open the privacy letter on elster.de"
 msgstr ""
 
@@ -9455,7 +9455,7 @@ msgstr ""
 
 #: src/frontends/desktop/views/einstellungen/geraete-group.ts:184
 #: src/frontends/desktop/views/einstellungen-view.ts:311
-#: src/frontends/desktop/views/filing-event-dialog.ts:123
+#: src/frontends/desktop/views/filing-event-dialog.ts:121
 msgid "Saved"
 msgstr ""
 
@@ -10048,7 +10048,7 @@ msgstr ""
 
 #: src/frontends/desktop/views/einstellungen/mail-vorlagen-group.ts:110
 #: src/frontends/desktop/views/filing-event-dialog.blp:72
-#: src/frontends/desktop/views/filing-event-dialog.ts:161
+#: src/frontends/desktop/views/filing-event-dialog.ts:159
 #: src/frontends/desktop/views/gespraeche-dialog.ts:80
 #: src/frontends/desktop/views/kontakte-view.ts:208
 #: src/frontends/desktop/views/kontakt-row.blp:56
@@ -10725,152 +10725,152 @@ msgstr ""
 msgid "Certificate PIN"
 msgstr ""
 
-#: src/frontends/desktop/views/eric-bereich.ts:60
+#: src/frontends/desktop/views/eric-bereich.ts:50
 msgid ""
 "The native FFI module of this installation is missing, so ERiC cannot be "
 "loaded: {error}"
 msgstr ""
 
-#: src/frontends/desktop/views/eric-bereich.ts:65
+#: src/frontends/desktop/views/eric-bereich.ts:55
 msgid ""
 "The ERiC binding of this installation is broken. Rebuild it with \"gjsify "
 "run -w @steuererklaerung/eric build:meson\" or reinstall the app."
 msgstr ""
 
-#: src/frontends/desktop/views/eric-bereich.ts:67
+#: src/frontends/desktop/views/eric-bereich.ts:57
 msgid "Library cannot be loaded: {error}"
 msgstr ""
 
-#: src/frontends/desktop/views/eric-bereich.ts:69
+#: src/frontends/desktop/views/eric-bereich.ts:59
 msgid "not found — expected at {path}"
 msgstr ""
 
-#: src/frontends/desktop/views/eric-bereich.ts:70
+#: src/frontends/desktop/views/eric-bereich.ts:60
 msgid " · missing: {names}"
 msgstr ""
 
-#: src/frontends/desktop/views/eric-bereich.ts:71
+#: src/frontends/desktop/views/eric-bereich.ts:61
 msgid " · {n} plugin"
 msgid_plural " · {n} plugins"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/frontends/desktop/views/eric-bereich.ts:78
+#: src/frontends/desktop/views/eric-bereich.ts:68
 msgid "ERiC version unknown"
 msgstr ""
 
-#: src/frontends/desktop/views/eric-bereich.ts:83
+#: src/frontends/desktop/views/eric-bereich.ts:73
 msgid "found at {path} — reading version"
 msgstr ""
 
-#: src/frontends/desktop/views/eric-bereich.ts:84
+#: src/frontends/desktop/views/eric-bereich.ts:74
 msgid "checking"
 msgstr ""
 
-#: src/frontends/desktop/views/eric-bereich.ts:86
+#: src/frontends/desktop/views/eric-bereich.ts:76
 #: src/frontends/desktop/views/mailverlauf-group.ts:20
 msgid "Error"
 msgstr ""
 
-#: src/frontends/desktop/views/eric-bereich.ts:86
+#: src/frontends/desktop/views/eric-bereich.ts:76
 msgid "not found"
 msgstr ""
 
-#: src/frontends/desktop/views/eric-bereich.ts:88
+#: src/frontends/desktop/views/eric-bereich.ts:78
 msgid "there is no ERiC for this architecture"
 msgstr ""
 
-#: src/frontends/desktop/views/eric-bereich.ts:156
+#: src/frontends/desktop/views/eric-bereich.ts:146
 msgid "bundled"
 msgstr ""
 
-#: src/frontends/desktop/views/eric-bereich.ts:215
+#: src/frontends/desktop/views/eric-bereich.ts:205
 msgid ""
 "ERiC writes its log files locally to {path}. They stay on this computer and "
 "are passed on only in a support case and only with your explicit permission."
 msgstr ""
 
-#: src/frontends/desktop/views/eric-bereich.ts:237
+#: src/frontends/desktop/views/eric-bereich.ts:227
 msgid "ELSTER Hersteller-ID (bundled with the app, enter your own to override)"
 msgstr ""
 
-#: src/frontends/desktop/views/eric-bereich.ts:238
+#: src/frontends/desktop/views/eric-bereich.ts:228
 msgid "ELSTER Hersteller-ID (elster.de)"
 msgstr ""
 
-#: src/frontends/desktop/views/eric-bereich.ts:258
+#: src/frontends/desktop/views/eric-bereich.ts:248
 msgid "Change"
 msgstr ""
 
-#: src/frontends/desktop/views/eric-bereich.ts:258
+#: src/frontends/desktop/views/eric-bereich.ts:248
 msgid "Store"
 msgstr ""
 
-#: src/frontends/desktop/views/eric-bereich.ts:264
+#: src/frontends/desktop/views/eric-bereich.ts:254
 msgid "stored in the keyring"
 msgstr ""
 
-#: src/frontends/desktop/views/eric-bereich.ts:264
+#: src/frontends/desktop/views/eric-bereich.ts:254
 msgid "no PIN stored"
 msgstr ""
 
-#: src/frontends/desktop/views/eric-bereich.ts:268
+#: src/frontends/desktop/views/eric-bereich.ts:258
 msgid "Keyring not available — the PIN is asked for when sending."
 msgstr ""
 
-#: src/frontends/desktop/views/eric-bereich.ts:288
+#: src/frontends/desktop/views/eric-bereich.ts:277
 msgid "Choose ERiC folder"
 msgstr ""
 
-#: src/frontends/desktop/views/eric-bereich.ts:300
+#: src/frontends/desktop/views/eric-bereich.ts:289
 msgid "Choose ELSTER certificate"
 msgstr ""
 
-#: src/frontends/desktop/views/eric-bereich.ts:324
+#: src/frontends/desktop/views/eric-bereich.ts:313
 msgid "Certificate PIN stored in the keyring"
 msgstr ""
 
-#: src/frontends/desktop/views/eric-bereich.ts:325
+#: src/frontends/desktop/views/eric-bereich.ts:314
 msgid "Certificate PIN could not be saved."
 msgstr ""
 
-#: src/frontends/desktop/views/eric-bereich.ts:331
+#: src/frontends/desktop/views/eric-bereich.ts:320
 msgid "Certificate PIN removed"
 msgstr ""
 
-#: src/frontends/desktop/views/eric-bereich.ts:336
+#: src/frontends/desktop/views/eric-bereich.ts:325
 msgid "ERiC path could not be saved: {error}"
 msgstr ""
 
-#: src/frontends/desktop/views/eric-bereich.ts:338
+#: src/frontends/desktop/views/eric-bereich.ts:327
 msgid "ERiC path saved"
 msgstr ""
 
-#: src/frontends/desktop/views/eric-bereich.ts:343
+#: src/frontends/desktop/views/eric-bereich.ts:332
 msgid "Certificate path could not be saved: {error}"
 msgstr ""
 
-#: src/frontends/desktop/views/eric-bereich.ts:345
+#: src/frontends/desktop/views/eric-bereich.ts:334
 msgid "Certificate path saved"
 msgstr ""
 
-#: src/frontends/desktop/views/eric-bereich.ts:345
+#: src/frontends/desktop/views/eric-bereich.ts:334
 msgid "Certificate path removed"
 msgstr ""
 
-#: src/frontends/desktop/views/eric-bereich.ts:349
+#: src/frontends/desktop/views/eric-bereich.ts:338
 msgid "{label} could not be saved: {error}"
 msgstr ""
 
-#: src/frontends/desktop/views/eric-bereich.ts:351
+#: src/frontends/desktop/views/eric-bereich.ts:340
 msgid "{label} saved"
 msgstr ""
 
-#: src/frontends/desktop/views/eric-bereich.ts:359
+#: src/frontends/desktop/views/eric-bereich.ts:348
 msgid "No entity is selected."
 msgstr ""
 
-#: src/frontends/desktop/views/eric-bereich.ts:369
+#: src/frontends/desktop/views/eric-bereich.ts:358
 msgid "ERiC status not available: {error}"
 msgstr ""
 
@@ -11000,55 +11000,55 @@ msgctxt "project"
 msgid "Note"
 msgstr ""
 
-#: src/frontends/desktop/views/filing-event-dialog.ts:84
+#: src/frontends/desktop/views/filing-event-dialog.ts:82
 msgid "No tax return is recorded as filed yet. Record one with “Filed” first."
 msgstr ""
 
-#: src/frontends/desktop/views/filing-event-dialog.ts:109
+#: src/frontends/desktop/views/filing-event-dialog.ts:107
 msgid ""
 "The objection period is estimated from the date of the notice. The "
 "instructions on legal remedies in it are what counts."
 msgstr ""
 
-#: src/frontends/desktop/views/filing-event-dialog.ts:114
+#: src/frontends/desktop/views/filing-event-dialog.ts:112
 msgid "Object by (YYYY-MM-DD), empty = estimated"
 msgstr ""
 
-#: src/frontends/desktop/views/filing-event-dialog.ts:114
+#: src/frontends/desktop/views/filing-event-dialog.ts:112
 msgid "Deadline (YYYY-MM-DD)"
 msgstr ""
 
-#: src/frontends/desktop/views/filing-event-dialog.ts:132
-#: src/frontends/desktop/views/frist-erledigen-dialog.ts:106
+#: src/frontends/desktop/views/filing-event-dialog.ts:130
+#: src/frontends/desktop/views/frist-erledigen-dialog.ts:107
 msgid ""
 "The amount is not a number — please check (comma as the decimal separator)."
 msgstr ""
 
-#: src/frontends/desktop/views/filing-event-dialog.ts:149
+#: src/frontends/desktop/views/filing-event-dialog.ts:147
 msgid "Recorded"
 msgstr ""
 
-#: src/frontends/desktop/views/filing-event-dialog.ts:157
+#: src/frontends/desktop/views/filing-event-dialog.ts:155
 msgid "Delete this entry?"
 msgstr ""
 
-#: src/frontends/desktop/views/filing-event-dialog.ts:159
+#: src/frontends/desktop/views/filing-event-dialog.ts:157
 msgid ""
 "The document stays attached to the tax return. An entry you have dealt with "
 "is better marked as done."
 msgstr ""
 
-#: src/frontends/desktop/views/filing-event-dialog.ts:164
+#: src/frontends/desktop/views/filing-event-dialog.ts:162
 msgid "Deleted"
 msgstr ""
 
-#: src/frontends/desktop/views/filing-event-dialog.ts:170
-#: src/frontends/desktop/views/frist-erledigen-dialog.ts:101
+#: src/frontends/desktop/views/filing-event-dialog.ts:168
+#: src/frontends/desktop/views/frist-erledigen-dialog.ts:102
 msgid "The date must be in the format YYYY-MM-DD."
 msgstr ""
 
-#: src/frontends/desktop/views/filing-event-dialog.ts:178
-#: src/frontends/desktop/views/frist-erledigen-dialog.ts:137
+#: src/frontends/desktop/views/filing-event-dialog.ts:176
+#: src/frontends/desktop/views/frist-erledigen-dialog.ts:139
 msgid "Could not record: {error}"
 msgstr ""
 
@@ -11277,7 +11277,8 @@ msgid "Loading deadlines …"
 msgstr ""
 
 #: src/frontends/desktop/views/fristen-view.blp:39
-#: src/frontends/desktop/views/fristen-view.ts:69
+#: src/frontends/desktop/views/fristen-view.ts:68
+#: src/frontends/desktop/views/fristen-view.ts:129
 msgid "Deadlines could not be loaded"
 msgstr ""
 
@@ -11336,26 +11337,26 @@ msgstr ""
 msgid "No open items"
 msgstr ""
 
-#: src/frontends/desktop/views/fristen-view.ts:99
+#: src/frontends/desktop/views/fristen-view.ts:90
 #: src/frontends/desktop/views/setup-assistant.blp:641
 #: src/frontends/desktop/views/transactions-view.ts:330
 #: src/frontends/desktop/widgets/ai-job-dialog.blp:97
 msgid "Done"
 msgstr ""
 
-#: src/frontends/desktop/views/fristen-view.ts:111
+#: src/frontends/desktop/views/fristen-view.ts:102
 msgid "Paid"
 msgstr ""
 
-#: src/frontends/desktop/views/fristen-view.ts:121
+#: src/frontends/desktop/views/fristen-view.ts:112
 msgid "Filed"
 msgstr ""
 
-#: src/frontends/desktop/views/fristen-view.ts:149
+#: src/frontends/desktop/views/fristen-view.ts:144
 msgid "Marked as done"
 msgstr ""
 
-#: src/frontends/desktop/views/fristen-view.ts:152
+#: src/frontends/desktop/views/fristen-view.ts:147
 #: src/frontends/desktop/views/herleitung-dialog.ts:142
 #: src/frontends/desktop/views/projekt-detail-dialog.ts:289
 #: src/frontends/desktop/views/util.ts:63
@@ -11364,62 +11365,62 @@ msgstr ""
 msgid "Could not save"
 msgstr ""
 
-#: src/frontends/desktop/views/frist-erledigen-dialog.ts:85
+#: src/frontends/desktop/views/frist-erledigen-dialog.ts:86
 msgid "Record as filed"
 msgstr ""
 
-#: src/frontends/desktop/views/frist-erledigen-dialog.ts:85
+#: src/frontends/desktop/views/frist-erledigen-dialog.ts:86
 msgid "Record as paid"
 msgstr ""
 
-#: src/frontends/desktop/views/frist-erledigen-dialog.ts:89
+#: src/frontends/desktop/views/frist-erledigen-dialog.ts:90
 msgid ""
 "The annual forms are filed by hand in Mein ELSTER — this only records that "
 "it happened, so the date stops nagging."
 msgstr ""
 
-#: src/frontends/desktop/views/frist-erledigen-dialog.ts:91
+#: src/frontends/desktop/views/frist-erledigen-dialog.ts:92
 msgid "Once the payment is recorded, the item leaves the open tax payments."
 msgstr ""
 
-#: src/frontends/desktop/views/frist-erledigen-dialog.ts:93
+#: src/frontends/desktop/views/frist-erledigen-dialog.ts:94
 msgid "Filed on (YYYY-MM-DD)"
 msgstr ""
 
-#: src/frontends/desktop/views/frist-erledigen-dialog.ts:93
+#: src/frontends/desktop/views/frist-erledigen-dialog.ts:94
 #: src/frontends/desktop/views/rechnung-bezahlt-dialog.blp:16
 msgid "Paid on (YYYY-MM-DD)"
 msgstr ""
 
-#: src/frontends/desktop/views/frist-erledigen-dialog.ts:94
+#: src/frontends/desktop/views/frist-erledigen-dialog.ts:95
 msgid "Declared amount"
 msgstr ""
 
-#: src/frontends/desktop/views/frist-erledigen-dialog.ts:94
+#: src/frontends/desktop/views/frist-erledigen-dialog.ts:95
 msgid "Amount paid"
 msgstr ""
 
-#: src/frontends/desktop/views/frist-erledigen-dialog.ts:95
+#: src/frontends/desktop/views/frist-erledigen-dialog.ts:96
 msgid "Transfer ticket"
 msgstr ""
 
-#: src/frontends/desktop/views/frist-erledigen-dialog.ts:95
+#: src/frontends/desktop/views/frist-erledigen-dialog.ts:96
 msgid "Payment receipt"
 msgstr ""
 
-#: src/frontends/desktop/views/frist-erledigen-dialog.ts:117
+#: src/frontends/desktop/views/frist-erledigen-dialog.ts:118
 msgid "Transfer ticket: {reference}"
 msgstr ""
 
-#: src/frontends/desktop/views/frist-erledigen-dialog.ts:117
+#: src/frontends/desktop/views/frist-erledigen-dialog.ts:118
 msgid "Receipt: {reference}"
 msgstr ""
 
-#: src/frontends/desktop/views/frist-erledigen-dialog.ts:134
+#: src/frontends/desktop/views/frist-erledigen-dialog.ts:136
 msgid "Recorded as filed"
 msgstr ""
 
-#: src/frontends/desktop/views/frist-erledigen-dialog.ts:134
+#: src/frontends/desktop/views/frist-erledigen-dialog.ts:136
 msgid "Recorded as paid"
 msgstr ""
 
@@ -11452,11 +11453,11 @@ msgid_plural "in {n} days"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/frontends/desktop/views/gegenpruefung-row.ts:29
+#: src/frontends/desktop/views/gegenpruefung-row.ts:30
 msgid "expected {amount} €"
 msgstr ""
 
-#: src/frontends/desktop/views/gegenpruefung-row.ts:30
+#: src/frontends/desktop/views/gegenpruefung-row.ts:31
 msgid "actual {amount} €"
 msgstr ""
 
@@ -12122,13 +12123,13 @@ msgid "Active connections"
 msgstr ""
 
 #: src/frontends/desktop/views/konten-view.blp:97
-#: src/frontends/desktop/views/konten-view.ts:83
+#: src/frontends/desktop/views/konten-view.ts:80
 msgid "Check connections"
 msgstr ""
 
 #: src/frontends/desktop/views/konten-view.blp:116
 #: src/frontends/desktop/views/konten-view.blp:133
-#: src/frontends/desktop/views/konten-view.ts:81
+#: src/frontends/desktop/views/konten-view.ts:78
 #: src/frontends/desktop/views/konto-hinzufuegen-dialog.blp:6
 #: src/frontends/desktop/views/konto-hinzufuegen-dialog.blp:12
 #: src/frontends/desktop/views/konto-zuordnen-page.blp:69
@@ -12145,18 +12146,18 @@ msgid ""
 "FinTS — then the app calculates from your transactions."
 msgstr ""
 
-#: src/frontends/desktop/views/konten-view.ts:97
+#: src/frontends/desktop/views/konten-view.ts:94
 #: src/frontends/desktop/views/vertraege-view.ts:234
 msgid "Accounts could not be loaded"
 msgstr ""
 
-#: src/frontends/desktop/views/konten-view.ts:112
+#: src/frontends/desktop/views/konten-view.ts:109
 msgid "{total} account · {live} live"
 msgid_plural "{total} accounts · {live} live"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/frontends/desktop/views/konten-view.ts:135
+#: src/frontends/desktop/views/konten-view.ts:134
 msgid "Accounts could not be reloaded: {error}"
 msgstr ""
 
@@ -12305,7 +12306,7 @@ msgstr ""
 msgid "Automatic sync and the connection test"
 msgstr ""
 
-#: src/frontends/desktop/views/konto-fints-page.ts:49
+#: src/frontends/desktop/views/konto-fints-page.ts:50
 msgid "Still empty: {fields}"
 msgstr ""
 
@@ -12344,7 +12345,7 @@ msgstr ""
 msgid "Nothing is saved until you confirm on the last page."
 msgstr ""
 
-#: src/frontends/desktop/views/konto-hinzufuegen-dialog.ts:68
+#: src/frontends/desktop/views/konto-hinzufuegen-dialog.ts:57
 msgid "Preview only — nothing was saved."
 msgstr ""
 
@@ -12413,60 +12414,60 @@ msgstr ""
 msgid "How often transactions and invoices are fetched"
 msgstr ""
 
-#: src/frontends/desktop/views/konto-qonto-page.ts:43
+#: src/frontends/desktop/views/konto-qonto-page.ts:44
 msgid "Login and secret key are required."
 msgstr ""
 
-#: src/frontends/desktop/views/konto-quelle.ts:48
+#: src/frontends/desktop/views/konto-quelle.ts:45
 msgid "The standard statement of almost every bank"
 msgstr ""
 
-#: src/frontends/desktop/views/konto-quelle.ts:51
+#: src/frontends/desktop/views/konto-quelle.ts:48
 msgid "PayPal activity report (CSV)"
 msgstr ""
 
-#: src/frontends/desktop/views/konto-quelle.ts:52
+#: src/frontends/desktop/views/konto-quelle.ts:49
 msgid "Enrichment only — not in the profit statement"
 msgstr ""
 
-#: src/frontends/desktop/views/konto-quelle.ts:54
+#: src/frontends/desktop/views/konto-quelle.ts:51
 msgid "Qonto export (XLS)"
 msgstr ""
 
-#: src/frontends/desktop/views/konto-quelle.ts:54
-#: src/frontends/desktop/views/konto-quelle.ts:55
+#: src/frontends/desktop/views/konto-quelle.ts:51
+#: src/frontends/desktop/views/konto-quelle.ts:52
 msgid "Enriches existing transactions"
 msgstr ""
 
-#: src/frontends/desktop/views/konto-quelle.ts:55
+#: src/frontends/desktop/views/konto-quelle.ts:52
 msgid "Amazon orders (CSV)"
 msgstr ""
 
-#: src/frontends/desktop/views/konto-quelle.ts:74
+#: src/frontends/desktop/views/konto-quelle.ts:71
 msgid "{file}: {count} new transactions imported."
 msgstr ""
 
-#: src/frontends/desktop/views/konto-quelle.ts:75
+#: src/frontends/desktop/views/konto-quelle.ts:72
 msgid "{file}: {count} transactions enriched."
 msgstr ""
 
-#: src/frontends/desktop/views/konto-quelle.ts:88
+#: src/frontends/desktop/views/konto-quelle.ts:85
 msgid "Qonto (every account of the connection)"
 msgstr ""
 
-#: src/frontends/desktop/views/konto-quelle.ts:93
+#: src/frontends/desktop/views/konto-quelle.ts:90
 msgid "Qonto connected ({env}). Sync now to fetch transactions."
 msgstr ""
 
-#: src/frontends/desktop/views/konto-quelle.ts:118
+#: src/frontends/desktop/views/konto-quelle.ts:115
 msgid "Bank “{name}” connected. Sync now to fetch transactions."
 msgstr ""
 
-#: src/frontends/desktop/views/konto-quelle.ts:136
+#: src/frontends/desktop/views/konto-quelle.ts:133
 msgid "It also still counts for {entities} through a pattern."
 msgstr ""
 
-#: src/frontends/desktop/views/konto-quelle.ts:140
+#: src/frontends/desktop/views/konto-quelle.ts:137
 msgid "Not assigned: {error}"
 msgstr ""
 
@@ -12561,7 +12562,7 @@ msgstr ""
 msgid "Currently: {entity}"
 msgstr ""
 
-#: src/frontends/desktop/views/konto-zuordnen-page.ts:62
+#: src/frontends/desktop/views/konto-zuordnen-page.ts:56
 msgid "Adding failed: {error}"
 msgstr ""
 
@@ -14522,35 +14523,35 @@ msgstr ""
 msgid "Calculation"
 msgstr ""
 
-#: src/frontends/desktop/views/steuererklaerung-view.ts:115
+#: src/frontends/desktop/views/steuererklaerung-view.ts:119
 msgid "The tax return could not be checked"
 msgstr ""
 
-#: src/frontends/desktop/views/steuererklaerung-view.ts:144
+#: src/frontends/desktop/views/steuererklaerung-view.ts:148
 msgid "Tax return {year}"
 msgstr ""
 
-#: src/frontends/desktop/views/steuererklaerung-view.ts:145
+#: src/frontends/desktop/views/steuererklaerung-view.ts:149
 msgid "Ready to file"
 msgstr ""
 
-#: src/frontends/desktop/views/steuererklaerung-view.ts:145
+#: src/frontends/desktop/views/steuererklaerung-view.ts:149
 msgid "Not yet ready to file"
 msgstr ""
 
-#: src/frontends/desktop/views/steuererklaerung-view.ts:152
+#: src/frontends/desktop/views/steuererklaerung-view.ts:156
 msgid ""
 "Estimate — check PDF + E10 XML; filing via ELSTER direct submission (release "
 "required) or web form"
 msgstr ""
 
-#: src/frontends/desktop/views/steuererklaerung-view.ts:154
+#: src/frontends/desktop/views/steuererklaerung-view.ts:158
 msgid ""
 "{done}/{total} forms · check PDF as a template — type the figures into Mein "
 "ELSTER"
 msgstr ""
 
-#: src/frontends/desktop/views/steuererklaerung-view.ts:163
+#: src/frontends/desktop/views/steuererklaerung-view.ts:167
 msgid "{n} cross-check with an error — resolve before filing."
 msgid_plural "{n} cross-checks with errors — resolve before filing."
 msgstr[0] ""
@@ -14614,23 +14615,23 @@ msgstr ""
 msgid "Also check manually"
 msgstr ""
 
-#: src/frontends/desktop/views/steuer-schritt.ts:20
+#: src/frontends/desktop/views/steuer-schritt.ts:21
 msgid "{ok} ok · {warn} warning(s) · {error} error(s)"
 msgstr ""
 
-#: src/frontends/desktop/views/steuer-schritt.ts:21
+#: src/frontends/desktop/views/steuer-schritt.ts:22
 msgid "not ready to file until the errors are resolved."
 msgstr ""
 
-#: src/frontends/desktop/views/steuer-schritt.ts:22
+#: src/frontends/desktop/views/steuer-schritt.ts:23
 msgid "check the warnings before filing."
 msgstr ""
 
-#: src/frontends/desktop/views/steuer-schritt.ts:23
+#: src/frontends/desktop/views/steuer-schritt.ts:24
 msgid "no discrepancies found."
 msgstr ""
 
-#: src/frontends/desktop/views/steuer-schritt.ts:63
+#: src/frontends/desktop/views/steuer-schritt.ts:64
 msgid "Cross-checks"
 msgstr ""
 
@@ -15115,7 +15116,7 @@ msgid "Save the VAT advance return as XML for the Mein ELSTER upload"
 msgstr ""
 
 #: src/frontends/desktop/views/ustva-quartal.blp:24
-#: src/frontends/desktop/views/ustva-quartal.ts:139
+#: src/frontends/desktop/views/ustva-quartal.ts:138
 msgid "Load rates"
 msgstr ""
 
@@ -15143,37 +15144,37 @@ msgstr ""
 msgid "Missing BMF conversion rates"
 msgstr ""
 
-#: src/frontends/desktop/views/ustva-quartal.ts:100
+#: src/frontends/desktop/views/ustva-quartal.ts:99
 msgid ""
 "Load the missing BMF conversion rates ({rates}) from "
 "bundesfinanzministerium.de"
 msgstr ""
 
-#: src/frontends/desktop/views/ustva-quartal.ts:103
+#: src/frontends/desktop/views/ustva-quartal.ts:102
 msgid "“Load rates” fetches them from the Bundesfinanzministerium."
 msgstr ""
 
-#: src/frontends/desktop/views/ustva-quartal.ts:110
+#: src/frontends/desktop/views/ustva-quartal.ts:109
 msgid "{n} outgoing"
 msgstr ""
 
-#: src/frontends/desktop/views/ustva-quartal.ts:110
+#: src/frontends/desktop/views/ustva-quartal.ts:109
 msgid "{n} incoming"
 msgstr ""
 
-#: src/frontends/desktop/views/ustva-quartal.ts:114
+#: src/frontends/desktop/views/ustva-quartal.ts:113
 msgid "Outgoing"
 msgstr ""
 
-#: src/frontends/desktop/views/ustva-quartal.ts:115
+#: src/frontends/desktop/views/ustva-quartal.ts:114
 msgid "Incoming"
 msgstr ""
 
-#: src/frontends/desktop/views/ustva-quartal.ts:120
+#: src/frontends/desktop/views/ustva-quartal.ts:119
 msgid "{n} invoices settled by offset"
 msgstr ""
 
-#: src/frontends/desktop/views/ustva-quartal.ts:136
+#: src/frontends/desktop/views/ustva-quartal.ts:135
 msgid "Loading …"
 msgstr ""
 

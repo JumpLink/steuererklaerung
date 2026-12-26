@@ -7,7 +7,8 @@
  */
 
 import { _, _n, fmt } from '../lib/i18n.ts';
-import { filingEventLabel, type FilingEventItem } from './filing-events.ts';
+import { filingEventLabel } from '../elster/filing-event-label.ts';
+import type { FilingEventItem } from './filing-events.ts';
 import type { OpenItem } from './fristen.ts';
 import type { IcsEvent } from './ics.ts';
 import type { SteuerTermin } from '../elster/steuertermine.ts';
