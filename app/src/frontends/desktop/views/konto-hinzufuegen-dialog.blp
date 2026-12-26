@@ -1,11 +1,103 @@
 using Gtk 4.0;
 using Adw 1;
-
-// Shell of the "Konto hinzufügen" dialog: a NavigationView whose pages are pushed from
-// konto-hinzufuegen-dialog.ts (each page body is a form built there).
+// Where the bookings come from. Every way in has a page of its own, and the last one asks whose
+// account it is.
 template $BhAddAccountDialog: Adw.Dialog {
   title: _("Add account");
   content-width: 560;
   content-height: 600;
-  child: Adw.NavigationView nav {};
+
+  child: Adw.NavigationView nav {
+    Adw.NavigationPage {
+      title: _("Add account");
+
+      child: Adw.ToolbarView {
+        [top]
+        Adw.HeaderBar {}
+
+        content: Gtk.ScrolledWindow scroller {
+          hexpand: true;
+          vexpand: true;
+
+          child: Gtk.Box {
+            orientation: vertical;
+            spacing: 18;
+            margin-top: 12;
+            margin-bottom: 12;
+            margin-start: 16;
+            margin-end: 16;
+
+            Adw.PreferencesGroup {
+              title: _("Where do the transactions come from?");
+              description: _(
+                "A file is enough to start — the statement your bank offers for download in online banking. A live connection fetches new transactions by itself later."
+              );
+
+              Adw.ActionRow {
+                title: _("Import a file (CAMT or CSV)");
+                subtitle: _("A statement export from your online banking — no login needed");
+                activatable: true;
+                activated => $_onFile();
+
+                [prefix]
+                Gtk.Image {
+                  icon-name: "document-open-symbolic";
+                }
+
+                [suffix]
+                Gtk.Image {
+                  icon-name: "go-next-symbolic";
+                }
+              }
+
+              Adw.ActionRow {
+                title: _("Connect Qonto");
+                subtitle: _("Fetches transactions through the Qonto API — needs login and secret key");
+                activatable: true;
+                activated => $_onQonto();
+
+                [prefix]
+                Gtk.Image {
+                  icon-name: "network-server-symbolic";
+                }
+
+                [suffix]
+                Gtk.Image {
+                  icon-name: "go-next-symbolic";
+                }
+              }
+
+              Adw.ActionRow {
+                title: _("Bank via FinTS/HBCI");
+                subtitle: _("Almost every German bank — needs your bank’s access details and PIN");
+                activatable: true;
+                activated => $_onFints();
+
+                [prefix]
+                Gtk.Image {
+                  icon-name: "network-wired-symbolic";
+                }
+
+                [suffix]
+                Gtk.Image {
+                  icon-name: "go-next-symbolic";
+                }
+              }
+            }
+
+            Gtk.Label {
+              label: _("Nothing is saved until you confirm on the last page.");
+              wrap: true;
+              xalign: 0;
+
+              styles [
+                "dim-label",
+                "caption",
+              ]
+            }
+          };
+        };
+      };
+    }
+  };
 }

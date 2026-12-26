@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eu.jumplink.Steuererklaerung\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/steuererklaerung/issues\n"
-"POT-Creation-Date: 2026-12-26 09:50+0100\n"
+"POT-Creation-Date: 2026-12-26 10:01+0100\n"
 "PO-Revision-Date: 2026-10-09 19:00+0200\n"
 "Last-Translator: Steuererklärung contributors\n"
 "Language-Team: German\n"
@@ -2456,7 +2456,7 @@ msgid "Abschlusszahlung"
 msgstr "Abschlusszahlung"
 
 #: src/core/actions/elster/wizard.ts:203 src/core/actions/elster/wizard.ts:603
-#: src/frontends/desktop/views/absenden-section.ts:621
+#: src/frontends/desktop/views/absenden-section.ts:623
 #: src/frontends/desktop/views/erstattung-group.ts:132
 #: src/frontends/desktop/views/steuer-view.ts:313
 msgid "Refund"
@@ -2809,7 +2809,7 @@ msgid "Tax reduction §35a"
 msgstr "Steuerermäßigung §35a"
 
 #: src/core/actions/elster/wizard.ts:603
-#: src/frontends/desktop/views/absenden-section.ts:621
+#: src/frontends/desktop/views/absenden-section.ts:623
 msgid "Additional payment"
 msgstr "Nachzahlung"
 
@@ -7297,7 +7297,8 @@ msgid "connections & import"
 msgstr "Anbindungen & Import"
 
 #: src/frontends/desktop/nav.ts:86 src/frontends/desktop/shortcuts.ts:53
-#: src/frontends/desktop/views/konto-hinzufuegen-dialog.ts:200
+#: src/frontends/desktop/views/konto-fints-page.blp:73
+#: src/frontends/desktop/views/konto-qonto-page.blp:66
 msgid "Settings"
 msgstr "Einstellungen"
 
@@ -7469,12 +7470,12 @@ msgstr ""
 "verworfen (Testmerker). Es wird nichts verbindlich abgegeben."
 
 #: src/frontends/desktop/views/absenden-dialog.ts:220
-#: src/frontends/desktop/views/absenden-section.ts:433
+#: src/frontends/desktop/views/absenden-section.ts:435
 msgid "Send a test"
 msgstr "Test senden"
 
 #: src/frontends/desktop/views/absenden-dialog.ts:239
-#: src/frontends/desktop/views/absenden-section.ts:453
+#: src/frontends/desktop/views/absenden-section.ts:455
 msgid "Submit bindingly"
 msgstr "Verbindlich absenden"
 
@@ -7582,71 +7583,71 @@ msgstr ""
 "(XML-Import). Die Jahreserklärungen werden in die Formulare von Mein ELSTER "
 "eingetragen – nimm das Prüf-PDF als Vorlage."
 
-#: src/frontends/desktop/views/absenden-section.ts:269
+#: src/frontends/desktop/views/absenden-section.ts:270
 msgid "✓ unlocked"
 msgstr "✓ freigeschaltet"
 
-#: src/frontends/desktop/views/absenden-section.ts:270
+#: src/frontends/desktop/views/absenden-section.ts:271
 msgid "✗ locked"
 msgstr "✗ gesperrt"
 
-#: src/frontends/desktop/views/absenden-section.ts:279
+#: src/frontends/desktop/views/absenden-section.ts:280
 msgid "⚠ outdated"
 msgstr "⚠ veraltet"
 
-#: src/frontends/desktop/views/absenden-section.ts:280
+#: src/frontends/desktop/views/absenden-section.ts:281
 msgid "captured {when}"
 msgstr "erfasst {when}"
 
-#: src/frontends/desktop/views/absenden-section.ts:282
+#: src/frontends/desktop/views/absenden-section.ts:283
 msgid "No snapshot captured"
 msgstr "Kein Snapshot erfasst"
 
-#: src/frontends/desktop/views/absenden-section.ts:284
+#: src/frontends/desktop/views/absenden-section.ts:285
 msgid "State"
 msgstr "Stand"
 
-#: src/frontends/desktop/views/absenden-section.ts:301
+#: src/frontends/desktop/views/absenden-section.ts:302
 msgid "Release"
 msgstr "Freigeben"
 
-#: src/frontends/desktop/views/absenden-section.ts:302
+#: src/frontends/desktop/views/absenden-section.ts:303
 msgid "released"
 msgstr "freigegeben"
 
-#: src/frontends/desktop/views/absenden-section.ts:302
+#: src/frontends/desktop/views/absenden-section.ts:303
 msgid "no release"
 msgstr "keine Freigabe"
 
-#: src/frontends/desktop/views/absenden-section.ts:307
+#: src/frontends/desktop/views/absenden-section.ts:308
 msgid "✓ released"
 msgstr "✓ freigegeben"
 
-#: src/frontends/desktop/views/absenden-section.ts:316
+#: src/frontends/desktop/views/absenden-section.ts:317
 msgid "Submission unlocked"
 msgstr "Absenden freigeschaltet"
 
-#: src/frontends/desktop/views/absenden-section.ts:370
+#: src/frontends/desktop/views/absenden-section.ts:372
 msgid "Check PDF"
 msgstr "Prüf-PDF"
 
-#: src/frontends/desktop/views/absenden-section.ts:371
+#: src/frontends/desktop/views/absenden-section.ts:373
 msgid "Save the check sheet as a PDF (read it through before the release)"
 msgstr "Prüf-Datenblatt als PDF speichern (vor der Freigabe gegenlesen)"
 
-#: src/frontends/desktop/views/absenden-section.ts:378
+#: src/frontends/desktop/views/absenden-section.ts:380
 msgid "Capture again"
 msgstr "Neu erfassen"
 
-#: src/frontends/desktop/views/absenden-section.ts:378
+#: src/frontends/desktop/views/absenden-section.ts:380
 msgid "Capture snapshot"
 msgstr "Snapshot erfassen"
 
-#: src/frontends/desktop/views/absenden-section.ts:390
+#: src/frontends/desktop/views/absenden-section.ts:392
 msgid "Check locally"
 msgstr "Lokal prüfen"
 
-#: src/frontends/desktop/views/absenden-section.ts:397
+#: src/frontends/desktop/views/absenden-section.ts:399
 msgid ""
 "Check the snapshot locally against ERiC (no submission) — on success it is "
 "set to “validated”"
@@ -7654,58 +7655,58 @@ msgstr ""
 "Snapshot lokal gegen ERiC prüfen (kein Versand) — setzt bei Erfolg "
 "„validiert\""
 
-#: src/frontends/desktop/views/absenden-section.ts:399
-#: src/frontends/desktop/views/absenden-section.ts:441
-#: src/frontends/desktop/views/absenden-section.ts:462
+#: src/frontends/desktop/views/absenden-section.ts:401
+#: src/frontends/desktop/views/absenden-section.ts:443
+#: src/frontends/desktop/views/absenden-section.ts:464
 msgid "ERiC not available"
 msgstr "ERiC nicht verfügbar"
 
-#: src/frontends/desktop/views/absenden-section.ts:401
-#: src/frontends/desktop/views/absenden-section.ts:420
+#: src/frontends/desktop/views/absenden-section.ts:403
+#: src/frontends/desktop/views/absenden-section.ts:422
 msgid "Capture a snapshot first"
 msgstr "Zuerst einen Snapshot erfassen"
 
-#: src/frontends/desktop/views/absenden-section.ts:403
-#: src/frontends/desktop/views/absenden-section.ts:422
+#: src/frontends/desktop/views/absenden-section.ts:405
+#: src/frontends/desktop/views/absenden-section.ts:424
 msgid "Snapshot outdated — capture it again"
 msgstr "Snapshot veraltet — neu erfassen"
 
-#: src/frontends/desktop/views/absenden-section.ts:404
+#: src/frontends/desktop/views/absenden-section.ts:406
 msgid "The snapshot is already validated"
 msgstr "Snapshot ist bereits validiert"
 
-#: src/frontends/desktop/views/absenden-section.ts:412
+#: src/frontends/desktop/views/absenden-section.ts:414
 #: src/frontends/desktop/views/freigabe-dialog.blp:6
 #: src/frontends/desktop/views/freigabe-dialog.blp:12
 msgctxt "button"
 msgid "Release"
 msgstr "Freigeben"
 
-#: src/frontends/desktop/views/absenden-section.ts:423
+#: src/frontends/desktop/views/absenden-section.ts:425
 msgid "Already released"
 msgstr "Bereits freigegeben"
 
-#: src/frontends/desktop/views/absenden-section.ts:442
+#: src/frontends/desktop/views/absenden-section.ts:444
 msgid "A test submission is not possible yet"
 msgstr "Test-Versand noch nicht möglich"
 
-#: src/frontends/desktop/views/absenden-section.ts:460
+#: src/frontends/desktop/views/absenden-section.ts:462
 msgid "Transmit bindingly to the Finanzamt (irreversible)"
 msgstr "Verbindlich ans Finanzamt übermitteln (unwiderruflich)"
 
-#: src/frontends/desktop/views/absenden-section.ts:464
+#: src/frontends/desktop/views/absenden-section.ts:466
 msgid "Already submitted bindingly"
 msgstr "Bereits verbindlich übermittelt"
 
-#: src/frontends/desktop/views/absenden-section.ts:465
+#: src/frontends/desktop/views/absenden-section.ts:467
 msgid "A live submission is not possible yet"
 msgstr "Echt-Versand noch nicht möglich"
 
-#: src/frontends/desktop/views/absenden-section.ts:473
+#: src/frontends/desktop/views/absenden-section.ts:475
 msgid "Save XML for Mein ELSTER"
 msgstr "XML für Mein ELSTER speichern"
 
-#: src/frontends/desktop/views/absenden-section.ts:478
+#: src/frontends/desktop/views/absenden-section.ts:480
 msgid ""
 "Save the XML, then upload it in Mein ELSTER — no ERiC or Hersteller-ID "
 "needed on your side"
@@ -7713,53 +7714,53 @@ msgstr ""
 "XML speichern und in Mein ELSTER hochladen – ERiC und Hersteller-ID sind "
 "dafür nicht nötig"
 
-#: src/frontends/desktop/views/absenden-section.ts:491
+#: src/frontends/desktop/views/absenden-section.ts:493
 msgid "Only on the main device"
 msgstr "Nur auf dem Hauptgerät"
 
-#: src/frontends/desktop/views/absenden-section.ts:512
+#: src/frontends/desktop/views/absenden-section.ts:514
 #: src/frontends/desktop/views/steuererklaerung-view.ts:550
 msgid "{form} check sheet"
 msgstr "{form}-Prüfblatt"
 
-#: src/frontends/desktop/views/absenden-section.ts:514
+#: src/frontends/desktop/views/absenden-section.ts:516
 msgid "Check PDF not available"
 msgstr "Prüf-PDF nicht verfügbar"
 
-#: src/frontends/desktop/views/absenden-section.ts:522
+#: src/frontends/desktop/views/absenden-section.ts:524
 msgid "{form} XML"
 msgstr "{form}-XML"
 
-#: src/frontends/desktop/views/absenden-section.ts:524
+#: src/frontends/desktop/views/absenden-section.ts:526
 #: src/frontends/desktop/views/ustva-view.ts:267
 msgid "XML not available"
 msgstr "XML nicht verfügbar"
 
-#: src/frontends/desktop/views/absenden-section.ts:531
+#: src/frontends/desktop/views/absenden-section.ts:533
 msgid "Snapshot captured: {form}"
 msgstr "Snapshot erfasst: {form}"
 
-#: src/frontends/desktop/views/absenden-section.ts:533
+#: src/frontends/desktop/views/absenden-section.ts:535
 msgid "Snapshot failed"
 msgstr "Snapshot fehlgeschlagen"
 
-#: src/frontends/desktop/views/absenden-section.ts:542
+#: src/frontends/desktop/views/absenden-section.ts:544
 msgid "Validated locally: {form}"
 msgstr "Lokal validiert: {form}"
 
-#: src/frontends/desktop/views/absenden-section.ts:543
+#: src/frontends/desktop/views/absenden-section.ts:545
 msgid "(with ERiC notices)"
 msgstr "(mit ERiC-Hinweisen)"
 
-#: src/frontends/desktop/views/absenden-section.ts:545
+#: src/frontends/desktop/views/absenden-section.ts:547
 msgid "ERiC validation"
 msgstr "ERiC-Validierung"
 
-#: src/frontends/desktop/views/absenden-section.ts:548
+#: src/frontends/desktop/views/absenden-section.ts:550
 msgid "Validation failed"
 msgstr "Validierung fehlgeschlagen"
 
-#: src/frontends/desktop/views/absenden-section.ts:567
+#: src/frontends/desktop/views/absenden-section.ts:569
 msgid "Released — but {n} cross-check has an error; clear it before filing."
 msgid_plural ""
 "Released — but {n} cross-checks have errors; clear them before filing."
@@ -7768,43 +7769,43 @@ msgstr[0] ""
 msgstr[1] ""
 "Freigegeben — aber {n} Querprüfung(en) mit Fehler; vor Abgabe klären."
 
-#: src/frontends/desktop/views/absenden-section.ts:577
+#: src/frontends/desktop/views/absenden-section.ts:579
 msgid "Released — cross-checks clean ({ok} ok · {warn} warning)."
 msgstr "Freigegeben — Querprüfungen sauber ({ok} ok · {warn} Warnung)."
 
-#: src/frontends/desktop/views/absenden-section.ts:580
+#: src/frontends/desktop/views/absenden-section.ts:582
 msgid "Released: {form}"
 msgstr "Freigegeben: {form}"
 
-#: src/frontends/desktop/views/absenden-section.ts:583
+#: src/frontends/desktop/views/absenden-section.ts:585
 msgid "Release failed"
 msgstr "Freigabe fehlgeschlagen"
 
-#: src/frontends/desktop/views/absenden-section.ts:604
+#: src/frontends/desktop/views/absenden-section.ts:606
 msgid "Test submission"
 msgstr "Test-Versand"
 
-#: src/frontends/desktop/views/absenden-section.ts:607
+#: src/frontends/desktop/views/absenden-section.ts:609
 msgid "Test submission failed"
 msgstr "Test-Versand fehlgeschlagen"
 
-#: src/frontends/desktop/views/absenden-section.ts:637
+#: src/frontends/desktop/views/absenden-section.ts:639
 msgid "Successfully submitted"
 msgstr "Erfolgreich übermittelt"
 
-#: src/frontends/desktop/views/absenden-section.ts:639
+#: src/frontends/desktop/views/absenden-section.ts:641
 msgid "“{form}” has arrived bindingly at the Finanzamt."
 msgstr "„{form}“ ist verbindlich beim Finanzamt eingegangen."
 
-#: src/frontends/desktop/views/absenden-section.ts:641
+#: src/frontends/desktop/views/absenden-section.ts:643
 msgid "Transfer ticket: {ticket}"
 msgstr "Transferticket: {ticket}"
 
-#: src/frontends/desktop/views/absenden-section.ts:661
+#: src/frontends/desktop/views/absenden-section.ts:663
 msgid "Live submission"
 msgstr "Echt-Versand"
 
-#: src/frontends/desktop/views/absenden-section.ts:664
+#: src/frontends/desktop/views/absenden-section.ts:666
 msgid "Live submission failed"
 msgstr "Echt-Versand fehlgeschlagen"
 
@@ -8098,7 +8099,7 @@ msgstr "Ansehen"
 
 #: src/frontends/desktop/views/assistant-approvals.ts:159
 #: src/frontends/desktop/views/invoices-overview-view.ts:260
-#: src/frontends/desktop/views/konto-hinzufuegen-dialog.ts:539
+#: src/frontends/desktop/views/konto-zuordnen-page.ts:41
 #: src/frontends/desktop/views/setup-assistant.blp:328
 #: src/frontends/desktop/views/setup-assistant.blp:342
 #: src/frontends/desktop/views/setup-assistant.blp:357
@@ -8448,8 +8449,8 @@ msgstr "Berechne Auswertungen …"
 #: src/frontends/desktop/views/steuer-view.blp:32
 #: src/frontends/desktop/views/transactions-view.blp:32
 #: src/frontends/desktop/views/ustva-view.blp:32
-#: src/frontends/desktop/views/util.ts:571
-#: src/frontends/desktop/views/util.ts:574
+#: src/frontends/desktop/views/util.ts:577
+#: src/frontends/desktop/views/util.ts:580
 #: src/frontends/desktop/views/vertraege-view.blp:54
 #: src/frontends/desktop/views/zeiten-view.blp:47
 #: src/frontends/desktop/views/zu-pruefen-view.blp:33
@@ -8530,7 +8531,7 @@ msgstr "Buchungs-Kandidaten konnten nicht ermittelt werden"
 
 #: src/frontends/desktop/views/beleg-eingang-view.ts:361
 #: src/frontends/desktop/views/invoices-overview-view.ts:163
-#: src/frontends/desktop/views/util.ts:589
+#: src/frontends/desktop/views/util.ts:595
 msgid "Try again"
 msgstr "Erneut versuchen"
 
@@ -13023,7 +13024,7 @@ msgid "Importing …"
 msgstr "Importiere …"
 
 #: src/frontends/desktop/views/kontakte-view.ts:356
-#: src/frontends/desktop/views/konto-hinzufuegen-dialog.ts:331
+#: src/frontends/desktop/views/konto-datei-page.ts:84
 msgid "Import failed: {error}"
 msgstr "Import fehlgeschlagen: {error}"
 
@@ -13100,16 +13101,16 @@ msgstr "Aktive Verbindungen"
 
 #
 #: src/frontends/desktop/views/konten-view.blp:97
-#: src/frontends/desktop/views/konten-view.ts:73
+#: src/frontends/desktop/views/konten-view.ts:83
 msgid "Check connections"
 msgstr "Anbindungen prüfen"
 
 #: src/frontends/desktop/views/konten-view.blp:116
 #: src/frontends/desktop/views/konten-view.blp:133
-#: src/frontends/desktop/views/konten-view.ts:71
-#: src/frontends/desktop/views/konto-hinzufuegen-dialog.blp:7
-#: src/frontends/desktop/views/konto-hinzufuegen-dialog.ts:254
-#: src/frontends/desktop/views/konto-hinzufuegen-dialog.ts:551
+#: src/frontends/desktop/views/konten-view.ts:81
+#: src/frontends/desktop/views/konto-hinzufuegen-dialog.blp:6
+#: src/frontends/desktop/views/konto-hinzufuegen-dialog.blp:12
+#: src/frontends/desktop/views/konto-zuordnen-page.blp:69
 msgid "Add account"
 msgstr "Konto hinzufügen"
 
@@ -13125,155 +13126,74 @@ msgstr ""
 "Importiere einen Kontoauszug (CAMT, PayPal) oder verbinde Qonto bzw. deine "
 "Bank über FinTS — danach rechnet die App aus deinen Buchungen."
 
-#: src/frontends/desktop/views/konten-view.ts:87
+#: src/frontends/desktop/views/konten-view.ts:97
 msgid "Accounts could not be loaded"
 msgstr "Konten konnten nicht geladen werden"
 
-#: src/frontends/desktop/views/konten-view.ts:102
+#: src/frontends/desktop/views/konten-view.ts:112
 msgid "{total} account · {live} live"
 msgid_plural "{total} accounts · {live} live"
 msgstr[0] "{total} Konto · {live} live"
 msgstr[1] "{total} Konten · {live} live"
 
-#: src/frontends/desktop/views/konten-view.ts:125
+#: src/frontends/desktop/views/konten-view.ts:135
 msgid "Accounts could not be reloaded: {error}"
 msgstr "Konten konnten nicht neu geladen werden: {error}"
 
 #
-#: src/frontends/desktop/views/konten-view.ts:148
+#: src/frontends/desktop/views/konten-view.ts:158
 msgid "Check failed: {error}"
 msgstr "Prüfung fehlgeschlagen: {error}"
 
-#: src/frontends/desktop/views/konten-view.ts:184
+#: src/frontends/desktop/views/konten-view.ts:194
 msgid "Sync failed: {error}"
 msgstr "Sync fehlgeschlagen: {error}"
 
-#: src/frontends/desktop/views/konten-view.ts:202
+#: src/frontends/desktop/views/konten-view.ts:212
 msgid "Disconnected · {n} transaction deleted"
 msgid_plural "Disconnected · {n} transactions deleted"
 msgstr[0] "Getrennt · {n} Buchung gelöscht"
 msgstr[1] "Getrennt · {n} Buchungen gelöscht"
 
-#: src/frontends/desktop/views/konten-view.ts:208
+#: src/frontends/desktop/views/konten-view.ts:218
 msgid "Sync stopped — data kept"
 msgstr "Sync gestoppt — Daten behalten"
 
-#: src/frontends/desktop/views/konten-view.ts:212
+#: src/frontends/desktop/views/konten-view.ts:222
 msgid "Disconnect failed"
 msgstr "Trennen fehlgeschlagen"
 
-#: src/frontends/desktop/views/konto-hinzufuegen-dialog.ts:56
-msgid "The standard statement of almost every bank"
-msgstr "Der Standard-Kontoauszug fast jeder Bank"
+#: src/frontends/desktop/views/konto-datei-page.blp:5
+#: src/frontends/desktop/views/konto-datei-page.blp:28
+msgid "File"
+msgstr "Datei"
 
-#: src/frontends/desktop/views/konto-hinzufuegen-dialog.ts:59
-msgid "PayPal activity report (CSV)"
-msgstr "PayPal-Aktivitätsbericht (CSV)"
-
-#: src/frontends/desktop/views/konto-hinzufuegen-dialog.ts:60
-msgid "Enrichment only — not in the profit statement"
-msgstr "Nur zur Anreicherung — nicht in der EÜR"
-
-#: src/frontends/desktop/views/konto-hinzufuegen-dialog.ts:62
-msgid "Qonto export (XLS)"
-msgstr "Qonto-Export (XLS)"
-
-#: src/frontends/desktop/views/konto-hinzufuegen-dialog.ts:62
-#: src/frontends/desktop/views/konto-hinzufuegen-dialog.ts:63
-msgid "Enriches existing transactions"
-msgstr "Reichert vorhandene Buchungen an"
-
-#: src/frontends/desktop/views/konto-hinzufuegen-dialog.ts:63
-msgid "Amazon orders (CSV)"
-msgstr "Amazon-Bestellungen (CSV)"
-
-#: src/frontends/desktop/views/konto-hinzufuegen-dialog.ts:162
-msgid "Preview only — nothing was saved."
-msgstr "Nur Vorschau — nichts wurde gespeichert."
-
-#: src/frontends/desktop/views/konto-hinzufuegen-dialog.ts:222
-msgid "Where do the transactions come from?"
-msgstr "Woher kommen die Buchungen?"
-
-#: src/frontends/desktop/views/konto-hinzufuegen-dialog.ts:224
-msgid ""
-"A file is enough to start — the statement your bank offers for download in "
-"online banking. A live connection fetches new transactions by itself later."
-msgstr ""
-"Eine Datei reicht für den Anfang — der Kontoauszug, den deine Bank im Online-"
-"Banking zum Download anbietet. Eine laufende Verbindung holt neue Buchungen "
-"später von selbst."
-
-#: src/frontends/desktop/views/konto-hinzufuegen-dialog.ts:230
-msgid "Import a file (CAMT or CSV)"
-msgstr "Datei importieren (CAMT oder CSV)"
-
-#: src/frontends/desktop/views/konto-hinzufuegen-dialog.ts:231
-msgid "A statement export from your online banking — no login needed"
-msgstr "Ein Kontoauszug aus dem Online-Banking — ohne Zugangsdaten"
-
-#: src/frontends/desktop/views/konto-hinzufuegen-dialog.ts:238
-#: src/frontends/desktop/views/konto-hinzufuegen-dialog.ts:391
-msgid "Connect Qonto"
-msgstr "Qonto verbinden"
-
-#: src/frontends/desktop/views/konto-hinzufuegen-dialog.ts:239
-msgid "Fetches transactions through the Qonto API — needs login and secret key"
-msgstr "Holt Buchungen über die Qonto-API — braucht Login und Secret Key"
-
-#: src/frontends/desktop/views/konto-hinzufuegen-dialog.ts:246
-#: src/frontends/desktop/views/konto-hinzufuegen-dialog.ts:452
-msgid "Bank via FinTS/HBCI"
-msgstr "Bank über FinTS/HBCI"
-
-#: src/frontends/desktop/views/konto-hinzufuegen-dialog.ts:247
-msgid "Almost every German bank — needs your bank’s access details and PIN"
-msgstr ""
-"Fast jede deutsche Bank — braucht die Zugangsdaten deiner Bank und die PIN"
-
-#: src/frontends/desktop/views/konto-hinzufuegen-dialog.ts:253
-msgid "Nothing is saved until you confirm on the last page."
-msgstr "Gespeichert wird erst, wenn du auf der letzten Seite bestätigst."
-
-#: src/frontends/desktop/views/konto-hinzufuegen-dialog.ts:266
+#: src/frontends/desktop/views/konto-datei-page.blp:24
 msgid "Import a file"
 msgstr "Datei importieren"
 
-#: src/frontends/desktop/views/konto-hinzufuegen-dialog.ts:267
+#: src/frontends/desktop/views/konto-datei-page.blp:25
 msgid "The format is detected from the file name; for CSV it can be set here."
 msgstr ""
 "Das Format wird am Dateinamen erkannt; bei CSV lässt es sich hier festlegen."
 
-#: src/frontends/desktop/views/konto-hinzufuegen-dialog.ts:270
-#: src/frontends/desktop/views/konto-hinzufuegen-dialog.ts:311
-msgid "File"
-msgstr "Datei"
-
-#: src/frontends/desktop/views/konto-hinzufuegen-dialog.ts:270
+#: src/frontends/desktop/views/konto-datei-page.blp:29
 msgid "None chosen yet"
 msgstr "Noch keine gewählt"
 
-#: src/frontends/desktop/views/konto-hinzufuegen-dialog.ts:271
+#: src/frontends/desktop/views/konto-datei-page.blp:34
 msgid "Choose file …"
 msgstr "Datei wählen …"
 
-#: src/frontends/desktop/views/konto-hinzufuegen-dialog.ts:284
+#: src/frontends/desktop/views/konto-datei-page.blp:42
 msgid "Format"
 msgstr "Format"
 
-#: src/frontends/desktop/views/konto-hinzufuegen-dialog.ts:285
-msgid "Detect automatically"
-msgstr "Automatisch erkennen"
-
-#: src/frontends/desktop/views/konto-hinzufuegen-dialog.ts:289
-msgid "From the file extension"
-msgstr "Aus der Dateiendung"
-
-#: src/frontends/desktop/views/konto-hinzufuegen-dialog.ts:296
+#: src/frontends/desktop/views/konto-datei-page.blp:47
 msgid "Import everything"
 msgstr "Alles importieren"
 
-#: src/frontends/desktop/views/konto-hinzufuegen-dialog.ts:298
+#: src/frontends/desktop/views/konto-datei-page.blp:49
 msgid ""
 "By default only transactions older than the existing ones are taken — that "
 "avoids duplicates where the files overlap."
@@ -13281,7 +13201,7 @@ msgstr ""
 "Standard ist, nur Buchungen zu übernehmen, die älter sind als die "
 "vorhandenen — das vermeidet Dubletten im Überlappungsbereich."
 
-#: src/frontends/desktop/views/konto-hinzufuegen-dialog.ts:307
+#: src/frontends/desktop/views/konto-datei-page.blp:60
 msgid ""
 "A wrong import can be undone: every import is kept as a batch and can be "
 "taken back as a whole."
@@ -13289,9 +13209,9 @@ msgstr ""
 "Ein Fehlimport lässt sich rückgängig machen: Jeder Import wird als Stapel "
 "geführt und kann als Ganzes zurückgenommen werden."
 
-#: src/frontends/desktop/views/konto-hinzufuegen-dialog.ts:312
-#: src/frontends/desktop/views/konto-hinzufuegen-dialog.ts:414
-#: src/frontends/desktop/views/konto-hinzufuegen-dialog.ts:476
+#: src/frontends/desktop/views/konto-datei-page.blp:81
+#: src/frontends/desktop/views/konto-fints-page.blp:101
+#: src/frontends/desktop/views/konto-qonto-page.blp:94
 #: src/frontends/desktop/views/setup-assistant.blp:170
 #: src/frontends/desktop/views/setup-assistant.blp:286
 #: src/frontends/desktop/views/setup-assistant.blp:396
@@ -13303,79 +13223,40 @@ msgstr ""
 msgid "Next"
 msgstr "Weiter"
 
-#: src/frontends/desktop/views/konto-hinzufuegen-dialog.ts:314
-msgid "Please choose a file first."
-msgstr "Bitte zuerst eine Datei wählen."
+#: src/frontends/desktop/views/konto-datei-page.ts:41
+msgid "Detect automatically"
+msgstr "Automatisch erkennen"
 
-#: src/frontends/desktop/views/konto-hinzufuegen-dialog.ts:323
-msgid "Cannot tell the format of “{file}” — please choose one above."
-msgstr "Format von „{file}“ nicht erkennbar — bitte oben eins auswählen."
+#: src/frontends/desktop/views/konto-datei-page.ts:47
+msgid "From the file extension"
+msgstr "Aus der Dateiendung"
 
-#: src/frontends/desktop/views/konto-hinzufuegen-dialog.ts:346
+#: src/frontends/desktop/views/konto-datei-page.ts:54
 msgid "Choose a statement or export"
 msgstr "Kontoauszug oder Export wählen"
 
-#: src/frontends/desktop/views/konto-hinzufuegen-dialog.ts:348
+#: src/frontends/desktop/views/konto-datei-page.ts:56
 msgid "All supported"
 msgstr "Alle unterstützten"
 
-#: src/frontends/desktop/views/konto-hinzufuegen-dialog.ts:351
+#: src/frontends/desktop/views/konto-datei-page.ts:59
 msgid "Qonto export (*.xls, *.xlsx)"
 msgstr "Qonto-Export (*.xls, *.xlsx)"
 
-#: src/frontends/desktop/views/konto-hinzufuegen-dialog.ts:374
-msgid "{file}: {count} new transactions imported."
-msgstr "{file}: {count} neue Buchungen importiert."
+#: src/frontends/desktop/views/konto-datei-page.ts:69
+msgid "Please choose a file first."
+msgstr "Bitte zuerst eine Datei wählen."
 
-#: src/frontends/desktop/views/konto-hinzufuegen-dialog.ts:375
-msgid "{file}: {count} transactions enriched."
-msgstr "{file}: {count} Buchungen angereichert."
+#: src/frontends/desktop/views/konto-datei-page.ts:76
+msgid "Cannot tell the format of “{file}” — please choose one above."
+msgstr "Format von „{file}“ nicht erkennbar — bitte oben eins auswählen."
 
-#: src/frontends/desktop/views/konto-hinzufuegen-dialog.ts:392
-msgid "Login and secret key are in your Qonto account under Settings → API."
-msgstr "Login und Secret Key stehen im Qonto-Konto unter Einstellungen → API."
+#: src/frontends/desktop/views/konto-fints-page.blp:24
+#: src/frontends/desktop/views/konto-hinzufuegen-dialog.blp:71
+msgid "Bank via FinTS/HBCI"
+msgstr "Bank über FinTS/HBCI"
 
-#: src/frontends/desktop/views/konto-hinzufuegen-dialog.ts:394
-msgid "Login"
-msgstr "Login"
-
-#: src/frontends/desktop/views/konto-hinzufuegen-dialog.ts:396
-msgid "Secret key"
-msgstr "Secret Key"
-
-#: src/frontends/desktop/views/konto-hinzufuegen-dialog.ts:399
-msgid "Environment"
-msgstr "Umgebung"
-
-#: src/frontends/desktop/views/konto-hinzufuegen-dialog.ts:400
-msgid "Production"
-msgstr "Produktiv"
-
-#: src/frontends/desktop/views/konto-hinzufuegen-dialog.ts:406
-msgid ""
-"The credentials are stored in the local .env file — they never leave this "
-"computer."
-msgstr ""
-"Die Zugangsdaten landen in der lokalen .env-Datei — sie verlassen diesen "
-"Rechner nicht."
-
-#: src/frontends/desktop/views/konto-hinzufuegen-dialog.ts:410
-msgid "How often transactions and invoices are fetched"
-msgstr "Wie oft Buchungen und Rechnungen abgeholt werden"
-
-#: src/frontends/desktop/views/konto-hinzufuegen-dialog.ts:418
-msgid "Login and secret key are required."
-msgstr "Login und Secret Key sind erforderlich."
-
-#: src/frontends/desktop/views/konto-hinzufuegen-dialog.ts:422
-msgid "Qonto (every account of the connection)"
-msgstr "Qonto (alle Konten der Verbindung)"
-
-#: src/frontends/desktop/views/konto-hinzufuegen-dialog.ts:434
-msgid "Qonto connected ({env}). Sync now to fetch transactions."
-msgstr "Qonto verbunden ({env}). Jetzt synchronisieren, um Buchungen zu holen."
-
-#: src/frontends/desktop/views/konto-hinzufuegen-dialog.ts:454
+#: src/frontends/desktop/views/konto-fints-page.blp:26
 msgid ""
 "Your bank provides the bank code and FinTS URL; the product ID is the "
 "registration number issued for the access."
@@ -13383,90 +13264,82 @@ msgstr ""
 "BLZ und FinTS-URL nennt deine Bank; die Produkt-ID ist die "
 "Registrierungsnummer, die für den Zugriff vergeben wird."
 
-#: src/frontends/desktop/views/konto-hinzufuegen-dialog.ts:459
+#: src/frontends/desktop/views/konto-fints-page.blp:30
 msgid "Name (your choice)"
 msgstr "Name (frei wählbar)"
 
-#: src/frontends/desktop/views/konto-hinzufuegen-dialog.ts:460
+#: src/frontends/desktop/views/konto-fints-page.blp:34
 msgid "FinTS URL"
 msgstr "FinTS-URL"
 
-#: src/frontends/desktop/views/konto-hinzufuegen-dialog.ts:461
+#: src/frontends/desktop/views/konto-fints-page.blp:38
 msgid "Bank code (BLZ)"
 msgstr "BLZ"
 
-#: src/frontends/desktop/views/konto-hinzufuegen-dialog.ts:462
+#: src/frontends/desktop/views/konto-fints-page.blp:42
 msgid "User ID"
 msgstr "Benutzerkennung"
 
-#: src/frontends/desktop/views/konto-hinzufuegen-dialog.ts:463
+#: src/frontends/desktop/views/konto-fints-page.blp:46
 msgid "Product ID"
 msgstr "Produkt-ID"
 
-#: src/frontends/desktop/views/konto-hinzufuegen-dialog.ts:469
+#: src/frontends/desktop/views/konto-fints-page.blp:60
 msgid ""
 "The PIN is stored in the local .env file — it never leaves this computer."
 msgstr ""
 "Die PIN landet in der lokalen .env-Datei — sie verlässt diesen Rechner nicht."
 
-#: src/frontends/desktop/views/konto-hinzufuegen-dialog.ts:472
+#: src/frontends/desktop/views/konto-fints-page.blp:74
 msgid "Automatic sync and the connection test"
 msgstr "Automatischer Abgleich und Verbindungstest"
 
-#: src/frontends/desktop/views/konto-hinzufuegen-dialog.ts:492
+#: src/frontends/desktop/views/konto-fints-page.ts:49
 msgid "Still empty: {fields}"
 msgstr "Noch leer: {fields}"
 
-#: src/frontends/desktop/views/konto-hinzufuegen-dialog.ts:512
-msgid "Bank “{name}” connected. Sync now to fetch transactions."
-msgstr "Bank „{name}“ verbunden. Jetzt synchronisieren, um Buchungen zu holen."
+#: src/frontends/desktop/views/konto-hinzufuegen-dialog.blp:31
+msgid "Where do the transactions come from?"
+msgstr "Woher kommen die Buchungen?"
 
-#: src/frontends/desktop/views/konto-hinzufuegen-dialog.ts:531
-msgid "Which entity does the account belong to?"
-msgstr "Zu welcher Entität gehört das Konto?"
-
-#: src/frontends/desktop/views/konto-hinzufuegen-dialog.ts:532
+#: src/frontends/desktop/views/konto-hinzufuegen-dialog.blp:33
 msgid ""
-"Its transactions count for this entity’s returns. You can move it later."
+"A file is enough to start — the statement your bank offers for download in "
+"online banking. A live connection fetches new transactions by itself later."
 msgstr ""
-"Seine Buchungen zählen für die Erklärungen dieser Entität. Umziehen geht "
-"auch später."
+"Eine Datei reicht für den Anfang — der Kontoauszug, den deine Bank im Online-"
+"Banking zum Download anbietet. Eine laufende Verbindung holt neue Buchungen "
+"später von selbst."
 
-#: src/frontends/desktop/views/konto-hinzufuegen-dialog.ts:535
-#: src/frontends/desktop/views/tx-detail-dialog.blp:205
-msgid "Account"
-msgstr "Konto"
+#: src/frontends/desktop/views/konto-hinzufuegen-dialog.blp:37
+msgid "Import a file (CAMT or CSV)"
+msgstr "Datei importieren (CAMT oder CSV)"
 
-#: src/frontends/desktop/views/konto-hinzufuegen-dialog.ts:538
-#: src/frontends/desktop/views/konto-hinzufuegen-dialog.ts:550
-#: src/frontends/desktop/views/setup-assistant.blp:102
-msgid "Entity"
-msgstr "Entität"
+#: src/frontends/desktop/views/konto-hinzufuegen-dialog.blp:38
+msgid "A statement export from your online banking — no login needed"
+msgstr "Ein Kontoauszug aus dem Online-Banking — ohne Zugangsdaten"
 
-#: src/frontends/desktop/views/konto-hinzufuegen-dialog.ts:544
-#: src/frontends/desktop/views/setup-assistant.ts:388
-msgid "Currently: {entity}"
-msgstr "Derzeit: {entity}"
+#: src/frontends/desktop/views/konto-hinzufuegen-dialog.blp:54
+#: src/frontends/desktop/views/konto-qonto-page.blp:24
+msgid "Connect Qonto"
+msgstr "Qonto verbinden"
 
-#: src/frontends/desktop/views/konto-hinzufuegen-dialog.ts:548
-msgid ""
-"With “Later” the account is added but counts for no entity until you assign "
-"it."
+#: src/frontends/desktop/views/konto-hinzufuegen-dialog.blp:55
+msgid "Fetches transactions through the Qonto API — needs login and secret key"
+msgstr "Holt Buchungen über die Qonto-API — braucht Login und Secret Key"
+
+#: src/frontends/desktop/views/konto-hinzufuegen-dialog.blp:72
+msgid "Almost every German bank — needs your bank’s access details and PIN"
 msgstr ""
-"Mit „Später“ wird das Konto angelegt, zählt aber für keine Entität, bis du "
-"es zuordnest."
+"Fast jede deutsche Bank — braucht die Zugangsdaten deiner Bank und die PIN"
 
-#: src/frontends/desktop/views/konto-hinzufuegen-dialog.ts:566
-msgid "Adding failed: {error}"
-msgstr "Hinzufügen fehlgeschlagen: {error}"
+#: src/frontends/desktop/views/konto-hinzufuegen-dialog.blp:89
+msgid "Nothing is saved until you confirm on the last page."
+msgstr "Gespeichert wird erst, wenn du auf der letzten Seite bestätigst."
 
-#: src/frontends/desktop/views/konto-hinzufuegen-dialog.ts:583
-msgid "It also still counts for {entities} through a pattern."
-msgstr "Über ein Muster zählt es außerdem weiter für {entities}."
-
-#: src/frontends/desktop/views/konto-hinzufuegen-dialog.ts:587
-msgid "Not assigned: {error}"
-msgstr "Nicht zugeordnet: {error}"
+#: src/frontends/desktop/views/konto-hinzufuegen-dialog.ts:68
+msgid "Preview only — nothing was saved."
+msgstr "Nur Vorschau — nichts wurde gespeichert."
 
 #. TRANSLATORS: Tooltip on the headerbar button holding a page's secondary actions
 #: src/frontends/desktop/views/konto-karte.blp:88
@@ -13502,6 +13375,95 @@ msgstr "Datei"
 #: src/frontends/desktop/views/konto-karte.ts:83
 msgid "Syncing …"
 msgstr "Synchronisiere …"
+
+#: src/frontends/desktop/views/konto-qonto-page.blp:25
+msgid "Login and secret key are in your Qonto account under Settings → API."
+msgstr "Login und Secret Key stehen im Qonto-Konto unter Einstellungen → API."
+
+#: src/frontends/desktop/views/konto-qonto-page.blp:28
+msgid "Login"
+msgstr "Login"
+
+#: src/frontends/desktop/views/konto-qonto-page.blp:32
+msgid "Secret key"
+msgstr "Secret Key"
+
+#: src/frontends/desktop/views/konto-qonto-page.blp:36
+msgid "Environment"
+msgstr "Umgebung"
+
+#: src/frontends/desktop/views/konto-qonto-page.blp:40
+msgid "Production"
+msgstr "Produktiv"
+
+#: src/frontends/desktop/views/konto-qonto-page.blp:53
+msgid ""
+"The credentials are stored in the local .env file — they never leave this "
+"computer."
+msgstr ""
+"Die Zugangsdaten landen in der lokalen .env-Datei — sie verlassen diesen "
+"Rechner nicht."
+
+#: src/frontends/desktop/views/konto-qonto-page.blp:67
+msgid "How often transactions and invoices are fetched"
+msgstr "Wie oft Buchungen und Rechnungen abgeholt werden"
+
+#: src/frontends/desktop/views/konto-qonto-page.ts:43
+msgid "Login and secret key are required."
+msgstr "Login und Secret Key sind erforderlich."
+
+#: src/frontends/desktop/views/konto-quelle.ts:48
+msgid "The standard statement of almost every bank"
+msgstr "Der Standard-Kontoauszug fast jeder Bank"
+
+#: src/frontends/desktop/views/konto-quelle.ts:51
+msgid "PayPal activity report (CSV)"
+msgstr "PayPal-Aktivitätsbericht (CSV)"
+
+#: src/frontends/desktop/views/konto-quelle.ts:52
+msgid "Enrichment only — not in the profit statement"
+msgstr "Nur zur Anreicherung — nicht in der EÜR"
+
+#: src/frontends/desktop/views/konto-quelle.ts:54
+msgid "Qonto export (XLS)"
+msgstr "Qonto-Export (XLS)"
+
+#: src/frontends/desktop/views/konto-quelle.ts:54
+#: src/frontends/desktop/views/konto-quelle.ts:55
+msgid "Enriches existing transactions"
+msgstr "Reichert vorhandene Buchungen an"
+
+#: src/frontends/desktop/views/konto-quelle.ts:55
+msgid "Amazon orders (CSV)"
+msgstr "Amazon-Bestellungen (CSV)"
+
+#: src/frontends/desktop/views/konto-quelle.ts:74
+msgid "{file}: {count} new transactions imported."
+msgstr "{file}: {count} neue Buchungen importiert."
+
+#: src/frontends/desktop/views/konto-quelle.ts:75
+msgid "{file}: {count} transactions enriched."
+msgstr "{file}: {count} Buchungen angereichert."
+
+#: src/frontends/desktop/views/konto-quelle.ts:88
+msgid "Qonto (every account of the connection)"
+msgstr "Qonto (alle Konten der Verbindung)"
+
+#: src/frontends/desktop/views/konto-quelle.ts:92
+msgid "Qonto connected ({env}). Sync now to fetch transactions."
+msgstr "Qonto verbunden ({env}). Jetzt synchronisieren, um Buchungen zu holen."
+
+#: src/frontends/desktop/views/konto-quelle.ts:114
+msgid "Bank “{name}” connected. Sync now to fetch transactions."
+msgstr "Bank „{name}“ verbunden. Jetzt synchronisieren, um Buchungen zu holen."
+
+#: src/frontends/desktop/views/konto-quelle.ts:130
+msgid "It also still counts for {entities} through a pattern."
+msgstr "Über ein Muster zählt es außerdem weiter für {entities}."
+
+#: src/frontends/desktop/views/konto-quelle.ts:134
+msgid "Not assigned: {error}"
+msgstr "Nicht zugeordnet: {error}"
 
 #: src/frontends/desktop/views/konto-trennen-dialog.blp:11
 msgid "Only stop syncing"
@@ -13563,6 +13525,45 @@ msgstr "{label}: Fehler — {errors}"
 #: src/frontends/desktop/views/konto-worte.ts:49
 msgid "{label}: +{added} new · {updated} updated"
 msgstr "{label}: +{added} neu · {updated} aktualisiert"
+
+#: src/frontends/desktop/views/konto-zuordnen-page.blp:5
+#: src/frontends/desktop/views/konto-zuordnen-page.blp:37
+#: src/frontends/desktop/views/setup-assistant.blp:102
+msgid "Entity"
+msgstr "Entität"
+
+#: src/frontends/desktop/views/konto-zuordnen-page.blp:24
+msgid "Which entity does the account belong to?"
+msgstr "Zu welcher Entität gehört das Konto?"
+
+#: src/frontends/desktop/views/konto-zuordnen-page.blp:25
+msgid ""
+"Its transactions count for this entity’s returns. You can move it later."
+msgstr ""
+"Seine Buchungen zählen für die Erklärungen dieser Entität. Umziehen geht "
+"auch später."
+
+#: src/frontends/desktop/views/konto-zuordnen-page.blp:28
+#: src/frontends/desktop/views/tx-detail-dialog.blp:205
+msgid "Account"
+msgstr "Konto"
+
+#: src/frontends/desktop/views/konto-zuordnen-page.blp:48
+msgid ""
+"With “Later” the account is added but counts for no entity until you assign "
+"it."
+msgstr ""
+"Mit „Später“ wird das Konto angelegt, zählt aber für keine Entität, bis du "
+"es zuordnest."
+
+#: src/frontends/desktop/views/konto-zuordnen-page.ts:45
+#: src/frontends/desktop/views/setup-assistant.ts:388
+msgid "Currently: {entity}"
+msgstr "Derzeit: {entity}"
+
+#: src/frontends/desktop/views/konto-zuordnen-page.ts:62
+msgid "Adding failed: {error}"
+msgstr "Hinzufügen fehlgeschlagen: {error}"
 
 #: src/frontends/desktop/views/laufende-kosten-view.blp:38
 msgid "Loading recurring costs …"
@@ -16344,15 +16345,15 @@ msgstr "Was ist das?"
 msgid "More about this"
 msgstr "Mehr dazu"
 
-#: src/frontends/desktop/views/util.ts:489
+#: src/frontends/desktop/views/util.ts:495
 msgid "Could not refresh — showing the previous data"
 msgstr "Aktualisieren fehlgeschlagen — die bisherigen Daten werden angezeigt"
 
-#: src/frontends/desktop/views/util.ts:524
+#: src/frontends/desktop/views/util.ts:530
 msgid "Not set up yet"
 msgstr "Noch nicht eingerichtet"
 
-#: src/frontends/desktop/views/util.ts:526
+#: src/frontends/desktop/views/util.ts:532
 msgid ""
 "There is no configuration yet. The assistant creates it — entity, "
 "Steuernummer (tax number) and where the data should live."
@@ -16360,28 +16361,28 @@ msgstr ""
 "Es gibt noch keine Konfiguration. Der Assistent legt sie an — Entität, "
 "Steuernummer und wo die Daten liegen sollen."
 
-#: src/frontends/desktop/views/util.ts:529
+#: src/frontends/desktop/views/util.ts:535
 msgid "Start setup"
 msgstr "Einrichtung starten"
 
-#: src/frontends/desktop/views/util.ts:534
+#: src/frontends/desktop/views/util.ts:540
 msgid "{capability} needs Paperless"
 msgstr "{capability} braucht Paperless"
 
-#: src/frontends/desktop/views/util.ts:535
+#: src/frontends/desktop/views/util.ts:541
 msgid "Receipt management can be switched in the settings."
 msgstr "Die Beleg-Verwaltung lässt sich in den Einstellungen umstellen."
 
-#: src/frontends/desktop/views/util.ts:536
-#: src/frontends/desktop/views/util.ts:546
+#: src/frontends/desktop/views/util.ts:542
+#: src/frontends/desktop/views/util.ts:552
 msgid "Go to settings"
 msgstr "Zu den Einstellungen"
 
-#: src/frontends/desktop/views/util.ts:541
+#: src/frontends/desktop/views/util.ts:547
 msgid "Paperless is not set up yet"
 msgstr "Paperless ist noch nicht eingerichtet"
 
-#: src/frontends/desktop/views/util.ts:543
+#: src/frontends/desktop/views/util.ts:549
 msgid ""
 "Paperless lacks the document types and custom fields the figures are read "
 "from. They can be created in the settings."

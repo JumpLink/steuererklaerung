@@ -1,0 +1,79 @@
+using Gtk 4.0;
+using Adw 1;
+// Whose account it is. An account of nobody counts for no figure.
+template $BhKontoZuordnenPage: Adw.NavigationPage {
+  title: _("Entity");
+
+  child: Adw.ToolbarView {
+    [top]
+    Adw.HeaderBar {}
+
+    content: Gtk.ScrolledWindow scroller {
+      hexpand: true;
+      vexpand: true;
+
+      child: Gtk.Box {
+        orientation: vertical;
+        spacing: 18;
+        margin-top: 12;
+        margin-bottom: 12;
+        margin-start: 16;
+        margin-end: 16;
+
+        Adw.PreferencesGroup {
+          title: _("Which entity does the account belong to?");
+          description: _("Its transactions count for this entity’s returns. You can move it later.");
+
+          Adw.ActionRow account {
+            title: _("Account");
+            use-markup: false;
+
+            styles [
+              "property",
+            ]
+          }
+
+          Adw.ComboRow entity {
+            title: _("Entity");
+            use-markup: false;
+          }
+        }
+
+        Adw.Banner banner {
+          revealed: false;
+          use-markup: false;
+        }
+
+        Gtk.Label {
+          label: _("With “Later” the account is added but counts for no entity until you assign it.");
+          wrap: true;
+          xalign: 0;
+
+          styles [
+            "dim-label",
+            "caption",
+          ]
+        }
+      };
+    };
+
+    [bottom]
+    Gtk.Box {
+      halign: end;
+      margin-top: 10;
+      margin-bottom: 12;
+      margin-start: 12;
+      margin-end: 12;
+
+      Gtk.Button {
+        label: _("Add account");
+        clicked => $_onNext();
+
+        styles [
+          "suggested-action",
+          "pill",
+        ]
+      }
+    }
+  };
+}

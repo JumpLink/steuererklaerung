@@ -1,0 +1,91 @@
+using Gtk 4.0;
+using Adw 1;
+// Import a statement the bank offers for download.
+template $BhKontoDateiPage: Adw.NavigationPage {
+  title: _("File");
+
+  child: Adw.ToolbarView {
+    [top]
+    Adw.HeaderBar {}
+
+    content: Gtk.ScrolledWindow scroller {
+      hexpand: true;
+      vexpand: true;
+
+      child: Gtk.Box {
+        orientation: vertical;
+        spacing: 18;
+        margin-top: 12;
+        margin-bottom: 12;
+        margin-start: 16;
+        margin-end: 16;
+
+        Adw.PreferencesGroup {
+          title: _("Import a file");
+          description: _("The format is detected from the file name; for CSV it can be set here.");
+
+          Adw.ActionRow file {
+            title: _("File");
+            subtitle: _("None chosen yet");
+            use-markup: false;
+
+            [suffix]
+            Gtk.Button {
+              label: _("Choose file …");
+              valign: center;
+              clicked => $_onChooseFile();
+            }
+          }
+
+          // The formats and what each brings are filled in.
+          Adw.ComboRow format {
+            title: _("Format");
+            notify::selected => $_onFormat();
+          }
+
+          Adw.SwitchRow full {
+            title: _("Import everything");
+            subtitle: _(
+              "By default only transactions older than the existing ones are taken — that avoids duplicates where the files overlap."
+            );
+          }
+        }
+
+        Adw.Banner banner {
+          revealed: false;
+          use-markup: false;
+        }
+
+        Gtk.Label {
+          label: _("A wrong import can be undone: every import is kept as a batch and can be taken back as a whole.");
+          wrap: true;
+          xalign: 0;
+
+          styles [
+            "dim-label",
+            "caption",
+          ]
+        }
+      };
+    };
+
+    [bottom]
+    Gtk.Box {
+      halign: end;
+      margin-top: 10;
+      margin-bottom: 12;
+      margin-start: 12;
+      margin-end: 12;
+
+      Gtk.Button {
+        label: _("Next");
+        clicked => $_onNext();
+
+        styles [
+          "suggested-action",
+          "pill",
+        ]
+      }
+    }
+  };
+}

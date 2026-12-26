@@ -415,6 +415,12 @@ export function applyScrollToHook(widget: Gtk.Widget, name: string): void {
     });
 }
 
+/** Say in the banner of a page what is wrong. The text is shown as it is: the banner has no markup. */
+export function revealBanner(banner: Adw.Banner, text: string): void {
+    banner.set_title(text);
+    banner.set_revealed(true);
+}
+
 /** Monotonic token so a slow load that resolves after the entity/year changed is ignored. */
 export class LoadToken {
     private n = 0;
