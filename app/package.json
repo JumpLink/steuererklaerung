@@ -181,6 +181,13 @@
                 "lib/steuererklaerung/scan/doccornernet_lean.bin": "../node_modules/scanic-ml/dist/doccornernet_lean.bin",
                 "lib/steuererklaerung/scan/tesseract-core-simd-lstm.wasm": "../node_modules/tesseract.js-core/tesseract-core-simd-lstm.wasm"
             },
+            "typelibPackages": {
+                "GstVideo-1.0": {
+                    "deb": "gir1.2-gst-plugins-base-1.0",
+                    "rpm": "gstreamer1-plugins-base",
+                    "apk": "gst-plugins-base"
+                }
+            },
             "depends": {
                 "deb": [
                     "libsqlite3-0",
