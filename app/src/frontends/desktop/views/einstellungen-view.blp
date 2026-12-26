@@ -1,8 +1,6 @@
 using Gtk 4.0;
 using Adw 1;
-
-// Einstellungen view body. The switch rows are built programmatically (see einstellungen-view.ts)
-// and persist to steuererklaerung.json on toggle.
+// The settings: first what belongs to the person, then the entity that is open, then the whole app.
 template $BhEinstellungenView: Adw.Bin {
   child: Gtk.ScrolledWindow scroller {
     hscrollbar-policy: never;
@@ -25,51 +23,42 @@ template $BhEinstellungenView: Adw.Bin {
           use-markup: false;
         }
 
-        // Per-entity groups (Anbindungen · Stammdaten) — built + rebuilt programmatically per active
-        // entity/year in einstellungen-view.ts. Empty here; the global groups below build once.
-        // Per-user groups (settings.json, not the manifest) — filled by einstellungen/allgemein.ts.
-        Adw.PreferencesGroup general_group {
-          title: _("General");
-        }
+        $BhAllgemeinGroup general {}
 
-        Adw.PreferencesGroup backup_group {
-          title: _("Backup");
-          description: _("A copy of your configuration, transactions and receipts. Restoring is done by hand, see the manual.");
-        }
+        $BhSicherungGroup {}
 
-        // The paired devices, filled by einstellungen/geraete.ts.
-        Adw.PreferencesGroup devices_group {
-          title: _("Devices");
-          description: _("Use the same data on several devices, without a cloud. One of them is the main device; the others hold a copy.");
-        }
+        $BhGeraeteGroup devices {}
 
+        // Which groups an entity has depends on the entity, so they are added in code.
         Gtk.Box entity_groups {
           orientation: vertical;
           spacing: 18;
         }
 
-        Adw.PreferencesGroup lernmodus_group {
-          title: _("Clarity");
-        }
+        // Hidden until the settings of the app could be read.
+        Gtk.Box app_groups {
+          orientation: vertical;
+          spacing: 18;
+          visible: false;
 
-        Adw.PreferencesGroup sync_group {
-          title: C_("sync settings", "Sync");
-          description: _("Fetches new data in the background. Bank fetches with TAN/PIN and ELSTER never run automatically.");
-        }
+          Adw.PreferencesGroup {
+            title: _("Clarity");
 
-        Adw.PreferencesGroup assistant_group {
-          title: _("Assistant");
-          description: _("Big steps are finalizing, sending or cancelling an invoice, deleting a receipt or locking a period. Only you can submit to ELSTER, whatever you choose here. A change of this setting applies the next time you start the app.");
-        }
+            Adw.SwitchRow learning_mode {
+              title: _("Learning mode");
+              subtitle: _(
+                "Shows a “?” next to technical terms — Overview, Reports, USt-VA (VAT return) and the master data"
+              );
+            }
+          }
 
-        Adw.PreferencesGroup mcp_group {
-          title: "MCP";
-          description: _("Connect external assistants — changes take effect the next time the MCP server starts.");
-        }
+          $BhAbgleichGroup sync {}
 
-        Adw.PreferencesGroup groups_group {
-          title: _("MCP tool groups");
-          description: _("Which groups are visible to the outside.");
+          $BhAssistentGroup assistant {}
+
+          $BhMcpGroup mcp {}
+
+          $BhMcpWerkzeugeGroup mcp_tools {}
         }
       };
     };

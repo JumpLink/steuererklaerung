@@ -15,7 +15,7 @@ import { BhGemeinerWertRow, type GemeinerWert } from './gemeiner-wert-row.ts';
 import { PostenListe } from './posten-liste.ts';
 import { Formular } from './formular.ts';
 import Template from './betriebsaufgabe-group.blp';
-import type { SettingsHost } from './rows.ts';
+import type { SettingsHost } from './settings-host.ts';
 
 export class BhBetriebsaufgabeGroup extends Adw.PreferencesGroup {
     static {

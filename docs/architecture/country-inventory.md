@@ -41,11 +41,11 @@ Counts: ~34 files are DE-tax-specific (own the whole file), ~12 contain a DE-tax
 
 | Group | File | Notes |
 |---|---|---|
-| Betrieb (Stammdaten, **Steuernummer** row, Finanzamt, Rechtsform) | `einstellungen/betrieb-ust.ts` (50 hits) | `buildBetriebGroup`, `steuernummerRow:164` |
-| Umsatzsteuer (**Kleinunternehmer §19**, Ist/Soll, Dauerfristverlängerung) | `einstellungen/betrieb-ust.ts:222 buildUstGroup` | feeds invoices too |
-| Gewerbesteuer | `einstellungen/gewerbe-aufgabe.ts:58` | |
-| Betriebsaufgabe | `einstellungen/gewerbe-aufgabe.ts:137` | |
-| Anlageverzeichnis (AfA), Privatanteile, Sonderbetriebsausgaben | `einstellungen/abschluss.ts:63,162,226` | |
+| Betrieb (Stammdaten, **Steuernummer** row, Finanzamt, Rechtsform) | `einstellungen/betrieb-group.{blp,ts}` | |
+| Umsatzsteuer (**Kleinunternehmer §19**, Ist/Soll, Dauerfristverlängerung) | `einstellungen/ust-group.{blp,ts}` | feeds invoices too |
+| Gewerbesteuer | `einstellungen/gewerbe-group.{blp,ts}` | |
+| Betriebsaufgabe | `einstellungen/betriebsaufgabe-group.{blp,ts}` | |
+| Anlageverzeichnis (AfA), Privatanteile, Sonderbetriebsausgaben | `einstellungen/{anlagen,privatanteile,sonderbetriebsausgaben}-group.{blp,ts}` | |
 | Klassifizierung (counterparty rules) | `einstellungen/klassifizierung-group.ts` | **bookkeeping** (lives under `elster.klassifizierung`) |
 | Person / Lohn / Vorsorge / Werbung / Abzüge / Entlastung §24b / Kinder / Religion / Steuer-ID | `einstellungen/{person,lohn,vorsorge,werbungskosten,abzuege,entlastung,kinder}-group.ts` | est section; all DE |
 | ERiC card (ERIC_HOME, status) | `views/konten-view.ts:109-160` | per-entity `eric_home` |

@@ -1,0 +1,90 @@
+using Gtk 4.0;
+using Adw 1;
+// The account that invoices are mailed through.
+template $BhMailVersandGroup: Adw.PreferencesGroup {
+  title: _("Mail sending");
+  description: _(
+    "The account that invoices are mailed through. The password lives in the keyring, not in the configuration."
+  );
+
+  Adw.ActionRow {
+    title: _("Own account (SMTP)");
+
+    [prefix]
+    Gtk.CheckButton own {
+      active: true;
+      valign: center;
+    }
+  }
+
+  Adw.ActionRow {
+    title: _("System account (GNOME Online Accounts)");
+    subtitle: _("follows with @gjsify/system-accounts");
+    sensitive: false;
+
+    [prefix]
+    Gtk.CheckButton {
+      group: own;
+      valign: center;
+    }
+  }
+
+  Adw.EntryRow server {
+    title: _("Server");
+  }
+
+  Adw.EntryRow port {
+    title: _("Port");
+  }
+
+  Adw.ComboRow encryption {
+    title: _("Encryption");
+
+    model: Gtk.StringList {
+      strings [
+        "TLS (Port 465)",
+        "STARTTLS (Port 587)",
+        _("None (local only)"),
+      ]
+    };
+  }
+
+  Adw.EntryRow user {
+    title: _("User");
+  }
+
+  Adw.PasswordEntryRow password {
+    title: _("Password");
+  }
+
+  Adw.EntryRow from {
+    title: _("Sender address");
+  }
+
+  Adw.EntryRow sent_folder {
+    title: _("Sent folder (fallback)");
+  }
+
+  Adw.ButtonRow {
+    title: _("Save account");
+    activated => $_onSave();
+
+    styles [
+      "suggested-action",
+    ]
+  }
+
+  Adw.ButtonRow {
+    title: _("Test the connection");
+    activated => $_onTest();
+  }
+
+  Adw.ButtonRow {
+    title: _("Delete the saved password");
+    activated => $_onForget();
+
+    styles [
+      "destructive-action",
+    ]
+  }
+}

@@ -9,7 +9,7 @@
 import type Adw from '@girs/adw-1';
 import GLib from '@girs/glib-2.0';
 
-import type { SettingsHost } from './rows.ts';
+import type { SettingsHost } from './settings-host.ts';
 
 /**
  * Long enough to swallow the auto-repeat of a held spin button (each step a write of the whole file and

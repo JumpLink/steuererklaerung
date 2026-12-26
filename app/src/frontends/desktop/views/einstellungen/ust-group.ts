@@ -9,7 +9,7 @@ import '../../widgets/glossary-help.ts';
 import type { BhGlossaryHelp } from '../../widgets/glossary-help.ts';
 import { Formular } from './formular.ts';
 import Template from './ust-group.blp';
-import type { SettingsHost } from './rows.ts';
+import type { SettingsHost } from './settings-host.ts';
 
 export class BhUstGroup extends Adw.PreferencesGroup {
     static {

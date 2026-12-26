@@ -13,7 +13,7 @@ import type { AppEntity } from '../../entities.ts';
 import { errorText } from '../../error-text.ts';
 import { _, fmt } from '../../i18n.ts';
 import Template from './kind-dialog.blp';
-import type { SettingsHost } from './rows.ts';
+import type { SettingsHost } from './settings-host.ts';
 
 /** `kindschaftsverhaeltnis` as the schema spells it, in the order of the template. */
 const VERHAELTNIS = ['1', '2', '3'] as const;

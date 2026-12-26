@@ -10,7 +10,7 @@ import { _, _n, fmt } from '../../i18n.ts';
 import { markup } from '../util.ts';
 import { Formular } from './formular.ts';
 import Template from './werbungskosten-group.blp';
-import type { SettingsHost } from './rows.ts';
+import type { SettingsHost } from './settings-host.ts';
 
 export class BhWerbungskostenGroup extends Adw.PreferencesGroup {
     static {

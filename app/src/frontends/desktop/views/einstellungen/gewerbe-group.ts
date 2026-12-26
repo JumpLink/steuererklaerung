@@ -13,7 +13,7 @@ import '../../widgets/glossary-help.ts';
 import type { BhGlossaryHelp } from '../../widgets/glossary-help.ts';
 import { Formular } from './formular.ts';
 import Template from './gewerbe-group.blp';
-import type { SettingsHost } from './rows.ts';
+import type { SettingsHost } from './settings-host.ts';
 
 export class BhGewerbeGroup extends Adw.PreferencesGroup {
     static {

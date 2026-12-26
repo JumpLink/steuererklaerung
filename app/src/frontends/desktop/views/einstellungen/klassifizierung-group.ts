@@ -37,7 +37,7 @@ import { BhBelegregelGroup } from './belegregel-group.ts';
 import Template from './klassifizierung-group.blp';
 import { BhLieferantenregelGroup } from './lieferantenregel-group.ts';
 import { BhRegelnDialog, type RegelEintrag, type RegelnWords } from './regeln-dialog.ts';
-import type { SettingsHost } from './rows.ts';
+import type { SettingsHost } from './settings-host.ts';
 import { BhSuchtextRow } from './suchtext-row.ts';
 
 /** One list of rules: what the settings page says about it, and how it is edited and saved. */

@@ -1,0 +1,103 @@
+using Gtk 4.0;
+using Adw 1;
+// Who issues the invoice: what is printed on it.
+template $BhAusstellerRow: Adw.ExpanderRow {
+  title: _("Issuer (§ 14 UStG)");
+  subtitle: _("Name, address and Steuernummer/USt-IdNr printed on the invoice.");
+
+  Adw.EntryRow issuer_name {
+    title: _("Name");
+    show-apply-button: true;
+    apply => $_onChanged();
+  }
+
+  Adw.EntryRow signature {
+    title: _("Signature under the cover letter (empty = name)");
+    show-apply-button: true;
+    apply => $_onChanged();
+  }
+
+  Adw.EntryRow address {
+    title: _("Street and house number");
+    show-apply-button: true;
+    apply => $_onChanged();
+  }
+
+  Adw.EntryRow zip {
+    title: _("Postcode");
+    show-apply-button: true;
+    apply => $_onChanged();
+  }
+
+  Adw.EntryRow city {
+    title: _("City");
+    show-apply-button: true;
+    apply => $_onChanged();
+  }
+
+  Adw.EntryRow country_code {
+    title: _("Country code (DE)");
+    show-apply-button: true;
+    apply => $_onChanged();
+  }
+
+  Adw.EntryRow email {
+    title: _("Email");
+    show-apply-button: true;
+    apply => $_onChanged();
+  }
+
+  Adw.EntryRow phone {
+    title: _("Phone");
+    show-apply-button: true;
+    apply => $_onChanged();
+  }
+
+  Adw.EntryRow website {
+    title: _("Website");
+    show-apply-button: true;
+    apply => $_onChanged();
+  }
+
+  Adw.EntryRow tax_number {
+    title: _("Steuernummer (display format)");
+    show-apply-button: true;
+    apply => $_onChanged();
+  }
+
+  Adw.EntryRow vat_id {
+    title: _("USt-IdNr");
+    show-apply-button: true;
+    apply => $_onChanged();
+  }
+
+  Adw.EntryRow bank_name {
+    title: _("Bank");
+    show-apply-button: true;
+    apply => $_onChanged();
+  }
+
+  Adw.EntryRow account_holder {
+    title: _("Account holder");
+    show-apply-button: true;
+    apply => $_onChanged();
+  }
+
+  Adw.EntryRow bank_iban {
+    title: _("IBAN (on the invoice)");
+    show-apply-button: true;
+    apply => $_onChanged();
+  }
+
+  Adw.EntryRow bic {
+    title: "BIC";
+    show-apply-button: true;
+    apply => $_onChanged();
+  }
+
+  Adw.SwitchRow small_business {
+    title: _("Small business (§ 19 UStG)");
+    subtitle: _("Invoices show no VAT and carry the § 19 notice.");
+    notify::active => $_onChanged();
+  }
+}

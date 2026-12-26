@@ -20,7 +20,7 @@ import { confirmDialog } from '../dialogs.ts';
 import { BhEintragRow } from './eintrag-row.ts';
 import { BhMailVorlageDialog } from './mail-vorlage-dialog.ts';
 import Template from './mail-vorlagen-group.blp';
-import type { SettingsHost } from './rows.ts';
+import type { SettingsHost } from './settings-host.ts';
 
 const slug = (name: string, taken: readonly string[]): string => {
     const base =

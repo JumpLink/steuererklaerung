@@ -1,0 +1,30 @@
+using Gtk 4.0;
+using Adw 1;
+// The questions of one topic, and what the answers come to. The questions are added in code, below the child.
+template $BhSteuerThemaGroup: Adw.PreferencesGroup {
+  Adw.ComboRow child {
+    title: _("For which child?");
+    visible: false;
+
+    model: Gtk.StringList children {
+      strings [
+        _("— pick a child —"),
+      ]
+    };
+  }
+
+  Adw.ActionRow preview {
+    title: _("Preview");
+    use-markup: false;
+    subtitle-lines: 0;
+  }
+
+  Adw.ButtonRow apply {
+    title: _("Apply");
+    activated => $_onApply();
+
+    styles [
+      "suggested-action",
+    ]
+  }
+}

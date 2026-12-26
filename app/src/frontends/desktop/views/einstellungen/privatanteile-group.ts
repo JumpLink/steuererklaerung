@@ -9,7 +9,7 @@ import '../../widgets/glossary-help.ts';
 import type { BhGlossaryHelp } from '../../widgets/glossary-help.ts';
 import Template from './privatanteile-group.blp';
 import { PostenListe } from './posten-liste.ts';
-import type { SettingsHost } from './rows.ts';
+import type { SettingsHost } from './settings-host.ts';
 import { BhPrivatanteilRow } from './privatanteil-row.ts';
 
 export class BhPrivatanteileGroup extends Adw.PreferencesGroup {

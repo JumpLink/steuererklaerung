@@ -8,7 +8,7 @@ import type { AppEntity } from '../../entities.ts';
 import { _, fmt } from '../../i18n.ts';
 import { Formular } from './formular.ts';
 import Template from './lohn-group.blp';
-import type { SettingsHost } from './rows.ts';
+import type { SettingsHost } from './settings-host.ts';
 
 export class BhLohnGroup extends Adw.PreferencesGroup {
     static {

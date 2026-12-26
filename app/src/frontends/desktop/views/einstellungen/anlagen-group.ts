@@ -10,7 +10,7 @@ import '../../widgets/glossary-help.ts';
 import type { BhGlossaryHelp } from '../../widgets/glossary-help.ts';
 import Template from './anlagen-group.blp';
 import { PostenListe } from './posten-liste.ts';
-import type { SettingsHost } from './rows.ts';
+import type { SettingsHost } from './settings-host.ts';
 import { BhAnlagegutRow } from './anlagegut-row.ts';
 
 export class BhAnlagenGroup extends Adw.PreferencesGroup {

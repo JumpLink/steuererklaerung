@@ -1,0 +1,42 @@
+using Gtk 4.0;
+using Adw 1;
+// A text above the line items of an invoice, in several lines.
+template $BhAnschreibenRow: Adw.ExpanderRow {
+  subtitle: _(
+    "Text above the line items for invoices without their own. Placeholders: {anrede} {kunde} {domain} {periode} {vorperiode} {paket} {gruss} {aussteller}"
+  );
+
+  Gtk.Box {
+    orientation: vertical;
+    margin-start: 12;
+    margin-end: 12;
+
+    Gtk.ScrolledWindow {
+      min-content-height: 160;
+      has-frame: true;
+      margin-top: 6;
+      margin-bottom: 6;
+
+      child: Gtk.TextView {
+        wrap-mode: word_char;
+        top-margin: 8;
+        bottom-margin: 8;
+        left-margin: 8;
+        right-margin: 8;
+
+        buffer: Gtk.TextBuffer buffer {};
+      };
+    }
+
+    Gtk.Button {
+      label: _("Apply");
+      halign: end;
+      margin-bottom: 6;
+      clicked => $_onApply();
+
+      styles [
+        "suggested-action",
+      ]
+    }
+  }
+}

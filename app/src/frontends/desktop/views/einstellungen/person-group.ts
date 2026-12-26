@@ -8,7 +8,7 @@ import type { AppEntity } from '../../entities.ts';
 import { _ } from '../../i18n.ts';
 import { Formular } from './formular.ts';
 import Template from './person-group.blp';
-import type { SettingsHost } from './rows.ts';
+import type { SettingsHost } from './settings-host.ts';
 
 /** Church-tax rates (fraction) in the order of the template. */
 const KIRCHENSTEUER = [0, 0.08, 0.09];

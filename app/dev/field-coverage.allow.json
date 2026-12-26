@@ -110,7 +110,7 @@
             ]
         },
         "rechnungsstellung-unter-anderem-namen": {
-            "reason": "numberPrefix ist die Zeile „Rechnungsnummer-Präfix“ in Einstellungen → Rechnungen (views/einstellungen/dms-invoicing.ts), dort aber unter dem Namen der Lesesicht selfNumberPrefix, den erst core/config/accessors.ts auf invoicing.self.numberPrefix abbildet. logoPath hat dagegen wirklich keine Zeile: der Aussteller-Abschnitt liest nur Textfelder, und ein Pfad zum Eintippen wäre keine Oberfläche — das gehört als Dateiauswahl mit Vorschau gebaut.",
+            "reason": "numberPrefix ist die Zeile „Rechnungsnummer-Präfix“ in Einstellungen → Rechnungen (views/einstellungen/rechnungsstellung-group.ts), dort aber unter dem Namen der Lesesicht selfNumberPrefix, den erst core/config/accessors.ts auf invoicing.self.numberPrefix abbildet. logoPath hat dagegen wirklich keine Zeile: der Aussteller-Abschnitt liest nur Textfelder, und ein Pfad zum Eintippen wäre keine Oberfläche — das gehört als Dateiauswahl mit Vorschau gebaut.",
             "fields": [
                 "entity.ts:numberPrefix",
                 "entity.ts:logoPath"

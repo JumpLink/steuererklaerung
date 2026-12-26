@@ -15,7 +15,7 @@ import {
 import type { AppEntity } from '../../entities.ts';
 import { _, fmt } from '../../i18n.ts';
 import Template from './betrieb-group.blp';
-import type { SettingsHost } from './rows.ts';
+import type { SettingsHost } from './settings-host.ts';
 
 type Codes = ReadonlyArray<readonly [code: string, label: string]>;
 
