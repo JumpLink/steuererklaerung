@@ -1,0 +1,151 @@
+using Gtk 4.0;
+using Adw 1;
+// What a person claims by stating it: no employer sends a certificate for these.
+template $BhAbzuegeGroup: Adw.PreferencesGroup {
+  description: _("Amounts nobody reports — donations, medical costs, tradespeople, school fees.");
+
+  Adw.SpinRow church_tax_paid {
+    title: _("Church tax paid (§10 (1) no. 4) (€)");
+    digits: 2;
+
+    adjustment: Gtk.Adjustment {
+      lower: 0;
+      upper: 100000000;
+      step-increment: 0.01;
+      page-increment: 100;
+    };
+  }
+
+  Adw.SpinRow donations {
+    title: _("Donations (in addition to detected bookings) (€)");
+    digits: 2;
+
+    adjustment: Gtk.Adjustment {
+      lower: 0;
+      upper: 100000000;
+      step-increment: 0.01;
+      page-increment: 100;
+    };
+  }
+
+  Adw.SpinRow party {
+    title: _("Party dues and donations (§34g) (€)");
+    digits: 2;
+
+    adjustment: Gtk.Adjustment {
+      lower: 0;
+      upper: 100000000;
+      step-increment: 0.01;
+      page-increment: 100;
+    };
+  }
+
+  Adw.SpinRow school_fees {
+    title: _("School fees (§10 (1) no. 9, the tuition share only) (€)");
+    digits: 2;
+
+    adjustment: Gtk.Adjustment {
+      lower: 0;
+      upper: 100000000;
+      step-increment: 0.01;
+      page-increment: 100;
+    };
+  }
+
+  Adw.SpinRow childcare {
+    title: _("Childcare costs (§10 (1) no. 5) (€)");
+    digits: 2;
+
+    adjustment: Gtk.Adjustment {
+      lower: 0;
+      upper: 100000000;
+      step-increment: 0.01;
+      page-increment: 100;
+    };
+  }
+
+  Adw.SpinRow medical {
+    title: _("Medical costs (extraordinary burden, in addition to detected bookings) (€)");
+    digits: 2;
+
+    adjustment: Gtk.Adjustment {
+      lower: 0;
+      upper: 100000000;
+      step-increment: 0.01;
+      page-increment: 100;
+    };
+  }
+
+  // Amounts with no transaction of their own, like the service share of a service-charge statement.
+  Adw.ExpanderRow {
+    title: _("Household-related services (§35a) without a booking of their own");
+    subtitle: _("For example the service shares from a service-charge statement.");
+
+    Adw.SpinRow tradespeople {
+      title: _("Tradesperson services (labour share) (€)");
+      digits: 2;
+
+      adjustment: Gtk.Adjustment {
+        lower: 0;
+        upper: 100000000;
+        step-increment: 0.01;
+        page-increment: 100;
+      };
+    }
+
+    Adw.SpinRow household {
+      title: _("Household-related services (€)");
+      digits: 2;
+
+      adjustment: Gtk.Adjustment {
+        lower: 0;
+        upper: 100000000;
+        step-increment: 0.01;
+        page-increment: 100;
+      };
+    }
+
+    Adw.SpinRow mini_job {
+      title: _("Household-related mini-jobs (€)");
+      digits: 2;
+
+      adjustment: Gtk.Adjustment {
+        lower: 0;
+        upper: 100000000;
+        step-increment: 0.01;
+        page-increment: 100;
+      };
+    }
+  }
+
+  // The repayment is a field of its own (§11 Abflussprinzip): netted by hand, a repayment year is
+  // filed as a smaller receipt.
+  Adw.ExpanderRow {
+    title: _("Wage replacement benefits (§32b)");
+    subtitle: _("Parental, unemployment, sickness and maternity benefits — they change the tax rate.");
+
+    Adw.SpinRow benefits_received {
+      title: _("Received during the year (€)");
+      digits: 2;
+
+      adjustment: Gtk.Adjustment {
+        lower: 0;
+        upper: 100000000;
+        step-increment: 0.01;
+        page-increment: 100;
+      };
+    }
+
+    Adw.SpinRow benefits_repaid {
+      title: _("Repaid during the year (€)");
+      digits: 2;
+
+      adjustment: Gtk.Adjustment {
+        lower: 0;
+        upper: 100000000;
+        step-increment: 0.01;
+        page-increment: 100;
+      };
+    }
+  }
+}

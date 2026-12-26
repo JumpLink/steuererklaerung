@@ -1,0 +1,48 @@
+using Gtk 4.0;
+using Adw 1;
+// The allowance for single parents (§24b) of one year.
+template $BhEntlastungGroup: Adw.PreferencesGroup {
+  description: _(
+    "For single people with at least one child in the household (no second adult): 4,260 € + 240 € per further child, pro rata per month."
+  );
+
+  Adw.SpinRow months {
+    title: _("Months as a single parent");
+    subtitle: _("e.g. from when the other parent moved out; 0 = no entitlement");
+    notify::value => $_onExpected();
+
+    adjustment: Gtk.Adjustment {
+      lower: 0;
+      upper: 12;
+      step-increment: 1;
+      page-increment: 10;
+    };
+  }
+
+  Adw.SpinRow further_children {
+    title: _("Further children in the household");
+    notify::value => $_onExpected();
+
+    adjustment: Gtk.Adjustment {
+      lower: 0;
+      upper: 20;
+      step-increment: 1;
+      page-increment: 10;
+    };
+  }
+
+  // The children of the person are added in code.
+  Adw.ComboRow child {
+    title: _("Child (base amount)");
+
+    model: Gtk.StringList children {
+      strings [
+        "—",
+      ]
+    };
+  }
+
+  Adw.ActionRow expected {
+    title: _("Expected allowance");
+  }
+}

@@ -1,0 +1,15 @@
+using Gtk 4.0;
+using Adw 1;
+// The children of the private return.
+template $BhKinderGroup: Adw.PreferencesGroup {
+  title: _("Children");
+  description: _(
+    "One Anlage Kind block per child. The Kinderfreibetrag and the Kindergeld claim act directly on the assessed tax."
+  );
+  // The children go here, in front of the row below.
+  Adw.ActionRow add {
+    title: _("+ Add child");
+    activatable: true;
+    activated => $_onAdd();
+  }
+}

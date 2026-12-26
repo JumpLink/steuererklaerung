@@ -50,22 +50,20 @@ import { buildBelegeMailGroup } from './einstellungen/belege-mail.ts';
 import { buildBackupGroup, buildGeneralGroup } from './einstellungen/allgemein.ts';
 import { DevicesGroup } from './einstellungen/geraete.ts';
 import { buildMailGroup } from './einstellungen/mail-versand.ts';
-import { buildMailTemplatesGroup } from './einstellungen/mail-vorlagen.ts';
-import { buildKinderGroup } from './einstellungen/kinder.ts';
+import { BhMailVorlagenGroup } from './einstellungen/mail-vorlagen-group.ts';
+import { BhKinderGroup } from './einstellungen/kinder-group.ts';
 import { buildLandSteuerGroup } from './einstellungen/land-steuer.ts';
-import { buildKlassifizierungGroup } from './einstellungen/klassifizierung.ts';
+import { BhKlassifizierungGroup } from './einstellungen/klassifizierung-group.ts';
 import { buildBetriebGroup, buildUstGroup } from './einstellungen/betrieb-ust.ts';
 import { buildAufgabeGroup, buildGewerbeGroup } from './einstellungen/gewerbe-aufgabe.ts';
 import { buildAnlagenGroup, buildPrivatanteileGroup, buildSonderbetriebGroup } from './einstellungen/abschluss.ts';
 import { buildVorsteuerOhneZahlungGroup } from './einstellungen/vorsteuer-ohne-zahlung.ts';
-import {
-    buildPersonGroup,
-    buildLohnGroup,
-    buildVorsorgeGroup,
-    buildAbzuegeGroup,
-    buildWerbungGroup,
-    buildEntlastungGroup,
-} from './einstellungen/privat.ts';
+import { BhAbzuegeGroup } from './einstellungen/abzuege-group.ts';
+import { BhEntlastungGroup } from './einstellungen/entlastung-group.ts';
+import { BhLohnGroup } from './einstellungen/lohn-group.ts';
+import { BhPersonGroup } from './einstellungen/person-group.ts';
+import { BhVorsorgeGroup } from './einstellungen/vorsorge-group.ts';
+import { BhWerbungskostenGroup } from './einstellungen/werbungskosten-group.ts';
 import { _, _p, fmt } from '../i18n.ts';
 import { errorText } from '../error-text.ts';
 
@@ -147,9 +145,6 @@ export class BhEinstellungenView extends Adw.Bin {
         isFilling: () => this.filling,
         banner: (message) => this.banner(message),
         saveWith: (fn, opts) => this.saveWith(fn, opts),
-        reloadEntityGroups: () => {
-            if (this.entity) this.buildEntityGroups(this.entity, this.year);
-        },
     };
 
     /**
@@ -427,7 +422,7 @@ export class BhEinstellungenView extends Adw.Bin {
                 this._entity_groups.append(buildInvoicingGroup(this.host, entity));
                 if (entity.kind !== 'privat') {
                     this._entity_groups.append(buildMailGroup(this.host, entity, this));
-                    this._entity_groups.append(buildMailTemplatesGroup(this.host, entity, this));
+                    this._entity_groups.append(new BhMailVorlagenGroup(this.host, entity, this));
                 }
             } catch (err) {
                 // No manifest yet is the first-run state, already explained by the page itself.
@@ -449,7 +444,7 @@ export class BhEinstellungenView extends Adw.Bin {
                     // The counterparty knowledge that classifies a booking with no receipt — the
                     // part of the app that stands in for the AI, and until now the one part of the
                     // config only a terminal or an agent could write.
-                    this._entity_groups.append(buildKlassifizierungGroup(this.host, entity, this));
+                    this._entity_groups.append(new BhKlassifizierungGroup(this.host, entity, this));
                     this._entity_groups.append(buildSonderbetriebGroup(this.host, entity, elster));
                     // Last of the business blocks: it only applies to a year the business ENDED in,
                     // so it sits below the ones every year needs rather than above them.
@@ -460,7 +455,7 @@ export class BhEinstellungenView extends Adw.Bin {
             } else if (entity.elster) {
                 // Tax module off, ELSTER section kept: categorisation still reads its rules, so only
                 // that group stays — the filing groups would edit data no view uses (ADR 0001).
-                this._entity_groups.append(buildKlassifizierungGroup(this.host, entity, this));
+                this._entity_groups.append(new BhKlassifizierungGroup(this.host, entity, this));
             }
 
             // C) Privat entity: Person + the active year's Lohnsteuerbescheinigung / Vorsorge / Werbungskosten /
@@ -468,15 +463,15 @@ export class BhEinstellungenView extends Adw.Bin {
             if (entity.hasEst) {
                 try {
                     const est = loadEst(entity);
-                    this._entity_groups.append(buildPersonGroup(this.host, entity, est));
-                    this._entity_groups.append(buildLohnGroup(this.host, entity, est, year));
-                    this._entity_groups.append(buildVorsorgeGroup(this.host, entity, est, year));
-                    this._entity_groups.append(buildWerbungGroup(this.host, entity, est, year));
-                    this._entity_groups.append(buildAbzuegeGroup(this.host, entity, est, year));
+                    this._entity_groups.append(new BhPersonGroup(this.host, entity, est));
+                    this._entity_groups.append(new BhLohnGroup(this.host, entity, est, year));
+                    this._entity_groups.append(new BhVorsorgeGroup(this.host, entity, est, year));
+                    this._entity_groups.append(new BhWerbungskostenGroup(this.host, entity, est, year));
+                    this._entity_groups.append(new BhAbzuegeGroup(this.host, entity, est, year));
                     // Before §24b on purpose: that group's "Kind (Grundbetrag)" chooser reads this
                     // list, and a chooser above its own source reads as broken when both are empty.
-                    this._entity_groups.append(buildKinderGroup(this.host, entity, year, this));
-                    this._entity_groups.append(buildEntlastungGroup(this.host, entity, est, year));
+                    this._entity_groups.append(new BhKinderGroup(this.host, entity, year, this));
+                    this._entity_groups.append(new BhEntlastungGroup(this.host, entity, est, year));
                 } catch (err) {
                     this.banner(
                         fmt(_('Could not read the ESt (income tax) configuration: {error}'), { error: msg(err) }),
@@ -499,7 +494,7 @@ export class BhEinstellungenView extends Adw.Bin {
      * outcome (the banner, the toast) is reported when it settles, not when it is called. The
      * staleness guard stays synchronous: it reads the manifest revision BEFORE the write starts.
      */
-    private saveWith(fn: () => unknown, opts: { clearCache?: boolean } = {}): void {
+    private saveWith(fn: () => unknown, opts: { clearCache?: boolean; reload?: boolean } = {}): void {
         if (this.filling) return;
         // STALENESS GUARD. These groups fill their widgets once and then write whole blocks back
         // from widget state on every edit (betrieb-ust.ts assembles all five required `betrieb`
@@ -526,6 +521,7 @@ export class BhEinstellungenView extends Adw.Bin {
                 this.revision = manifestRevision(); // our own write moved it — adopt the new state
                 this._save_banner.set_revealed(false);
                 if (opts.clearCache && this.entity) appSession().invalidate(this.entity.id);
+                if (opts.reload && this.entity) this.buildEntityGroups(this.entity, this.year);
                 showToast(_('Saved'));
             })
             .catch((err) => {

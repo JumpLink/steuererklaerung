@@ -29,16 +29,12 @@ export interface SettingsHost {
      * The write may be a PROMISE — a write that goes through the command layer is async — so the
      * outcome (the banner, the toast) is reported when it settles, not when it is called. The return
      * value of the write is ignored either way (the banner carries the message).
-     */
-    saveWith(fn: () => unknown, opts?: { clearCache?: boolean }): void;
-    /**
-     * Rebuild the per-entity groups from the manifest.
      *
-     * For a section whose rows SUMMARISE stored data (how many rules, which ones) rather than
-     * mirroring one field: after a write, patching the widgets would leave a row showing a count
-     * the file does not have — the exact drift the staleness guard in saveWith exists to catch.
+     * `reload` builds the per-entity groups anew once the write is done. For a section whose rows
+     * SUMMARISE stored data (how many rules, which ones) rather than mirroring one field: rows left as
+     * they are would show the old list, and the next edit would write that old list back.
      */
-    reloadEntityGroups(): void;
+    saveWith(fn: () => unknown, opts?: { clearCache?: boolean; reload?: boolean }): void;
 }
 
 /** A text row with an apply button that persists on Enter/checkmark (not on every keystroke). */

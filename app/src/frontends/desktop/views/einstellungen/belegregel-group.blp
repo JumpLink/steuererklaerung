@@ -1,0 +1,44 @@
+using Gtk 4.0;
+using Adw 1;
+// One rule: a receipt with this text gets these values.
+template $BhBelegregelGroup: Adw.PreferencesGroup {
+  Adw.EntryRow pattern {
+    title: _("Text in the receipt (sender, title, file name)");
+
+    [suffix]
+    Gtk.Button {
+      icon-name: "user-trash-symbolic";
+      tooltip-text: _("Remove rule — existing receipts keep their values");
+      valign: center;
+      clicked => $_onRemove();
+
+      styles [
+        "flat",
+      ]
+    }
+  }
+
+  Adw.EntryRow correspondent {
+    title: _("Correspondent");
+  }
+
+  Adw.EntryRow document_type {
+    title: _("Document type");
+  }
+
+  Adw.EntryRow category {
+    title: _("Category (SKR03, as in the EÜR)");
+  }
+
+  Adw.ComboRow direction {
+    title: _("Direction");
+
+    model: Gtk.StringList {
+      strings [
+        "—",
+        _("Incoming (expense)"),
+        _("Outgoing (revenue)"),
+      ]
+    };
+  }
+}

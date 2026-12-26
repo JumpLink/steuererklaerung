@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eu.jumplink.Steuererklaerung\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/steuererklaerung/issues\n"
-"POT-Creation-Date: 2026-12-26 08:35+0100\n"
+"POT-Creation-Date: 2026-12-26 08:48+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -86,7 +86,7 @@ msgstr ""
 
 #: ../app-android/app/ui/beleg-detail-view.ts:21
 #: src/frontends/desktop/views/beleg-metadaten-dialog.blp:34
-#: src/frontends/desktop/views/einstellungen/klassifizierung.ts:377
+#: src/frontends/desktop/views/einstellungen/belegregel-group.blp:22
 msgid "Correspondent"
 msgstr ""
 
@@ -229,10 +229,8 @@ msgstr ""
 #: src/frontends/desktop/views/aufteilen-dialog.blp:15
 #: src/frontends/desktop/views/beleg-metadaten-dialog.blp:169
 #: src/frontends/desktop/views/beleg-scan-dialog.ts:114
-#: src/frontends/desktop/views/einstellungen/kinder.ts:174
-#: src/frontends/desktop/views/einstellungen/klassifizierung.ts:223
-#: src/frontends/desktop/views/einstellungen/klassifizierung.ts:317
-#: src/frontends/desktop/views/einstellungen/klassifizierung.ts:422
+#: src/frontends/desktop/views/einstellungen/kind-dialog.blp:67
+#: src/frontends/desktop/views/einstellungen/regeln-dialog.blp:34
 #: src/frontends/desktop/views/filing-event-dialog.blp:83
 #: src/frontends/desktop/views/kontakt-form-dialog.blp:60
 #: src/frontends/desktop/views/kontakt-form-dialog.ts:103
@@ -3168,7 +3166,7 @@ msgid "The AI agent could not be started or stopped unexpectedly."
 msgstr ""
 
 #: src/core/clients/llm/job-error.ts:65
-#: src/frontends/desktop/views/einstellungen-view.ts:207
+#: src/frontends/desktop/views/einstellungen-view.ts:202
 msgid "The assistant is not set up yet. Open it to begin."
 msgstr ""
 
@@ -5907,9 +5905,9 @@ msgstr ""
 
 #: src/frontends/desktop/assistent-panel.ts:194
 #: src/frontends/desktop/views/einstellungen/dms-invoicing.ts:211
-#: src/frontends/desktop/views/einstellungen/mail-vorlagen.ts:125
+#: src/frontends/desktop/views/einstellungen/mail-vorlage-dialog.blp:89
 #: src/frontends/desktop/views/herleitung-dialog.ts:656
-#: src/frontends/desktop/views/steuer-assistent-view.ts:167
+#: src/frontends/desktop/views/steuer-assistent-view.ts:166
 msgid "Apply"
 msgstr ""
 
@@ -6506,7 +6504,7 @@ msgid "timer & unbilled hours"
 msgstr ""
 
 #: src/frontends/desktop/nav.ts:59
-#: src/frontends/desktop/views/einstellungen-view.ts:88
+#: src/frontends/desktop/views/einstellungen-view.ts:86
 #: src/frontends/desktop/views/kontakte-view.ts:179
 msgid "Contacts"
 msgstr ""
@@ -6550,7 +6548,7 @@ msgid "customer · costs · result"
 msgstr ""
 
 #: src/frontends/desktop/nav.ts:79
-#: src/frontends/desktop/views/einstellungen-view.ts:89
+#: src/frontends/desktop/views/einstellungen-view.ts:87
 #: src/frontends/desktop/views/vertraege-view.blp:90
 msgid "Contracts"
 msgstr ""
@@ -7406,7 +7404,7 @@ msgid "Bank call failed: {reason}"
 msgstr ""
 
 #: src/frontends/desktop/views/assistant-conversations.ts:29
-#: src/frontends/desktop/views/einstellungen-view.ts:309
+#: src/frontends/desktop/views/einstellungen-view.ts:304
 msgid "Conversations"
 msgstr ""
 
@@ -7443,7 +7441,7 @@ msgid "It cannot be restored. Backups you already made still contain it."
 msgstr ""
 
 #: src/frontends/desktop/views/assistant-conversations.ts:79
-#: src/frontends/desktop/views/einstellungen/mail-vorlagen.ts:218
+#: src/frontends/desktop/views/einstellungen/mail-vorlagen-group.ts:110
 #: src/frontends/desktop/views/filing-event-dialog.blp:72
 #: src/frontends/desktop/views/filing-event-dialog.ts:161
 #: src/frontends/desktop/views/kontakte-view.ts:303
@@ -8035,12 +8033,12 @@ msgid "Date (YYYY-MM-DD)"
 msgstr ""
 
 #: src/frontends/desktop/views/beleg-metadaten-dialog.blp:46
-#: src/frontends/desktop/views/einstellungen/klassifizierung.ts:384
+#: src/frontends/desktop/views/einstellungen/belegregel-group.blp:34
 msgid "Direction"
 msgstr ""
 
 #: src/frontends/desktop/views/beleg-metadaten-dialog.blp:52
-#: src/frontends/desktop/views/einstellungen/klassifizierung.ts:338
+#: src/frontends/desktop/views/einstellungen/belegregel-group.blp:39
 msgid "Incoming (expense)"
 msgstr ""
 
@@ -8049,7 +8047,7 @@ msgid "Outgoing (income)"
 msgstr ""
 
 #: src/frontends/desktop/views/beleg-metadaten-dialog.blp:59
-#: src/frontends/desktop/views/einstellungen/klassifizierung.ts:379
+#: src/frontends/desktop/views/einstellungen/belegregel-group.blp:26
 msgid "Document type"
 msgstr ""
 
@@ -8615,6 +8613,78 @@ msgstr ""
 msgid "Remove special partner expense"
 msgstr ""
 
+#: src/frontends/desktop/views/einstellungen/abzuege-group.blp:5
+msgid ""
+"Amounts nobody reports — donations, medical costs, tradespeople, school fees."
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/abzuege-group.blp:8
+msgid "Church tax paid (§10 (1) no. 4) (€)"
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/abzuege-group.blp:20
+msgid "Donations (in addition to detected bookings) (€)"
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/abzuege-group.blp:32
+msgid "Party dues and donations (§34g) (€)"
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/abzuege-group.blp:44
+msgid "School fees (§10 (1) no. 9, the tuition share only) (€)"
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/abzuege-group.blp:56
+msgid "Childcare costs (§10 (1) no. 5) (€)"
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/abzuege-group.blp:68
+msgid ""
+"Medical costs (extraordinary burden, in addition to detected bookings) (€)"
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/abzuege-group.blp:81
+msgid "Household-related services (§35a) without a booking of their own"
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/abzuege-group.blp:82
+msgid "For example the service shares from a service-charge statement."
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/abzuege-group.blp:85
+msgid "Tradesperson services (labour share) (€)"
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/abzuege-group.blp:97
+msgid "Household-related services (€)"
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/abzuege-group.blp:109
+msgid "Household-related mini-jobs (€)"
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/abzuege-group.blp:124
+msgid "Wage replacement benefits (§32b)"
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/abzuege-group.blp:125
+msgid ""
+"Parental, unemployment, sickness and maternity benefits — they change the "
+"tax rate."
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/abzuege-group.blp:128
+msgid "Received during the year (€)"
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/abzuege-group.blp:140
+msgid "Repaid during the year (€)"
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/abzuege-group.ts:57
+msgid "Special expenses and burdens {year}"
+msgstr ""
+
 #: src/frontends/desktop/views/einstellungen/allgemein.ts:34
 msgid "Data"
 msgstr ""
@@ -8698,6 +8768,13 @@ msgstr ""
 
 #: src/frontends/desktop/views/einstellungen/allgemein.ts:166
 msgid "Older ones are deleted after each new backup"
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/bearbeiten-row.blp:9
+#: src/frontends/desktop/views/projekt-detail-dialog.blp:15
+#: src/frontends/desktop/views/rechnung-detail-dialog.ts:574
+#: src/frontends/desktop/views/vertrag-detail-dialog.ts:71
+msgid "Edit"
 msgstr ""
 
 #: src/frontends/desktop/views/einstellungen/belege-mail.ts:27
@@ -8833,6 +8910,23 @@ msgstr ""
 msgid "Never fetched yet."
 msgstr ""
 
+#: src/frontends/desktop/views/einstellungen/belegregel-group.blp:6
+msgid "Text in the receipt (sender, title, file name)"
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/belegregel-group.blp:11
+msgid "Remove rule — existing receipts keep their values"
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/belegregel-group.blp:30
+#: src/frontends/desktop/views/einstellungen/lieferantenregel-group.blp:22
+msgid "Category (SKR03, as in the EÜR)"
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/belegregel-group.blp:40
+msgid "Outgoing (revenue)"
+msgstr ""
+
 #: src/frontends/desktop/views/einstellungen/betrieb-ust.ts:47
 msgid "Business (master data)"
 msgstr ""
@@ -8844,7 +8938,7 @@ msgstr ""
 #: src/frontends/desktop/views/einstellungen/betrieb-ust.ts:53
 #: src/frontends/desktop/views/einstellungen/dms-invoicing.ts:250
 #: src/frontends/desktop/views/einstellungen/geraete.ts:185
-#: src/frontends/desktop/views/einstellungen/privat.ts:58
+#: src/frontends/desktop/views/einstellungen/person-group.blp:8
 #: src/frontends/desktop/views/entity-dialogs.ts:39
 #: src/frontends/desktop/views/projekt-form-dialog.blp:11
 #: src/frontends/desktop/views/setup-assistant.blp:125
@@ -9178,6 +9272,36 @@ msgstr ""
 msgid "Invoices show no VAT and carry the § 19 notice."
 msgstr ""
 
+#: src/frontends/desktop/views/einstellungen/entlastung-group.blp:6
+msgid ""
+"For single people with at least one child in the household (no second "
+"adult): 4,260 € + 240 € per further child, pro rata per month."
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/entlastung-group.blp:10
+msgid "Months as a single parent"
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/entlastung-group.blp:11
+msgid "e.g. from when the other parent moved out; 0 = no entitlement"
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/entlastung-group.blp:23
+msgid "Further children in the household"
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/entlastung-group.blp:36
+msgid "Child (base amount)"
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/entlastung-group.blp:46
+msgid "Expected allowance"
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/entlastung-group.ts:37
+msgid "Single-parent allowance (§24b) {year}"
+msgstr ""
+
 #: src/frontends/desktop/views/einstellungen/geraete.ts:54
 msgid "The devices could not be read"
 msgstr ""
@@ -9246,7 +9370,7 @@ msgstr ""
 #: src/frontends/desktop/views/einstellungen/geraete.ts:187
 #: src/frontends/desktop/views/einstellungen/geraete.ts:194
 #: src/frontends/desktop/views/einstellungen/geraete.ts:221
-#: src/frontends/desktop/views/einstellungen-view.ts:529
+#: src/frontends/desktop/views/einstellungen-view.ts:525
 #: src/frontends/desktop/views/filing-event-dialog.ts:123
 msgid "Saved"
 msgstr ""
@@ -9415,129 +9539,90 @@ msgstr ""
 msgid "＋ Add fair value"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/kinder.ts:29
-msgid "Biological or adopted child"
-msgstr ""
-
-#: src/frontends/desktop/views/einstellungen/kinder.ts:30
-msgid "Foster child"
-msgstr ""
-
-#: src/frontends/desktop/views/einstellungen/kinder.ts:31
-msgid "Grandchild or stepchild"
-msgstr ""
-
-#: src/frontends/desktop/views/einstellungen/kinder.ts:41
-#: src/frontends/desktop/views/einstellungen/privat.ts:100
-msgid "Children"
-msgstr ""
-
-#: src/frontends/desktop/views/einstellungen/kinder.ts:43
-msgid ""
-"One Anlage Kind block per child. The Kinderfreibetrag and the Kindergeld "
-"claim act directly on the assessed tax."
-msgstr ""
-
-#: src/frontends/desktop/views/einstellungen/kinder.ts:51
-msgid "Children not readable: {error}"
-msgstr ""
-
-#: src/frontends/desktop/views/einstellungen/kinder.ts:59
-msgid "IdNr {id}"
-msgstr ""
-
-#: src/frontends/desktop/views/einstellungen/kinder.ts:59
-msgid "no IdNr"
-msgstr ""
-
-#: src/frontends/desktop/views/einstellungen/kinder.ts:61
-msgid "Kindergeld {year}: {amount} €"
-msgstr ""
-
-#: src/frontends/desktop/views/einstellungen/kinder.ts:62
-msgid "no details for {year}"
-msgstr ""
-
-#: src/frontends/desktop/views/einstellungen/kinder.ts:70
-#: src/frontends/desktop/views/einstellungen/kinder.ts:105
-msgid "Edit child"
-msgstr ""
-
-#: src/frontends/desktop/views/einstellungen/kinder.ts:76
-msgid "Remove child — changes the tax calculation for the year"
-msgstr ""
-
-#: src/frontends/desktop/views/einstellungen/kinder.ts:89
-msgid "+ Add child"
-msgstr ""
-
-#: src/frontends/desktop/views/einstellungen/kinder.ts:105
+#: src/frontends/desktop/views/einstellungen/kind-dialog.blp:5
 msgid "Add child"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/kinder.ts:115
+#: src/frontends/desktop/views/einstellungen/kind-dialog.blp:21
+msgid "Child"
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/kind-dialog.blp:24
 #: src/frontends/desktop/views/kontakt-form-dialog.blp:15
 #: src/frontends/desktop/views/projekt-form-dialog.blp:32
 msgid "First name"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/kinder.ts:116
+#: src/frontends/desktop/views/einstellungen/kind-dialog.blp:28
 msgid "Surname (only if different)"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/kinder.ts:117
+#: src/frontends/desktop/views/einstellungen/kind-dialog.blp:32
 msgid "Date of birth (YYYY-MM-DD)"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/kinder.ts:118
+#: src/frontends/desktop/views/einstellungen/kind-dialog.blp:36
 msgid "The child’s Steuer-IdNr (11 digits)"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/kinder.ts:119
+#: src/frontends/desktop/views/einstellungen/kind-dialog.blp:40
 msgid "Familienkasse"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/kinder.ts:121
+#: src/frontends/desktop/views/einstellungen/kind-dialog.blp:44
 msgid "Relationship to the child"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/kinder.ts:124
-msgid "Kindergeld claim {year} (€ per year)"
+#: src/frontends/desktop/views/einstellungen/kind-dialog.blp:48
+msgid "Biological or adopted child"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/kinder.ts:147
-msgid "Child"
+#: src/frontends/desktop/views/einstellungen/kind-dialog.blp:49
+msgid "Foster child"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/kinder.ts:152
-msgid "Details {year}"
+#: src/frontends/desktop/views/einstellungen/kind-dialog.blp:50
+msgid "Grandchild or stepchild"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/kinder.ts:154
+#: src/frontends/desktop/views/einstellungen/kind-dialog.blp:58
 msgid ""
 "The yearly Kindergeld claim — with a halved Kinderfreibetrag the HALF claim, "
 "exactly as in the previous year’s filed return."
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/kinder.ts:179
+#: src/frontends/desktop/views/einstellungen/kind-dialog.ts:66
+msgid "Details {year}"
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/kind-dialog.ts:67
+msgid "Kindergeld claim {year} (€ per year)"
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/kind-dialog.ts:72
+#: src/frontends/desktop/views/einstellungen/kinder-group.ts:62
+msgid "Edit child"
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/kind-dialog.ts:85
 msgid "The first name is missing."
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/kinder.ts:181
+#: src/frontends/desktop/views/einstellungen/kind-dialog.ts:88
 msgid "The date of birth must be in YYYY-MM-DD format."
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/kinder.ts:186
+#: src/frontends/desktop/views/einstellungen/kind-dialog.ts:93
 msgid "The child’s Steuer-IdNr has exactly 11 digits."
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/kinder.ts:189
+#: src/frontends/desktop/views/einstellungen/kind-dialog.ts:117
 msgid "The Kindergeld claim is not a number."
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/kinder.ts:221
-#: src/frontends/desktop/views/einstellungen-view.ts:407
-#: src/frontends/desktop/views/einstellungen-view.ts:532
+#: src/frontends/desktop/views/einstellungen/kind-dialog.ts:134
+#: src/frontends/desktop/views/einstellungen-view.ts:402
+#: src/frontends/desktop/views/einstellungen-view.ts:528
 #: src/frontends/desktop/views/projekt-zuordnen-dialog.ts:157
 #: src/frontends/desktop/views/regel-aus-auswahl-dialog.ts:217
 #: src/frontends/desktop/views/umbuchen-dialog.ts:191
@@ -9545,123 +9630,101 @@ msgstr ""
 msgid "Could not save: {error}"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/klassifizierung.ts:46
+#: src/frontends/desktop/views/einstellungen/kinder-group.blp:5
+#: src/frontends/desktop/views/einstellungen/person-group.blp:72
+msgid "Children"
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/kinder-group.blp:7
+msgid ""
+"One Anlage Kind block per child. The Kinderfreibetrag and the Kindergeld "
+"claim act directly on the assessed tax."
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/kinder-group.blp:11
+msgid "+ Add child"
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/kinder-group.ts:46
+msgid "Children not readable: {error}"
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/kinder-group.ts:55
+msgid "IdNr {id}"
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/kinder-group.ts:55
+msgid "no IdNr"
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/kinder-group.ts:57
+msgid "Kindergeld {year}: {amount} €"
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/kinder-group.ts:58
+msgid "no details for {year}"
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/kinder-group.ts:64
+msgid "Remove child — changes the tax calculation for the year"
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/klassifizierung-group.blp:5
 msgid "Classification"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/klassifizierung.ts:48
+#: src/frontends/desktop/views/einstellungen/klassifizierung-group.blp:7
 msgid ""
 "Who your customers are, what is private for you, which supplier is booked "
 "where. Bookings without a receipt are classified by this — the part that "
 "replaces the AI."
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/klassifizierung.ts:60
+#: src/frontends/desktop/views/einstellungen/klassifizierung-group.ts:74
 msgid "Could not read the classification rules: {error}"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/klassifizierung.ts:81
-#: src/frontends/desktop/views/einstellungen/klassifizierung.ts:112
-#: src/frontends/desktop/views/einstellungen/klassifizierung.ts:151
-#: src/frontends/desktop/views/projekt-detail-dialog.blp:15
-#: src/frontends/desktop/views/rechnung-detail-dialog.ts:574
-#: src/frontends/desktop/views/vertrag-detail-dialog.ts:71
-msgid "Edit"
-msgstr ""
-
-#: src/frontends/desktop/views/einstellungen/klassifizierung.ts:102
-#: src/frontends/desktop/views/einstellungen/klassifizierung.ts:243
-msgid "Supplier → category"
-msgstr ""
-
-#: src/frontends/desktop/views/einstellungen/klassifizierung.ts:109
-msgid "Your own rules, which take effect before the built-in keyword list."
-msgstr ""
-
-#: src/frontends/desktop/views/einstellungen/klassifizierung.ts:133
-msgid "Could not read the document rules: {error}"
-msgstr ""
-
-#: src/frontends/desktop/views/einstellungen/klassifizierung.ts:139
-#: src/frontends/desktop/views/einstellungen/klassifizierung.ts:353
-msgid "Receipt → document type, category"
-msgstr ""
-
-#: src/frontends/desktop/views/einstellungen/klassifizierung.ts:147
-msgid ""
-"Created with „Als Regel merken\" in the receipt dialog; they take effect "
-"when a receipt is added, before any AI."
-msgstr ""
-
-#: src/frontends/desktop/views/einstellungen/klassifizierung.ts:192
-#: src/frontends/desktop/views/einstellungen/klassifizierung.ts:258
-msgid "Text in the payment reference"
-msgstr ""
-
-#: src/frontends/desktop/views/einstellungen/klassifizierung.ts:196
-msgid "Remove entry — changes the classification of years already booked"
-msgstr ""
-
-#: src/frontends/desktop/views/einstellungen/klassifizierung.ts:221
+#: src/frontends/desktop/views/einstellungen/klassifizierung-group.ts:87
 msgid "Add line"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/klassifizierung.ts:250
+#: src/frontends/desktop/views/einstellungen/klassifizierung-group.ts:98
+msgid "Supplier → category"
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/klassifizierung-group.ts:100
 msgid ""
 "These rules take effect BEFORE the built-in keyword list — so your own rule "
 "wins over a general keyword that would catch the same text."
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/klassifizierung.ts:260
-#: src/frontends/desktop/views/einstellungen/klassifizierung.ts:381
-msgid "Category (SKR03, as in the EÜR)"
+#: src/frontends/desktop/views/einstellungen/klassifizierung-group.ts:103
+msgid "Your own rules, which take effect before the built-in keyword list."
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/klassifizierung.ts:264
-msgid "Remove rule — changes the classification of years already booked"
-msgstr ""
-
-#: src/frontends/desktop/views/einstellungen/klassifizierung.ts:280
-msgid "{count} exception"
-msgid_plural "{count} exceptions"
-msgstr[0] ""
-msgstr[1] ""
-
-#: src/frontends/desktop/views/einstellungen/klassifizierung.ts:283
-msgid ""
-"Bookings deselected when the rule was created — the rule leaves them out."
-msgstr ""
-
-#: src/frontends/desktop/views/einstellungen/klassifizierung.ts:286
-msgctxt "exceptions"
-msgid "Clear"
-msgstr ""
-
-#: src/frontends/desktop/views/einstellungen/klassifizierung.ts:290
-msgid "Clear exceptions — the rule then catches these bookings again"
-msgstr ""
-
-#: src/frontends/desktop/views/einstellungen/klassifizierung.ts:315
-#: src/frontends/desktop/views/einstellungen/klassifizierung.ts:420
+#: src/frontends/desktop/views/einstellungen/klassifizierung-group.ts:104
+#: src/frontends/desktop/views/einstellungen/klassifizierung-group.ts:123
 msgid "Add rule"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/klassifizierung.ts:339
-msgid "Outgoing (revenue)"
+#: src/frontends/desktop/views/einstellungen/klassifizierung-group.ts:115
+msgid "Receipt → document type, category"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/klassifizierung.ts:360
+#: src/frontends/desktop/views/einstellungen/klassifizierung-group.ts:117
 msgid ""
 "When a receipt is added, the first matching rule fills what is still empty — "
 "before the AI. Removing a rule changes no existing receipt."
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/klassifizierung.ts:375
-msgid "Text in the receipt (sender, title, file name)"
+#: src/frontends/desktop/views/einstellungen/klassifizierung-group.ts:121
+msgid ""
+"Created with „Als Regel merken\" in the receipt dialog; they take effect "
+"when a receipt is added, before any AI."
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/klassifizierung.ts:396
-msgid "Remove rule — existing receipts keep their values"
+#: src/frontends/desktop/views/einstellungen/klassifizierung-group.ts:136
+msgid "Could not read the document rules: {error}"
 msgstr ""
 
 #: src/frontends/desktop/views/einstellungen/land-steuer.ts:31
@@ -9716,6 +9779,79 @@ msgstr ""
 #: src/frontends/desktop/views/einstellungen/land-steuer.ts:60
 #: src/frontends/desktop/views/setup-assistant.blp:266
 msgid "ELSTER returns, tax forecast, tax deadlines and the Tax area"
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/lieferantenregel-group.blp:6
+#: src/frontends/desktop/views/einstellungen/suchtext-row.blp:5
+msgid "Text in the payment reference"
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/lieferantenregel-group.blp:11
+msgid "Remove rule — changes the classification of years already booked"
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/lieferantenregel-group.blp:26
+msgid ""
+"Bookings deselected when the rule was created — the rule leaves them out."
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/lieferantenregel-group.blp:31
+msgctxt "exceptions"
+msgid "Clear"
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/lieferantenregel-group.blp:32
+msgid "Clear exceptions — the rule then catches these bookings again"
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/lieferantenregel-group.ts:45
+msgid "{count} exception"
+msgid_plural "{count} exceptions"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/frontends/desktop/views/einstellungen/lohn-group.blp:6
+msgid "Gross wages (€)"
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/lohn-group.blp:18
+msgid "Tax class"
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/lohn-group.blp:22
+msgid "(not specified)"
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/lohn-group.blp:34
+msgid "Wage tax (€)"
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/lohn-group.blp:46
+msgid "Solidarity surcharge (€)"
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/lohn-group.blp:58
+msgid "Church tax (€)"
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/lohn-group.blp:70
+msgid "Income tax prepayments made (€)"
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/lohn-group.blp:82
+msgid "Income from a trade or business (EÜR profit) (€)"
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/lohn-group.blp:95
+msgid "Source of the EÜR profit (entity ID)"
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/lohn-group.blp:99
+msgid "Name of the trade or business"
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/lohn-group.ts:47
+msgid "Lohnsteuerbescheinigung {year}"
 msgstr ""
 
 #: src/frontends/desktop/views/einstellungen/mail-versand.ts:34
@@ -9784,412 +9920,192 @@ msgstr ""
 msgid "The keyring could not be reached."
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/mail-vorlagen.ts:23
-msgid "— Built-in text —"
-msgstr ""
-
-#: src/frontends/desktop/views/einstellungen/mail-vorlagen.ts:71
-msgid "Edit template"
-msgstr ""
-
-#: src/frontends/desktop/views/einstellungen/mail-vorlagen.ts:71
+#: src/frontends/desktop/views/einstellungen/mail-vorlage-dialog.blp:5
 msgid "New template"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/mail-vorlagen.ts:83
+#: src/frontends/desktop/views/einstellungen/mail-vorlage-dialog.blp:16
 msgid "Name (e.g. Hosting)"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/mail-vorlagen.ts:88
-msgid "Subject (du)"
-msgstr ""
-
-#: src/frontends/desktop/views/einstellungen/mail-vorlagen.ts:90
+#: src/frontends/desktop/views/einstellungen/mail-vorlage-dialog.blp:21
 msgid "Du variant"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/mail-vorlagen.ts:95
-msgid "Subject (Sie)"
+#: src/frontends/desktop/views/einstellungen/mail-vorlage-dialog.blp:24
+msgid "Subject (du)"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/mail-vorlagen.ts:98
+#: src/frontends/desktop/views/einstellungen/mail-vorlage-dialog.blp:50
 msgid "Sie variant"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/mail-vorlagen.ts:99
+#: src/frontends/desktop/views/einstellungen/mail-vorlage-dialog.blp:51
 msgid "Empty = the du variant applies to Sie as well."
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/mail-vorlagen.ts:112
+#: src/frontends/desktop/views/einstellungen/mail-vorlage-dialog.blp:54
+msgid "Subject (Sie)"
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/mail-vorlage-dialog.blp:82
 #: src/frontends/desktop/views/rechnung-versand-dialog.blp:97
 msgid "Placeholders"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/mail-vorlagen.ts:113
+#: src/frontends/desktop/views/einstellungen/mail-vorlage-dialog.blp:83
 msgid "A click inserts the placeholder in the text field edited last"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/mail-vorlagen.ts:136
+#: src/frontends/desktop/views/einstellungen/mail-vorlage-dialog.ts:57
+#: src/frontends/desktop/views/einstellungen/mail-vorlagen-group.ts:83
+msgid "Edit template"
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/mail-vorlage-dialog.ts:80
 msgid "Template incomplete"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/mail-vorlagen.ts:136
+#: src/frontends/desktop/views/einstellungen/mail-vorlage-dialog.ts:80
 msgid "Name, subject and text (du) are required."
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/mail-vorlagen.ts:143
+#: src/frontends/desktop/views/einstellungen/mail-vorlage-dialog.ts:87
 msgid "Unknown placeholders"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/mail-vorlagen.ts:144
+#: src/frontends/desktop/views/einstellungen/mail-vorlage-dialog.ts:88
 msgid "{names} do not exist. Such a template cannot be sent."
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/mail-vorlagen.ts:179
+#: src/frontends/desktop/views/einstellungen/mail-vorlagen-group.blp:5
 msgid "Mail templates"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/mail-vorlagen.ts:181
+#: src/frontends/desktop/views/einstellungen/mail-vorlagen-group.blp:7
 msgid ""
 "Named texts for sending invoices. Without a template the built-in text "
 "applies. A contract or project may pick another one."
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/mail-vorlagen.ts:197
+#: src/frontends/desktop/views/einstellungen/mail-vorlagen-group.blp:11
 msgid "Default of the entity"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/mail-vorlagen.ts:212
-msgid "Delete template"
+#: src/frontends/desktop/views/einstellungen/mail-vorlagen-group.blp:17
+msgid "— Built-in text —"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/mail-vorlagen.ts:216
-msgid "Delete the template „{name}“?"
-msgstr ""
-
-#: src/frontends/desktop/views/einstellungen/mail-vorlagen.ts:217
-msgid "Contracts and projects naming it fall back to the next level."
-msgstr ""
-
-#: src/frontends/desktop/views/einstellungen/mail-vorlagen.ts:242
+#: src/frontends/desktop/views/einstellungen/mail-vorlagen-group.blp:24
 msgid "Add template …"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/privat.ts:32
-msgid "None / not liable for church tax"
+#: src/frontends/desktop/views/einstellungen/mail-vorlagen-group.ts:84
+msgid "Delete template"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/privat.ts:33
-msgid "Protestant"
+#: src/frontends/desktop/views/einstellungen/mail-vorlagen-group.ts:108
+msgid "Delete the template „{name}“?"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/privat.ts:34
-msgid "Roman Catholic"
+#: src/frontends/desktop/views/einstellungen/mail-vorlagen-group.ts:109
+msgid "Contracts and projects naming it fall back to the next level."
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/privat.ts:35
-msgid "Old Catholic"
-msgstr ""
-
-#: src/frontends/desktop/views/einstellungen/privat.ts:36
-msgid "Free religious"
-msgstr ""
-
-#: src/frontends/desktop/views/einstellungen/privat.ts:37
-msgid "Jewish"
-msgstr ""
-
-#: src/frontends/desktop/views/einstellungen/privat.ts:46
-msgid "Religion (church tax)"
-msgstr ""
-
-#: src/frontends/desktop/views/einstellungen/privat.ts:57
+#: src/frontends/desktop/views/einstellungen/person-group.blp:5
 msgid "Person"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/privat.ts:61
+#: src/frontends/desktop/views/einstellungen/person-group.blp:12
 msgid "Steuer-IdNr (11 digits)"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/privat.ts:75
+#: src/frontends/desktop/views/einstellungen/person-group.blp:18
 msgid "Steuernummer (FF/BBB/UUUUP)"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/privat.ts:76
+#: src/frontends/desktop/views/einstellungen/person-group.blp:22
 msgid "Finanzamt"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/privat.ts:77
+#: src/frontends/desktop/views/einstellungen/person-group.blp:26
 msgid "Federal state"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/privat.ts:78
+#: src/frontends/desktop/views/einstellungen/person-group.blp:30
 msgid "Occupation"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/privat.ts:79
+#: src/frontends/desktop/views/einstellungen/person-group.blp:34
 msgid "Phone (for queries)"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/privat.ts:83
+#: src/frontends/desktop/views/einstellungen/person-group.blp:39
+msgid "Religion (church tax)"
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/person-group.blp:43
+msgid "None / not liable for church tax"
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/person-group.blp:44
+msgid "Protestant"
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/person-group.blp:45
+msgid "Roman Catholic"
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/person-group.blp:46
+msgid "Old Catholic"
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/person-group.blp:47
+msgid "Free religious"
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/person-group.blp:48
+msgid "Jewish"
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/person-group.blp:54
 #: src/frontends/desktop/views/setup-assistant.blp:433
 #: src/frontends/desktop/views/setup-assistant.ts:489
 msgid "Assessment"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/privat.ts:84
+#: src/frontends/desktop/views/einstellungen/person-group.blp:58
 #: src/frontends/desktop/views/setup-assistant.blp:438
 #: src/frontends/desktop/views/setup-assistant.ts:488
 msgid "Individual assessment"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/privat.ts:84
+#: src/frontends/desktop/views/einstellungen/person-group.blp:59
 #: src/frontends/desktop/views/setup-assistant.blp:439
 #: src/frontends/desktop/views/setup-assistant.ts:488
 msgid "Joint assessment (splitting)"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/privat.ts:93
+#: src/frontends/desktop/views/einstellungen/person-group.blp:65
 msgid "Files their own return"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/privat.ts:95
+#: src/frontends/desktop/views/einstellungen/person-group.blp:67
 msgid ""
 "This person files their income tax return themselves — then no income tax "
 "deadline is reminded here. The calculation stays usable."
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/privat.ts:105
+#: src/frontends/desktop/views/einstellungen/person-group.blp:83
 msgid "Church tax rate"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/privat.ts:140
+#: src/frontends/desktop/views/einstellungen/person-group.ts:93
 msgid "The Steuer-IdNr must have 11 digits."
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/privat.ts:155
-msgid "Lohnsteuerbescheinigung {year}"
-msgstr ""
-
-#: src/frontends/desktop/views/einstellungen/privat.ts:160
-msgid "Gross wages (€)"
-msgstr ""
-
-#: src/frontends/desktop/views/einstellungen/privat.ts:163
-msgid "Wage tax (€)"
-msgstr ""
-
-#: src/frontends/desktop/views/einstellungen/privat.ts:164
-msgid "Solidarity surcharge (€)"
-msgstr ""
-
-#: src/frontends/desktop/views/einstellungen/privat.ts:165
-msgid "Church tax (€)"
-msgstr ""
-
-#: src/frontends/desktop/views/einstellungen/privat.ts:167
-msgid "Income from a trade or business (EÜR profit) (€)"
-msgstr ""
-
-#: src/frontends/desktop/views/einstellungen/privat.ts:177
-msgid "Tax class"
-msgstr ""
-
-#: src/frontends/desktop/views/einstellungen/privat.ts:178
-msgid "(not specified)"
-msgstr ""
-
-#: src/frontends/desktop/views/einstellungen/privat.ts:182
-msgid "Income tax prepayments made (€)"
-msgstr ""
-
-#: src/frontends/desktop/views/einstellungen/privat.ts:185
-msgid "Name of the trade or business"
-msgstr ""
-
-#: src/frontends/desktop/views/einstellungen/privat.ts:192
-msgid "Source of the EÜR profit (entity ID)"
-msgstr ""
-
-#: src/frontends/desktop/views/einstellungen/privat.ts:212
-msgid "Insurance contributions {year}"
-msgstr ""
-
-#: src/frontends/desktop/views/einstellungen/privat.ts:217
-msgid "Pension insurance (employee) (€)"
-msgstr ""
-
-#: src/frontends/desktop/views/einstellungen/privat.ts:218
-msgid "Health insurance (basic) (€)"
-msgstr ""
-
-#: src/frontends/desktop/views/einstellungen/privat.ts:219
-msgid "Long-term care insurance (basic) (€)"
-msgstr ""
-
-#: src/frontends/desktop/views/einstellungen/privat.ts:221
-msgid "Pension insurance (tax-free employer share) (€)"
-msgstr ""
-
-#: src/frontends/desktop/views/einstellungen/privat.ts:225
-msgid "Unemployment insurance (employee) (€)"
-msgstr ""
-
-#: src/frontends/desktop/views/einstellungen/privat.ts:226
-msgid "Other insurance contributions (€)"
-msgstr ""
-
-#: src/frontends/desktop/views/einstellungen/privat.ts:227
-msgid "Employer subsidy"
-msgstr ""
-
-#: src/frontends/desktop/views/einstellungen/privat.ts:244
-msgid "Work-related expenses {year}"
-msgstr ""
-
-#: src/frontends/desktop/views/einstellungen/privat.ts:246
-msgid ""
-"Individual work-expense items and the commuting allowance are currently "
-"maintained through the configuration / the assistant."
-msgstr ""
-
-#: src/frontends/desktop/views/einstellungen/privat.ts:251
-msgid "Home-office days"
-msgstr ""
-
-#: src/frontends/desktop/views/einstellungen/privat.ts:262
-msgid "Another workplace was available"
-msgstr ""
-
-#: src/frontends/desktop/views/einstellungen/privat.ts:263
-msgid ""
-"Off for “permanently no other workplace” — that is a line of its own on the "
-"form."
-msgstr ""
-
-#: src/frontends/desktop/views/einstellungen/privat.ts:272
-msgid "{days} days × {km} km"
-msgstr ""
-
-#: src/frontends/desktop/views/einstellungen/privat.ts:273
-#: src/frontends/desktop/views/wiederkehrend-dialog.ts:264
-msgid "not set"
-msgstr ""
-
-#: src/frontends/desktop/views/einstellungen/privat.ts:276
-msgid "Further items"
-msgstr ""
-
-#: src/frontends/desktop/views/einstellungen/privat.ts:279
-msgid "{n} individual item"
-msgid_plural "{n} individual items"
-msgstr[0] ""
-msgstr[1] ""
-
-#: src/frontends/desktop/views/einstellungen/privat.ts:280
-msgid "Commuting allowance: {pendel}"
-msgstr ""
-
-#: src/frontends/desktop/views/einstellungen/privat.ts:308
-msgid "Special expenses and burdens {year}"
-msgstr ""
-
-#: src/frontends/desktop/views/einstellungen/privat.ts:309
-msgid ""
-"Amounts nobody reports — donations, medical costs, tradespeople, school fees."
-msgstr ""
-
-#: src/frontends/desktop/views/einstellungen/privat.ts:327
-msgid "Church tax paid (§10 (1) no. 4) (€)"
-msgstr ""
-
-#: src/frontends/desktop/views/einstellungen/privat.ts:328
-msgid "Donations (in addition to detected bookings) (€)"
-msgstr ""
-
-#: src/frontends/desktop/views/einstellungen/privat.ts:329
-msgid "Party dues and donations (§34g) (€)"
-msgstr ""
-
-#: src/frontends/desktop/views/einstellungen/privat.ts:330
-msgid "School fees (§10 (1) no. 9, the tuition share only) (€)"
-msgstr ""
-
-#: src/frontends/desktop/views/einstellungen/privat.ts:331
-msgid "Childcare costs (§10 (1) no. 5) (€)"
-msgstr ""
-
-#: src/frontends/desktop/views/einstellungen/privat.ts:334
-msgid ""
-"Medical costs (extraordinary burden, in addition to detected bookings) (€)"
-msgstr ""
-
-#: src/frontends/desktop/views/einstellungen/privat.ts:343
-msgid "Household-related services (§35a) without a booking of their own"
-msgstr ""
-
-#: src/frontends/desktop/views/einstellungen/privat.ts:344
-msgid "For example the service shares from a service-charge statement."
-msgstr ""
-
-#: src/frontends/desktop/views/einstellungen/privat.ts:348
-msgid "Tradesperson services (labour share) (€)"
-msgstr ""
-
-#: src/frontends/desktop/views/einstellungen/privat.ts:349
-msgid "Household-related services (€)"
-msgstr ""
-
-#: src/frontends/desktop/views/einstellungen/privat.ts:350
-msgid "Household-related mini-jobs (€)"
-msgstr ""
-
-#: src/frontends/desktop/views/einstellungen/privat.ts:363
-msgid "Wage replacement benefits (§32b)"
-msgstr ""
-
-#: src/frontends/desktop/views/einstellungen/privat.ts:364
-msgid ""
-"Parental, unemployment, sickness and maternity benefits — they change the "
-"tax rate."
-msgstr ""
-
-#: src/frontends/desktop/views/einstellungen/privat.ts:367
-msgid "Received during the year (€)"
-msgstr ""
-
-#: src/frontends/desktop/views/einstellungen/privat.ts:368
-msgid "Repaid during the year (€)"
-msgstr ""
-
-#: src/frontends/desktop/views/einstellungen/privat.ts:392
-msgid "Single-parent allowance (§24b) {year}"
-msgstr ""
-
-#: src/frontends/desktop/views/einstellungen/privat.ts:394
-msgid ""
-"For single people with at least one child in the household (no second "
-"adult): 4,260 € + 240 € per further child, pro rata per month."
-msgstr ""
-
-#: src/frontends/desktop/views/einstellungen/privat.ts:401
-msgid "Expected allowance"
-msgstr ""
-
-#: src/frontends/desktop/views/einstellungen/privat.ts:406
-msgid "Months as a single parent"
-msgstr ""
-
-#: src/frontends/desktop/views/einstellungen/privat.ts:411
-msgid "e.g. from when the other parent moved out; 0 = no entitlement"
-msgstr ""
-
-#: src/frontends/desktop/views/einstellungen/privat.ts:414
-msgid "Further children in the household"
-msgstr ""
-
-#: src/frontends/desktop/views/einstellungen/privat.ts:425
-msgid "Child (base amount)"
+#: src/frontends/desktop/views/einstellungen/suchtext-row.blp:10
+msgid "Remove entry — changes the classification of years already booked"
 msgstr ""
 
 #: src/frontends/desktop/views/einstellungen-view.blp:32
@@ -10254,192 +10170,224 @@ msgstr ""
 msgid "Which groups are visible to the outside."
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:79
+#: src/frontends/desktop/views/einstellungen-view.ts:77
 msgid "Documents (DMS)"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:82
+#: src/frontends/desktop/views/einstellungen-view.ts:80
 msgctxt "MCP tool group"
 msgid "Transactions"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:83
+#: src/frontends/desktop/views/einstellungen-view.ts:81
 msgctxt "auto-matching"
 msgid "Matching"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:84
+#: src/frontends/desktop/views/einstellungen-view.ts:82
 msgid "Document workflow"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:87
+#: src/frontends/desktop/views/einstellungen-view.ts:85
 msgid "Invoices (self)"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:90
+#: src/frontends/desktop/views/einstellungen-view.ts:88
 msgctxt "MCP tool group"
 msgid "Workspace & settings"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:91
+#: src/frontends/desktop/views/einstellungen-view.ts:89
 msgctxt "MCP tool group"
 msgid "Projects & time tracking"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:92
+#: src/frontends/desktop/views/einstellungen-view.ts:90
 msgctxt "MCP tool group"
 msgid "ELSTER filing"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:93
+#: src/frontends/desktop/views/einstellungen-view.ts:91
 msgctxt "MCP tool group"
 msgid "Financing & budget"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:195
+#: src/frontends/desktop/views/einstellungen-view.ts:190
 msgid "Connection"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:200
+#: src/frontends/desktop/views/einstellungen-view.ts:195
 msgid "Looking …"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:205
+#: src/frontends/desktop/views/einstellungen-view.ts:200
 msgid "An AI provider is connected."
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:206
+#: src/frontends/desktop/views/einstellungen-view.ts:201
 msgid "No AI provider is connected yet. Open the assistant to connect one."
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:208
+#: src/frontends/desktop/views/einstellungen-view.ts:203
 msgid "Not tested yet."
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:214
-#: src/frontends/desktop/views/einstellungen-view.ts:226
+#: src/frontends/desktop/views/einstellungen-view.ts:209
+#: src/frontends/desktop/views/einstellungen-view.ts:221
 msgid "Test connection"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:215
+#: src/frontends/desktop/views/einstellungen-view.ts:210
 msgid "Asks the AI a tiny question, which may cost a fraction of a cent."
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:219
+#: src/frontends/desktop/views/einstellungen-view.ts:214
 msgid "Testing …"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:261
+#: src/frontends/desktop/views/einstellungen-view.ts:256
 msgid "Settings not available: {error}"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:268
+#: src/frontends/desktop/views/einstellungen-view.ts:263
 msgid "Learning mode"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:269
+#: src/frontends/desktop/views/einstellungen-view.ts:264
 msgid ""
 "Shows a “?” next to technical terms — Overview, Reports, USt-VA (VAT return) "
 "and the master data"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:278
+#: src/frontends/desktop/views/einstellungen-view.ts:273
 msgid "Sync automatically"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:279
+#: src/frontends/desktop/views/einstellungen-view.ts:274
 msgid "At start-up and then at fixed intervals, without blocking the view"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:287
+#: src/frontends/desktop/views/einstellungen-view.ts:282
 msgid "Invoices (Qonto)"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:287
-#: src/frontends/desktop/views/einstellungen-view.ts:289
+#: src/frontends/desktop/views/einstellungen-view.ts:282
+#: src/frontends/desktop/views/einstellungen-view.ts:284
 msgid "Minutes, at least 5; 0 = off"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:288
+#: src/frontends/desktop/views/einstellungen-view.ts:283
 msgid "Transactions (Qonto)"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:288
+#: src/frontends/desktop/views/einstellungen-view.ts:283
 msgid "Minutes, at least 15 (rate limit); 0 = off"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:289
+#: src/frontends/desktop/views/einstellungen-view.ts:284
 msgid "Receipts (Paperless)"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:301
+#: src/frontends/desktop/views/einstellungen-view.ts:296
 msgid "AI providers"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:302
+#: src/frontends/desktop/views/einstellungen-view.ts:297
 msgid "Connect one, or remove one you no longer want to use"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:310
+#: src/frontends/desktop/views/einstellungen-view.ts:305
 msgid "Read or delete what you have asked so far"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:317
+#: src/frontends/desktop/views/einstellungen-view.ts:312
 msgid "MCP server for external agents"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:318
+#: src/frontends/desktop/views/einstellungen-view.ts:313
 msgid "Claude, Cursor, VS Code … — your own client, connected to this app"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:327
+#: src/frontends/desktop/views/einstellungen-view.ts:322
 msgid "Allow writing tools"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:328
+#: src/frontends/desktop/views/einstellungen-view.ts:323
 msgid "Expose mutating MCP tools (default: read-only)"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:335
+#: src/frontends/desktop/views/einstellungen-view.ts:330
 msgid "Connect an external agent …"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:352
+#: src/frontends/desktop/views/einstellungen-view.ts:347
 msgid "Ask only before big steps"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:353
+#: src/frontends/desktop/views/einstellungen-view.ts:348
 msgid "Ask before every change"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:354
+#: src/frontends/desktop/views/einstellungen-view.ts:349
 msgid "Read only — no changes at all"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:355
+#: src/frontends/desktop/views/einstellungen-view.ts:350
 msgid "Never ask"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:358
+#: src/frontends/desktop/views/einstellungen-view.ts:353
 msgid "May change things"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:435
+#: src/frontends/desktop/views/einstellungen-view.ts:430
 msgid "Could not read connections: {error}"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:458
+#: src/frontends/desktop/views/einstellungen-view.ts:453
 msgid "Could not read the ELSTER configuration: {error}"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:482
+#: src/frontends/desktop/views/einstellungen-view.ts:477
 msgid "Could not read the ESt (income tax) configuration: {error}"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:513
+#: src/frontends/desktop/views/einstellungen-view.ts:508
 msgid ""
 "The configuration was changed from outside in the meantime (CLI, MCP or a "
 "second window). The view is reloaded — please repeat the input."
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/vorsorge-group.blp:6
+msgid "Pension insurance (employee) (€)"
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/vorsorge-group.blp:18
+msgid "Pension insurance (tax-free employer share) (€)"
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/vorsorge-group.blp:30
+msgid "Health insurance (basic) (€)"
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/vorsorge-group.blp:42
+msgid "Long-term care insurance (basic) (€)"
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/vorsorge-group.blp:54
+msgid "Unemployment insurance (employee) (€)"
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/vorsorge-group.blp:66
+msgid "Other insurance contributions (€)"
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/vorsorge-group.blp:78
+msgid "Employer subsidy"
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/vorsorge-group.ts:36
+msgid "Insurance contributions {year}"
 msgstr ""
 
 #: src/frontends/desktop/views/einstellungen/vorsteuer-ohne-zahlung.ts:44
@@ -10476,6 +10424,53 @@ msgstr ""
 
 #: src/frontends/desktop/views/einstellungen/vorsteuer-ohne-zahlung.ts:80
 msgid "Remove invoice without payment"
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/werbungskosten-group.blp:6
+msgid ""
+"Individual work-expense items and the commuting allowance are currently "
+"maintained through the configuration / the assistant."
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/werbungskosten-group.blp:10
+msgid "Home-office days"
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/werbungskosten-group.blp:22
+msgid "Another workplace was available"
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/werbungskosten-group.blp:23
+msgid ""
+"Off for “permanently no other workplace” — that is a line of its own on the "
+"form."
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/werbungskosten-group.blp:27
+msgid "Further items"
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/werbungskosten-group.ts:33
+msgid "Work-related expenses {year}"
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/werbungskosten-group.ts:43
+msgid "{n} individual item"
+msgid_plural "{n} individual items"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/frontends/desktop/views/einstellungen/werbungskosten-group.ts:45
+msgid "{days} days × {km} km"
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/werbungskosten-group.ts:46
+#: src/frontends/desktop/views/wiederkehrend-dialog.ts:264
+msgid "not set"
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/werbungskosten-group.ts:47
+msgid "Commuting allowance: {pendel}"
 msgstr ""
 
 #: src/frontends/desktop/views/entity-dialogs.ts:34
@@ -14493,38 +14488,38 @@ msgstr ""
 msgid "Please enter a name."
 msgstr ""
 
-#: src/frontends/desktop/views/steuer-assistent-view.ts:113
+#: src/frontends/desktop/views/steuer-assistent-view.ts:112
 msgid "Tax assistant"
 msgstr ""
 
-#: src/frontends/desktop/views/steuer-assistent-view.ts:115
+#: src/frontends/desktop/views/steuer-assistent-view.ts:114
 msgid ""
 "Answer a few questions in plain words — the assistant works out the "
 "deduction and puts it into your tax return. Pick a topic:"
 msgstr ""
 
-#: src/frontends/desktop/views/steuer-assistent-view.ts:123
+#: src/frontends/desktop/views/steuer-assistent-view.ts:122
 msgid "Topic"
 msgstr ""
 
-#: src/frontends/desktop/views/steuer-assistent-view.ts:163
+#: src/frontends/desktop/views/steuer-assistent-view.ts:162
 #: src/frontends/desktop/views/wiederkehrend-dialog.blp:130
 msgid "Preview"
 msgstr ""
 
-#: src/frontends/desktop/views/steuer-assistent-view.ts:180
+#: src/frontends/desktop/views/steuer-assistent-view.ts:179
 msgid "— pick a child —"
 msgstr ""
 
-#: src/frontends/desktop/views/steuer-assistent-view.ts:182
+#: src/frontends/desktop/views/steuer-assistent-view.ts:181
 msgid "For which child?"
 msgstr ""
 
-#: src/frontends/desktop/views/steuer-assistent-view.ts:218
+#: src/frontends/desktop/views/steuer-assistent-view.ts:217
 msgid "— (open)"
 msgstr ""
 
-#: src/frontends/desktop/views/steuer-assistent-view.ts:271
+#: src/frontends/desktop/views/steuer-assistent-view.ts:270
 msgid "Please pick a child first."
 msgstr ""
 

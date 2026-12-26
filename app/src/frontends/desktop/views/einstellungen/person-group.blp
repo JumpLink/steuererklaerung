@@ -1,0 +1,93 @@
+using Gtk 4.0;
+using Adw 1;
+// Who files the private return.
+template $BhPersonGroup: Adw.PreferencesGroup {
+  title: _("Person");
+
+  Adw.EntryRow full_name {
+    title: _("Name");
+  }
+
+  Adw.EntryRow tax_id {
+    title: _("Steuer-IdNr (11 digits)");
+    show-apply-button: true;
+    apply => $_onTaxId();
+  }
+
+  Adw.EntryRow tax_number {
+    title: _("Steuernummer (FF/BBB/UUUUP)");
+  }
+
+  Adw.EntryRow tax_office {
+    title: _("Finanzamt");
+  }
+
+  Adw.EntryRow federal_state {
+    title: _("Federal state");
+  }
+
+  Adw.EntryRow occupation {
+    title: _("Occupation");
+  }
+
+  Adw.EntryRow phone {
+    title: _("Phone (for queries)");
+  }
+
+  // In the order of RELIGIONEN in person-group.ts.
+  Adw.ComboRow religion {
+    title: _("Religion (church tax)");
+
+    model: Gtk.StringList {
+      strings [
+        _("None / not liable for church tax"),
+        _("Protestant"),
+        _("Roman Catholic"),
+        _("Old Catholic"),
+        _("Free religious"),
+        _("Jewish"),
+      ]
+    };
+  }
+
+  Adw.ComboRow assessment {
+    title: _("Assessment");
+
+    model: Gtk.StringList {
+      strings [
+        _("Individual assessment"),
+        _("Joint assessment (splitting)"),
+      ]
+    };
+  }
+
+  Adw.SwitchRow files_own {
+    title: _("Files their own return");
+    subtitle: _(
+      "This person files their income tax return themselves — then no income tax deadline is reminded here. The calculation stays usable."
+    );
+  }
+
+  Adw.SpinRow children {
+    title: _("Children");
+
+    adjustment: Gtk.Adjustment {
+      lower: 0;
+      upper: 20;
+      step-increment: 1;
+      page-increment: 10;
+    };
+  }
+
+  Adw.ComboRow church_tax {
+    title: _("Church tax rate");
+
+    model: Gtk.StringList {
+      strings [
+        "0 %",
+        "8 %",
+        "9 %",
+      ]
+    };
+  }
+}

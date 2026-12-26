@@ -46,8 +46,8 @@ Counts: ~34 files are DE-tax-specific (own the whole file), ~12 contain a DE-tax
 | Gewerbesteuer | `einstellungen/gewerbe-aufgabe.ts:58` | |
 | Betriebsaufgabe | `einstellungen/gewerbe-aufgabe.ts:137` | |
 | Anlageverzeichnis (AfA), Privatanteile, Sonderbetriebsausgaben | `einstellungen/abschluss.ts:63,162,226` | |
-| Klassifizierung (counterparty rules) | `einstellungen/klassifizierung.ts` | **bookkeeping** (lives under `elster.klassifizierung`) |
-| Person / Lohn / Vorsorge / Werbung / Abzüge / Entlastung §24b / Kinder / Religion / Steuer-ID | `einstellungen/privat.ts`, `einstellungen/kinder.ts` | est section; all DE |
+| Klassifizierung (counterparty rules) | `einstellungen/klassifizierung-group.ts` | **bookkeeping** (lives under `elster.klassifizierung`) |
+| Person / Lohn / Vorsorge / Werbung / Abzüge / Entlastung §24b / Kinder / Religion / Steuer-ID | `einstellungen/{person,lohn,vorsorge,werbungskosten,abzuege,entlastung,kinder}-group.ts` | est section; all DE |
 | ERiC card (ERIC_HOME, status) | `views/konten-view.ts:109-160` | per-entity `eric_home` |
 | ELSTER PIN keyring | `data/elster-secret.ts`, `data/eric.ts` | |
 | Setup assistant: "Steuernummer" entry | `views/setup-assistant.ts:14-16,220,298` | optional already |

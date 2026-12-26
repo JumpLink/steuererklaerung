@@ -91,7 +91,6 @@ export class BhSteuerAssistentView extends Adw.Bin {
             saveWith: (fn) => fn(),
             // The wizard has no per-entity groups to rebuild — it collects answers in memory and
             // writes them on confirm, so there is nothing here that could go stale against the file.
-            reloadEntityGroups: () => {},
         };
     }
 

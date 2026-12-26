@@ -105,8 +105,8 @@ export function buildMailGroup(host: SettingsHost, entity: AppEntity, parent: Gt
             void errorDialog(parent, _('Account not saved'), errorText(err));
             return;
         }
-        host.saveWith(() => {
-            saveMailAccount(entity, mail);
+        host.saveWith(async () => {
+            await saveMailAccount(entity, mail);
             const typed = passwordRow.get_text();
             if (!typed) return;
             if (!storeMailPassword(entity.id, typed))

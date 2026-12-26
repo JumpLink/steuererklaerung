@@ -1,0 +1,80 @@
+using Gtk 4.0;
+using Adw 1;
+// The insurance contributions of one year.
+template $BhVorsorgeGroup: Adw.PreferencesGroup {
+  Adw.SpinRow pension {
+    title: _("Pension insurance (employee) (€)");
+    digits: 2;
+
+    adjustment: Gtk.Adjustment {
+      lower: 0;
+      upper: 100000000;
+      step-increment: 0.01;
+      page-increment: 100;
+    };
+  }
+
+  Adw.SpinRow pension_employer {
+    title: _("Pension insurance (tax-free employer share) (€)");
+    digits: 2;
+
+    adjustment: Gtk.Adjustment {
+      lower: 0;
+      upper: 100000000;
+      step-increment: 0.01;
+      page-increment: 100;
+    };
+  }
+
+  Adw.SpinRow health {
+    title: _("Health insurance (basic) (€)");
+    digits: 2;
+
+    adjustment: Gtk.Adjustment {
+      lower: 0;
+      upper: 100000000;
+      step-increment: 0.01;
+      page-increment: 100;
+    };
+  }
+
+  Adw.SpinRow care {
+    title: _("Long-term care insurance (basic) (€)");
+    digits: 2;
+
+    adjustment: Gtk.Adjustment {
+      lower: 0;
+      upper: 100000000;
+      step-increment: 0.01;
+      page-increment: 100;
+    };
+  }
+
+  Adw.SpinRow unemployment {
+    title: _("Unemployment insurance (employee) (€)");
+    digits: 2;
+
+    adjustment: Gtk.Adjustment {
+      lower: 0;
+      upper: 100000000;
+      step-increment: 0.01;
+      page-increment: 100;
+    };
+  }
+
+  Adw.SpinRow other {
+    title: _("Other insurance contributions (€)");
+    digits: 2;
+
+    adjustment: Gtk.Adjustment {
+      lower: 0;
+      upper: 100000000;
+      step-increment: 0.01;
+      page-increment: 100;
+    };
+  }
+
+  Adw.SwitchRow subsidy {
+    title: _("Employer subsidy");
+  }
+}
