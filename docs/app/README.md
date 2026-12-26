@@ -8,9 +8,8 @@ Rundgang zeigt jeden Bildschirm und erklärt, wofür er da ist.
 - **App-Id:** `eu.jumplink.Steuererklaerung` · **Untertitel:** „Native Vorschau" — sie ist eine.
 - **Stand heute:** **lesen und prüfen zuerst.** Jede Ansicht zeigt und prüft; geschrieben wird nur
   an wenigen Stellen (Einstellungen, Beleg-Eingang, Anlageverzeichnis). Die Abgabe läuft über die CLI.
-- **Ohne eingebauten Assistenten.** 0.1.0 bietet ihn nicht an — kein Stern, kein Panel, kein
-  Schalter; der MCP-Server für selbst betriebene Assistenten bleibt. Wo unten vom Assistenten die
-  Rede ist, beschreibt das den Stand ab 0.2: [ki-und-mcp.md](ki-und-mcp.md).
+- **KI-Assistent:** bis 0.1.9 nicht dabei — kein Stern, kein Panel, kein Schalter. Danach ist er
+  freiwillig und aus, bis du ihn einschaltest: [ki-und-mcp.md](ki-und-mcp.md).
 - Quellen und Architektur: [`app/src/frontends/desktop/README.md`](../../app/src/frontends/desktop/README.md).
 
 > **Alle Bilder stammen aus der Demo-Entität.** Erfundene Firma (*Fischer & Weber GbR*),
@@ -50,10 +49,10 @@ Der Einstieg: Gewinn, Einnahmen, Ausgaben und die Steuer-Prognose des Jahres als
 darunter **Als Nächstes** (die nächsten Fristen mit Fälligkeit und Begründung), der Verlauf von
 Einnahmen und Ausgaben über die Monate, die Ausgaben nach Kategorie und die Liquidität.
 
-Rechts im Bild das **Assistenten-Panel**. Es beantwortet Fragen in natürlicher Sprache zum
-gewählten Entität-Jahr („Wie hoch war mein Gewinn?", „Welche Buchungen haben noch keinen
-Beleg?"). Das Modell bekommt dabei **nur aggregierte Kennzahlen** — keine IBANs, keine
-Steuernummern, keine Dokumentinhalte —, und das Panel sagt es unten selbst dazu. Es ist eine
+Rechts im Bild das **Assistenten-Panel**. Es beantwortet Fragen in eigenen Worten („Wie hoch war mein
+Gewinn?", „Welche Buchungen haben noch keinen Beleg?") und trägt auf Wunsch Dinge ein. Frage und
+nachgesehene Daten gehen an den KI-Anbieter, den du ausgewählt hast. Was das heißt und was der Assistent
+darf, steht in [ki-und-mcp.md](ki-und-mcp.md#der-ki-assistent). Er ist eine
 bequeme Linse auf dieselben Daten, keine Steuerberatung.
 
 ## 2. Beleg-Eingang — Belege prüfen und zuordnen
@@ -444,11 +443,9 @@ Benutzers (`$XDG_CONFIG_HOME/eu.jumplink.Steuererklaerung/settings.json`):
 
 - **Allgemein:** Wechsel zwischen Demo und eigenen Daten (nach Rückfrage startet die App neu — ein
   laufender Prozess wird nie auf den anderen Bestand umgebogen), „Einführung erneut anzeigen" und
-  der Schalter **Eingebauter KI-Assistent** — unabhängig vom MCP-Server, siehe
-  [ki-und-mcp.md](ki-und-mcp.md). Ist er an, wählt die Zeile **Modus** darunter, welcher Assistent
-  im Panel sitzt: der eingebaute oder der Agent **lotsman**
-  ([ki-und-mcp.md](ki-und-mcp.md#der-zweite-assistent--lotsman)); der Wechsel gilt beim nächsten
-  Start.
+  der Schalter **KI-Assistent** — unabhängig vom MCP-Server, siehe
+  [ki-und-mcp.md](ki-und-mcp.md). Ist er an, erscheint weiter unten die Gruppe **Assistent**: Verbindung
+  testen, KI-Anbieter, was er ändern darf, Gespräche.
 - **Sicherung:** „Jetzt sichern", letzte Sicherung, Ordner und wie viele behalten werden. Was
   gesichert wird und wie man wiederherstellt: [backup.md](backup.md).
 

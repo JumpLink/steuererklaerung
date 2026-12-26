@@ -51,6 +51,7 @@
         "storybook": "gjsify storybook",
         "storybook:build": "gjsify storybook --build-only --out dist/storybook.gjs.mjs",
         "check:test-bundle": "gjs -m dev/check-test-bundle.js",
+        "flatpak:opencode": "gjsify build dev/flatpak-opencode.ts --app node --outfile dist/dev/flatpak-opencode.mjs && node dist/dev/flatpak-opencode.mjs",
         "i18n:extract": "./dev/i18n.sh extract",
         "i18n:compile": "./dev/i18n.sh compile",
         "check:blp-handlers": "node dev/check-blp-handlers.js",
@@ -66,9 +67,9 @@
     "dependencies": {
         "@gjsify/peer": "0.64.74",
         "@gjsify/web-worker": "0.64.74",
-        "@lotsman/core": "^0.7.0",
-        "@lotsman/session": "^0.7.0",
-        "@lotsman/widget": "^0.7.0",
+        "@lotsman/core": "^0.9.1",
+        "@lotsman/session": "^0.9.1",
+        "@lotsman/widget": "^0.9.1",
         "@steuererklaerung/charts": "*",
         "@steuererklaerung/dms": "*",
         "@steuererklaerung/eric": "*",
@@ -179,6 +180,13 @@
                 "lib/steuererklaerung/scan/deu.traineddata.gz": "../node_modules/@tesseract.js-data/deu/4.0.0_best_int/deu.traineddata.gz",
                 "lib/steuererklaerung/scan/doccornernet_lean.bin": "../node_modules/scanic-ml/dist/doccornernet_lean.bin",
                 "lib/steuererklaerung/scan/tesseract-core-simd-lstm.wasm": "../node_modules/tesseract.js-core/tesseract-core-simd-lstm.wasm"
+            },
+            "typelibPackages": {
+                "GstVideo-1.0": {
+                    "deb": "gir1.2-gst-plugins-base-1.0",
+                    "rpm": "gstreamer1-plugins-base",
+                    "apk": "gst-plugins-base"
+                }
             },
             "depends": {
                 "deb": [

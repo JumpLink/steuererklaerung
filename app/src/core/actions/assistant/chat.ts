@@ -129,7 +129,8 @@ export async function answer(
     year: number,
     history: ChatTurn[] = [],
 ): Promise<AssistantAnswer> {
-    const provider = (process.env.LLM_PROVIDER ?? 'claude').trim().toLowerCase();
+    const { llmProviderName } = await import('../../clients/llm/index.ts');
+    const provider = llmProviderName();
     if (provider === 'claude' || provider === 'claude-agent' || provider === 'anthropic') {
         try {
             const { answerAgentic } = await import('./chat-agent.ts');

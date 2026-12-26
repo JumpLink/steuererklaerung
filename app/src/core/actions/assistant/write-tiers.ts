@@ -13,6 +13,7 @@
  * facts in, and this file decides.
  */
 
+import type { AssistantAutonomy } from '../../config/schema/app-settings.ts';
 import { MCP_SERVER_NAME } from '../mcp-clients.ts';
 
 export type WriteTier = 'autonomous' | 'approval' | 'withheld';
@@ -195,4 +196,25 @@ export function registerWithheldTools(names: readonly string[]): void {
  */
 export function hostConfirmedTools(): readonly { readonly name: string }[] {
     return [...WITHHELD_NAMES].sort().map((tool) => ({ name: `${MCP_SERVER_NAME}.${tool}` }));
+}
+
+/**
+ * The tools the chat lets run without a question of its own (lotsman's `limits.unasked`), by autonomy level.
+ *
+ * **One question for one change, never two.** The server asks for the approval tier, and a self-queueing tool
+ * only files a request, so the chat stays out of both. An autonomous write runs unasked at `autonomous` and
+ * `full`, which is what those levels say; at `confirm-writes` the chat is where the person is asked. A read is
+ * never asked about. A tool that is not in the tiers is not in this list either, so it is asked about: a forgotten
+ * registration costs a question, not a silent write.
+ */
+export function unaskedTools(autonomy: AssistantAutonomy): { readonly name?: string; readonly kind?: string }[] {
+    const reads = { kind: 'read' };
+    if (autonomy === 'read-only') return [reads];
+    const names = [...CATALOG_TOOL_TIERS]
+        .filter(([name, tier]) => {
+            if (tier === 'withheld') return false;
+            return autonomy !== 'confirm-writes' || tier === 'approval' || isSelfQueueing(name);
+        })
+        .map(([name]) => ({ name: `${MCP_SERVER_NAME}.${name}` }));
+    return [reads, ...names];
 }

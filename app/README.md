@@ -532,7 +532,7 @@ Glossar in `src/frontends/web/client/lib/glossary.ts`) Klartext-Popovers zu Fach
 USt-Zahllast, §24, Rohertrag, Messbetrag, Kleinunternehmer …) — clean by default, Hilfe auf Abruf.
 
 Der Tab **Einstellungen** (`/api/settings`) steuert zwei unabhängige Dinge
-([docs/app/ki-und-mcp.md](../docs/app/ki-und-mcp.md)): (1) den **eingebauten KI-Assistenten** an/aus,
+([docs/app/ki-und-mcp.md](../docs/app/ki-und-mcp.md)): (1) den **KI-Assistenten** an/aus,
 eine persönliche Einstellung in der `settings.json` des Benutzers (aus ⇒ Tab ausgeblendet,
 `/api/chat` gesperrt), und (2), in `steuererklaerung.json`, welche **MCP-Tool-Gruppen nach außen offen** sind — der
 MCP-Server (`steuer mcp`, stdio oder HTTP) exponiert nur die aktivierten Gruppen
@@ -545,7 +545,7 @@ Back-end, niemals Versand) — nur sichtbar, wenn `allowWrite` gesetzt ist. MCP-
 beim nächsten Start des MCP-Servers.
 
 Der **Assistent** (`/api/chat`, `src/core/actions/assistant/chat.ts` + `chat-agent.ts`) beantwortet Fragen zu
-den Zahlen der aktiven Firma. Mit dem Claude Agent SDK arbeitet er **agentisch**: er bekommt
+den Zahlen der aktiven Firma. Voreingestellt antwortet der Agent aus dem Desktop-Panel auf eine einzelne Frage, mit zusammengefassten Kennzahlen als Kontext. Mit dem Claude Agent SDK (`LLM_PROVIDER=claude`) arbeitet er **agentisch**: er bekommt
 einen kleinen Satz **read-only Werkzeuge** über den In-Memory-Jahres-Cache (`overview`,
 `list_transactions`, `get_transaction`, `bwa_by_month`, `list_hinweise`) und sucht sich die
 nötigen Daten selbst zusammen — z. B. „Was sind meine größten Ausgaben?" ruft
@@ -742,7 +742,7 @@ and file the result here — `mail_save_attachment` then `upload_paperless_docum
 
 - **Qonto:** Set `QONTO_ENV=production` or `QONTO_ENV=staging`. You can keep both credential sets in `.env`: use `QONTO_PRODUCTION_SIGN_IN` / `QONTO_PRODUCTION_SECRET_KEY` for production and `QONTO_STAGING_SIGN_IN` / `QONTO_STAGING_SECRET_KEY` / `QONTO_STAGING_TOKEN` for staging. Unprefixed `QONTO_SIGN_IN` / `QONTO_SECRET_KEY` act as fallback. Optional per-env default bank account: `QONTO_PRODUCTION_DEFAULT_BANK_ACCOUNT_ID`, `QONTO_STAGING_DEFAULT_BANK_ACCOUNT_ID` (or `QONTO_DEFAULT_BANK_ACCOUNT_ID`). Optional: `QONTO_BASE_URL` to override the env-specific API URL.
 - **Paperless-NGX:** Base URL + API token from "My Profile" in the UI.
-- **LLM engine (Paperless review/classify/extract):** selected via `LLM_PROVIDER` (`claude` default, `scaleway` fallback) and `LLM_MODEL`. The `claude` provider uses the Claude Agent SDK on your logged-in subscription — **no API key needed** (set `ANTHROPIC_API_KEY` only to bill per token, e.g. in CI). Pick the model with `LLM_MODEL` (e.g. `claude-opus-4-8` for Opus, `claude-sonnet-4-6` for cheaper/faster). The `scaleway` provider still works for batch/cheap runs (`SCALEWAY_API_KEY`, `SCALEWAY_PROJECT_ID`/`SCALEWAY_BASE_URL`, optional `SCALEWAY_CHAT_MODEL`). The `opencode` provider runs each job through lotsman's `runJob` with the assistant pane's agent, login and model policy (free hosted models refused, no tool permissions); `LLM_MODEL` takes a `provider/model` id, unset uses the agent's current model. Every provider holds the answer to the job's Zod schema; a failure shows a fixed message and never logs the answer.
+- **LLM engine (Paperless review/classify/extract):** nothing runs until the assistant is switched on. By default (`LLM_PROVIDER=opencode`) each job runs through lotsman's `runJob` with the assistant pane's agent, login and limits (no tools, free hosted models refused); `LLM_MODEL` takes a `provider/model` id, unset uses the model picked in the pane. `claude` uses the Claude Agent SDK on your logged-in subscription (set `ANTHROPIC_API_KEY` only to bill per token), `scaleway` needs `SCALEWAY_API_KEY` and `SCALEWAY_PROJECT_ID`/`SCALEWAY_BASE_URL`, optional `SCALEWAY_CHAT_MODEL`. Every provider holds the answer to the job's Zod schema; a failure shows a fixed message and never logs the answer.
 
 ## Qonto client (programmatic)
 

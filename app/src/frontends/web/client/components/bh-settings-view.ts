@@ -173,9 +173,9 @@ export class BhSettingsView extends HTMLElement {
         const total = this.catalog.reduce((n, c) => n + c.tools.length, 0);
         const assistantSection = this.assistantOffered
             ? `
-      <div class="bh-subhead">Integrierter Assistent</div>
+      <div class="bh-subhead">KI-Assistent</div>
       <adw-preferences-group>
-        ${this.row('Eingebauter KI-Assistent', 'Fragen zu deinen Zahlen, persönliche Einstellung. Aus = Tab ausgeblendet, /api/chat gesperrt. Unabhängig vom MCP-Server.', s.assistant.enabled, 'assistant.enabled')}
+        ${this.row('KI-Assistent', 'Wenn du etwas fragst, gehen deine Frage und die Zahlen, die für die Antwort nötig sind, an den KI-Anbieter, den du ausgewählt hast. Bevor du fragst, wird nichts gesendet. Den Anbieter verbindest du im Assistenten der Desktop-App.', s.assistant.enabled, 'assistant.enabled')}
       </adw-preferences-group>
 `
             : '';

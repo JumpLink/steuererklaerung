@@ -68,13 +68,21 @@ lokal mit und wird nirgendwohin gesendet.
 
 Ein LLM wird nur aufgerufen, wenn du eine KI-Funktion benutzt — Rechnungsfelder aus dem
 OCR-Text ziehen, Dokumente klassifizieren, Metadaten prüfen, oder den Assistenten fragen.
-Der Assistent bekommt **nur aggregierte Kennzahlen**, keine IBANs, keine Steuernummern,
-keine Dokumentinhalte; der Kontext wird in `app/src/core/actions/assistant/chat.ts`
-zusammengebaut und ist dort vollständig nachlesbar. Anbieter und Modell wählst du über
-`LLM_PROVIDER` / `LLM_MODEL`. Mit `LLM_PROVIDER=opencode` laufen die drei Dokument-Aufgaben
-über lotsman (`runJob`): ohne Werkzeugrechte, und ein kostenloses gehostetes Modell wird
-abgelehnt, bevor der Prompt den Rechner verlässt. Scheitert eine Aufgabe, wird weder die
-Antwort des Modells noch die Fehlermeldung des Parsers protokolliert.
+Ohne ein ausdrückliches Ja der Person startet kein Agent und wird kein Modell gerufen.
+
+Der Assistent ist ein Agent, den die App als eigenen Prozess startet: einer, den die Person schon
+hat, sonst OpenCode. Er bekommt **nur die Werkzeuge dieser App** — keine Shell, keine Dateien,
+kein Web, keine eigenen MCP-Server (`limits` in
+`app/src/core/actions/assistant/lotsman-embed.ts`). Was er damit nachsieht, geht an den Anbieter,
+den die Person ausgewählt hat, und kann **Namen, IBANs, Steuernummern und Texte von Belegen
+enthalten**. PINs und Passwörter bekommt er nie, und an ELSTER abgeben kann er nicht. Was er ändern
+darf, steht in [ADR 0008](docs/adr/0008-assistant-autonomy-and-approvals.md).
+
+Die Dokument-Aufgaben (Felder auslesen, einordnen, prüfen) laufen über denselben Agenten, ganz ohne
+Werkzeuge; ein kostenloses gehostetes Modell wird abgelehnt, bevor der Prompt den Rechner verlässt.
+Scheitert eine Aufgabe, wird weder die Antwort des Modells noch die Fehlermeldung des Parsers
+protokolliert. Der ältere Weg über `LLM_PROVIDER=claude|scaleway` besteht noch; der Assistent in der
+Web-Oberfläche bekommt nur zusammengefasste Kennzahlen (`app/src/core/actions/assistant/chat.ts`).
 
 ### MCP-Server: standardmäßig nur lesend
 

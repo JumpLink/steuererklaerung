@@ -73,24 +73,17 @@ export const UserSettingsSchema = z.looseObject({
     /** What the app starts with when no flag or env decides: the sample data or the person's own. */
     preferredMode: z.enum(['demo', 'own']).optional(),
     /**
-     * Explicit AI opt-in from the welcome or Settings. UNSET means "never asked" and keeps the
-     * behaviour from before this setting existed (assistant available); only an explicit `false`
-     * hides it. Existing installations therefore change nothing until the person decides.
+     * Explicit AI opt-in from the welcome or Settings. UNSET means "never asked", which is off: only an
+     * explicit `true` starts anything ({@link isAssistantEnabled}).
      */
     aiAssistant: z.boolean().optional(),
     /**
-     * WHICH assistant the desktop shows once {@link aiAssistant} says yes: the in-process one that
-     * has always been there (`builtin`) or a coding agent lotsman starts as a subprocess (`lotsman`).
-     * UNSET is `builtin`, so no existing installation changes. Never a replacement for the opt-in:
-     * with AI off neither pane is built and no agent is ever spawned.
+     * WHICH assistant runs once {@link aiAssistant} says yes: a coding agent that lotsman starts (`lotsman`) or
+     * the old in-process one (`builtin`). UNSET is `lotsman` (`ai-engine.ts`). Never a replacement for the
+     * opt-in. Which agent it is, the person picks in the chat, which remembers it; an `aiAgentSource` from before
+     * is ignored.
      */
     aiEngine: z.enum(['builtin', 'lotsman']).optional(),
-    /**
-     * WHICH opencode the coding-agent assistant (pane and one-shot jobs) starts: the copy shipped with
-     * the app in its own isolated config (`bundled`) or the person's own installed one with their
-     * login and models (`host`). UNSET is `bundled`.
-     */
-    aiAgentSource: z.enum(['bundled', 'host']).optional(),
     /**
      * The tax years the one-time support prompt was already shown for, so a filing never asks twice
      * for the same year ({@link shouldPromptSupport}). UNSET = never shown.

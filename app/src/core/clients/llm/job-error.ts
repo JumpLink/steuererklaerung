@@ -45,12 +45,14 @@ export function aiJobErrorMessage(kind: AiJobErrorKind): string {
             return _('The AI answer does not match the expected format and was not used.');
         case 'denied':
             return _(
-                'The selected model is not allowed for your data (free hosted models are blocked), so nothing was sent.',
+                'Free AI models are not used for your data, so nothing was sent. Open the assistant and connect a provider.',
             );
         case 'unknown-model':
-            return _('It is unclear which model the AI agent would use, so nothing was sent.');
+            return _(
+                'It is unclear which AI model would answer, so nothing was sent. Open the assistant and choose a model.',
+            );
         case 'auth':
-            return _('The AI agent needs a login first: run "opencode auth login".');
+            return _('No AI provider is connected yet. Open the assistant and connect one.');
         case 'refused':
             return _('The AI did not finish the task.');
         case 'timeout':
@@ -60,7 +62,7 @@ export function aiJobErrorMessage(kind: AiJobErrorKind): string {
         case 'agent':
             return _('The AI agent could not be started or stopped unexpectedly.');
         case 'no-agent':
-            return _('No AI agent is installed. Install opencode or choose another AI engine.');
+            return _('The assistant is not set up yet. Open it to begin.');
     }
 }
 

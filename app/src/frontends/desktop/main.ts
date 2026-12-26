@@ -80,12 +80,10 @@ applyPathEnv();
 guardStore();
 if (mode === 'cli') {
     // `steuererklaerung --help`, `… --version`, `… tax_return_plan --year 2025`, `… backup list`: the whole
-    // `steuer` CLI, headless, from the packaged binary. Called from this SYNCHRONOUS stack on
-    // purpose — on GJS runCli() ends in `loop.run()`, and a main loop entered from the
-    // continuation of a top-level await never flushes the promise jobs (the same trap the `mcp`
-    // branch below documents). runCli() repeats the idempotent env setup above; it has to, because
+    // `steuer` CLI, headless, from the packaged binary. Awaited, like `mcp` below and for the same
+    // reason. runCli() repeats the idempotent env setup above; it has to, because
     // the standalone `steuer` bundle calls it with none of it done.
-    runCli();
+    await runCli();
 } else if (mode === 'mcp') {
     // Awaited, not driven by a nested GLib.MainLoop: this module already sits in a top-level await,
     // and a nested loop.run() inside it never flushes the promise jobs — the server would hang

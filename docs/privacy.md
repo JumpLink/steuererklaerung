@@ -46,13 +46,19 @@ Links such as the support page open in your browser only when you click them ([s
 
 ## 5. AI features are optional
 
-An AI model is called only when you use an AI function: reading invoice fields, classifying documents, reviewing metadata, or asking the assistant. You choose the provider with the setting `LLM_PROVIDER` ([index.ts](https://github.com/JumpLink/steuererklaerung/blob/main/app/src/core/clients/llm/index.ts)):
+An AI model is called only when you use an AI function: asking the assistant, reading invoice fields, classifying documents, or reviewing metadata. The assistant is off until you switch it on, and until then no AI function runs ([assistant-preference.ts](https://github.com/JumpLink/steuererklaerung/blob/main/app/src/core/config/assistant-preference.ts)). Without AI, you can enter everything by hand.
 
-- `claude`: the Claude Agent SDK, with no tools allowed ([claude-agent-provider.ts](https://github.com/JumpLink/steuererklaerung/blob/main/app/src/core/clients/llm/claude-agent-provider.ts)). The prompt goes to Anthropic under your own account.
-- `scaleway`: `api.scaleway.ai`, with your API key ([chat.ts](https://github.com/JumpLink/steuererklaerung/blob/main/app/src/core/clients/scaleway/chat.ts)).
-- `opencode`: a coding agent started as a local process by lotsman. Free hosted models are refused for background jobs ([lotsman-embed.ts](https://github.com/JumpLink/steuererklaerung/blob/main/app/src/core/actions/assistant/lotsman-embed.ts)).
+**Who receives the data.** The provider you choose, and nobody else. The app does not talk to it directly: it starts an agent on your computer, either one you already have (then with the login and provider you set up there) or OpenCode, where you connect a provider yourself ([lotsman-embed.ts](https://github.com/JumpLink/steuererklaerung/blob/main/app/src/core/actions/assistant/lotsman-embed.ts)). The provider handles the data under its own terms, which you should read first; the developer sees none of it. The free models that OpenCode offers are not used by this app, because their providers may keep what you send and train with it. A model that runs on your own computer sends nothing out.
 
-What is sent is the text of the document or your question. The assistant receives only summed-up figures, no IBANs or tax numbers ([chat.ts](https://github.com/JumpLink/steuererklaerung/blob/main/app/src/core/actions/assistant/chat.ts)). These providers process the data under their own terms; the developer sees none of it. Without AI, you can enter everything by hand.
+**What is sent.** Your question, and what the assistant looks up in this app to answer it: bookings, invoices, the text of documents, figures of your tax returns. This can include names, addresses, account numbers and tax numbers. Files or pictures you attach go along. When AI reads or sorts a document, the text of that document is sent. Nothing is sent before you ask.
+
+**What the assistant cannot do.** It has the functions of this app and nothing else: no other files, no programs, no websites ([lotsman-embed.ts](https://github.com/JumpLink/steuererklaerung/blob/main/app/src/core/actions/assistant/lotsman-embed.ts)). It never gets your passwords or PINs, and it cannot submit anything to ELSTER; only you can. What it may change without asking is a setting.
+
+**What stays on your computer.** Your conversations and the login of the provider you connected here, in a folder of this app that only your user can read. The conversations are part of the backups, the login is not ([backup.ts](https://github.com/JumpLink/steuererklaerung/blob/main/app/src/core/actions/backup.ts)). You can delete conversations in the settings.
+
+**OpenCode itself** loads its list of providers and models from `opencode.ai`. If you have no agent, the app offers to download OpenCode from `registry.npmjs.org`, only when you press the button, and checks its checksum.
+
+Two older ways remain for people who set them: `LLM_PROVIDER=claude` sends the prompt to Anthropic under your own account ([claude-agent-provider.ts](https://github.com/JumpLink/steuererklaerung/blob/main/app/src/core/clients/llm/claude-agent-provider.ts)), `LLM_PROVIDER=scaleway` to `api.scaleway.ai` with your API key ([chat.ts](https://github.com/JumpLink/steuererklaerung/blob/main/app/src/core/clients/scaleway/chat.ts)).
 
 ## 6. The MCP server: an AI client you connect yourself
 

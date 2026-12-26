@@ -234,7 +234,7 @@ bookkeeping, not consent.
 Two of the exemptions are **whole actions** that also carry harmless fields, and they are **not
 split** yet. Later — as separate tools — these harmless parts could stand on their own:
 
-- `patch_user_settings` — everything except `aiAssistant`, `aiEngine`, `aiAgentSource`,
+- `patch_user_settings` — everything except `aiAssistant`, `aiEngine`,
   `backup.dir` and `backup.recipient`.
 - `save_app_settings` — everything except `settings.assistant.autonomy` and `settings.mcp`.
 

@@ -317,46 +317,6 @@
    ],
    "modules": [
     {
-     "name": "opencode",
-     "buildsystem": "simple",
-     "build-commands": [
-      "install -Dm755 apply_extra /app/bin/apply_extra"
-     ],
-     "sources": [
-      {
-       "type": "extra-data",
-       "filename": "opencode.tar.gz",
-       "only-arches": [
-        "x86_64"
-       ],
-       "url": "https://registry.npmjs.org/@opencode/cli-linux-x64/-/cli-linux-x64-2.0.22.tgz",
-       "sha256": "65434cbe256f23df397a4941039e5eee28b1a37c1bad5376a5217f583a353583",
-       "size": 90535245
-      },
-      {
-       "type": "extra-data",
-       "filename": "opencode.tar.gz",
-       "only-arches": [
-        "aarch64"
-       ],
-       "url": "https://registry.npmjs.org/@opencode/cli-linux-arm64/-/cli-linux-arm64-2.0.22.tgz",
-       "sha256": "49e5466de60f65001cddd7583419f842140697daead2b4d8826be54d9056e70b",
-       "size": 89333887
-      },
-      {
-       "type": "script",
-       "dest-filename": "apply_extra",
-       "commands": [
-        "set -e",
-        "mkdir -p /app/extra/agents/opencode",
-        "tar -xzf /app/extra/opencode.tar.gz -C /app/extra/agents/opencode",
-        "chmod 0755 /app/extra/agents/opencode/package/bin/opencode",
-        "rm -f /app/extra/opencode.tar.gz"
-       ]
-      }
-     ]
-    },
-    {
      "name": "steuererklaerung",
      "buildsystem": "simple",
      "build-commands": [
@@ -374,6 +334,8 @@
       "install -d /app/lib/girepository-1.0",
       "install -m644 node_modules/@gjsify/http-soup-bridge-linux-x64/prebuilds/linux-x64/GjsifyHttpSoupBridge-1.0.typelib /app/lib/girepository-1.0/",
       "install -m755 node_modules/@gjsify/http-soup-bridge-linux-x64/prebuilds/linux-x64/libgjsifyhttpsoupbridge.so /app/lib/",
+      "install -m644 node_modules/@gjsify/sqlite-native-linux-x64/prebuilds/linux-x64/GjsifySqlite-1.0.typelib /app/lib/girepository-1.0/",
+      "install -m755 node_modules/@gjsify/sqlite-native-linux-x64/prebuilds/linux-x64/libgjsifysqlite.so /app/lib/",
       "install -d /app/share/locale",
       "cp -r app/dist/locale/. /app/share/locale/",
       "install -Dm644 app/data/eu.jumplink.Steuererklaerung.desktop /app/share/applications/eu.jumplink.Steuererklaerung.desktop",
@@ -393,6 +355,46 @@
        "path": "build-aux/gjsify.gjs.mjs"
       },
       "gjsify-sources.json"
+     ]
+    },
+    {
+     "name": "opencode",
+     "buildsystem": "simple",
+     "build-commands": [
+      "install -Dm755 apply_extra /app/bin/apply_extra"
+     ],
+     "sources": [
+      {
+       "type": "extra-data",
+       "filename": "opencode.tar.gz",
+       "only-arches": [
+        "x86_64"
+       ],
+       "url": "https://registry.npmjs.org/@opencode/cli-linux-x64/-/cli-linux-x64-2.1.4.tgz",
+       "sha256": "ce05abe2dce1041391c8ec8cdb8da066f640fd471e72ac846dcb089c441e11e1",
+       "size": 113868298
+      },
+      {
+       "type": "extra-data",
+       "filename": "opencode.tar.gz",
+       "only-arches": [
+        "aarch64"
+       ],
+       "url": "https://registry.npmjs.org/@opencode/cli-linux-arm64/-/cli-linux-arm64-2.1.4.tgz",
+       "sha256": "e9acb4e23a9ac432139693aa166455a6add8946533394cbe083459a48e788861",
+       "size": 112482911
+      },
+      {
+       "type": "script",
+       "dest-filename": "apply_extra",
+       "commands": [
+        "set -e",
+        "mkdir -p /app/extra/agents/opencode",
+        "tar -xzf /app/extra/opencode.tar.gz -C /app/extra/agents/opencode",
+        "chmod 0755 /app/extra/agents/opencode/package/bin/opencode",
+        "rm -f /app/extra/opencode.tar.gz"
+       ]
+      }
      ]
     }
    ]

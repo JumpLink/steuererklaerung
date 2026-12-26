@@ -20,6 +20,7 @@ import {
     pruneBackups,
     runConfiguredFolderBackup,
 } from '../../../src/core/actions/backup.ts';
+import { assistantConversationPaths } from '../../../src/core/actions/assistant/data-dir.ts';
 import { migrateConfig } from '../../../src/core/config/migrate.ts';
 import { setBeforeMigrationWrite } from '../../../src/core/config/migrate-forward.ts';
 import { loadUserSettings, updateUserSettings } from '../../../src/core/config/user-settings.ts';
@@ -59,6 +60,26 @@ export default async () => {
         afterEach(() => {
             vi.unstubAllEnvs();
             rmSync(dir, { recursive: true, force: true });
+        });
+
+        await it('copies the conversations with the assistant, and neither its login nor a downloaded agent', async () => {
+            const { file, dir: records } = assistantConversationPaths();
+            mkdirSync(records, { recursive: true });
+            writeFileSync(file, '{"version":2}');
+            writeFileSync(join(records, 'ses_1.json'), '{}');
+            writeFileSync(join(records, 'ses_1.jsonl'), '{}\n');
+            writeFileSync(join(records, '..', 'auth.json'), '{"key":"synthetic"}');
+            const { path, meta } = createBackup({ root: join(dir, 'b'), sources });
+            const taken = [
+                'assistant/sessions.json',
+                'assistant/sessions.d/ses_1.json',
+                'assistant/sessions.d/ses_1.jsonl',
+            ];
+            for (const f of taken) {
+                expect(existsSync(join(path, f))).toBe(true);
+                expect(statSync(join(path, f)).mode & 0o777).toBe(0o600);
+            }
+            expect(meta.files.filter((f) => f.startsWith('assistant')).sort()).toStrictEqual([...taken].sort());
         });
 
         await it('copies manifest, legacy configs, invoices and store — not .env or unrelated files', async () => {

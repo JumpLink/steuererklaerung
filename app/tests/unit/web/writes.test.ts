@@ -9,7 +9,9 @@ import { listCommands, migrate, openLedger, setStoreReadOnly } from '@steuererkl
 
 import { writeManifestFixture } from '../../helpers/manifest-fixture.ts';
 import { listEntityContacts } from '../../../src/core/actions/contacts.ts';
+import { setAssistantOfferedOverride } from '../../../src/core/config/assistant-offered.ts';
 import { loadAppSettings } from '../../../src/core/config/index.ts';
+import { loadUserSettings } from '../../../src/core/config/user-settings.ts';
 import { guardStore, readVaultState, writeVaultState } from '../../../src/core/vault/state.ts';
 import { registerAccountRoutes } from '../../../src/frontends/web/account-routes.ts';
 import { registerContactsRoutes } from '../../../src/frontends/web/contacts-routes.ts';
@@ -87,7 +89,7 @@ export default async () => {
             const page = (await (await app.request('/api/settings')).json()) as Record<string, unknown>;
             const res = await post('/api/settings', {
                 ...page,
-                assistant: { enabled: true, autonomy: 'full' },
+                assistant: { enabled: false, autonomy: 'full' },
                 lernmodus: true,
             });
             expect(res.status).toBe(200);
@@ -98,6 +100,22 @@ export default async () => {
             // Saved again without a change, there is nothing to write.
             await post('/api/settings', { ...page, lernmodus: true });
             expect(journal()).toHaveLength(1);
+        });
+
+        await it('saves the consent to the assistant for the person, where the build offers it', async () => {
+            const page = (await (await app.request('/api/settings')).json()) as Record<string, unknown>;
+            const yes = { ...page, assistant: { enabled: true, autonomy: 'read-only' } };
+            try {
+                setAssistantOfferedOverride(false);
+                await post('/api/settings', yes);
+                expect(journal()).toHaveLength(0);
+                setAssistantOfferedOverride(true);
+                await post('/api/settings', yes);
+                expect(journal().map((c) => c.action)).toStrictEqual(['patch_user_settings']);
+                expect(loadUserSettings().aiAssistant).toBe(true);
+            } finally {
+                setAssistantOfferedOverride(null);
+            }
         });
 
         await it('saves the invoicing of an entity', async () => {

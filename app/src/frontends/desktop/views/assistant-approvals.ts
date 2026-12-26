@@ -22,6 +22,7 @@ import Pango from '@girs/pango-1.0';
 import type { ApprovalRecord } from '@steuererklaerung/store';
 
 import { approvalArgsText, approvalSignalPath, pendingApprovals } from '../../../core/actions/assistant/approvals.ts';
+import { wordsForWrite } from '../../../core/actions/assistant/tool-words.ts';
 import { runAction } from '../../../core/commands/catalog/run.ts';
 import {
     completeSubmissionApproval,
@@ -178,7 +179,7 @@ export class AssistantApprovals {
     private async askGeneric(record: ApprovalRecord): Promise<boolean> {
         const answer = await this.choose(
             _('The assistant asks for approval'),
-            record.summary,
+            wordsForWrite(record.tool) ?? record.summary,
             { label: _('Approve'), destructive: false },
             argumentsBox(record.args),
         );

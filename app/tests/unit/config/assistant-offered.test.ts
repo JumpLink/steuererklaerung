@@ -1,11 +1,17 @@
 /**
  * The one switch above every AI path: not offered → the preference answers `false` whatever the
- * settings say, and no provider can be built. Flipped back → the person's own answer counts again.
+ * settings say, and no provider can be built. Offered → the person's own answer counts, and only a yes is one.
+ *
+ * Both states are pretended here, so the suite is the same whichever way the constant stands.
  */
-import { describe, expect, it } from '@gjsify/unit';
+import { afterEach, beforeEach, describe, expect, it } from '@gjsify/unit';
 
 import { assistantOffered, setAssistantOfferedOverride } from '../../../src/core/config/assistant-offered.ts';
-import { isAssistantEnabled } from '../../../src/core/config/assistant-preference.ts';
+import {
+    assistantOffMessage,
+    isAssistantEnabled,
+    setAssistantEnabledOverride,
+} from '../../../src/core/config/assistant-preference.ts';
 import type { UserSettings } from '../../../src/core/config/user-settings.ts';
 import { getLLMProvider, setLLMProviderOverride } from '../../../src/core/clients/llm/index.ts';
 
@@ -14,47 +20,59 @@ function settings(aiAssistant?: boolean): UserSettings {
     return { version: 1, welcomeCompleted: true, backup: { keep: 3 }, aiAssistant };
 }
 
-/** A path that cannot be read, so only the per-user answer and the build constant are left. */
-const NO_MANIFEST = '/nonexistent/steuererklaerung.json';
+/** What `getLLMProvider` refuses with; empty when it builds one. */
+function refusal(): string {
+    setLLMProviderOverride(null); // no leftover seam from another suite
+    try {
+        getLLMProvider({ provider: 'opencode' });
+        return '';
+    } catch (err) {
+        return err instanceof Error ? err.message : String(err);
+    }
+}
 
 export default async () => {
-    await describe('assistantOffered', async () => {
-        await it('is off in this build', async () => {
-            expect(assistantOffered()).toBe(false);
+    await describe('assistantOffered: a build without the assistant', async () => {
+        beforeEach(() => {
+            setAssistantOfferedOverride(false);
+        });
+        afterEach(() => {
+            setAssistantOfferedOverride(null);
         });
 
         await it('overrides the person’s own yes without touching it', async () => {
             const user = settings(true);
-            expect(isAssistantEnabled(user, NO_MANIFEST)).toBe(false);
+            expect(assistantOffered()).toBe(false);
+            expect(isAssistantEnabled(user)).toBe(false);
             // The settings object is the one the caller passed: nothing was written back to it.
             expect(user.aiAssistant).toBe(true);
         });
 
-        await it('answers false where an undecided user would have got true', async () => {
-            expect(isAssistantEnabled(settings(), NO_MANIFEST)).toBe(false);
-        });
-
         await it('refuses to build an LLM provider', async () => {
-            let message = '';
-            setLLMProviderOverride(null); // no leftover seam from another suite
-            try {
-                getLLMProvider();
-            } catch (err) {
-                message = err instanceof Error ? err.message : String(err);
-            }
-            expect(message).toBe('This version has no built-in AI assistant.');
+            expect(refusal()).toBe('This version has no built-in AI assistant.');
+        });
+    });
+
+    await describe('assistantOffered: a build with the assistant', async () => {
+        beforeEach(() => {
+            setAssistantOfferedOverride(true);
+        });
+        afterEach(() => {
+            setAssistantEnabledOverride(null);
+            setAssistantOfferedOverride(null);
         });
 
-        await it('lets the person decide again once the build offers it', async () => {
-            setAssistantOfferedOverride(true);
-            try {
-                expect(assistantOffered()).toBe(true);
-                expect(isAssistantEnabled(settings(true), NO_MANIFEST)).toBe(true);
-                expect(isAssistantEnabled(settings(false), NO_MANIFEST)).toBe(false);
-            } finally {
-                setAssistantOfferedOverride(null);
-            }
-            expect(assistantOffered()).toBe(false);
+        await it('asks the person, and only a yes counts', async () => {
+            expect(isAssistantEnabled(settings(true))).toBe(true);
+            expect(isAssistantEnabled(settings(false))).toBe(false);
+            expect(isAssistantEnabled(settings())).toBe(false);
+        });
+
+        await it('builds no LLM provider before that yes', async () => {
+            setAssistantEnabledOverride(false);
+            expect(refusal()).toBe(assistantOffMessage());
+            setAssistantEnabledOverride(true);
+            expect(refusal()).toBe('');
         });
     });
 };

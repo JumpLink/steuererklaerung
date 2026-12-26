@@ -1,120 +1,76 @@
 /**
- * The decisions behind the lotsman assistant pane — every one of them, and none of the GTK.
+ * The decisions behind the assistant pane, and none of the GTK.
  *
- * lotsman is an ACP client: it starts a coding agent (opencode) as a SUBPROCESS and talks to it over
- * stdio. That is a different animal from the built-in assistant, which calls an LLM provider
- * in-process, and the difference is exactly why the choice is explicit and why this file exists
- * apart from the widget. Five things have to be true before a single process is spawned, and all
- * five are decided here so a test can check them without a display:
+ * lotsman is an ACP client: it starts a coding agent as a SUBPROCESS and talks to it over stdio. `EmbeddedChat`
+ * (`@lotsman/widget`) does everything about agents: it takes the ones the person has, offers the download of
+ * OpenCode where there is none, asks for a provider, and holds every agent to this app's tools. What is this
+ * app's to decide is here, so a test can check it without a display:
  *
- *   1. **AI is on.** `isAssistantEnabled()` is the person's consent, unchanged. With it off,
- *      {@link lotsmanEmbedPlan} returns `null`, the pane is never built, and nothing is started —
- *      "no AI" stays an option in the literal sense, not as a hidden-but-running one.
- *   2. **This engine was chosen.** `aiEngine` defaults to `builtin`, so an existing installation
- *      sees no change until someone picks lotsman in Settings.
- *   3. **The agent writes under OUR data directory**, not into `$XDG_DATA_HOME/lotsman`. A session
- *      file holds the text of conversations about this person's tax data; it belongs with the rest
- *      of that data, in a 0700 directory, declared as `state` in `.werkstatt-state.json` — not
- *      mixed into another app's history. `lotsmanPathsUnder` is lotsman's seam for precisely this.
- *   4. **The tools it gets are the write catalogue, in three tiers** (ADR 0008). The agent reaches
- *      this app through this app's own MCP server, started with `STEUER_ASSISTANT=1` and the
- *      person's `assistant.autonomy`: the server runs autonomous tools at once (after a backup and
- *      with a change log), queues approval tools until the person decides in the app, and never
- *      offers the withheld ones. `mcp.groups` still restricts by area. `STEUER_MCP_READONLY` stays
- *      for external clients and unattended jobs.
- *   5. **A free hosted model may answer — with a warning, not a block** (issue #95, ADR 0002). The
- *      pane passes no `modelPolicy`, so `LotsmanChat` shows its warning card above the message field
- *      while a free model is selected: the provider may store and train on what is sent. Everything
- *      this pane can read arrives through the MCP server above, so the person sees where it goes
- *      and decides. {@link LOTSMAN_MODEL_POLICY} stays for unattended jobs, which show no card.
+ *   1. **AI is on.** `isAssistantEnabled()` is the person's consent. With it off, {@link lotsmanEmbedPlan}
+ *      returns `null`, the pane is never built, and nothing is looked for or started.
+ *   2. **This engine was chosen**, which it is for everybody who did not choose the old one (`ai-engine.ts`).
+ *   3. **The agent writes under OUR data directory** (`data-dir.ts`), 0700. A conversation holds the text of
+ *      questions about this person's tax data; it belongs with that data, not into another app's history.
+ *   4. **An agent has this app's MCP server and nothing else** (`limits`, lotsman's ADR 0062): no shell, no
+ *      files, no web, nothing of the person's own settings, whichever agent it is. lotsman stands between
+ *      the agent and the server, so every call passes {@link assistantGateAnswer} by its real name.
+ *   5. **The server decides what a write needs, in three tiers** (ADR 0008). It is started with
+ *      `STEUER_ASSISTANT=1` and the person's `assistant.autonomy`: it runs autonomous tools at once (after a
+ *      backup and with a change log), queues approval tools until the person decides in the app, and never
+ *      offers the withheld ones. {@link assistantLimits} asks in the chat only where the server does not ask,
+ *      so nobody answers the same question twice.
+ *   6. **Free hosted models do not answer.** Under limits lotsman takes them away by itself, and
+ *      {@link LOTSMAN_MODEL_POLICY} refuses them for unattended jobs.
  *
- * **What the gate can and cannot do.** {@link assistantGateAnswer} answers the agent's
- * `session/request_permission`: it declines withheld tools and the agent's own destructive kinds
- * outright and asks the person about everything else. It is a RESTRICTION —
- * `HostGateAnswer` has no value that approves, so no answer from here can widen what lotsman would
- * otherwise allow. It sees tool calls and nothing
- * else: it cannot see, and therefore cannot police, which MODEL the agent uses. That is point 5's
- * job, and it must not be claimed of the gate.
- *
- * Pure: no GTK, no spawning, and the only disk it touches is the one `mkdir` in
- * {@link ensureLotsmanDataRoot}. The panel builds the widget from a plan; everything above is here.
+ * Pure but for the folder {@link ensureLotsmanDataRoot} makes and what {@link resolveLotsmanAgent} looks up.
  */
 
 import { chmodSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 
 import {
-    AgentInstallError,
-    BUNDLED_AGENTS,
+    accountsFromSettings,
+    AgentSetup,
     denyFreeHostedModels,
-    distFor,
-    gatherResolveContext,
-    installAgent,
-    isInstalled,
     lotsmanPathsUnder,
-    resolveDefaultWithNote,
-    type AgentChoice,
-    type BundledAgent,
-    type DefaultResolution,
-    type ResolveContext,
-    type LotsmanPaths,
+    type AgentSetupOptions,
+    type HostLimits,
     type HostToolPolicy,
     type McpServer,
     type ModelPolicy,
+    type ResolvedAgent,
 } from '@lotsman/core';
 
-import { isAssistantEnabled } from '../../config/assistant-preference.ts';
 import { loadAppSettings } from '../../config/accessors.ts';
+import { resolveAiEngine } from '../../config/ai-engine.ts';
+import { isAssistantEnabled } from '../../config/assistant-preference.ts';
 import { MCP_READONLY_ENV } from '../../config/mcp-readonly.ts';
 import { DEFAULT_ASSISTANT_AUTONOMY, type AssistantAutonomy } from '../../config/schema/app-settings.ts';
 import { loadUserSettings, type UserSettings } from '../../config/user-settings.ts';
-import { userDataDir } from '../../paths.ts';
+import { userDataDir, xdgConfigHome } from '../../paths.ts';
 import { MCP_SERVER_NAME, resolveMcpLaunch, type McpInstallation, type McpLaunch } from '../mcp-clients.ts';
-import { ASSISTANT_ENV } from './change-log.ts';
-import { hostConfirmedTools, writeTierOf } from './write-tiers.ts';
-
-/** Subdirectory of the app's data directory that is lotsman's alone. */
-export const LOTSMAN_DATA_DIR_NAME = 'assistant-agent';
-
-/** Dev hook: pick the engine without touching the person's settings. */
-export const AI_ENGINE_ENV = 'STEUER_APP_AI_ENGINE';
-
-export type AiEngine = 'builtin' | 'lotsman';
-
-/** What an installation from before `aiEngine` existed has — the assistant it has always had. */
-export const DEFAULT_AI_ENGINE: AiEngine = 'builtin';
-
-/**
- * Which assistant to show. The environment wins so a developer can start either one, but only with
- * a value that names an engine: a typo falls back to the setting rather than silently to a default.
- */
-export function resolveAiEngine(
-    settings: UserSettings = loadUserSettings(),
-    env: Record<string, string | undefined> = process.env,
-): AiEngine {
-    const raw = env[AI_ENGINE_ENV]?.trim().toLowerCase();
-    if (raw === 'builtin' || raw === 'lotsman') return raw;
-    return settings.aiEngine ?? DEFAULT_AI_ENGINE;
-}
-
-/** `<app data dir>/assistant-agent` — the root lotsman resolves all of its paths under. */
-export function lotsmanDataRoot(appDataDir: string = userDataDir()): string {
-    return join(appDataDir, LOTSMAN_DATA_DIR_NAME);
-}
+import { ASSISTANT_ASKS_ENV, ASSISTANT_ENV } from './change-log.ts';
+import { lotsmanDataRoot } from './data-dir.ts';
+import { hostConfirmedTools, unaskedTools, writeTierOf } from './write-tiers.ts';
 
 /**
  * The launch for the server the PANE gets: the installation's own, plus `STEUER_ASSISTANT=1`, which
- * switches on the write guard, the backup and the change log in the server child. It is NOT
- * read-only any more (ADR 0005); what is exposed is the manifest's `mcp.groups` / `mcp.allowWrite`.
+ * switches on the write guard, the backup and the change log in the server child, and the autonomy level.
  *
- * The one place `assistant` is set. `mcpClientSnippets` keeps the installation untouched, so what an
- * externally-configured client is handed does not change by a byte.
+ * **Never through `flatpak run`.** lotsman starts this server as a child of the app, so in a Flatpak it is
+ * inside the sandbox already, where there is no `flatpak`. The snippets for external clients keep that form:
+ * those clients run on the other side.
+ *
+ * `ASSISTANT_ASKS_ENV` tells the server that the chat asks before each change under `confirm-writes`, so the
+ * server need not queue the same question again. Only this launch sets it, and the agent never sees the
+ * server's environment (lotsman's relay starts the server, not the agent).
  */
 export function lotsmanMcpLaunch(
     inst: McpInstallation,
     autonomy: AssistantAutonomy = DEFAULT_ASSISTANT_AUTONOMY,
 ): McpLaunch {
-    return resolveMcpLaunch({ ...inst, assistant: true, autonomy });
+    const launch = resolveMcpLaunch({ ...inst, flatpakId: undefined, assistant: true, autonomy });
+    return { ...launch, env: { ...launch.env, [ASSISTANT_ASKS_ENV]: '1' } };
 }
 
 /**
@@ -137,6 +93,11 @@ export function lotsmanHostTools(): HostToolPolicy {
     return { hostConfirmed: hostConfirmedTools(), alwaysAllow: 'session' };
 }
 
+/** Which of this app's tools the chat asks nothing about, at this level: see {@link unaskedTools}. */
+export function assistantLimits(autonomy: AssistantAutonomy): Pick<HostLimits, 'unasked'> {
+    return { unasked: unaskedTools(autonomy) };
+}
+
 /** The launch as lotsman wants it: one stdio `McpServer`, its env as name/value pairs. */
 export function lotsmanMcpServers(launch: McpLaunch, name: string = MCP_SERVER_NAME): McpServer[] {
     return [
@@ -152,32 +113,18 @@ export function lotsmanMcpServers(launch: McpLaunch, name: string = MCP_SERVER_N
     ];
 }
 
-/**
- * Tool kinds the person is never asked about when the call is NOT one of this app's own write
- * tools: the agent's built-in file edits and shell commands. The agent is here to work on this
- * person's bookkeeping through the MCP server, not on the machine, so declining is the honest
- * answer — it is told no straight away instead of making someone dismiss a dialog.
- *
- * The kind is NOT how this app's writes are told apart. ACP says `edit` for `confirm_classification`
- * and for `submit_filing` alike; the tier tables decide those (see {@link assistantGateAnswer}).
- *
- * `fetch` is deliberately NOT here. It is how an agent looks up a Gesetzestext or a BMF page, which
- * is useful; the person sees the URL in the dialog and decides. The kinds are lotsman's own
- * vocabulary (`PermissionView.kind`), not the agent's wording.
- */
+/** Kinds that are declined for a tool that is NOT one of this app's writes. Under limits an agent has none of them. */
 const DECLINED_TOOL_KINDS: ReadonlySet<string> = new Set(['delete', 'move', 'edit', 'write', 'execute']);
 
 /**
- * `'decline'` or `'ask'` — never an approval; `HostGateAnswer` has no such value by design.
+ * `'decline'` or `'ask'` — never an approval; `HostGateAnswer` has no such value by design. Asked for every call,
+ * also for those {@link assistantLimits} lets run without a question.
  *
  * A write tool of this app is judged by its tier (ADR 0008), not by its kind:
  *   - withheld is declined. The server never offers it; a call that arrives anyway is refused.
- *   - autonomous and approval are asked, so lotsman's dialog (if the agent sends a permission request
- *     at all) puts them to the person. The real decisions are the server's: it runs an autonomous
- *     tool at once and queues an approval one; this gate can only add a question, never remove one.
- * Anything else falls back to the kind: the agent's own writes and commands stay declined. The name
- * is read off `tool`, which is the agent's own sentence and may not carry the MCP name; an unrecognised
- * one is declined by its kind, never asked about because of it.
+ *   - autonomous and approval pass on: to the person or to the server, whoever asks at this level.
+ * Anything else falls back to the kind. An unrecognised name is declined by its kind, never let through because
+ * of it.
  */
 export function assistantGateAnswer(view: { tool: string; kind: string }): 'ask' | 'decline' {
     const tier = writeTierOf(view.tool);
@@ -187,42 +134,29 @@ export function assistantGateAnswer(view: { tool: string; kind: string }): 'ask'
 }
 
 /**
- * Which models an UNATTENDED job may reach (`runJob` in `opencode-provider.ts`) — lotsman's
- * ready-made rule, unmodified. The interactive pane does not use it: there the person sees lotsman's
- * warning card and decides; a background job has nobody to warn, so it stays closed.
+ * Which models an UNATTENDED job may reach (`runJob` in `opencode-provider.ts`): lotsman's ready-made rule,
+ * unmodified. Under limits lotsman refuses free hosted models by itself; this says it once more where nobody
+ * watches, and it holds even if that ever changes.
  *
- * `denyFreeHostedModels` is `isFreeModel`'s answer turned into a policy: anything lotsman
- * recognises as free (an id ending in `-free`, plus `opencode/big-pickle`), and an empty id. The widget hides those
- * models from the dropdown and REFUSES a prompt while one is selected; it never switches the model
- * for the person, so the choice stays theirs and is only narrowed. Fail-closed on both edges lotsman
- * documents: a policy that throws is a deny, and so is a model lotsman cannot identify.
+ * **It narrows models, not providers.** A free model is refused however it got selected: through the login
+ * dialog, a provider the person connected earlier, or an agent config that names one. An empty id is refused too.
  *
- * **It narrows models, not providers.** The pane offers every provider lotsman supports
- * (`providerOnboarding: true`), and a provider that serves both paid and free models stays usable
- * with the paid ones. A free model is refused however it got selected — through the login dialog, a
- * provider the person connected earlier, or an agent config that names one.
- *
- * **Its one known gap, deliberately not papered over here:** an id the list does not recognise is
- * ALLOWED, because the rule names free models rather than paid ones and denying the unrecognised
- * would deny nearly every model including the paid ones. An allowlist would close that gap and
- * would also need this app to maintain a list of every model it considers acceptable — a list that
- * rots silently and locks the person out of a model they pay for. The suffix rule is what catches
- * the one concrete case measured so far: `opencode/fledge-alpha-free`, what an opencode with no
- * provider connected answers with by default.
+ * **Its one known gap:** an id the list does not recognise is ALLOWED, because the rule names free models rather
+ * than paid ones. An allowlist would close it and would need this app to keep a list of acceptable models, which
+ * rots silently and locks people out of a model they pay for.
  */
 export const LOTSMAN_MODEL_POLICY: ModelPolicy = denyFreeHostedModels;
 
 /** Everything the panel needs to build a chat — and proof that it is allowed to. */
 export interface LotsmanEmbedPlan {
-    /** lotsman's data root, under the app's own. Created by {@link ensureLotsmanDataRoot}. */
+    /** `EmbeddedChat`'s `dir`, under the app's own data. Created by {@link ensureLotsmanDataRoot}. */
     dataRoot: string;
-    paths: LotsmanPaths;
     /** This app's MCP server, marked as the assistant's, as the only server the agent gets. */
     mcpServers: McpServer[];
     /** Host confirmation by the app, always-allow per session — see {@link lotsmanHostTools}. */
     hostTools: HostToolPolicy;
-    /** The directory a new conversation runs in — the data root, never a source checkout. */
-    cwd: string;
+    /** Every agent is held to `mcpServers`; this says which of its tools run without a question in the chat. */
+    limits: Pick<HostLimits, 'unasked'>;
 }
 
 export interface LotsmanEmbedOptions {
@@ -248,15 +182,12 @@ export function lotsmanEmbedPlan(options: LotsmanEmbedOptions): LotsmanEmbedPlan
     if (!enabled) return null;
     if (resolveAiEngine(settings, options.env ?? process.env) !== 'lotsman') return null;
 
-    const dataRoot = lotsmanDataRoot(options.appDataDir ?? userDataDir());
+    const autonomy = options.autonomy ?? loadAssistantAutonomy();
     return {
-        dataRoot,
-        paths: lotsmanPathsUnder(dataRoot),
-        mcpServers: lotsmanMcpServers(
-            lotsmanMcpLaunch(options.installation, options.autonomy ?? loadAssistantAutonomy()),
-        ),
+        dataRoot: lotsmanDataRoot(options.appDataDir ?? userDataDir()),
+        mcpServers: lotsmanMcpServers(lotsmanMcpLaunch(options.installation, autonomy)),
         hostTools: lotsmanHostTools(),
-        cwd: dataRoot,
+        limits: assistantLimits(autonomy),
     };
 }
 
@@ -271,93 +202,41 @@ export function ensureLotsmanDataRoot(root: string): string {
     return root;
 }
 
-/** What the "no agent" page may offer: lotsman's pinned opencode, downloaded for this person on request. */
-export interface AgentInstallOffer {
-    agent: BundledAgent;
-    /** Download size in whole megabytes, rounded up — what the consent dialog names. */
-    megabytes: number;
+/** What an unattended job is held to: no tool at all, since it hands over no server. */
+export function assistantJobLimits(root: string): HostLimits {
+    return { tools: 'host-only', dir: lotsmanPathsUnder(root).dataDir };
+}
+
+/** What a job starts: the agent, and the model the person picked for it in the chat. */
+export interface JobAgent {
+    agent: ResolvedAgent;
+    model: string | null;
 }
 
 /**
- * The install offer for this machine, or `null` when there is nothing to offer: the catalog has no
- * pin for this platform, or the pinned copy is already there (then the agent resolved, or the
- * failure is something else a download would not fix).
- *
- * Only the pin in lotsman's catalog is ever fetched — no "latest", no URL from this app. The person
- * is asked first; the offer only describes what asking would be about.
+ * The agent a one-shot job starts: the one the chat used last, else the one a new chat would start on. So a job
+ * never runs on another agent, account or model than the conversation beside it. `null`: there is none yet, and
+ * the assistant's first page is where the person gets one. Looks at this computer; starts no agent.
  */
-export function agentInstallOffer(
-    paths: LotsmanPaths,
-    platform: NodeJS.Platform = process.platform,
-    arch: string = process.arch,
-): AgentInstallOffer | null {
-    const agent = BUNDLED_AGENTS.find((entry) => entry.id === 'opencode');
-    if (!agent) return null;
-    const dist = distFor(agent, platform, arch);
-    if (!dist || isInstalled(agent, paths.dataDir)) return null;
-    return { agent, megabytes: Math.ceil(dist.size / 1_000_000) };
-}
-
-/**
- * Download and unpack the offered agent under `<dataDir>/agent-binaries`. Resolves with `null` on
- * success and with lotsman's own message on failure, so the caller shows a sentence rather than a
- * stack. Anything that is not an {@link AgentInstallError} is a bug and is rethrown.
- */
-export async function installOfferedAgent(
-    offer: AgentInstallOffer,
-    paths: LotsmanPaths,
-    options: { fetch?: typeof fetch } = {},
-): Promise<string | null> {
-    try {
-        await installAgent(offer.agent, paths.dataDir, options);
-        return null;
-    } catch (error) {
-        if (error instanceof AgentInstallError) return error.message;
-        throw error;
+export async function resolveLotsmanAgent(
+    root: string = lotsmanDataRoot(),
+    options: Partial<AgentSetupOptions> = {},
+): Promise<JobAgent | null> {
+    const setup = new AgentSetup({
+        paths: lotsmanPathsUnder(root),
+        accounts: () => accountsFromSettings(join(xdgConfigHome(), 'lotsman', 'settings.json')),
+        ...options,
+    });
+    const look = await setup.look();
+    const memory = setup.memory.read();
+    const last = memory.agent;
+    let agent = look.agent;
+    if (last && look.agents.some(({ id, source }) => id === last.id && source === last.source)) {
+        const again = await setup.resolve(last.id, last.source, last.account);
+        if ('agent' in again) agent = again.agent;
     }
-}
-
-export type AgentSource = 'bundled' | 'host';
-
-/** The opencode other people configure: the one shipped with the app, in its own isolated config. */
-export const DEFAULT_AGENT_SOURCE: AgentSource = 'bundled';
-
-/**
- * The Flatpak has no way to reach the person's own opencode: that needs `org.freedesktop.Flatpak`
- * (host spawn), which the sandbox deliberately lacks.
- */
-export function agentSourceLockedToBundled(): boolean {
-    return !!process.env.FLATPAK_ID;
-}
-
-/** Which opencode the person chose; unset is {@link DEFAULT_AGENT_SOURCE}. Always bundled in a Flatpak. */
-export function resolveAgentSource(settings: UserSettings = loadUserSettings()): AgentSource {
-    if (agentSourceLockedToBundled()) return 'bundled';
-    return settings.aiAgentSource ?? DEFAULT_AGENT_SOURCE;
-}
-
-/**
- * The agent the pane AND the one-shot jobs start. The choice is always passed to lotsman explicitly —
- * without one lotsman prefers a host install, which would put the person's own login behind an app
- * default. A choice that cannot be honoured falls back per lotsman and comes back as `note` (and
- * `agent: null` when nothing runs, which is the pane's no-agent page / a job's `no-agent`).
- */
-export function resolveLotsmanAgentIn(context: ResolveContext, source: AgentSource): DefaultResolution {
-    const setting: AgentChoice = { id: 'opencode', source };
-    return resolveDefaultWithNote(context, setting);
-}
-
-/**
- * One resolver for both, so a job never runs on a different agent than the conversation beside it.
- * (A recorded session is resumed by `resolveRecorded` in the pane; a job has no session to resume.)
- *
- * `gatherResolveContext(paths, false)` — no `--version` spawn, nothing waits on a child process.
- */
-export function resolveLotsmanAgent(
-    paths: LotsmanPaths,
-    source: AgentSource = resolveAgentSource(),
-): DefaultResolution {
-    return resolveLotsmanAgentIn(gatherResolveContext(paths, false), source);
+    if (agent === null) return null;
+    return { agent, model: memory.byAgent?.[agent.command.id]?.model ?? null };
 }
 
 /** Whether a launch carries the assistant marker (direct env, or the Flatpak `--env=` form). */
