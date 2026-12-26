@@ -1,36 +1,29 @@
 # KI-Assistent und MCP-Server — zwei Schalter
 
-> **In 0.1.0 gibt es nur den zweiten Schalter.** Der eingebaute KI-Assistent wird in dieser
-> Version **nicht angeboten**: kein Panel, kein Stern, kein Schalter in den Einstellungen, und
-> keine Aufgabe ruft im Hintergrund ein LLM. Entschieden wird das an einer Stelle,
-> `ASSISTANT_OFFERED` in `app/src/core/config/assistant-offered.ts`. Der **MCP-Server** bleibt:
-> Ein Assistent, den die Person selbst betreibt, darf sich weiterhin verbinden. Alles Weitere auf
-> dieser Seite beschreibt den Stand, der mit 0.2 zurückkommt.
+> **Bis 0.1.9 gibt es nur den zweiten Schalter.** Der KI-Assistent war in diesen Versionen nicht
+> dabei: kein Panel, kein Stern, kein Schalter. Ob eine Version ihn anbietet, steht an einer Stelle:
+> `ASSISTANT_OFFERED` in `app/src/core/config/assistant-offered.ts`.
 
 Die App kennt zwei voneinander unabhängige Wege, eine KI an die eigenen Zahlen zu lassen. Jeder hat
 genau einen Schalter.
 
 | Schalter | Wo er steht | Wo er gespeichert wird | Was er steuert |
 |---|---|---|---|
-| **Eingebauter KI-Assistent** | Einführung (Seite „KI-Assistent"), Einstellungen → Allgemein, Web: Einstellungen | Einstellungsdatei des Benutzers (`settings.json` → `aiAssistant`) | Stern/Panel in der App, Assistent-Tab und `/api/chat` im Web |
+| **KI-Assistent** | Einführung (Seite „KI-Assistent"), Einstellungen → Allgemein, Web: Einstellungen | Einstellungsdatei des Benutzers (`settings.json` → `aiAssistant`) | Stern/Panel in der App, Assistent-Tab und `/api/chat` im Web |
 | **MCP-Server für externe Agenten** | Einstellungen → MCP, Web: Einstellungen | Manifest (`steuererklaerung.json` → `app.mcp`) | Welche Werkzeuge `steuer mcp` nach außen anbietet (Gruppen, Schreibzugriff) |
 
-Ist der Assistent **eingeschaltet**, gibt es zusätzlich eine Wahl, *welcher* Assistent im Panel
-sitzt — der eingebaute oder „lotsman". Das ist keine dritte Einwilligung, sondern eine Auswahl
-innerhalb der ersten: [siehe unten](#der-zweite-assistent--lotsman).
+Beide sind unabhängig voneinander. Der Assistent ist aus, bis du ihn selbst einschaltest.
 
 ## Warum der Assistent pro Benutzer gilt
 
 Der Schalter ist eine **persönliche Einwilligung**: Wer ihn einschaltet, schickt Fragen und die zur
-Antwort nötigen Daten an den eingerichteten KI-Anbieter. Das entscheidet die Person, nicht der
+Antwort nötigen Daten an den KI-Anbieter, den sie ausgewählt hat. Das entscheidet die Person, nicht der
 Datenbestand — ein Manifest kann in einem Projektordner liegen und von mehreren genutzt werden. Und
 die Einführung fragt danach, **bevor** es überhaupt ein Manifest gibt.
 
-Ältere Installationen haben im Manifest noch `app.assistant.enabled`. Dieser Wert gilt nur, solange
-die Person selbst noch nie entschieden hat (`aiAssistant` nicht gesetzt). Wer den Assistenten dort
-abgeschaltet hatte, behält ihn also aus; nichts wird migriert oder neu geschrieben. Sobald die Person
-den Schalter umlegt, gilt ihre Entscheidung. Code: `app/src/core/config/assistant-preference.ts`
-(`isAssistantEnabled`).
+Es zählt nur ein ausdrückliches Ja (`aiAssistant: true`). Das ältere `app.assistant.enabled` im Manifest
+schaltet nichts ein. Code: `app/src/core/config/assistant-preference.ts` (`isAssistantEnabled`). Vor dem Ja
+wird nichts gesucht, nichts geladen und nichts gestartet.
 
 ## Warum der MCP-Server im Manifest bleibt
 
@@ -39,84 +32,84 @@ Er liest seine Freigaben aus dem Manifest des Arbeitsbereichs — dieselbe Datei
 Web lesen. Änderungen greifen beim nächsten Start des MCP-Servers. Schreibende Werkzeuge sind ohne
 `allowWrite` nie dabei; die Voreinstellung ist aus.
 
-## Unabhängig voneinander
+## Der KI-Assistent
 
-Der eingebaute Assistent braucht den MCP-Server nicht. Seine Werkzeuge laufen im selben Prozess:
-die Zahlen des gewählten Jahres und, wenn Paperless eingerichtet ist, eine **lesende**
-Belegsuche. Schreibwerkzeuge bekommt er nie; Vorschläge übernimmt nur ein Klick der Person. Wer den
-MCP-Server abschaltet, nimmt dem eingebauten Assistenten also nichts weg — und umgekehrt.
+Du fragst in eigenen Worten („Welche Rechnungen sind offen?“) und kannst ihn Dinge eintragen lassen. Er ist
+freiwillig: Alles, was er kann, geht auch von Hand.
 
-## Der zweite Assistent — lotsman
+### Was du beim ersten Mal siehst
 
-**Einstellungen → Allgemein → KI-Assistent → Modus.** Die Auswahl hat zwei Werte; voreingestellt
-ist **Eingebaut**, eine bestehende Installation ändert sich also nicht von selbst.
+1. **Einschalten**: in der Einführung oder unter Einstellungen → Allgemein → KI-Assistent. „Was wird gesendet?“
+   erklärt vorher, welche Daten das Haus verlassen.
+2. **Panel öffnen** (Stern in der Kopfzeile). Dann gibt es drei Fälle:
+   - **Du hast schon einen Agenten** auf dem Computer, zum Beispiel Claude Code oder OpenCode: Die App nimmt
+     ihn, mit der Anmeldung, die er schon hat. Bei mehreren wählst du im neuen Chat einen aus. Im Flatpak sieht
+     die App diese Programme nicht.
+   - **Du hast keinen**: Das Panel bietet OpenCode an. Ein Knopf lädt es herunter (etwa 115 MB, von
+     `registry.npmjs.org`) und legt es in den Ordner dieser App. Im Flatpak ist es schon dabei.
+   - **OpenCode hat noch keinen Anbieter**: Das Panel bittet dich, einen zu verbinden, mit einem Login im Browser
+     oder einem API-Schlüssel. Du brauchst dort ein Konto, und es kann Geld kosten. Die kostenlosen Modelle von
+     OpenCode nutzt diese App nicht. Läuft auf deinem Computer ein lokales Modell (etwa mit Ollama), findet
+     OpenCode es; wähle es dann im neuen Chat unter **Modell** aus.
 
-| Modus | Was im Panel läuft |
+Später erreichst du die Anbieter über das Menü im Panel oder Einstellungen → Assistent → KI-Anbieter.
+
+### Was er darf
+
+Der Assistent hat nur die Funktionen dieser App. Er kann keine anderen Dateien lesen, keine Programme starten und
+keine Webseiten öffnen, egal welcher Agent dahintersteht. Wie viel er ändern darf, stellst du unter
+Einstellungen → Assistent → **Darf Dinge ändern** ein:
+
+| Auswahl | Was passiert |
 |---|---|
-| **Eingebaut** (Voreinstellung) | wie bisher: die App ruft einen KI-Anbieter **im eigenen Prozess** auf |
-| **lotsman** | die App startet einen **Coding-Agenten als eigenen Prozess** ([opencode](https://opencode.ai)) und spricht mit ihm über das [Agent Client Protocol](https://agentclientprotocol.com) |
+| **Nur vor großen Schritten fragen** (Voreinstellung) | Er trägt ein und ändert ohne Rückfrage. Vor großen Schritten wartet er auf deine Freigabe in der App |
+| **Vor jeder Änderung fragen** | Er fragt im Chat vor jeder Änderung, bei großen Schritten in der App |
+| **Nur lesen** | Er ändert nichts |
+| **Nie fragen** | Auch große Schritte laufen ohne Rückfrage |
 
-Der Unterschied ist nicht das Modell, sondern **wer** arbeitet: ein Agent führt Werkzeuge aus,
-fragt nach, arbeitet mehrschrittig. Darum ist die Wahl ausdrücklich und nicht automatisch.
+**Große Schritte** sind: eine Rechnung festschreiben, senden oder stornieren, einen Beleg löschen, einen Zeitraum
+abschließen. Vor der ersten Änderung eines Gesprächs macht die App eine Sicherung, und jede Änderung steht im
+Änderungsprotokoll ([backup.md](backup.md)).
 
-**Ein Wechsel gilt beim nächsten Start.** Das Panel wird beim Öffnen des Fensters gebaut; die Zeile
-sagt das selbst dazu. Solange der KI-Assistent aus ist, ist sie nicht bedienbar — es gibt dann
-nichts auszuwählen.
+**Immer bei dir** bleiben, auf jeder Stufe: die Abgabe an ELSTER mit deiner PIN, deine Passwörter und Schlüssel,
+der Bankabruf mit TAN und diese Einstellung selbst. Der Assistent kann eine Abgabe nur vorbereiten und dich darum
+bitten; die App zeigt dir dann die Zusammenfassung, fragt die PIN und sendet.
 
-**Welches opencode?** Zeile **Coding-Agent** direkt darunter (gilt ab dem nächsten Start, für das
-Panel *und* die Einmal-Aufträge). Voreinstellung: **Mitgeliefertes opencode** mit eigener, isolierter
-Konfiguration. Wer **Eigenes opencode (globale Konfiguration)** wählt, nutzt sein installiertes
-opencode samt eigener Anmeldung und Modellen. Kostenlose Fremdmodelle lösen in beiden Fällen die Warnkarte aus. Fehlt die gewählte Variante, nimmt lotsman die andere und die App schreibt einen Hinweis;
-gibt es gar keine, erscheint die Hinweisseite.
+Eine geänderte Auswahl gilt ab dem nächsten Start der App. Einzelheiten:
+[ADR 0008](../adr/0008-assistant-autonomy-and-approvals.md).
 
-### Was lotsman hier bekommt — und was nicht
+**Freigaben** erscheinen als Hinweis in der App („Der Assistent bittet um Freigabe“) oder im Terminal:
+`steuer list_approval_requests --status pending`, `get_approval_request --id …`,
+`decide_approval_request --id … --decision approved|rejected`. Nach 24 Stunden verfallen sie.
 
-- **Kein Agent installiert, kein Panel.** Findet die App keinen opencode, zeigt sie eine
-  Hinweisseite mit dem fehlenden Schritt, statt einen Chat vorzutäuschen.
-- **Autonomie statt Nur-Lesen.** Der Agent erreicht die App über **ihren eigenen MCP-Server**. Wie
-  viel er schreiben darf, bestimmt die Einstellung **Autonomie des Assistenten**
-  (`assistant.autonomy`): *selbstständig* (Voreinstellung), *Schreiben bestätigen*, *nur
-  lesen* oder *Ohne Rückfrage*. `mcp.allowWrite` gilt dafür **nicht** — es betrifft nur extern eingerichtete Clients
-  (Claude, Cursor …), deren Konfiguration unverändert bleibt. `mcp.groups` begrenzt weiterhin
-  nach Bereich. Vier Stufen ([ADR 0008](../adr/0008-assistant-autonomy-and-approvals.md)):
-  das meiste läuft selbstständig (mit Sicherung und Änderungsprotokoll); `lock_period`,
-  `cancel_outgoing_invoice`, `cancel_qonto_invoice`, `finalize_outgoing_invoice`, `finalize_qonto_invoice`,
-  `send_qonto_invoice` und `request_submission` warten auf **Freigabe**; `submit_filing` und
-  `sign_off_filing` sieht der Agent nie. Bei *Schreiben bestätigen* wartet jedes Schreiben auf
-  Freigabe. Bei *Ohne Rückfrage* laufen auch die Schritte der Freigabe-Stufe sofort (mit Sicherung
-  und Änderungsprotokoll); **bei dir bleiben auf jeder Stufe** die Übermittlung an ELSTER
-  (`request_submission`, die App fragt die PIN), deine Passwörter, PINs und Schlüssel, die
-  Einstellung der Autonomie selbst und die Bankabfrage mit ihrer TAN.
-- **Freigaben.** Eine Anfrage erscheint in der App (Hinweis „Der Assistent bittet um Freigabe“)
-  oder im Terminal: `steuer list_approval_requests --status pending`, `get_approval_request --id …` und
-  `decide_approval_request --id … --decision approved|rejected`. Sie verfällt nach 24 Stunden. Eine **Übermittlung an ELSTER** löst der Agent nur aus (`request_submission`); die
-  App zeigt die Zusammenfassung, fragt die Zertifikats-PIN selbst und sendet. Die PIN sieht der
-  Agent nie. `decide_approval_request` läuft nur an einem echten Terminal und fragt dort nach, `--yes` ersetzt das nicht,
-  damit der Agent seine eigene Anfrage nicht über eine Shell freigeben kann.
-- **Eigenes Datenverzeichnis.** lotsman schreibt seine Sitzungen **nicht** nach
-  `$XDG_DATA_HOME/lotsman`, sondern in ein Unterverzeichnis des Datenverzeichnisses *dieser* App
-  (`assistant-agent`, Modus `0700`). Ein Sitzungsprotokoll enthält den Text von Gesprächen über
-  Steuerdaten; es gehört zu diesen Daten und nicht in die Historie eines anderen Programms.
-- **Rückfragen: ablehnen oder fragen, nie von selbst erlauben.** Will der Agent löschen,
-  verschieben, bearbeiten, schreiben oder einen Befehl ausführen, wird **abgelehnt** — der lesende
-  MCP-Server könnte es ohnehin nicht, und eine Ablehnung ist die ehrliche Antwort darauf. Alles
-  andere wird **gefragt**. Es gibt keine Antwort, die etwas zusätzlich erlaubt.
-  `fetch` ist bewusst nicht abgelehnt: so sieht der Agent einen Gesetzestext oder eine
-  BMF-Seite nach. Die URL steht in der Rückfrage.
-- **Kostenlose Fremdmodelle: warnen statt sperren.** Zum Ausprobieren darf auch ein kostenloses
-  Modell antworten. Solange eines ausgewählt ist, steht über dem Eingabefeld eine **Warnkarte**
-  (lotsmans): der Anbieter kann speichern und damit trainieren, was gesendet wird. Die Modellwahl
-  bleibt die der Person; umgeschaltet wird nie. Das Panel übergibt dafür bewusst keine Modellregel.
-  **Einmal-Aufträge** (Hintergrund, ohne Person davor) behalten die harte Regel
-  (`denyFreeHostedModels`, fail-closed): niemand läge vor der Karte, die sie lesen könnte. Die
-  Rückfrage-Logik hat damit nichts zu tun; sie sieht Werkzeugaufrufe und kann ein Modell gar nicht
-  erkennen. Ist noch kein Anbieter verbunden, bietet das Panel die Anmeldung bei **jedem Anbieter
-  an, den lotsman unterstützt** (`providerOnboarding` an).
-- **opencode fehlt?** Ohne mitgeliefertes und ohne eigenes opencode zeigt die Hinweisseite den Knopf
-  **opencode installieren (… MB)**. Nach einer Rückfrage mit Größe und Quelle lädt die App genau
-  die in lotsman festgelegte Version (Prüfsumme und Größe werden vor dem Entpacken geprüft) in ihren
-  eigenen Datenordner; sonst wird nichts geändert. Nur Linux (x86_64, aarch64); anderswo bleibt
-  die Anleitung.
+### Was gesendet wird
 
-Technisch: die Pakete `@lotsman/*` kommen von npm; ein Entwicklungs-Link auf einen lokalen Checkout
-ist optional — [lotsman einbinden](lotsman-entwicklung.md).
+Deine Frage und das, was der Assistent für die Antwort in der App nachsieht: Buchungen, Rechnungen, Texte von
+Belegen, Zahlen deiner Steuererklärung. Darin können Namen, Adressen, Konto- und Steuernummern stehen. Es geht an den
+Anbieter, den du ausgewählt hast, und an niemanden sonst. Bevor du fragst, wird nichts gesendet. Mehr dazu in der
+[Datenschutzseite](../privacy.de.md), Abschnitt 5.
+
+Mit jeder Nachricht geht auch die Liste der Werkzeuge an den Anbieter. Sie ist lang (etwa 300 Werkzeuge) und zählt
+bei Anbietern, die nach Menge abrechnen, mit. Bereiche, die du nicht brauchst, schaltest du unter Einstellungen →
+MCP-Tool-Gruppen ab.
+
+### Gespräche
+
+Sie liegen im Datenordner dieser App (`assistant-agent`, nur für dich lesbar) und gehören zu den Sicherungen. Im
+Panel oder unter Einstellungen → Assistent → **Gespräche** kannst du sie lesen und löschen. Ein Gespräch aus einer
+früheren Version kannst du lesen, aber nicht weiterführen: Es lief noch ohne die Grenzen von oben. Beginne dafür
+ein neues.
+
+### KI-Aufgaben ohne Chat
+
+Rechnungsfelder auslesen, Belege einordnen und Angaben prüfen nutzen denselben Agenten und denselben Anbieter wie
+der Chat, ohne Werkzeuge. Kostenlose fremde Modelle sind dort immer gesperrt. Ist der Assistent aus, ruft auch
+keine dieser Aufgaben eine KI.
+
+### Der ältere Assistent
+
+Wer in `settings.json` `"aiEngine": "builtin"` stehen hat, behält das ältere Panel, das einen Anbieter im eigenen
+Prozess aufruft (`LLM_PROVIDER=claude` oder `scaleway`). Der Bereich „Assistent“ in der Web-Oberfläche nutzt noch
+seinen Code. Er soll später wegfallen ([ADR 0002](../adr/0002-all-ai-through-lotsman-and-opencode.md)).
+
+Für die Entwicklung: [lotsman einbinden](lotsman-entwicklung.md).

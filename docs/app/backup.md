@@ -40,6 +40,7 @@ Steuernummern und Bankdaten wie das Original):
 | `transactions-data/` | der Buchungsspeicher; jede SQLite-Datenbank als konsistenter Schnappschuss (`VACUUM INTO`, geprüft mit `PRAGMA integrity_check`) |
 | `ledger.db` | nur wenn `LEDGER_DB_PATH` außerhalb des Speichers liegt |
 | `assistant-changes.ndjson` | das Änderungsprotokoll des Assistenten aus dem Datenverzeichnis (falls vorhanden): Zeit, Sitzung, Werkzeug, Ergebnis und die Namen der Felder — keine Werte |
+| `assistant/` | die Gespräche mit dem Assistenten (falls vorhanden). Die Anmeldung beim KI-Anbieter ist **nicht** dabei |
 | `backup.json` | Zeitpunkt, Anlass (`manual`, `before-migration`), Quellpfade, Dateiliste |
 
 **Nicht** gesichert: `.env` (Zugangsdaten gehören in einen Passwortmanager), `fints-data/`,

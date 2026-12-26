@@ -1,6 +1,6 @@
 # 2. All AI features go through lotsman and the bundled opencode
 
-- Status: **Accepted**; steps 1 and 4 implemented (step 4 without the connected check), the rest planned
+- Status: **Accepted**; steps 1 and 3 to 6 implemented, step 7 half (see the amendment of 2026-12-26)
 - Date: 2026-10-10
 - Deciders: Pascal Garber
 - Related: [AI jobs study](../architecture/ai-jobs-study.md),
@@ -121,3 +121,23 @@ with their login and models). The model policy against free hosted models applie
 chosen copy is missing, lotsman falls back and the app logs its note; with nothing available the pane
 shows its no-agent page and a job fails with `no-agent`.
 
+## Amendment 2026-12-26: Lotsman 0.9, limits for every agent, the default
+
+- **`EmbeddedChat` instead of our own pane parts.** Lotsman 0.9 finds the agents, downloads opencode, asks for a
+  provider and shows the questions. Our agent search, the download page and its dialog are gone.
+- **The person's own agents come first, opencode is the fallback.** This replaces "bundled by default" of
+  2026-10-12. The setting `aiAgentSource` is gone; a value in an old `settings.json` is ignored.
+- **Every agent has this app's tools and nothing else** (`limits: { tools: 'host-only' }`,
+  [lotsman ADR 0062](https://github.com/JumpLink/lotsman/blob/main/docs/adr/0062-a-hosts-limits-for-every-agent.md)):
+  no shell, no files, no web, no settings or servers of the person's own.
+- **Free hosted models do not answer any more**, in the pane either. This takes back the amendment of 2026-10-22
+  (issue #95). opencode refuses its free models once its own tools are taken away, and we do not loosen the limits
+  for them. Whoever has no agent downloads opencode and connects a provider first. Jobs keep
+  `denyFreeHostedModels`.
+- **A chat begun without limits is not continued under them.** It can be read; the pane says so and offers a new chat.
+- **Lotsman is the default engine** (`DEFAULT_AI_ENGINE`), and `LLM_PROVIDER` defaults to `opencode` with it, so the
+  chat and the jobs share one login. A choice somebody made before stays.
+- **Conversations are part of the backups**, as decided under "History". The login is not.
+- **Left of step 7:** the old pane (`assistent-panel`), the web chat with `chat.ts` and `chat-agent.ts`, the
+  providers `claude` and `scaleway`, the setting `aiEngine` and the dependency `@anthropic-ai/claude-agent-sdk`.
+  They can go once the web chat has a replacement and nobody needs `LLM_PROVIDER=claude` or `scaleway`.

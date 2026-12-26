@@ -46,13 +46,19 @@ Links wie die Unterstützungsseite öffnen sich nur im Browser, wenn du sie ankl
 
 ## 5. KI-Funktionen sind optional
 
-Ein KI-Modell wird nur aufgerufen, wenn du eine KI-Funktion nutzt: Rechnungsfelder auslesen, Dokumente klassifizieren, Metadaten prüfen oder den Assistenten fragen. Den Anbieter wählst du mit der Einstellung `LLM_PROVIDER` ([index.ts](https://github.com/JumpLink/steuererklaerung/blob/main/app/src/core/clients/llm/index.ts)):
+Ein KI-Modell wird nur aufgerufen, wenn du eine KI-Funktion nutzt: den Assistenten fragen, Rechnungsfelder auslesen, Dokumente einordnen oder ihre Angaben prüfen. Der Assistent ist aus, bis du ihn einschaltest, und bis dahin läuft keine KI-Funktion ([assistant-preference.ts](https://github.com/JumpLink/steuererklaerung/blob/main/app/src/core/config/assistant-preference.ts)). Ohne KI kannst du alles von Hand eintragen.
 
-- `claude`: das Claude Agent SDK, ohne erlaubte Werkzeuge ([claude-agent-provider.ts](https://github.com/JumpLink/steuererklaerung/blob/main/app/src/core/clients/llm/claude-agent-provider.ts)). Der Prompt geht mit deinem eigenen Konto an Anthropic.
-- `scaleway`: `api.scaleway.ai`, mit deinem API-Schlüssel ([chat.ts](https://github.com/JumpLink/steuererklaerung/blob/main/app/src/core/clients/scaleway/chat.ts)).
-- `opencode`: ein Coding-Agent, den lotsman als lokalen Prozess startet. Kostenlose gehostete Modelle werden für Hintergrundaufgaben abgelehnt ([lotsman-embed.ts](https://github.com/JumpLink/steuererklaerung/blob/main/app/src/core/actions/assistant/lotsman-embed.ts)).
+**Wer die Daten bekommt.** Der Anbieter, den du auswählst, und niemand sonst. Die App spricht nicht selbst mit ihm: Sie startet einen Agenten auf deinem Computer, entweder einen, den du schon hast (dann mit der Anmeldung und dem Anbieter, die du dort eingerichtet hast), oder OpenCode, wo du selbst einen Anbieter verbindest ([lotsman-embed.ts](https://github.com/JumpLink/steuererklaerung/blob/main/app/src/core/actions/assistant/lotsman-embed.ts)). Der Anbieter verarbeitet die Daten nach seinen eigenen Bedingungen; lies sie vorher. Der Entwickler sieht nichts davon. Die kostenlosen Modelle, die OpenCode anbietet, nutzt diese App nicht, weil deren Anbieter das Gesendete speichern und damit trainieren dürfen. Ein Modell, das auf deinem eigenen Computer läuft, schickt nichts nach draußen.
 
-Gesendet wird der Text des Dokuments oder deine Frage. Der Assistent erhält nur zusammengefasste Kennzahlen, keine IBANs oder Steuernummern ([chat.ts](https://github.com/JumpLink/steuererklaerung/blob/main/app/src/core/actions/assistant/chat.ts)). Diese Anbieter verarbeiten die Daten nach ihren eigenen Bedingungen; der Entwickler sieht nichts davon. Ohne KI kannst du alles von Hand eintragen.
+**Was gesendet wird.** Deine Frage und das, was der Assistent für die Antwort in dieser App nachsieht: Buchungen, Rechnungen, Texte von Belegen, Zahlen deiner Steuererklärung. Darin können Namen, Adressen, Konto- und Steuernummern stehen. Dateien oder Bilder, die du anhängst, gehen mit. Liest oder sortiert die KI ein Dokument, wird der Text dieses Dokuments gesendet. Bevor du fragst, wird nichts gesendet.
+
+**Was der Assistent nicht kann.** Er hat die Funktionen dieser App und sonst nichts: keine anderen Dateien, keine Programme, keine Webseiten ([lotsman-embed.ts](https://github.com/JumpLink/steuererklaerung/blob/main/app/src/core/actions/assistant/lotsman-embed.ts)). Deine Passwörter und PINs bekommt er nie, und an ELSTER abgeben kann er nicht; das kannst nur du. Was er ohne Rückfrage ändern darf, stellst du ein.
+
+**Was auf deinem Computer bleibt.** Deine Gespräche und die Anmeldung bei dem Anbieter, den du hier verbunden hast, in einem Ordner dieser App, den nur dein Benutzer lesen kann. Die Gespräche gehören zu den Sicherungen, die Anmeldung nicht ([backup.ts](https://github.com/JumpLink/steuererklaerung/blob/main/app/src/core/actions/backup.ts)). Gespräche kannst du in den Einstellungen löschen.
+
+**OpenCode selbst** lädt seine Liste der Anbieter und Modelle von `opencode.ai`. Hast du keinen Agenten, bietet die App an, OpenCode von `registry.npmjs.org` herunterzuladen, nur auf Knopfdruck, und prüft die Prüfsumme.
+
+Zwei ältere Wege bleiben für alle, die sie eingestellt haben: `LLM_PROVIDER=claude` schickt den Prompt mit deinem eigenen Konto an Anthropic ([claude-agent-provider.ts](https://github.com/JumpLink/steuererklaerung/blob/main/app/src/core/clients/llm/claude-agent-provider.ts)), `LLM_PROVIDER=scaleway` an `api.scaleway.ai` mit deinem API-Schlüssel ([chat.ts](https://github.com/JumpLink/steuererklaerung/blob/main/app/src/core/clients/scaleway/chat.ts)).
 
 ## 6. Der MCP-Server: ein KI-Client, den du selbst verbindest
 

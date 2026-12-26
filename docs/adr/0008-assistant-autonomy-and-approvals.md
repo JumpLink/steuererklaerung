@@ -111,3 +111,15 @@ with `selfQueueing`, never unattended with `neverUnattended`; everything else is
 tool is a catalog action; `assistant_await_approval` stays a protocol tool of the MCP frontend. The
 tier of every tool at every level is pinned in `tests/unit/assistant/tier-map.test.ts`, and
 `check:assistant-tiers` pins the approval set and the never-offered set. No tier changed.
+
+## Addendum 2026-12-26: who asks under `confirm-writes`
+
+The chat can ask by itself since Lotsman 0.9, and two questions for one change are one too many. Under
+`confirm-writes` the pane asks before each autonomous write, in the app's words for the tool. It starts the MCP
+server with `STEUER_ASSISTANT_ASKS_IN_CHAT=1`, and the server then does not queue those writes again. Backup and
+change log stay.
+
+Nothing else moves. The approval tier and `request_submission` wait in the app's queue as before, withheld tools are
+never offered, and at `autonomous` and `full` the chat asks nothing. A server started without the variable, such as
+the one of an external client, queues as before. The agent cannot set it: lotsman's relay starts the server, not the
+agent.
