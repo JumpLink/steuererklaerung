@@ -76,7 +76,7 @@ action of the core itself, so the same view also runs where the core is not in i
 
 ## Porting a view
 
-1. Add `data/<view>.ts` — call the backend action(s) directly, return a plain shape.
+1. Add its read to `read/queries.ts` — one for the whole page, a plain shape.
 2. Add `views/<view>-view.blp` (static chrome) + `views/<view>-view.ts` (a `BhXView extends
    Adw.Bin` with `reload(entity, year)` that fills the data-driven parts).
 3. Register it in `views/registry.ts`. Done — the window now shows it instead of the placeholder.

@@ -11,13 +11,15 @@ import Adw from '@girs/adw-1';
 import Gdk from '@girs/gdk-4.0';
 import GObject from '@girs/gobject-2.0';
 import Gtk from '@girs/gtk-4.0';
-import { contactDisplayName } from '@steuererklaerung/store';
+import { contactDisplayName } from '@steuererklaerung/store/model';
 
-import { mahnstufe, type MahnungEntwurfErgebnis, type OffenerPosten } from '../../../core/presenters/forderungen.ts';
+import type { MahnungEntwurfErgebnis } from '../../../core/actions/forderungen.ts';
+import type { OffenerPosten } from '../../../core/invoices/forderungen.ts';
+import { mahnstufe } from '../../../core/invoices/mahnung-text.ts';
 import { runAction } from '../../../core/commands/catalog/run.ts';
-import { loadCustomers } from '../../../core/presenters/rechnungen.ts';
 import { deDate } from '../../../core/lib/format.ts';
 import type { AppEntity } from '../entities.ts';
+import { reads } from '../read/index.ts';
 import { showToast } from '../toast.ts';
 import { confirmDialog, errorDialog } from './dialogs.ts';
 import { LoadToken, markup, saveFileViaDialog } from './util.ts';
@@ -125,19 +127,18 @@ export class BhMahnungDialog extends Adw.Dialog {
         saveFileViaDialog(this, name, new TextEncoder().encode(this.volltext()), _('Draft'));
     }
 
-    /** The owner's own mail program, with subject and text filled in — it is theirs to send. */
     private _onMailDraft(): void {
+        void this.openMailDraft();
+    }
+
+    /** The owner's own mail program, with subject and text filled in — it is theirs to send. */
+    private async openMailDraft(): Promise<void> {
         const e = this.entwurf;
         if (!e) return;
-        let an = '';
-        try {
-            const key = this.posten.kunde.trim().toLowerCase();
-            an =
-                loadCustomers(this.entity.id).find((c) => contactDisplayName(c).trim().toLowerCase() === key)?.email ??
-                '';
-        } catch {
-            an = '';
-        }
+        const key = this.posten.kunde.trim().toLowerCase();
+        const contacts = await reads.contacts(this.entity.id).catch(() => []);
+        const an =
+            contacts.find((c) => c.isCustomer && contactDisplayName(c).trim().toLowerCase() === key)?.email ?? '';
         const uri = `mailto:${encodeURIComponent(an)}?subject=${encodeURIComponent(e.betreff)}&body=${encodeURIComponent(e.text)}`;
         new Gtk.UriLauncher({ uri }).launch(this.get_root() as Gtk.Window | null, null, () => {});
     }

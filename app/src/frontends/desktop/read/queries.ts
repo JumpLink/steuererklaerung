@@ -50,6 +50,32 @@ import type { FigureExplanation, FigureRef } from '../../../core/actions/elster/
 import { buildSubmissionOverview, type SubmissionTarget } from '../../../core/actions/elster/submission-overview.ts';
 import { doppelzahlungHinweisCounts } from '../../../core/actions/invoices/doppelzahlung.ts';
 import { loadVorAbgabeHinweise } from '../../../core/presenters/hinweise.ts';
+import { contractDeadlinesIcs } from '../../../core/actions/contracts.ts';
+import { listProjects } from '../../../core/actions/projects.ts';
+import { contractAccountKeys, loadContractDetail, loadContractOverview } from '../../../core/presenters/contracts.ts';
+import { loadContacts, loadOpenReceivables } from '../../../core/presenters/kontakte.ts';
+import { loadProjectsData } from '../../../core/presenters/projekte.ts';
+import { loadClaimsPage } from '../../../core/presenters/forderungen.ts';
+import {
+    findInvoice,
+    loadInvoiceDetail,
+    loadInvoiceDoppelzahlung,
+    loadInvoiceForm,
+    loadInvoiceList,
+    loadInvoiceMails,
+    loadInvoicePdf,
+    loadInvoiceProject,
+    loadInvoicesOverviewPage,
+    loadInvoicesPage,
+    loadInvoiceXml,
+    loadOpenInvoicesForPicker,
+    loadPaymentCandidates,
+    loadRecurring,
+    loadRueckzahlungKandidaten,
+} from '../../../core/presenters/rechnungen.ts';
+import { buildProjectTimeDraft, listOpenTimeForInvoice } from '../../../core/actions/time-invoice.ts';
+import { loadScheduleForm } from '../../../core/presenters/wiederkehrend.ts';
+import { loadTimeView } from '../../../core/presenters/zeiten.ts';
 import { abgabeWarnungen } from '../../../core/invoices/doppelzahlung-text.ts';
 import type { AbsendenData, PruefblattForm, SteuerData, SteuererklaerungData, TransaktionenData } from './models.ts';
 
@@ -73,6 +99,15 @@ export function auswertungenQuery(
     return loadAuswertungen(session, entity, year);
 }
 
+/** The projects a booking may be assigned to; none when they cannot be read, which must not hide the bookings. */
+function projectChoices(entityId: string): TransaktionenData['projektAuswahl'] {
+    try {
+        return listProjects(entityId).map(({ id, name }) => ({ id, name }));
+    } catch {
+        return [];
+    }
+}
+
 /**
  * Transaktionen: a business entity gets the classified aggregate, a `privat` one the raw cash list.
  * The project of each expense is an extra — its failure comes back as `projekteFehler`, not as an error.
@@ -82,12 +117,18 @@ export async function transaktionenQuery(
     entity: EntityModel,
     year: number,
 ): Promise<TransaktionenData> {
-    if (!entity.elster) return { data: loadRawTransactions(entity, year), projekte: null };
+    if (!entity.elster) return { data: loadRawTransactions(entity, year), projekte: null, projektAuswahl: [] };
     const data = await loadEnrichedTransactions(session, entity, year);
+    const projektAuswahl = projectChoices(entity.id);
     try {
-        return { data, projekte: await loadProjektAnsicht(session, entity, year) };
+        return { data, projektAuswahl, projekte: await loadProjektAnsicht(session, entity, year) };
     } catch (err) {
-        return { data, projekte: null, projekteFehler: err instanceof Error ? err.message : String(err) };
+        return {
+            data,
+            projektAuswahl,
+            projekte: null,
+            projekteFehler: err instanceof Error ? err.message : String(err),
+        };
     }
 }
 
@@ -185,12 +226,24 @@ export function pruefblattQuery(
     return PRUEFBLATT[form](session, entity, year);
 }
 
+/** A read of the ledger or the manifest: it has no use for the session. */
+const local =
+    <Args extends unknown[], Result>(read: (...args: Args) => Result) =>
+    (_session: PresenterSession, ...args: Args): Result =>
+        read(...args);
+
 /** The reads by name. Arguments and results are plain data: they leave the thread, or the machine. */
 export const queries = {
     absenden: absendenQuery,
     aufteilung: aufteilungAnsicht,
     auswertungen: auswertungenQuery,
     belegEingang: loadBelegEingang,
+    claims: local(loadClaimsPage),
+    contacts: local(loadContacts),
+    contract: local((id: string) => loadContractDetail(id) ?? null),
+    contractAccounts: local(contractAccountKeys),
+    contractDeadlinesIcs: local((entityId: string) => contractDeadlinesIcs({ entityId })),
+    contracts: local((entityId: string) => loadContractOverview({ entityId })),
     documents: documentsQuery,
     enrichedTransactions: enrichedTransactionsQuery,
     erstattungFrage,
@@ -198,16 +251,39 @@ export const queries = {
     figureExplanation: figureExplanationQuery,
     freiVerfuegbar: freiVerfuegbarQuery,
     home: homeQuery,
+    invoice: local(findInvoice),
+    invoiceDetail: local(loadInvoiceDetail),
+    invoiceDoppelzahlung: local(loadInvoiceDoppelzahlung),
+    invoiceForm: local(loadInvoiceForm),
+    invoiceMails: local(loadInvoiceMails),
+    invoicePdf: local(loadInvoicePdf),
+    invoiceProject: local(loadInvoiceProject),
+    invoiceXml: local(loadInvoiceXml),
+    invoices: local(loadInvoiceList),
+    invoicesOverview: local(loadInvoicesOverviewPage),
+    invoicesPage: local(loadInvoicesPage),
     laufendeKosten: (session: PresenterSession, entity: EntityModel) => loadLaufendeKosten(session, entity),
     offeneBelege: loadOffeneBelege,
+    openInvoices: local(loadOpenInvoicesForPicker),
+    openProjectTime: local((entityId: string, projectId: string, exceptInvoiceId?: string) =>
+        listOpenTimeForInvoice(entityId, { projectId }, exceptInvoiceId),
+    ),
+    openReceivables: local(loadOpenReceivables),
+    paymentCandidates: local(loadPaymentCandidates),
+    projectTimeDraft: local(buildProjectTimeDraft),
     projektAnsicht: loadProjektAnsicht,
     projektDanach,
     projektRegelVorschau,
     pruefblatt: pruefblattQuery,
+    projects: local(loadProjectsData),
+    recurring: local((entityId: string) => loadRecurring(entityId)),
+    refundCandidates: local(loadRueckzahlungKandidaten),
     regelAusAuswahl,
+    scheduleForm: local(loadScheduleForm),
     steuer: steuerQuery,
     steuererklaerung: steuererklaerungQuery,
     steuerkonto: loadSteuerkonto,
+    time: local(loadTimeView),
     transaktionen: transaktionenQuery,
     vorAbgabeHinweise: loadVorAbgabeHinweise,
     zuPruefen: loadZuPruefen,

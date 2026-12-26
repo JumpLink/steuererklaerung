@@ -27,7 +27,7 @@ import {
 import type { InvoiceItemSpec } from '../clients/qonto/client-invoices.ts';
 import { localDay } from '../lib/dates.ts';
 import { _, fmt } from '../lib/i18n.ts';
-import { formatDuration, toHours } from './time.ts';
+import { formatDuration, toHours } from '../time/duration.ts';
 import { withLedger } from './ledger-scope.ts';
 
 function nowIso(): string {

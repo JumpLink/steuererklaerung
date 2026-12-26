@@ -6,7 +6,6 @@ import {
     addProject,
     getProject,
     listProjects,
-    matchProjectByName,
     removeProject,
     resolveScheduleProject,
     setScheduleProject,
@@ -20,10 +19,9 @@ import {
     importTimeRows,
     listTime,
     type LegacyTimeRow,
-    projectsForContact,
     resolveTimeProject,
-    timeProjectLabel,
 } from '../../../src/core/actions/time.ts';
+import { matchProjectByName, projectsForContact, timeProjectLabel } from '../../../src/core/projects/labels.ts';
 import { buildCreateInput } from '../../../src/core/actions/recurring-invoices.ts';
 import {
     findProjectLinkErrors,

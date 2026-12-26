@@ -1,12 +1,7 @@
 import { describe, expect, it } from '@gjsify/unit';
 import type { Contact } from '@steuererklaerung/store';
-import {
-    formatDuration,
-    matchProjectToContact,
-    parseLegacyTimeCsv,
-    splitCsvLine,
-    toHours,
-} from '../../../src/core/actions/time.ts';
+import { matchProjectToContact, parseLegacyTimeCsv, splitCsvLine } from '../../../src/core/actions/time.ts';
+import { formatDuration, toHours } from '../../../src/core/time/duration.ts';
 
 function customer(name: string, over: Partial<Contact> = {}): Contact {
     return {

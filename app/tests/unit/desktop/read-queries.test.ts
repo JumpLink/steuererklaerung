@@ -8,6 +8,11 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { UnifiedTransaction } from '@steuererklaerung/store';
+import { saveContact } from '../../../src/core/actions/contacts.ts';
+import { saveContractRecord } from '../../../src/core/actions/contracts.ts';
+import { addTimeEntry, startTracking } from '../../../src/core/actions/time.ts';
+import { writeManifestFixture } from '../../helpers/manifest-fixture.ts';
+import type { Reply } from '../../../src/frontends/desktop/worker/reply.ts';
 import { createReadApi } from '../../../src/frontends/desktop/read/api.ts';
 import { queries, steuerQuery, transaktionenQuery } from '../../../src/frontends/desktop/read/queries.ts';
 import type { PresenterSession } from '../../../src/core/presenters/session.ts';
@@ -124,6 +129,7 @@ export default async () => {
             const r = await transaktionenQuery(okSession, business, 2026);
             expect(r.data.rows.length).toBe(2);
             expect(r.projekte).toBe(null);
+            expect(r.projektAuswahl.length).toBe(0);
             expect(typeof r.projekteFehler).toBe('string');
         });
 
@@ -148,6 +154,149 @@ export default async () => {
                 msg = e instanceof Error ? e.message : String(e);
             }
             expect(msg).toBe('keine Daten');
+        });
+    });
+
+    await describe('the reads of the manifest and the ledger', async () => {
+        let dir = '';
+        let prev: Record<string, string | undefined> = {};
+        const api = createReadApi();
+        const read = async <T>(reply: Promise<Reply<T>>): Promise<T> => {
+            const answer = await reply;
+            if (!answer.ok) throw new Error(answer.error.message);
+            // Every answer leaves the thread: what cannot be cloned would fail only in the window.
+            return structuredClone(answer.value);
+        };
+
+        beforeEach(async () => {
+            prev = Object.fromEntries(
+                ['STEUER_WORKSPACE', 'LEDGER_DB_PATH', 'TRANSACTIONS_DATA_DIR'].map((k) => [k, process.env[k]]),
+            );
+            dir = mkdtempSync(join(tmpdir(), 'bh-reads-'));
+            const { path } = writeManifestFixture({
+                entities: [
+                    {
+                        id: 'firma',
+                        kind: 'gbr',
+                        invoicing: { type: 'self', mail_templates: [] },
+                        projects: [{ id: 'p-1', name: 'Alpha Site', contactId: 'c-1' }],
+                        recurring: [
+                            {
+                                id: 'kunde-hosting',
+                                projectId: 'p-1',
+                                customer: { name: 'Hafenlicht GmbH', contactId: 'c-1' },
+                                intervalMonths: 12,
+                                nextPeriod: { start: '2026-02-01', end: '2027-01-31' },
+                                items: [{ title: 'Hosting', quantity: 1, unitPrice: 100, vatRate: 19 }],
+                            },
+                        ],
+                    },
+                    { id: 'andere', kind: 'gbr', invoicing: { type: 'qonto' } },
+                ],
+            });
+            process.env.STEUER_WORKSPACE = path;
+            process.env.TRANSACTIONS_DATA_DIR = join(dir, 'transactions-data');
+            process.env.LEDGER_DB_PATH = join(dir, 'ledger.db');
+            saveContact({ id: 'c-1', entityId: 'firma', kind: 'company', name: 'Hafenlicht GmbH', isCustomer: true });
+        });
+        afterEach(async () => {
+            for (const [k, v] of Object.entries(prev)) {
+                if (v === undefined) delete process.env[k];
+                else process.env[k] = v;
+            }
+            rmSync(dir, { recursive: true, force: true });
+        });
+
+        await it('projects: with their contacts and recurring invoices', async () => {
+            const page = await read(api.projects('firma'));
+            expect(page.projects.map((p) => p.name)).toStrictEqual(['Alpha Site']);
+            expect(page.contacts.map((c) => c.id)).toStrictEqual(['c-1']);
+            expect(page.schedulesByProject.get('p-1')).toStrictEqual(['kunde-hosting']);
+        });
+
+        await it('scheduleForm: the schedule by its id, and what a new one must not take', async () => {
+            const edit = await read(api.scheduleForm('firma', 'kunde-hosting'));
+            expect(edit.schedule?.customer.name).toBe('Hafenlicht GmbH');
+            const fresh = await read(api.scheduleForm('firma', null));
+            expect(fresh.schedule).toBe(null);
+            expect(fresh.takenIds).toStrictEqual(['kunde-hosting']);
+            // Another entity's schedule is not found under its id.
+            expect((await read(api.scheduleForm('andere', 'kunde-hosting'))).schedule).toBe(null);
+        });
+
+        await it('time: the running timer, the names and the projects', async () => {
+            startTracking({ entityId: 'firma', project: 'Alpha Site', projectId: 'p-1', contactId: 'c-1' });
+            const page = await read(api.time('firma'));
+            expect(page.running?.projectId).toBe('p-1');
+            expect(page.names.get('c-1')).toBe('Hafenlicht GmbH');
+            expect((await read(api.time('andere'))).running).toBe(null);
+        });
+
+        await it('openProjectTime and projectTimeDraft: only the open time of that project', async () => {
+            const [day, contactId, projectId] = ['2026-03-02', 'c-1', 'p-1'];
+            const worked = (project: string, link: string | null) =>
+                addTimeEntry({
+                    entityId: 'firma',
+                    project,
+                    projectId: link,
+                    contactId,
+                    startedAt: `${day} 10:00`,
+                    endedAt: `${day} 12:00`,
+                });
+            const mine = worked('Alpha Site', projectId);
+            worked('Etwas anderes', null);
+            expect((await read(api.openProjectTime('firma', projectId))).map((e) => e.id)).toStrictEqual([mine.id]);
+            const draft = await read(
+                api.projectTimeDraft(
+                    'firma',
+                    { id: projectId, name: 'Alpha Site' },
+                    { grouping: 'gesamt', hourlyRate: 80, vatRate: 0.19 },
+                ),
+            );
+            expect(draft.net).toBe(160);
+            // Without a rate there is no price, and none is made up.
+            const none = await api.projectTimeDraft(
+                'firma',
+                { id: projectId, name: 'Alpha Site' },
+                { grouping: 'gesamt', hourlyRate: null, vatRate: 0.19 },
+            );
+            expect(none.ok).toBe(false);
+        });
+
+        await it('contracts: the list, one contract, and null for an unknown id', async () => {
+            const { id } = saveContractRecord({ entityId: 'firma', name: 'Strom', amount: 50, cycle: 'monatlich' });
+            const list = await read(api.contracts('firma'));
+            expect(list.contracts.map((c) => c.name)).toStrictEqual(['Strom']);
+            expect(list.monthlyTotal).toBe(50);
+            expect((await read(api.contracts('andere'))).contracts.length).toBe(0);
+            expect((await read(api.contract(id)))?.detail.contract.name).toBe('Strom');
+            expect(await read(api.contract('gibt-es-nicht'))).toBe(null);
+            expect((await read(api.contractDeadlinesIcs('firma'))).startsWith('BEGIN:VCALENDAR')).toBe(true);
+        });
+
+        await it('invoicesPage and claims: an entity that cannot invoice says why', async () => {
+            const own = await read(api.invoicesPage('firma'));
+            expect(own.block).toBe(null);
+            expect(own.capabilities === null).toBe(false);
+            expect(own.recurring.map((e) => e.id)).toStrictEqual(['kunde-hosting']);
+            const other = await read(api.invoicesPage('andere'));
+            expect(typeof other.block).toBe('string');
+            expect(other.capabilities).toBe(null);
+            expect((await read(api.claims('andere'))).block).toBe(other.block);
+        });
+
+        await it('invoices: the list with its mails, and one of them by its id', async () => {
+            const list = await read(api.invoices('firma'));
+            expect(list.invoices.length).toBe(0);
+            expect(list.mails.size).toBe(0);
+            expect(await read(api.invoice('firma', 'gibt-es-nicht'))).toBe(null);
+        });
+
+        await it('invoiceForm: the customers and projects to choose from', async () => {
+            const form = await read(api.invoiceForm('firma', null));
+            expect(form.customers.map((c) => c.id)).toStrictEqual(['c-1']);
+            expect(form.projects.map((p) => p.id)).toStrictEqual(['p-1']);
+            expect(form.projectId).toBe(null);
         });
     });
 

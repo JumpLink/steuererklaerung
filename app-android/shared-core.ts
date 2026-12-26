@@ -21,6 +21,9 @@ function fileOf(entry: Exports | undefined): string {
   return fileOf(inner);
 }
 
+/** An alias also catches the paths below it, and the first match counts: the longer ones go first. */
+const longestFirst = (aliases: string[][]): string[][] => aliases.sort(([a], [b]) => b.length - a.length);
+
 /**
  * gjsify maps these Node modules to a small bridge or to nothing on NativeScript. The app has the real
  * GLib and Gio on the phone, so they lead to gjsify's normal modules, as on the desktop.
@@ -37,10 +40,8 @@ export function nodeOnGio(): Record<string, string> {
       for (const known of [`node:${name}`, name, `@gjsify/${name}`]) aliases[known + path.slice(1)] = file;
     }
   }
-  // An alias also catches the paths below it, and the first match counts: the longer ones go first.
-  const longestFirst = Object.entries(aliases).sort(([a], [b]) => b.length - a.length);
   return {
-    ...Object.fromEntries(longestFirst),
+    ...Object.fromEntries(longestFirst(Object.entries(aliases))),
     "node:readline": without("terminal"),
     readline: without("terminal"),
     system: without("terminal"),
@@ -59,13 +60,17 @@ const GI_MODULES = {
 
 const WORKSPACE = ["charts", "dms", "invoice-pdf", "kredit", "paperless", "scan", "shared", "store"];
 
+/** Every entry of our own packages by its name. */
 function workspacePackages(): Record<string, string> {
-  return Object.fromEntries(
-    WORKSPACE.map((name) => {
-      const { exports, main } = manifest(`../packages/${name}/package.json`);
-      return [`@steuererklaerung/${name}`, here(`../packages/${name}/${fileOf(exports?.["."] ?? main)}`)];
-    }),
-  );
+  const entries = WORKSPACE.flatMap((name) => {
+    const { exports, main } = manifest(`../packages/${name}/package.json`);
+    const paths: Record<string, Exports> = exports ?? { ".": main };
+    return Object.entries(paths).map(([path, entry]) => [
+      `@steuererklaerung/${name}${path.slice(1)}`,
+      here(`../packages/${name}/${fileOf(entry)}`),
+    ]);
+  });
+  return Object.fromEntries(longestFirst(entries));
 }
 
 export const sharedCore: UserConfig = {

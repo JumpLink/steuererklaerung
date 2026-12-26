@@ -1,7 +1,7 @@
 import { describe, expect, it } from '@gjsify/unit';
 import type { TimeEntry } from '@steuererklaerung/store';
 import type { Project } from '../../../src/core/config/index.ts';
-import { buildTimeDays, buildTimeRow, timeRowStatus } from '../../../src/core/presenters/zeiten.ts';
+import { buildTimeDays, buildTimeRow, timeRowStatus } from '../../../src/core/time/days.ts';
 
 function entry(over: Partial<TimeEntry>): TimeEntry {
     return {
@@ -28,7 +28,7 @@ const names = new Map([['c1', 'Kunde A']]);
 const NOW = new Date(2026, 9, 6, 15, 0);
 
 export default async () => {
-    await describe('presenters/zeiten — status', async () => {
+    await describe('time/days — status', async () => {
         await it('billed wins over everything else', async () => {
             expect(timeRowStatus({ invoiceId: 'inv', billable: false })).toBe('billed');
         });
@@ -44,7 +44,7 @@ export default async () => {
         });
     });
 
-    await describe('presenters/zeiten — row', async () => {
+    await describe('time/days — row', async () => {
         await it('uses the project label when there is no description', async () => {
             expect(buildTimeRow(entry({}), [], names).title).toBe('Relaunch');
         });
@@ -68,7 +68,7 @@ export default async () => {
         });
     });
 
-    await describe('presenters/zeiten — days', async () => {
+    await describe('time/days — days', async () => {
         const yesterday = (h: number) => new Date(2026, 9, 5, h, 0).toISOString();
         const older = new Date(2026, 9, 1, 8, 0).toISOString();
         const entries = [

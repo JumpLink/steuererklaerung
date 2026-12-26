@@ -11,23 +11,22 @@ import type Gtk from '@girs/gtk-4.0';
 import GObject from '@girs/gobject-2.0';
 
 import Template from './invoices-overview-view.blp';
-import {
-    type InvoicesOverview,
-    type IssuedOverview,
-    loadCapabilities,
-    loadInvoicesOverview,
-    loadOutgoingInvoices,
-    type OutgoingInvoiceSummary,
-    type OverviewDraft,
-    type OverviewInvoice,
-    type RecurringDueEntry,
-    type UnbilledWork,
+import type {
+    InvoiceCapabilities,
+    InvoicesOverview,
+    IssuedOverview,
+    OutgoingInvoiceSummary,
+    OverviewDraft,
+    OverviewInvoice,
+    RecurringDueEntry,
+    UnbilledWork,
 } from '../../../core/presenters/rechnungen.ts';
 import { localDay } from '../../../core/lib/dates.ts';
 import { deDate, eur } from '../../../core/lib/format.ts';
 import { _, _n, _p, fmt } from '../i18n.ts';
 import type { AppEntity } from '../entities.ts';
 import { navigateTo } from '../nav.ts';
+import { reads } from '../read/index.ts';
 import { BhRechnungDetailDialog } from './rechnung-detail-dialog.ts';
 import { GroupRows, LoadToken, applyScrollHook, loadIntoStack, markup } from './util.ts';
 import { BhAmountNextRow } from './amount-next-row.ts';
@@ -36,12 +35,6 @@ import './kpi-reihe.ts';
 import type { BhKpiReihe } from './kpi-reihe.ts';
 import './leer-hinweis.ts';
 import type { BhLeerHinweis } from './leer-hinweis.ts';
-
-interface Loaded {
-    overview: InvoicesOverview;
-    /** The list behind it: the detail dialog takes the back-end's own record. */
-    list: OutgoingInvoiceSummary[];
-}
 
 const hours = (seconds: number): string =>
     fmt(_('{n} h'), { n: (seconds / 3600).toLocaleString('de-DE', { maximumFractionDigits: 2 }) });
@@ -118,7 +111,9 @@ export class BhInvoicesOverviewView extends Adw.Bin {
 
     private readonly token = new LoadToken();
     private entity?: AppEntity;
+    /** The list behind the overview: the detail dialog takes the back-end's own record. */
     private list: OutgoingInvoiceSummary[] = [];
+    private capabilities: InvoiceCapabilities | null = null;
     private readonly neverSent: GroupRows;
     private readonly recurring: GroupRows;
     private readonly later: GroupRows;
@@ -140,20 +135,15 @@ export class BhInvoicesOverviewView extends Adw.Bin {
 
     reload(entity: AppEntity): void {
         this.entity = entity;
-        loadIntoStack<Loaded>({
+        loadIntoStack({
             stack: this._stack,
             errorPage: this._error_page,
             token: this.token,
             errorContext: _('The invoices overview could not be loaded'),
-            load: async () => {
-                let list: OutgoingInvoiceSummary[] = [];
-                const overview = await loadInvoicesOverview(entity.id, {
-                    listInvoices: async () => (list = await loadOutgoingInvoices(entity.id)),
-                });
-                return { overview, list };
-            },
-            fill: ({ overview, list }) => {
-                this.list = list;
+            load: () => reads.invoicesOverview(entity.id),
+            fill: ({ overview, invoices, capabilities }) => {
+                this.list = invoices;
+                this.capabilities = capabilities;
                 this.render(overview);
                 applyScrollHook(this._scroller);
                 if (process.env.STEUER_APP_DEBUG)
@@ -269,12 +259,12 @@ export class BhInvoicesOverviewView extends Adw.Bin {
     /** How to open an invoice; undefined for one the back-end's own list does not have. */
     private wayToInvoice(id: string): (() => void) | undefined {
         const summary = this.list.find((i) => i.id === id);
-        const { entity } = this;
-        if (!summary || !entity) return undefined;
+        const { entity, capabilities } = this;
+        if (!summary || !entity || !capabilities) return undefined;
         return () => {
             const dialog = new BhRechnungDetailDialog();
             dialog.onChanged = () => this.reload(entity);
-            dialog.open(this, entity, summary, loadCapabilities(entity.id));
+            dialog.open(this, entity, summary, capabilities);
         };
     }
 

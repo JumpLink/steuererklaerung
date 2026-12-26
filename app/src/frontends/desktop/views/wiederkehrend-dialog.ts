@@ -14,14 +14,9 @@ import Adw from '@girs/adw-1';
 import GObject from '@girs/gobject-2.0';
 import Gtk from '@girs/gtk-4.0';
 
-import {
-    listSchedules,
-    nextPeriod,
-    slugForSchedule,
-    uniqueScheduleId,
-} from '../../../core/actions/recurring-schedules.ts';
+import { nextPeriod, slugForSchedule, uniqueScheduleId } from '../../../core/invoices/schedule-form.ts';
 import { runAction } from '../../../core/commands/catalog/run.ts';
-import { issuerNameFor } from '../../../core/actions/recurring-invoices.ts';
+import type { ScheduleForm } from '../../../core/presenters/wiederkehrend.ts';
 import type { MailTemplate } from '../../../core/config/index.ts';
 import type { Project } from '../../../core/config/schema/project.ts';
 import type { RecurringInvoice, RecurringItem } from '../../../core/config/schema/recurring.ts';
@@ -32,10 +27,8 @@ import {
     buildHeaderWithWarnings,
     resolveAddressing,
 } from '../../../core/invoices/header-template.ts';
-import { contactDisplayName } from '@steuererklaerung/store';
-import { loadCustomerContacts } from '../data/contacts.ts';
-import { loadEntityProjects } from '../data/projects.ts';
-import { loadInvoicing } from '../data/settings.ts';
+import { contactDisplayName } from '@steuererklaerung/store/model';
+import { customerChoices } from '../data/contacts.ts';
 import { parseGermanInput } from '../../../core/lib/parsing.ts';
 import type { AppEntity } from '../entities.ts';
 import { markup } from './util.ts';
@@ -101,6 +94,7 @@ export class BhWiederkehrendDialog extends Adw.Dialog {
     declare private _preview: Gtk.Label;
 
     private readonly entity: AppEntity;
+    private readonly form: ScheduleForm;
     private readonly existing: RecurringInvoice | null;
     private readonly done: ScheduleResult;
     private readonly mailTemplates: MailTemplate[];
@@ -116,13 +110,15 @@ export class BhWiederkehrendDialog extends Adw.Dialog {
         vat: Adw.EntryRow;
     }> = [];
 
-    constructor(entity: AppEntity, existing: RecurringInvoice | null, done: ScheduleResult) {
+    constructor(entity: AppEntity, form: ScheduleForm, done: ScheduleResult) {
         super();
         this.entity = entity;
-        this.existing = existing;
+        this.form = form;
         this.done = done;
-        this.allProjects = loadEntityProjects(entity.id);
-        this.mailTemplates = loadInvoicing(entity).mailTemplates;
+        const existing = form.schedule;
+        this.existing = existing;
+        this.allProjects = form.projects;
+        this.mailTemplates = form.mailTemplates;
 
         this.set_title(existing ? _('Edit recurring schedule') : _('New recurring schedule'));
         this.loadContactChoices();
@@ -167,8 +163,8 @@ export class BhWiederkehrendDialog extends Adw.Dialog {
     /** The entity's customers (plus the schedule's current contact, even if it is not one any more). */
     private loadContactChoices(): void {
         const current = this.existing?.customer.contactId;
-        const contacts = loadCustomerContacts(this.entity.id, current);
-        for (const c of contacts) this.contactChoices.push({ id: c.id, label: contactDisplayName(c) });
+        for (const c of customerChoices(this.form.contacts, current))
+            this.contactChoices.push({ id: c.id, label: contactDisplayName(c) });
         // A contact that no longer exists stays selectable, so saving does not drop the link unasked.
         if (current && !this.contactChoices.some((c) => c.id === current)) {
             this.contactChoices.push({ id: current, label: fmt(_('Unknown contact ({id})'), { id: current }) });
@@ -245,18 +241,7 @@ export class BhWiederkehrendDialog extends Adw.Dialog {
             header: this.headerText(),
         } as RecurringInvoice;
         try {
-            const inv = loadInvoicing(this.entity);
-            const rendered = buildHeaderWithWarnings(
-                draft,
-                {
-                    defaultHeader: inv.defaultHeader,
-                    defaultClosing: inv.defaultClosing,
-                    defaultHeaderSie: inv.defaultHeaderSie,
-                    defaultClosingSie: inv.defaultClosingSie,
-                    issuerName: issuerNameFor(this.entity.id),
-                },
-                project,
-            );
+            const rendered = buildHeaderWithWarnings(draft, this.form.letter, project);
             const { greeting, formality, greetingFrom } = resolveAddressing(draft, project);
             const from = {
                 project: _('from the project'),
@@ -404,11 +389,7 @@ export class BhWiederkehrendDialog extends Adw.Dialog {
 
         try {
             const id =
-                this.existing?.id ??
-                uniqueScheduleId(
-                    slugForSchedule(customer, description),
-                    listSchedules(this.entity.id).map((s) => s.id),
-                );
+                this.existing?.id ?? uniqueScheduleId(slugForSchedule(customer, description), this.form.takenIds);
             await runAction(
                 'save_schedule',
                 {

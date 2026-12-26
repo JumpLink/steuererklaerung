@@ -1,27 +1,14 @@
-/**
- * Forderungen presenter — the Offene-Forderungen READ/DERIVE seam shared by the desktop view, the CLI
- * and the MCP tools: open items by age, per-customer payment behaviour, reminder state, Verjährung.
- * Plus the two reminder actions: drafting text (never sends) and the owner's „versandt" confirmation.
- *
- * Pure TS (core + `@steuererklaerung/*` only) — no gi://, GTK/Adwaita, DOM, Hono, yargs or zod.
- */
+/** What the open claims page reads; `core/invoices/forderungen.ts` has the rules and words for it. */
 
-export { entwerfeMahnung, loadForderungen, markiereMahnungVersandt } from '../actions/forderungen.ts';
-export type { ForderungenUebersicht, MahnungEntwurfErgebnis } from '../actions/forderungen.ts';
-export {
-    alterKlassen,
-    MAHNUNG_ABSTAND_TAGE,
-    MAHNUNG_FRIST_TAGE,
-    VERJAEHRUNG_WARNFENSTER_TAGE,
-    forderungenTitel,
-    ueberfaellige,
-} from '../invoices/forderungen.ts';
-export type {
-    AltersUebersicht,
-    KundenVerhalten,
-    Mahnstufe,
-    OffenerPosten,
-    Verjaehrung,
-    ZahlungsTrend,
-} from '../invoices/forderungen.ts';
-export { mahnstufe, mahnstufeLabel } from '../invoices/mahnung-text.ts';
+import { type ForderungenUebersicht, loadForderungen } from '../actions/forderungen.ts';
+import { invoicingBlock } from '../invoices/backend-gate.ts';
+
+export type { ForderungenUebersicht };
+
+/** The claims of an entity, or why it cannot have any. */
+export type ClaimsPage = { block: string } | { block: null; claims: ForderungenUebersicht };
+
+export async function loadClaimsPage(entityId: string): Promise<ClaimsPage> {
+    const block = invoicingBlock(entityId);
+    return block ? { block } : { block: null, claims: await loadForderungen(entityId) };
+}

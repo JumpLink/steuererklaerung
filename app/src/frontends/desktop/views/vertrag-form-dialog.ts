@@ -20,10 +20,10 @@ import {
     CONTRACT_STATUSES,
     type ContractInput,
     NOTICE_UNITS,
-} from '@steuererklaerung/store';
+} from '@steuererklaerung/store/model';
 
 import { parseGermanInput } from '../../../core/lib/parsing.ts';
-import { contractAccountKeys, type ContractSummary } from '../../../core/presenters/contracts.ts';
+import type { ContractSummary } from '../../../core/contracts/contract-list.ts';
 import { runAction } from '../../../core/commands/catalog/run.ts';
 import { contractExtractionAvailable } from '../data/contract-extract.ts';
 import type { AppEntity } from '../entities.ts';
@@ -110,13 +110,19 @@ export class BhVertragFormDialog extends Adw.PreferencesDialog {
     /** The account keys offered, in combo order after the leading "(not stated)". */
     private accounts: string[] = [];
 
-    open(parent: Gtk.Widget, entity: AppEntity, existing: ContractSummary | null, onSaved: () => void): void {
+    /** `keys` are the accounts of the entity, offered as the one the contract is paid from. */
+    open(
+        parent: Gtk.Widget,
+        entity: AppEntity,
+        existing: ContractSummary | null,
+        keys: string[],
+        onSaved: () => void,
+    ): void {
         this.entity = entity;
         this.existing = existing;
         this.onSaved = onSaved;
         // The contract's own account stays offered even when it no longer belongs to the entity —
         // otherwise opening the form would silently re-point the contract at another account.
-        const keys = contractAccountKeys(entity.id);
         const own = existing?.accountKey;
         this.accounts = own && !keys.includes(own) ? [own, ...keys] : keys;
         this.set_title(existing ? _('Edit contract') : _('New contract'));

@@ -5,7 +5,7 @@ import GObject from '@girs/gobject-2.0';
 import type Gtk from '@girs/gtk-4.0';
 
 import { deDate } from '../../../core/lib/format.ts';
-import type { ContractDetailView } from '../../../core/presenters/contracts.ts';
+import type { ContractDetailView } from '../../../core/contracts/contract-list.ts';
 import { contractExtractionAvailable } from '../data/contract-extract.ts';
 import { _, fmt } from '../i18n.ts';
 import { DOCUMENT_ROLE_LABEL } from './vertrag-labels.ts';

@@ -8,7 +8,7 @@ import type { GewstReport } from '../../../core/actions/elster/gewst.ts';
 import type { FeststellungReport } from '../../../core/actions/elster/feststellung.ts';
 import type { TaxReturnPlan } from '../../../core/actions/elster/wizard.ts';
 import type { CrossCheckResult } from '../../../core/actions/elster/cross-checks.ts';
-import type { SubmissionOverview, SubmissionTarget } from '../../../core/actions/elster/submission-overview.ts';
+import type { SubmissionOverview } from '../../../core/actions/elster/submission-overview.ts';
 import type { YearHinweis } from '../../../core/actions/elster/hinweise.ts';
 
 /** The Transaktionen page: the bookings plus, for a business entity, the project of each. */
@@ -16,6 +16,8 @@ export interface TransaktionenData {
     data: EnrichedTxData;
     /** Null for a privat entity, or when the project view failed (an extra that must not hide the bookings). */
     projekte: ProjektAnsicht | null;
+    /** The projects a booking may be assigned to. */
+    projektAuswahl: { id: string; name: string }[];
     /** Why `projekte` is null for a business entity, for the log; undefined otherwise. */
     projekteFehler?: string;
 }

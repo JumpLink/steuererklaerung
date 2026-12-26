@@ -30,9 +30,18 @@ import {
     type RueckzahlungKandidat,
 } from '../actions/invoices/doppelzahlung.ts';
 import { listEntityContacts } from '../actions/contacts.ts';
-import type { Contact } from '@steuererklaerung/store';
+import { type InvoicesOverview, loadInvoicesOverview } from '../actions/invoices/overview.ts';
+import { listProjects } from '../actions/projects.ts';
+import {
+    getRechnungProjekt,
+    rechnungProjektAnsicht,
+    type RechnungProjektAnsicht,
+} from '../actions/rechnung-projekt.ts';
+import { loadEntityMailStatus, loadInvoiceMailHistory, withLegacySent } from '../actions/send-invoice-email.ts';
+import { loadPaperlessConfig, loadRecurringInvoices, type Project } from '../config/index.ts';
+import type { Contact, InvoiceMailRecord } from '@steuererklaerung/store';
 import { invoicingBlock } from '../invoices/backend-gate.ts';
-import { displayInvoiceStatus, normalizeInvoiceStatus } from '../invoices/status.ts';
+import { normalizeInvoiceStatus } from '../invoices/status.ts';
 import type { RecurringDueEntry } from '../invoices/recurring.ts';
 import type {
     InvoiceCapabilities,
@@ -50,7 +59,6 @@ export type {
     OutgoingInvoiceFile,
     OutgoingInvoiceSummary,
 } from '../invoices/provider.ts';
-export { loadInvoicesOverview } from '../actions/invoices/overview.ts';
 export type { InvoicesOverview, IssuedOverview } from '../actions/invoices/overview.ts';
 export type { OverviewDraft, OverviewInvoice, UnbilledWork } from '../invoices/overview.ts';
 export { entscheideDoppelzahlung };
@@ -73,25 +81,6 @@ export function loadRecurring(
  */
 export function loadInvoicingBlock(entityId: string): string | null {
     return invoicingBlock(entityId);
-}
-
-/**
- * The invoices a tax-year view shows. Paid and cancelled invoices belong to the year they were
- * issued in; everything still unpaid (draft, open, overdue) is shown whatever its year, because a
- * receivable does not stop being one on 1 January — and the Offen/Überfällig tiles stay in step
- * with the list. A paid/cancelled invoice without any date is kept rather than silently dropped.
- */
-export function selectInvoicesForYear(
-    list: OutgoingInvoiceSummary[],
-    year: number,
-    today: string,
-): OutgoingInvoiceSummary[] {
-    return list.filter((inv) => {
-        const status = displayInvoiceStatus(inv.status, inv.dueDate, today);
-        if (status !== 'paid' && status !== 'cancelled') return true;
-        const date = inv.issueDate ?? inv.dueDate;
-        return !date || date.startsWith(`${year}-`);
-    });
 }
 
 /** The issued invoices from the entity's invoicing back-end (async; outbound, e.g. Qonto). */
@@ -166,4 +155,122 @@ export async function loadOpenInvoicesForPicker(entityId: string, exceptId: stri
 /** Debits to pick a refund from, the surplus amount first. */
 export function loadRueckzahlungKandidaten(entityId: string, amount: number): RueckzahlungKandidat[] {
     return listRueckzahlungKandidaten(entityId, amount);
+}
+
+/** What the invoices page needs before its list, which has to be asked from the back-end. */
+export interface InvoicesPage {
+    /** Why the entity cannot invoice, or null; then the rest is empty. */
+    block: string | null;
+    capabilities: InvoiceCapabilities | null;
+    recurring: RecurringDueEntry[];
+    /** Whether invoice fields can be read out of Paperless documents. */
+    paperlessReady: boolean;
+}
+
+/** The value, or null where what it needs is not set up. */
+function orNull<T>(read: () => T): T | null {
+    try {
+        return read();
+    } catch {
+        return null;
+    }
+}
+
+export function loadInvoicesPage(entityId: string): InvoicesPage {
+    const block = loadInvoicingBlock(entityId);
+    if (block) return { block, capabilities: null, recurring: [], paperlessReady: false };
+    return {
+        block,
+        capabilities: orNull(() => loadCapabilities(entityId)),
+        recurring: loadRecurring(entityId),
+        paperlessReady: orNull(() => loadPaperlessConfig()) !== null,
+    };
+}
+
+/** The issued invoices and, by invoice id, the last attempt to mail each one. */
+export interface InvoiceList {
+    invoices: OutgoingInvoiceSummary[];
+    mails: Map<string, InvoiceMailRecord>;
+}
+
+export async function loadInvoiceList(entityId: string): Promise<InvoiceList> {
+    const invoices = await loadOutgoingInvoices(entityId);
+    return { invoices, mails: mailStatusOf(entityId, invoices) };
+}
+
+/** Ledger history plus the marks from before there was one; what cannot be read is logged and left out. */
+function mailStatusOf(entityId: string, invoices: OutgoingInvoiceSummary[]): Map<string, InvoiceMailRecord> {
+    let status = new Map<string, InvoiceMailRecord>();
+    try {
+        status = loadEntityMailStatus(entityId);
+    } catch (err) {
+        console.error(`[app] Versandstatus nicht lesbar: ${err}`);
+    }
+    try {
+        return withLegacySent(status, loadRecurringInvoices(), entityId, invoices);
+    } catch (err) {
+        console.error(`[app] Versandvermerke der Verträge nicht lesbar: ${err}`);
+        return status;
+    }
+}
+
+/** The attempts to mail one invoice, the latest first. */
+export function loadInvoiceMails(entityId: string, invoice: Pick<OutgoingInvoiceSummary, 'id' | 'number'>) {
+    const attempts = loadInvoiceMailHistory(entityId, invoice.id);
+    if (attempts.length) return attempts;
+    // Sent before there was a history: only the schedule that wrote the invoice remembers it.
+    const sent = withLegacySent(new Map(), loadRecurringInvoices(), entityId, [invoice]).get(invoice.id);
+    return sent ? [sent] : [];
+}
+
+/** An invoice with what its back-end can do with it: what opening its dialog takes. */
+export interface InvoiceWithCapabilities {
+    invoice: OutgoingInvoiceSummary;
+    capabilities: InvoiceCapabilities;
+}
+
+export async function findInvoice(entityId: string, id: string): Promise<InvoiceWithCapabilities | null> {
+    const invoice = (await loadOutgoingInvoices(entityId)).find((i) => i.id === id);
+    return invoice ? { invoice, capabilities: loadCapabilities(entityId) } : null;
+}
+
+/** The overview page, with the back-end's own records behind it: the detail dialog takes those. */
+export interface InvoicesOverviewPage {
+    overview: InvoicesOverview;
+    invoices: OutgoingInvoiceSummary[];
+    capabilities: InvoiceCapabilities | null;
+}
+
+export async function loadInvoicesOverviewPage(entityId: string): Promise<InvoicesOverviewPage> {
+    let invoices: OutgoingInvoiceSummary[] = [];
+    const overview = await loadInvoicesOverview(entityId, {
+        listInvoices: async () => (invoices = await loadOutgoingInvoices(entityId)),
+    });
+    return { overview, invoices, capabilities: orNull(() => loadCapabilities(entityId)) };
+}
+
+/** The choices of the invoice form. */
+export interface InvoiceForm {
+    customers: Contact[];
+    projects: Project[];
+    /** The project the edited invoice counts toward, assigned on the invoice itself. */
+    projectId: string | null;
+}
+
+export function loadInvoiceForm(entityId: string, invoiceId: string | null): InvoiceForm {
+    return {
+        customers: loadCustomers(entityId),
+        projects: listProjects(entityId),
+        projectId: invoiceId ? getRechnungProjekt(entityId, invoiceId) : null,
+    };
+}
+
+/** Where an invoice's project comes from, and which it could be. */
+export interface InvoiceProject {
+    ansicht: RechnungProjektAnsicht;
+    projects: Project[];
+}
+
+export function loadInvoiceProject(entityId: string, invoiceId: string): InvoiceProject {
+    return { ansicht: rechnungProjektAnsicht(entityId, invoiceId), projects: listProjects(entityId) };
 }

@@ -253,7 +253,8 @@ const filledAt = new WeakMap<Gtk.Stack, number>();
  * error) shows the `loading` page. If the background refresh fails, the old content stays and a toast
  * says so; a cold failure shows the `error` page with the message.
  *
- * `load` (sync or async — sync throws are caught too) feeds `fill`, which fills + shows `content`. A
+ * `load` (sync or async — sync throws are caught too) feeds `fill`, which fills + shows `content`, or
+ * the page it names instead ("this entity does not invoice"). A
  * stale result (a newer reload bumped the token) is dropped. Failures log `[app] <errorContext>: …`
  * and keep the app running.
  *
@@ -270,7 +271,7 @@ export function loadIntoStack<T>(opts: {
     token: LoadToken;
     errorContext: string;
     load: () => Promise<T> | T;
-    fill: (data: T) => void;
+    fill: (data: T) => string | void;
 }): void {
     const warm = filledAt.get(opts.stack) === viewEpoch && opts.stack.get_visible_child_name() === 'content';
     if (!warm) opts.stack.set_visible_child_name('loading');
@@ -282,9 +283,9 @@ export function loadIntoStack<T>(opts: {
         .then(() => timed(`${label} load`, opts.load))
         .then((data) => {
             if (token !== opts.token.current) return; // superseded by a newer reload
-            timed(`${label} fill`, () => opts.fill(data));
+            const page = timed(`${label} fill`, () => opts.fill(data)) ?? 'content';
             filledAt.set(opts.stack, epoch);
-            opts.stack.set_visible_child_name('content');
+            opts.stack.set_visible_child_name(page);
             total();
         })
         .catch((err: unknown) => {

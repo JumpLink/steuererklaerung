@@ -34,7 +34,11 @@ import { runAction } from '../../../core/commands/catalog/run.ts';
 import { confirmDialog } from './dialogs.ts';
 import type { DmsDocument } from '../../../core/presenters/belege.ts';
 import type { AppEntity } from '../entities.ts';
-import { prefillFromLastInvoice, prefillReason, type PrefillRecord } from '../../../core/invoices/e-rechnung/index.ts';
+import {
+    prefillFromLastInvoice,
+    prefillReason,
+    type PrefillRecord,
+} from '../../../core/invoices/e-rechnung/prefill.ts';
 import { herkunftSatz, suggestDokumentMuster } from '../../../core/dokumentregeln/regeln.ts';
 import { ACCOUNTING_CATEGORY_OPTIONS } from '../../../core/lib/select-field-constants.ts';
 import '../widgets/glossary-help.ts';

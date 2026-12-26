@@ -15,14 +15,13 @@ import Template from './forderungen-view.blp';
 import {
     alterKlassen,
     forderungenTitel,
-    loadForderungen,
-    ueberfaellige,
-    type ForderungenUebersicht,
     type KundenVerhalten,
     type OffenerPosten,
-} from '../../../core/presenters/forderungen.ts';
-import { loadInvoicingBlock } from '../../../core/presenters/rechnungen.ts';
+    ueberfaellige,
+} from '../../../core/invoices/forderungen.ts';
+import type { ForderungenUebersicht } from '../../../core/presenters/forderungen.ts';
 import type { AppEntity } from '../entities.ts';
+import { reads } from '../read/index.ts';
 import { eur } from '../../../core/lib/format.ts';
 import { GroupRows, LoadToken, applyScrollHook, loadIntoStack } from './util.ts';
 import { BhAmountExpanderRow } from './amount-expander-row.ts';
@@ -127,21 +126,20 @@ export class BhForderungenView extends Adw.Bin {
 
     reload(entity: AppEntity, year: number): void {
         this.year = year;
-        const block = loadInvoicingBlock(entity.id);
-        if (block) {
-            this.token.next();
-            this._error_page.set_title(_('No outgoing invoices'));
-            this._error_page.set_description(block);
-            this._stack.set_visible_child_name('error');
-            return;
-        }
         loadIntoStack({
             stack: this._stack,
             errorPage: this._error_page,
             token: this.token,
             errorContext: _('Open receivables could not be loaded'),
-            load: () => loadForderungen(entity.id),
-            fill: (u) => {
+            load: () => reads.claims(entity.id),
+            fill: (page) => {
+                if (page.block !== null) {
+                    this._error_page.set_title(_('No outgoing invoices'));
+                    this._error_page.set_description(page.block);
+                    this._error_page.set_child(null);
+                    return 'error';
+                }
+                const u = page.claims;
                 this.render(entity, u);
                 applyScrollHook(this._scroller);
                 if (process.env.STEUER_APP_DEBUG) {

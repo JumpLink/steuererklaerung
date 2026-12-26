@@ -27,7 +27,7 @@ import {
 import { confirmDialog } from './dialogs.ts';
 import { humanizeKey } from '../../../core/lib/qonto-categories.ts';
 import type { AppEntity } from '../entities.ts';
-import { prefillRecordOf } from '../../../core/invoices/e-rechnung/index.ts';
+import { prefillRecordOf } from '../../../core/invoices/e-rechnung/prefill.ts';
 import { BhDokumentRow } from './dokument-row.ts';
 import './leer-hinweis.ts';
 import type { BhLeerHinweis } from './leer-hinweis.ts';

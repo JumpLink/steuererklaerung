@@ -4,7 +4,8 @@ import { hasQontoAccount, loadEntityInvoicing, resolveInvoicingType } from '../.
 import { invoicingBlock, QontoNotConfiguredError } from '../../../src/core/invoices/backend-gate.ts';
 import { createOutgoingInvoiceDraft, getInvoiceCapabilities } from '../../../src/core/actions/outgoing-invoices.ts';
 import { listOutgoingInvoices } from '../../../src/core/actions/recurring-invoices.ts';
-import { loadInvoicingBlock, selectInvoicesForYear } from '../../../src/core/presenters/rechnungen.ts';
+import { selectInvoicesForYear } from '../../../src/core/invoices/year.ts';
+import { loadInvoicingBlock } from '../../../src/core/presenters/rechnungen.ts';
 import type { OutgoingInvoiceSummary } from '../../../src/core/invoices/provider.ts';
 import { writeManifestFixture } from '../../helpers/manifest-fixture.ts';
 
