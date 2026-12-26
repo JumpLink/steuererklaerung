@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eu.jumplink.Steuererklaerung\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/steuererklaerung/issues\n"
-"POT-Creation-Date: 2026-12-26 07:41+0100\n"
+"POT-Creation-Date: 2026-12-26 12:41+0100\n"
 "PO-Revision-Date: 2026-10-09 19:00+0200\n"
 "Last-Translator: Steuererklärung contributors\n"
 "Language-Team: German\n"
@@ -6514,7 +6514,7 @@ msgstr "Assistent"
 #. TRANSLATORS: Tooltip on the button that hides the assistant panel
 #: src/frontends/desktop/assistent-panel.blp:40
 #: src/frontends/desktop/lotsman-panel.blp:56
-#: src/frontends/desktop/views/beleg-upload.ts:216
+#: src/frontends/desktop/views/beleg-upload.ts:215
 #: src/frontends/desktop/views/verbindungen-geprueft-dialog.blp:6
 #: src/frontends/desktop/widgets/ai-job-dialog.blp:115
 #: src/frontends/desktop/window.blp:295
@@ -8986,45 +8986,45 @@ msgstr "Lese den Text von Seite {number} von {count} …"
 msgid "The receipt could not be saved"
 msgstr "Der Beleg konnte nicht gespeichert werden"
 
-#: src/frontends/desktop/views/beleg-upload.ts:137
+#: src/frontends/desktop/views/beleg-upload.ts:136
 msgid "This is not a local file."
 msgstr "Das ist keine lokale Datei."
 
-#: src/frontends/desktop/views/beleg-upload.ts:143
+#: src/frontends/desktop/views/beleg-upload.ts:142
 msgid "Receipts ({formats})"
 msgstr "Belege ({formats})"
 
-#: src/frontends/desktop/views/beleg-upload.ts:145
+#: src/frontends/desktop/views/beleg-upload.ts:144
 msgid "Add receipt(s)"
 msgstr "Beleg(e) hinzufügen"
 
-#: src/frontends/desktop/views/beleg-upload.ts:184
+#: src/frontends/desktop/views/beleg-upload.ts:183
 msgid "{message}. New receipts wait in the Paperless inbox."
 msgstr "{message}. Neue Belege warten im Posteingang von Paperless."
 
-#: src/frontends/desktop/views/beleg-upload.ts:190
+#: src/frontends/desktop/views/beleg-upload.ts:189
 msgid "{message}. Also in: {entities}"
 msgstr "{message}. Auch in: {entities}"
 
-#: src/frontends/desktop/views/beleg-upload.ts:196
+#: src/frontends/desktop/views/beleg-upload.ts:195
 msgid "{n} receipt added"
 msgid_plural "{n} receipts added"
 msgstr[0] "{n} Beleg hinzugefügt"
 msgstr[1] "{n} Belege hinzugefügt"
 
-#: src/frontends/desktop/views/beleg-upload.ts:198
+#: src/frontends/desktop/views/beleg-upload.ts:197
 msgid "No receipt added ({failed} failed)"
 msgstr "Kein Beleg hinzugefügt ({failed} fehlgeschlagen)"
 
-#: src/frontends/desktop/views/beleg-upload.ts:199
+#: src/frontends/desktop/views/beleg-upload.ts:198
 msgid "{stored} added, {failed} failed"
 msgstr "{stored} hinzugefügt, {failed} fehlgeschlagen"
 
-#: src/frontends/desktop/views/beleg-upload.ts:213
+#: src/frontends/desktop/views/beleg-upload.ts:212
 msgid "Not all receipts could be saved"
 msgstr "Nicht alle Belege konnten gespeichert werden"
 
-#: src/frontends/desktop/views/beleg-upload.ts:213
+#: src/frontends/desktop/views/beleg-upload.ts:212
 msgid "Receipt could not be saved"
 msgstr "Beleg konnte nicht gespeichert werden"
 
@@ -18338,9 +18338,6 @@ msgstr "ELSTER"
 msgid "EÜR"
 msgstr "EÜR"
 
-#~ msgid "Deadlines saved"
-#~ msgstr "Fristen gespeichert"
-
 #~ msgid "Connection saved"
 #~ msgstr "Verbindung gespeichert"
 
@@ -18349,6 +18346,9 @@ msgstr "EÜR"
 
 #~ msgid "Not connected"
 #~ msgstr "Nicht verbunden"
+
+#~ msgid "Deadlines saved"
+#~ msgstr "Fristen gespeichert"
 
 #~ msgid "Unknown error"
 #~ msgstr "Unbekannter Fehler"

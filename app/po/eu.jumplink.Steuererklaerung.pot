@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eu.jumplink.Steuererklaerung\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/steuererklaerung/issues\n"
-"POT-Creation-Date: 2026-12-26 07:41+0100\n"
+"POT-Creation-Date: 2026-12-26 12:41+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -5846,7 +5846,7 @@ msgstr ""
 #. TRANSLATORS: Tooltip on the button that hides the assistant panel
 #: src/frontends/desktop/assistent-panel.blp:40
 #: src/frontends/desktop/lotsman-panel.blp:56
-#: src/frontends/desktop/views/beleg-upload.ts:216
+#: src/frontends/desktop/views/beleg-upload.ts:215
 #: src/frontends/desktop/views/verbindungen-geprueft-dialog.blp:6
 #: src/frontends/desktop/widgets/ai-job-dialog.blp:115
 #: src/frontends/desktop/window.blp:295
@@ -8184,45 +8184,45 @@ msgstr ""
 msgid "The receipt could not be saved"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-upload.ts:137
+#: src/frontends/desktop/views/beleg-upload.ts:136
 msgid "This is not a local file."
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-upload.ts:143
+#: src/frontends/desktop/views/beleg-upload.ts:142
 msgid "Receipts ({formats})"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-upload.ts:145
+#: src/frontends/desktop/views/beleg-upload.ts:144
 msgid "Add receipt(s)"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-upload.ts:184
+#: src/frontends/desktop/views/beleg-upload.ts:183
 msgid "{message}. New receipts wait in the Paperless inbox."
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-upload.ts:190
+#: src/frontends/desktop/views/beleg-upload.ts:189
 msgid "{message}. Also in: {entities}"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-upload.ts:196
+#: src/frontends/desktop/views/beleg-upload.ts:195
 msgid "{n} receipt added"
 msgid_plural "{n} receipts added"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/frontends/desktop/views/beleg-upload.ts:198
+#: src/frontends/desktop/views/beleg-upload.ts:197
 msgid "No receipt added ({failed} failed)"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-upload.ts:199
+#: src/frontends/desktop/views/beleg-upload.ts:198
 msgid "{stored} added, {failed} failed"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-upload.ts:213
+#: src/frontends/desktop/views/beleg-upload.ts:212
 msgid "Not all receipts could be saved"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-upload.ts:213
+#: src/frontends/desktop/views/beleg-upload.ts:212
 msgid "Receipt could not be saved"
 msgstr ""
 
