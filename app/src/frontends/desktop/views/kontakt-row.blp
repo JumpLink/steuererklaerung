@@ -1,0 +1,65 @@
+using Gtk 4.0;
+using Adw 1;
+
+// One contact: who it is, what is still open, and what it is linked to.
+template $BhKontaktRow: Adw.ActionRow {
+  use-markup: false;
+  activatable: true;
+
+  // Initials and a colour that stays the same, both from the name.
+  [prefix]
+  Adw.Avatar avatar {
+    size: 32;
+    show-initials: true;
+    valign: center;
+  }
+
+  // One wrapping cluster, so that the marks drop under the name on a phone instead of leaving it a
+  // single column of letters.
+  [suffix]
+  Adw.WrapBox cluster {
+    child-spacing: 6;
+    line-spacing: 6;
+    align: 1;
+    valign: center;
+
+    Gtk.Label open_amount {
+      valign: center;
+
+      styles [
+        "caption",
+        "warning",
+      ]
+    }
+
+    Gtk.Label customer {
+      label: _("Customer");
+      valign: center;
+
+      styles [
+        "caption",
+        "accent",
+      ]
+    }
+
+    Gtk.Label supplier {
+      label: _("Supplier");
+      valign: center;
+
+      styles [
+        "caption",
+        "accent",
+      ]
+    }
+
+    Gtk.Button {
+      label: _("Delete");
+      valign: center;
+      clicked => $_onDelete();
+
+      styles [
+        "flat",
+      ]
+    }
+  }
+}

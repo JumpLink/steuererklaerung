@@ -1,0 +1,10 @@
+using Gtk 4.0;
+
+// One thing that can be done about a hint. In a narrow card its label is cut instead of widening it.
+template $BhHinweisKnopf: Gtk.Button {
+  can-shrink: true;
+
+  styles [
+    "pill",
+  ]
+}

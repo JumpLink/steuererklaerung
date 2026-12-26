@@ -1,0 +1,33 @@
+using Gtk 4.0;
+using Adw 1;
+
+// The time of one project that is on no invoice yet. Without a customer there is nobody to invoice,
+// and the row says so instead of offering a button that can only fail.
+template $BhOffeneZeitRow: Adw.ActionRow {
+  use-markup: false;
+
+  [suffix]
+  Gtk.Label duration {
+    styles [
+      "numeric",
+      "dim-label",
+    ]
+  }
+
+  [suffix]
+  Gtk.Button invoice {
+    label: _("Invoice");
+    tooltip-text: _("Create an invoice draft from this time");
+    valign: center;
+    clicked => $_onInvoice();
+  }
+
+  [suffix]
+  Gtk.Label no_customer {
+    label: _("Customer missing");
+
+    styles [
+      "dim-label",
+    ]
+  }
+}

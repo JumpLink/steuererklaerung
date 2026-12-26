@@ -1,0 +1,42 @@
+using Gtk 4.0;
+
+// "There is nothing here", in place of a list's rows. What can be done about it is a button inside.
+template $BhLeerHinweis: Gtk.Box {
+  orientation: vertical;
+  spacing: 8;
+  margin-top: 28;
+  margin-bottom: 28;
+  margin-start: 12;
+  margin-end: 12;
+  halign: center;
+
+  Gtk.Image {
+    icon-name: bind template.icon-name;
+    pixel-size: 40;
+
+    styles [
+      "dim-label",
+    ]
+  }
+
+  Gtk.Label {
+    label: bind template.title;
+    wrap: true;
+    justify: center;
+
+    styles [
+      "title-4",
+    ]
+  }
+
+  Gtk.Label {
+    label: bind template.description;
+    wrap: true;
+    justify: center;
+    max-width-chars: 44;
+
+    styles [
+      "dim-label",
+    ]
+  }
+}

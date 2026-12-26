@@ -1,0 +1,35 @@
+using Gtk 4.0;
+using Adw 1;
+
+// The project an invoice counts toward.
+template $BhRechnungProjektGroup: Adw.PreferencesGroup {
+  title: _("Project");
+
+  Adw.ActionRow project {
+    title: _("Project");
+    use-markup: false;
+
+    [suffix]
+    Gtk.Button assign {
+      valign: center;
+      clicked => $_onAssign();
+
+      styles [
+        "flat",
+      ]
+    }
+
+    // Its tooltip says what counts once the assignment is gone.
+    [suffix]
+    Gtk.Button remove_assignment {
+      label: _("Remove assignment");
+      valign: center;
+      visible: false;
+      clicked => $_onRemove();
+
+      styles [
+        "flat",
+      ]
+    }
+  }
+}

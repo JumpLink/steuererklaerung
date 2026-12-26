@@ -14,14 +14,14 @@ import { showToast } from '../toast.ts';
 import { isDmsUnsupported, isManifestMissing, isPaperlessSetupRequired } from '../../../core/lib/errors.ts';
 import { navigateTo } from '../nav.ts';
 import { stopwatch, timed } from '@steuererklaerung/shared';
-import { BhGlossaryHelp } from '../widgets/glossary-help.ts';
-import { wrappingLabel } from '../widgets/responsive.ts';
 import { onNarrow } from '../widgets/narrow.ts';
-import { descriptionCap, kpiColumns, middleEllipsis } from '../widgets/phone-rules.ts';
+import { descriptionCap, middleEllipsis } from '../widgets/phone-rules.ts';
 import { _, _p, fmt } from '../i18n.ts';
 import { errorText } from '../error-text.ts';
 
+import { errorDialog } from './dialogs.ts';
 import { markup } from './markup.ts';
+import { BhAbhilfeKnopf } from './abhilfe-knopf.ts';
 export { markup };
 
 /**
@@ -49,14 +49,18 @@ export function saveFileViaDialog(widget: Gtk.Widget, filename: string, bytes: U
     GLib.file_set_contents(path, bytes);
     const dialog = new Gtk.FileDialog({ initialName: filename });
     dialog.save(widget.get_root() as Gtk.Window | null, null, (_s, res) => {
+        let dest: Gio.File | null;
         try {
-            const dest = dialog.save_finish(res);
-            if (dest) {
-                Gio.File.new_for_path(path).copy(dest, Gio.FileCopyFlags.OVERWRITE, null, null);
-                showToast(fmt(_('{what} saved'), { what: toastLabel }));
-            }
+            dest = dialog.save_finish(res);
         } catch {
-            /* user cancelled the save dialog */
+            return; // cancelled
+        }
+        if (!dest) return;
+        try {
+            Gio.File.new_for_path(path).copy(dest, Gio.FileCopyFlags.OVERWRITE, null, null);
+            showToast(fmt(_('{what} saved'), { what: toastLabel }));
+        } catch (err) {
+            void errorDialog(widget, _('Could not save'), errorText(err));
         }
     });
 }
@@ -78,170 +82,6 @@ export const MONTHS = [
     _p('month abbreviation', 'Nov'),
     _p('month abbreviation', 'Dec'),
 ];
-
-/** A right-aligned, tabular amount label, optionally accented (success/error) + emphasised. */
-export function amountLabel(value: string, opts: { accent?: 'success' | 'error'; heading?: boolean } = {}): Gtk.Label {
-    const classes = ['numeric'];
-    if (opts.accent) classes.push(opts.accent);
-    if (opts.heading) classes.push('heading');
-    return new Gtk.Label({ label: value, cssClasses: classes, valign: Gtk.Align.CENTER });
-}
-
-/** One KPI card's data (a headline metric the design shows as a card, not a list row). */
-export interface Kpi {
-    label: string;
-    value: string;
-    accent?: 'success' | 'error';
-    sub?: string;
-    /**
-     * Glossary term explained by a "?" beside the label, when Lernmodus is on.
-     *
-     * A KPI label IS the technical term — "Rohertrag", "Betriebsergebnis" — so this is where a
-     * stranger needs the explanation, not in a manual they would have to know to look for.
-     */
-    help?: string;
-}
-
-/** A single Adwaita `.card` KPI tile: dim label · big tabular value (optionally accented) · sub. */
-export function kpiCard(k: Kpi): Gtk.Widget {
-    const content = new Gtk.Box({
-        orientation: Gtk.Orientation.VERTICAL,
-        spacing: 4,
-        marginTop: 14,
-        marginBottom: 14,
-        marginStart: 16,
-        marginEnd: 16,
-    });
-    // Both captions wrap: a KPI card is as wide as its longest caption, and "fehlende,
-    // zurückgebuchte oder geänderte Abbuchungen" on one line made the Verträge card 356 px — wider
-    // than a phone screen, which cut the whole view off at the right edge. A desktop card has the
-    // room for one line and looks exactly as before.
-    const label = wrappingLabel({ label: k.label, xalign: 0, cssClasses: ['dim-label', 'caption'] });
-    if (k.help) {
-        const row = new Gtk.Box({ orientation: Gtk.Orientation.HORIZONTAL, spacing: 4 });
-        row.append(label);
-        row.append(new BhGlossaryHelp().explain(k.help));
-        content.append(row);
-    } else {
-        content.append(label);
-    }
-    content.append(
-        new Gtk.Label({
-            label: k.value,
-            xalign: 0,
-            halign: Gtk.Align.START,
-            cssClasses: ['title-2', 'numeric', ...(k.accent ? [k.accent] : [])],
-        }),
-    );
-    if (k.sub) content.append(wrappingLabel({ label: k.sub, xalign: 0, cssClasses: ['dim-label', 'caption'] }));
-    const card = new Gtk.Box({ cssClasses: ['card'] });
-    card.append(content);
-    return card;
-}
-
-/**
- * A responsive row of KPI cards (design's leading metric row) — up to `max`-up wide, two-up on a
- * phone, one-up in between.
- *
- * The phone rule is a floor AND a ceiling, see {@link kpiColumns}: at 360 px one card per line
- * spends the whole first screen on numbers before any list starts, and a flow box left to itself
- * will fit three of them instead and make none readable.
- */
-export function kpiFlow(kpis: Kpi[], max = 4): Gtk.Widget {
-    const fb = new Gtk.FlowBox({
-        selectionMode: Gtk.SelectionMode.NONE,
-        homogeneous: true,
-        minChildrenPerLine: 1,
-        maxChildrenPerLine: max,
-        columnSpacing: 12,
-        rowSpacing: 12,
-        activateOnSingleClick: false,
-    });
-    for (const k of kpis) fb.append(kpiCard(k));
-    phoneKpiColumns(fb, max);
-    return fb;
-}
-
-/**
- * Put an EXISTING flow box of KPI cards under the phone's two-up rule.
- *
- * Separate from {@link kpiFlow} because `home-view.ts` — the view the rule was written for, with
- * five cards filling a 360 px screen — builds its own rows: its cards carry a sparkline and a
- * "derivation" click target, so they are not {@link kpiCard}s. The box differs, the rule does not.
- *
- * Only for rows of NUMBERS. The Overview's Categories-and-Liquidity pair is also a two-column flow
- * box and must stay one-up on a phone: those are charts, and half a phone screen is not a chart.
- *
- * Call it once the cards are in: the count decides whether a lone card keeps the full width.
- */
-export function phoneKpiColumns(fb: Gtk.FlowBox, max: number): void {
-    let count = 0;
-    for (let child = fb.get_first_child(); child; child = child.get_next_sibling()) count++;
-    onNarrow(fb, (narrow) => {
-        const columns = kpiColumns(count, narrow, max);
-        fb.set_min_children_per_line(columns.min);
-        fb.set_max_children_per_line(columns.max);
-    });
-}
-
-/**
- * A page's explanatory paragraph as one closed `Adw.ExpanderRow` ("What is this?"), for a phone.
- *
- * Four paragraphs above the list eat the top third of a 360 px screen; they are context the second
- * time you open the page, so they sit one tap away instead. The label wraps freely inside the row.
- */
-export function explainerRow(text: string, title: string = _('What is this?')): Adw.ExpanderRow {
-    const row = new Adw.ExpanderRow({ title });
-    const label = wrappingLabel({ label: text, xalign: 0, cssClasses: ['dim-label'] });
-    label.set_margin_top(8);
-    label.set_margin_bottom(8);
-    label.set_margin_start(12);
-    label.set_margin_end(12);
-    row.add_row(new Gtk.ListBoxRow({ child: label, activatable: false, selectable: false }));
-    return row;
-}
-
-/**
- * A group's description under the phone's two-line cap: what {@link descriptionCap} leaves out
- * moves behind a `More about this` expander row, FIRST child of the group, in the
- * {@link explainerRow} mould. On a desktop the full text stays the description, as always.
- *
- * Returns a setter; call it with the group's description on every fill, while the rows are still
- * empty — that keeps the expander the first child (PreferencesGroup only appends) and lets the
- * rows follow it.
- */
-export function cappedDescription(group: Adw.PreferencesGroup): { set(text: string | null): void } {
-    let text: string | null = null;
-    let phone = false;
-    let expander: Adw.ExpanderRow | null = null;
-
-    // Called on every fill, and the subscription comes from within: the narrow change is worth as
-    // much as the data change. The rows live ABOVE this setter's control, so a flip that happens
-    // with rows already filled re-adds the expander BEHIND them — the next fill puts it right.
-    const apply = (): void => {
-        if (expander) {
-            group.remove(expander);
-            expander = null;
-        }
-        const cap = text ? descriptionCap(text, phone) : { shown: null as string | null, rest: null };
-        group.set_description(cap.shown);
-        if (cap.rest) {
-            expander = explainerRow(cap.rest, _('More about this'));
-            group.add(expander);
-        }
-    };
-
-    onNarrow(group, (narrow) => {
-        phone = narrow;
-        apply();
-    });
-    return {
-        set(next: string | null): void {
-            text = next;
-            apply();
-        },
-    };
-}
 
 /**
  * A row whose subtitle reports a FILE PATH, phone-shaped: one line cut through the middle
@@ -289,16 +129,28 @@ export function pathSubtitle(row: Adw.ActionRow): { set(line: string, value?: st
 }
 
 /**
- * Tracks the rows appended to an `Adw.PreferencesGroup` so a reload can clear them
- * (PreferencesGroup has no "remove all"). `add` returns the row for convenience.
+ * The rows of a group or of an expander that come from the data, so that a reload can take them out
+ * again (neither has a "remove all"). Rows from the template stay; those that belong below the data
+ * are named as `last`, because both only append.
  */
 export class GroupRows {
     private rows: Gtk.Widget[] = [];
 
-    constructor(private readonly group: Adw.PreferencesGroup) {}
+    constructor(
+        private readonly group: Adw.PreferencesGroup | Adw.ExpanderRow,
+        private readonly last: readonly Gtk.Widget[] = [],
+    ) {}
+
+    /** Put these rows in place of the ones before. */
+    fill(rows: Gtk.Widget[]): void {
+        this.clear();
+        for (const row of this.last) this.group.remove(row);
+        for (const row of rows) this.add(row);
+        for (const row of this.last) this.append(row);
+    }
 
     add<T extends Gtk.Widget>(row: T): T {
-        this.group.add(row);
+        this.append(row);
         this.rows.push(row);
         return row;
     }
@@ -307,64 +159,11 @@ export class GroupRows {
         for (const row of this.rows) this.group.remove(row);
         this.rows = [];
     }
-}
 
-/**
- * The "there is nothing here" state — with the thing to do about it.
- *
- * Every list in the app answered emptiness with one grey row: `Keine Buchungen in dieser Ansicht`.
- * That is accurate and useless. It reads the same on the first launch, when the answer is "connect
- * an account", as it does under a filter that matched nothing, when the answer is "widen the
- * filter" — and on a fresh install the app is ALL empty lists, so a stranger meets a wall of grey
- * rows telling them nothing is there and nothing else.
- *
- * Deliberately not an `Adw.StatusPage`: inside a PreferencesGroup that renders as a full-height
- * hero where a list row is expected. This is the compact form — icon, headline, one sentence, at
- * most one button.
- */
-export function emptyState(opts: {
-    icon: string;
-    title: string;
-    description: string;
-    action?: { label: string; run: () => void };
-}): Gtk.Widget {
-    const box = new Gtk.Box({
-        orientation: Gtk.Orientation.VERTICAL,
-        spacing: 8,
-        marginTop: 28,
-        marginBottom: 28,
-        marginStart: 12,
-        marginEnd: 12,
-        halign: Gtk.Align.CENTER,
-    });
-    const image = new Gtk.Image({ iconName: opts.icon, pixelSize: 40 });
-    image.add_css_class('dim-label');
-    box.append(image);
-    box.append(
-        new Gtk.Label({
-            label: opts.title,
-            cssClasses: ['title-4'],
-            wrap: true,
-            justify: Gtk.Justification.CENTER,
-        }),
-    );
-    box.append(
-        new Gtk.Label({
-            label: opts.description,
-            cssClasses: ['dim-label'],
-            wrap: true,
-            justify: Gtk.Justification.CENTER,
-            maxWidthChars: 44,
-        }),
-    );
-    if (opts.action) {
-        const button = new Gtk.Button({ label: opts.action.label, halign: Gtk.Align.CENTER, marginTop: 6 });
-        button.add_css_class('pill');
-        button.add_css_class('suggested-action');
-        button.connect('clicked', opts.action.run);
-        box.append(button);
+    private append(row: Gtk.Widget): void {
+        if (this.group instanceof Adw.ExpanderRow) this.group.add_row(row);
+        else this.group.add(row);
     }
-    return box;
 }
 
 /**
@@ -408,6 +207,17 @@ export function applyScrollToHook(widget: Gtk.Widget, name: string): void {
         }
         return GLib.SOURCE_REMOVE;
     });
+}
+
+/** Take every child out of a box. */
+export function clearChildren(box: Gtk.Box): void {
+    for (let child = box.get_first_child(); child; child = box.get_first_child()) box.remove(child);
+}
+
+/** Say in the banner of a page what is wrong. The text is shown as it is: the banner has no markup. */
+export function revealBanner(banner: Adw.Banner, text: string): void {
+    banner.set_title(text);
+    banner.set_revealed(true);
 }
 
 /** Monotonic token so a slow load that resolves after the entity/year changed is ignored. */
@@ -568,30 +378,12 @@ export function applyRemedy(page: Adw.StatusPage, err: unknown, retry?: () => vo
     page.set_description(markup(remedy ? remedy.description : message));
     page.set_title(remedy ? remedy.title : (originalTitle.get(page) ?? _('Could not load')));
 
-    const buttons: Gtk.Button[] = [];
-    if (remedy?.action) {
-        const { label, run } = remedy.action;
-        const button = new Gtk.Button({ label });
-        button.add_css_class('pill');
-        button.add_css_class('suggested-action');
-        button.connect('clicked', () => run(page));
-        buttons.push(button);
-    }
-    // Not offered next to a remedy that FIXES the cause: retrying a Paperless setup that has not
-    // happened yet just reproduces the same error, and two buttons of which one is known useless
+    // "Try again" is not offered next to a remedy that FIXES the cause: retrying a Paperless setup that
+    // has not happened yet just reproduces the same error, and two buttons of which one is known useless
     // is worse than one.
-    if (retry && !remedy?.action) {
-        const again = new Gtk.Button({ label: _('Try again') });
-        again.add_css_class('pill');
-        again.add_css_class('suggested-action');
-        again.connect('clicked', retry);
-        buttons.push(again);
-    }
-    if (buttons.length === 0) {
-        page.set_child(null);
-        return;
-    }
-    const row = new Gtk.Box({ orientation: Gtk.Orientation.HORIZONTAL, spacing: 12, halign: Gtk.Align.CENTER });
-    for (const b of buttons) row.append(b);
-    page.set_child(row);
+    const { action } = remedy ?? {};
+    const way = action
+        ? { label: action.label, run: () => action.run(page) }
+        : retry && { label: _('Try again'), run: retry };
+    page.set_child(way ? new BhAbhilfeKnopf(way.label, way.run) : null);
 }

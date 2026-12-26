@@ -18,6 +18,8 @@ import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import system from 'system';
 
+import { gtkType } from './widget-types.js';
+
 const [dest, path, command, needle = '', wantType = ''] = ARGV;
 const bus = Gio.bus_get_sync(Gio.BusType.SESSION, null);
 
@@ -73,7 +75,8 @@ const tree = JSON.parse(
 
 /** Every mapped widget with text: { path, type, text }. Markup is stripped to what the eye reads. */
 function collect(node, out) {
-    const props = TEXT_PROP[node.type];
+    const type = gtkType(node.type);
+    const props = TEXT_PROP[type];
     if (props && node.mapped !== false && node.visible !== false) {
         let text = props
             .map((p) => prop(node.path, p))
@@ -82,11 +85,11 @@ function collect(node, out) {
         // A card-button (the Übersicht's Frei-verfügbar card) has a child instead of a label — its
         // tooltip is then the only text that names it.
         // A check box in a list row has no label of its own either — same fallback.
-        const tipped = node.type === 'GtkButton' || node.type === 'GtkCheckButton';
+        const tipped = type === 'GtkButton' || type === 'GtkCheckButton';
         if (!text && tipped) text = prop(node.path, 'tooltip-text');
         text = text.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&');
         const tip = tipped ? prop(node.path, 'tooltip-text') : '';
-        if (text) out.push({ path: node.path, type: node.type, text, tip });
+        if (text) out.push({ path: node.path, type, text, tip });
     }
     for (const child of node.children ?? []) collect(child, out);
     return out;

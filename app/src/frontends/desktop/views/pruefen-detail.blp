@@ -1,0 +1,165 @@
+using Gtk 4.0;
+using Adw 1;
+
+// The transaction that is looked at: what it is, why it is here, and what to do with it.
+template $BhPruefenDetail: Gtk.Box {
+  orientation: vertical;
+  spacing: 18;
+
+  Adw.PreferencesGroup handled {
+    Adw.ActionRow handled_row {
+      title: C_("reviewed item", "Done");
+      use-markup: false;
+
+      [prefix]
+      Gtk.Image {
+        icon-name: "object-select-symbolic";
+
+        styles [
+          "success",
+        ]
+      }
+    }
+  }
+
+  Adw.PreferencesGroup booking {
+    header-suffix: Gtk.Label amount {
+      valign: center;
+    };
+
+    Adw.ActionRow purpose {
+      title: _("Purpose");
+      subtitle-lines: 0;
+      use-markup: false;
+    }
+
+    $BhNextRow {
+      title: _("All details");
+      activated => $_onDetails();
+    }
+  }
+
+  // "Does this belong to that payment?" takes the place of confirming: yes or no is the decision.
+  Adw.Bin refund {}
+
+  Adw.PreferencesGroup reason {
+    title: _("To review");
+
+    header-suffix: $BhGlossaryHelp review_help {};
+
+    Adw.ActionRow guessed {
+      use-markup: false;
+      subtitle-lines: 0;
+
+      [prefix]
+      Gtk.Image {
+        icon-name: "dialog-question-symbolic";
+
+        styles [
+          "accent",
+        ]
+      }
+
+      [suffix]
+      $BhGlossaryHelp guess_help {}
+    }
+
+    Adw.ActionRow unknown {
+      title: _("No rule and no receipt");
+      subtitle: _("Neither a receipt nor a rule classifies this transaction — please mark it as a transfer.");
+      subtitle-lines: 0;
+
+      [prefix]
+      Gtk.Image {
+        icon-name: "dialog-warning-symbolic";
+
+        styles [
+          "warning",
+        ]
+      }
+    }
+  }
+
+  Gtk.Box actions {
+    orientation: vertical;
+    spacing: 6;
+
+    // Wraps where the room is short: on one line the three were wider than a phone, and "Confirm" was
+    // cut off at the edge.
+    Adw.WrapBox {
+      child-spacing: 10;
+      line-spacing: 6;
+      align: 1;
+
+      Gtk.Box {
+        hexpand: true;
+        halign: start;
+
+        styles [
+          "linked",
+        ]
+
+        Gtk.Button {
+          icon-name: "go-previous-symbolic";
+          tooltip-text: _("Previous transaction (←)");
+          clicked => $_onPrevious();
+        }
+
+        Gtk.Button {
+          icon-name: "go-next-symbolic";
+          tooltip-text: _("Next transaction (→)");
+          clicked => $_onNext();
+        }
+      }
+
+      Gtk.Button {
+        label: _("Mark as transfer");
+        clicked => $_onReclassify();
+
+        styles [
+          "pill",
+        ]
+      }
+
+      Gtk.Button confirm {
+        label: _("Confirm and continue");
+        clicked => $_onConfirm();
+
+        styles [
+          "suggested-action",
+          "pill",
+        ]
+      }
+    }
+
+    Gtk.Label {
+      label: _("Tip: ←/→ to browse · Enter confirms");
+      xalign: 1;
+
+      styles [
+        "dim-label",
+        "caption",
+      ]
+    }
+  }
+
+  Adw.StatusPage all_done {
+    icon-name: "object-select-symbolic";
+    title: _("All reviewed");
+    vexpand: true;
+
+    styles [
+      "compact",
+    ]
+
+    child: Gtk.Button {
+      label: _("All transactions");
+      halign: center;
+      clicked => $_onAllTransactions();
+
+      styles [
+        "pill",
+      ]
+    };
+  }
+}

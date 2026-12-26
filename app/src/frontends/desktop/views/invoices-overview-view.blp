@@ -2,7 +2,7 @@ using Gtk 4.0;
 using Adw 1;
 
 // "Overview" tab of the invoices hub: what was not sent, what is billed next, what is on no invoice yet
-// and what is owed. The groups are filled programmatically (see invoices-overview-view.ts).
+// and what is owed.
 template $BhInvoicesOverviewView: Adw.Bin {
   Gtk.Stack stack {
     Gtk.StackPage {
@@ -47,9 +47,86 @@ template $BhInvoicesOverviewView: Adw.Bin {
           margin-start: 16;
           margin-end: 16;
 
-          child: Gtk.Box content_box {
+          child: Gtk.Box {
             orientation: vertical;
             spacing: 24;
+
+            $BhKpiReihe kpis {}
+
+            Adw.PreferencesGroup unreadable {
+              title: _("Issued invoices");
+
+              $BhLeerHinweis problem {
+                icon-name: "dialog-warning-symbolic";
+                title: _("Invoices not available");
+
+                Gtk.Button {
+                  label: _("Try again");
+                  halign: center;
+                  margin-top: 6;
+                  clicked => $_onTryAgain();
+
+                  styles [
+                    "pill",
+                    "suggested-action",
+                  ]
+                }
+              }
+            }
+
+            Adw.PreferencesGroup never_sent {
+              title: _("No sending recorded");
+            }
+
+            Adw.PreferencesGroup recurring {
+              title: _("Next recurring invoices");
+
+              Adw.ActionRow nothing_due {
+                title: _("Nothing is due soon");
+
+                styles [
+                  "dim-label",
+                ]
+              }
+
+              Adw.ExpanderRow later {
+                title: _("Later");
+              }
+            }
+
+            Adw.PreferencesGroup to_bill {
+              title: _("Still to bill");
+              description: _("Recorded time that is on no invoice, and drafts that are not issued yet.");
+
+              Adw.ActionRow all_billed {
+                title: _("Everything is billed");
+
+                styles [
+                  "dim-label",
+                ]
+              }
+            }
+
+            Adw.PreferencesGroup presumably_paid {
+              title: _("Presumably already paid");
+              description: _("The bank shows the full amount, but the invoice still counts as unpaid. Mark it as paid.");
+            }
+
+            Adw.PreferencesGroup issued {
+              title: _("Sent and paid");
+
+              Adw.ActionRow none_open {
+                title: _("No sent invoice is open");
+
+                styles [
+                  "dim-label",
+                ]
+              }
+
+              Adw.ExpanderRow paid {
+                title: C_("invoice status", "Paid");
+              }
+            }
           };
         };
       };

@@ -33,7 +33,8 @@ import { loadUserSettings } from '../../../core/config/user-settings.ts';
 import { runAction } from '../../../core/commands/catalog/run.ts';
 import { defaultManifestPath } from '../../../core/paths.ts';
 import { ISSUES_URL } from '../constants.ts';
-import { assistantPrivacyShort, presentAssistantPrivacy } from './assistant-privacy.ts';
+import { assistantPrivacyShort } from './assistant-privacy.ts';
+import { BhAssistentDatenschutzDialog } from './assistent-datenschutz-dialog.ts';
 import { _, fmt } from '../i18n.ts';
 import { onNarrow } from '../widgets/narrow.ts';
 import { markup } from './util.ts';
@@ -179,7 +180,7 @@ export class BhWelcome extends Adw.Dialog {
     }
 
     private _onPrivacy(): void {
-        presentAssistantPrivacy(this);
+        new BhAssistentDatenschutzDialog().present(this);
     }
 
     private _onOpenFolder(): void {

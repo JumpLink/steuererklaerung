@@ -1,0 +1,44 @@
+using Gtk 4.0;
+using Adw 1;
+
+// One issued invoice. It opens the invoice.
+template $BhRechnungRow: Adw.ActionRow {
+  use-markup: false;
+  activatable: true;
+
+  [suffix]
+  Gtk.Label amount {
+    valign: center;
+
+    styles [
+      "numeric",
+    ]
+  }
+
+  [suffix]
+  Gtk.Label sending {
+    valign: center;
+
+    styles [
+      "caption",
+    ]
+  }
+
+  [suffix]
+  Gtk.Label status {
+    valign: center;
+
+    styles [
+      "caption",
+    ]
+  }
+
+  [suffix]
+  Gtk.Image {
+    icon-name: "go-next-symbolic";
+
+    styles [
+      "dim-label",
+    ]
+  }
+}

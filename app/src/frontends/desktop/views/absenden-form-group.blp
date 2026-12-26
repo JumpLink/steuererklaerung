@@ -1,0 +1,43 @@
+using Gtk 4.0;
+using Adw 1;
+// One return: what was frozen, whether a person released it, and what still keeps it from being sent.
+// The reasons and the actions are added below.
+template $BhAbsendenFormGroup: Adw.PreferencesGroup {
+  header-suffix: $BhStatusPill gate {};
+
+  Adw.ActionRow state {
+    title: _("State");
+    use-markup: false;
+    subtitle-lines: 0;
+
+    [suffix]
+    Gtk.Label state_word {
+      valign: center;
+    }
+  }
+
+  Adw.ActionRow release {
+    title: _("Release");
+    use-markup: false;
+    subtitle-lines: 0;
+
+    [suffix]
+    Gtk.Label release_word {
+      valign: center;
+    }
+  }
+
+  Adw.ActionRow unlocked {
+    title: _("Submission unlocked");
+
+    [prefix]
+    Gtk.Image {
+      icon-name: "object-select-symbolic";
+      valign: center;
+
+      styles [
+        "success",
+      ]
+    }
+  }
+}

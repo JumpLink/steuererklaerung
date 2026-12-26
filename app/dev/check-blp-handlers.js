@@ -57,12 +57,20 @@ function stripComments(source) {
     return source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
 }
 
+// The browser's own elements share some names with our widgets (`BhChart`) and are never in a template.
+const ELEMENTS = join(ROOT, 'frontends', 'web', 'client');
+
 /** Every widget class of ours: name → { file, body }. */
 const classes = new Map();
+/** GObject knows one class per name: registering a second one throws while the app starts. */
+const twice = [];
 for (const file of files(ROOT, '.ts')) {
+    if (file.startsWith(ELEMENTS)) continue;
     const code = readFileSync(file, 'utf-8');
     for (const match of code.matchAll(/^export class (Bh[A-Za-z0-9]*)/gm)) {
         const [body] = code.slice(match.index).split(/^\}/m);
+        const other = classes.get(match[1]);
+        if (other) twice.push(`${file}: \`${match[1]}\` is already the name of a class in ${other.file}`);
         classes.set(match[1], { file, body });
     }
 }
@@ -88,7 +96,7 @@ function unbuildable(name, code) {
     return null;
 }
 
-const problems = [];
+const problems = [...twice];
 for (const blp of files(ROOT, '.blp')) {
     const source = stripComments(readFileSync(blp, 'utf-8'));
     const handlers = new Set([...source.matchAll(HANDLER)].map((m) => m[1]));

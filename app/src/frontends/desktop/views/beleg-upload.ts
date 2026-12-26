@@ -211,7 +211,7 @@ export function presentUploadFailures(parent: Gtk.Widget, outcome: UploadOutcome
     const lines = outcome.failed.map((f) => `• ${f.filename}: ${f.reason}`).join('\n');
     const dialog = new Adw.AlertDialog({
         heading: outcome.stored > 0 ? _('Not all receipts could be saved') : _('Receipt could not be saved'),
-        body: markup(lines),
+        body: lines,
     });
     dialog.add_response('close', _('Close'));
     dialog.present(parent);

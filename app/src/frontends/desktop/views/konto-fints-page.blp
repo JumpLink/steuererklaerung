@@ -1,0 +1,111 @@
+using Gtk 4.0;
+using Adw 1;
+// What a bank asks for over FinTS.
+template $BhKontoFintsPage: Adw.NavigationPage {
+  title: "FinTS";
+
+  child: Adw.ToolbarView {
+    [top]
+    Adw.HeaderBar {}
+
+    content: Gtk.ScrolledWindow scroller {
+      hexpand: true;
+      vexpand: true;
+
+      child: Gtk.Box {
+        orientation: vertical;
+        spacing: 18;
+        margin-top: 12;
+        margin-bottom: 12;
+        margin-start: 16;
+        margin-end: 16;
+
+        Adw.PreferencesGroup {
+          title: _("Bank via FinTS/HBCI");
+          description: _(
+            "Your bank provides the bank code and FinTS URL; the product ID is the registration number issued for the access."
+          );
+
+          Adw.EntryRow bank {
+            title: _("Name (your choice)");
+          }
+
+          Adw.EntryRow url {
+            title: _("FinTS URL");
+          }
+
+          Adw.EntryRow blz {
+            title: _("Bank code (BLZ)");
+          }
+
+          Adw.EntryRow user_id {
+            title: _("User ID");
+          }
+
+          Adw.EntryRow product_id {
+            title: _("Product ID");
+          }
+
+          Adw.PasswordEntryRow pin {
+            title: "PIN";
+          }
+        }
+
+        Adw.Banner banner {
+          revealed: false;
+          use-markup: false;
+        }
+
+        Gtk.Label {
+          label: _("The PIN is stored in the local .env file — it never leaves this computer.");
+          wrap: true;
+          xalign: 0;
+
+          styles [
+            "dim-label",
+            "caption",
+          ]
+        }
+
+        // What is set there is not asked for here.
+        Adw.PreferencesGroup {
+          Adw.ActionRow {
+            title: _("Settings");
+            subtitle: _("Automatic sync and the connection test");
+            activatable: true;
+            activated => $_onSettings();
+
+            [prefix]
+            Gtk.Image {
+              icon-name: "preferences-system-symbolic";
+            }
+
+            [suffix]
+            Gtk.Image {
+              icon-name: "go-next-symbolic";
+            }
+          }
+        }
+      };
+    };
+
+    [bottom]
+    Gtk.Box {
+      halign: end;
+      margin-top: 10;
+      margin-bottom: 12;
+      margin-start: 12;
+      margin-end: 12;
+
+      Gtk.Button {
+        label: _("Next");
+        clicked => $_onNext();
+
+        styles [
+          "suggested-action",
+          "pill",
+        ]
+      }
+    }
+  };
+}

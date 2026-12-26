@@ -1,0 +1,81 @@
+using Gtk 4.0;
+using Adw 1;
+
+// Record an asset for the asset register.
+template $BhAnlagegutErfassenDialog: Adw.PreferencesDialog {
+  title: _("Record an asset");
+
+  Adw.PreferencesPage {
+    Adw.PreferencesGroup asset {
+      title: _("Asset");
+      description: _("Depreciable asset for the Anlage AVEÜR (straight-line AfA).");
+
+      Adw.EntryRow designation {
+        title: _("Designation");
+      }
+
+      Adw.EntryRow acquired {
+        title: _("Acquisition (YYYY-MM-DD)");
+      }
+
+      Adw.SpinRow cost {
+        title: _("Acquisition cost AHK (€)");
+
+        adjustment: Gtk.Adjustment {
+          lower: 0;
+          upper: 100000000;
+          step-increment: 0.01;
+          page-increment: 100;
+        };
+        digits: 2;
+      }
+
+      Adw.SpinRow life {
+        title: _("Useful life (years)");
+
+        adjustment: Gtk.Adjustment {
+          lower: 1;
+          upper: 100;
+          step-increment: 1;
+          page-increment: 5;
+        };
+        digits: 0;
+      }
+
+      Adw.SpinRow book_value {
+        title: _("Residual book value at 01.01. (€)");
+        subtitle: _("Book value at the start of the year — in the year of acquisition = AHK");
+
+        adjustment: Gtk.Adjustment {
+          lower: 0;
+          upper: 100000000;
+          step-increment: 0.01;
+          page-increment: 100;
+        };
+        digits: 2;
+      }
+
+      Adw.ComboRow kind {
+        title: _("Type");
+
+        model: Gtk.StringList {
+          strings [
+            _("Movable"),
+            _("Building"),
+          ]
+        };
+      }
+    }
+
+    Adw.PreferencesGroup {
+      Adw.ButtonRow record {
+        title: _("Record");
+        activated => $_onRecord();
+
+        styles [
+          "suggested-action",
+        ]
+      }
+    }
+  }
+}

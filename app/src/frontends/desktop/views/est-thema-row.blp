@@ -1,0 +1,31 @@
+using Gtk 4.0;
+using Adw 1;
+// One topic of the income tax return: what was entered, and what it changes in the tax.
+template $BhEstThemaRow: Adw.ExpanderRow {
+  use-markup: false;
+
+  [prefix]
+  Gtk.Image icon {
+    valign: center;
+  }
+
+  [suffix]
+  Gtk.Box {
+    orientation: vertical;
+    valign: center;
+
+    Gtk.Label amount {
+      xalign: 1;
+
+      styles [
+        "dim-label",
+        "caption",
+        "numeric",
+      ]
+    }
+
+    Gtk.Label impact {
+      valign: center;
+    }
+  }
+}

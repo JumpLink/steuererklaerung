@@ -23,7 +23,7 @@ import { BhAmountRow } from './amount-row.ts';
 import Template from './buchung-detail-inhalt.blp';
 import { showNote } from './herleitung-row.ts';
 import { herkunftNote } from './herkunft-note.ts';
-import { plainActionRow } from './plain-rows.ts';
+import { BhTextRow } from './text-row.ts';
 import { currentOperator } from './util.ts';
 import './wert-row.ts';
 import type { BhWertRow } from './wert-row.ts';
@@ -114,7 +114,7 @@ export class BhBuchungDetailInhalt extends Adw.Bin {
         this._reason.set_text(detail.decision?.note ?? row.provenance.note ?? '');
         this._no_decision.set_visible(detail.log.length === 0);
         for (const entry of [...detail.log].reverse())
-            this._log.add(plainActionRow({ title: decisionText(entry), subtitle: decisionFrom(entry) }));
+            this._log.add(new BhTextRow(decisionText(entry), decisionFrom(entry)));
     }
 
     private showBooking(): void {

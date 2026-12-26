@@ -1,0 +1,32 @@
+using Gtk 4.0;
+using Adw 1;
+// The arguments of a request in a box of their own: long ones scroll, none are cut off.
+template $BhArgumenteBox: Adw.Bin {
+  child: Gtk.ScrolledWindow {
+    focusable: true;
+    hscrollbar-policy: never;
+    overlay-scrolling: false;
+    propagate-natural-height: true;
+    max-content-height: 320;
+
+    styles [
+      "card",
+    ]
+
+    child: Gtk.Label words {
+      xalign: 0;
+      yalign: 0;
+      wrap: true;
+      wrap-mode: word_char;
+      margin-top: 12;
+      margin-bottom: 12;
+      margin-start: 12;
+      margin-end: 12;
+
+      styles [
+        "monospace",
+        "caption",
+      ]
+    };
+  };
+}

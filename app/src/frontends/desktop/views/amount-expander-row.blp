@@ -1,0 +1,16 @@
+using Gtk 4.0;
+using Adw 1;
+
+// A sum that unfolds into what it is made of. Its words are plain text.
+template $BhAmountExpanderRow: Adw.ExpanderRow {
+  use-markup: false;
+
+  [suffix]
+  Gtk.Label amount {
+    valign: center;
+
+    styles [
+      "numeric",
+    ]
+  }
+}

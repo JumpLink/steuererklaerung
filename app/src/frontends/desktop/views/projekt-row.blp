@@ -1,0 +1,42 @@
+using Gtk 4.0;
+using Adw 1;
+
+// One project: whose it is, what belongs to it, and what it brought this year.
+template $BhProjektRow: Adw.ActionRow {
+  use-markup: false;
+  activatable: true;
+
+  [prefix]
+  Adw.Avatar avatar {
+    size: 32;
+    show-initials: true;
+    valign: center;
+  }
+
+  [suffix]
+  Adw.WrapBox cluster {
+    child-spacing: 6;
+    line-spacing: 6;
+    align: 1;
+    valign: center;
+
+    Gtk.Label greeting {
+      valign: center;
+
+      styles [
+        "caption",
+        "dim-label",
+      ]
+    }
+
+    Gtk.Button {
+      label: _("Delete");
+      valign: center;
+      clicked => $_onDelete();
+
+      styles [
+        "flat",
+      ]
+    }
+  }
+}

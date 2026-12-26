@@ -1,10 +1,7 @@
 using Gtk 4.0;
 using Adw 1;
 
-// Auswertungen view body — the v2 design's single stacked screen: a KPI-card row, the monthly BWA
-// matrix, and the Einblicke card grid (no more BWA|Einblicke tabs). Static chrome + section
-// headings in Blueprint; the KPI cards, the matrix (Gtk.Grid) and the Einblicke cards are built
-// programmatically (see auswertungen-view.ts).
+// The reports: the figures of the year, the monthly BWA and the hints from it, one below the other.
 template $BhAuswertungenView: Adw.Bin {
   Gtk.Stack stack {
     Gtk.StackPage {
@@ -49,9 +46,7 @@ template $BhAuswertungenView: Adw.Bin {
           margin-start: 12;
           margin-end: 12;
 
-          Gtk.Box kpi_box {
-            orientation: vertical;
-          }
+          $BhKpiReihe kpis {}
 
           // ── BWA · monatlich ──────────────────────────────────
           Gtk.Label {
@@ -60,11 +55,7 @@ template $BhAuswertungenView: Adw.Bin {
             styles ["title-4"]
           }
 
-          // The monthly matrix can be wider than the window — on desktop it scrolls as one grid,
-          // on a phone the item column freezes and a chip row jumps the month scroll position.
-          Gtk.Box table_box {
-            orientation: vertical;
-          }
+          $BhBwaMatrix matrix {}
 
           // ── Einblicke ────────────────────────────────────────
           Gtk.Box {
@@ -81,7 +72,7 @@ template $BhAuswertungenView: Adw.Bin {
             Gtk.Label {
               label: _("Hints from your own numbers — not tax advice");
               xalign: 0;
-              // May wrap on a phone, still asks for one line — see wrappingLabel() in responsive.ts.
+              // May wrap on a phone, still asks for one line — see README.md, “wrap: true”.
               wrap: true;
               natural-wrap-mode: none;
               styles ["dim-label", "caption"]
@@ -90,7 +81,7 @@ template $BhAuswertungenView: Adw.Bin {
 
           // Not homogeneous: a card that lists its affected bookings is taller than a one-line tip,
           // and a homogeneous grid gave every card that height.
-          Gtk.FlowBox einblicke_box {
+          Gtk.FlowBox hints {
             selection-mode: none;
             homogeneous: false;
             min-children-per-line: 1;
@@ -98,6 +89,43 @@ template $BhAuswertungenView: Adw.Bin {
             column-spacing: 12;
             row-spacing: 12;
             activate-on-single-click: false;
+          }
+
+          // One column of the cards above: nothing is a result, too.
+          Gtk.FlowBox no_hints {
+            selection-mode: none;
+            homogeneous: false;
+            min-children-per-line: 1;
+            max-children-per-line: 3;
+            activate-on-single-click: false;
+
+            Gtk.Box {
+              valign: start;
+
+              styles [
+                "card",
+              ]
+
+              Gtk.Box {
+                spacing: 8;
+                margin-top: 14;
+                margin-bottom: 14;
+                margin-start: 16;
+                margin-end: 16;
+
+                Gtk.Image {
+                  icon-name: "object-select-symbolic";
+
+                  styles [
+                    "success",
+                  ]
+                }
+
+                Gtk.Label no_hints_text {
+                  xalign: 0;
+                }
+              }
+            }
           }
         };
       };

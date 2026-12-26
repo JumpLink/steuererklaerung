@@ -37,8 +37,8 @@ import { assistantToolWords, wordsForWrite } from '../../core/actions/assistant/
 import { errorText } from './error-text.ts';
 import { _, catalogueDir, fmt } from './i18n.ts';
 import { showToast } from './toast.ts';
-import { presentAssistantPrivacy } from './views/assistant-privacy.ts';
-import { presentConversations } from './views/assistant-conversations.ts';
+import { BhAssistentDatenschutzDialog } from './views/assistent-datenschutz-dialog.ts';
+import { BhGespraecheDialog } from './views/gespraeche-dialog.ts';
 import Template from './lotsman-panel.blp';
 
 // The chat speaks the domain `lotsman`; its catalogue lies beside ours.
@@ -73,7 +73,7 @@ export class BhLotsmanPanel extends Gtk.Box {
         add('new-chat', () => this.newChat());
         add('conversations', () => this.showConversations());
         add('providers', () => this.showProviders());
-        add('privacy', () => presentAssistantPrivacy(this));
+        add('privacy', () => new BhAssistentDatenschutzDialog().present(this));
         this.insert_action_group('assistant', actions);
     }
 
@@ -129,7 +129,7 @@ export class BhLotsmanPanel extends Gtk.Box {
     showConversations(): void {
         const embedded = this.embedded;
         if (!embedded) return;
-        presentConversations(this, embedded.sessions, {
+        new BhGespraecheDialog(embedded.sessions, {
             canOpen: () => embedded.chat !== null,
             open: (id) => {
                 const record = embedded.sessions.get(id);

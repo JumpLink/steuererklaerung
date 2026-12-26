@@ -1,0 +1,21 @@
+using Gtk 4.0;
+using Adw 1;
+// Which rule set the fields of a receipt. Hidden when none did.
+template $BhDokumentregelRow: Adw.ActionRow {
+  use-markup: false;
+  title-lines: 0;
+  subtitle-lines: 0;
+  visible: false;
+
+  [prefix]
+  Gtk.Image {
+    icon-name: "emblem-system-symbolic";
+
+    styles [
+      "dim-label",
+    ]
+  }
+
+  [suffix]
+  $BhGlossaryHelp help {}
+}

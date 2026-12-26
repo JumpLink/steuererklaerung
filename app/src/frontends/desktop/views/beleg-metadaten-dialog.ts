@@ -39,7 +39,8 @@ import { herkunftSatz, suggestDokumentMuster } from '../../../core/dokumentregel
 import { ACCOUNTING_CATEGORY_OPTIONS } from '../../../core/lib/select-field-constants.ts';
 import '../widgets/glossary-help.ts';
 import type { BhGlossaryHelp } from '../widgets/glossary-help.ts';
-import { rechnungsartRow } from './rechnungsart-row.ts';
+import './rechnungsart-row.ts';
+import type { BhRechnungsartRow } from './rechnungsart-row.ts';
 import { markup } from './util.ts';
 import { parseGermanInput } from '../../../core/lib/parsing.ts';
 import { _, fmt } from '../i18n.ts';
@@ -90,7 +91,7 @@ export class BhBelegMetadatenDialog extends Adw.Dialog {
                     'rule_help',
                     'origin_row',
                     'remember',
-                    'kind_group',
+                    'kind',
                     'rate',
                     'net',
                     'vat',
@@ -115,7 +116,7 @@ export class BhBelegMetadatenDialog extends Adw.Dialog {
     declare private _rule_help: BhGlossaryHelp;
     declare private _origin_row: Adw.ActionRow;
     declare private _remember: Adw.SwitchRow;
-    declare private _kind_group: Adw.PreferencesGroup;
+    declare private _kind: BhRechnungsartRow;
     declare private _rate: Adw.ComboRow;
     declare private _net: Adw.EntryRow;
     declare private _vat: Adw.EntryRow;
@@ -167,11 +168,7 @@ export class BhBelegMetadatenDialog extends Adw.Dialog {
             this._origin_row.set_title(markup(herkunftSatz(doc.ruleOrigin)));
             this._origin_row.set_visible(true);
         }
-        const kind = rechnungsartRow(doc);
-        if (kind) {
-            this._kind_group.add(kind);
-            this._kind_group.set_visible(true);
-        }
+        this._kind.fill(doc);
     }
 
     private fillFrom(doc: DmsDocument): void {

@@ -1,0 +1,29 @@
+using Gtk 4.0;
+
+// What went into one category, beside the largest one.
+template $BhKategorieZeile: Gtk.Box {
+  orientation: vertical;
+  spacing: 4;
+
+  Gtk.Box {
+    spacing: 8;
+
+    Gtk.Label category {
+      xalign: 0;
+      hexpand: true;
+      ellipsize: end;
+    }
+
+    Gtk.Label amount {
+      styles [
+        "numeric",
+        "dim-label",
+      ]
+    }
+  }
+
+  Gtk.LevelBar share {
+    min-value: 0;
+    max-value: 1;
+  }
+}

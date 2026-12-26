@@ -1,0 +1,20 @@
+using Gtk 4.0;
+using Adw 1;
+
+// A row of chips of which one is on. It may be as narrow as one chip and scrolls sideways then: a
+// Gtk.Stack measures every page it holds, so chips that insist on their width would set the minimum of
+// the whole window. The scrollbar is an overlay and takes no room.
+template $BhFilterChips: Adw.Bin {
+  child: Gtk.ScrolledWindow scroller {
+    hscrollbar-policy: automatic;
+    vscrollbar-policy: never;
+    propagate-natural-width: true;
+    valign: center;
+
+    child: Gtk.Box bar {
+      styles [
+        "linked",
+      ]
+    };
+  };
+}

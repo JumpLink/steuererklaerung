@@ -1,0 +1,104 @@
+using Gtk 4.0;
+using Adw 1;
+// What the Qonto API asks for.
+template $BhKontoQontoPage: Adw.NavigationPage {
+  title: "Qonto";
+
+  child: Adw.ToolbarView {
+    [top]
+    Adw.HeaderBar {}
+
+    content: Gtk.ScrolledWindow scroller {
+      hexpand: true;
+      vexpand: true;
+
+      child: Gtk.Box {
+        orientation: vertical;
+        spacing: 18;
+        margin-top: 12;
+        margin-bottom: 12;
+        margin-start: 16;
+        margin-end: 16;
+
+        Adw.PreferencesGroup {
+          title: _("Connect Qonto");
+          description: _("Login and secret key are in your Qonto account under Settings → API.");
+
+          Adw.EntryRow login {
+            title: _("Login");
+          }
+
+          Adw.PasswordEntryRow secret {
+            title: _("Secret key");
+          }
+
+          Adw.ComboRow environment {
+            title: _("Environment");
+
+            model: Gtk.StringList {
+              strings [
+                _("Production"),
+                "Staging",
+              ]
+            };
+          }
+        }
+
+        Adw.Banner banner {
+          revealed: false;
+          use-markup: false;
+        }
+
+        Gtk.Label {
+          label: _("The credentials are stored in the local .env file — they never leave this computer.");
+          wrap: true;
+          xalign: 0;
+
+          styles [
+            "dim-label",
+            "caption",
+          ]
+        }
+
+        // What is set there is not asked for here.
+        Adw.PreferencesGroup {
+          Adw.ActionRow {
+            title: _("Settings");
+            subtitle: _("How often transactions and invoices are fetched");
+            activatable: true;
+            activated => $_onSettings();
+
+            [prefix]
+            Gtk.Image {
+              icon-name: "preferences-system-symbolic";
+            }
+
+            [suffix]
+            Gtk.Image {
+              icon-name: "go-next-symbolic";
+            }
+          }
+        }
+      };
+    };
+
+    [bottom]
+    Gtk.Box {
+      halign: end;
+      margin-top: 10;
+      margin-bottom: 12;
+      margin-start: 12;
+      margin-end: 12;
+
+      Gtk.Button {
+        label: _("Next");
+        clicked => $_onNext();
+
+        styles [
+          "suggested-action",
+          "pill",
+        ]
+      }
+    }
+  };
+}

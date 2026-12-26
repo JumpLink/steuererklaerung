@@ -105,9 +105,11 @@ template $BhBelegMetadatenDialog: Adw.Dialog {
           }
         }
 
-        Adw.PreferencesGroup kind_group {
+        Adw.PreferencesGroup {
           title: _("Invoice type");
-          visible: false;
+          visible: bind kind.visible;
+
+          $BhRechnungsartRow kind {}
         }
 
         Adw.PreferencesGroup {

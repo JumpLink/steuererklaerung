@@ -1,0 +1,44 @@
+using Gtk 4.0;
+using Adw 1;
+
+// One asset. What it loses this year stands at the end of the line, everything else unfolds.
+template $BhAnlageRow: Adw.ExpanderRow {
+  use-markup: false;
+
+  [suffix]
+  Gtk.Label afa {
+    valign: center;
+
+    styles [
+      "numeric",
+    ]
+  }
+
+  $BhAmountRow cost {
+    title: _("Acquisition/production cost (AHK)");
+  }
+
+  $BhWertRow acquired {
+    title: _("Acquisition");
+  }
+
+  $BhWertRow life {
+    title: _("Useful life");
+  }
+
+  $BhAmountRow value_start {
+    title: _("Residual book value at 01.01.");
+  }
+
+  $BhAmountRow afa_row {
+    title: _("AfA for the year");
+  }
+
+  $BhAmountRow value_end {
+    title: _("Residual book value at 31.12.");
+  }
+
+  $BhWertRow paid_with {
+    title: _("Paid with");
+  }
+}

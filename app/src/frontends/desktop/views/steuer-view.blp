@@ -55,25 +55,194 @@ template $BhSteuerView: Adw.Bin {
               revealed: false;
             }
 
-            Adw.PreferencesGroup summary_group {}
+            // Each figure opens what it is made of.
+            Adw.PreferencesGroup summary_group {
+              description: _("Profit determination under §4 (3) EStG");
+
+              header-suffix: Gtk.Button euer_pdf {
+                icon-name: "document-save-symbolic";
+                tooltip-text: _("Save the check sheet as a PDF");
+                valign: center;
+                clicked => $_onEuerPdf();
+
+                styles [
+                  "flat",
+                ]
+              };
+
+              $BhAmountRow income_total {
+                title: _("Business income (net)");
+                activatable: true;
+                activated => $_onIncomeTotal();
+
+                [suffix]
+                Gtk.Image {
+                  icon-name: "go-next-symbolic";
+
+                  styles [
+                    "dim-label",
+                  ]
+                }
+              }
+
+              $BhAmountRow expense_total {
+                title: _("Business expenses (net)");
+                activatable: true;
+                activated => $_onExpenseTotal();
+
+                [suffix]
+                Gtk.Image {
+                  icon-name: "go-next-symbolic";
+
+                  styles [
+                    "dim-label",
+                  ]
+                }
+              }
+
+              $BhAmountRow profit {
+                title: _("Profit");
+                activatable: true;
+                activated => $_onProfit();
+
+                [suffix]
+                Gtk.Image {
+                  icon-name: "go-next-symbolic";
+
+                  styles [
+                    "dim-label",
+                  ]
+                }
+              }
+
+              $BhAmountRow vat_payable {
+                title: _("VAT payable");
+                activatable: true;
+                activated => $_onVatPayable();
+
+                [suffix]
+                Gtk.Image {
+                  icon-name: "go-next-symbolic";
+
+                  styles [
+                    "dim-label",
+                  ]
+                }
+              }
+            }
 
             Adw.PreferencesGroup income_group {
               title: _("Income");
               description: _("Business income by category");
+
+              $BhAmountRow income_sum {
+                title: _("Total income (net)");
+              }
             }
 
             Adw.PreferencesGroup expense_group {
               title: _("Expenses");
               description: _("Business expenses by category");
+
+              $BhAmountRow expense_sum {
+                title: _("Total expenses (net)");
+              }
             }
 
-            Adw.PreferencesGroup kennzahlen_group {}
+            Adw.PreferencesGroup {
+              title: _("Key figures");
 
-            Adw.PreferencesGroup uste_group {}
+              Adw.ExpanderRow kennzahlen {
+                title: _("Anlage EÜR key figures");
+                subtitle: _("best effort — check against the Anlage EÜR before filing");
+              }
+            }
 
-            Adw.PreferencesGroup gewst_group {}
+            Adw.PreferencesGroup uste_group {
+              header-suffix: Gtk.Button {
+                icon-name: "document-save-symbolic";
+                tooltip-text: _("Save the check sheet as a PDF");
+                valign: center;
+                clicked => $_onUstePdf();
 
-            Adw.PreferencesGroup fest_group {}
+                styles [
+                  "flat",
+                ]
+              };
+
+              $BhAmountRow uste_payable {
+                title: _("VAT payable (year)");
+              }
+
+              $BhAmountRow uste_prepaid {
+                title: _("− prepayments filed");
+              }
+
+              // A final payment or a refund, by its sign.
+              $BhAmountRow uste_closing {}
+
+              $BhAmountRow uste_reverse {
+                title: _("§13b VAT owed (neutral for the payable)");
+              }
+            }
+
+            Adw.PreferencesGroup gewst_group {
+              title: _("Gewerbesteuer (GewSt 1 A)");
+
+              header-suffix: Gtk.Button {
+                icon-name: "document-save-symbolic";
+                tooltip-text: _("Save the check sheet as a PDF");
+                valign: center;
+                clicked => $_onGewstPdf();
+
+                styles [
+                  "flat",
+                ]
+              };
+
+              $BhAmountRow gewst_income {
+                title: _("Trade income (rounded down)");
+              }
+
+              $BhAmountRow gewst_base {
+                title: _("Tax base amount");
+              }
+
+              // The usual case for a small business, so it reads as something good.
+              Adw.ActionRow gewst_below {
+                title: _("Below the allowance");
+                subtitle: _("Base amount 0 € — the return is filed anyway");
+
+                [prefix]
+                Gtk.Image {
+                  icon-name: "object-select-symbolic";
+                  valign: center;
+
+                  styles [
+                    "success",
+                  ]
+                }
+              }
+            }
+
+            Adw.PreferencesGroup fest_group {
+              title: _("Feststellung (GbR)");
+
+              header-suffix: Gtk.Button {
+                icon-name: "document-save-symbolic";
+                tooltip-text: _("Save the check sheet as a PDF");
+                valign: center;
+                clicked => $_onFestPdf();
+
+                styles [
+                  "flat",
+                ]
+              };
+
+              $BhAmountRow fest_total {
+                title: _("Income from a trade or business");
+              }
+            }
           };
         };
       };

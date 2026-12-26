@@ -1,0 +1,19 @@
+using Gtk 4.0;
+using Adw 1;
+// Asks for the PIN of the certificate, to keep it in the keyring.
+template $BhEricPinDialog: Adw.AlertDialog {
+  heading: _("Store certificate PIN");
+  close-response: "cancel";
+  default-response: "save";
+
+  responses [
+    cancel: _("Cancel"),
+    save: _("Save") suggested,
+  ]
+
+  extra-child: Adw.PreferencesGroup {
+    Adw.PasswordEntryRow pin {
+      title: _("Certificate PIN");
+    }
+  };
+}

@@ -1,0 +1,67 @@
+using Gtk 4.0;
+using Adw 1;
+
+// One entry in fixed columns: start, words, duration, status, edit, delete. One that is on an invoice
+// keeps its buttons, only pale, so that no column moves between two rows.
+template $BhZeitRow: Adw.ActionRow {
+  use-markup: false;
+
+  [prefix]
+  Gtk.Label start {
+    width-chars: 5;
+    valign: center;
+
+    styles [
+      "numeric",
+      "dim-label",
+    ]
+  }
+
+  [suffix]
+  Adw.WrapBox cluster {
+    child-spacing: 6;
+    line-spacing: 6;
+    align: 1;
+    valign: center;
+
+    Gtk.Label duration {
+      valign: center;
+
+      styles [
+        "numeric",
+      ]
+    }
+
+    Gtk.Label status {
+      width-chars: 11;
+      xalign: 0.5;
+      valign: center;
+
+      styles [
+        "caption",
+      ]
+    }
+
+    Gtk.Button edit {
+      icon-name: "document-edit-symbolic";
+      tooltip-text: _("Assign project");
+      valign: center;
+      clicked => $_onEdit();
+
+      styles [
+        "flat",
+      ]
+    }
+
+    Gtk.Button delete {
+      icon-name: "user-trash-symbolic";
+      tooltip-text: _("Delete entry");
+      valign: center;
+      clicked => $_onDelete();
+
+      styles [
+        "flat",
+      ]
+    }
+  }
+}

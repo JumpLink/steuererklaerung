@@ -1,0 +1,19 @@
+using Gtk 4.0;
+using Adw 1;
+// Give an entity another display name.
+template $BhEntityUmbenennenDialog: Adw.AlertDialog {
+  heading: _("Rename entity");
+  default-response: "save";
+  close-response: "cancel";
+
+  responses [
+    cancel: _("Cancel"),
+    save: _("Rename") suggested,
+  ]
+
+  extra-child: Adw.PreferencesGroup {
+    Adw.EntryRow new_name {
+      title: _("Name");
+    }
+  };
+}

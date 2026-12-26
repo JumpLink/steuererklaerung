@@ -1,0 +1,52 @@
+using Gtk 4.0;
+using Adw 1;
+// Shows the code another device enters, until it is used or has expired.
+template $BhPairingCodeDialog: Adw.Dialog {
+  title: _("Pairing code");
+  content-width: 420;
+  content-height: 620;
+  closed => $_onClosed();
+
+  child: Adw.ToolbarView {
+    [top]
+    Adw.HeaderBar {}
+
+    content: Adw.StatusPage page {
+      title: _("Pair a device");
+      description: _("The code is on its way …");
+
+      child: Gtk.Box content {
+        orientation: vertical;
+
+        Adw.Spinner spinner {
+          width-request: 32;
+          height-request: 32;
+          halign: center;
+        }
+
+        Gtk.Box code_box {
+          orientation: vertical;
+          spacing: 18;
+          visible: false;
+
+          Gtk.Picture qr {
+            width-request: 280;
+            height-request: 280;
+            halign: center;
+            alternative-text: _("Pairing code as a QR code");
+          }
+
+          Gtk.Button {
+            label: _("Copy code");
+            halign: center;
+            clicked => $_onCopy();
+
+            styles [
+              "pill",
+            ]
+          }
+        }
+      };
+    };
+  };
+}

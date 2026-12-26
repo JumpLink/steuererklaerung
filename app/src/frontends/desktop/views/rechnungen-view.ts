@@ -1,14 +1,13 @@
 /**
  * <BhRechnungenView> — the Rechnungen view.
  *
- * Mirrors the web bh-rechnungen-view: the recurring-invoice reminders (overdue · due-soon ·
- * upcoming) and the full list of issued invoices from the entity's back-end. The recurring part is
- * a synchronous local read (rendered at once); the issued list is an outbound fetch (Qonto), loaded
- * async into its own group with its own loading/error state. Draft creation (a write) is deferred.
+ * The recurring-invoice reminders (overdue · due-soon · upcoming) and the full list of issued invoices
+ * from the entity's back-end. The recurring part is a synchronous local read (rendered at once); the
+ * issued list is an outbound fetch (Qonto), loaded into its own group with its own loading and error row.
  */
 
 import Adw from '@girs/adw-1';
-import Gtk from '@girs/gtk-4.0';
+import type Gtk from '@girs/gtk-4.0';
 import GObject from '@girs/gobject-2.0';
 
 import Template from './rechnungen-view.blp';
@@ -23,32 +22,33 @@ import {
     selectInvoicesForYear,
 } from '../../../core/presenters/rechnungen.ts';
 import type { AppEntity } from '../entities.ts';
-import { deDate, eur } from '../../../core/lib/format.ts';
+import { eur } from '../../../core/lib/format.ts';
 import { loadRecurringInvoices } from '../../../core/config/index.ts';
 import { loadEntityMailStatus, withLegacySent } from '../../../core/actions/send-invoice-email.ts';
 import type { InvoiceMailRecord } from '@steuererklaerung/store';
-import { type DisplayInvoiceStatus, displayInvoiceStatus, invoiceStatusLabel } from '../../../core/invoices/status.ts';
+import { type DisplayInvoiceStatus, displayInvoiceStatus } from '../../../core/invoices/status.ts';
 import { runAction } from '../../../core/commands/catalog/run.ts';
 import type { CreateRecurringResult } from '../../../core/actions/recurring-invoices.ts';
 import { listSchedules } from '../../../core/actions/recurring-schedules.ts';
 import type { RecurringInvoice } from '../../../core/config/schema/recurring.ts';
 import { BhWiederkehrendDialog } from './wiederkehrend-dialog.ts';
-import { GroupRows, LoadToken, amountLabel, emptyState, kpiFlow, loadIntoStack, markup } from './util.ts';
+import { GroupRows, LoadToken, loadIntoStack, markup } from './util.ts';
+import './kpi-reihe.ts';
+import type { BhKpiReihe } from './kpi-reihe.ts';
+import './leer-hinweis.ts';
+import type { BhLeerHinweis } from './leer-hinweis.ts';
+import { BhRechnungRow, type InvoiceSending } from './rechnung-row.ts';
+import { BhWiederkehrendRow } from './wiederkehrend-row.ts';
 import { BhRechnungDetailDialog } from './rechnung-detail-dialog.ts';
 import { BhRechnungVersandDialog } from './rechnung-versand-dialog.ts';
 import { BhRechnungFormDialog } from './rechnung-form-dialog.ts';
 import { errorDialog } from './dialogs.ts';
 import { showToast } from '../toast.ts';
-import {
-    boundRowText,
-    chipScroller,
-    hideOnPhone,
-    pinnableCluster,
-    rowActions,
-    wrapButtonLabel,
-} from '../widgets/responsive.ts';
+import '../widgets/filter-chips.ts';
+import type { BhFilterChips } from '../widgets/filter-chips.ts';
+import { hideOnPhone } from '../widgets/responsive.ts';
 import { onNarrow } from '../widgets/narrow.ts';
-import { phoneSubtitleLines, recurringSummaryParts } from '../widgets/phone-rules.ts';
+import { recurringSummaryParts } from '../widgets/phone-rules.ts';
 import { headerActionsChanged } from '../widgets/header-actions.ts';
 import { BhAiJobDialog } from '../widgets/ai-job-dialog.ts';
 import { aiJobSummaryLines } from '../widgets/ai-job-summary.ts';
@@ -58,24 +58,6 @@ import { errorText } from '../error-text.ts';
 import { confirmDialog } from './dialogs.ts';
 import { extractInvoiceFields } from '../../../core/actions/paperless/extract-invoice.ts';
 import { loadPaperlessConfig } from '../../../core/config/index.ts';
-
-/** Status label + colour class for a recurring reminder. */
-const DUE_META: Record<string, { label: string; css: string }> = {
-    overdue: { label: _p('recurring status', 'overdue'), css: 'error' },
-    'due-soon': { label: _p('recurring status', 'due soon'), css: 'warning' },
-    upcoming: { label: _p('recurring status', 'planned'), css: 'dim-label' },
-    paused: { label: _p('recurring status', 'paused'), css: 'dim-label' },
-    cancelled: { label: _p('recurring status', 'cancelled'), css: 'dim-label' },
-};
-
-/** GTK css class per normalized display status (shared vocabulary from invoices/status.ts). */
-const STATUS_CSS: Record<DisplayInvoiceStatus, string> = {
-    draft: 'dim-label',
-    open: 'warning',
-    overdue: 'error',
-    paid: 'success',
-    cancelled: 'dim-label',
-};
 
 /** Filter chips over the issued-invoice list. */
 const FILTERS: { key: 'all' | DisplayInvoiceStatus; label: string }[] = [
@@ -92,10 +74,20 @@ export class BhRechnungenView extends Adw.Bin {
     declare private _stack: Gtk.Stack;
     declare private _error_page: Adw.StatusPage;
     declare private _notice_page: Adw.StatusPage;
-    declare private _kpi_box: Gtk.Box;
+    declare private _kpis: BhKpiReihe;
     declare private _recurring_group: Adw.PreferencesGroup;
+    declare private _no_recurring: BhLeerHinweis;
+    declare private _recurring_fold: Adw.ExpanderRow;
     declare private _invoices_toolbar: Gtk.Box;
+    declare private _filters: BhFilterChips;
+    declare private _invoices_actions: Gtk.Box;
+    declare private _create: Gtk.Button;
+    declare private _extract: Gtk.Button;
     declare private _invoices_group: Adw.PreferencesGroup;
+    declare private _invoices_loading: Adw.ActionRow;
+    declare private _invoices_failed: Adw.ActionRow;
+    declare private _nothing_here: BhLeerHinweis;
+    declare private _nothing_yet: BhLeerHinweis;
 
     static {
         GObject.registerClass(
@@ -107,10 +99,20 @@ export class BhRechnungenView extends Adw.Bin {
                     'stack',
                     'error_page',
                     'notice_page',
-                    'kpi_box',
+                    'kpis',
                     'recurring_group',
+                    'no_recurring',
+                    'recurring_fold',
                     'invoices_toolbar',
+                    'filters',
+                    'invoices_actions',
+                    'create',
+                    'extract',
                     'invoices_group',
+                    'invoices_loading',
+                    'invoices_failed',
+                    'nothing_here',
+                    'nothing_yet',
                 ],
             },
             this,
@@ -122,6 +124,7 @@ export class BhRechnungenView extends Adw.Bin {
     /** STEUER_APP_INVOICE_DETAIL fires once, not on every reload the dialog triggers. */
     private detailHookDone = false;
     private readonly recurring: GroupRows;
+    private readonly folded: GroupRows;
     private readonly invoices: GroupRows;
     private readonly aiJobDialog = new BhAiJobDialog();
     private entity: AppEntity | null = null;
@@ -135,8 +138,6 @@ export class BhRechnungenView extends Adw.Bin {
     /** Latest mail attempt per invoice id, for the list badge. */
     private mailStatus = new Map<string, InvoiceMailRecord>();
     private filter: 'all' | DisplayInvoiceStatus = 'all';
-    /** The status chips, so the empty state can put them back to "Alle". */
-    private filterButtons: Gtk.ToggleButton[] = [];
     // Recomputed on read, not cached at construction, so a long-running session that crosses
     // midnight derives "überfällig" against the current day (matches rechnung-detail-dialog).
     private get today(): string {
@@ -144,18 +145,23 @@ export class BhRechnungenView extends Adw.Bin {
     }
 
     /**
-     * One per visible row, kept per list because the two lists are cleared independently — the
-     * breakpoint flips them all, see boundRowText().
+     * The rows on screen. Every fill makes new ones, and `current-breakpoint` fires only when the width
+     * crosses 450 px, so the view tells its rows instead of each of them listening.
      */
-    private readonly textPins: Record<'recurring' | 'invoices', ((narrow: boolean) => void)[]> = {
-        recurring: [],
-        invoices: [],
-    };
+    private recurringRows: BhWiederkehrendRow[] = [];
+    private invoiceRows: BhRechnungRow[] = [];
 
     constructor() {
         super();
         this.recurring = new GroupRows(this._recurring_group);
+        this.folded = new GroupRows(this._recurring_fold);
         this.invoices = new GroupRows(this._invoices_group);
+        this._filters.fill(FILTERS, this.filter, (key) => {
+            this.filter = key;
+            this.renderInvoices();
+        });
+        // On a phone the chips have the row to themselves; the buttons are in the header bar.
+        hideOnPhone(this._invoices_actions);
         // The window's width, not the pane's: the recurring block folds into one expander row on a
         // phone, and a desktop window with a narrow content pane must keep the group.
         onNarrow(this, (narrow) => {
@@ -163,25 +169,13 @@ export class BhRechnungenView extends Adw.Bin {
             this.phone = narrow;
             if (this.recurringEntries) this.fillRecurring(this.recurringEntries);
         });
-        // Both lists are rebuilt on every reload, so the switch is re-applied per row rather than
-        // connected once: `current-breakpoint` fires only when the width crosses 450 px, and a row
-        // built afterwards would never hear it (same reasoning as laufende-kosten-view).
         this._breakpoint_bin.connect('notify::current-breakpoint', () => {
-            for (const list of Object.values(this.textPins)) for (const pin of list) pin(this.narrow);
+            for (const row of [...this.recurringRows, ...this.invoiceRows]) row.setNarrow(this.narrow);
         });
     }
 
     private get narrow(): boolean {
         return this._breakpoint_bin.get_current_breakpoint() !== null;
-    }
-
-    /** Bound a row's text and register the switch, in the view's current width state. */
-    private pinRowText(list: 'recurring' | 'invoices', row: Adw.ActionRow): void {
-        // Cap the subtitle at two lines on a phone so a long description does not make the row
-        // taller than the content is worth; the desktop keeps one line so the suffix cluster fits.
-        const pin = boundRowText(row, { narrowSubtitleLines: phoneSubtitleLines(true) });
-        pin(this.narrow);
-        this.textPins[list].push(pin);
     }
 
     reload(entity: AppEntity, year: number): void {
@@ -232,60 +226,35 @@ export class BhRechnungenView extends Adw.Bin {
 
     private fillRecurring(entries: RecurringDueEntry[]): void {
         this.recurringEntries = entries;
-        this.recurring.clear();
-        // The rows are gone, so are their pins — recurringRow() registers the new ones.
-        this.textPins.recurring.length = 0;
+        const total = entries.length;
         const overdue = entries.filter((e) => e.status === 'overdue').length;
         const soon = entries.filter((e) => e.status === 'due-soon').length;
-        const collapse = this.phone && entries.length > 0;
-        this._recurring_group.set_description(
-            collapse
-                ? null
-                : entries.length
-                  ? fmt(_('{overdue} overdue · {soon} due soon · {total} total'), {
-                        overdue,
-                        soon,
-                        total: entries.length,
-                    })
-                  : _('none recorded'),
-        );
-        if (entries.length === 0) {
-            this.recurring.add(
-                emptyState({
-                    icon: 'view-refresh-symbolic',
-                    title: _('No recurring invoices'),
-                    description: _(
-                        'What is billed the same every year or month — hosting, maintenance, ' +
-                            'rent — is set up here once and then reminds you by itself.',
-                    ),
-                    action: { label: _('Add recurring invoice'), run: () => this.editSchedule(null) },
-                }),
-            );
-            return;
-        }
-        if (!collapse) {
-            for (const e of entries) this.recurring.add(this.recurringRow(e));
-            return;
-        }
+        this.recurringRows = entries.map((e) => this.recurringRow(e));
         // On a phone the block is one row titled with its summary, so the page opens on the invoice
         // list instead of two draft buttons.
+        const fold = this.phone && total > 0;
+        this.recurring.fill(fold ? [] : this.recurringRows);
+        this.folded.fill(fold ? this.recurringRows : []);
+        this._recurring_fold.set_visible(fold);
+        this._no_recurring.set_visible(total === 0);
+        const summary = total
+            ? fmt(_('{overdue} overdue · {soon} due soon · {total} total'), { overdue, soon, total })
+            : _('none recorded');
+        this._recurring_group.set_description(fold ? null : summary);
         const labels = {
             overdue: (n: number) => fmt(_('{n} overdue'), { n }),
             soon: (n: number) => fmt(_('{n} due soon'), { n }),
             total: (n: number) => fmt(_('{n} total'), { n }),
         };
-        const expander = new Adw.ExpanderRow({
-            title: markup(
-                recurringSummaryParts(overdue, soon, entries.length)
-                    .map((p) => labels[p.kind](p.n))
-                    .join(' · '),
-            ),
-        });
+        const parts = recurringSummaryParts(overdue, soon, total).map((p) => labels[p.kind](p.n));
+        this._recurring_fold.set_title(markup(parts.join(' · ')));
         // Dev/testing hook: screenshot the expanded state of the recurring block without having to
         // synthesise a tap through the devtools control plane.
-        if (process.env.STEUER_APP_EXPAND_RECURRING === '1') expander.set_expanded(true);
-        for (const e of entries) expander.add_row(this.recurringRow(e));
-        this.recurring.add(expander);
+        if (process.env.STEUER_APP_EXPAND_RECURRING === '1') this._recurring_fold.set_expanded(true);
+    }
+
+    private _onNewSchedule(): void {
+        this.editSchedule(null);
     }
 
     /**
@@ -312,51 +281,12 @@ export class BhRechnungenView extends Adw.Bin {
         dialog.present(this);
     }
 
-    private recurringRow(e: RecurringDueEntry): Adw.ActionRow {
-        const meta = DUE_META[e.status] ?? DUE_META.upcoming;
-        const when =
-            e.daysUntilDue < 0
-                ? fmt(_n('{n} day overdue', '{n} days overdue', Math.abs(e.daysUntilDue)), {
-                      n: Math.abs(e.daysUntilDue),
-                  })
-                : e.daysUntilDue === 0
-                  ? _('today')
-                  : fmt(_n('in {n} day', 'in {n} days', e.daysUntilDue), { n: e.daysUntilDue });
-        const what = e.description || e.domains.join(', ') || e.customer;
-        const sub = [
-            what,
-            fmt(_('due {date} ({when})'), { date: deDate(e.dueDate), when }),
-            e.lastInvoiceNumber ? fmt(_('last {number}'), { number: e.lastInvoiceNumber }) : null,
-        ].filter(Boolean);
-        const row = new Adw.ActionRow({ title: markup(e.customer), subtitle: markup(sub.join(' · ')) });
-        this.pinRowText('recurring', row);
-        // Amount, badge and the two buttons as one wrapping cluster — see rowActions().
-        const actions = rowActions([amountLabel(eur(e.totals.gross)), this.badge(meta.label, meta.css)]);
-        row.add_suffix(actions);
-        // On a phone the two buttons fold into one overflow menu, see phoneRowActions().
-        const pin = pinnableCluster(actions);
-        pin(this.narrow);
-        this.textPins.recurring.push(pin);
-        // A paused/cancelled schedule stays read-only; the rest get a one-click "draft from template"
-        // button. This uses the recurring path (createRecurringInvoiceDraft → provider.createDraft
-        // directly), so it works for the Qonto back-end too — unlike the form-based "Neue Rechnung",
-        // which the createForm capability gates off for Qonto. So gate on status, not capabilities.
-        if (e.status !== 'paused' && e.status !== 'cancelled') {
-            const btn = new Gtk.Button({
-                label: _('Create draft'),
-                cssClasses: ['suggested-action'],
-                valign: Gtk.Align.CENTER,
-            });
-            btn.connect('clicked', () => void this.createDraftFromRecurring(e, btn));
-            actions.append(wrapButtonLabel(btn));
-        }
-        // Every schedule is editable, including a paused one — pausing is how you park something
-        // you intend to come back to, and coming back means changing it.
-        const edit = new Gtk.Button({ iconName: 'document-edit-symbolic', valign: Gtk.Align.CENTER });
-        edit.add_css_class('flat');
-        edit.set_tooltip_text(_('Edit recurring item'));
-        edit.connect('clicked', () => this.editSchedule(e.id));
-        actions.append(edit);
+    private recurringRow(e: RecurringDueEntry): BhWiederkehrendRow {
+        const row = new BhWiederkehrendRow(e, {
+            draft: () => void this.createDraftFromRecurring(e, row),
+            edit: () => this.editSchedule(e.id),
+        });
+        row.setNarrow(this.narrow);
         return row;
     }
 
@@ -366,10 +296,9 @@ export class BhRechnungenView extends Adw.Bin {
      * one-tap-reversible edit — so we confirm with a plain toast (draft number when the back-end
      * assigned one) and refresh both the reminders (rolled-forward due date) and the issued list.
      */
-    private async createDraftFromRecurring(e: RecurringDueEntry, btn: Gtk.Button): Promise<void> {
+    private async createDraftFromRecurring(e: RecurringDueEntry, row: BhWiederkehrendRow): Promise<void> {
         if (!this.entity) return;
-        btn.set_sensitive(false);
-        btn.set_label(_('Creating draft …'));
+        row.setDrafting(true);
         try {
             const result = (await runAction(
                 'create_recurring_invoice_draft',
@@ -381,19 +310,18 @@ export class BhRechnungenView extends Adw.Bin {
                     ? fmt(_('Draft {number} created'), { number: result.draft.number })
                     : _('Draft created'),
             );
-            // fillRecurring rebuilds the rows (this button included); safe — nothing touches btn after.
+            // fillRecurring rebuilds the rows (this one included); safe — nothing touches it after.
             this.fillRecurring(loadRecurring(this.entity.id));
             this.loadInvoices(this.entity);
         } catch (err) {
-            btn.set_sensitive(true);
-            btn.set_label(_('Create draft'));
+            row.setDrafting(false);
             await errorDialog(this, _('Draft failed'), errorText(err));
         }
     }
 
     private loadInvoices(entity: AppEntity): void {
-        this.invoices.clear();
-        this.invoices.add(new Adw.ActionRow({ title: _('Loading invoices from the back end …') }));
+        this.showInvoices([]);
+        this._invoices_loading.set_visible(true);
         const token = this.invoicesToken.next();
         loadOutgoingInvoices(entity.id)
             .then((list) => {
@@ -421,13 +349,9 @@ export class BhRechnungenView extends Adw.Bin {
             })
             .catch((err: unknown) => {
                 if (token !== this.invoicesToken.current) return;
-                this.invoices.clear();
-                this.invoices.add(
-                    new Adw.ActionRow({
-                        title: _('Invoices not available'),
-                        subtitle: markup(errorText(err)),
-                    }),
-                );
+                this.showInvoices([]);
+                this._invoices_failed.set_visible(true);
+                this._invoices_failed.set_subtitle(markup(errorText(err)));
             });
     }
 
@@ -477,25 +401,14 @@ export class BhRechnungenView extends Adw.Bin {
         this.allInvoices = selectInvoicesForYear(list, this.year, this.today);
         this.mailStatus = this.loadMailStatus(list);
         this.fillKpis();
-        // Above the group, not in its header — see the comment on invoices_toolbar in the .blp.
-        let child = this._invoices_toolbar.get_first_child();
-        while (child) {
-            const next = child.get_next_sibling();
-            this._invoices_toolbar.remove(child);
-            child = next;
-        }
-        this._invoices_toolbar.append(this.buildHeaderSuffix());
+        this._create.set_visible(Boolean(this.capabilities?.createForm));
+        this._extract.set_visible(this.paperlessReady);
+        this._invoices_toolbar.set_visible(true);
         this.renderInvoices();
     }
 
     /** Design: lead the view with a KPI-card row — open / overdue / paid totals. */
     private fillKpis(): void {
-        let child = this._kpi_box.get_first_child();
-        while (child) {
-            const next = child.get_next_sibling();
-            this._kpi_box.remove(child);
-            child = next;
-        }
         const sum = (pred: (d: DisplayInvoiceStatus) => boolean): { total: number; count: number } => {
             let total = 0;
             let count = 0;
@@ -509,27 +422,26 @@ export class BhRechnungenView extends Adw.Bin {
         const open = sum((d) => d === 'open' || d === 'overdue');
         const overdue = sum((d) => d === 'overdue');
         const paid = sum((d) => d === 'paid');
-        this._kpi_box.append(
-            kpiFlow([
-                {
-                    label: _p('invoice status', 'Open'),
-                    value: eur(open.total),
-                    sub: fmt(_n('{n} invoice', '{n} invoices', open.count), { n: open.count }),
-                },
-                {
-                    label: _p('invoice status', 'Overdue'),
-                    value: eur(overdue.total),
-                    accent: overdue.total > 0 ? 'error' : undefined,
-                    sub: fmt(_n('{n} invoice', '{n} invoices', overdue.count), { n: overdue.count }),
-                },
-                {
-                    label: _p('invoice status', 'Paid'),
-                    value: eur(paid.total),
-                    accent: 'success',
-                    sub: fmt(_n('{n} invoice', '{n} invoices', paid.count), { n: paid.count }),
-                },
-            ]),
-        );
+        const invoiceCount = (n: number): string => fmt(_n('{n} invoice', '{n} invoices', n), { n });
+        this._kpis.fill([
+            {
+                label: _p('invoice status', 'Open'),
+                value: eur(open.total),
+                sub: invoiceCount(open.count),
+            },
+            {
+                label: _p('invoice status', 'Overdue'),
+                value: eur(overdue.total),
+                accent: overdue.total > 0 ? 'error' : undefined,
+                sub: invoiceCount(overdue.count),
+            },
+            {
+                label: _p('invoice status', 'Paid'),
+                value: eur(paid.total),
+                accent: 'success',
+                sub: invoiceCount(paid.count),
+            },
+        ]);
     }
 
     /**
@@ -551,32 +463,16 @@ export class BhRechnungenView extends Adw.Bin {
         return actions;
     }
 
-    /** The invoices-group header suffix: the status filter + capability-gated action buttons. */
-    private buildHeaderSuffix(): Gtk.Box {
-        const box = new Gtk.Box({ spacing: 8, valign: Gtk.Align.CENTER });
-        box.append(chipScroller(this.buildFilterToggle()));
-        if (this.capabilities?.createForm) {
-            const btn = new Gtk.Button({
-                label: _('New invoice'),
-                cssClasses: ['suggested-action'],
-                valign: Gtk.Align.CENTER,
-            });
-            btn.connect('clicked', () => this.newInvoice());
-            // The chips have the row to themselves on a phone; the button is in the header bar.
-            box.append(hideOnPhone(wrapButtonLabel(btn)));
-        }
-        if (this.paperlessReady) {
-            const extract = new Gtk.Button({
-                label: _('Extract invoice fields'),
-                iconName: 'document-edit-symbolic',
-                valign: Gtk.Align.CENTER,
-            });
-            extract.add_css_class('flat');
-            extract.set_tooltip_text(_('Extract invoice fields from outgoing invoices with AI'));
-            extract.connect('clicked', () => this.extractOutgoingInvoiceFields());
-            box.append(hideOnPhone(wrapButtonLabel(extract)));
-        }
-        return box;
+    private _onExtract(): void {
+        void this.extractOutgoingInvoiceFields();
+    }
+
+    private _onNewInvoice(): void {
+        this.newInvoice();
+    }
+
+    private _onShowAll(): void {
+        this._filters.select('all');
     }
 
     /** Run AI extraction over outgoing invoices. */
@@ -609,101 +505,34 @@ export class BhRechnungenView extends Adw.Bin {
         form.open(this, this.entity, null, () => this.entity && this.loadInvoices(this.entity));
     }
 
-    /**
-     * Back to "Alle" — the status-filter empty state's way out. Activates the chip so the buttons
-     * cannot disagree with the state, then renders unconditionally: an ALREADY-active toggle emits
-     * no `toggled`, so relying on the signal would leave the list untouched.
-     */
-    private resetInvoiceFilter(): void {
-        this.filterButtons[0]?.set_active(true);
-        this.filter = 'all';
-        this.renderInvoices();
-    }
-
     /** Render the invoice rows for the active filter. */
     private renderInvoices(): void {
-        this.invoices.clear();
-        this.textPins.invoices.length = 0;
         const shown = this.allInvoices.filter((i) => this.filter === 'all' || this.dispStatus(i) === this.filter);
         this._invoices_group.set_description(fmt(_('{n} total'), { n: this.allInvoices.length }));
-        if (shown.length === 0) {
-            const filtered = this.filter !== 'all';
-            this.invoices.add(
-                filtered
-                    ? emptyState({
-                          icon: 'edit-find-symbolic',
-                          title: _('Nothing in this status'),
-                          description: _('No invoice has this status — another filter shows more.'),
-                          action: { label: _('Show all'), run: () => this.resetInvoiceFilter() },
-                      })
-                    : emptyState({
-                          icon: 'document-send-symbolic',
-                          title: _('No invoices yet'),
-                          description: _('Outgoing invoices are created here — as PDF and as e-invoice (XRechnung).'),
-                          action: { label: _('Create invoice'), run: () => this.newInvoice() },
-                      }),
-            );
-            return;
-        }
-        for (const inv of shown) this.invoices.add(this.invoiceRow(inv));
+        this.showInvoices(shown);
+        this._nothing_here.set_visible(shown.length === 0 && this.filter !== 'all');
+        this._nothing_yet.set_visible(shown.length === 0 && this.filter === 'all');
     }
 
-    /**
-     * A linked ToggleButton row acting as the status filter. The buttons share ONE group
-     * (`set_group`) so they behave like radios — exactly one is active and clicking the active one
-     * cannot deselect it (previously they toggled independently, so several could be lit at once).
-     */
-    private buildFilterToggle(): Gtk.Box {
-        const box = new Gtk.Box({ cssClasses: ['linked'], valign: Gtk.Align.CENTER });
-        const buttons: Gtk.ToggleButton[] = [];
-        this.filterButtons = buttons;
-        let group: Gtk.ToggleButton | null = null;
-        for (const f of FILTERS) {
-            const btn = new Gtk.ToggleButton({ label: f.label });
-            btn.add_css_class('caption');
-            if (group) btn.set_group(group);
-            else group = btn;
-            btn.connect('toggled', () => {
-                if (!btn.get_active()) return; // ignore the paired deactivation of the previous button
-                this.filter = f.key;
-                this.renderInvoices();
-            });
-            box.append(btn);
-            buttons.push(btn);
-        }
-        // Light up the current filter (grouped → this deactivates the others).
-        const active = Math.max(
-            0,
-            FILTERS.findIndex((f) => f.key === this.filter),
-        );
-        buttons[active]?.set_active(true);
-        return box;
+    private showInvoices(list: OutgoingInvoiceSummary[]): void {
+        for (const row of [this._invoices_loading, this._invoices_failed, this._nothing_here, this._nothing_yet])
+            row.set_visible(false);
+        this.invoiceRows = list.map((inv) => {
+            const status = this.dispStatus(inv);
+            const row = new BhRechnungRow(inv, status, this.sending(inv, status), () => this.openDetail(inv));
+            row.setNarrow(this.narrow);
+            return row;
+        });
+        this.invoices.fill(this.invoiceRows);
     }
 
-    private invoiceRow(inv: OutgoingInvoiceSummary): Adw.ActionRow {
-        const disp = this.dispStatus(inv);
-        const who = inv.customerName || inv.number || inv.clientId || _('Invoice');
-        const sub = [
-            inv.number ? fmt(_('No. {number}'), { number: inv.number }) : null,
-            inv.issueDate ? fmt(_('issued {date}'), { date: deDate(inv.issueDate) }) : null,
-            inv.dueDate ? fmt(_('due {date}'), { date: deDate(inv.dueDate) }) : null,
-        ].filter(Boolean);
-        const row = new Adw.ActionRow({ title: markup(who), subtitle: markup(sub.join(' · ')), activatable: true });
-        // Amount, two badges and the chevron are a wide suffix block for a free-wrapping subtitle to
-        // push over the edge — the same trap as the recurring rows above, see boundRowText().
-        this.pinRowText('invoices', row);
-        if (inv.total != null) row.add_suffix(amountLabel(eur(inv.total)));
-        if (disp !== 'draft' && disp !== 'cancelled') {
-            const mail = this.mailStatus.get(inv.id);
-            if (mail?.result === 'sent') row.add_suffix(this.badge(_('sent'), 'success'));
-            else if (mail) row.add_suffix(this.badge(_('Sending failed'), 'error'));
-            // A back-end may send on its own without telling (Qonto): then "not sent" would be a guess.
-            else if (!this.capabilities?.notes.sendLog) row.add_suffix(this.badge(_('not sent'), 'dim-label'));
-        }
-        row.add_suffix(this.badge(invoiceStatusLabel(disp), STATUS_CSS[disp]));
-        row.add_suffix(new Gtk.Image({ iconName: 'go-next-symbolic', cssClasses: ['dim-label'] }));
-        row.connect('activated', () => this.openDetail(inv));
-        return row;
+    /** What is known about sending an invoice; null where it does not matter or cannot be told. */
+    private sending(inv: OutgoingInvoiceSummary, status: DisplayInvoiceStatus): InvoiceSending | null {
+        if (status === 'draft' || status === 'cancelled') return null;
+        const mail = this.mailStatus.get(inv.id);
+        if (mail) return mail.result === 'sent' ? 'sent' : 'failed';
+        // A back-end may send on its own without telling (Qonto): then "not sent" would be a guess.
+        return this.capabilities?.notes.sendLog ? null : 'none';
     }
 
     /** Open the detail dialog for one invoice; refresh the list on any change. */
@@ -712,9 +541,5 @@ export class BhRechnungenView extends Adw.Bin {
         const dialog = new BhRechnungDetailDialog();
         dialog.onChanged = () => this.entity && this.loadInvoices(this.entity);
         dialog.open(this, this.entity, inv, this.capabilities);
-    }
-
-    private badge(label: string, css: string): Gtk.Label {
-        return new Gtk.Label({ label, cssClasses: ['caption', css], valign: Gtk.Align.CENTER });
     }
 }

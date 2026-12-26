@@ -10,11 +10,11 @@
  * module is the only place that knows what a `+` button and an overflow menu look like.
  */
 
-import Gtk from '@girs/gtk-4.0';
+import type Gtk from '@girs/gtk-4.0';
 
 import type { ViewAction, ViewToggleAction } from '../view.ts';
+import { BhMenuPopover } from './menu-popover.ts';
 import { headerActionPlan } from './phone-rules.ts';
-import { menuItem } from './responsive.ts';
 
 /** What `window.ts` passes in, so this module never has to know the window's field names. */
 export interface HeaderActionSlots {
@@ -110,11 +110,8 @@ export function renderHeaderToggle(button: Gtk.ToggleButton, action: ViewToggleA
 }
 
 function actionPopover(actions: readonly ViewAction[]): Gtk.Popover {
-    const popover = new Gtk.Popover({ hasArrow: true, cssClasses: ['menu'] });
-    const box = new Gtk.Box({ orientation: Gtk.Orientation.VERTICAL, spacing: 0 });
-    popover.set_child(box);
-    for (const action of actions)
-        box.append(menuItem(popover, { label: action.label, iconName: action.iconName, run: () => action.run() }));
+    const popover = new BhMenuPopover();
+    for (const action of actions) popover.add({ ...action, run: () => action.run() });
     return popover;
 }
 

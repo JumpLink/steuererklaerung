@@ -1,0 +1,9 @@
+using Gtk 4.0;
+// One page of the scan, small, in the strip below the picture.
+template $BhScanSeiteKnopf: Gtk.ToggleButton {
+  child: Gtk.Picture thumb {
+    content-fit: cover;
+    width-request: 40;
+    height-request: 52;
+  };
+}

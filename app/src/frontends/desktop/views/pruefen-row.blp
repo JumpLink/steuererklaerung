@@ -1,0 +1,34 @@
+using Gtk 4.0;
+using Adw 1;
+
+// One transaction that wants a look. Once handled it stays in the list, struck through.
+template $BhPruefenRow: Adw.ActionRow {
+  title-lines: 1;
+  subtitle-lines: 2;
+
+  [prefix]
+  Gtk.CheckButton mark {
+    valign: center;
+    toggled => $_onMark();
+  }
+
+  [suffix]
+  Gtk.Label amount {
+    valign: center;
+
+    styles [
+      "numeric",
+      "caption",
+    ]
+  }
+
+  [suffix]
+  Gtk.Image check {
+    icon-name: "object-select-symbolic";
+    visible: false;
+
+    styles [
+      "success",
+    ]
+  }
+}

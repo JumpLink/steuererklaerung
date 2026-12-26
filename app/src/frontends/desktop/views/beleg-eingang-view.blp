@@ -1,14 +1,17 @@
 using Gtk 4.0;
 using Adw 1;
-
-// Beleg-Eingang view body — the guided review split view (v3 redesign): queue list + progress on
-// the left, the confirm detail (KI-Hinweis · Beleg · Buchung · Formular) on the right. Static
-// chrome in Blueprint; the queue rows and the detail pane are filled programmatically
-// (see beleg-eingang-view.ts).
+// The receipts that wait for a booking, one after the other: the queue on the left, the current
+// receipt with the bookings it may belong to on the right.
 template $BhBelegEingangView: Adw.Bin {
+  // Arrows step through the queue, Enter confirms.
+  Gtk.EventControllerKey {
+    key-pressed => $_onKeyPressed();
+  }
+
   Gtk.Stack stack {
     Gtk.StackPage {
       name: "loading";
+
       child: Gtk.Box {
         orientation: vertical;
         valign: center;
@@ -22,13 +25,17 @@ template $BhBelegEingangView: Adw.Bin {
 
         Gtk.Label {
           label: _("Loading receipt inbox …");
-          styles ["dim-label"]
+
+          styles [
+            "dim-label",
+          ]
         }
       };
     }
 
     Gtk.StackPage {
       name: "error";
+
       child: Adw.StatusPage error_page {
         icon-name: "dialog-error-symbolic";
         title: _("Could not load");
@@ -37,14 +44,12 @@ template $BhBelegEingangView: Adw.Bin {
 
     Gtk.StackPage {
       name: "content";
-
       // The bin reports its own width-request as the minimum, so the queue's 240 px sidebar no
       // longer sets a floor for the whole window — a Gtk.Stack measures every page, visible or
       // not, and this view shares one with all the others.
       child: Adw.BreakpointBin {
         width-request: 300;
         height-request: 300;
-
         // 500 px: this condition measures the CONTENT PANE, not the window. At a 1280 px desktop
         // window that pane is only 537 px wide (see kontakte-view.blp), so a 560 px condition
         // collapsed the queue on the desktop too. 450 was too low the other way: the expanded split
@@ -59,6 +64,8 @@ template $BhBelegEingangView: Adw.Bin {
         }
 
         child: Adw.OverlaySplitView split_view {
+          notify::collapsed => $_onQueueMoved();
+          notify::show-sidebar => $_onQueueMoved();
           min-sidebar-width: 240;
           max-sidebar-width: 320;
           sidebar-width-fraction: 0.3;
@@ -76,7 +83,11 @@ template $BhBelegEingangView: Adw.Bin {
 
               Gtk.Label progress_label {
                 xalign: 0;
-                styles ["dim-label", "caption"]
+
+                styles [
+                  "dim-label",
+                  "caption",
+                ]
               }
 
               Gtk.ProgressBar progress_bar {}
@@ -88,7 +99,11 @@ template $BhBelegEingangView: Adw.Bin {
 
               child: Gtk.ListBox list_box {
                 selection-mode: single;
-                styles ["navigation-sidebar"]
+                row-selected => $_onRowSelected();
+
+                styles [
+                  "navigation-sidebar",
+                ]
               };
             }
           };
@@ -108,15 +123,242 @@ template $BhBelegEingangView: Adw.Bin {
                 margin-start: 16;
                 margin-end: 16;
 
-                child: Gtk.Box detail_box {
+                child: Gtk.Box {
                   orientation: vertical;
                   spacing: 18;
+                  // Why the receipt is here: what the AI noted, or simply that nothing matches yet.
+                  Adw.PreferencesGroup note_group {
+                    Adw.ActionRow ai_note {
+                      use-markup: false;
+                      subtitle-lines: 0;
+
+                      styles [
+                        "warning",
+                      ]
+
+                      [prefix]
+                      Gtk.Image {
+                        icon-name: "dialog-warning-symbolic";
+
+                        styles [
+                          "warning",
+                        ]
+                      }
+                    }
+                  }
+
+                  Adw.PreferencesGroup confirmed {
+                    Adw.ActionRow {
+                      title: _("Confirmed");
+                      subtitle: _("This receipt was confirmed and booked in this session.");
+
+                      [prefix]
+                      Gtk.Image {
+                        icon-name: "object-select-symbolic";
+
+                        styles [
+                          "success",
+                        ]
+                      }
+                    }
+                  }
+
+                  $BhBelegAngabenGroup receipt {}
+
+                  // The bookings themselves are filled in.
+                  Adw.PreferencesGroup matches {
+                    title: _("Match transaction");
+
+                    Adw.ActionRow searching {
+                      title: _("Looking for matching transactions …");
+
+                      [prefix]
+                      Adw.Spinner {}
+                    }
+
+                    // Not the same as "nothing fits".
+                    Adw.ActionRow search_failed {
+                      title: _("Could not determine candidate transactions");
+                      use-markup: false;
+                      subtitle-lines: 0;
+
+                      [prefix]
+                      Gtk.Image {
+                        icon-name: "dialog-warning-symbolic";
+
+                        styles [
+                          "warning",
+                        ]
+                      }
+
+                      [suffix]
+                      Gtk.Button {
+                        label: _("Try again");
+                        valign: center;
+                        clicked => $_onSearchAgain();
+
+                        styles [
+                          "flat",
+                        ]
+                      }
+                    }
+
+                    Adw.ActionRow no_match {
+                      title: _("No matching transaction found");
+                      subtitle: _("No unlinked transaction matches amount, date and counterparty — skip.");
+
+                      styles [
+                        "dim-label",
+                      ]
+                    }
+                  }
+
+                  Adw.PreferencesGroup form {
+                    description: _("Leave the category unchanged (accept the AI suggestion) or correct it.");
+
+                    Adw.ComboRow category {
+                      title: _("Category");
+                      notify::selected => $_onCategory();
+                    }
+
+                    Adw.EntryRow reason {
+                      title: _("Reason (optional)");
+                      changed => $_onReason();
+                    }
+                  }
+
+                  Gtk.Box inline_actions {
+                    orientation: vertical;
+                    spacing: 6;
+
+                    Gtk.Box {
+                      spacing: 10;
+
+                      Gtk.Button {
+                        clicked => $_onSkip();
+
+                        styles [
+                          "flat",
+                        ]
+
+                        child: Gtk.Label {
+                          label: _("Skip");
+                          justify: center;
+                          wrap: true;
+                          natural-wrap-mode: none;
+                        };
+                      }
+
+                      Gtk.Box {
+                        hexpand: true;
+                      }
+
+                      Gtk.Button confirm_button {
+                        clicked => $_onConfirm();
+
+                        styles [
+                          "suggested-action",
+                          "pill",
+                        ]
+
+                        child: Gtk.Label {
+                          label: _("Confirm and continue");
+                          justify: center;
+                          wrap: true;
+                          natural-wrap-mode: none;
+                        };
+                      }
+                    }
+
+                    Gtk.Label {
+                      label: _("Tip: ←/→ to browse · Enter confirms");
+                      xalign: 1;
+
+                      styles [
+                        "dim-label",
+                        "caption",
+                      ]
+                    }
+                  }
+
+                  Gtk.Button undo_button {
+                    label: C_("confirmed receipt", "Undo");
+                    halign: center;
+                    clicked => $_onUndo();
+
+                    styles [
+                      "pill",
+                    ]
+                  }
+
+                  // What it says depends on whether there was anything to confirm.
+                  Adw.StatusPage all_done {
+                    icon-name: "object-select-symbolic";
+                    vexpand: true;
+
+                    styles [
+                      "compact",
+                    ]
+
+                    child: Gtk.Button to_transactions {
+                      label: _("Go to transactions");
+                      halign: center;
+                      clicked => $_onToTransactions();
+
+                      styles [
+                        "suggested-action",
+                        "pill",
+                      ]
+                    };
+                  }
                 };
               };
             }
 
+            // On a phone the two buttons stay in sight down here.
             Gtk.ActionBar action_bar {
               visible: false;
+
+              [end]
+              Gtk.Box {
+                spacing: 10;
+
+                Gtk.Button {
+                  clicked => $_onSkip();
+
+                  styles [
+                    "flat",
+                  ]
+
+                  child: Gtk.Label {
+                    label: _("Skip");
+                    justify: center;
+                    wrap: true;
+                    natural-wrap-mode: none;
+                  };
+                }
+
+                Gtk.Box {
+                  hexpand: true;
+                }
+
+                Gtk.Button {
+                  sensitive: bind confirm_button.sensitive;
+                  clicked => $_onConfirm();
+
+                  styles [
+                    "suggested-action",
+                    "pill",
+                  ]
+
+                  child: Gtk.Label {
+                    label: _("Confirm and continue");
+                    justify: center;
+                    wrap: true;
+                    natural-wrap-mode: none;
+                  };
+                }
+              }
             }
           };
         };

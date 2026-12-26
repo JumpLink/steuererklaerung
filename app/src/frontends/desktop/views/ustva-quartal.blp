@@ -1,0 +1,87 @@
+using Gtk 4.0;
+using Adw 1;
+
+// One quarter of the VAT return: its figures, and behind them the receipts they come from.
+template $BhUstvaQuartal: Adw.PreferencesGroup {
+  description: _("VAT advance return · cash accounting");
+
+  header-suffix: Gtk.Box {
+    valign: center;
+
+    Gtk.Button save {
+      label: _("For Mein ELSTER (XML)");
+      tooltip-text: _("Save the VAT advance return as XML for the Mein ELSTER upload");
+      valign: center;
+      clicked => $_onSave();
+
+      styles [
+        "flat",
+      ]
+    }
+
+    // In place of saving: without a rate a receipt in another currency would be missing from the figures.
+    Gtk.Button load_rates {
+      label: _("Load rates");
+      valign: center;
+      clicked => $_onLoadRates();
+
+      styles [
+        "suggested-action",
+      ]
+    }
+  };
+
+  $BhAmountRow net_19 {
+    title: _("Taxable sales 19 % (Kz 81)");
+  }
+
+  $BhAmountRow net_7 {
+    title: _("Taxable sales 7 % (Kz 86)");
+  }
+
+  // The "?" is on the rows: the place beside the title is taken, and these are the words one stumbles over.
+  $BhAmountRow vat_out {
+    title: _("VAT charged");
+
+    [prefix]
+    $BhGlossaryHelp vat_out_help {}
+  }
+
+  $BhAmountRow vat_in {
+    title: _("Input VAT (Kz 66)");
+
+    [prefix]
+    $BhGlossaryHelp vat_in_help {}
+  }
+
+  $BhAmountRow payable {
+    title: _("VAT payable (Kz 83)");
+
+    [prefix]
+    $BhGlossaryHelp payable_help {}
+  }
+
+  Adw.ActionRow missing_rates {
+    title: _("Missing BMF conversion rates");
+    use-markup: false;
+    subtitle-lines: 0;
+
+    [prefix]
+    Gtk.Image {
+      icon-name: "dialog-warning-symbolic";
+      valign: center;
+
+      styles [
+        "warning",
+      ]
+    }
+  }
+
+  Adw.ExpanderRow receipts {
+    title: _("Receipts");
+  }
+
+  Adw.ExpanderRow offset {
+    title: _("Input VAT without payment");
+  }
+}

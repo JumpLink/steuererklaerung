@@ -1,0 +1,17 @@
+using Gtk 4.0;
+using Adw 1;
+
+// Pick one of a few things (next-row.blp). The title says what for.
+template $BhAuswahlDialog: Adw.Dialog {
+  content-width: 520;
+  content-height: 480;
+
+  child: Adw.ToolbarView {
+    [top]
+    Adw.HeaderBar {}
+
+    content: Adw.PreferencesPage {
+      Adw.PreferencesGroup items {}
+    };
+  };
+}

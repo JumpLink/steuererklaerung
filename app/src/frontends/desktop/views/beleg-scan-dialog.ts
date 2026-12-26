@@ -1,5 +1,5 @@
 /**
- * Scan a receipt: pages from the camera, a scanner or photos in, one PDF with text out.
+ * <BhBelegScanDialog> — scan a receipt: pages from the camera, a scanner or photos in, one PDF with text out.
  *
  * Every photo is cropped, straightened and cleaned on its own first, so most of the time there is
  * nothing left to do but save. What came out wrong can be corrected: the corners, the rotation and the
@@ -9,8 +9,9 @@
 import Adw from '@girs/adw-1';
 import Gdk from '@girs/gdk-4.0';
 import GLib from '@girs/glib-2.0';
+import GObject from '@girs/gobject-2.0';
 import Gtk from '@girs/gtk-4.0';
-import { isWhole, LOOKS, turnedBy, WHOLE, type Look } from '@steuererklaerung/scan';
+import { isWhole, LOOKS, turnedBy, WHOLE } from '@steuererklaerung/scan';
 
 import { scanPages } from '../../../core/clients/escl/index.ts';
 import type { AppEntity } from '../entities.ts';
@@ -20,55 +21,76 @@ import { hasCamera } from '../scan/camera.ts';
 import { scanChannel } from '../scan/channel.ts';
 import { ScanDraft, type DraftPage } from '../scan/draft.ts';
 import type { Picture, ScanApi } from '../scan/protocol.ts';
-import { CornerEditor } from '../widgets/corner-editor.ts';
-import { menuItem } from '../widgets/responsive.ts';
+import type { BhCornerEditor } from '../widgets/corner-editor.ts';
+// The template makes these.
+import '../widgets/corner-editor.ts';
+import '../widgets/menu-eintrag.ts';
 import { WorkerClient } from '../worker/client.ts';
+import Template from './beleg-scan-dialog.blp';
 import { pickFiles, storeReceipts, type UploadOutcome } from './beleg-upload.ts';
 import { confirmDialog, errorDialog } from './dialogs.ts';
-import { ScanCameraPage } from './scan-camera-page.ts';
-import { ScanScannerPage } from './scan-scanner-page.ts';
-
-const LOOK_LABELS: Record<Look, string> = {
-    colour: _('Colour'),
-    grey: _('Greyscale'),
-    'black-white': _('Black and white'),
-    photo: _('As photographed'),
-};
+import type { BhScanCameraPage } from './scan-camera-page.ts';
+import './scan-camera-page.ts';
+import type { BhScanScannerPage } from './scan-scanner-page.ts';
+import './scan-scanner-page.ts';
+import { BhScanSeiteKnopf } from './scan-seite-knopf.ts';
+import { clearChildren } from './util.ts';
 
 /** What fills the dialog. */
 type View = 'start' | 'camera' | 'scanner' | 'busy' | 'edit';
 
-/** A way to get pages. */
-interface Source {
-    label: string;
-    iconName: string;
-    run: () => void;
-}
-
-const THUMB = { width: 40, height: 52 };
-
 const texture = ({ jpeg }: Picture): Gdk.Texture => Gdk.Texture.new_from_bytes(new GLib.Bytes(jpeg));
 
-function iconButton(iconName: string, tooltipText: string, run: () => void): Gtk.Button {
-    const button = new Gtk.Button({ iconName, tooltipText });
-    button.connect('clicked', run);
-    return button;
-}
+export class BhBelegScanDialog extends Adw.Dialog {
+    static {
+        GObject.registerClass(
+            {
+                GTypeName: 'BhBelegScanDialog',
+                Template,
+                InternalChildren: [
+                    'save_button',
+                    'stack',
+                    'camera_button',
+                    'scanner_button',
+                    'camera_page',
+                    'scanner_page',
+                    'busy_label',
+                    'not_found',
+                    'pictures',
+                    'result',
+                    'editor',
+                    'tools',
+                    'crop',
+                    'automatic',
+                    'corners_toggle',
+                    'look',
+                    'strip',
+                    'camera_entry',
+                ],
+            },
+            this,
+        );
+    }
 
-function textButton(label: string, run: () => void): Gtk.Button {
-    const button = new Gtk.Button({ label });
-    button.connect('clicked', run);
-    return button;
-}
+    declare private _save_button: Gtk.Button;
+    declare private _stack: Gtk.Stack;
+    declare private _camera_button: Gtk.Button;
+    declare private _scanner_button: Gtk.Button;
+    declare private _camera_page: BhScanCameraPage;
+    declare private _scanner_page: BhScanScannerPage;
+    declare private _busy_label: Gtk.Label;
+    declare private _not_found: Adw.Banner;
+    declare private _pictures: Gtk.Stack;
+    declare private _result: Gtk.Picture;
+    declare private _editor: BhCornerEditor;
+    declare private _tools: Gtk.Box;
+    declare private _crop: Gtk.Revealer;
+    declare private _automatic: Gtk.Button;
+    declare private _corners_toggle: Gtk.ToggleButton;
+    declare private _look: Gtk.DropDown;
+    declare private _strip: Gtk.Box;
+    declare private _camera_entry: Gtk.Button;
 
-function centredRow(children: Gtk.Widget[]): Gtk.Box {
-    const row = new Gtk.Box({ spacing: 6, halign: Gtk.Align.CENTER });
-    for (const child of children) row.append(child);
-    return row;
-}
-
-export class BelegScanDialog {
-    private readonly dialog = new Adw.Dialog({ title: _('Scan receipt'), contentWidth: 640, contentHeight: 760 });
     private readonly worker = new WorkerClient<ScanApi>(scanChannel);
     private readonly draft = new ScanDraft(this.worker);
     /** Aborted when the dialog closes, which also stops a scanner that is still at work. */
@@ -79,173 +101,52 @@ export class BelegScanDialog {
     /** True while the controls are set from the page, which must not count as a change of it. */
     private filling = false;
 
-    private readonly sources: readonly Source[] = [
-        ...(hasCamera()
-            ? [{ label: _('Take photo'), iconName: 'camera-photo-symbolic', run: () => this.openCamera() }]
-            : []),
-        { label: _('Use a scanner'), iconName: 'scanner-symbolic', run: () => this.openScanner() },
-        { label: _('Choose photos'), iconName: 'document-open-symbolic', run: () => void this.choosePhotos() },
-    ];
-    private readonly camera = new ScanCameraPage({
-        onPhoto: (photo) => void this.addPhotos([photo]),
-        onBack: () => this.showPage(this.current),
-        onError: (message) => void this.fail(_('The camera does not work'), message),
-    });
-    private readonly scanner = new ScanScannerPage({
-        onScanner: (url) => void this.scan(url),
-        onBack: () => this.showPage(this.current),
-    });
-
-    private readonly stack = new Gtk.Stack({ vexpand: true });
-    private readonly busyLabel = new Gtk.Label({ cssClasses: ['dim-label'], wrap: true });
-    private readonly views = new Gtk.Stack({ vexpand: true });
-    private readonly result = new Gtk.Picture({
-        contentFit: Gtk.ContentFit.CONTAIN,
-        canShrink: true,
-        vexpand: true,
-        marginTop: 12,
-        marginBottom: 12,
-        marginStart: 12,
-        marginEnd: 12,
-        alternativeText: _('The page as it will be saved'),
-    });
-    private readonly editor = new CornerEditor();
-    private readonly notFound = new Adw.Banner({ title: _('No paper was found. Drag the corners into place.') });
-    private readonly save = new Gtk.Button({ label: _('Save'), cssClasses: ['suggested-action'], visible: false });
-    private readonly cornersToggle = new Gtk.ToggleButton({ label: _('Corners'), tooltipText: _('Change the crop') });
-    private readonly look = Gtk.DropDown.new_from_strings(LOOKS.map((look) => LOOK_LABELS[look]));
-    private readonly automatic = textButton(_('Automatic'), () => this.setCorners(this.current?.found ?? WHOLE));
-    private readonly crop = new Gtk.Revealer();
-    private readonly strip = new Gtk.Box({ spacing: 6 });
-    private readonly tools = new Gtk.Box({
-        orientation: Gtk.Orientation.VERTICAL,
-        spacing: 12,
-        marginTop: 6,
-        marginBottom: 12,
-        marginStart: 12,
-        marginEnd: 12,
-        visible: false,
-    });
-
     constructor(
-        private readonly parent: Gtk.Window,
+        private readonly window: Gtk.Window,
         private readonly entity: AppEntity,
         private readonly year: number,
         private readonly onStored: (outcome: UploadOutcome) => void,
     ) {
-        this.build();
-        this.connect();
+        super();
+        if (!hasCamera()) {
+            this._camera_button.set_visible(false);
+            this._camera_entry.set_visible(false);
+            this._scanner_button.add_css_class('suggested-action');
+        }
+        const onBack = (): void => this.showPage(this.current);
+        this._camera_page.events = {
+            onPhoto: (photo) => void this.addPhotos([photo]),
+            onBack,
+            onError: (message) => void this.fail(_('The camera does not work'), message),
+        };
+        this._scanner_page.events = { onScanner: (url) => void this.scan(url), onBack };
+        this._editor.onChanged = (corners) => {
+            if (!this.current) return;
+            this.current.edit.corners = corners;
+            this._not_found.set_revealed(false);
+        };
     }
 
     open(): void {
-        this.dialog.present(this.parent);
-    }
-
-    private build(): void {
-        const start = new Adw.StatusPage({
-            iconName: 'camera-photo-symbolic',
-            title: _('Scan receipt'),
-            description: _('The app finds the paper in the photo, straightens it and reads its text on this device.'),
-        });
-        const ways = new Gtk.Box({
-            orientation: Gtk.Orientation.VERTICAL,
-            spacing: 12,
-            halign: Gtk.Align.CENTER,
-        });
-        this.sources.forEach(({ label, run }, i) => {
-            const button = textButton(label, run);
-            button.set_css_classes(i === 0 ? ['suggested-action', 'pill'] : ['pill']);
-            ways.append(button);
-        });
-        start.set_child(ways);
-
-        const busy = new Gtk.Box({
-            orientation: Gtk.Orientation.VERTICAL,
-            valign: Gtk.Align.CENTER,
-            halign: Gtk.Align.CENTER,
-            spacing: 12,
-        });
-        busy.append(new Adw.Spinner({ widthRequest: 32, heightRequest: 32 }));
-        busy.append(this.busyLabel);
-
-        this.views.add_named(this.result, 'result');
-        this.views.add_named(this.editor.widget, 'corners');
-        const edit = new Gtk.Box({ orientation: Gtk.Orientation.VERTICAL });
-        edit.append(this.notFound);
-        edit.append(this.views);
-
-        this.stack.add_named(start, 'start');
-        this.stack.add_named(this.camera.widget, 'camera');
-        this.stack.add_named(this.scanner.widget, 'scanner');
-        this.stack.add_named(busy, 'busy');
-        this.stack.add_named(edit, 'edit');
-
-        this.crop.set_child(centredRow([this.automatic, textButton(_('Whole photo'), () => this.setCorners(WHOLE))]));
-        this.tools.append(this.crop);
-        this.tools.append(
-            centredRow([
-                this.cornersToggle,
-                iconButton('object-rotate-left-symbolic', _('Rotate left'), () => this.turn(-1)),
-                iconButton('object-rotate-right-symbolic', _('Rotate right'), () => this.turn(1)),
-                this.look,
-                iconButton('user-trash-symbolic', _('Remove page'), () => void this.removePage()),
-            ]),
-        );
-        this.tools.append(
-            new Gtk.ScrolledWindow({
-                vscrollbarPolicy: Gtk.PolicyType.NEVER,
-                propagateNaturalWidth: true,
-                halign: Gtk.Align.CENTER,
-                child: this.strip,
-            }),
-        );
-
-        const header = new Adw.HeaderBar();
-        header.pack_end(this.save);
-        const toolbar = new Adw.ToolbarView({ content: this.stack });
-        toolbar.add_top_bar(header);
-        toolbar.add_bottom_bar(this.tools);
-        this.dialog.set_child(toolbar);
-    }
-
-    private connect(): void {
-        this.save.connect('clicked', () => void this.finish());
-        this.cornersToggle.connect('toggled', () => this.showView());
-        this.look.set_tooltip_text(_('Look of the page'));
-        this.look.connect('notify::selected', () => {
-            if (this.filling || !this.current) return;
-            this.current.edit.look = LOOKS[this.look.get_selected()];
-            void this.refresh();
-        });
-        this.editor.onChanged = (corners) => {
-            if (!this.current) return;
-            this.current.edit.corners = corners;
-            this.notFound.set_revealed(false);
-        };
-        this.dialog.connect('close-attempt', () => void this.confirmClose());
-        this.dialog.connect('closed', () => {
-            this.closing.abort();
-            this.camera.stop();
-            this.worker.close();
-        });
+        this.present(this.window);
     }
 
     // ── Pages ───────────────────────────────────────────────────────────────────────────────────
 
-    private async choosePhotos(): Promise<void> {
+    private async _onPhotos(): Promise<void> {
         const filter = new Gtk.FileFilter({ name: _('Photos') });
         filter.add_pixbuf_formats();
-        await this.addPhotos(await pickFiles(this.parent, _('Choose photos'), filter));
+        await this.addPhotos(await pickFiles(this.window, _('Choose photos'), filter));
     }
 
-    private openCamera(): void {
-        this.show('camera');
-        void this.camera.start();
+    private _onCamera(): void {
+        this.showView('camera');
+        void this._camera_page.start();
     }
 
-    private openScanner(): void {
-        this.show('scanner');
-        void this.scanner.search();
+    private _onScanner(): void {
+        this.showView('scanner');
+        void this._scanner_page.search();
     }
 
     private async scan(url: string): Promise<void> {
@@ -264,7 +165,7 @@ export class BelegScanDialog {
 
     private async fail(heading: string, message: string): Promise<void> {
         this.showPage(this.current);
-        await errorDialog(this.dialog, heading, message);
+        await errorDialog(this, heading, message);
     }
 
     /** Add photos as pages. One that cannot be read does not stop the others. */
@@ -283,11 +184,11 @@ export class BelegScanDialog {
         }
         this.showPage(added ?? this.current);
         if (failed.length > 0) {
-            await errorDialog(this.dialog, _('Not every photo could be added'), [...new Set(failed)].join('\n'));
+            await errorDialog(this, _('Not every photo could be added'), [...new Set(failed)].join('\n'));
         }
     }
 
-    private async removePage(): Promise<void> {
+    private async _onRemovePage(): Promise<void> {
         const page = this.current;
         if (!page) return;
         const at = this.draft.pages.indexOf(page);
@@ -298,54 +199,54 @@ export class BelegScanDialog {
     private turn(quarters: number): void {
         if (!this.current) return;
         this.current.edit.turn = turnedBy(this.current.edit.turn, quarters);
-        this.cornersToggle.set_active(false);
+        this._corners_toggle.set_active(false);
         void this.refresh();
     }
 
     private setCorners(corners: DraftPage['edit']['corners']): void {
         if (!this.current) return;
         this.current.edit.corners = corners;
-        this.notFound.set_revealed(false);
-        this.editor.setCorners(corners);
+        this._not_found.set_revealed(false);
+        this._editor.setCorners(corners);
     }
 
     // ── What is shown ───────────────────────────────────────────────────────────────────────────
 
-    private show(view: View): void {
-        if (view !== 'camera') this.camera.stop();
-        this.stack.set_visible_child_name(view);
-        this.tools.set_visible(view === 'edit');
-        this.save.set_visible(view === 'edit');
-        this.dialog.set_can_close(view !== 'busy' && this.draft.pages.length === 0);
+    private showView(view: View): void {
+        if (view !== 'camera') this._camera_page.stop();
+        this._stack.set_visible_child_name(view);
+        this._tools.set_visible(view === 'edit');
+        this._save_button.set_visible(view === 'edit');
+        this.set_can_close(view !== 'busy' && this.draft.pages.length === 0);
     }
 
     private showBusy(text: string): void {
-        this.busyLabel.set_label(text);
-        this.show('busy');
+        this._busy_label.set_label(text);
+        this.showView('busy');
     }
 
     private showPage(page: DraftPage | null): void {
         this.current = page;
-        this.show(page ? 'edit' : 'start');
+        this.showView(page ? 'edit' : 'start');
         if (!page) return;
         this.filling = true;
-        this.look.set_selected(LOOKS.indexOf(page.edit.look));
+        this._look.set_selected(LOOKS.indexOf(page.edit.look));
         this.filling = false;
-        this.editor.show(texture(page.photo), page.edit.corners);
-        this.automatic.set_sensitive(page.found !== null);
+        this._editor.showPhoto(texture(page.photo), page.edit.corners);
+        this._automatic.set_sensitive(page.found !== null);
         const undecided = page.unsure && isWhole(page.edit.corners);
-        this.notFound.set_revealed(undecided);
+        this._not_found.set_revealed(undecided);
         this.fillStrip();
-        this.result.set_paintable(null);
-        this.cornersToggle.set_active(undecided);
-        this.showView();
+        this._result.set_paintable(null);
+        this._corners_toggle.set_active(undecided);
+        this._onCornersToggled();
     }
 
     /** The page as it will be saved, or the photo with the corners. */
-    private showView(): void {
-        const corners = this.cornersToggle.get_active();
-        this.views.set_visible_child_name(corners ? 'corners' : 'result');
-        this.crop.set_reveal_child(corners);
+    private _onCornersToggled(): void {
+        const corners = this._corners_toggle.get_active();
+        this._pictures.set_visible_child_name(corners ? 'corners' : 'result');
+        this._crop.set_reveal_child(corners);
         if (!corners) void this.refresh();
     }
 
@@ -355,41 +256,46 @@ export class BelegScanDialog {
         const asked = ++this.asked;
         try {
             const picture = await this.draft.preview(page);
-            if (asked === this.asked) this.result.set_paintable(texture(picture));
+            if (asked === this.asked) this._result.set_paintable(texture(picture));
         } catch (err) {
-            if (asked === this.asked) await errorDialog(this.dialog, _('Could not show the page'), errorText(err));
+            if (asked === this.asked) await errorDialog(this, _('Could not show the page'), errorText(err));
         }
     }
 
     private fillStrip(): void {
-        for (let child = this.strip.get_first_child(); child; child = this.strip.get_first_child()) {
-            this.strip.remove(child);
-        }
+        clearChildren(this._strip);
         this.draft.pages.forEach((page, i) => {
-            const thumb = new Gtk.Picture({ paintable: texture(page.photo), contentFit: Gtk.ContentFit.COVER });
-            thumb.set_size_request(THUMB.width, THUMB.height);
-            const button = new Gtk.ToggleButton({
-                child: thumb,
-                active: page === this.current,
-                tooltipText: fmt(_('Page {number}'), { number: i + 1 }),
-            });
+            const button = new BhScanSeiteKnopf(i + 1, texture(page.photo), page === this.current);
             button.connect('clicked', () => this.showPage(page));
-            this.strip.append(button);
+            this._strip.append(button);
         });
-        this.strip.append(this.addMenu());
     }
 
-    private addMenu(): Gtk.MenuButton {
-        const popover = new Gtk.Popover({ cssClasses: ['menu'] });
-        const list = new Gtk.Box({ orientation: Gtk.Orientation.VERTICAL });
-        for (const source of this.sources) list.append(menuItem(popover, source));
-        popover.set_child(list);
-        return new Gtk.MenuButton({ iconName: 'list-add-symbolic', tooltipText: _('Add pages'), popover });
+    private _onLook(): void {
+        if (this.filling || !this.current) return;
+        this.current.edit.look = LOOKS[this._look.get_selected()];
+        void this.refresh();
+    }
+
+    private _onRotateLeft(): void {
+        this.turn(-1);
+    }
+
+    private _onRotateRight(): void {
+        this.turn(1);
+    }
+
+    private _onAutomatic(): void {
+        this.setCorners(this.current?.found ?? WHOLE);
+    }
+
+    private _onWhole(): void {
+        this.setCorners(WHOLE);
     }
 
     // ── The end ─────────────────────────────────────────────────────────────────────────────────
 
-    private async finish(): Promise<void> {
+    private async _onSave(): Promise<void> {
         const count = this.draft.pages.length;
         try {
             const { pdf, text } = await this.draft.finish((number) =>
@@ -401,20 +307,26 @@ export class BelegScanDialog {
             const file = { filename: `${filename}.pdf`, read: () => pdf, text };
             const outcome = await storeReceipts([file], this.entity, this.year);
             if (outcome.stored === 0) throw new Error(outcome.failed[0].reason);
-            this.dialog.force_close();
+            this.force_close();
             this.onStored(outcome);
         } catch (err) {
             await this.fail(_('The receipt could not be saved'), errorText(err));
         }
     }
 
-    private async confirmClose(): Promise<void> {
-        const discard = await confirmDialog(this.dialog, {
+    private async _onCloseAttempt(): Promise<void> {
+        const discard = await confirmDialog(this, {
             heading: _('Discard this scan?'),
             body: _('The pages have not been saved yet.'),
             confirmLabel: _('Discard'),
             destructive: true,
         });
-        if (discard) this.dialog.force_close();
+        if (discard) this.force_close();
+    }
+
+    private _onClosed(): void {
+        this.closing.abort();
+        this._camera_page.stop();
+        this.worker.close();
     }
 }

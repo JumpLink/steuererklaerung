@@ -1,0 +1,25 @@
+using Gtk 4.0;
+using Adw 1;
+
+// One booking, invoice or receipt a hint is about. Its words are plain text.
+template $BhBetroffenRow: Adw.ActionRow {
+  use-markup: false;
+  title-lines: 1;
+  activatable: true;
+
+  [prefix]
+  Gtk.Image kind {
+    styles [
+      "dim-label",
+    ]
+  }
+
+  [suffix]
+  Gtk.Image {
+    icon-name: "go-next-symbolic";
+
+    styles [
+      "dim-label",
+    ]
+  }
+}

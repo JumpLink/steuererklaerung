@@ -19,8 +19,10 @@ import { _, _n, fmt } from '../../i18n.ts';
 import { relativeTime } from '../../sync-controller.ts';
 import { showToast } from '../../toast.ts';
 import { confirmDialog, errorDialog } from '../dialogs.ts';
-import { openEnterCodeDialog, openJoinDialog, openShowCodeDialog } from '../pairing-dialogs.ts';
-import { plainActionRow } from '../plain-rows.ts';
+import { BhPairingCodeDialog } from '../pairing-code-dialog.ts';
+import { BhPairingEnterDialog } from '../pairing-enter-dialog.ts';
+import { BhPairingJoinDialog } from '../pairing-join-dialog.ts';
+import { BhTextRow } from '../text-row.ts';
 import { markup } from '../util.ts';
 import { BhAenderungRow } from './aenderung-row.ts';
 import { BhGeraetRow } from './geraet-row.ts';
@@ -170,9 +172,7 @@ export class BhGeraeteGroup extends Adw.PreferencesGroup {
         const below = [this._show_code, this._enter_code, this._become_main];
         for (const row of below) this.remove(row);
         for (const device of devices) {
-            const row = device.revoked
-                ? plainActionRow({ title: device.name })
-                : this.deviceRow(device, device.id !== main);
+            const row = device.revoked ? new BhTextRow(device.name) : this.deviceRow(device, device.id !== main);
             this.deviceRows.set(device.id, row);
             this.add(row);
         }
@@ -182,7 +182,7 @@ export class BhGeraeteGroup extends Adw.PreferencesGroup {
     private deviceRow(device: DeviceView, canJoin: boolean): BhGeraetRow {
         const row = new BhGeraetRow(device, canJoin, {
             update: (change) => void this.run('update_device', { device: device.id, ...change }, _('Saved')),
-            join: () => openJoinDialog(this, device, () => this.refresh()),
+            join: () => new BhPairingJoinDialog().open(this, device, () => this.refresh()),
             revoke: () => void this.revoke(device),
         });
         row.set_expanded(this.open.has(device.id));
@@ -204,11 +204,11 @@ export class BhGeraeteGroup extends Adw.PreferencesGroup {
     }
 
     private _onShowCode(): void {
-        openShowCodeDialog(this, () => this.refresh());
+        new BhPairingCodeDialog().open(this, () => this.refresh());
     }
 
     private _onEnterCode(): void {
-        openEnterCodeDialog(this, () => this.refresh());
+        new BhPairingEnterDialog(() => this.refresh()).present(this);
     }
 
     private async run(action: string, input: Record<string, unknown>, done: string): Promise<void> {

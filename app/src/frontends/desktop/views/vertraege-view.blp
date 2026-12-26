@@ -1,8 +1,7 @@
 using Gtk 4.0;
 using Adw 1;
 
-// Verträge view body (ADR 0004). Static chrome in Blueprint; the KPI cards, the filter chips and
-// the contract rows are filled programmatically (see vertraege-view.ts).
+// The contracts (ADR 0004): what they cost, and which one wants a look.
 template $BhVertraegeView: Adw.Bin {
   Adw.BreakpointBin breakpoint_bin {
     width-request: 300;
@@ -20,11 +19,12 @@ template $BhVertraegeView: Adw.Bin {
 
       setters {
         list_toolbar.orientation: vertical;
+        actions.orientation: vertical;
       }
     }
 
-    // The same breakpoint also switches the contract rows, which no setter can reach because they
-    // are built in TypeScript — vertraege-view.ts listens on `current-breakpoint`, see contractRow().
+    // The same breakpoint also switches the contract rows, which no setter can reach because their
+    // number comes from the data — vertraege-view.ts listens on `current-breakpoint` for them.
 
     child: Gtk.Stack stack {
       Gtk.StackPage {
@@ -73,21 +73,96 @@ template $BhVertraegeView: Adw.Bin {
               orientation: vertical;
               spacing: 18;
 
-              Gtk.Box kpi_box {
-                orientation: vertical;
-              }
+              $BhKpiReihe kpis {}
 
-              // The filter chips + the actions sit ABOVE the group, not in its header_suffix: at
-              // 1280 px GTK takes the width they ask for out of the group's title and description
-              // (see the same note in rechnungen-view.blp).
+              // Above the group and not in its header suffix, see the same note in rechnungen-view.blp.
               Gtk.Box list_toolbar {
-                orientation: horizontal;
                 spacing: 8;
                 margin-bottom: 6;
+
+                $BhFilterChips filters {
+                  valign: center;
+                  small: true;
+                }
+
+                Gtk.Box {
+                  hexpand: true;
+                }
+
+                Gtk.Box actions {
+                  spacing: 8;
+                  valign: center;
+
+                  Gtk.Button {
+                    tooltip-text: _("Save the upcoming notice deadlines as a calendar file (.ics)");
+                    valign: center;
+                    clicked => $_onExport();
+
+                    child: Gtk.Label {
+                      label: _("Export deadlines");
+                      wrap: true;
+                      natural-wrap-mode: none;
+                      justify: center;
+                    };
+                  }
+
+                  Gtk.Button {
+                    valign: center;
+                    clicked => $_onNew();
+
+                    styles [
+                      "suggested-action",
+                    ]
+
+                    child: Gtk.Label {
+                      label: _("New contract");
+                      wrap: true;
+                      natural-wrap-mode: none;
+                      justify: center;
+                    };
+                  }
+                }
               }
 
               Adw.PreferencesGroup list_group {
                 title: _("Contracts");
+
+                $BhLeerHinweis nothing_yet {
+                  icon-name: "text-x-generic-symbolic";
+                  title: _("No contracts yet");
+                  description: _("Hosting, insurance, a phone tariff — recorded once with its term and notice period, the app works out by itself when the last day to cancel is.");
+                  visible: false;
+
+                  Gtk.Button {
+                    label: _("New contract");
+                    halign: center;
+                    margin-top: 6;
+                    clicked => $_onNew();
+
+                    styles [
+                      "pill",
+                      "suggested-action",
+                    ]
+                  }
+                }
+
+                $BhLeerHinweis nothing_here {
+                  icon-name: "edit-find-symbolic";
+                  title: _("Nothing under this filter");
+                  visible: false;
+
+                  Gtk.Button {
+                    label: _("Show all");
+                    halign: center;
+                    margin-top: 6;
+                    clicked => $_onShowAll();
+
+                    styles [
+                      "pill",
+                      "suggested-action",
+                    ]
+                  }
+                }
               }
             };
           };

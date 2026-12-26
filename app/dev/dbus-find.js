@@ -3,7 +3,8 @@
 //   gjs -m dbus-find.js <dest> <object-path> <selector>
 //
 //   selector := Type[:css-class][@words]   e.g. "GtkButton:suggested-action" · "GtkButton@Next" (words of
-//                                          its title, label or tooltip)
+//                                          its title, label or tooltip); a type is the widget's own or
+//                                          the GTK one its template is made from
 //
 // Companion to dbus-shot.js, used by screenshot.sh's STEUER_SHOT_ACTIVATE: ActivateWidget takes a
 // `toplevel:N/child:M` path, and those paths are positional — writing one into a script by hand
@@ -17,6 +18,8 @@
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import system from 'system';
+
+import { gtkType } from './widget-types.js';
 
 const [dest, path, selector] = ARGV;
 if (!selector) {
@@ -74,7 +77,7 @@ function says(node, text) {
 
 /** Depth-first, so the first hit is the topmost one in reading order. */
 function find(node) {
-    const typeOk = !wantType || node.type === wantType;
+    const typeOk = !wantType || node.type === wantType || gtkType(node.type) === wantType;
     const classOk = !wantClass || (node.cssClasses ?? []).includes(wantClass);
     // Invisible widgets are still in the tree — activating one proves nothing about what a user sees.
     if (typeOk && classOk && node.mapped !== false && node.visible !== false) {

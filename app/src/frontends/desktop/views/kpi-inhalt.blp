@@ -1,0 +1,63 @@
+using Gtk 4.0;
+
+// What a headline figure's card holds. The captions wrap: two cards side by side on a phone are about
+// 160 px wide each, and a caption that insists on one line would widen the whole window.
+template $BhKpiInhalt: Gtk.Box {
+  orientation: vertical;
+  spacing: 4;
+  hexpand: true;
+  margin-top: 14;
+  margin-bottom: 14;
+  margin-start: 16;
+  margin-end: 16;
+
+  Gtk.Box {
+    spacing: 4;
+
+    Gtk.Label caption {
+      xalign: 0;
+      hexpand: true;
+      wrap: true;
+      natural-wrap-mode: none;
+
+      styles [
+        "dim-label",
+        "caption",
+      ]
+    }
+
+    $BhGlossaryHelp help {
+      visible: false;
+    }
+  }
+
+  Gtk.Box {
+    spacing: 8;
+
+    Gtk.Label value {
+      xalign: 0;
+      hexpand: true;
+      halign: start;
+    }
+
+    $BhChart spark {
+      visible: false;
+      hexpand: false;
+      width-request: 90;
+      height-request: 30;
+      halign: end;
+      valign: center;
+    }
+  }
+
+  Gtk.Label sub {
+    xalign: 0;
+    wrap: true;
+    natural-wrap-mode: none;
+
+    styles [
+      "dim-label",
+      "caption",
+    ]
+  }
+}

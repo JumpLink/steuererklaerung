@@ -1,0 +1,16 @@
+using Gtk 4.0;
+// An example question to send with one press. A button's own label never wraps, so a long question
+// would be the minimum width of the panel, and of the window behind it.
+template $BhAssistentBeispiel: Gtk.Button {
+  halign: start;
+
+  styles [
+    "pill",
+  ]
+
+  child: Gtk.Label words {
+    xalign: 0;
+    wrap: true;
+    natural-wrap-mode: none;
+  };
+}
