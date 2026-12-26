@@ -44,6 +44,23 @@ auf: Jedes Werkzeug läuft weiter unter seinem eigenen Namen durch Stufen, Freig
   die Liste nicht neu, stehen die gewünschten Werkzeuge in `assistant-tools.json` und sind im nächsten Gespräch da.
 - Fremde Agenten am MCP-Server bekommen weiter die ganze Liste.
 
+## Mit einem echten Agenten ausprobieren
+
+```bash
+bash app/dev/try-assistant.sh            # --build baut die App vorher neu
+```
+
+Startet die App mit den Demodaten und einem leeren Datenordner, der beim Schließen verschwindet. Agenten wie Claude
+Code und Pi bringen ihre Anmeldung mit, weil das Home das echte bleibt. OpenCode hat seine im Datenordner und fragt
+hier deshalb nach einem Anbieter. Deine Bücher, Einstellungen, Schlüssel und `.env` liest die App dabei nicht. Was du
+fragst, geht mit den Demodaten an den Anbieter des Agenten.
+
+1. Einstellungen → KI-Assistent einschalten, Panel über den Stern öffnen, den Agenten im neuen Chat auswählen.
+2. „Leg für die GbR ein Projekt namens Probe an.“ `add_project` gehört nicht zu den ersten Werkzeugen. Im Chat steht
+   „Eine passende Funktion suchen“, danach „Projekt hinzufügen“.
+3. Fenster schließen. Das Skript nennt die ausgeführten Änderungen. Steht dort `add_project  ok` und darunter „none“,
+   hat der Agent das Werkzeug im selben Chat angenommen. Steht der Agent in der zweiten Liste, kann er es nicht.
+
 Die Übersetzungen des Panels stehen in lotsmans `de.po`; `dev/i18n.sh compile` legt sie als `lotsman.mo`
 neben den Katalog der App. Das Panel findet sie über `GJSIFY_LOCALE_DIR` (setzt `desktop/i18n.ts`).
 
