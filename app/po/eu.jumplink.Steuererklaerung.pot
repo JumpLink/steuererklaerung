@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eu.jumplink.Steuererklaerung\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/steuererklaerung/issues\n"
-"POT-Creation-Date: 2026-12-26 10:35+0100\n"
+"POT-Creation-Date: 2026-12-26 10:46+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -3630,7 +3630,7 @@ msgid "not computable because no amount is recorded — not deducted"
 msgstr ""
 
 #: src/core/elster/frei-verfuegbar.ts:487 src/core/elster/home.ts:372
-#: src/frontends/desktop/views/forderung-row.ts:62
+#: src/frontends/desktop/views/forderung-row.ts:59
 #: src/frontends/desktop/views/fristen-view.ts:186
 #: src/frontends/desktop/views/fristen-view.ts:251
 #: src/frontends/desktop/views/fristen-view.ts:298
@@ -8677,7 +8677,7 @@ msgid "Refund recorded"
 msgstr ""
 
 #: src/frontends/desktop/views/doppelzahlung-box.ts:174
-#: src/frontends/desktop/views/laufende-kosten-view.ts:196
+#: src/frontends/desktop/views/laufende-kosten-view.ts:194
 msgid "Decision not saved"
 msgstr ""
 
@@ -11270,11 +11270,11 @@ msgstr ""
 msgid "stage {n} is due"
 msgstr ""
 
-#: src/frontends/desktop/views/forderung-row.ts:64
+#: src/frontends/desktop/views/forderung-row.ts:61
 msgid "{paid} of {total} received"
 msgstr ""
 
-#: src/frontends/desktop/views/forderung-row.ts:75
+#: src/frontends/desktop/views/forderung-row.ts:72
 msgid "Draft a reminder: {invoice}"
 msgstr ""
 
@@ -12580,36 +12580,36 @@ msgstr ""
 msgid "Recurring costs could not be loaded"
 msgstr ""
 
-#: src/frontends/desktop/views/laufende-kosten-view.ts:151
+#: src/frontends/desktop/views/laufende-kosten-view.ts:150
 #: src/frontends/desktop/views/tab-hub.ts:228
 msgid "Recurring costs"
 msgstr ""
 
-#: src/frontends/desktop/views/laufende-kosten-view.ts:154
+#: src/frontends/desktop/views/laufende-kosten-view.ts:152
 msgid ""
 "Regular debits to the same recipient, detected from all bookings. Only "
 "confirmed ones count in Free to spend and drop out of the money checks."
 msgstr ""
 
-#: src/frontends/desktop/views/laufende-kosten-view.ts:156
+#: src/frontends/desktop/views/laufende-kosten-view.ts:154
 msgid "Data as of {date}."
 msgstr ""
 
-#: src/frontends/desktop/views/laufende-kosten-view.ts:161
+#: src/frontends/desktop/views/laufende-kosten-view.ts:159
 msgid "Every detected series is decided."
 msgstr ""
 
-#: src/frontends/desktop/views/laufende-kosten-view.ts:163
+#: src/frontends/desktop/views/laufende-kosten-view.ts:161
 msgid ""
 "No debits at a fixed interval found — monthly and quarterly need three "
 "payments, twice a year and yearly need two."
 msgstr ""
 
-#: src/frontends/desktop/views/laufende-kosten-view.ts:212
+#: src/frontends/desktop/views/laufende-kosten-view.ts:210
 msgid "The booking was not found."
 msgstr ""
 
-#: src/frontends/desktop/views/laufende-kosten-view.ts:228
+#: src/frontends/desktop/views/laufende-kosten-view.ts:226
 msgid "Booking not opened"
 msgstr ""
 
@@ -14145,7 +14145,7 @@ msgctxt "series"
 msgid "Interval"
 msgstr ""
 
-#: src/frontends/desktop/views/serie-korrigieren-dialog.ts:35
+#: src/frontends/desktop/views/serie-korrigieren-dialog.ts:34
 msgid ""
 "{name}: detected {interval}, last {amount}. The correction applies to the "
 "next expected payment."
