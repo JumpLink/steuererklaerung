@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eu.jumplink.Steuererklaerung\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/steuererklaerung/issues\n"
-"POT-Creation-Date: 2026-12-26 11:35+0100\n"
+"POT-Creation-Date: 2026-12-26 12:06+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -6518,6 +6518,7 @@ msgid "BWA · insights"
 msgstr ""
 
 #: src/frontends/desktop/nav.ts:64
+#: src/frontends/desktop/views/vertraege-view.ts:249
 msgid "Deadlines"
 msgstr ""
 
@@ -15343,10 +15344,6 @@ msgstr ""
 
 #: src/frontends/desktop/views/vertraege-view.ts:203
 msgid "No contract is in this state — another filter shows more."
-msgstr ""
-
-#: src/frontends/desktop/views/vertraege-view.ts:249
-msgid "Deadlines saved"
 msgstr ""
 
 #: src/frontends/desktop/views/vertraege-view.ts:252

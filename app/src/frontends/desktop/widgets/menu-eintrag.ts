@@ -29,11 +29,15 @@ export class BhMenuEintrag extends Gtk.Button {
     }
 
     declare text: string;
-    declare icon: string;
     declare private _image: Gtk.Image;
 
-    private _onIcon(): void {
-        this._image.set_visible(this.icon !== '');
+    get icon(): string {
+        return this._image.get_icon_name() ?? '';
+    }
+
+    set icon(name: string) {
+        this._image.set_from_icon_name(name || null);
+        this._image.set_visible(name !== '');
     }
 
     private _onClicked(): void {

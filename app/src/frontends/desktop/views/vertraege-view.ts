@@ -246,7 +246,7 @@ export class BhVertraegeView extends Adw.Bin {
                 this,
                 `kuendigungsfristen-${entity.id}.ics`,
                 new TextEncoder().encode(ics),
-                _('Deadlines saved'),
+                _('Deadlines'),
             );
         } catch (err) {
             void errorDialog(this, _('Export failed'), errorText(err));

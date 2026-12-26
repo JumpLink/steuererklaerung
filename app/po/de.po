@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eu.jumplink.Steuererklaerung\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/steuererklaerung/issues\n"
-"POT-Creation-Date: 2026-12-26 11:35+0100\n"
+"POT-Creation-Date: 2026-12-26 12:06+0100\n"
 "PO-Revision-Date: 2026-10-09 19:00+0200\n"
 "Last-Translator: Steuererklärung contributors\n"
 "Language-Team: German\n"
@@ -7250,6 +7250,7 @@ msgid "BWA · insights"
 msgstr "BWA · Einblicke"
 
 #: src/frontends/desktop/nav.ts:64
+#: src/frontends/desktop/views/vertraege-view.ts:249
 msgid "Deadlines"
 msgstr "Fristen"
 
@@ -16495,10 +16496,6 @@ msgstr "Es ist noch kein Vertrag archiviert."
 msgid "No contract is in this state — another filter shows more."
 msgstr "Kein Vertrag ist in diesem Zustand — ein anderer Filter zeigt mehr."
 
-#: src/frontends/desktop/views/vertraege-view.ts:249
-msgid "Deadlines saved"
-msgstr "Fristen gespeichert"
-
 #: src/frontends/desktop/views/vertraege-view.ts:252
 msgid "Export failed"
 msgstr "Export fehlgeschlagen"
@@ -18353,6 +18350,9 @@ msgstr "ELSTER"
 #: data/eu.jumplink.Steuererklaerung.metainfo.xml:123
 msgid "EÜR"
 msgstr "EÜR"
+
+#~ msgid "Deadlines saved"
+#~ msgstr "Fristen gespeichert"
 
 #~ msgid "Unknown error"
 #~ msgstr "Unbekannter Fehler"

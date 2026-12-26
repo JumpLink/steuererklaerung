@@ -54,6 +54,7 @@
                 "paperless.ts:supplier_country",
                 "paperless.ts:supplier_vat_id",
                 "paperless.ts:sale_type",
+                "paperless.ts:reverse_charge",
                 "paperless.ts:tag_ids",
                 "paperless.ts:own_correspondent_ids",
                 "paperless.ts:exclude_tag_ids",

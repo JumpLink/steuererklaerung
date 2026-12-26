@@ -3,7 +3,6 @@ using Gtk 4.0;
 template $BhMenuEintrag: Gtk.Button {
   height-request: 48;
   clicked => $_onClicked();
-  notify::icon => $_onIcon();
 
   styles [
     "flat",
@@ -13,7 +12,6 @@ template $BhMenuEintrag: Gtk.Button {
     spacing: 12;
 
     Gtk.Image image {
-      icon-name: bind template.icon;
       visible: false;
     }
 
