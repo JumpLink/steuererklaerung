@@ -415,6 +415,11 @@ export function applyScrollToHook(widget: Gtk.Widget, name: string): void {
     });
 }
 
+/** Take every child out of a box. */
+export function clearChildren(box: Gtk.Box): void {
+    for (let child = box.get_first_child(); child; child = box.get_first_child()) box.remove(child);
+}
+
 /** Say in the banner of a page what is wrong. The text is shown as it is: the banner has no markup. */
 export function revealBanner(banner: Adw.Banner, text: string): void {
     banner.set_title(text);

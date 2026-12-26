@@ -1,0 +1,21 @@
+using Gtk 4.0;
+using Adw 1;
+// What keeps a return from being sent.
+template $BhAbsendenHindernisRow: Adw.ActionRow {
+  use-markup: false;
+  title-lines: 0;
+
+  styles [
+    "dim-label",
+  ]
+
+  [prefix]
+  Gtk.Image {
+    icon-name: "dialog-error-symbolic";
+    valign: center;
+
+    styles [
+      "error",
+    ]
+  }
+}

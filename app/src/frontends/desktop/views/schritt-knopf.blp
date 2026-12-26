@@ -1,0 +1,10 @@
+using Gtk 4.0;
+// Leads to the view where an open point is settled.
+template $BhSchrittKnopf: Gtk.Button {
+  clicked => $_onClicked();
+
+  styles [
+    "pill",
+    "suggested-action",
+  ]
+}

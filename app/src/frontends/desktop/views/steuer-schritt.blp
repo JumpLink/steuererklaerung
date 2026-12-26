@@ -1,0 +1,39 @@
+using Gtk 4.0;
+using Adw 1;
+// One step on the way to the return: what is open in it, and where that is settled.
+template $BhSteuerSchritt: Gtk.Box {
+  orientation: vertical;
+  spacing: 10;
+  margin-top: 6;
+
+  Adw.PreferencesGroup points {
+    Adw.ActionRow nothing_open {
+      title: _("No open points in this step.");
+      visible: false;
+
+      [prefix]
+      Gtk.Image {
+        icon-name: "object-select-symbolic";
+        valign: center;
+
+        styles [
+          "success",
+        ]
+      }
+    }
+  }
+
+  // What the app checked itself comes first; this is left to the person.
+  Adw.PreferencesGroup by_hand {
+    title: _("Also check manually");
+    margin-top: 6;
+    visible: false;
+  }
+
+  Gtk.Box ways {
+    spacing: 8;
+    halign: start;
+    margin-top: 4;
+    visible: false;
+  }
+}

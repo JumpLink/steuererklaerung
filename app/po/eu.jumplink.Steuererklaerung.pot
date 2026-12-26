@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eu.jumplink.Steuererklaerung\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/steuererklaerung/issues\n"
-"POT-Creation-Date: 2026-12-26 10:07+0100\n"
+"POT-Creation-Date: 2026-12-26 10:17+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2203,7 +2203,7 @@ msgid "Abschlusszahlung"
 msgstr ""
 
 #: src/core/actions/elster/wizard.ts:203 src/core/actions/elster/wizard.ts:603
-#: src/frontends/desktop/views/absenden-section.ts:623
+#: src/frontends/desktop/views/absenden-aktionen.ts:151
 #: src/frontends/desktop/views/erstattung-group.ts:132
 #: src/frontends/desktop/views/steuer-view.ts:313
 msgid "Refund"
@@ -2536,7 +2536,7 @@ msgid "Tax reduction §35a"
 msgstr ""
 
 #: src/core/actions/elster/wizard.ts:603
-#: src/frontends/desktop/views/absenden-section.ts:623
+#: src/frontends/desktop/views/absenden-aktionen.ts:151
 msgid "Additional payment"
 msgstr ""
 
@@ -6690,6 +6690,171 @@ msgstr ""
 msgid "Undo"
 msgstr ""
 
+#: src/frontends/desktop/views/absenden-aktionen-row.blp:15
+msgid "Check PDF"
+msgstr ""
+
+#: src/frontends/desktop/views/absenden-aktionen-row.blp:16
+msgid "Save the check sheet as a PDF (read it through before the release)"
+msgstr ""
+
+#: src/frontends/desktop/views/absenden-aktionen-row.blp:36
+msgid "Check locally"
+msgstr ""
+
+#: src/frontends/desktop/views/absenden-aktionen-row.blp:46
+#: src/frontends/desktop/views/freigabe-dialog.blp:6
+#: src/frontends/desktop/views/freigabe-dialog.blp:12
+msgctxt "button"
+msgid "Release"
+msgstr ""
+
+#: src/frontends/desktop/views/absenden-aktionen-row.blp:57
+#: src/frontends/desktop/views/absenden-dialog.ts:220
+msgid "Send a test"
+msgstr ""
+
+#: src/frontends/desktop/views/absenden-aktionen-row.blp:68
+#: src/frontends/desktop/views/absenden-dialog.ts:239
+msgid "Submit bindingly"
+msgstr ""
+
+#: src/frontends/desktop/views/absenden-aktionen-row.blp:79
+msgid "Save XML for Mein ELSTER"
+msgstr ""
+
+#: src/frontends/desktop/views/absenden-aktionen-row.blp:80
+msgid ""
+"Save the XML, then upload it in Mein ELSTER — no ERiC or Hersteller-ID "
+"needed on your side"
+msgstr ""
+
+#: src/frontends/desktop/views/absenden-aktionen-row.ts:19
+msgid "Capture a snapshot first"
+msgstr ""
+
+#: src/frontends/desktop/views/absenden-aktionen-row.ts:20
+msgid "Snapshot outdated — capture it again"
+msgstr ""
+
+#: src/frontends/desktop/views/absenden-aktionen-row.ts:59
+msgid "ERiC not available"
+msgstr ""
+
+#: src/frontends/desktop/views/absenden-aktionen-row.ts:62
+msgid "Capture again"
+msgstr ""
+
+#: src/frontends/desktop/views/absenden-aktionen-row.ts:62
+msgid "Capture snapshot"
+msgstr ""
+
+#: src/frontends/desktop/views/absenden-aktionen-row.ts:65
+msgid "The snapshot is already validated"
+msgstr ""
+
+#: src/frontends/desktop/views/absenden-aktionen-row.ts:66
+msgid ""
+"Check the snapshot locally against ERiC (no submission) — on success it is "
+"set to “validated”"
+msgstr ""
+
+#: src/frontends/desktop/views/absenden-aktionen-row.ts:68
+msgid "Already released"
+msgstr ""
+
+#: src/frontends/desktop/views/absenden-aktionen-row.ts:71
+msgid "A test submission is not possible yet"
+msgstr ""
+
+#: src/frontends/desktop/views/absenden-aktionen-row.ts:79
+msgid "Already submitted bindingly"
+msgstr ""
+
+#: src/frontends/desktop/views/absenden-aktionen-row.ts:80
+msgid "A live submission is not possible yet"
+msgstr ""
+
+#: src/frontends/desktop/views/absenden-aktionen-row.ts:81
+msgid "Transmit bindingly to the Finanzamt (irreversible)"
+msgstr ""
+
+#: src/frontends/desktop/views/absenden-aktionen-row.ts:85
+msgid "Only on the main device"
+msgstr ""
+
+#: src/frontends/desktop/views/absenden-aktionen.ts:54
+msgid "Check PDF not available"
+msgstr ""
+
+#: src/frontends/desktop/views/absenden-aktionen.ts:60
+msgid "{form} XML"
+msgstr ""
+
+#: src/frontends/desktop/views/absenden-aktionen.ts:62
+#: src/frontends/desktop/views/ustva-view.ts:267
+msgid "XML not available"
+msgstr ""
+
+#: src/frontends/desktop/views/absenden-aktionen.ts:67
+msgid "Snapshot failed"
+msgstr ""
+
+#: src/frontends/desktop/views/absenden-aktionen.ts:69
+msgid "Snapshot captured: {form}"
+msgstr ""
+
+#: src/frontends/desktop/views/absenden-aktionen.ts:74
+msgid "Validation failed"
+msgstr ""
+
+#: src/frontends/desktop/views/absenden-aktionen.ts:76
+msgid "ERiC validation"
+msgstr ""
+
+#: src/frontends/desktop/views/absenden-aktionen.ts:77
+msgid "Validated locally: {form}"
+msgstr ""
+
+#: src/frontends/desktop/views/absenden-aktionen.ts:78
+msgid "(with ERiC notices)"
+msgstr ""
+
+#: src/frontends/desktop/views/absenden-aktionen.ts:85
+msgid "Release failed"
+msgstr ""
+
+#: src/frontends/desktop/views/absenden-aktionen.ts:92
+msgid "Released: {form}"
+msgstr ""
+
+#: src/frontends/desktop/views/absenden-aktionen.ts:95
+msgid "Released — cross-checks clean ({ok} ok · {warn} warning)."
+msgstr ""
+
+#: src/frontends/desktop/views/absenden-aktionen.ts:104
+msgid "Released — but {n} cross-check has an error; clear it before filing."
+msgid_plural ""
+"Released — but {n} cross-checks have errors; clear them before filing."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/frontends/desktop/views/absenden-aktionen.ts:119
+msgid "Test submission failed"
+msgstr ""
+
+#: src/frontends/desktop/views/absenden-aktionen.ts:122
+msgid "Test submission"
+msgstr ""
+
+#: src/frontends/desktop/views/absenden-aktionen.ts:137
+msgid "Live submission failed"
+msgstr ""
+
+#: src/frontends/desktop/views/absenden-aktionen.ts:139
+msgid "Live submission"
+msgstr ""
+
 #: src/frontends/desktop/views/absenden-dialog.blp:86
 msgid "Keystore path (.pfx/.p12)"
 msgstr ""
@@ -6713,7 +6878,7 @@ msgid ""
 msgstr ""
 
 #: src/frontends/desktop/views/absenden-dialog.ts:134
-#: src/frontends/desktop/views/absenden-section.ts:109
+#: src/frontends/desktop/views/absenden-section.ts:37
 msgid "The main device"
 msgstr ""
 
@@ -6731,16 +6896,6 @@ msgid ""
 "there (Testmerker). Nothing is filed bindingly."
 msgstr ""
 
-#: src/frontends/desktop/views/absenden-dialog.ts:220
-#: src/frontends/desktop/views/absenden-section.ts:435
-msgid "Send a test"
-msgstr ""
-
-#: src/frontends/desktop/views/absenden-dialog.ts:239
-#: src/frontends/desktop/views/absenden-section.ts:455
-msgid "Submit bindingly"
-msgstr ""
-
 #: src/frontends/desktop/views/absenden-dialog.ts:245
 msgid ""
 "“{form}” is transmitted BINDINGLY to the Finanzamt. The step can NOT be "
@@ -6752,308 +6907,142 @@ msgstr ""
 msgid "Send bindingly now"
 msgstr ""
 
-#: src/frontends/desktop/views/absenden-section.ts:89
+#: src/frontends/desktop/views/absenden-erfolg-dialog.blp:5
+msgid "Successfully submitted"
+msgstr ""
+
+#: src/frontends/desktop/views/absenden-erfolg-dialog.ts:19
+msgid "“{form}” has arrived bindingly at the Finanzamt."
+msgstr ""
+
+#: src/frontends/desktop/views/absenden-erfolg-dialog.ts:20
+msgid "Transfer ticket: {ticket}"
+msgstr ""
+
+#: src/frontends/desktop/views/absenden-form-group.blp:9
+msgid "State"
+msgstr ""
+
+#: src/frontends/desktop/views/absenden-form-group.blp:20
+msgid "Release"
+msgstr ""
+
+#: src/frontends/desktop/views/absenden-form-group.blp:31
+msgid "Submission unlocked"
+msgstr ""
+
+#: src/frontends/desktop/views/absenden-form-group.ts:20
 #: src/frontends/desktop/views/mahnung-dialog.ts:125
 msgid "Draft"
 msgstr ""
 
-#: src/frontends/desktop/views/absenden-section.ts:90
+#: src/frontends/desktop/views/absenden-form-group.ts:21
 msgid "validated (passed the ERiC check)"
 msgstr ""
 
-#: src/frontends/desktop/views/absenden-section.ts:91
+#: src/frontends/desktop/views/absenden-form-group.ts:22
 msgid "submission open"
 msgstr ""
 
-#: src/frontends/desktop/views/absenden-section.ts:92
+#: src/frontends/desktop/views/absenden-form-group.ts:23
 msgid "submitted"
 msgstr ""
 
-#: src/frontends/desktop/views/absenden-section.ts:93
+#: src/frontends/desktop/views/absenden-form-group.ts:24
 msgid "superseded"
 msgstr ""
 
-#: src/frontends/desktop/views/absenden-section.ts:110
-msgid "{device} checks and sends, and it is not connected right now"
+#: src/frontends/desktop/views/absenden-form-group.ts:50
+msgid "✓ unlocked"
 msgstr ""
 
-#: src/frontends/desktop/views/absenden-section.ts:111
-msgid "{device} checks and sends, and has no ERiC"
+#: src/frontends/desktop/views/absenden-form-group.ts:51
+msgid "✗ locked"
 msgstr ""
 
-#: src/frontends/desktop/views/absenden-section.ts:112
-msgid "{device} checks and sends"
+#: src/frontends/desktop/views/absenden-form-group.ts:53
+msgid "released"
 msgstr ""
 
-#: src/frontends/desktop/views/absenden-section.ts:168
-#: src/frontends/desktop/views/absenden-section.ts:180
-#: src/frontends/desktop/views/absenden-section.ts:224
+#: src/frontends/desktop/views/absenden-form-group.ts:53
+msgid "no release"
+msgstr ""
+
+#: src/frontends/desktop/views/absenden-form-group.ts:54
+msgid "✓ released"
+msgstr ""
+
+#: src/frontends/desktop/views/absenden-form-group.ts:68
+msgid "No snapshot captured"
+msgstr ""
+
+#: src/frontends/desktop/views/absenden-form-group.ts:74
+msgid "captured {when}"
+msgstr ""
+
+#: src/frontends/desktop/views/absenden-form-group.ts:75
+msgid "⚠ outdated"
+msgstr ""
+
+#: src/frontends/desktop/views/absenden-section.blp:10
+#: src/frontends/desktop/views/absenden-section.blp:33
 msgid "Submit"
 msgstr ""
 
-#: src/frontends/desktop/views/absenden-section.ts:171
+#: src/frontends/desktop/views/absenden-section.blp:13
+msgid "Loading the submission status …"
+msgstr ""
+
+#: src/frontends/desktop/views/absenden-section.blp:26
 #: src/frontends/desktop/views/home-view.ts:103
 msgid "Could not load the overview"
 msgstr ""
 
-#: src/frontends/desktop/views/absenden-section.ts:181
-msgid "Loading the submission status …"
-msgstr ""
-
-#: src/frontends/desktop/views/absenden-section.ts:213
-#: src/frontends/desktop/views/absenden-section.ts:214
-#: src/frontends/desktop/views/absenden-section.ts:244
-#: src/frontends/desktop/views/eric-bereich.ts:80
-msgid "available"
-msgstr ""
-
-#: src/frontends/desktop/views/absenden-section.ts:217
-msgid "not available — set it up in the accounts view"
-msgstr ""
-
-#: src/frontends/desktop/views/absenden-section.ts:218
-msgid "there is no ERiC for this architecture — upload the XML in Mein ELSTER"
-msgstr ""
-
-#: src/frontends/desktop/views/absenden-section.ts:226
+#: src/frontends/desktop/views/absenden-section.blp:35
 msgid ""
 "Per form: capture a snapshot → release it → send it to ELSTER as a test. The "
 "live submission happens separately, with your ELSTER certificate."
 msgstr ""
 
-#: src/frontends/desktop/views/absenden-section.ts:245
-msgid "not available"
-msgstr ""
-
-#: src/frontends/desktop/views/absenden-section.ts:250
+#: src/frontends/desktop/views/absenden-section.blp:54
 msgid "Without ERiC: upload the XML yourself"
 msgstr ""
 
-#: src/frontends/desktop/views/absenden-section.ts:252
+#: src/frontends/desktop/views/absenden-section.blp:56
 msgid ""
 "The USt-VA XML can be saved below and uploaded in Mein ELSTER (XML import). "
 "The annual returns are typed into the Mein ELSTER forms — use the check PDF "
 "as the template."
 msgstr ""
 
-#: src/frontends/desktop/views/absenden-section.ts:270
-msgid "✓ unlocked"
+#: src/frontends/desktop/views/absenden-section.ts:38
+msgid "{device} checks and sends, and it is not connected right now"
 msgstr ""
 
-#: src/frontends/desktop/views/absenden-section.ts:271
-msgid "✗ locked"
+#: src/frontends/desktop/views/absenden-section.ts:39
+msgid "{device} checks and sends, and has no ERiC"
 msgstr ""
 
-#: src/frontends/desktop/views/absenden-section.ts:280
-msgid "⚠ outdated"
+#: src/frontends/desktop/views/absenden-section.ts:40
+msgid "{device} checks and sends"
 msgstr ""
 
-#: src/frontends/desktop/views/absenden-section.ts:281
-msgid "captured {when}"
+#: src/frontends/desktop/views/absenden-section.ts:46
+#: src/frontends/desktop/views/absenden-section.ts:130
+#: src/frontends/desktop/views/eric-bereich.ts:80
+msgid "available"
 msgstr ""
 
-#: src/frontends/desktop/views/absenden-section.ts:283
-msgid "No snapshot captured"
+#: src/frontends/desktop/views/absenden-section.ts:49
+msgid "not available — set it up in the accounts view"
 msgstr ""
 
-#: src/frontends/desktop/views/absenden-section.ts:285
-msgid "State"
+#: src/frontends/desktop/views/absenden-section.ts:50
+msgid "there is no ERiC for this architecture — upload the XML in Mein ELSTER"
 msgstr ""
 
-#: src/frontends/desktop/views/absenden-section.ts:302
-msgid "Release"
-msgstr ""
-
-#: src/frontends/desktop/views/absenden-section.ts:303
-msgid "released"
-msgstr ""
-
-#: src/frontends/desktop/views/absenden-section.ts:303
-msgid "no release"
-msgstr ""
-
-#: src/frontends/desktop/views/absenden-section.ts:308
-msgid "✓ released"
-msgstr ""
-
-#: src/frontends/desktop/views/absenden-section.ts:317
-msgid "Submission unlocked"
-msgstr ""
-
-#: src/frontends/desktop/views/absenden-section.ts:372
-msgid "Check PDF"
-msgstr ""
-
-#: src/frontends/desktop/views/absenden-section.ts:373
-msgid "Save the check sheet as a PDF (read it through before the release)"
-msgstr ""
-
-#: src/frontends/desktop/views/absenden-section.ts:380
-msgid "Capture again"
-msgstr ""
-
-#: src/frontends/desktop/views/absenden-section.ts:380
-msgid "Capture snapshot"
-msgstr ""
-
-#: src/frontends/desktop/views/absenden-section.ts:392
-msgid "Check locally"
-msgstr ""
-
-#: src/frontends/desktop/views/absenden-section.ts:399
-msgid ""
-"Check the snapshot locally against ERiC (no submission) — on success it is "
-"set to “validated”"
-msgstr ""
-
-#: src/frontends/desktop/views/absenden-section.ts:401
-#: src/frontends/desktop/views/absenden-section.ts:443
-#: src/frontends/desktop/views/absenden-section.ts:464
-msgid "ERiC not available"
-msgstr ""
-
-#: src/frontends/desktop/views/absenden-section.ts:403
-#: src/frontends/desktop/views/absenden-section.ts:422
-msgid "Capture a snapshot first"
-msgstr ""
-
-#: src/frontends/desktop/views/absenden-section.ts:405
-#: src/frontends/desktop/views/absenden-section.ts:424
-msgid "Snapshot outdated — capture it again"
-msgstr ""
-
-#: src/frontends/desktop/views/absenden-section.ts:406
-msgid "The snapshot is already validated"
-msgstr ""
-
-#: src/frontends/desktop/views/absenden-section.ts:414
-#: src/frontends/desktop/views/freigabe-dialog.blp:6
-#: src/frontends/desktop/views/freigabe-dialog.blp:12
-msgctxt "button"
-msgid "Release"
-msgstr ""
-
-#: src/frontends/desktop/views/absenden-section.ts:425
-msgid "Already released"
-msgstr ""
-
-#: src/frontends/desktop/views/absenden-section.ts:444
-msgid "A test submission is not possible yet"
-msgstr ""
-
-#: src/frontends/desktop/views/absenden-section.ts:462
-msgid "Transmit bindingly to the Finanzamt (irreversible)"
-msgstr ""
-
-#: src/frontends/desktop/views/absenden-section.ts:466
-msgid "Already submitted bindingly"
-msgstr ""
-
-#: src/frontends/desktop/views/absenden-section.ts:467
-msgid "A live submission is not possible yet"
-msgstr ""
-
-#: src/frontends/desktop/views/absenden-section.ts:475
-msgid "Save XML for Mein ELSTER"
-msgstr ""
-
-#: src/frontends/desktop/views/absenden-section.ts:480
-msgid ""
-"Save the XML, then upload it in Mein ELSTER — no ERiC or Hersteller-ID "
-"needed on your side"
-msgstr ""
-
-#: src/frontends/desktop/views/absenden-section.ts:493
-msgid "Only on the main device"
-msgstr ""
-
-#: src/frontends/desktop/views/absenden-section.ts:514
-#: src/frontends/desktop/views/steuererklaerung-view.ts:550
-msgid "{form} check sheet"
-msgstr ""
-
-#: src/frontends/desktop/views/absenden-section.ts:516
-msgid "Check PDF not available"
-msgstr ""
-
-#: src/frontends/desktop/views/absenden-section.ts:524
-msgid "{form} XML"
-msgstr ""
-
-#: src/frontends/desktop/views/absenden-section.ts:526
-#: src/frontends/desktop/views/ustva-view.ts:267
-msgid "XML not available"
-msgstr ""
-
-#: src/frontends/desktop/views/absenden-section.ts:533
-msgid "Snapshot captured: {form}"
-msgstr ""
-
-#: src/frontends/desktop/views/absenden-section.ts:535
-msgid "Snapshot failed"
-msgstr ""
-
-#: src/frontends/desktop/views/absenden-section.ts:544
-msgid "Validated locally: {form}"
-msgstr ""
-
-#: src/frontends/desktop/views/absenden-section.ts:545
-msgid "(with ERiC notices)"
-msgstr ""
-
-#: src/frontends/desktop/views/absenden-section.ts:547
-msgid "ERiC validation"
-msgstr ""
-
-#: src/frontends/desktop/views/absenden-section.ts:550
-msgid "Validation failed"
-msgstr ""
-
-#: src/frontends/desktop/views/absenden-section.ts:569
-msgid "Released — but {n} cross-check has an error; clear it before filing."
-msgid_plural ""
-"Released — but {n} cross-checks have errors; clear them before filing."
-msgstr[0] ""
-msgstr[1] ""
-
-#: src/frontends/desktop/views/absenden-section.ts:579
-msgid "Released — cross-checks clean ({ok} ok · {warn} warning)."
-msgstr ""
-
-#: src/frontends/desktop/views/absenden-section.ts:582
-msgid "Released: {form}"
-msgstr ""
-
-#: src/frontends/desktop/views/absenden-section.ts:585
-msgid "Release failed"
-msgstr ""
-
-#: src/frontends/desktop/views/absenden-section.ts:606
-msgid "Test submission"
-msgstr ""
-
-#: src/frontends/desktop/views/absenden-section.ts:609
-msgid "Test submission failed"
-msgstr ""
-
-#: src/frontends/desktop/views/absenden-section.ts:639
-msgid "Successfully submitted"
-msgstr ""
-
-#: src/frontends/desktop/views/absenden-section.ts:641
-msgid "“{form}” has arrived bindingly at the Finanzamt."
-msgstr ""
-
-#: src/frontends/desktop/views/absenden-section.ts:643
-msgid "Transfer ticket: {ticket}"
-msgstr ""
-
-#: src/frontends/desktop/views/absenden-section.ts:663
-msgid "Live submission"
-msgstr ""
-
-#: src/frontends/desktop/views/absenden-section.ts:666
-msgid "Live submission failed"
+#: src/frontends/desktop/views/absenden-section.ts:130
+msgid "not available"
 msgstr ""
 
 #: src/frontends/desktop/views/anlagen-view.ts:54
@@ -7658,13 +7647,13 @@ msgstr ""
 #: src/frontends/desktop/views/offene-belege-view.blp:32
 #: src/frontends/desktop/views/projekte-view.blp:32
 #: src/frontends/desktop/views/rechnungen-view.blp:45
-#: src/frontends/desktop/views/steuererklaerung-view.blp:32
+#: src/frontends/desktop/views/steuererklaerung-view.blp:35
 #: src/frontends/desktop/views/steuerkonto-view.blp:32
 #: src/frontends/desktop/views/steuer-view.blp:32
 #: src/frontends/desktop/views/transactions-view.blp:32
 #: src/frontends/desktop/views/ustva-view.blp:32
-#: src/frontends/desktop/views/util.ts:577
-#: src/frontends/desktop/views/util.ts:580
+#: src/frontends/desktop/views/util.ts:582
+#: src/frontends/desktop/views/util.ts:585
 #: src/frontends/desktop/views/vertraege-view.blp:54
 #: src/frontends/desktop/views/zeiten-view.blp:47
 #: src/frontends/desktop/views/zu-pruefen-view.blp:33
@@ -7792,7 +7781,7 @@ msgstr ""
 
 #: src/frontends/desktop/views/beleg-eingang-view.blp:196
 #: src/frontends/desktop/views/invoices-overview-view.ts:163
-#: src/frontends/desktop/views/util.ts:595
+#: src/frontends/desktop/views/util.ts:600
 msgid "Try again"
 msgstr ""
 
@@ -11486,6 +11475,14 @@ msgstr ""
 msgid "Recorded as paid"
 msgstr ""
 
+#: src/frontends/desktop/views/gegenpruefung-row.ts:29
+msgid "expected {amount} €"
+msgstr ""
+
+#: src/frontends/desktop/views/gegenpruefung-row.ts:30
+msgid "actual {amount} €"
+msgstr ""
+
 #: src/frontends/desktop/views/herkunft-note.ts:9
 msgid "via receipt"
 msgstr ""
@@ -13374,6 +13371,10 @@ msgstr ""
 msgid "{n} skipped"
 msgstr ""
 
+#: src/frontends/desktop/views/pruefblatt.ts:42
+msgid "{form} check sheet"
+msgstr ""
+
 #: src/frontends/desktop/views/rechnung-bezahlt-dialog.blp:6
 #: src/frontends/desktop/views/rechnung-detail-dialog.blp:177
 msgid "Mark as paid"
@@ -13410,7 +13411,7 @@ msgid "Invoice"
 msgstr ""
 
 #: src/frontends/desktop/views/rechnung-dateien.ts:29
-#: src/frontends/desktop/views/steuererklaerung-view.ts:552
+#: src/frontends/desktop/views/steuer-formular-row.ts:39
 #: src/frontends/desktop/views/steuer-view.ts:384
 msgid "PDF not available"
 msgstr ""
@@ -14466,89 +14467,53 @@ msgstr ""
 msgid "Please pick a child first."
 msgstr ""
 
-#: src/frontends/desktop/views/steuererklaerung-view.blp:22
+#: src/frontends/desktop/views/steuererklaerung-view.blp:21
 msgid "Checking the tax return …"
 msgstr ""
 
-#: src/frontends/desktop/views/steuererklaerung-view.ts:114
+#: src/frontends/desktop/views/steuererklaerung-view.blp:111
+msgid "Tax topics"
+msgstr ""
+
+#: src/frontends/desktop/views/steuererklaerung-view.blp:116
+msgid "Calculation"
+msgstr ""
+
+#: src/frontends/desktop/views/steuererklaerung-view.ts:115
 msgid "The tax return could not be checked"
 msgstr ""
 
-#: src/frontends/desktop/views/steuererklaerung-view.ts:293
+#: src/frontends/desktop/views/steuererklaerung-view.ts:144
 msgid "Tax return {year}"
 msgstr ""
 
-#: src/frontends/desktop/views/steuererklaerung-view.ts:303
+#: src/frontends/desktop/views/steuererklaerung-view.ts:145
 msgid "Ready to file"
 msgstr ""
 
-#: src/frontends/desktop/views/steuererklaerung-view.ts:303
+#: src/frontends/desktop/views/steuererklaerung-view.ts:145
 msgid "Not yet ready to file"
 msgstr ""
 
-#: src/frontends/desktop/views/steuererklaerung-view.ts:313
+#: src/frontends/desktop/views/steuererklaerung-view.ts:152
 msgid ""
 "Estimate — check PDF + E10 XML; filing via ELSTER direct submission (release "
 "required) or web form"
 msgstr ""
 
-#: src/frontends/desktop/views/steuererklaerung-view.ts:314
+#: src/frontends/desktop/views/steuererklaerung-view.ts:154
 msgid ""
 "{done}/{total} forms · check PDF as a template — type the figures into Mein "
 "ELSTER"
 msgstr ""
 
-#: src/frontends/desktop/views/steuererklaerung-view.ts:332
+#: src/frontends/desktop/views/steuererklaerung-view.ts:163
 msgid "{n} cross-check with an error — resolve before filing."
 msgid_plural "{n} cross-checks with errors — resolve before filing."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/frontends/desktop/views/steuererklaerung-view.ts:351
-msgid "Tax topics"
-msgstr ""
-
-#: src/frontends/desktop/views/steuererklaerung-view.ts:393
-msgid "Calculation"
-msgstr ""
-
-#: src/frontends/desktop/views/steuererklaerung-view.ts:432
-msgid "Cross-checks"
-msgstr ""
-
-#: src/frontends/desktop/views/steuererklaerung-view.ts:438
-msgid "Also check manually"
-msgstr ""
-
-#: src/frontends/desktop/views/steuererklaerung-view.ts:452
-msgid "No open points in this step."
-msgstr ""
-
-#: src/frontends/desktop/views/steuererklaerung-view.ts:492
-msgid "{ok} ok · {warn} warning(s) · {error} error(s)"
-msgstr ""
-
-#: src/frontends/desktop/views/steuererklaerung-view.ts:497
-msgid "not ready to file until the errors are resolved."
-msgstr ""
-
-#: src/frontends/desktop/views/steuererklaerung-view.ts:498
-msgid "check the warnings before filing."
-msgstr ""
-
-#: src/frontends/desktop/views/steuererklaerung-view.ts:499
-msgid "no discrepancies found."
-msgstr ""
-
-#: src/frontends/desktop/views/steuererklaerung-view.ts:512
-msgid "expected {amount} €"
-msgstr ""
-
-#: src/frontends/desktop/views/steuererklaerung-view.ts:513
-msgid "actual {amount} €"
-msgstr ""
-
-#: src/frontends/desktop/views/steuererklaerung-view.ts:533
+#: src/frontends/desktop/views/steuer-formular-row.blp:10
 msgid "Save check data sheet as PDF"
 msgstr ""
 
@@ -14596,6 +14561,34 @@ msgstr ""
 
 #: src/frontends/desktop/views/steuerkonto-view.ts:132
 msgid "reference {year}"
+msgstr ""
+
+#: src/frontends/desktop/views/steuer-schritt.blp:11
+msgid "No open points in this step."
+msgstr ""
+
+#: src/frontends/desktop/views/steuer-schritt.blp:28
+msgid "Also check manually"
+msgstr ""
+
+#: src/frontends/desktop/views/steuer-schritt.ts:20
+msgid "{ok} ok · {warn} warning(s) · {error} error(s)"
+msgstr ""
+
+#: src/frontends/desktop/views/steuer-schritt.ts:21
+msgid "not ready to file until the errors are resolved."
+msgstr ""
+
+#: src/frontends/desktop/views/steuer-schritt.ts:22
+msgid "check the warnings before filing."
+msgstr ""
+
+#: src/frontends/desktop/views/steuer-schritt.ts:23
+msgid "no discrepancies found."
+msgstr ""
+
+#: src/frontends/desktop/views/steuer-schritt.ts:63
+msgid "Cross-checks"
 msgstr ""
 
 #: src/frontends/desktop/views/steuer-thema-group.blp:6
@@ -15201,42 +15194,42 @@ msgstr ""
 msgid "More about this"
 msgstr ""
 
-#: src/frontends/desktop/views/util.ts:495
+#: src/frontends/desktop/views/util.ts:500
 msgid "Could not refresh — showing the previous data"
 msgstr ""
 
-#: src/frontends/desktop/views/util.ts:530
+#: src/frontends/desktop/views/util.ts:535
 msgid "Not set up yet"
 msgstr ""
 
-#: src/frontends/desktop/views/util.ts:532
+#: src/frontends/desktop/views/util.ts:537
 msgid ""
 "There is no configuration yet. The assistant creates it — entity, "
 "Steuernummer (tax number) and where the data should live."
 msgstr ""
 
-#: src/frontends/desktop/views/util.ts:535
+#: src/frontends/desktop/views/util.ts:540
 msgid "Start setup"
 msgstr ""
 
-#: src/frontends/desktop/views/util.ts:540
+#: src/frontends/desktop/views/util.ts:545
 msgid "{capability} needs Paperless"
 msgstr ""
 
-#: src/frontends/desktop/views/util.ts:541
+#: src/frontends/desktop/views/util.ts:546
 msgid "Receipt management can be switched in the settings."
 msgstr ""
 
-#: src/frontends/desktop/views/util.ts:542
-#: src/frontends/desktop/views/util.ts:552
+#: src/frontends/desktop/views/util.ts:547
+#: src/frontends/desktop/views/util.ts:557
 msgid "Go to settings"
 msgstr ""
 
-#: src/frontends/desktop/views/util.ts:547
+#: src/frontends/desktop/views/util.ts:552
 msgid "Paperless is not set up yet"
 msgstr ""
 
-#: src/frontends/desktop/views/util.ts:549
+#: src/frontends/desktop/views/util.ts:554
 msgid ""
 "Paperless lacks the document types and custom fields the figures are read "
 "from. They can be created in the settings."

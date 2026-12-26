@@ -6,6 +6,8 @@ import type Gtk from '@girs/gtk-4.0';
 
 import Template from './amount-row.blp';
 
+export type AmountAccent = 'success' | 'error' | 'heading' | 'dim-label';
+
 export class BhAmountRow extends Adw.ActionRow {
     static {
         GObject.registerClass({ GTypeName: 'BhAmountRow', Template, InternalChildren: ['amount'] }, this);
@@ -14,12 +16,11 @@ export class BhAmountRow extends Adw.ActionRow {
     declare private _amount: Gtk.Label;
 
     /** Fill the row; left out, a word keeps what the template says. */
-    fill(words: { title?: string; subtitle?: string }, amount: string, accent?: 'success' | 'error' | 'heading'): this {
+    fill(words: { title?: string; subtitle?: string }, amount: string, ...accents: AmountAccent[]): this {
         if (words.title != null) this.set_title(words.title);
         if (words.subtitle != null) this.set_subtitle(words.subtitle);
         this._amount.set_label(amount);
-        for (const name of ['success', 'error', 'heading']) this._amount.remove_css_class(name);
-        if (accent) this._amount.add_css_class(accent);
+        this._amount.set_css_classes(['numeric', ...accents]);
         return this;
     }
 }

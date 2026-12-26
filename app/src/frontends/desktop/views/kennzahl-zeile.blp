@@ -1,0 +1,25 @@
+using Gtk 4.0;
+// One figure of the small table beside the result.
+template $BhKennzahlZeile: Gtk.Box {
+  spacing: 16;
+
+  Gtk.Label caption {
+    xalign: 0;
+    hexpand: true;
+    ellipsize: end;
+
+    styles [
+      "dim-label",
+      "caption",
+    ]
+  }
+
+  Gtk.Label amount {
+    xalign: 1;
+
+    styles [
+      "numeric",
+      "caption",
+    ]
+  }
+}
