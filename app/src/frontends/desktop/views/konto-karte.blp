@@ -1,0 +1,187 @@
+using Gtk 4.0;
+using Adw 1;
+// One connected account: whose it is, when it was last synced, what is on it.
+template $BhKontoKarte: Gtk.Box {
+  styles [
+    "card",
+  ]
+
+  Gtk.Box {
+    orientation: vertical;
+    spacing: 10;
+    margin-top: 14;
+    margin-bottom: 14;
+    margin-start: 16;
+    margin-end: 16;
+
+    Gtk.Box {
+      spacing: 12;
+
+      Adw.Avatar avatar {
+        size: 40;
+        show-initials: true;
+        valign: start;
+      }
+
+      Gtk.Box {
+        orientation: vertical;
+        spacing: 2;
+        hexpand: true;
+
+        Gtk.Label source {
+          xalign: 0;
+          ellipsize: end;
+
+          styles [
+            "heading",
+          ]
+        }
+
+        Gtk.Label owner {
+          xalign: 0;
+          ellipsize: end;
+
+          styles [
+            "dim-label",
+            "caption",
+          ]
+        }
+      }
+
+      Gtk.Label kind {
+        valign: start;
+
+        styles [
+          "caption",
+          "heading",
+        ]
+      }
+    }
+
+    Gtk.Box {
+      spacing: 8;
+
+      Gtk.Label synced {
+        xalign: 0;
+        hexpand: true;
+        ellipsize: end;
+
+        styles [
+          "dim-label",
+          "caption",
+        ]
+      }
+
+      Gtk.Label balance {
+        valign: center;
+
+        styles [
+          "numeric",
+          "heading",
+        ]
+      }
+
+      // On a phone both actions of a live account move in here. "row-overflow" is what
+      // dev/responsive-check.sh counts, no styling hangs on it.
+      Gtk.MenuButton menu {
+        icon-name: "view-more-symbolic";
+        tooltip-text: _("More actions");
+        valign: center;
+        visible: false;
+        width-request: 48;
+        height-request: 48;
+
+        styles [
+          "flat",
+          "row-overflow",
+        ]
+
+        popover: Gtk.Popover popover {
+          styles [
+            "menu",
+          ]
+
+          Gtk.Box {
+            orientation: vertical;
+
+            Gtk.Button {
+              height-request: 48;
+              sensitive: bind sync.sensitive;
+              clicked => $_onSync();
+
+              styles [
+                "flat",
+              ]
+
+              child: Gtk.Box {
+                spacing: 12;
+
+                Gtk.Image {
+                  icon-name: "view-refresh-symbolic";
+                }
+
+                Gtk.Label {
+                  label: _("Sync");
+                  xalign: 0;
+                  hexpand: true;
+                }
+              };
+            }
+
+            Gtk.Button {
+              height-request: 48;
+              clicked => $_onDisconnect();
+
+              styles [
+                "flat",
+                "destructive-action",
+              ]
+
+              child: Gtk.Box {
+                spacing: 12;
+
+                Gtk.Image {
+                  icon-name: "user-trash-symbolic";
+                }
+
+                Gtk.Label {
+                  label: _("Disconnect");
+                  xalign: 0;
+                  hexpand: true;
+                }
+              };
+            }
+          }
+        };
+      }
+    }
+
+    Gtk.Box actions {
+      spacing: 8;
+
+      Gtk.Button sync {
+        label: _("Sync");
+        hexpand: true;
+        valign: center;
+        clicked => $_onSync();
+      }
+
+      // A file has nothing to sync; the other button stays at the end.
+      Gtk.Label spacer {
+        hexpand: true;
+        visible: false;
+      }
+
+      Gtk.Button disconnect_button {
+        icon-name: "user-trash-symbolic";
+        tooltip-text: _("Disconnect");
+        valign: center;
+        clicked => $_onDisconnect();
+
+        styles [
+          "flat",
+        ]
+      }
+    }
+  }
+}

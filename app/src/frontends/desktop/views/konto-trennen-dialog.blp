@@ -1,0 +1,14 @@
+using Gtk 4.0;
+using Adw 1;
+// What happens to the bookings of an account that is disconnected.
+template $BhKontoTrennenDialog: Adw.AlertDialog {
+  heading: _("Disconnect");
+  close-response: "cancel";
+  default-response: "cancel";
+
+  responses [
+    cancel: _("Cancel"),
+    stop-sync: _("Only stop syncing"),
+    delete-all: _("Delete everything") destructive,
+  ]
+}

@@ -62,7 +62,7 @@ import { LoadToken, applyScrollToHook, currentOperator, markup, saveFileViaDialo
 import { errorDialog } from './dialogs.ts';
 import { ericPlatformSupported } from '../../../core/actions/elster/eric-status.ts';
 import { ericVersionLabel } from '../../../core/actions/elster/eric-warnings.ts';
-import { ericWarningMessage, ericWarningRow } from './eric-warning-rows.ts';
+import { BhEricWarningRow, ericWarningMessage } from './eric-warning-row.ts';
 import { showSupportPrompt } from './support-dialog.ts';
 import { runAction } from '../../../core/commands/catalog/run.ts';
 import { promptLiveSend, promptRelease, promptTestSend, type SendDefaults } from './absenden-dialog.ts';
@@ -257,7 +257,8 @@ export class SubmissionSection {
             group.add(fallback);
         }
         if (this.sender) return group;
-        for (const warning of overview.ericWarnings) group.add(ericWarningRow(warning, overview.ericBundled));
+        for (const warning of overview.ericWarnings)
+            group.add(new BhEricWarningRow().fill(warning, overview.ericBundled));
         return group;
     }
 
@@ -339,7 +340,8 @@ export class SubmissionSection {
 
         // Only the missing plugin belongs to this form; the runtime's own age is in the ERiC group.
         for (const warning of form.ericWarnings) {
-            if (!this.sender && warning.kind === 'missing-plugin') group.add(ericWarningRow(warning, this.ericBundled));
+            if (!this.sender && warning.kind === 'missing-plugin')
+                group.add(new BhEricWarningRow().fill(warning, this.ericBundled));
         }
 
         group.add(this.actionRow(form, ericAvailable));

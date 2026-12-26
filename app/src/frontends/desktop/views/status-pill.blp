@@ -1,0 +1,15 @@
+using Gtk 4.0;
+// An icon and a word that say how something stands.
+template $BhStatusPill: Gtk.Box {
+  spacing: 6;
+  valign: center;
+
+  Gtk.Image icon {}
+
+  Gtk.Label word {
+    styles [
+      "caption",
+      "heading",
+    ]
+  }
+}

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eu.jumplink.Steuererklaerung\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/steuererklaerung/issues\n"
-"POT-Creation-Date: 2026-12-26 09:37+0100\n"
+"POT-Creation-Date: 2026-12-26 09:50+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -231,10 +231,10 @@ msgstr ""
 #: src/frontends/desktop/views/beleg-scan-dialog.ts:114
 #: src/frontends/desktop/views/einstellungen/kind-dialog.blp:67
 #: src/frontends/desktop/views/einstellungen/regeln-dialog.blp:34
+#: src/frontends/desktop/views/eric-pin-dialog.blp:11
 #: src/frontends/desktop/views/filing-event-dialog.blp:83
 #: src/frontends/desktop/views/kontakt-form-dialog.blp:60
 #: src/frontends/desktop/views/kontakt-form-dialog.ts:103
-#: src/frontends/desktop/views/konten-view.ts:990
 #: src/frontends/desktop/views/projekt-form-dialog.blp:63
 #: src/frontends/desktop/views/projekt-form-dialog.ts:142
 #: src/frontends/desktop/views/rueckzahlung-extern-dialog.blp:12
@@ -288,9 +288,9 @@ msgstr ""
 #: src/frontends/desktop/views/dialogs.ts:24
 #: src/frontends/desktop/views/entity-dialogs.ts:44
 #: src/frontends/desktop/views/entity-dialogs.ts:107
+#: src/frontends/desktop/views/eric-pin-dialog.blp:10
 #: src/frontends/desktop/views/freigabe-dialog.blp:11
-#: src/frontends/desktop/views/konten-view.ts:908
-#: src/frontends/desktop/views/konten-view.ts:989
+#: src/frontends/desktop/views/konto-trennen-dialog.blp:10
 #: src/frontends/desktop/views/laufende-kosten-view.ts:303
 #: src/frontends/desktop/views/pairing-dialogs.ts:189
 #: src/frontends/desktop/views/rueckzahlung-extern-dialog.blp:11
@@ -2353,7 +2353,7 @@ msgid "Cross-check"
 msgstr ""
 
 #: src/core/actions/elster/wizard.ts:361 src/core/actions/elster/wizard.ts:622
-#: src/frontends/desktop/views/konten-view.ts:418
+#: src/frontends/desktop/views/eric-bereich.blp:163
 msgid "Check"
 msgstr ""
 
@@ -4128,7 +4128,7 @@ msgstr ""
 msgid "Bank account"
 msgstr ""
 
-#: src/core/elster/home.ts:264 src/frontends/desktop/views/konten-view.ts:62
+#: src/core/elster/home.ts:264 src/frontends/desktop/views/konto-worte.ts:10
 msgid "CAMT file"
 msgstr ""
 
@@ -5837,7 +5837,7 @@ msgstr ""
 #: src/frontends/desktop/assistent-panel.blp:40
 #: src/frontends/desktop/lotsman-panel.blp:56
 #: src/frontends/desktop/views/beleg-upload.ts:216
-#: src/frontends/desktop/views/konten-view.ts:812
+#: src/frontends/desktop/views/verbindungen-geprueft-dialog.blp:6
 #: src/frontends/desktop/widgets/ai-job-dialog.ts:61
 #: src/frontends/desktop/window.blp:295
 msgid "Close"
@@ -6633,7 +6633,7 @@ msgid "Navigation"
 msgstr ""
 
 #: src/frontends/desktop/sync-controller.ts:36
-#: src/frontends/desktop/views/konten-view.ts:938
+#: src/frontends/desktop/views/konto-worte.ts:22
 msgid "just now"
 msgstr ""
 
@@ -6802,7 +6802,7 @@ msgstr ""
 #: src/frontends/desktop/views/absenden-section.ts:213
 #: src/frontends/desktop/views/absenden-section.ts:214
 #: src/frontends/desktop/views/absenden-section.ts:244
-#: src/frontends/desktop/views/konten-view.ts:213
+#: src/frontends/desktop/views/eric-bereich.ts:80
 msgid "available"
 msgstr ""
 
@@ -7447,7 +7447,7 @@ msgstr ""
 #: src/frontends/desktop/views/kontakte-view.ts:330
 #: src/frontends/desktop/views/projekte-view.ts:193
 #: src/frontends/desktop/views/projekte-view.ts:220
-#: src/frontends/desktop/views/rechnung-detail-dialog.ts:279
+#: src/frontends/desktop/views/rechnung-detail-dialog.ts:277
 #: src/frontends/desktop/views/zeiten-view.ts:502
 msgid "Delete"
 msgstr ""
@@ -7652,7 +7652,7 @@ msgstr ""
 #: src/frontends/desktop/views/home-view.blp:32
 #: src/frontends/desktop/views/invoices-overview-view.blp:32
 #: src/frontends/desktop/views/kontakte-view.blp:46
-#: src/frontends/desktop/views/konten-view.blp:32
+#: src/frontends/desktop/views/konten-view.blp:35
 #: src/frontends/desktop/views/laufende-kosten-view.blp:48
 #: src/frontends/desktop/views/offene-belege-view.blp:32
 #: src/frontends/desktop/views/projekte-view.blp:32
@@ -7726,7 +7726,7 @@ msgstr ""
 #: src/frontends/desktop/views/beleg-eingang-view.ts:229
 #: src/frontends/desktop/views/beleg-link-dialog.ts:168
 #: src/frontends/desktop/views/dokumente-view.ts:340
-#: src/frontends/desktop/views/doppelzahlung-box.ts:122
+#: src/frontends/desktop/views/doppelzahlung-box.ts:123
 #: src/frontends/desktop/views/rechnung-detail-dialog.ts:142
 #: src/frontends/desktop/views/rechnungen-view.ts:687
 msgid "No. {number}"
@@ -8159,7 +8159,7 @@ msgstr ""
 #: src/frontends/desktop/views/beleg-metadaten-dialog.ts:313
 #: src/frontends/desktop/views/einstellungen/gemeiner-wert-row.blp:61
 #: src/frontends/desktop/views/entity-dialogs.ts:108
-#: src/frontends/desktop/views/konten-view.ts:503
+#: src/frontends/desktop/views/eric-bereich.blp:151
 #: src/frontends/desktop/views/projekt-detail-dialog.ts:170
 msgid "Remove"
 msgstr ""
@@ -8616,7 +8616,7 @@ msgid "Add receipts"
 msgstr ""
 
 #: src/frontends/desktop/views/dokumente-view.ts:335
-#: src/frontends/desktop/views/konten-view.ts:700
+#: src/frontends/desktop/views/konto-worte.ts:37
 msgid "{n} transaction"
 msgid_plural "{n} transactions"
 msgstr[0] ""
@@ -8646,53 +8646,53 @@ msgstr ""
 msgid "The overpaid amount has not been refunded to the customer yet."
 msgstr ""
 
-#: src/frontends/desktop/views/doppelzahlung-box.ts:90
+#: src/frontends/desktop/views/doppelzahlung-box.ts:91
 msgid "Recorded as double payment"
 msgstr ""
 
-#: src/frontends/desktop/views/doppelzahlung-box.ts:92
+#: src/frontends/desktop/views/doppelzahlung-box.ts:93
 msgid "Recorded as fine"
 msgstr ""
 
-#: src/frontends/desktop/views/doppelzahlung-box.ts:118
+#: src/frontends/desktop/views/doppelzahlung-box.ts:119
 msgid "Belongs to which invoice?"
 msgstr ""
 
-#: src/frontends/desktop/views/doppelzahlung-box.ts:119
+#: src/frontends/desktop/views/doppelzahlung-box.ts:120
 msgid "No other open invoice."
 msgstr ""
 
-#: src/frontends/desktop/views/doppelzahlung-box.ts:127
+#: src/frontends/desktop/views/doppelzahlung-box.ts:128
 msgid "Assigned to the other invoice"
 msgstr ""
 
-#: src/frontends/desktop/views/doppelzahlung-box.ts:133
+#: src/frontends/desktop/views/doppelzahlung-box.ts:134
 msgid "Could not load invoices"
 msgstr ""
 
-#: src/frontends/desktop/views/doppelzahlung-box.ts:142
+#: src/frontends/desktop/views/doppelzahlung-box.ts:143
 msgid "Which transfer was the refund?"
 msgstr ""
 
-#: src/frontends/desktop/views/doppelzahlung-box.ts:144
+#: src/frontends/desktop/views/doppelzahlung-box.ts:145
 msgid ""
 "No debit found. If the refund was paid outside the accounts, choose "
 "“Refunded elsewhere”."
 msgstr ""
 
-#: src/frontends/desktop/views/doppelzahlung-box.ts:152
+#: src/frontends/desktop/views/doppelzahlung-box.ts:153
 msgid "Refund linked"
 msgstr ""
 
-#: src/frontends/desktop/views/doppelzahlung-box.ts:157
+#: src/frontends/desktop/views/doppelzahlung-box.ts:158
 msgid "Could not load debits"
 msgstr ""
 
-#: src/frontends/desktop/views/doppelzahlung-box.ts:163
+#: src/frontends/desktop/views/doppelzahlung-box.ts:164
 msgid "Refund recorded"
 msgstr ""
 
-#: src/frontends/desktop/views/doppelzahlung-box.ts:173
+#: src/frontends/desktop/views/doppelzahlung-box.ts:174
 #: src/frontends/desktop/views/laufende-kosten-view.ts:273
 msgid "Decision not saved"
 msgstr ""
@@ -10696,19 +10696,247 @@ msgstr ""
 msgid "Entity removed: {name}"
 msgstr ""
 
-#: src/frontends/desktop/views/eric-warning-rows.ts:17
+#: src/frontends/desktop/views/eric-bereich.blp:13
+msgid "System libraries (ELSTER/ERiC)"
+msgstr ""
+
+#: src/frontends/desktop/views/eric-bereich.blp:15
+msgid ""
+"Needed to check and send to ELSTER. Official builds include ERiC; otherwise "
+"install it yourself (ELSTER developer area). Empty = ERIC_HOME, bundled ERiC "
+"or the default location."
+msgstr ""
+
+#: src/frontends/desktop/views/eric-bereich.blp:32
+msgid "ERiC log files"
+msgstr ""
+
+#: src/frontends/desktop/views/eric-bereich.blp:39
+msgid "Sending to ELSTER is not possible"
+msgstr ""
+
+#: src/frontends/desktop/views/eric-bereich.blp:41
+msgid ""
+"Generating and checking the XML still works; to send, upload the XML to Mein "
+"ELSTER or start the app on an x86_64 system."
+msgstr ""
+
+#: src/frontends/desktop/views/eric-bereich.blp:48
+msgid "Own ERiC folder (overrides ERIC_HOME and the bundled one)"
+msgstr ""
+
+#: src/frontends/desktop/views/eric-bereich.blp:55
+msgid "Choose ERiC folder (contains lib/libericapi.so)"
+msgstr ""
+
+#: src/frontends/desktop/views/eric-bereich.blp:67
+msgid "Reset to the bundled or detected ERiC"
+msgstr ""
+
+#: src/frontends/desktop/views/eric-bereich.blp:79
+msgid "Download ERiC yourself"
+msgstr ""
+
+#: src/frontends/desktop/views/eric-bereich.blp:81
+msgid ""
+"This build does not bring ERiC with it (the licence allows redistribution "
+"only in the official release). After unpacking, choose the folder here that "
+"contains lib/libericapi.so (Windows: dll/ericapi.dll). Without ERiC "
+"everything works except sending directly — generating the XML and uploading "
+"it to Mein ELSTER still does."
+msgstr ""
+
+#: src/frontends/desktop/views/eric-bereich.blp:89
+msgid "Open elster.de"
+msgstr ""
+
+#: src/frontends/desktop/views/eric-bereich.blp:95
+msgid "ELSTER certificate (.pfx)"
+msgstr ""
+
+#: src/frontends/desktop/views/eric-bereich.blp:102
+msgid "Choose certificate file"
+msgstr ""
+
+#: src/frontends/desktop/views/eric-bereich.blp:122
+msgid "DatenLieferant (name)"
+msgstr ""
+
+#: src/frontends/desktop/views/eric-bereich.blp:129
+#: src/frontends/desktop/views/eric-pin-dialog.blp:16
+msgid "Certificate PIN"
+msgstr ""
+
+#: src/frontends/desktop/views/eric-bereich.ts:60
+msgid ""
+"The native FFI module of this installation is missing, so ERiC cannot be "
+"loaded: {error}"
+msgstr ""
+
+#: src/frontends/desktop/views/eric-bereich.ts:65
+msgid ""
+"The ERiC binding of this installation is broken. Rebuild it with \"gjsify "
+"run -w @steuererklaerung/eric build:meson\" or reinstall the app."
+msgstr ""
+
+#: src/frontends/desktop/views/eric-bereich.ts:67
+msgid "Library cannot be loaded: {error}"
+msgstr ""
+
+#: src/frontends/desktop/views/eric-bereich.ts:69
+msgid "not found — expected at {path}"
+msgstr ""
+
+#: src/frontends/desktop/views/eric-bereich.ts:70
+msgid " · missing: {names}"
+msgstr ""
+
+#: src/frontends/desktop/views/eric-bereich.ts:71
+msgid " · {n} plugin"
+msgid_plural " · {n} plugins"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/frontends/desktop/views/eric-bereich.ts:78
+msgid "ERiC version unknown"
+msgstr ""
+
+#: src/frontends/desktop/views/eric-bereich.ts:83
+msgid "found at {path} — reading version"
+msgstr ""
+
+#: src/frontends/desktop/views/eric-bereich.ts:84
+msgid "checking"
+msgstr ""
+
+#: src/frontends/desktop/views/eric-bereich.ts:86
+#: src/frontends/desktop/views/mailverlauf-group.ts:30
+msgid "Error"
+msgstr ""
+
+#: src/frontends/desktop/views/eric-bereich.ts:86
+msgid "not found"
+msgstr ""
+
+#: src/frontends/desktop/views/eric-bereich.ts:88
+msgid "there is no ERiC for this architecture"
+msgstr ""
+
+#: src/frontends/desktop/views/eric-bereich.ts:156
+msgid "bundled"
+msgstr ""
+
+#: src/frontends/desktop/views/eric-bereich.ts:215
+msgid ""
+"ERiC writes its log files locally to {path}. They stay on this computer and "
+"are passed on only in a support case and only with your explicit permission."
+msgstr ""
+
+#: src/frontends/desktop/views/eric-bereich.ts:237
+msgid "ELSTER Hersteller-ID (bundled with the app, enter your own to override)"
+msgstr ""
+
+#: src/frontends/desktop/views/eric-bereich.ts:238
+msgid "ELSTER Hersteller-ID (elster.de)"
+msgstr ""
+
+#: src/frontends/desktop/views/eric-bereich.ts:258
+msgid "Change"
+msgstr ""
+
+#: src/frontends/desktop/views/eric-bereich.ts:258
+msgid "Store"
+msgstr ""
+
+#: src/frontends/desktop/views/eric-bereich.ts:264
+msgid "stored in the keyring"
+msgstr ""
+
+#: src/frontends/desktop/views/eric-bereich.ts:264
+msgid "no PIN stored"
+msgstr ""
+
+#: src/frontends/desktop/views/eric-bereich.ts:268
+msgid "Keyring not available — the PIN is asked for when sending."
+msgstr ""
+
+#: src/frontends/desktop/views/eric-bereich.ts:288
+msgid "Choose ERiC folder"
+msgstr ""
+
+#: src/frontends/desktop/views/eric-bereich.ts:300
+msgid "Choose ELSTER certificate"
+msgstr ""
+
+#: src/frontends/desktop/views/eric-bereich.ts:324
+msgid "Certificate PIN stored in the keyring"
+msgstr ""
+
+#: src/frontends/desktop/views/eric-bereich.ts:325
+msgid "Certificate PIN could not be saved."
+msgstr ""
+
+#: src/frontends/desktop/views/eric-bereich.ts:331
+msgid "Certificate PIN removed"
+msgstr ""
+
+#: src/frontends/desktop/views/eric-bereich.ts:336
+msgid "ERiC path could not be saved: {error}"
+msgstr ""
+
+#: src/frontends/desktop/views/eric-bereich.ts:338
+msgid "ERiC path saved"
+msgstr ""
+
+#: src/frontends/desktop/views/eric-bereich.ts:343
+msgid "Certificate path could not be saved: {error}"
+msgstr ""
+
+#: src/frontends/desktop/views/eric-bereich.ts:345
+msgid "Certificate path saved"
+msgstr ""
+
+#: src/frontends/desktop/views/eric-bereich.ts:345
+msgid "Certificate path removed"
+msgstr ""
+
+#: src/frontends/desktop/views/eric-bereich.ts:349
+msgid "{label} could not be saved: {error}"
+msgstr ""
+
+#: src/frontends/desktop/views/eric-bereich.ts:351
+msgid "{label} saved"
+msgstr ""
+
+#: src/frontends/desktop/views/eric-bereich.ts:359
+msgid "No entity is selected."
+msgstr ""
+
+#: src/frontends/desktop/views/eric-bereich.ts:369
+msgid "ERiC status not available: {error}"
+msgstr ""
+
+#: src/frontends/desktop/views/eric-pin-dialog.blp:5
+msgid "Store certificate PIN"
+msgstr ""
+
+#: src/frontends/desktop/views/eric-pin-dialog.ts:23
+msgid "{note} Never in clear text in the configuration."
+msgstr ""
+
+#: src/frontends/desktop/views/eric-warning-row.ts:18
 msgid "Update the app to get the current ERiC."
 msgstr ""
 
-#: src/frontends/desktop/views/eric-warning-rows.ts:22
+#: src/frontends/desktop/views/eric-warning-row.ts:23
 msgid "ERiC is out of date"
 msgstr ""
 
-#: src/frontends/desktop/views/eric-warning-rows.ts:23
+#: src/frontends/desktop/views/eric-warning-row.ts:24
 msgid "Check not available yet"
 msgstr ""
 
-#: src/frontends/desktop/views/eric-warning-rows.ts:23
+#: src/frontends/desktop/views/eric-warning-row.ts:24
 msgid "Check plugin missing"
 msgstr ""
 
@@ -11791,7 +12019,7 @@ msgstr ""
 
 #: src/frontends/desktop/views/kontakte-view.ts:339
 #: src/frontends/desktop/views/projekte-view.ts:229
-#: src/frontends/desktop/views/rechnung-detail-dialog.ts:283
+#: src/frontends/desktop/views/rechnung-detail-dialog.ts:281
 msgid "Deleting failed"
 msgstr ""
 
@@ -11866,405 +12094,72 @@ msgstr ""
 msgid "Saving failed"
 msgstr ""
 
-#: src/frontends/desktop/views/konten-view.blp:22
+#: src/frontends/desktop/views/konten-view.blp:21
 msgid "Loading accounts …"
 msgstr ""
 
-#: src/frontends/desktop/views/konten-view.blp:68
-msgid "System libraries (ELSTER/ERiC)"
+#: src/frontends/desktop/views/konten-view.blp:72
+msgid "Active connections"
 msgstr ""
 
-#: src/frontends/desktop/views/konten-view.ts:107
-#: src/frontends/desktop/views/konten-view.ts:600
-#: src/frontends/desktop/views/konten-view.ts:621
+#: src/frontends/desktop/views/konten-view.blp:97
+#: src/frontends/desktop/views/konten-view.ts:73
+msgid "Check connections"
+msgstr ""
+
+#: src/frontends/desktop/views/konten-view.blp:116
+#: src/frontends/desktop/views/konten-view.blp:133
+#: src/frontends/desktop/views/konten-view.ts:71
 #: src/frontends/desktop/views/konto-hinzufuegen-dialog.blp:7
 #: src/frontends/desktop/views/konto-hinzufuegen-dialog.ts:254
 #: src/frontends/desktop/views/konto-hinzufuegen-dialog.ts:551
 msgid "Add account"
 msgstr ""
 
-#: src/frontends/desktop/views/konten-view.ts:109
-#: src/frontends/desktop/views/konten-view.ts:590
-msgid "Check connections"
-msgstr ""
-
-#: src/frontends/desktop/views/konten-view.ts:137
-msgid "Accounts could not be loaded"
-msgstr ""
-
-#: src/frontends/desktop/views/konten-view.ts:170
-msgid ""
-"Needed to check and send to ELSTER. Official builds include ERiC; otherwise "
-"install it yourself (ELSTER developer area). Empty = ERIC_HOME, bundled ERiC "
-"or the default location."
-msgstr ""
-
-#: src/frontends/desktop/views/konten-view.ts:191
-#: src/frontends/desktop/views/konten-view.ts:197
-msgid "ERiC status not available: {error}"
-msgstr ""
-
-#: src/frontends/desktop/views/konten-view.ts:209
-msgid "ERiC version unknown"
-msgstr ""
-
-#: src/frontends/desktop/views/konten-view.ts:216
-msgid "found at {path} — reading version"
-msgstr ""
-
-#: src/frontends/desktop/views/konten-view.ts:218
-msgid "checking"
-msgstr ""
-
-#: src/frontends/desktop/views/konten-view.ts:221
-msgid ""
-"The native FFI module of this installation is missing, so ERiC cannot be "
-"loaded: {error}"
-msgstr ""
-
-#: src/frontends/desktop/views/konten-view.ts:226
-msgid ""
-"The ERiC binding of this installation is broken. Rebuild it with \"gjsify "
-"run -w @steuererklaerung/eric build:meson\" or reinstall the app."
-msgstr ""
-
-#: src/frontends/desktop/views/konten-view.ts:229
-msgid "Library cannot be loaded: {error}"
-msgstr ""
-
-#: src/frontends/desktop/views/konten-view.ts:230
-msgid "not found — expected at {path}"
-msgstr ""
-
-#: src/frontends/desktop/views/konten-view.ts:232
-msgid " · missing: {names}"
-msgstr ""
-
-#: src/frontends/desktop/views/konten-view.ts:234
-msgid " · {n} plugin"
-msgid_plural " · {n} plugins"
-msgstr[0] ""
-msgstr[1] ""
-
-#: src/frontends/desktop/views/konten-view.ts:236
-#: src/frontends/desktop/views/mailverlauf-group.ts:30
-msgid "Error"
-msgstr ""
-
-#: src/frontends/desktop/views/konten-view.ts:236
-msgid "not found"
-msgstr ""
-
-#: src/frontends/desktop/views/konten-view.ts:243
-msgid "ERiC log files"
-msgstr ""
-
-#: src/frontends/desktop/views/konten-view.ts:247
-msgid ""
-"ERiC writes its log files locally to {path}. They stay on this computer and "
-"are passed on only in a support case and only with your explicit permission."
-msgstr ""
-
-#: src/frontends/desktop/views/konten-view.ts:259
-msgid "there is no ERiC for this architecture"
-msgstr ""
-
-#: src/frontends/desktop/views/konten-view.ts:261
-msgid "Sending to ELSTER is not possible"
-msgstr ""
-
-#: src/frontends/desktop/views/konten-view.ts:264
-msgid ""
-"Generating and checking the XML still works; to send, upload the XML to Mein "
-"ELSTER or start the app on an x86_64 system."
-msgstr ""
-
-#: src/frontends/desktop/views/konten-view.ts:274
-msgid "Own ERiC folder (overrides ERIC_HOME and the bundled one)"
-msgstr ""
-
-#: src/frontends/desktop/views/konten-view.ts:289
-msgid "Choose ERiC folder (contains lib/libericapi.so)"
-msgstr ""
-
-#: src/frontends/desktop/views/konten-view.ts:292
-msgid "Choose ERiC folder"
-msgstr ""
-
-#: src/frontends/desktop/views/konten-view.ts:312
-msgid "Reset to the bundled or detected ERiC"
-msgstr ""
-
-#: src/frontends/desktop/views/konten-view.ts:325
-msgid "Download ERiC yourself"
-msgstr ""
-
-#: src/frontends/desktop/views/konten-view.ts:328
-msgid ""
-"This build does not bring ERiC with it (the licence allows redistribution "
-"only in the official release). After unpacking, choose the folder here that "
-"contains lib/libericapi.so (Windows: dll/ericapi.dll). Without ERiC "
-"everything works except sending directly — generating the XML and uploading "
-"it to Mein ELSTER still does."
-msgstr ""
-
-#: src/frontends/desktop/views/konten-view.ts:335
-msgid "Open elster.de"
-msgstr ""
-
-#: src/frontends/desktop/views/konten-view.ts:346
-msgid "ELSTER certificate (.pfx)"
-msgstr ""
-
-#: src/frontends/desktop/views/konten-view.ts:352
-msgid "Choose certificate file"
-msgstr ""
-
-#: src/frontends/desktop/views/konten-view.ts:355
-msgid "Choose ELSTER certificate"
-msgstr ""
-
-#: src/frontends/desktop/views/konten-view.ts:389
-msgid "ELSTER Hersteller-ID (bundled with the app, enter your own to override)"
-msgstr ""
-
-#: src/frontends/desktop/views/konten-view.ts:390
-msgid "ELSTER Hersteller-ID (elster.de)"
-msgstr ""
-
-#: src/frontends/desktop/views/konten-view.ts:393
-msgid "bundled"
-msgstr ""
-
-#: src/frontends/desktop/views/konten-view.ts:403
-msgid "DatenLieferant (name)"
-msgstr ""
-
-#: src/frontends/desktop/views/konten-view.ts:432
-msgid "Certificate path could not be saved: {error}"
-msgstr ""
-
-#: src/frontends/desktop/views/konten-view.ts:435
-msgid "Certificate path saved"
-msgstr ""
-
-#: src/frontends/desktop/views/konten-view.ts:435
-msgid "Certificate path removed"
-msgstr ""
-
-#: src/frontends/desktop/views/konten-view.ts:451
-msgid "{label} could not be saved: {error}"
-msgstr ""
-
-#: src/frontends/desktop/views/konten-view.ts:454
-msgid "{label} saved"
-msgstr ""
-
-#: src/frontends/desktop/views/konten-view.ts:466
-#: src/frontends/desktop/views/konten-view.ts:483
-#: src/frontends/desktop/views/konten-view.ts:985
-msgid "Certificate PIN"
-msgstr ""
-
-#: src/frontends/desktop/views/konten-view.ts:467
-msgid "Keyring not available — the PIN is asked for when sending."
-msgstr ""
-
-#: src/frontends/desktop/views/konten-view.ts:484
-msgid "stored in the keyring"
-msgstr ""
-
-#: src/frontends/desktop/views/konten-view.ts:484
-msgid "no PIN stored"
-msgstr ""
-
-#: src/frontends/desktop/views/konten-view.ts:495
-msgid "Change"
-msgstr ""
-
-#: src/frontends/desktop/views/konten-view.ts:495
-msgid "Store"
-msgstr ""
-
-#: src/frontends/desktop/views/konten-view.ts:520
-msgid "Certificate PIN stored in the keyring"
-msgstr ""
-
-#: src/frontends/desktop/views/konten-view.ts:521
-msgid "Certificate PIN could not be saved."
-msgstr ""
-
-#: src/frontends/desktop/views/konten-view.ts:530
-msgid "Certificate PIN removed"
-msgstr ""
-
-#: src/frontends/desktop/views/konten-view.ts:543
-msgid "ERiC path could not be saved: {error}"
-msgstr ""
-
-#: src/frontends/desktop/views/konten-view.ts:546
-msgid "ERiC path saved"
-msgstr ""
-
-#: src/frontends/desktop/views/konten-view.ts:553
-msgid "No entity is selected."
-msgstr ""
-
-#: src/frontends/desktop/views/konten-view.ts:573
-msgid "Active connections"
-msgstr ""
-
-#: src/frontends/desktop/views/konten-view.ts:578
-msgid "{total} account · {live} live"
-msgid_plural "{total} accounts · {live} live"
-msgstr[0] ""
-msgstr[1] ""
-
-#: src/frontends/desktop/views/konten-view.ts:614
+#: src/frontends/desktop/views/konten-view.blp:126
 msgid "No accounts yet"
 msgstr ""
 
-#: src/frontends/desktop/views/konten-view.ts:617
+#: src/frontends/desktop/views/konten-view.blp:128
 msgid ""
 "Import a bank statement (CAMT, PayPal) or connect Qonto or your bank via "
 "FinTS — then the app calculates from your transactions."
 msgstr ""
 
-#: src/frontends/desktop/views/konten-view.ts:651
+#: src/frontends/desktop/views/konten-view.ts:87
+msgid "Accounts could not be loaded"
+msgstr ""
+
+#: src/frontends/desktop/views/konten-view.ts:102
+msgid "{total} account · {live} live"
+msgid_plural "{total} accounts · {live} live"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/frontends/desktop/views/konten-view.ts:125
 msgid "Accounts could not be reloaded: {error}"
 msgstr ""
 
-#: src/frontends/desktop/views/konten-view.ts:687
-msgctxt "account source"
-msgid "live"
-msgstr ""
-
-#: src/frontends/desktop/views/konten-view.ts:687
-msgctxt "account source"
-msgid "File"
-msgstr ""
-
-#: src/frontends/desktop/views/konten-view.ts:697
-msgid "Synced {when}"
-msgstr ""
-
-#: src/frontends/desktop/views/konten-view.ts:699
-msgid "Imported {range}"
-msgstr ""
-
-#. TRANSLATORS: Tooltip on the headerbar button that syncs Qonto and Paperless
-#: src/frontends/desktop/views/konten-view.ts:720
-#: src/frontends/desktop/views/konten-view.ts:758
-#: src/frontends/desktop/views/konten-view.ts:852
-#: src/frontends/desktop/window.blp:218
-msgid "Sync"
-msgstr ""
-
-#: src/frontends/desktop/views/konten-view.ts:732
-#: src/frontends/desktop/views/konten-view.ts:762
-#: src/frontends/desktop/views/konten-view.ts:898
-msgid "Disconnect"
-msgstr ""
-
-#. TRANSLATORS: Tooltip on the headerbar button holding a page's secondary actions
-#: src/frontends/desktop/views/konten-view.ts:775
-#: src/frontends/desktop/widgets/responsive.ts:259
-#: src/frontends/desktop/window.blp:235
-msgid "More actions"
-msgstr ""
-
-#: src/frontends/desktop/views/konten-view.ts:809
-msgid "All connections reachable"
-msgstr ""
-
-#: src/frontends/desktop/views/konten-view.ts:809
-msgid "Not all connections reachable"
-msgstr ""
-
-#: src/frontends/desktop/views/konten-view.ts:815
+#: src/frontends/desktop/views/konten-view.ts:148
 msgid "Check failed: {error}"
 msgstr ""
 
-#: src/frontends/desktop/views/konten-view.ts:839
-msgid "Syncing …"
-msgstr ""
-
-#: src/frontends/desktop/views/konten-view.ts:853
+#: src/frontends/desktop/views/konten-view.ts:184
 msgid "Sync failed: {error}"
 msgstr ""
 
-#: src/frontends/desktop/views/konten-view.ts:875
+#: src/frontends/desktop/views/konten-view.ts:202
 msgid "Disconnected · {n} transaction deleted"
 msgid_plural "Disconnected · {n} transactions deleted"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/frontends/desktop/views/konten-view.ts:881
+#: src/frontends/desktop/views/konten-view.ts:208
 msgid "Sync stopped — data kept"
 msgstr ""
 
-#: src/frontends/desktop/views/konten-view.ts:885
+#: src/frontends/desktop/views/konten-view.ts:212
 msgid "Disconnect failed"
-msgstr ""
-
-#: src/frontends/desktop/views/konten-view.ts:901
-msgid "{source} · {ref} — {n} transaction. What should happen?"
-msgid_plural "{source} · {ref} — {n} transactions. What should happen?"
-msgstr[0] ""
-msgstr[1] ""
-
-#: src/frontends/desktop/views/konten-view.ts:909
-msgid "Only stop syncing"
-msgstr ""
-
-#: src/frontends/desktop/views/konten-view.ts:910
-msgid "Delete everything"
-msgstr ""
-
-#: src/frontends/desktop/views/konten-view.ts:934
-msgid "never"
-msgstr ""
-
-#: src/frontends/desktop/views/konten-view.ts:940
-msgid "{n} minute ago"
-msgid_plural "{n} minutes ago"
-msgstr[0] ""
-msgstr[1] ""
-
-#: src/frontends/desktop/views/konten-view.ts:942
-msgid "{n} hour ago"
-msgid_plural "{n} hours ago"
-msgstr[0] ""
-msgstr[1] ""
-
-#: src/frontends/desktop/views/konten-view.ts:944
-msgid "{n} day ago"
-msgid_plural "{n} days ago"
-msgstr[0] ""
-msgstr[1] ""
-
-#: src/frontends/desktop/views/konten-view.ts:945
-msgid "on {date}"
-msgstr ""
-
-#: src/frontends/desktop/views/konten-view.ts:951
-msgid "{label}: nothing to sync"
-msgstr ""
-
-#: src/frontends/desktop/views/konten-view.ts:954
-msgid "{label}: error — {errors}"
-msgstr ""
-
-#: src/frontends/desktop/views/konten-view.ts:957
-msgid "{label}: +{added} new · {updated} updated"
-msgstr ""
-
-#: src/frontends/desktop/views/konten-view.ts:981
-msgid "Store certificate PIN"
-msgstr ""
-
-#: src/frontends/desktop/views/konten-view.ts:982
-msgid "{note} Never in clear text in the configuration."
 msgstr ""
 
 #: src/frontends/desktop/views/konto-hinzufuegen-dialog.ts:56
@@ -12553,6 +12448,101 @@ msgstr ""
 
 #: src/frontends/desktop/views/konto-hinzufuegen-dialog.ts:587
 msgid "Not assigned: {error}"
+msgstr ""
+
+#. TRANSLATORS: Tooltip on the headerbar button holding a page's secondary actions
+#: src/frontends/desktop/views/konto-karte.blp:88
+#: src/frontends/desktop/widgets/responsive.ts:259
+#: src/frontends/desktop/window.blp:235
+msgid "More actions"
+msgstr ""
+
+#. TRANSLATORS: Tooltip on the headerbar button that syncs Qonto and Paperless
+#: src/frontends/desktop/views/konto-karte.blp:124
+#: src/frontends/desktop/views/konto-karte.blp:163
+#: src/frontends/desktop/views/konto-karte.ts:83
+#: src/frontends/desktop/window.blp:218
+msgid "Sync"
+msgstr ""
+
+#: src/frontends/desktop/views/konto-karte.blp:148
+#: src/frontends/desktop/views/konto-karte.blp:177
+#: src/frontends/desktop/views/konto-trennen-dialog.blp:5
+msgid "Disconnect"
+msgstr ""
+
+#: src/frontends/desktop/views/konto-karte.ts:65
+msgctxt "account source"
+msgid "live"
+msgstr ""
+
+#: src/frontends/desktop/views/konto-karte.ts:65
+msgctxt "account source"
+msgid "File"
+msgstr ""
+
+#: src/frontends/desktop/views/konto-karte.ts:83
+msgid "Syncing …"
+msgstr ""
+
+#: src/frontends/desktop/views/konto-trennen-dialog.blp:11
+msgid "Only stop syncing"
+msgstr ""
+
+#: src/frontends/desktop/views/konto-trennen-dialog.blp:12
+msgid "Delete everything"
+msgstr ""
+
+#: src/frontends/desktop/views/konto-trennen-dialog.ts:23
+msgid "{source} · {ref} — {n} transaction. What should happen?"
+msgid_plural "{source} · {ref} — {n} transactions. What should happen?"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/frontends/desktop/views/konto-worte.ts:18
+msgid "never"
+msgstr ""
+
+#: src/frontends/desktop/views/konto-worte.ts:24
+msgid "{n} minute ago"
+msgid_plural "{n} minutes ago"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/frontends/desktop/views/konto-worte.ts:26
+msgid "{n} hour ago"
+msgid_plural "{n} hours ago"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/frontends/desktop/views/konto-worte.ts:28
+msgid "{n} day ago"
+msgid_plural "{n} days ago"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/frontends/desktop/views/konto-worte.ts:29
+msgid "on {date}"
+msgstr ""
+
+#: src/frontends/desktop/views/konto-worte.ts:34
+msgid "Synced {when}"
+msgstr ""
+
+#: src/frontends/desktop/views/konto-worte.ts:36
+msgid "Imported {range}"
+msgstr ""
+
+#: src/frontends/desktop/views/konto-worte.ts:43
+msgid "{label}: nothing to sync"
+msgstr ""
+
+#: src/frontends/desktop/views/konto-worte.ts:46
+msgid "{label}: error — {errors}"
+msgstr ""
+
+#: src/frontends/desktop/views/konto-worte.ts:49
+msgid "{label}: +{added} new · {updated} updated"
 msgstr ""
 
 #: src/frontends/desktop/views/laufende-kosten-view.blp:38
@@ -13491,7 +13481,7 @@ msgid "Actions"
 msgstr ""
 
 #: src/frontends/desktop/views/rechnung-detail-dialog.blp:157
-#: src/frontends/desktop/views/rechnung-detail-dialog.ts:267
+#: src/frontends/desktop/views/rechnung-detail-dialog.ts:265
 msgid "Finalize"
 msgstr ""
 
@@ -13500,7 +13490,7 @@ msgid "Delete draft"
 msgstr ""
 
 #: src/frontends/desktop/views/rechnung-detail-dialog.blp:183
-#: src/frontends/desktop/views/rechnung-detail-dialog.ts:294
+#: src/frontends/desktop/views/rechnung-detail-dialog.ts:292
 msgid "Cancel invoice"
 msgstr ""
 
@@ -13533,51 +13523,51 @@ msgstr ""
 msgid "VAT {rate}"
 msgstr ""
 
-#: src/frontends/desktop/views/rechnung-detail-dialog.ts:263
+#: src/frontends/desktop/views/rechnung-detail-dialog.ts:261
 msgid "Finalize invoice?"
 msgstr ""
 
-#: src/frontends/desktop/views/rechnung-detail-dialog.ts:265
+#: src/frontends/desktop/views/rechnung-detail-dialog.ts:263
 msgid ""
 "The invoice gets a sequential number and can no longer be edited afterwards. "
 "This step cannot be undone."
 msgstr ""
 
-#: src/frontends/desktop/views/rechnung-detail-dialog.ts:270
+#: src/frontends/desktop/views/rechnung-detail-dialog.ts:268
 msgid "Invoice finalized"
 msgstr ""
 
-#: src/frontends/desktop/views/rechnung-detail-dialog.ts:270
+#: src/frontends/desktop/views/rechnung-detail-dialog.ts:268
 msgid "Finalizing failed"
 msgstr ""
 
-#: src/frontends/desktop/views/rechnung-detail-dialog.ts:277
+#: src/frontends/desktop/views/rechnung-detail-dialog.ts:275
 msgid "Delete draft?"
 msgstr ""
 
-#: src/frontends/desktop/views/rechnung-detail-dialog.ts:278
+#: src/frontends/desktop/views/rechnung-detail-dialog.ts:276
 msgid "The invoice draft is removed permanently."
 msgstr ""
 
-#: src/frontends/desktop/views/rechnung-detail-dialog.ts:283
+#: src/frontends/desktop/views/rechnung-detail-dialog.ts:281
 msgid "Draft deleted"
 msgstr ""
 
-#: src/frontends/desktop/views/rechnung-detail-dialog.ts:290
+#: src/frontends/desktop/views/rechnung-detail-dialog.ts:288
 msgid "Cancel invoice?"
 msgstr ""
 
-#: src/frontends/desktop/views/rechnung-detail-dialog.ts:292
+#: src/frontends/desktop/views/rechnung-detail-dialog.ts:290
 msgid ""
 "A cancellation invoice is created; the invoice then counts as voided. This "
 "step cannot be undone."
 msgstr ""
 
-#: src/frontends/desktop/views/rechnung-detail-dialog.ts:298
+#: src/frontends/desktop/views/rechnung-detail-dialog.ts:296
 msgid "Cancellation invoice created"
 msgstr ""
 
-#: src/frontends/desktop/views/rechnung-detail-dialog.ts:298
+#: src/frontends/desktop/views/rechnung-detail-dialog.ts:296
 msgid "Cancelling failed"
 msgstr ""
 
@@ -15253,6 +15243,14 @@ msgstr ""
 msgid ""
 "Paperless lacks the document types and custom fields the figures are read "
 "from. They can be created in the settings."
+msgstr ""
+
+#: src/frontends/desktop/views/verbindungen-geprueft-dialog.ts:17
+msgid "All connections reachable"
+msgstr ""
+
+#: src/frontends/desktop/views/verbindungen-geprueft-dialog.ts:17
+msgid "Not all connections reachable"
 msgstr ""
 
 #: src/frontends/desktop/views/vertraege-view.blp:44
