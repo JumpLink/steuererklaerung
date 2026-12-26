@@ -1,0 +1,83 @@
+using Gtk 4.0;
+using Adw 1;
+// How a figure comes about: the figure, what it is made of, and the bookings behind it.
+template $BhHerleitungInhalt: Adw.Bin {
+  child: Gtk.ScrolledWindow scroller {
+    hscrollbar-policy: never;
+    vexpand: true;
+
+    child: Adw.Clamp {
+      maximum-size: 900;
+      margin-top: 18;
+      margin-bottom: 18;
+      margin-start: 12;
+      margin-end: 12;
+
+      child: Gtk.Box {
+        orientation: vertical;
+        spacing: 18;
+
+        Adw.PreferencesGroup summary {
+          Adw.ActionRow total {
+            use-markup: false;
+
+            [suffix]
+            Gtk.Label amount {
+              valign: center;
+
+              styles [
+                "numeric",
+                "heading",
+              ]
+            }
+
+            [suffix]
+            Gtk.Label no_amount {
+              label: _("not computable");
+              valign: center;
+              visible: false;
+
+              styles [
+                "warning",
+              ]
+            }
+          }
+
+          // The figure is itself a part of another one.
+          $BhHerleitungRow part {
+            visible: false;
+          }
+
+          Adw.ActionRow incomplete {
+            title: _("Incomplete");
+            subtitle: _("At least one item is not computable — it is not included, see below.");
+            visible: false;
+
+            styles [
+              "warning",
+            ]
+          }
+        }
+
+        Adw.PreferencesGroup parts {
+          title: _("Composition");
+          visible: false;
+        }
+
+        Adw.PreferencesGroup bookings {
+          title: _("Bookings");
+          visible: false;
+
+          Adw.ActionRow no_bookings {
+            title: _("No bookings");
+            visible: false;
+
+            styles [
+              "dim-label",
+            ]
+          }
+        }
+      };
+    };
+  };
+}

@@ -1,0 +1,46 @@
+using Gtk 4.0;
+using Adw 1;
+// One page of the derivation dialog: loading, a failure, or the content that is added once it is there.
+template $BhHerleitungPage: Adw.NavigationPage {
+  title: _("Derivation");
+
+  child: Adw.ToolbarView {
+    [top]
+    Adw.HeaderBar {}
+
+    content: Gtk.Stack stack {
+      Gtk.StackPage {
+        name: "loading";
+
+        child: Gtk.Box {
+          orientation: vertical;
+          valign: center;
+          halign: center;
+          spacing: 12;
+
+          Adw.Spinner {
+            width-request: 32;
+            height-request: 32;
+          }
+
+          Gtk.Label loading_label {
+            label: _("Calculating derivation …");
+
+            styles [
+              "dim-label",
+            ]
+          }
+        };
+      }
+
+      Gtk.StackPage {
+        name: "error";
+
+        child: Adw.StatusPage error_page {
+          icon-name: "dialog-error-symbolic";
+          title: _("Could not load");
+        };
+      }
+    };
+  };
+}

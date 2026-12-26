@@ -1,0 +1,47 @@
+using Gtk 4.0;
+using Adw 1;
+// One line of a derivation: how it counts, what it is, how sure that is, and its amount. Its words are plain text.
+template $BhHerleitungRow: Adw.ActionRow {
+  use-markup: false;
+  activated => $_onOpen();
+
+  [prefix]
+  Gtk.Label sign {
+    valign: center;
+
+    styles [
+      "dim-label",
+      "numeric",
+    ]
+  }
+
+  [suffix]
+  Gtk.Label note {
+    visible: false;
+    valign: center;
+
+    styles [
+      "caption",
+    ]
+  }
+
+  [suffix]
+  Gtk.Label amount {
+    visible: false;
+    valign: center;
+
+    styles [
+      "numeric",
+    ]
+  }
+
+  [suffix]
+  Gtk.Image arrow {
+    visible: false;
+    icon-name: "go-next-symbolic";
+
+    styles [
+      "dim-label",
+    ]
+  }
+}

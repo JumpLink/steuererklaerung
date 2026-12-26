@@ -1,0 +1,158 @@
+using Gtk 4.0;
+using Adw 1;
+// One booking behind a figure: what it is, what its category rests on, and how to change that.
+template $BhBuchungDetailInhalt: Adw.Bin {
+  child: Gtk.ScrolledWindow scroller {
+    hscrollbar-policy: never;
+    vexpand: true;
+
+    child: Adw.Clamp {
+      maximum-size: 900;
+      margin-top: 18;
+      margin-bottom: 18;
+      margin-start: 12;
+      margin-end: 12;
+
+      child: Gtk.Box {
+        orientation: vertical;
+        spacing: 18;
+
+        Adw.PreferencesGroup {
+          title: _("Booking");
+
+          $BhWertRow date {
+            title: _("Date");
+          }
+
+          $BhWertRow counterparty {
+            title: _("Counterparty");
+          }
+
+          $BhWertRow purpose {
+            title: _("Purpose");
+          }
+
+          $BhAmountRow amount {
+            title: _("Amount");
+          }
+
+          $BhAmountRow net {
+            title: _("Net (contribution)");
+            visible: false;
+          }
+
+          Adw.ActionRow category {
+            title: _("Category");
+            use-markup: false;
+
+            [suffix]
+            Gtk.Label category_note {
+              valign: center;
+
+              styles [
+                "caption",
+              ]
+            }
+          }
+
+          $BhWertRow source {
+            title: _("Source");
+          }
+        }
+
+        Adw.PreferencesGroup split {
+          title: _("Split");
+          description: _("The booking is split; each part counts in its own category.");
+          visible: false;
+        }
+
+        Adw.PreferencesGroup {
+          title: _("Receipt");
+
+          Adw.ActionRow no_receipt {
+            title: _("no receipt linked");
+
+            styles [
+              "dim-label",
+            ]
+          }
+
+          Adw.ActionRow receipt {
+            use-markup: false;
+            visible: false;
+          }
+
+          Adw.ActionRow ai_note {
+            title: _("AI note");
+            use-markup: false;
+            visible: false;
+
+            styles [
+              "dim-label",
+            ]
+
+            [suffix]
+            Gtk.Button {
+              label: _("Apply");
+              valign: center;
+              clicked => $_onAcceptNote();
+
+              styles [
+                "flat",
+              ]
+            }
+          }
+        }
+
+        Adw.PreferencesGroup {
+          title: _("Reclassify");
+          description: _("Books this transaction manually to a different category (overrides receipt/rule).");
+
+          Adw.ComboRow new_category {
+            title: _("Category");
+
+            model: Gtk.StringList categories {};
+          }
+
+          // Only what a person decided can be taken back; the line says what applies then.
+          Adw.ActionRow take_back {
+            use-markup: false;
+            visible: false;
+
+            [suffix]
+            Gtk.Button take_back_button {
+              valign: center;
+              clicked => $_onTakeBack();
+
+              styles [
+                "destructive-action",
+              ]
+            }
+          }
+        }
+
+        Adw.PreferencesGroup {
+          title: _("Reason");
+
+          Adw.EntryRow reason {
+            title: _("Why booked this way?");
+            show-apply-button: true;
+            apply => $_onReason();
+          }
+        }
+
+        Adw.PreferencesGroup log {
+          title: _("Decision log");
+
+          Adw.ActionRow no_decision {
+            title: _("No decision yet");
+
+            styles [
+              "dim-label",
+            ]
+          }
+        }
+      };
+    };
+  };
+}
