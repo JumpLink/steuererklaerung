@@ -51,7 +51,30 @@ Typelib liegen in beiden Paketen unter `/usr/lib/steuererklaerung/gi`; sie linkt
 die System-`libsqlite3`. Das deb hängt zusätzlich von `gir1.2-freedesktop` ab.
 
 Debian stable (trixie, GJS 1.82) ist ausgeschlossen, bis eine Debian-Version GJS ≥ 1.86 liefert.
-Der Release-Workflow prüft Installation und Start des deb auf Ubuntu 26.04 (`prove-deb`).
+
+## Was vor einem Release geprüft wird
+
+`release.yml` startet jedes Paket mit `app/dev/prove-package.sh`, bevor es angehängt wird: „Befehl" heißt
+Version stimmt, Datenbank wird angelegt und gelesen, der MCP-Server listet Werkzeuge; „Fenster" heißt, die
+App startet auf einem unsichtbaren Bildschirm und antwortet.
+
+| Paket | Wo | Befehl | Fenster |
+|---|---|---|---|
+| rpm | installiert auf einem leeren Fedora 44 | ja | ja |
+| deb | installiert auf einem leeren Ubuntu 26.04 | ja | ja |
+| AppImage | Fedora 44 mit den Abhängigkeiten des rpm, ohne das rpm | ja | ja |
+| Flatpak | die fertige Datei, installiert | ja | ja |
+| macOS (zip und dmg, arm64 und x86_64) | Apple Silicon, Intel über Rosetta | ja | nein |
+| Windows (zip und msi) | Windows-Runner, dieselben Pakete **ohne ERiC** | ja | nein |
+
+Ein Paket mit ERiC verlässt seinen Job nicht (siehe Kopf von `release.yml`), darum läuft der Test im
+selben Job. Windows-Pakete entstehen auf Linux und laufen dort nicht; dafür packt `package-windows` sie
+zusätzlich ohne ERiC, und `prove-windows` startet diese.
+
+Bis alles bestanden ist, bleibt das Release ein Entwurf, den nur sieht, wer Schreibrechte am Repo hat.
+`publish` veröffentlicht es als letzter Schritt. Schlägt etwas fehl, bleibt der Entwurf liegen: Lag es am
+Runner oder am Netz, genügt „Re-run failed jobs". Liegt es am Code, den Entwurf und den Tag löschen, den
+Fehler beheben und neu taggen.
 
 ## Datenbank
 
