@@ -5,7 +5,6 @@ import GObject from '@girs/gobject-2.0';
 import type Gtk from '@girs/gtk-4.0';
 
 import { engineConnection, probeEngine } from '../../../../core/actions/assistant/engine-status.ts';
-import { isAssistantEnabled } from '../../../../core/config/index.ts';
 import type { AssistantAutonomy } from '../../../../core/config/schema/app-settings.ts';
 import type { AppSettings } from '../../data/settings.ts';
 import { _ } from '../../i18n.ts';
@@ -34,17 +33,17 @@ export class BhAssistentGroup extends Adw.PreferencesGroup {
     /** Counts what was asked: the answer to an older question does not replace a newer one. */
     private asked = 0;
 
-    fill(form: Formular, settings: AppSettings): void {
+    fill(form: Formular, settings: AppSettings, enabled: boolean): void {
         form.choice(this._autonomy, AUTONOMY.indexOf(settings.assistant.autonomy), (i) => {
             settings.assistant.autonomy = AUTONOMY[i] ?? 'autonomous';
         });
-        this.refresh();
+        this.showEnabled(enabled);
     }
 
     /** It asks and starts nothing while the assistant is off. */
-    refresh(): void {
-        this.set_visible(isAssistantEnabled());
-        if (this.get_visible()) void this.showConnection();
+    showEnabled(enabled: boolean): void {
+        this.set_visible(enabled);
+        if (enabled) void this.showConnection();
     }
 
     /** "Nobody is logged in" is usual on a fresh installation, and to be read before a question fails. */

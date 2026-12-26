@@ -21,15 +21,13 @@ import type Gtk from '@girs/gtk-4.0';
 
 import {
     needleListMeta,
-    loadClassificationRules,
     type ClassificationRules,
     type NeedleList,
-} from '../../../../core/actions/classification-rules.ts';
-import { loadDokumentRegeln } from '../../../../core/actions/dokumentregeln.ts';
+} from '../../../../core/elster/klassifizierungsregeln.ts';
+import type { DokumentRegel } from '../../../../core/dokumentregeln/regeln.ts';
 import { runAction } from '../../../../core/commands/catalog/run.ts';
 import type { AppEntity } from '../../entities.ts';
-import { errorText } from '../../error-text.ts';
-import { _, fmt } from '../../i18n.ts';
+import { _ } from '../../i18n.ts';
 import '../../widgets/glossary-help.ts';
 import type { BhGlossaryHelp } from '../../widgets/glossary-help.ts';
 import { BhBearbeitenRow } from './bearbeiten-row.ts';
@@ -63,19 +61,15 @@ export class BhKlassifizierungGroup extends Adw.PreferencesGroup {
         private readonly settings: SettingsHost,
         private readonly entity: AppEntity,
         private readonly opener: Gtk.Widget,
+        rules: ClassificationRules,
+        receiptRules: readonly DokumentRegel[],
     ) {
         super();
         this._help.explain('klassifizierung');
-        try {
-            const rules = loadClassificationRules(entity.id);
-            this.addNeedleLists(rules);
-            this.addSupplierRules(rules);
-        } catch (err) {
-            settings.banner(fmt(_('Could not read the classification rules: {error}'), { error: errorText(err) }));
-            return;
-        }
+        this.addNeedleLists(rules);
+        this.addSupplierRules(rules);
         // Dokumentregeln (Idee 11) belong to the built-in DMS; Paperless does its own matching.
-        if (entity.dmsType === 'builtin') this.addReceiptRules();
+        if (entity.dmsType === 'builtin') this.addReceiptRules(receiptRules);
     }
 
     private addNeedleLists(rules: ClassificationRules): void {
@@ -110,7 +104,7 @@ export class BhKlassifizierungGroup extends Adw.PreferencesGroup {
         });
     }
 
-    private addReceiptRules(): void {
+    private addReceiptRules(values: readonly DokumentRegel[]): void {
         this.addList({
             title: _('Receipt → document type, category'),
             description: _(
@@ -121,21 +115,12 @@ export class BhKlassifizierungGroup extends Adw.PreferencesGroup {
                 'Created with „Als Regel merken" in the receipt dialog; they take effect when a receipt is added, before any AI.',
             ),
             add: _('Add rule'),
-            values: this.loadReceiptRules(),
+            values,
             preview: (rule) => rule.muster,
             create: () => new BhBelegregelGroup(),
             save: (next) => this.run('save_document_rules', { rules: next }),
             changesFigures: false,
         });
-    }
-
-    private loadReceiptRules(): ReturnType<typeof loadDokumentRegeln> {
-        try {
-            return loadDokumentRegeln(this.entity.id);
-        } catch (err) {
-            this.settings.banner(fmt(_('Could not read the document rules: {error}'), { error: errorText(err) }));
-            return [];
-        }
     }
 
     /** One row: how many rules there are, the first two of them, and the editor behind "Edit". */

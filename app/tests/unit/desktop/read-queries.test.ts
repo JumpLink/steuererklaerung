@@ -20,7 +20,7 @@ import { queries, steuerQuery, transaktionenQuery } from '../../../src/frontends
 import type { PresenterSession } from '../../../src/core/presenters/session.ts';
 import type { EntityModel } from '../../../src/core/presenters/workspace.ts';
 import { aggregateEuerByTransactions } from '../../../src/core/elster/euer-transactions.ts';
-import type { ElsterConfig } from '../../../src/core/config/index.ts';
+import { saveEntityDms, type ElsterConfig } from '../../../src/core/config/index.ts';
 import { CATALOG } from '../../../src/core/commands/catalog/index.ts';
 import { ERIC_STATUS_READ } from '../../../src/core/presenters/absenden.ts';
 import { capabilities } from '../../../src/core/countries/index.ts';
@@ -327,6 +327,34 @@ export default async () => {
             expect(targets?.owner).toBe(null);
             process.env.STEUER_WORKSPACE = join(dir, 'fehlt.json');
             expect(await read(api.accountTargets())).toBe(null);
+        });
+
+        await it('settings: what is stored, and a revision that moves with the file', async () => {
+            const page = await read(api.settings('firma'));
+            expect(page.entity.ok && page.entity.value.config.revision).toBe(await read(api.manifestRevision()));
+            expect(page.entity.ok && page.entity.value.dms.type).toBe('builtin');
+            expect(page.mailbox?.ok && page.mailbox.value).toStrictEqual({
+                account: null,
+                passwordStored: false,
+                lastFetch: null,
+            });
+            saveEntityDms('firma', { type: 'paperless', paperlessUrl: 'https://dms.example', paperlessToken: 'x' });
+            expect((await read(api.storedEntityConfig('firma'))).revision).not.toBe(
+                page.entity.ok && page.entity.value.config.revision,
+            );
+            expect(await read(api.paperlessUrl('firma'))).toBe('https://dms.example');
+            const paperless = await read(api.settings('firma'));
+            expect(paperless.mailbox).toBe(null);
+            // The token stays where it is.
+            expect(JSON.stringify(paperless).includes('"x"')).toBe(false);
+        });
+
+        await it('settings: without a workspace the settings of the person are there', async () => {
+            process.env.STEUER_WORKSPACE = join(dir, 'fehlt.json');
+            const page = await read(api.settings('firma'));
+            expect(page.backup.keep).toBeGreaterThan(0);
+            expect(page.general.assistantEnabled).toBe(false);
+            expect(!page.entity.ok && page.entity.error.name).toBe('ManifestMissingError');
         });
 
         await it('ericCard: what the entity stores, and never the number of the build', async () => {

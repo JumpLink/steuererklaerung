@@ -379,3 +379,9 @@ export function estJahr(config: EstConfig, year: number): EstJahr | undefined {
 export function estKindJahr(kind: EstKind, year: number): EstKindJahr | undefined {
     return kind.jahre.find((j) => j.jahr === year);
 }
+
+/** A stable key for one child: the IdNr when known, else name + date of birth. */
+export function kindKey(kind: Pick<EstKind, 'idnr' | 'vorname' | 'geburtsdatum'>): string {
+    if (kind.idnr) return `idnr:${kind.idnr}`;
+    return `name:${kind.vorname.trim().toLowerCase()}|${kind.geburtsdatum}`;
+}

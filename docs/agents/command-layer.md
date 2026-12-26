@@ -90,7 +90,9 @@ named, versioned entry per core write, so every frontend writes through the **sa
   to the core (`mutateElsterConfig`, `mutateEstConfig`). A command's input is JSON and a function is
   not JSON — so those writes became **data**: `patch_entity_section` (a JSON merge patch on the
   entity's raw `elster`/`est` section; `null` deletes, an object merges deeply, everything else
-  replaces) and `patch_user_settings` for the user's own settings.
+  replaces; with `jahr` it patches one year of the private income tax) and `patch_user_settings` for the
+  user's own settings. A list is never read by a view and written back whole to add to it: two changes
+  made at once would lose one, so adding is an action of its own (`append_anlagegut`).
 
 ### What is NOT routed through the layer
 
@@ -136,11 +138,11 @@ states it is in:
 | `generated` | the MCP server **generates** a tool from the catalog action: same name, same description, same zod input schema, same effects. |
 | `exempt: '<reason>'` | the action is deliberately **not** exposed. The reason is written down in the table. |
 
-The table has **332 entries** — one per catalog action (183 writes and 149 reads), and a test fails if
+The table has **333 entries** — one per catalog action (184 writes and 149 reads), and a test fails if
 an action is missing from it or an entry points at nothing. The current split:
 
 - **303 `generated`** — the rest, including the read actions.
-- **29 `exempt`** — `analyze_receipt`, `pair_device`, `update_device`, `revoke_device`, `join_device`, `become_main_device`, `discard_pending_change`, `sign_off_filing`, `submit_filing`, `save_entity_dms`, `connect_qonto`,
+- **30 `exempt`** — `analyze_receipt`, `append_anlagegut`, `pair_device`, `update_device`, `revoke_device`, `join_device`, `become_main_device`, `discard_pending_change`, `sign_off_filing`, `submit_filing`, `save_entity_dms`, `connect_qonto`,
   `connect_fints`, `save_app_settings`, `patch_user_settings`, `decide_approval_request`,
   `acknowledge_privacy`, `save_entity_invoicing`, `save_eric_home`, `save_keystore_path`,
   `apply_entity_setup`, `patch_entity_section`, `restore_backup`, `config_migrate`,
@@ -215,6 +217,7 @@ agent. The current person-only actions:
 | `save_eric_home` | (c) | sets the folder the ERiC runtime is loaded from. |
 | `save_keystore_path` | (c) | sets the path of the ELSTER certificate — the key pair the return is signed with. |
 | `apply_entity_setup` | (c) | writes a new entity with its accounts and sections — a new workspace where the data goes. |
+| `append_anlagegut` | (c) | adds an asset to the depreciation register; cost and useful life decide the depreciation of every following year. |
 | `patch_entity_section` | (c) | patches the raw `elster`/`est` section — it can hold the endpoints and the keys of the filing. |
 | `sign_off_filing` | (d) | the sign-off is the person's declaration. |
 | `submit_filing` | (d) | the submission is the person's. |
@@ -660,9 +663,9 @@ household budget, the scenarios). The **filing** was the fourth. The consolidati
 way: the reminders joined the **invoices**, the bank statements joined the **transactions**, the
 backups joined the **workspace**.
 
-The catalog holds **332 actions** now: **183 writes** (97 `local`, 86 `external`) and **149 reads**
-(70 with `network: true`, 79 with `network: false`). The coverage table has **332 entries** — 303
-`generated`, 29 `exempt`.
+The catalog holds **333 actions** now: **184 writes** (98 `local`, 86 `external`) and **149 reads**
+(70 with `network: true`, 79 with `network: false`). The coverage table has **333 entries** — 303
+`generated`, 30 `exempt`.
 
 ### Still open
 

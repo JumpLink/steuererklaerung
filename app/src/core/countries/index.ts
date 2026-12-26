@@ -4,19 +4,13 @@
  * {@link requireTaxModule}; none of them reads `country`/`taxModule` directly.
  */
 
-import { countryOf, taxModuleOf, type CountryFields, type TaxModuleId } from '../config/index.ts';
+import { countryOf, OTHER_COUNTRY, taxModuleOf, type CountryFields } from '../config/country.ts';
+import type { TaxModuleId } from '../config/schema/entity.ts';
 import { DE_MODULE } from './de/index.ts';
 import { NONE_MODULE } from './none/index.ts';
 import type { Capabilities, Capability, TaxModule } from './types.ts';
 
 export type { Capabilities, Capability, TaxModule } from './types.ts';
-
-/**
- * The ISO 3166-1 code stored for "another country" in the setup assistant and Settings. ZZ is
- * user-assigned ("unknown or unspecified"), so it never collides with a real country and resolves
- * to bookkeeping only until that country gets a module.
- */
-export const OTHER_COUNTRY = 'ZZ';
 
 const MODULES: Record<TaxModuleId, TaxModule> = { de: DE_MODULE, none: NONE_MODULE };
 
@@ -54,4 +48,4 @@ export function requireTaxModule(entity: CountryFields & { id: string }, capabil
     if (!capabilities(entity)[capability]) throw new TaxModuleOffError(entity.id, capability);
 }
 
-export { countryOf, taxModuleOf };
+export { countryOf, OTHER_COUNTRY, taxModuleOf };

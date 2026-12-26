@@ -8,7 +8,7 @@
 
 import { z } from 'zod';
 
-import { entlastungBetrag } from '../../actions/elster/est-intake-topics.ts';
+import { entlastungBetrag } from '../../elster/entlastungsbetrag.ts';
 import {
     applyEntlastungAlleinerziehende,
     applyHaushalt,

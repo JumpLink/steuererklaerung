@@ -19,7 +19,7 @@ import Adw from '@girs/adw-1';
 import GObject from '@girs/gobject-2.0';
 import Gtk from '@girs/gtk-4.0';
 
-import { suggestPattern } from '../../../core/actions/classification-rules.ts';
+import { suggestPattern } from '../../../core/elster/regel-aus-beispielen.ts';
 import { runAction } from '../../../core/commands/catalog/run.ts';
 import { loadEuerCategories } from '../data/decisions.ts';
 import { appSession } from '../data/session.ts';

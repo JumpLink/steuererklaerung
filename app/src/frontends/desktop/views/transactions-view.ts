@@ -25,7 +25,7 @@ import type { EnrichedTxData, EnrichedTxRow } from '../../../core/presenters/buc
 import type { ProjektAnsicht } from '../../../core/presenters/projekt.ts';
 import { appSession } from '../data/session.ts';
 import { reads } from '../read/index.ts';
-import { loadDms } from '../data/settings.ts';
+import { paperlessBaseOf } from '../data/dms.ts';
 import { takeProjectBack } from '../data/projects.ts';
 import { errorText } from '../error-text.ts';
 import { errorDialog } from './dialogs.ts';
@@ -195,18 +195,14 @@ export class BhTransactionsView extends Adw.Bin {
             this.search = preset.trim().toLowerCase();
             this._search_entry.set_text(preset);
         }
-        try {
-            this.paperlessBase = business ? (loadDms(entity).paperlessUrl ?? null) : null;
-        } catch {
-            this.paperlessBase = null;
-        }
         loadIntoStack({
             stack: this._stack,
             errorPage: this._error_page,
             token: this.token,
             errorContext: _('Could not load the transactions'),
-            load: () => reads.transaktionen(entity, year),
-            fill: ({ data, projekte, projektAuswahl, projekteFehler }) => {
+            load: () => Promise.all([reads.transaktionen(entity, year), paperlessBaseOf(entity)]),
+            fill: ([{ data, projekte, projektAuswahl, projekteFehler }, paperlessBase]) => {
+                this.paperlessBase = paperlessBase;
                 if (projekteFehler) console.error(`[app] Projekte: ${projekteFehler}`);
                 this.projekte = projekte;
                 this.projektAuswahl = projektAuswahl;

@@ -3,8 +3,7 @@
 import Adw from '@girs/adw-1';
 import GObject from '@girs/gobject-2.0';
 
-import { mergeEstJahr } from '../../data/est-jahr.ts';
-import { estJahr, type EstConfig } from '../../data/settings.ts';
+import { estJahr, mergeEstJahr, type EstConfig } from '../../data/settings.ts';
 import type { AppEntity } from '../../entities.ts';
 import { _, fmt } from '../../i18n.ts';
 import { Formular } from './formular.ts';

@@ -73,6 +73,8 @@ export {
     mutateEstConfig,
     updateEstPerson,
     upsertEstJahr,
+    patchEstJahr,
+    appendAnlagegut,
     loadEntityDms,
     saveEntityDms,
     loadMailEingang,

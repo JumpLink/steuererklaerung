@@ -25,7 +25,7 @@ import { zuBestaetigenTitel } from '../../../core/elster/laufende-kosten.ts';
 import { decideRecurringCost } from '../data/recurring-costs.ts';
 import { appSession } from '../data/session.ts';
 import { reads } from '../read/index.ts';
-import { loadDms } from '../data/settings.ts';
+import { paperlessBaseOf } from '../data/dms.ts';
 import type { AppEntity } from '../entities.ts';
 import { deDate } from '../../../core/lib/format.ts';
 import { _, fmt } from '../i18n.ts';
@@ -207,13 +207,7 @@ export class BhLaufendeKostenView extends Adw.Bin {
         try {
             const row = (await reads.enrichedTransactions(entity, year)).rows.find((r) => r.id === id);
             if (!row) throw new Error(_('The booking was not found.'));
-            let paperlessBase: string | null = null;
-            try {
-                paperlessBase = loadDms(entity).paperlessUrl ?? null;
-            } catch {
-                paperlessBase = null;
-            }
-            new BhTxDetailDialog().open(this, row, paperlessBase, {
+            new BhTxDetailDialog().open(this, row, await paperlessBaseOf(entity), {
                 entity,
                 year,
                 onChanged: () => {

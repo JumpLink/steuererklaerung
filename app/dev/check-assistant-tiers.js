@@ -43,6 +43,7 @@ const APPROVAL = [
 const NEVER_OFFERED = [
     'acknowledge_privacy',
     'analyze_receipt',
+    'append_anlagegut',
     'apply_entity_setup',
     'config_migrate',
     'connect_fints',

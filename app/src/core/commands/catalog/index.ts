@@ -135,7 +135,9 @@ import { getAction, registerAction, type ActionDefinition, type ActionEffects } 
 import { defineCatalogAction, notOkRejection } from './group.ts';
 import { resolveEntityDms } from '../../actions/link-candidates.ts';
 import {
+    appendAnlagegut,
     patchEntitySection,
+    patchEstJahr,
     saveAppSettings,
     saveElsterBetrieb,
     saveElsterFlags,
@@ -1409,7 +1411,7 @@ define(
         name: 'patch_entity_section',
         group: 'workspace',
         description:
-            "Apply a JSON merge patch to one entity's raw manifest section ('elster' or 'est'): null deletes a key, an object merges deeply, everything else replaces. The write is atomic — a rejected patch leaves the file untouched. Returns the updated section.",
+            "Apply a JSON merge patch to one entity's raw manifest section ('elster' or 'est'): null deletes a key, an object merges deeply, everything else replaces. With `jahr`, the entry of that year in the private income tax is patched instead. The write is atomic — a rejected patch leaves the file untouched. Returns the updated section.",
         schemaVersion: 1,
         input: s.entitySectionPatchInput,
         personOnly: true,
@@ -1417,11 +1419,32 @@ define(
             "It patches the entity's raw elster or est section, which can hold the endpoints and the keys of the filing.",
         effects: 'local',
         run: (input) => {
+            if (input.jahr !== undefined) {
+                if (input.section !== 'est') throw new Error('Only the private income tax (est) has entries per year.');
+                return patchEstJahr(input.entityId, input.jahr, input.patch, input.path);
+            }
             patchEntitySection(input.entityId, input.section, input.patch, input.path);
             return input.section === 'elster'
                 ? resolveEntityElster(input.entityId, input.path)
                 : resolveEntityEst(input.entityId, input.path);
         },
+    }),
+);
+
+define(
+    'append_anlagegut',
+    defineCatalogAction({
+        name: 'append_anlagegut',
+        group: 'workspace',
+        description:
+            "Add one asset to an entity's Anlageverzeichnis (the register of depreciable assets). Returns the updated ELSTER config.",
+        schemaVersion: 1,
+        input: s.anlagegutInput,
+        personOnly: true,
+        personOnlyReason:
+            'The purchase price and the useful life of an asset decide the depreciation of every following year, so the person records them.',
+        effects: 'local',
+        run: (input) => appendAnlagegut(input.entityId, input.item as never, input.path),
     }),
 );
 

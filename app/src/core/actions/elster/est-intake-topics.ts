@@ -9,6 +9,7 @@
  */
 
 import type { IntakeQuestion } from './est-intake.ts';
+import { entlastungBetrag } from '../../elster/entlastungsbetrag.ts';
 import { _, _n, fmt } from '../../lib/i18n.ts';
 import {
     entlastungFragen,
@@ -60,11 +61,6 @@ export interface IntakeTopic {
     vorschau: (answers: Record<string, unknown>, ctx: IntakeContext) => IntakeVorschau;
     /** Persist the answers via the topic's `apply*` and return the same headline+Hinweise. */
     anwenden: (answers: Record<string, unknown>, ctx: IntakeContext) => IntakeVorschau;
-}
-
-/** §24b headline: Grundbetrag 4.260 € + 240 € je weiterem Kind, anteilig monate/12 (seit VZ 2023). */
-export function entlastungBetrag(monate: number, weitereKinder: number): number {
-    return Math.round(((4260 + 240 * weitereKinder) * monate) / 12);
 }
 
 // Result headline per topic. `vorschau()` (pure) and `anwenden()` (after the write) format the SAME

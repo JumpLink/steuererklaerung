@@ -13,14 +13,17 @@ import { readFileSync, rmSync } from 'node:fs';
 import { ConfigError } from '../../../src/core/lib/errors.ts';
 import {
     estJahr,
+    appendAnlagegut,
     loadManifest,
     mutateEstConfig,
     mutateElsterConfig,
     resolveEntity,
+    patchEstJahr,
     saveElsterBetrieb,
     saveElsterFlags,
     saveElsterSubmitter,
     saveElsterUste,
+    saveEntityInvoicing,
     saveKeystorePath,
     updateEstPerson,
     upsertEstJahr,
@@ -128,6 +131,24 @@ export default async () => {
             expect(vorsorge?.rv_arbeitnehmer).toBe(3000); // sibling preserved
         });
 
+        await it('patchEstJahr changes one field of one block and leaves the rest of the year', async () => {
+            const est = patchEstJahr('privat', 2024, { vorsorge: { kv_basis: 2600 } }, fixture());
+            const jahr = estJahr(est, 2024);
+            expect(jahr?.bruttoarbeitslohn).toBe(40000);
+            expect(jahr?.vorsorge?.rv_arbeitnehmer).toBe(3000);
+            expect(jahr?.vorsorge?.kv_basis).toBe(2600);
+        });
+
+        await it('patchEstJahr adds a year without wages, and null clears a field', async () => {
+            const path = fixture();
+            patchEstJahr('privat', 2025, { entlastung_alleinerziehende: { monate: 3, kind_idnr: '1' } }, path);
+            const est = patchEstJahr('privat', 2025, { entlastung_alleinerziehende: { kind_idnr: null } }, path);
+            const jahr = estJahr(est, 2025);
+            expect(jahr?.bruttoarbeitslohn).toBe(0);
+            expect(jahr?.entlastung_alleinerziehende?.monate).toBe(3);
+            expect(jahr?.entlastung_alleinerziehende?.kind_idnr).toBeUndefined();
+        });
+
         await it('mutateEstConfig throws ConfigError on an unknown entity', async () => {
             const path = fixture();
             expectConfigError(() => mutateEstConfig('nope', () => {}, path));
@@ -176,6 +197,37 @@ export default async () => {
             const after = saveElsterSubmitter('gbr', { datenlieferant: '  ' }, path);
             expect(after.hersteller_id).toBe('12345'); // untouched
             expect(after.datenlieferant).toBe(undefined); // cleared
+        });
+
+        await it('appendAnlagegut keeps the assets that are there, and refuses one that is not valid', async () => {
+            const path = fixture();
+            const asset = {
+                id: 'a1',
+                bezeichnung: 'Kamera',
+                anschaffung: '2025-03-01',
+                ahk: 1200,
+                nutzungsdauer_jahre: 7,
+                restbuchwert_anfang: 0,
+                erinnerungswert: 0,
+                art: 'beweglich' as const,
+            };
+            appendAnlagegut('gbr', asset, path);
+            const elster = appendAnlagegut('gbr', { ...asset, id: 'a2' }, path);
+            expect(elster.adjustments?.anlageverzeichnis?.map((a) => a.id)).toStrictEqual(['a1', 'a2']);
+            expectConfigError(() => appendAnlagegut('gbr', { ...asset, id: 'a3', ahk: -1 }, path));
+            const stored = resolveEntity(loadManifest(path), 'gbr').elster;
+            expect(stored?.adjustments?.anlageverzeichnis?.length).toBe(2);
+        });
+
+        await it('saveEntityInvoicing without a type leaves the choice as it is', async () => {
+            const path = fixture();
+            const invoicing = () =>
+                (loadManifest(path).entities.find((e) => e.id === 'gbr')?.invoicing ?? {}) as object;
+            saveEntityInvoicing('gbr', { iban: 'DE02120300000000202051' }, path);
+            expect('type' in invoicing()).toBe(false);
+            saveEntityInvoicing('gbr', { type: 'self' }, path);
+            saveEntityInvoicing('gbr', { iban: '' }, path);
+            expect((invoicing() as { type?: string }).type).toBe('self');
         });
 
         await it('preserves the manifest `//` comment + elster section `_note` across a write', async () => {

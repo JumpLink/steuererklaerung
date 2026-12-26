@@ -13,7 +13,7 @@ import GObject from '@girs/gobject-2.0';
 import type Gtk from '@girs/gtk-4.0';
 
 import type { MailTemplate } from '../../../../core/config/index.ts';
-import { loadInvoicing, saveInvoicing } from '../../data/settings.ts';
+import { saveInvoicing, type EntityInvoicingView } from '../../data/settings.ts';
 import type { AppEntity } from '../../entities.ts';
 import { _, fmt } from '../../i18n.ts';
 import { confirmDialog } from '../dialogs.ts';
@@ -61,9 +61,9 @@ export class BhMailVorlagenGroup extends Adw.PreferencesGroup {
         private readonly settings: SettingsHost,
         private readonly entity: AppEntity,
         private readonly opener: Gtk.Widget,
+        invoicing: EntityInvoicingView,
     ) {
         super();
-        const invoicing = loadInvoicing(entity);
         this.templates = invoicing.mailTemplates;
         this.defaultId = invoicing.defaultMailTemplate ?? '';
         this.remove(this._add);
@@ -89,7 +89,6 @@ export class BhMailVorlagenGroup extends Adw.PreferencesGroup {
         this.settings.saveWith(
             () =>
                 saveInvoicing(this.entity, {
-                    type: loadInvoicing(this.entity).type,
                     mailTemplates: [...next],
                     defaultMailTemplate: next.some((t) => t.id === defaultId) ? defaultId : '',
                 }),
