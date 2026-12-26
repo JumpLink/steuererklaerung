@@ -16,10 +16,9 @@ import GObject from '@girs/gobject-2.0';
 import Template from './assistent-panel.blp';
 import GLib from '@girs/glib-2.0';
 import Gtk from '@girs/gtk-4.0';
-import Pango from '@girs/pango-1.0';
 
 import type { AppEntity } from './entities.ts';
-import { _, fmt } from './i18n.ts';
+import { _ } from './i18n.ts';
 import { errorText } from './error-text.ts';
 import { askAssistant } from './data/assistent.ts';
 import type { ChatTurn } from '../../core/actions/assistant/chat.ts';
@@ -28,7 +27,10 @@ import { showToast } from './toast.ts';
 import { buildProposal, type EstIntakeProposal } from '../../core/actions/elster/est-intake-topics.ts';
 import { runAction } from '../../core/commands/catalog/run.ts';
 import { assistantExampleIds, type AssistantExampleId } from '../../core/actions/assistant/examples.ts';
-import { wrappingLabel } from './widgets/responsive.ts';
+import { BhAssistentBeispiel } from './assistent-beispiel.ts';
+import { BhAssistentBlase } from './assistent-blase.ts';
+import { BhAssistentVorschlag } from './assistent-vorschlag.ts';
+import { clearChildren } from './views/util.ts';
 
 /** The chips this panel can offer; ids the core picks but the panel has no text for are left out. */
 const EXAMPLE_TEXT: Partial<Record<AssistantExampleId, string>> = {
@@ -98,37 +100,21 @@ export class BhAssistentPanel extends Gtk.Box {
 
     // ── UI ──────────────────────────────────────────────────────────────────────────────────────
 
-    private clearMessages(): void {
-        let child = this._messages.get_first_child();
-        while (child) {
-            const next = child.get_next_sibling();
-            this._messages.remove(child);
-            child = next;
-        }
-    }
-
     /** Reset to the empty state: intro + example prompts (ESt-specific when the entity has an ESt config). */
     private reset(): void {
-        this.clearMessages();
+        clearChildren(this._messages);
         this.turns = []; // new entity/year → fresh conversation
         const hasEst = !!this.entity?.hasEst;
-        const intro = new Gtk.Label({
-            label: hasEst
+        this.note(
+            hasEst
                 ? _('Ask me about your figures — or get help entering tax matters. For example:')
                 : _('Ask me something about your figures. For example:'),
-            xalign: 0,
-            wrap: true,
-            cssClasses: ['dim-label'],
-        });
-        this._messages.append(intro);
+        );
         const ids = this.entity
             ? assistantExampleIds(this.entity.capabilities, { hasEst, business: this.entity.kind !== 'privat' })
             : (['biggest-expenses', 'missing-receipts'] as const);
         for (const ex of ids.flatMap((id) => EXAMPLE_TEXT[id] ?? [])) {
-            // A Gtk.Button's own label never wraps, so a long example question would be the
-            // minimum width of the panel — and of the window behind it. Wrap it by hand.
-            const chip = new Gtk.Button({ cssClasses: ['pill'], halign: Gtk.Align.START });
-            chip.set_child(wrappingLabel({ label: ex, xalign: 0 }));
+            const chip = new BhAssistentBeispiel(ex);
             chip.connect('clicked', () => {
                 this._entry.set_text(ex);
                 void this.onSend();
@@ -140,96 +126,41 @@ export class BhAssistentPanel extends Gtk.Box {
 
     // ── Messaging ───────────────────────────────────────────────────────────────────────────────
 
-    private appendBubble(textStr: string, mine: boolean): void {
-        const label = new Gtk.Label({ label: textStr, xalign: 0, wrap: true, selectable: true });
-        label.set_wrap_mode(Pango.WrapMode.WORD_CHAR);
-        const bubble = new Gtk.Box({ cssClasses: ['card'], marginTop: 2 });
-        bubble.append(label);
-        label.set_margin_top(8);
-        label.set_margin_bottom(8);
-        label.set_margin_start(12);
-        label.set_margin_end(12);
-        const align = new Gtk.Box({ halign: mine ? Gtk.Align.END : Gtk.Align.START });
-        align.set_hexpand(true);
-        bubble.set_hexpand(false);
-        align.append(bubble);
-        this._messages.append(align);
+    /** A line of the panel itself, between the messages. */
+    private note(text: string, css: 'dim-label' | 'error' = 'dim-label'): Gtk.Label {
+        const line = new Gtk.Label({ label: text, xalign: 0, wrap: true, cssClasses: [css] });
+        this._messages.append(line);
+        return line;
+    }
+
+    private appendBubble(text: string, mine: boolean): void {
+        this._messages.append(new BhAssistentBlase(text, mine));
         this.scrollToEnd();
     }
 
-    /** Render one intake proposal as an APPROVE card — the write happens only on „Übernehmen". */
-    private appendProposal(p: EstIntakeProposal): void {
-        const card = new Gtk.Box({
-            orientation: Gtk.Orientation.VERTICAL,
-            spacing: 6,
-            cssClasses: ['card'],
-        });
-        card.set_margin_top(4);
-        const pad = (w: Gtk.Widget) => {
-            w.set_margin_start(12);
-            w.set_margin_end(12);
-        };
-        const title = new Gtk.Label({
-            label: fmt(_('Suggestion · {title}'), { title: p.titel }),
-            xalign: 0,
-            wrap: true,
-            cssClasses: ['heading'],
-        });
-        title.set_margin_top(10);
-        pad(title);
-        const erg = new Gtk.Label({ label: p.vorschau.ergebnis, xalign: 0, wrap: true, cssClasses: ['title-4'] });
-        pad(erg);
-        card.append(title);
-        card.append(erg);
-        for (const h of p.vorschau.hinweise) {
-            const hint = new Gtk.Label({
-                label: `• ${h}`,
-                xalign: 0,
-                wrap: true,
-                cssClasses: ['dim-label', 'caption'],
-            });
-            pad(hint);
-            card.append(hint);
-        }
-        const apply = new Gtk.Button({ label: _('Apply'), cssClasses: ['suggested-action'] });
-        apply.connect('clicked', () => {
-            const entity = this.entity;
-            if (!entity) return;
-            void (async () => {
-                try {
-                    const v = (await runAction(
-                        'apply_proposal',
-                        {
-                            proposal: {
-                                topicId: p.topicId,
-                                titel: p.titel,
-                                answers: p.answers,
-                                kindIdnr: p.kindIdnr,
-                                vorschau: p.vorschau,
-                            },
-                            entityId: entity.id,
-                            year: this.year,
-                        },
-                        { origin: 'desktop' },
-                    )) as { ergebnis: string };
-                    appSession().invalidate(entity.id);
-                    apply.set_sensitive(false);
-                    apply.set_label(_('Applied ✓'));
-                    showToast(`✓ ${p.titel}: ${v.ergebnis}`);
-                    this.onApplied?.(); // shell re-reads the est snapshot + reloads the visible view
-                } catch (err) {
-                    showToast(errorText(err));
-                }
-            })();
-        });
-        const btnRow = new Gtk.Box({ orientation: Gtk.Orientation.HORIZONTAL, halign: Gtk.Align.END });
-        btnRow.set_margin_top(4);
-        btnRow.set_margin_bottom(12);
-        pad(btnRow);
-        btnRow.append(apply);
-        card.append(btnRow);
-        this._messages.append(card);
+    private appendProposal(proposal: EstIntakeProposal): void {
+        this._messages.append(new BhAssistentVorschlag(proposal, () => this.applyProposal(proposal)));
         this.scrollToEnd();
+    }
+
+    private async applyProposal(proposal: EstIntakeProposal): Promise<boolean> {
+        const { entity } = this;
+        if (!entity) return false;
+        const { topicId, titel, answers, kindIdnr, vorschau } = proposal;
+        try {
+            const { ergebnis } = (await runAction(
+                'apply_proposal',
+                { proposal: { topicId, titel, answers, kindIdnr, vorschau }, entityId: entity.id, year: this.year },
+                { origin: 'desktop' },
+            )) as { ergebnis: string };
+            appSession().invalidate(entity.id);
+            showToast(`✓ ${titel}: ${ergebnis}`);
+            this.onApplied?.(); // shell re-reads the est snapshot + reloads the visible view
+            return true;
+        } catch (err) {
+            showToast(errorText(err));
+            return false;
+        }
     }
 
     private async onSend(): Promise<void> {
@@ -241,8 +172,7 @@ export class BhAssistentPanel extends Gtk.Box {
         const history = [...this.turns];
         this.turns.push({ role: 'user', text: question });
         this.appendBubble(question, true);
-        const typing = new Gtk.Label({ label: _('Assistant is typing …'), xalign: 0, cssClasses: ['dim-label'] });
-        this._messages.append(typing);
+        const typing = this.note(_('Assistant is typing …'));
         this.scrollToEnd();
         try {
             const { text: reply, proposals } = await askAssistant(this.entity, this.year, question, history);
@@ -252,13 +182,7 @@ export class BhAssistentPanel extends Gtk.Box {
             for (const p of proposals) this.appendProposal(p);
         } catch (err) {
             this._messages.remove(typing);
-            const msg = new Gtk.Label({
-                label: errorText(err),
-                xalign: 0,
-                wrap: true,
-                cssClasses: ['error'],
-            });
-            this._messages.append(msg);
+            this.note(errorText(err), 'error');
         } finally {
             this.busy = false;
         }

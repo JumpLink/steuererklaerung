@@ -1,0 +1,26 @@
+using Gtk 4.0;
+using Adw 1;
+// The entity and year switchers on a phone, where the sidebar is a page away.
+template $BhContextDialog: Adw.Dialog {
+  // TRANSLATORS: Title of the phone sheet holding the entity and year switchers (also the context button's tooltip)
+  title: _("Entity and year");
+  content-width: 360;
+
+  child: Adw.ToolbarView {
+    [top]
+    Adw.HeaderBar {}
+
+    content: Gtk.Box {
+      orientation: vertical;
+      spacing: 12;
+      margin-top: 12;
+      margin-bottom: 18;
+      margin-start: 12;
+      margin-end: 12;
+
+      $BhEntitySwitcher entity {}
+
+      $BhYearSwitcher year {}
+    };
+  };
+}

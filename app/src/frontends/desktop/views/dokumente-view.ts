@@ -15,7 +15,7 @@ import { loadDocuments, type DmsDocument } from '../../../core/presenters/belege
 import { appSession } from '../data/session.ts';
 import { showToast } from '../toast.ts';
 import { BhBelegMetadatenDialog } from './beleg-metadaten-dialog.ts';
-import { BelegScanDialog } from './beleg-scan-dialog.ts';
+import { BhBelegScanDialog } from './beleg-scan-dialog.ts';
 import {
     acceptDroppedReceipts,
     pickAndStoreReceipts,
@@ -272,7 +272,7 @@ export class BhDokumenteView extends Adw.Bin {
         const { entity, year } = this;
         const root = this.get_root() as Gtk.Window | null;
         if (!entity || !root) return;
-        const dialog = new BelegScanDialog(root, entity, year, (outcome) => this.onStored(entity, year, outcome));
+        const dialog = new BhBelegScanDialog(root, entity, year, (outcome) => this.onStored(entity, year, outcome));
         dialog.open();
         void dialog.addPhotos(photos);
     }

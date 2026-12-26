@@ -9,7 +9,7 @@ import { deDateTime } from '../../../core/lib/format.ts';
 import type { OutgoingInvoiceSummary } from '../../../core/presenters/rechnungen.ts';
 import { _, fmt } from '../i18n.ts';
 import Template from './mailverlauf-group.blp';
-import { plainActionRow } from './plain-rows.ts';
+import { BhTextRow } from './text-row.ts';
 import { GroupRows, markup } from './util.ts';
 
 type Attempt = ReturnType<typeof loadInvoiceMailHistory>[number];
@@ -22,13 +22,13 @@ function attemptsOf(entityId: string, invoice: OutgoingInvoiceSummary): Attempt[
     return sent ? [sent] : [];
 }
 
-function attemptRow({ at, result, to, subject, error }: Attempt): Adw.ActionRow {
+function attemptRow({ at, result, to, subject, error }: Attempt): BhTextRow {
     const sent = result === 'sent';
     const recipients = fmt(_('to {recipients}'), { recipients: to.join(', ') });
-    return plainActionRow({
-        title: `${deDateTime(at)} · ${sent ? _('sent') : _('failed')}`,
-        subtitle: sent ? [recipients, subject].filter(Boolean).join(' · ') : (error ?? _('Error')),
-    });
+    return new BhTextRow(
+        `${deDateTime(at)} · ${sent ? _('sent') : _('failed')}`,
+        sent ? [recipients, subject].filter(Boolean).join(' · ') : (error ?? _('Error')),
+    );
 }
 
 export class BhMailverlaufGroup extends Adw.PreferencesGroup {

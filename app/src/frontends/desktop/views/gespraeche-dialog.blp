@@ -1,0 +1,30 @@
+using Gtk 4.0;
+using Adw 1;
+// The stored conversations with the assistant (gespraeche-dialog.ts).
+template $BhGespraecheDialog: Adw.Dialog {
+  title: _("Conversations");
+  content-width: 480;
+  content-height: 560;
+
+  child: Adw.ToolbarView {
+    [top]
+    Adw.HeaderBar {}
+
+    content: Adw.PreferencesPage {
+      Adw.PreferencesGroup conversations {}
+
+      Adw.PreferencesGroup {
+        Gtk.Button delete_all {
+          label: _("Delete all…");
+          halign: center;
+          clicked => $_onDeleteAll();
+
+          styles [
+            "destructive-action",
+            "pill",
+          ]
+        }
+      }
+    };
+  };
+}

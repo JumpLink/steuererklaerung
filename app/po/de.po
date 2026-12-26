@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eu.jumplink.Steuererklaerung\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/steuererklaerung/issues\n"
-"POT-Creation-Date: 2026-12-26 10:55+0100\n"
+"POT-Creation-Date: 2026-12-26 11:35+0100\n"
 "PO-Revision-Date: 2026-10-09 19:00+0200\n"
 "Last-Translator: Steuererklärung contributors\n"
 "Language-Team: German\n"
@@ -73,8 +73,8 @@ msgstr "Die Hintergrundaufgabe brach mitten in der Arbeit ab."
 
 #: ../app-android/app/ui/beleg-detail-view.ts:11
 #: ../app-android/app/ui/scan-view.ts:101
-#: src/frontends/desktop/views/scan-camera-page.ts:31
-#: src/frontends/desktop/views/scan-scanner-page.ts:50
+#: src/frontends/desktop/views/scan-camera-page.blp:21
+#: src/frontends/desktop/views/scan-scanner-page.blp:58
 msgid "Back"
 msgstr "Zurück"
 
@@ -127,10 +127,10 @@ msgstr "Dokument"
 #: ../app-android/app/ui/beleg-eingang-view.ts:52
 #: ../app-android/app/ui/beleg-eingang-view.ts:54
 #: ../app-android/app/ui/scan-view.ts:95
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:71
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:147
+#: src/frontends/desktop/views/beleg-scan-dialog.blp:5
+#: src/frontends/desktop/views/beleg-scan-dialog.blp:34
 #: src/frontends/desktop/views/dokumente-view.blp:62
-#: src/frontends/desktop/views/dokumente-view.ts:169
+#: src/frontends/desktop/views/dokumente-view.ts:167
 msgid "Scan receipt"
 msgstr "Beleg scannen"
 
@@ -168,12 +168,12 @@ msgstr ""
 "gelesen hat."
 
 #: ../app-android/app/ui/scan-view.ts:49
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:115
+#: src/frontends/desktop/views/beleg-scan-dialog.blp:179
 msgid "Corners"
 msgstr "Ecken"
 
 #: ../app-android/app/ui/scan-view.ts:49
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:115
+#: src/frontends/desktop/views/beleg-scan-dialog.blp:180
 msgid "Change the crop"
 msgstr "Zuschnitt ändern"
 
@@ -186,43 +186,45 @@ msgstr ""
 "aus, alles auf diesem Gerät."
 
 #: ../app-android/app/ui/scan-view.ts:99 ../app-android/app/ui/scan-view.ts:297
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:84
-#: src/frontends/desktop/views/scan-camera-page.ts:23
+#: src/frontends/desktop/views/beleg-scan-dialog.blp:43
+#: src/frontends/desktop/views/beleg-scan-dialog.blp:243
+#: src/frontends/desktop/views/scan-camera-page.blp:27
 msgid "Take photo"
 msgstr "Foto aufnehmen"
 
 #: ../app-android/app/ui/scan-view.ts:100
 #: ../app-android/app/ui/scan-view.ts:298
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:87
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:238
+#: src/frontends/desktop/views/beleg-scan-dialog.blp:62
+#: src/frontends/desktop/views/beleg-scan-dialog.blp:255
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:139
 msgid "Choose photos"
 msgstr "Fotos wählen"
 
 #: ../app-android/app/ui/scan-view.ts:123
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:117
+#: src/frontends/desktop/views/beleg-scan-dialog.blp:163
 msgid "Automatic"
 msgstr "Automatisch"
 
 #: ../app-android/app/ui/scan-view.ts:124
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:183
+#: src/frontends/desktop/views/beleg-scan-dialog.blp:168
 msgid "Whole photo"
 msgstr "Ganzes Foto"
 
 #: ../app-android/app/ui/scan-view.ts:129
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:189
+#: src/frontends/desktop/views/beleg-scan-dialog.blp:192
 msgid "Rotate right"
 msgstr "Nach rechts drehen"
 
 #: ../app-android/app/ui/scan-view.ts:131
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:191
+#: src/frontends/desktop/views/beleg-scan-dialog.blp:213
 msgid "Remove page"
 msgstr "Seite entfernen"
 
 #: ../app-android/app/ui/scan-view.ts:136
 #: ../app-android/app/ui/scan-view.ts:230
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:415
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:321
 #: src/frontends/desktop/views/einstellungen/aenderung-row.blp:10
-#: src/frontends/desktop/views/einstellungen/geraete-group.ts:147
+#: src/frontends/desktop/views/einstellungen/geraete-group.ts:149
 #: src/frontends/desktop/views/rechnung-versand-dialog.ts:253
 msgid "Discard"
 msgstr "Verwerfen"
@@ -232,7 +234,7 @@ msgstr "Verwerfen"
 #: ../app-android/app/ui/settings-view.blp:50
 #: src/frontends/desktop/views/aufteilen-dialog.blp:15
 #: src/frontends/desktop/views/beleg-metadaten-dialog.blp:171
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:114
+#: src/frontends/desktop/views/beleg-scan-dialog.blp:16
 #: src/frontends/desktop/views/einstellungen/kind-dialog.blp:67
 #: src/frontends/desktop/views/einstellungen/regeln-dialog.blp:34
 #: src/frontends/desktop/views/eric-pin-dialog.blp:11
@@ -251,7 +253,7 @@ msgid "Save"
 msgstr "Speichern"
 
 #: ../app-android/app/ui/scan-view.ts:164
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:276
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:177
 msgid "Looking for the paper …"
 msgstr "Suche das Papier …"
 
@@ -261,56 +263,56 @@ msgid "The background task was closed."
 msgstr "Die Hintergrundaufgabe wurde beendet."
 
 #: ../app-android/app/ui/scan-view.ts:215
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:398
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:304
 #: src/frontends/desktop/views/kontakt-form-dialog.ts:95
 #: src/frontends/desktop/views/projekt-form-dialog.ts:133
-#: src/frontends/desktop/views/rechnung-form-dialog.ts:342
+#: src/frontends/desktop/views/rechnung-form-dialog.ts:340
 #: src/frontends/desktop/views/vertrag-form-dialog.ts:254
 msgid "Saving …"
 msgstr "Speichere …"
 
 #: ../app-android/app/ui/scan-view.ts:218
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:400
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:306
 msgid "Scan {date}"
 msgstr "Scan {date}"
 
 #: ../app-android/app/ui/scan-view.ts:228
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:413
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:319
 msgid "Discard this scan?"
 msgstr "Diesen Scan verwerfen?"
 
 #: ../app-android/app/ui/scan-view.ts:228
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:414
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:320
 msgid "The pages have not been saved yet."
 msgstr "Die Seiten sind noch nicht gespeichert."
 
 #: ../app-android/app/ui/scan-view.ts:229
-#: src/frontends/desktop/fints-interaction.ts:58
+#: src/frontends/desktop/bank-frage-dialog.blp:9
 #: src/frontends/desktop/lotsman-panel.ts:172
 #: src/frontends/desktop/views/absenden-dialog.blp:18
-#: src/frontends/desktop/views/datenschutz-dialog.ts:78
+#: src/frontends/desktop/views/datenschutz-dialog.blp:12
 #: src/frontends/desktop/views/dialogs.ts:24
-#: src/frontends/desktop/views/entity-dialogs.ts:44
-#: src/frontends/desktop/views/entity-dialogs.ts:107
+#: src/frontends/desktop/views/entity-dialogs.ts:78
+#: src/frontends/desktop/views/entity-umbenennen-dialog.blp:10
 #: src/frontends/desktop/views/eric-pin-dialog.blp:10
 #: src/frontends/desktop/views/freigabe-dialog.blp:11
 #: src/frontends/desktop/views/konto-trennen-dialog.blp:10
-#: src/frontends/desktop/views/pairing-dialogs.ts:189
+#: src/frontends/desktop/views/pairing-join-dialog.blp:12
 #: src/frontends/desktop/views/rueckzahlung-extern-dialog.blp:11
 #: src/frontends/desktop/views/serie-korrigieren-dialog.blp:11
 #: src/frontends/desktop/views/vertrag-vorschlag-dialog.blp:48
-#: src/frontends/desktop/widgets/ai-job-dialog.ts:79
-#: src/frontends/desktop/window.ts:361
+#: src/frontends/desktop/widgets/ai-job-dialog.blp:60
+#: src/frontends/desktop/window.ts:365
 msgid "Cancel"
 msgstr "Abbrechen"
 
 #: ../app-android/app/ui/scan-view.ts:267
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:113
+#: src/frontends/desktop/views/beleg-scan-dialog.blp:116
 msgid "No paper was found. Drag the corners into place."
 msgstr "Kein Papier gefunden. Zieh die Ecken an die richtige Stelle."
 
 #: ../app-android/app/ui/scan-view.ts:294
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:374
+#: src/frontends/desktop/views/scan-seite-knopf.ts:21
 msgid "Page {number}"
 msgstr "Seite {number}"
 
@@ -758,7 +760,7 @@ msgstr "Eine Rechnung aus ihrem Projekt nehmen"
 
 #: src/core/actions/assistant/tool-words.ts:128
 #: src/frontends/desktop/views/rechnung-form-dialog.blp:32
-#: src/frontends/desktop/views/rechnung-form-dialog.ts:292
+#: src/frontends/desktop/views/rechnung-form-dialog.ts:290
 msgid "Import time entries"
 msgstr "Zeiten übernehmen"
 
@@ -1034,8 +1036,8 @@ msgstr ""
 #: src/frontends/desktop/views/setup-assistant.blp:134
 #: src/frontends/desktop/views/setup-assistant.blp:207
 #: src/frontends/desktop/views/setup-assistant.blp:410
-#: src/frontends/desktop/views/setup-assistant.ts:68
-#: src/frontends/desktop/window.ts:963 src/frontends/desktop/window.ts:994
+#: src/frontends/desktop/views/setup-assistant.ts:70
+#: src/frontends/desktop/window.ts:967 src/frontends/desktop/window.ts:997
 msgid "Private"
 msgstr "Privat"
 
@@ -2458,7 +2460,7 @@ msgstr "Abschlusszahlung"
 #: src/core/actions/elster/wizard.ts:203 src/core/actions/elster/wizard.ts:603
 #: src/frontends/desktop/views/absenden-aktionen.ts:151
 #: src/frontends/desktop/views/erstattung-group.ts:132
-#: src/frontends/desktop/views/steuer-view.ts:246
+#: src/frontends/desktop/views/steuer-view.ts:245
 msgid "Refund"
 msgstr "Erstattung"
 
@@ -3497,7 +3499,7 @@ msgid "The AI did not answer in time."
 msgstr "Die KI hat nicht rechtzeitig geantwortet."
 
 #: src/core/clients/llm/job-error.ts:61
-#: src/frontends/desktop/widgets/ai-job-dialog.ts:181
+#: src/frontends/desktop/widgets/ai-job-dialog.ts:101
 msgid "The AI task was cancelled."
 msgstr "Die KI-Aufgabe wurde abgebrochen."
 
@@ -3854,7 +3856,7 @@ msgstr "Beleg #{id}"
 #: src/frontends/desktop/views/beleg-eingang-view.ts:460
 #: src/frontends/desktop/views/beleg-metadaten-dialog.blp:27
 #: src/frontends/desktop/views/buchung-detail-inhalt.blp:70
-#: src/frontends/desktop/views/tx-detail-dialog.ts:44
+#: src/frontends/desktop/views/tx-detail-dialog.ts:45
 msgid "Receipt"
 msgstr "Beleg"
 
@@ -5530,7 +5532,7 @@ msgstr ""
 
 #: src/core/elster/zu-pruefen.ts:69 src/core/elster/zu-pruefen.ts:98
 #: src/frontends/desktop/views/herkunft-note.ts:12
-#: src/frontends/desktop/views/tx-detail-dialog.ts:47
+#: src/frontends/desktop/views/tx-detail-dialog.ts:48
 msgid "unclassified"
 msgstr "unklassifiziert"
 
@@ -6494,7 +6496,7 @@ msgstr "Assistent"
 #: src/frontends/desktop/lotsman-panel.blp:56
 #: src/frontends/desktop/views/beleg-upload.ts:216
 #: src/frontends/desktop/views/verbindungen-geprueft-dialog.blp:6
-#: src/frontends/desktop/widgets/ai-job-dialog.ts:61
+#: src/frontends/desktop/widgets/ai-job-dialog.blp:115
 #: src/frontends/desktop/window.blp:295
 msgid "Close"
 msgstr "Schließen"
@@ -6506,7 +6508,7 @@ msgstr "Frage zu deinen Zahlen …"
 
 #. TRANSLATORS: Tooltip on the button that sends the question
 #: src/frontends/desktop/assistent-panel.blp:117
-#: src/frontends/desktop/fints-interaction.ts:59
+#: src/frontends/desktop/bank-frage-dialog.blp:10
 #: src/frontends/desktop/views/rechnung-versand-dialog.ts:386
 msgid "Send"
 msgstr "Senden"
@@ -6516,71 +6518,55 @@ msgstr "Senden"
 msgid "Sees aggregated figures only — not tax advice."
 msgstr "Sieht nur aggregierte Kennzahlen — keine Steuerberatung."
 
-#: src/frontends/desktop/assistent-panel.ts:35
+#: src/frontends/desktop/assistent-panel.ts:37
 msgid "What were my biggest expenses?"
 msgstr "Was waren meine größten Ausgaben?"
 
-#: src/frontends/desktop/assistent-panel.ts:36
+#: src/frontends/desktop/assistent-panel.ts:38
 msgid "Which transactions have no receipt yet?"
 msgstr "Welche Buchungen haben noch keinen Beleg?"
 
-#: src/frontends/desktop/assistent-panel.ts:37
+#: src/frontends/desktop/assistent-panel.ts:39
 msgid "How much VAT do I have to pay?"
 msgstr "Wie viel Umsatzsteuer muss ich zahlen?"
 
-#: src/frontends/desktop/assistent-panel.ts:38
+#: src/frontends/desktop/assistent-panel.ts:40
 msgid "Help me with the Entlastungsbetrag (single-parent allowance)."
 msgstr "Hilf mir beim Entlastungsbetrag für Alleinerziehende."
 
-#: src/frontends/desktop/assistent-panel.ts:39
+#: src/frontends/desktop/assistent-panel.ts:41
 msgid "I had childcare costs for my child."
 msgstr "Ich hatte Kinderbetreuungskosten für mein Kind."
 
-#: src/frontends/desktop/assistent-panel.ts:40
+#: src/frontends/desktop/assistent-panel.ts:42
 msgid "I paid back Elterngeld (parental allowance)."
 msgstr "Ich habe Elterngeld zurückgezahlt."
 
-#: src/frontends/desktop/assistent-panel.ts:94
+#: src/frontends/desktop/assistent-panel.ts:96
 #, javascript-format
 msgid "Context: %s"
 msgstr "Kontext: %s"
 
-#: src/frontends/desktop/assistent-panel.ts:117
+#: src/frontends/desktop/assistent-panel.ts:110
 msgid ""
 "Ask me about your figures — or get help entering tax matters. For example:"
 msgstr ""
 "Frag mich zu deinen Zahlen — oder lass dich beim Eintragen von Steuer-"
 "Sachverhalten helfen. Zum Beispiel:"
 
-#: src/frontends/desktop/assistent-panel.ts:118
+#: src/frontends/desktop/assistent-panel.ts:111
 msgid "Ask me something about your figures. For example:"
 msgstr "Frag mich etwas zu deinen Zahlen. Zum Beispiel:"
 
-#: src/frontends/desktop/assistent-panel.ts:173
-msgid "Suggestion · {title}"
-msgstr "Vorschlag · {title}"
-
-#: src/frontends/desktop/assistent-panel.ts:194
-#: src/frontends/desktop/views/buchung-detail-inhalt.blp:96
-#: src/frontends/desktop/views/einstellungen/anschreiben-row.blp:32
-#: src/frontends/desktop/views/einstellungen/mail-vorlage-dialog.blp:89
-#: src/frontends/desktop/views/steuer-thema-group.blp:23
-msgid "Apply"
-msgstr "Übernehmen"
-
-#: src/frontends/desktop/assistent-panel.ts:217
-msgid "Applied ✓"
-msgstr "Übernommen ✓"
-
-#: src/frontends/desktop/assistent-panel.ts:244
+#: src/frontends/desktop/assistent-panel.ts:175
 msgid "Assistant is typing …"
 msgstr "Assistent schreibt …"
 
-#: src/frontends/desktop/assistent-panel.ts:269
+#: src/frontends/desktop/assistent-panel.ts:193
 msgid "I was a single parent with my son from November on."
 msgstr "Ich war ab November alleinerziehend mit meinem Sohn."
 
-#: src/frontends/desktop/assistent-panel.ts:272
+#: src/frontends/desktop/assistent-panel.ts:196
 msgid ""
 "Understood. Then you are entitled to the Entlastungsbetrag für "
 "Alleinerziehende (§24b) pro rata for November and December. Here is my "
@@ -6588,6 +6574,30 @@ msgid ""
 msgstr ""
 "Alles klar. Dann steht dir der Entlastungsbetrag für Alleinerziehende (§24b) "
 "anteilig für November und Dezember zu. Hier mein Vorschlag zum Übernehmen:"
+
+#: src/frontends/desktop/assistent-vorschlag.blp:48
+#: src/frontends/desktop/views/buchung-detail-inhalt.blp:96
+#: src/frontends/desktop/views/einstellungen/anschreiben-row.blp:32
+#: src/frontends/desktop/views/einstellungen/mail-vorlage-dialog.blp:89
+#: src/frontends/desktop/views/steuer-thema-group.blp:23
+msgid "Apply"
+msgstr "Übernehmen"
+
+#: src/frontends/desktop/assistent-vorschlag.ts:36
+msgid "Suggestion · {title}"
+msgstr "Vorschlag · {title}"
+
+#: src/frontends/desktop/assistent-vorschlag.ts:45
+msgid "Applied ✓"
+msgstr "Übernommen ✓"
+
+#: src/frontends/desktop/bank-frage-dialog.ts:41
+msgid "Cancelled — the bank received no answer."
+msgstr "Abgebrochen — die Bank hat keine Antwort bekommen."
+
+#: src/frontends/desktop/bank-frage-dialog.ts:42
+msgid "Nothing entered — the bank received no answer."
+msgstr "Nichts eingegeben — die Bank hat keine Antwort bekommen."
 
 #: src/frontends/desktop/data/elster-secret.ts:48
 msgid "Encrypted in the GNOME keyring, never in clear text."
@@ -7054,31 +7064,23 @@ msgstr ""
 msgid "The device service does not answer. Try again in a moment."
 msgstr "Der Gerätedienst antwortet nicht. Versuche es gleich noch einmal."
 
-#: src/frontends/desktop/fints-interaction.ts:44
+#: src/frontends/desktop/fints-interaction.ts:37
 msgid "No window is open in which the bank could ask."
 msgstr "Kein Fenster offen, in dem die Bank gefragt werden könnte."
 
-#: src/frontends/desktop/fints-interaction.ts:71
-msgid "Cancelled — the bank received no answer."
-msgstr "Abgebrochen — die Bank hat keine Antwort bekommen."
-
-#: src/frontends/desktop/fints-interaction.ts:76
-msgid "Nothing entered — the bank received no answer."
-msgstr "Nichts eingegeben — die Bank hat keine Antwort bekommen."
-
-#: src/frontends/desktop/fints-interaction.ts:89
+#: src/frontends/desktop/fints-interaction.ts:45
 msgid "TAN for “{account}”{method}"
 msgstr "TAN für „{account}“{method}"
 
-#: src/frontends/desktop/fints-interaction.ts:92
+#: src/frontends/desktop/fints-interaction.ts:48
 msgid "The bank requires a TAN for this access."
 msgstr "Die Bank verlangt eine TAN für diesen Zugriff."
 
-#: src/frontends/desktop/fints-interaction.ts:99
+#: src/frontends/desktop/fints-interaction.ts:54
 msgid "PIN for “{account}”"
 msgstr "PIN für „{account}“"
 
-#: src/frontends/desktop/fints-interaction.ts:100
+#: src/frontends/desktop/fints-interaction.ts:55
 msgid "Online banking PIN of bank {blz}. It is used for this session only."
 msgstr ""
 "Online-Banking-PIN der Bank {blz}. Sie wird nur für diese Sitzung verwendet."
@@ -7856,35 +7858,35 @@ msgid "Building"
 msgstr "Gebäude"
 
 #: src/frontends/desktop/views/anlagegut-erfassen-dialog.blp:72
-#: src/frontends/desktop/views/anlagegut-erfassen-dialog.ts:119
+#: src/frontends/desktop/views/anlagegut-erfassen-dialog.ts:110
 #: src/frontends/desktop/views/frist-erledigen-dialog.blp:50
 msgid "Record"
 msgstr "Erfassen"
 
-#: src/frontends/desktop/views/anlagegut-erfassen-dialog.ts:74
+#: src/frontends/desktop/views/anlagegut-erfassen-dialog.ts:65
 msgid "Prefilled from {n} booking — check the useful life and the designation."
 msgid_plural ""
 "Prefilled from {n} bookings — check the useful life and the designation."
 msgstr[0] "Vorbelegt aus {n} Buchung — Nutzungsdauer und Bezeichnung prüfen."
 msgstr[1] "Vorbelegt aus {n} Buchungen — Nutzungsdauer und Bezeichnung prüfen."
 
-#: src/frontends/desktop/views/anlagegut-erfassen-dialog.ts:94
+#: src/frontends/desktop/views/anlagegut-erfassen-dialog.ts:85
 msgid "Designation missing"
 msgstr "Bezeichnung fehlt"
 
-#: src/frontends/desktop/views/anlagegut-erfassen-dialog.ts:94
+#: src/frontends/desktop/views/anlagegut-erfassen-dialog.ts:85
 msgid "Please give the asset a designation."
 msgstr "Bitte eine Bezeichnung für das Wirtschaftsgut angeben."
 
-#: src/frontends/desktop/views/anlagegut-erfassen-dialog.ts:109
+#: src/frontends/desktop/views/anlagegut-erfassen-dialog.ts:100
 msgid "Recording …"
 msgstr "Erfasse …"
 
-#: src/frontends/desktop/views/anlagegut-erfassen-dialog.ts:115
+#: src/frontends/desktop/views/anlagegut-erfassen-dialog.ts:106
 msgid "Asset recorded"
 msgstr "Wirtschaftsgut erfasst"
 
-#: src/frontends/desktop/views/anlagegut-erfassen-dialog.ts:120
+#: src/frontends/desktop/views/anlagegut-erfassen-dialog.ts:111
 msgid "Recording failed"
 msgstr "Erfassen fehlgeschlagen"
 
@@ -8021,67 +8023,67 @@ msgstr "zeitanteilig · {months}/12 Monate"
 
 #: src/frontends/desktop/views/anlage-row.ts:66
 #: src/frontends/desktop/views/steuerkonto-view.ts:116
-#: src/frontends/desktop/views/steuer-view.ts:232
+#: src/frontends/desktop/views/steuer-view.ts:231
 msgid "{n} booking"
 msgid_plural "{n} bookings"
 msgstr[0] "{n} Buchung"
 msgstr[1] "{n} Buchungen"
 
-#: src/frontends/desktop/views/assistant-approvals.ts:64
+#: src/frontends/desktop/views/assistant-approvals.ts:39
 msgid "{form} {year} for {entity}"
 msgstr "{form} {year} für {entity}"
 
-#: src/frontends/desktop/views/assistant-approvals.ts:65
+#: src/frontends/desktop/views/assistant-approvals.ts:40
 msgid "Binding transmission."
 msgstr "Verbindliche Übermittlung."
 
-#: src/frontends/desktop/views/assistant-approvals.ts:65
+#: src/frontends/desktop/views/assistant-approvals.ts:40
 msgid "Test transmission, discarded by ELSTER."
 msgstr "Testübermittlung, wird von ELSTER verworfen."
 
 #
-#: src/frontends/desktop/views/assistant-approvals.ts:76
+#: src/frontends/desktop/views/assistant-approvals.ts:51
 msgid "Fetch the balance"
 msgstr "Kontostand abrufen"
 
-#: src/frontends/desktop/views/assistant-approvals.ts:79
+#: src/frontends/desktop/views/assistant-approvals.ts:54
 msgid "Fetch the transactions"
 msgstr "Umsätze abrufen"
 
-#: src/frontends/desktop/views/assistant-approvals.ts:82
+#: src/frontends/desktop/views/assistant-approvals.ts:57
 msgid "Synchronize with the bank"
 msgstr "Mit der Bank abgleichen"
 
-#: src/frontends/desktop/views/assistant-approvals.ts:85
+#: src/frontends/desktop/views/assistant-approvals.ts:60
 msgid "Bank connection: {account}"
 msgstr "Bankverbindung: {account}"
 
-#: src/frontends/desktop/views/assistant-approvals.ts:86
+#: src/frontends/desktop/views/assistant-approvals.ts:61
 msgid "Account: {number}"
 msgstr "Konto: {number}"
 
-#: src/frontends/desktop/views/assistant-approvals.ts:90
+#: src/frontends/desktop/views/assistant-approvals.ts:65
 msgid "Period: {from} to {to}"
 msgstr "Zeitraum: {from} bis {to}"
 
-#: src/frontends/desktop/views/assistant-approvals.ts:91
+#: src/frontends/desktop/views/assistant-approvals.ts:66
 msgid "Period: everything the bank offers"
 msgstr "Zeitraum: alles, was die Bank anbietet"
 
-#: src/frontends/desktop/views/assistant-approvals.ts:94
+#: src/frontends/desktop/views/assistant-approvals.ts:69
 msgid "The bank may ask for a TAN."
 msgstr "Die Bank fragt gegebenenfalls nach einer TAN."
 
-#: src/frontends/desktop/views/assistant-approvals.ts:130
-#: src/frontends/desktop/views/assistant-approvals.ts:181
+#: src/frontends/desktop/views/assistant-approvals.ts:105
+#: src/frontends/desktop/views/assistant-approvals.ts:156
 msgid "The assistant asks for approval"
 msgstr "Der Assistent bittet um Freigabe"
 
-#: src/frontends/desktop/views/assistant-approvals.ts:130
+#: src/frontends/desktop/views/assistant-approvals.ts:105
 msgid "Review"
 msgstr "Ansehen"
 
-#: src/frontends/desktop/views/assistant-approvals.ts:159
+#: src/frontends/desktop/views/assistant-approvals.ts:134
 #: src/frontends/desktop/views/invoices-overview-view.blp:93
 #: src/frontends/desktop/views/konto-zuordnen-page.ts:41
 #: src/frontends/desktop/views/setup-assistant.blp:328
@@ -8092,7 +8094,7 @@ msgstr "Ansehen"
 #: src/frontends/desktop/views/setup-assistant.blp:467
 #: src/frontends/desktop/views/setup-assistant.blp:537
 #: src/frontends/desktop/views/setup-assistant.blp:618
-#: src/frontends/desktop/views/setup-assistant.ts:472
+#: src/frontends/desktop/views/setup-assistant.ts:467
 #: src/frontends/desktop/views/welcome.blp:79
 #: src/frontends/desktop/views/welcome.blp:190
 #: src/frontends/desktop/views/welcome.blp:318
@@ -8102,121 +8104,51 @@ msgstr "Ansehen"
 msgid "Later"
 msgstr "Später"
 
-#: src/frontends/desktop/views/assistant-approvals.ts:160
+#: src/frontends/desktop/views/assistant-approvals.ts:135
 msgid "Reject"
 msgstr "Ablehnen"
 
-#: src/frontends/desktop/views/assistant-approvals.ts:183
+#: src/frontends/desktop/views/assistant-approvals.ts:158
 msgid "Approve"
 msgstr "Freigeben"
 
-#: src/frontends/desktop/views/assistant-approvals.ts:197
+#: src/frontends/desktop/views/assistant-approvals.ts:172
 msgid "The assistant asks to submit to ELSTER"
 msgstr "Der Assistent bittet, an ELSTER zu übermitteln"
 
-#: src/frontends/desktop/views/assistant-approvals.ts:198
+#: src/frontends/desktop/views/assistant-approvals.ts:173
 msgid "Continue…"
 msgstr "Weiter…"
 
-#: src/frontends/desktop/views/assistant-approvals.ts:216
+#: src/frontends/desktop/views/assistant-approvals.ts:191
 msgid "Sent to ELSTER."
 msgstr "An ELSTER gesendet."
 
-#: src/frontends/desktop/views/assistant-approvals.ts:216
+#: src/frontends/desktop/views/assistant-approvals.ts:191
 msgid "Not sent: {reason}"
 msgstr "Nicht gesendet: {reason}"
 
-#: src/frontends/desktop/views/assistant-approvals.ts:222
+#: src/frontends/desktop/views/assistant-approvals.ts:197
 msgid "The assistant asks to call the bank"
 msgstr "Der Assistent möchte die Bank abrufen"
 
-#: src/frontends/desktop/views/assistant-approvals.ts:223
+#: src/frontends/desktop/views/assistant-approvals.ts:198
 msgid "Call the bank"
 msgstr "Bank abrufen"
 
-#: src/frontends/desktop/views/assistant-approvals.ts:231
+#: src/frontends/desktop/views/assistant-approvals.ts:206
 msgid "Calling the bank …"
 msgstr "Bank wird abgerufen …"
 
-#: src/frontends/desktop/views/assistant-approvals.ts:234
+#: src/frontends/desktop/views/assistant-approvals.ts:209
 msgid "The bank answered."
 msgstr "Die Bank hat geantwortet."
 
-#: src/frontends/desktop/views/assistant-approvals.ts:234
+#: src/frontends/desktop/views/assistant-approvals.ts:209
 msgid "Bank call failed: {reason}"
 msgstr "Bankabruf fehlgeschlagen: {reason}"
 
-#: src/frontends/desktop/views/assistant-conversations.ts:29
-#: src/frontends/desktop/views/einstellungen/assistent-group.blp:52
-msgid "Conversations"
-msgstr "Gespräche"
-
-#: src/frontends/desktop/views/assistant-conversations.ts:40
-msgid "A copy is left in {files}"
-msgstr "Eine Kopie bleibt in {files}"
-
-#: src/frontends/desktop/views/assistant-conversations.ts:42
-msgid "Not deleted: {error}"
-msgstr "Nicht gelöscht: {error}"
-
-#: src/frontends/desktop/views/assistant-conversations.ts:54
-msgid "There are no conversations yet."
-msgstr "Es gibt noch keine Gespräche."
-
-#: src/frontends/desktop/views/assistant-conversations.ts:55
-msgid "Stored only on this computer and in your backups."
-msgstr "Nur auf diesem Computer und in deinen Sicherungen gespeichert."
-
-#: src/frontends/desktop/views/assistant-conversations.ts:61
-msgid "can be read, not continued"
-msgstr "nur zum Lesen, nicht zum Weiterführen"
-
-#: src/frontends/desktop/views/assistant-conversations.ts:71
-msgid "Delete conversation"
-msgstr "Gespräch löschen"
-
-#: src/frontends/desktop/views/assistant-conversations.ts:77
-msgid "Delete this conversation?"
-msgstr "Dieses Gespräch löschen?"
-
-#: src/frontends/desktop/views/assistant-conversations.ts:78
-msgid "It cannot be restored. Backups you already made still contain it."
-msgstr ""
-"Es lässt sich nicht wiederherstellen. Sicherungen, die du schon gemacht "
-"hast, enthalten es weiterhin."
-
-#: src/frontends/desktop/views/assistant-conversations.ts:79
-#: src/frontends/desktop/views/einstellungen/mail-vorlagen-group.ts:110
-#: src/frontends/desktop/views/filing-event-dialog.blp:72
-#: src/frontends/desktop/views/filing-event-dialog.ts:161
-#: src/frontends/desktop/views/kontakte-view.ts:214
-#: src/frontends/desktop/views/kontakt-row.blp:56
-#: src/frontends/desktop/views/projekte-view.ts:166
-#: src/frontends/desktop/views/projekt-row.blp:33
-#: src/frontends/desktop/views/rechnung-detail-dialog.ts:277
-#: src/frontends/desktop/views/zeiten-view.ts:413
-msgid "Delete"
-msgstr "Löschen"
-
-#: src/frontends/desktop/views/assistant-conversations.ts:88
-msgid "Delete all…"
-msgstr "Alle löschen …"
-
-#: src/frontends/desktop/views/assistant-conversations.ts:95
-msgid "Delete all conversations?"
-msgstr "Alle Gespräche löschen?"
-
-#: src/frontends/desktop/views/assistant-conversations.ts:96
-msgid "They cannot be restored. Backups you already made still contain them."
-msgstr ""
-"Sie lassen sich nicht wiederherstellen. Sicherungen, die du schon gemacht "
-"hast, enthalten sie weiterhin."
-
-#: src/frontends/desktop/views/assistant-conversations.ts:97
-msgid "Delete all"
-msgstr "Alle löschen"
-
-#: src/frontends/desktop/views/assistant-privacy.ts:16
+#: src/frontends/desktop/views/assistant-privacy.ts:12
 msgid ""
 "When you ask something, your question and what the assistant looks up to "
 "answer it go to the AI provider you choose. This can include names, amounts "
@@ -8226,11 +8158,15 @@ msgstr ""
 "Antwort nachsieht, an den KI-Anbieter, den du auswählst. Darin können Namen, "
 "Beträge und Kontonummern stehen. Bevor du fragst, wird nichts gesendet."
 
-#: src/frontends/desktop/views/assistant-privacy.ts:40
+#: src/frontends/desktop/views/assistent-datenschutz-dialog.blp:5
+msgid "What Is Sent?"
+msgstr "Was wird gesendet?"
+
+#: src/frontends/desktop/views/assistent-datenschutz-dialog.blp:32
 msgid "What goes out"
 msgstr "Was gesendet wird"
 
-#: src/frontends/desktop/views/assistant-privacy.ts:42
+#: src/frontends/desktop/views/assistent-datenschutz-dialog.blp:43
 msgid ""
 "Your question, and what the assistant looks up in this app to answer it: "
 "bookings, invoices, the text of documents, figures of your tax returns. This "
@@ -8242,11 +8178,11 @@ msgstr ""
 "Steuererklärungen. Darin können Namen, Adressen, Kontonummern und "
 "Steuernummern stehen. Bevor du fragst, wird nichts gesendet."
 
-#: src/frontends/desktop/views/assistant-privacy.ts:50
+#: src/frontends/desktop/views/assistent-datenschutz-dialog.blp:55
 msgid "Who receives it"
 msgstr "Wer es bekommt"
 
-#: src/frontends/desktop/views/assistant-privacy.ts:52
+#: src/frontends/desktop/views/assistent-datenschutz-dialog.blp:66
 msgid ""
 "The AI provider you choose: the one you connect here, or the one of an agent "
 "you already use on this computer. It handles the data under its own terms, "
@@ -8257,11 +8193,11 @@ msgstr ""
 "gelten dessen Bedingungen, lies sie also vorher. Der Entwickler dieser App "
 "bekommt nichts."
 
-#: src/frontends/desktop/views/assistant-privacy.ts:60
+#: src/frontends/desktop/views/assistent-datenschutz-dialog.blp:78
 msgid "What stays here"
 msgstr "Was hier bleibt"
 
-#: src/frontends/desktop/views/assistant-privacy.ts:62
+#: src/frontends/desktop/views/assistent-datenschutz-dialog.blp:89
 msgid ""
 "The assistant can only use the functions of this app. It cannot read other "
 "files, run other programs or open websites. It never gets your passwords or "
@@ -8275,11 +8211,11 @@ msgstr ""
 "ELSTER abgeben; das kannst nur du. Deine Gespräche liegen im eigenen Ordner "
 "dieser App auf diesem Computer und sind Teil deiner Sicherungen."
 
-#: src/frontends/desktop/views/assistant-privacy.ts:71
+#: src/frontends/desktop/views/assistent-datenschutz-dialog.blp:101
 msgid "Other functions with AI"
 msgstr "Andere Funktionen mit KI"
 
-#: src/frontends/desktop/views/assistant-privacy.ts:73
+#: src/frontends/desktop/views/assistent-datenschutz-dialog.blp:112
 msgid ""
 "If you let AI read an invoice or sort documents, the text of those documents "
 "goes to the same provider. All of it can also be done by hand."
@@ -8288,13 +8224,9 @@ msgstr ""
 "geht der Text dieser Dokumente an denselben Anbieter. All das geht auch von "
 "Hand."
 
-#: src/frontends/desktop/views/assistant-privacy.ts:78
+#: src/frontends/desktop/views/assistent-datenschutz-dialog.blp:120
 msgid "Full privacy policy"
 msgstr "Vollständige Datenschutzerklärung"
-
-#: src/frontends/desktop/views/assistant-privacy.ts:90
-msgid "What Is Sent?"
-msgstr "Was wird gesendet?"
 
 #: src/frontends/desktop/views/aufteilen-dialog.blp:6
 msgid "Split transaction"
@@ -8360,7 +8292,7 @@ msgstr "Die Teile werden gelöscht, die Buchung zählt wieder als Ganzes."
 
 #: src/frontends/desktop/views/aufteilen-dialog.ts:67
 #: src/frontends/desktop/views/buchung-detail-inhalt.ts:182
-#: src/frontends/desktop/views/tx-detail-dialog.ts:257
+#: src/frontends/desktop/views/tx-detail-dialog.ts:258
 msgid "Remove split"
 msgstr "Aufteilung aufheben"
 
@@ -8401,8 +8333,8 @@ msgstr "Teil {n} · Rest"
 #: src/frontends/desktop/views/aufteilen-teil-row.ts:58
 #: src/frontends/desktop/views/buchung-detail-inhalt.ts:139
 #: src/frontends/desktop/views/projekt-detail-dialog.ts:162
-#: src/frontends/desktop/views/tx-detail-dialog.ts:240
-#: src/frontends/desktop/views/tx-detail-dialog.ts:282
+#: src/frontends/desktop/views/tx-detail-dialog.ts:241
+#: src/frontends/desktop/views/tx-detail-dialog.ts:283
 msgid "Part {n}"
 msgstr "Teil {n}"
 
@@ -8433,8 +8365,8 @@ msgstr "Berechne Auswertungen …"
 #: src/frontends/desktop/views/steuer-view.blp:32
 #: src/frontends/desktop/views/transactions-view.blp:32
 #: src/frontends/desktop/views/ustva-view.blp:32
-#: src/frontends/desktop/views/util.ts:384
-#: src/frontends/desktop/views/util.ts:387
+#: src/frontends/desktop/views/util.ts:376
+#: src/frontends/desktop/views/util.ts:379
 #: src/frontends/desktop/views/vertraege-view.blp:54
 #: src/frontends/desktop/views/zeiten-view.blp:42
 #: src/frontends/desktop/views/zu-pruefen-view.blp:33
@@ -8552,7 +8484,7 @@ msgstr "Buchungs-Kandidaten konnten nicht ermittelt werden"
 
 #: src/frontends/desktop/views/beleg-eingang-view.blp:196
 #: src/frontends/desktop/views/invoices-overview-view.blp:64
-#: src/frontends/desktop/views/util.ts:402
+#: src/frontends/desktop/views/util.ts:387
 msgid "Try again"
 msgstr "Erneut versuchen"
 
@@ -8697,7 +8629,7 @@ msgid "Undo is no longer possible"
 msgstr "Rückgängig nicht mehr möglich"
 
 #: src/frontends/desktop/views/beleg-eingang-view.ts:483
-#: src/frontends/desktop/views/offene-belege-view.ts:209
+#: src/frontends/desktop/views/offene-belege-view.ts:202
 msgid "Undone"
 msgstr "Rückgängig gemacht"
 
@@ -8706,7 +8638,7 @@ msgid "Undo failed"
 msgstr "Rückgängig fehlgeschlagen"
 
 #: src/frontends/desktop/views/beleg-link-dialog.blp:6
-#: src/frontends/desktop/views/offene-belege-view.ts:133
+#: src/frontends/desktop/views/offene-belege-view.ts:126
 msgid "Link receipt"
 msgstr "Beleg verknüpfen"
 
@@ -8769,9 +8701,9 @@ msgid "Could not determine receipt candidates"
 msgstr "Beleg-Kandidaten konnten nicht ermittelt werden"
 
 #: src/frontends/desktop/views/beleg-link-dialog.ts:103
-#: src/frontends/desktop/views/offene-belege-view.ts:124
-#: src/frontends/desktop/views/ustva-quartal.ts:123
-#: src/frontends/desktop/views/ustva-quartal.ts:147
+#: src/frontends/desktop/views/offene-belege-view.ts:117
+#: src/frontends/desktop/views/ustva-quartal.ts:122
+#: src/frontends/desktop/views/ustva-quartal.ts:146
 msgid "net {amount}"
 msgstr "netto {amount}"
 
@@ -8824,7 +8756,7 @@ msgstr "Auch in"
 #: src/frontends/desktop/views/projekt-zuordnen-dialog.blp:42
 #: src/frontends/desktop/views/regel-aus-auswahl-dialog.blp:67
 #: src/frontends/desktop/views/tx-detail-dialog.blp:68
-#: src/frontends/desktop/views/tx-detail-dialog.ts:45
+#: src/frontends/desktop/views/tx-detail-dialog.ts:46
 msgid "Rule"
 msgstr "Regel"
 
@@ -8930,7 +8862,7 @@ msgstr ""
 
 #: src/frontends/desktop/views/beleg-metadaten-dialog.ts:310
 #: src/frontends/desktop/views/einstellungen/gemeiner-wert-row.blp:61
-#: src/frontends/desktop/views/entity-dialogs.ts:108
+#: src/frontends/desktop/views/entity-dialogs.ts:79
 #: src/frontends/desktop/views/eric-bereich.blp:151
 #: src/frontends/desktop/views/projekt-detail-dialog.ts:170
 msgid "Remove"
@@ -8985,35 +8917,7 @@ msgstr "Beleg gespeichert — Regel nicht gemerkt: {error}"
 msgid "Reverting failed: {error}"
 msgstr "Zurücknehmen fehlgeschlagen: {error}"
 
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:32
-msgid "Colour"
-msgstr "Farbe"
-
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:33
-msgid "Greyscale"
-msgstr "Graustufen"
-
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:34
-msgid "Black and white"
-msgstr "Schwarz-Weiß"
-
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:35
-msgid "As photographed"
-msgstr "Wie fotografiert"
-
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:86
-msgid "Use a scanner"
-msgstr "Scanner benutzen"
-
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:92
-msgid "The camera does not work"
-msgstr "Die Kamera funktioniert nicht"
-
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:110
-msgid "The page as it will be saved"
-msgstr "Die Seite, wie sie gespeichert wird"
-
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:148
+#: src/frontends/desktop/views/beleg-scan-dialog.blp:35
 msgid ""
 "The app finds the paper in the photo, straightens it and reads its text on "
 "this device."
@@ -9021,47 +8925,76 @@ msgstr ""
 "Die App findet das Papier im Foto, richtet es gerade und liest den Text auf "
 "diesem Gerät."
 
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:188
+#: src/frontends/desktop/views/beleg-scan-dialog.blp:53
+#: src/frontends/desktop/views/beleg-scan-dialog.blp:249
+msgid "Use a scanner"
+msgstr "Scanner benutzen"
+
+#: src/frontends/desktop/views/beleg-scan-dialog.blp:133
+msgid "The page as it will be saved"
+msgstr "Die Seite, wie sie gespeichert wird"
+
+#: src/frontends/desktop/views/beleg-scan-dialog.blp:186
 msgid "Rotate left"
 msgstr "Nach links drehen"
 
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:214
+#: src/frontends/desktop/views/beleg-scan-dialog.blp:198
 msgid "Look of the page"
 msgstr "Aussehen der Seite"
 
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:236
-msgid "Photos"
-msgstr "Fotos"
+#: src/frontends/desktop/views/beleg-scan-dialog.blp:203
+msgid "Colour"
+msgstr "Farbe"
 
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:252
-msgid "Scanning …"
-msgstr "Scanne …"
+#: src/frontends/desktop/views/beleg-scan-dialog.blp:204
+msgid "Greyscale"
+msgstr "Graustufen"
 
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:256
-msgid "Scanning … {number} done"
-msgstr "Scanne … {number} fertig"
+#: src/frontends/desktop/views/beleg-scan-dialog.blp:205
+msgid "Black and white"
+msgstr "Schwarz-Weiß"
 
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:261
-msgid "The scan did not work"
-msgstr "Der Scan hat nicht geklappt"
+#: src/frontends/desktop/views/beleg-scan-dialog.blp:206
+msgid "As photographed"
+msgstr "Wie fotografiert"
 
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:286
-msgid "Not every photo could be added"
-msgstr "Nicht alle Fotos konnten hinzugefügt werden"
-
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:360
-msgid "Could not show the page"
-msgstr "Die Seite kann nicht angezeigt werden"
-
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:387
+#: src/frontends/desktop/views/beleg-scan-dialog.blp:232
 msgid "Add pages"
 msgstr "Seiten hinzufügen"
 
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:396
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:120
+msgid "The camera does not work"
+msgstr "Die Kamera funktioniert nicht"
+
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:137
+msgid "Photos"
+msgstr "Fotos"
+
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:153
+msgid "Scanning …"
+msgstr "Scanne …"
+
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:157
+msgid "Scanning … {number} done"
+msgstr "Scanne … {number} fertig"
+
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:162
+msgid "The scan did not work"
+msgstr "Der Scan hat nicht geklappt"
+
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:187
+msgid "Not every photo could be added"
+msgstr "Nicht alle Fotos konnten hinzugefügt werden"
+
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:261
+msgid "Could not show the page"
+msgstr "Die Seite kann nicht angezeigt werden"
+
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:302
 msgid "Reading the text of page {number} of {count} …"
 msgstr "Lese den Text von Seite {number} von {count} …"
 
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:407
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:313
 msgid "The receipt could not be saved"
 msgstr "Der Beleg konnte nicht gespeichert werden"
 
@@ -9180,7 +9113,7 @@ msgid "private, no input tax"
 msgstr "privat, keine Vorsteuer"
 
 #: src/frontends/desktop/views/buchung-detail-inhalt.ts:181
-#: src/frontends/desktop/views/tx-detail-dialog.ts:263
+#: src/frontends/desktop/views/tx-detail-dialog.ts:264
 msgid "Take back transfer"
 msgstr "Umbuchung zurücknehmen"
 
@@ -9189,24 +9122,24 @@ msgstr "Umbuchung zurücknehmen"
 #: src/frontends/desktop/views/serie-row.blp:16
 #: src/frontends/desktop/views/serie-row.blp:17
 #: src/frontends/desktop/views/tx-detail-dialog.blp:133
-#: src/frontends/desktop/views/tx-detail-dialog.ts:265
+#: src/frontends/desktop/views/tx-detail-dialog.ts:266
 msgid "Take back"
 msgstr "Zurücknehmen"
 
 #: src/frontends/desktop/views/buchung-detail-inhalt.ts:182
-#: src/frontends/desktop/views/tx-detail-dialog.ts:258
+#: src/frontends/desktop/views/tx-detail-dialog.ts:259
 msgctxt "split"
 msgid "Remove"
 msgstr "Aufheben"
 
 #: src/frontends/desktop/views/buchung-detail-inhalt.ts:183
-#: src/frontends/desktop/views/tx-detail-dialog.ts:263
+#: src/frontends/desktop/views/tx-detail-dialog.ts:264
 msgctxt "refund"
 msgid "Unlink"
 msgstr "Verknüpfung lösen"
 
 #: src/frontends/desktop/views/buchung-detail-inhalt.ts:183
-#: src/frontends/desktop/views/tx-detail-dialog.ts:265
+#: src/frontends/desktop/views/tx-detail-dialog.ts:266
 msgctxt "button"
 msgid "Unlink"
 msgstr "Lösen"
@@ -9239,16 +9172,16 @@ msgstr "Entscheidung"
 msgid "no receipt"
 msgstr "ohne Beleg"
 
-#: src/frontends/desktop/views/buchung-row.ts:24
-#: src/frontends/desktop/views/steuer-view.ts:228
+#: src/frontends/desktop/views/buchung-row.ts:23
+#: src/frontends/desktop/views/steuer-view.ts:227
 msgid "(unclassified)"
 msgstr "(unklassifiziert)"
 
-#: src/frontends/desktop/views/buchung-row.ts:30
+#: src/frontends/desktop/views/buchung-row.ts:29
 msgid "Project {names}"
 msgstr "Projekt {names}"
 
-#: src/frontends/desktop/views/buchung-row.ts:65
+#: src/frontends/desktop/views/buchung-row.ts:63
 msgid "Select: {title} · {date}"
 msgstr "Auswählen: {title} · {date}"
 
@@ -9260,28 +9193,28 @@ msgstr "Position"
 msgid "Σ year"
 msgstr "Σ Jahr"
 
-#: src/frontends/desktop/views/datenschutz-dialog.ts:41
+#: src/frontends/desktop/views/datenschutz-dialog.blp:5
 msgid "Privacy notice for ELSTER transmissions"
 msgstr "Datenschutzhinweis für ELSTER-Übermittlungen"
 
-#: src/frontends/desktop/views/datenschutz-dialog.ts:61
-msgid "Open the full privacy letter (PDF)"
-msgstr "Vollständiges Datenschutzschreiben öffnen (PDF)"
-
-#: src/frontends/desktop/views/datenschutz-dialog.ts:61
-msgid "Open the privacy letter on elster.de"
-msgstr "Datenschutzschreiben auf elster.de öffnen"
-
-#: src/frontends/desktop/views/datenschutz-dialog.ts:74
-msgid "I have read the privacy notice and the privacy letter."
-msgstr "Ich habe den Datenschutzhinweis und das Datenschutzschreiben gelesen."
-
-#: src/frontends/desktop/views/datenschutz-dialog.ts:79
+#: src/frontends/desktop/views/datenschutz-dialog.blp:13
 #: src/frontends/desktop/views/serie-korrigieren-dialog.blp:12
 #: src/frontends/desktop/views/serie-row.blp:52
 #: src/frontends/desktop/views/serie-row.blp:53
 msgid "Confirm"
 msgstr "Bestätigen"
+
+#: src/frontends/desktop/views/datenschutz-dialog.blp:38
+msgid "Open the full privacy letter (PDF)"
+msgstr "Vollständiges Datenschutzschreiben öffnen (PDF)"
+
+#: src/frontends/desktop/views/datenschutz-dialog.blp:44
+msgid "I have read the privacy notice and the privacy letter."
+msgstr "Ich habe den Datenschutzhinweis und das Datenschutzschreiben gelesen."
+
+#: src/frontends/desktop/views/datenschutz-dialog.ts:62
+msgid "Open the privacy letter on elster.de"
+msgstr "Datenschutzschreiben auf elster.de öffnen"
 
 #: src/frontends/desktop/views/dialogs.ts:42
 msgid "OK"
@@ -9292,7 +9225,7 @@ msgid "Loading receipts …"
 msgstr "Lade Belege …"
 
 #: src/frontends/desktop/views/dokumente-view.blp:69
-#: src/frontends/desktop/views/dokumente-view.ts:174
+#: src/frontends/desktop/views/dokumente-view.ts:172
 msgid "Add receipt"
 msgstr "Beleg hinzufügen"
 
@@ -9305,8 +9238,8 @@ msgid "Classify documents by their content using AI"
 msgstr "Belege anhand ihres Inhalts per KI klassifizieren"
 
 #: src/frontends/desktop/views/dokumente-view.blp:94
-#: src/frontends/desktop/views/dokumente-view.ts:185
-#: src/frontends/desktop/views/dokumente-view.ts:227
+#: src/frontends/desktop/views/dokumente-view.ts:183
+#: src/frontends/desktop/views/dokumente-view.ts:225
 msgid "Review metadata"
 msgstr "Metadaten prüfen"
 
@@ -9316,7 +9249,7 @@ msgstr "Titel, Korrespondenten und Daten per KI prüfen"
 
 #: src/frontends/desktop/views/dokumente-view.blp:104
 #: src/frontends/desktop/views/setup-assistant.blp:560
-#: src/frontends/desktop/views/setup-assistant.ts:499
+#: src/frontends/desktop/views/setup-assistant.ts:494
 #: src/frontends/desktop/views/ustva-quartal.blp:81
 msgid "Receipts"
 msgstr "Belege"
@@ -9355,21 +9288,21 @@ msgid_plural "{n} receipts"
 msgstr[0] "{n} Beleg"
 msgstr[1] "{n} Belege"
 
-#: src/frontends/desktop/views/dokumente-view.ts:145
+#: src/frontends/desktop/views/dokumente-view.ts:144
 msgid "{n} linked to a transaction"
 msgstr "{n} mit Buchung verknüpft"
 
-#: src/frontends/desktop/views/dokumente-view.ts:180
-#: src/frontends/desktop/views/dokumente-view.ts:202
-#: src/frontends/desktop/views/dokumente-view.ts:322
+#: src/frontends/desktop/views/dokumente-view.ts:178
+#: src/frontends/desktop/views/dokumente-view.ts:200
+#: src/frontends/desktop/views/dokumente-view.ts:320
 msgid "Classify documents"
 msgstr "Belege klassifizieren"
 
-#: src/frontends/desktop/views/dokumente-view.ts:194
+#: src/frontends/desktop/views/dokumente-view.ts:192
 msgid "Classify documents?"
 msgstr "Belege klassifizieren?"
 
-#: src/frontends/desktop/views/dokumente-view.ts:196
+#: src/frontends/desktop/views/dokumente-view.ts:194
 msgid ""
 "The content of the matching documents will be sent to the configured AI "
 "provider, and the document type of matching Paperless documents will be "
@@ -9379,28 +9312,28 @@ msgstr ""
 "gesendet, und der Dokumententyp passender Paperless-Dokumente wird geändert. "
 "Bereits verarbeitete Belege behalten ihre Änderungen, wenn du abbrichst."
 
-#: src/frontends/desktop/views/dokumente-view.ts:198
-#: src/frontends/desktop/views/dokumente-view.ts:223
+#: src/frontends/desktop/views/dokumente-view.ts:196
+#: src/frontends/desktop/views/dokumente-view.ts:221
 #: src/frontends/desktop/views/rechnungen-view.ts:485
 msgctxt "button"
 msgid "Start"
 msgstr "Starten"
 
-#: src/frontends/desktop/views/dokumente-view.ts:203
-#: src/frontends/desktop/views/dokumente-view.ts:323
+#: src/frontends/desktop/views/dokumente-view.ts:201
+#: src/frontends/desktop/views/dokumente-view.ts:321
 msgid "Reading each document and choosing the best document type …"
 msgstr "Jeden Beleg lesen und den besten Dokumententyp wählen …"
 
-#: src/frontends/desktop/views/dokumente-view.ts:204
+#: src/frontends/desktop/views/dokumente-view.ts:202
 msgid "Document types are only changed when the AI is confident enough."
 msgstr ""
 "Dokumententypen werden nur geändert, wenn die KI ausreichend sicher ist."
 
-#: src/frontends/desktop/views/dokumente-view.ts:219
+#: src/frontends/desktop/views/dokumente-view.ts:217
 msgid "Review metadata?"
 msgstr "Metadaten prüfen?"
 
-#: src/frontends/desktop/views/dokumente-view.ts:221
+#: src/frontends/desktop/views/dokumente-view.ts:219
 msgid ""
 "The content of the matching documents will be sent to the configured AI "
 "provider, and titles, correspondents, dates and tags of matching Paperless "
@@ -9412,22 +9345,22 @@ msgstr ""
 "Paperless-Dokumente werden geändert. Bereits verarbeitete Belege behalten "
 "ihre Änderungen, wenn du abbrichst."
 
-#: src/frontends/desktop/views/dokumente-view.ts:228
+#: src/frontends/desktop/views/dokumente-view.ts:226
 msgid "Reviewing titles, correspondents and dates for each document …"
 msgstr "Titel, Korrespondenten und Daten für jeden Beleg prüfen …"
 
-#: src/frontends/desktop/views/dokumente-view.ts:229
-#: src/frontends/desktop/views/dokumente-view.ts:324
+#: src/frontends/desktop/views/dokumente-view.ts:227
+#: src/frontends/desktop/views/dokumente-view.ts:322
 msgid "Documents already processed keep their changes when you cancel."
 msgstr ""
 "Bereits verarbeitete Belege behalten ihre Änderungen, wenn du abbrichst."
 
-#: src/frontends/desktop/views/dokumente-view.ts:296
+#: src/frontends/desktop/views/dokumente-view.ts:294
 #: src/frontends/desktop/views/transactions-view.ts:289
 msgid "{shown} of {total} shown"
 msgstr "{shown} von {total} angezeigt"
 
-#: src/frontends/desktop/views/dokumente-view.ts:297
+#: src/frontends/desktop/views/dokumente-view.ts:295
 #: src/frontends/desktop/views/transactions-view.ts:290
 msgid "{total} total"
 msgstr "{total} gesamt"
@@ -9662,7 +9595,7 @@ msgstr "KI-Assistent"
 
 #: src/frontends/desktop/views/einstellungen/allgemein-group.ts:52
 #: src/frontends/desktop/views/welcome.blp:252
-#: src/frontends/desktop/window.ts:884
+#: src/frontends/desktop/window.ts:888
 msgid "Use my own data"
 msgstr "Eigene Daten verwenden"
 
@@ -9774,6 +9707,11 @@ msgstr "Nur lesen — keinerlei Änderungen"
 msgid "Never ask"
 msgstr "Ohne Rückfrage"
 
+#: src/frontends/desktop/views/einstellungen/assistent-group.blp:52
+#: src/frontends/desktop/views/gespraeche-dialog.blp:5
+msgid "Conversations"
+msgstr "Gespräche"
+
 #: src/frontends/desktop/views/einstellungen/assistent-group.blp:53
 msgid "Read or delete what you have asked so far"
 msgstr "Lies oder lösche, was du bisher gefragt hast"
@@ -9813,11 +9751,11 @@ msgstr ""
 #: src/frontends/desktop/views/einstellungen/betrieb-group.blp:9
 #: src/frontends/desktop/views/einstellungen/geraet-row.blp:8
 #: src/frontends/desktop/views/einstellungen/person-group.blp:8
-#: src/frontends/desktop/views/entity-dialogs.ts:39
+#: src/frontends/desktop/views/entity-umbenennen-dialog.blp:16
 #: src/frontends/desktop/views/projekt-form-dialog.blp:11
 #: src/frontends/desktop/views/setup-assistant.blp:125
 #: src/frontends/desktop/views/setup-assistant.blp:244
-#: src/frontends/desktop/views/setup-assistant.ts:475
+#: src/frontends/desktop/views/setup-assistant.ts:470
 #: src/frontends/desktop/views/vertrag-form-dialog.blp:23
 msgid "Name"
 msgstr "Name"
@@ -10076,7 +10014,7 @@ msgstr "Einkunftsart"
 #: src/frontends/desktop/views/setup-assistant.blp:371
 #: src/frontends/desktop/views/setup-assistant.blp:447
 #: src/frontends/desktop/views/setup-assistant.blp:451
-#: src/frontends/desktop/views/setup-assistant.ts:477
+#: src/frontends/desktop/views/setup-assistant.ts:472
 msgid "Tax number"
 msgstr "Steuernummer"
 
@@ -10087,7 +10025,7 @@ msgstr "Betrieb eröffnet am (JJJJ-MM-TT)"
 #: src/frontends/desktop/views/einstellungen/betrieb-group.ts:27
 #: src/frontends/desktop/views/setup-assistant.blp:135
 #: src/frontends/desktop/views/setup-assistant.blp:218
-#: src/frontends/desktop/views/setup-assistant.ts:71
+#: src/frontends/desktop/views/setup-assistant.ts:73
 msgid "Sole proprietorship"
 msgstr "Einzelunternehmen"
 
@@ -10220,7 +10158,7 @@ msgid "Paperless was already fully set up."
 msgstr "Paperless war bereits vollständig eingerichtet."
 
 #: src/frontends/desktop/views/einstellungen/dms-group.ts:88
-#: src/frontends/desktop/views/setup-assistant.ts:513
+#: src/frontends/desktop/views/setup-assistant.ts:508
 msgid "Setup failed: {error}"
 msgstr "Einrichtung fehlgeschlagen: {error}"
 
@@ -10286,7 +10224,7 @@ msgid "Realteilung: the book value carries over, no cessation gain"
 msgstr "Realteilung: Buchwert wird fortgeführt, kein Aufgabegewinn"
 
 #: src/frontends/desktop/views/einstellungen/geraete-group.blp:5
-#: src/frontends/desktop/window.ts:873
+#: src/frontends/desktop/window.ts:877
 msgid "Devices"
 msgstr "Geräte"
 
@@ -10314,7 +10252,7 @@ msgstr "Kopplungscode eingeben …"
 msgid "Make this the main device …"
 msgstr "Dieses Gerät zum Hauptgerät machen …"
 
-#: src/frontends/desktop/views/einstellungen/geraete-group.ts:111
+#: src/frontends/desktop/views/einstellungen/geraete-group.ts:113
 msgid ""
 "From now on your data is changed on this device. {device} stops as soon as "
 "the two meet. What was changed there and has not arrived here is not "
@@ -10324,47 +10262,47 @@ msgstr ""
 "auf, sobald sich die beiden verbinden. Was dort geändert wurde und hier "
 "nicht angekommen ist, fehlt."
 
-#: src/frontends/desktop/views/einstellungen/geraete-group.ts:115
+#: src/frontends/desktop/views/einstellungen/geraete-group.ts:117
 msgid "From now on your data is changed on this device."
 msgstr "Ab jetzt werden deine Daten auf diesem Gerät geändert."
 
-#: src/frontends/desktop/views/einstellungen/geraete-group.ts:117
+#: src/frontends/desktop/views/einstellungen/geraete-group.ts:119
 msgid "Make this the main device?"
 msgstr "Dieses Gerät zum Hauptgerät machen?"
 
-#: src/frontends/desktop/views/einstellungen/geraete-group.ts:119
+#: src/frontends/desktop/views/einstellungen/geraete-group.ts:121
 msgid "Make main device"
 msgstr "Zum Hauptgerät machen"
 
-#: src/frontends/desktop/views/einstellungen/geraete-group.ts:121
+#: src/frontends/desktop/views/einstellungen/geraete-group.ts:123
 msgid "This is the main device now"
 msgstr "Das ist jetzt das Hauptgerät"
 
-#: src/frontends/desktop/views/einstellungen/geraete-group.ts:133
+#: src/frontends/desktop/views/einstellungen/geraete-group.ts:135
 msgid "Changes that were not taken"
 msgstr "Nicht übernommene Änderungen"
 
-#: src/frontends/desktop/views/einstellungen/geraete-group.ts:133
+#: src/frontends/desktop/views/einstellungen/geraete-group.ts:135
 msgid "Changes on their way"
 msgstr "Änderungen unterwegs"
 
-#: src/frontends/desktop/views/einstellungen/geraete-group.ts:134
+#: src/frontends/desktop/views/einstellungen/geraete-group.ts:136
 msgid "{n} change"
 msgid_plural "{n} changes"
 msgstr[0] "{n} Änderung"
 msgstr[1] "{n} Änderungen"
 
-#: src/frontends/desktop/views/einstellungen/geraete-group.ts:143
+#: src/frontends/desktop/views/einstellungen/geraete-group.ts:145
 msgid "Discard this change?"
 msgstr "Diese Änderung verwerfen?"
 
-#: src/frontends/desktop/views/einstellungen/geraete-group.ts:144
+#: src/frontends/desktop/views/einstellungen/geraete-group.ts:146
 msgid "{change} is dropped, together with waiting changes that build on it."
 msgstr ""
 "„{change}“ wird verworfen, zusammen mit wartenden Änderungen, die darauf "
 "aufbauen."
 
-#: src/frontends/desktop/views/einstellungen/geraete-group.ts:150
+#: src/frontends/desktop/views/einstellungen/geraete-group.ts:152
 msgid "Discarded"
 msgstr "Verworfen"
 
@@ -10395,7 +10333,7 @@ msgid "Revoked"
 msgstr "Gesperrt"
 
 #: src/frontends/desktop/views/einstellungen/geraete-group.ts:219
-#: src/frontends/desktop/views/pairing-dialogs.ts:200
+#: src/frontends/desktop/views/pairing-join-dialog.ts:28
 msgid "That did not work"
 msgstr "Das hat nicht geklappt"
 
@@ -10697,19 +10635,19 @@ msgstr ""
 
 #: src/frontends/desktop/views/einstellungen/land-steuer-group.blp:9
 #: src/frontends/desktop/views/setup-assistant.blp:252
-#: src/frontends/desktop/views/setup-assistant.ts:495
+#: src/frontends/desktop/views/setup-assistant.ts:490
 msgid "Country"
 msgstr "Land"
 
 #: src/frontends/desktop/views/einstellungen/land-steuer-group.blp:13
 #: src/frontends/desktop/views/setup-assistant.blp:257
-#: src/frontends/desktop/views/setup-assistant.ts:492
+#: src/frontends/desktop/views/setup-assistant.ts:487
 msgid "Germany"
 msgstr "Deutschland"
 
 #: src/frontends/desktop/views/einstellungen/land-steuer-group.blp:14
 #: src/frontends/desktop/views/setup-assistant.blp:258
-#: src/frontends/desktop/views/setup-assistant.ts:492
+#: src/frontends/desktop/views/setup-assistant.ts:487
 msgid "Other (bookkeeping only)"
 msgstr "Anderes (nur Buchhaltung)"
 
@@ -10725,7 +10663,7 @@ msgstr ""
 "ELSTER-Erklärungen, Steuerprognose, Steuertermine und der Bereich Steuer"
 
 #: src/frontends/desktop/views/einstellungen/land-steuer-group.ts:46
-#: src/frontends/desktop/views/setup-assistant.ts:201
+#: src/frontends/desktop/views/setup-assistant.ts:203
 msgid "Country & taxes"
 msgstr "Land & Steuern"
 
@@ -10993,6 +10931,19 @@ msgid "Contracts and projects naming it fall back to the next level."
 msgstr ""
 "Verträge und Projekte, die sie nennen, fallen auf die nächste Stufe zurück."
 
+#: src/frontends/desktop/views/einstellungen/mail-vorlagen-group.ts:110
+#: src/frontends/desktop/views/filing-event-dialog.blp:72
+#: src/frontends/desktop/views/filing-event-dialog.ts:161
+#: src/frontends/desktop/views/gespraeche-dialog.ts:80
+#: src/frontends/desktop/views/kontakte-view.ts:214
+#: src/frontends/desktop/views/kontakt-row.blp:56
+#: src/frontends/desktop/views/projekte-view.ts:166
+#: src/frontends/desktop/views/projekt-row.blp:33
+#: src/frontends/desktop/views/rechnung-detail-dialog.ts:277
+#: src/frontends/desktop/views/zeiten-view.ts:413
+msgid "Delete"
+msgstr "Löschen"
+
 #: src/frontends/desktop/views/einstellungen/mcp-group.blp:6
 msgid ""
 "Connect external assistants — changes take effect the next time the MCP "
@@ -11130,19 +11081,19 @@ msgstr "Jüdisch"
 
 #: src/frontends/desktop/views/einstellungen/person-group.blp:54
 #: src/frontends/desktop/views/setup-assistant.blp:433
-#: src/frontends/desktop/views/setup-assistant.ts:489
+#: src/frontends/desktop/views/setup-assistant.ts:484
 msgid "Assessment"
 msgstr "Veranlagung"
 
 #: src/frontends/desktop/views/einstellungen/person-group.blp:58
 #: src/frontends/desktop/views/setup-assistant.blp:438
-#: src/frontends/desktop/views/setup-assistant.ts:488
+#: src/frontends/desktop/views/setup-assistant.ts:483
 msgid "Individual assessment"
 msgstr "Einzelveranlagung"
 
 #: src/frontends/desktop/views/einstellungen/person-group.blp:59
 #: src/frontends/desktop/views/setup-assistant.blp:439
-#: src/frontends/desktop/views/setup-assistant.ts:488
+#: src/frontends/desktop/views/setup-assistant.ts:483
 msgid "Joint assessment (splitting)"
 msgstr "Zusammenveranlagung (Splitting)"
 
@@ -11295,7 +11246,7 @@ msgid "Never"
 msgstr "Noch nie"
 
 #: src/frontends/desktop/views/einstellungen/sicherung-group.ts:71
-#: src/frontends/desktop/views/pairing-dialogs.ts:197
+#: src/frontends/desktop/views/pairing-join-dialog.ts:25
 msgid "Backing up …"
 msgstr "Wird gesichert …"
 
@@ -11567,31 +11518,19 @@ msgstr "nicht gesetzt"
 msgid "Commuting allowance: {pendel}"
 msgstr "Pendelpauschale: {pendel}"
 
-#: src/frontends/desktop/views/entity-dialogs.ts:34
-msgid "Rename entity"
-msgstr "Entität umbenennen"
-
-#: src/frontends/desktop/views/entity-dialogs.ts:35
-msgid "New display name for “{name}”."
-msgstr "Neuer Anzeigename für „{name}“."
-
-#: src/frontends/desktop/views/entity-dialogs.ts:45
-msgid "Rename"
-msgstr "Umbenennen"
-
-#: src/frontends/desktop/views/entity-dialogs.ts:62
+#: src/frontends/desktop/views/entity-dialogs.ts:40
 msgid "Entity renamed: {name}"
 msgstr "Entität umbenannt: {name}"
 
-#: src/frontends/desktop/views/entity-dialogs.ts:64
+#: src/frontends/desktop/views/entity-dialogs.ts:42
 msgid "Rename failed: {error}"
 msgstr "Umbenennen fehlgeschlagen: {error}"
 
-#: src/frontends/desktop/views/entity-dialogs.ts:82
+#: src/frontends/desktop/views/entity-dialogs.ts:57
 msgid "Removal blocked"
 msgstr "Entfernen gesperrt"
 
-#: src/frontends/desktop/views/entity-dialogs.ts:86
+#: src/frontends/desktop/views/entity-dialogs.ts:60
 msgid ""
 "“{name}” has locked years ({years}). Locked books must stay with the entity "
 "under which they were filed (GoBD)."
@@ -11599,15 +11538,15 @@ msgstr ""
 "„{name}“ hat festgeschriebene Jahre ({years}). Festgeschriebene Bücher "
 "müssen der Entität zugeordnet bleiben, unter der sie abgegeben wurden (GoBD)."
 
-#: src/frontends/desktop/views/entity-dialogs.ts:93
+#: src/frontends/desktop/views/entity-dialogs.ts:66
 msgid "Got it"
 msgstr "Verstanden"
 
-#: src/frontends/desktop/views/entity-dialogs.ts:99
+#: src/frontends/desktop/views/entity-dialogs.ts:72
 msgid "Remove “{name}”?"
 msgstr "„{name}“ entfernen?"
 
-#: src/frontends/desktop/views/entity-dialogs.ts:102
+#: src/frontends/desktop/views/entity-dialogs.ts:74
 msgid ""
 "The entity disappears from the list. Transactions, receipts, invoices and "
 "filings are kept — only the entry is removed, not the data."
@@ -11615,9 +11554,21 @@ msgstr ""
 "Die Entität verschwindet aus der Liste. Buchungen, Belege, Rechnungen und "
 "Abgaben bleiben erhalten — entfernt wird nur der Eintrag, nicht die Daten."
 
-#: src/frontends/desktop/views/entity-dialogs.ts:117
+#: src/frontends/desktop/views/entity-dialogs.ts:88
 msgid "Entity removed: {name}"
 msgstr "Entität entfernt: {name}"
+
+#: src/frontends/desktop/views/entity-umbenennen-dialog.blp:5
+msgid "Rename entity"
+msgstr "Entität umbenennen"
+
+#: src/frontends/desktop/views/entity-umbenennen-dialog.blp:11
+msgid "Rename"
+msgstr "Umbenennen"
+
+#: src/frontends/desktop/views/entity-umbenennen-dialog.ts:22
+msgid "New display name for “{name}”."
+msgstr "Neuer Anzeigename für „{name}“."
 
 #: src/frontends/desktop/views/eric-bereich.blp:13
 msgid "System libraries (ELSTER/ERiC)"
@@ -11905,12 +11856,12 @@ msgstr ""
 
 #: src/frontends/desktop/views/erstattung-group.blp:20
 #: src/frontends/desktop/views/setup-assistant.blp:358
-#: src/frontends/desktop/views/setup-assistant.ts:473
+#: src/frontends/desktop/views/setup-assistant.ts:468
 msgid "No"
 msgstr "Nein"
 
 #: src/frontends/desktop/views/erstattung-group.blp:26
-#: src/frontends/desktop/views/setup-assistant.ts:473
+#: src/frontends/desktop/views/setup-assistant.ts:468
 msgid "Yes"
 msgstr "Ja"
 
@@ -11945,7 +11896,7 @@ msgstr[0] "{n} Kandidat"
 msgstr[1] "{n} Kandidaten"
 
 #: src/frontends/desktop/views/erstattung-group.ts:108
-#: src/frontends/desktop/views/setup-assistant.ts:388
+#: src/frontends/desktop/views/setup-assistant.ts:387
 msgid "Not assigned"
 msgstr "Nicht zugeordnet"
 
@@ -12353,7 +12304,7 @@ msgstr "Keine offenen Posten"
 #: src/frontends/desktop/views/fristen-view.ts:99
 #: src/frontends/desktop/views/setup-assistant.blp:641
 #: src/frontends/desktop/views/transactions-view.ts:325
-#: src/frontends/desktop/widgets/ai-job-dialog.ts:135
+#: src/frontends/desktop/widgets/ai-job-dialog.blp:97
 msgid "Done"
 msgstr "Fertig"
 
@@ -12478,6 +12429,58 @@ msgstr "erwartet {amount} €"
 msgid "actual {amount} €"
 msgstr "ist {amount} €"
 
+#: src/frontends/desktop/views/gespraeche-dialog.blp:18
+msgid "Delete all…"
+msgstr "Alle löschen …"
+
+#: src/frontends/desktop/views/gespraeche-dialog.ts:59
+msgid "There are no conversations yet."
+msgstr "Es gibt noch keine Gespräche."
+
+#: src/frontends/desktop/views/gespraeche-dialog.ts:60
+msgid "Stored only on this computer and in your backups."
+msgstr "Nur auf diesem Computer und in deinen Sicherungen gespeichert."
+
+#: src/frontends/desktop/views/gespraeche-dialog.ts:78
+msgid "Delete this conversation?"
+msgstr "Dieses Gespräch löschen?"
+
+#: src/frontends/desktop/views/gespraeche-dialog.ts:79
+msgid "It cannot be restored. Backups you already made still contain it."
+msgstr ""
+"Es lässt sich nicht wiederherstellen. Sicherungen, die du schon gemacht "
+"hast, enthalten es weiterhin."
+
+#: src/frontends/desktop/views/gespraeche-dialog.ts:89
+msgid "Delete all conversations?"
+msgstr "Alle Gespräche löschen?"
+
+#: src/frontends/desktop/views/gespraeche-dialog.ts:90
+msgid "They cannot be restored. Backups you already made still contain them."
+msgstr ""
+"Sie lassen sich nicht wiederherstellen. Sicherungen, die du schon gemacht "
+"hast, enthalten sie weiterhin."
+
+#: src/frontends/desktop/views/gespraeche-dialog.ts:91
+msgid "Delete all"
+msgstr "Alle löschen"
+
+#: src/frontends/desktop/views/gespraeche-dialog.ts:105
+msgid "A copy is left in {files}"
+msgstr "Eine Kopie bleibt in {files}"
+
+#: src/frontends/desktop/views/gespraeche-dialog.ts:107
+msgid "Not deleted: {error}"
+msgstr "Nicht gelöscht: {error}"
+
+#: src/frontends/desktop/views/gespraech-row.blp:11
+msgid "Delete conversation"
+msgstr "Gespräch löschen"
+
+#: src/frontends/desktop/views/gespraech-row.ts:24
+msgid "can be read, not continued"
+msgstr "nur zum Lesen, nicht zum Weiterführen"
+
 #: src/frontends/desktop/views/herkunft-note.ts:9
 msgid "via receipt"
 msgstr "via Beleg"
@@ -12519,18 +12522,18 @@ msgid "Booking updated"
 msgstr "Buchung aktualisiert"
 
 #: src/frontends/desktop/views/herleitung-dialog.ts:157
-#: src/frontends/desktop/views/tx-detail-dialog.ts:416
+#: src/frontends/desktop/views/tx-detail-dialog.ts:415
 msgid "Unlinked"
 msgstr "Verknüpfung gelöst"
 
 #: src/frontends/desktop/views/herleitung-dialog.ts:157
-#: src/frontends/desktop/views/tx-detail-dialog.ts:416
+#: src/frontends/desktop/views/tx-detail-dialog.ts:415
 msgid "Transfer taken back"
 msgstr "Umbuchung zurückgenommen"
 
 #: src/frontends/desktop/views/herleitung-dialog.ts:160
-#: src/frontends/desktop/views/tx-detail-dialog.ts:394
-#: src/frontends/desktop/views/tx-detail-dialog.ts:419
+#: src/frontends/desktop/views/tx-detail-dialog.ts:393
+#: src/frontends/desktop/views/tx-detail-dialog.ts:418
 msgid "Could not take back"
 msgstr "Konnte nicht zurücknehmen"
 
@@ -12622,7 +12625,7 @@ msgid "Not checkable"
 msgstr "Nicht prüfbar"
 
 #: src/frontends/desktop/views/hinweis-details.ts:77
-#: src/frontends/desktop/views/offene-belege-view.ts:167
+#: src/frontends/desktop/views/offene-belege-view.ts:160
 msgid "and {n} more"
 msgid_plural "and {n} more"
 msgstr[0] "und {n} weitere"
@@ -13086,7 +13089,7 @@ msgstr "Kontakt angelegt"
 
 #: src/frontends/desktop/views/kontakt-form-dialog.ts:104
 #: src/frontends/desktop/views/projekt-form-dialog.ts:148
-#: src/frontends/desktop/views/rechnung-form-dialog.ts:361
+#: src/frontends/desktop/views/rechnung-form-dialog.ts:359
 msgid "Saving failed"
 msgstr "Speichern fehlgeschlagen"
 
@@ -13227,7 +13230,7 @@ msgstr ""
 #: src/frontends/desktop/views/setup-assistant.blp:546
 #: src/frontends/desktop/views/setup-assistant.blp:627
 #: src/frontends/desktop/views/welcome.blp:88
-#: src/frontends/desktop/views/welcome.ts:104
+#: src/frontends/desktop/views/welcome.ts:105
 msgid "Next"
 msgstr "Weiter"
 
@@ -13351,7 +13354,7 @@ msgstr "Nur Vorschau — nichts wurde gespeichert."
 
 #. TRANSLATORS: Tooltip on the headerbar button holding a page's secondary actions
 #: src/frontends/desktop/views/konto-karte.blp:88
-#: src/frontends/desktop/widgets/responsive.ts:190
+#: src/frontends/desktop/widgets/responsive.ts:161
 #: src/frontends/desktop/window.blp:235
 msgid "More actions"
 msgstr "Weitere Aktionen"
@@ -13565,7 +13568,7 @@ msgstr ""
 "es zuordnest."
 
 #: src/frontends/desktop/views/konto-zuordnen-page.ts:45
-#: src/frontends/desktop/views/setup-assistant.ts:388
+#: src/frontends/desktop/views/setup-assistant.ts:387
 msgid "Currently: {entity}"
 msgstr "Derzeit: {entity}"
 
@@ -13807,7 +13810,7 @@ msgid "Looking for missing receipts …"
 msgstr "Suche fehlende Belege …"
 
 #: src/frontends/desktop/views/offene-belege-view.blp:56
-#: src/frontends/desktop/views/offene-belege-view.ts:170
+#: src/frontends/desktop/views/offene-belege-view.ts:163
 msgid "Match automatically"
 msgstr "Automatisch zuordnen"
 
@@ -13815,65 +13818,65 @@ msgstr "Automatisch zuordnen"
 msgid "No missing receipts"
 msgstr "Keine fehlenden Belege"
 
-#: src/frontends/desktop/views/offene-belege-view.ts:71
+#: src/frontends/desktop/views/offene-belege-view.ts:64
 msgid "Could not determine the missing receipts"
 msgstr "Offene Belege konnten nicht ermittelt werden"
 
-#: src/frontends/desktop/views/offene-belege-view.ts:84
+#: src/frontends/desktop/views/offene-belege-view.ts:77
 msgid "{n} transaction with input VAT but no receipt · {amount} affected"
 msgid_plural ""
 "{n} transactions with input VAT but no receipt · {amount} affected"
 msgstr[0] "{n} Buchung mit Vorsteuer ohne Beleg · {amount} betroffen"
 msgstr[1] "{n} Buchungen mit Vorsteuer ohne Beleg · {amount} betroffen"
 
-#: src/frontends/desktop/views/offene-belege-view.ts:95
+#: src/frontends/desktop/views/offene-belege-view.ts:88
 msgid "Every expense with input VAT in {year} is linked to a receipt."
 msgstr "Alle Vorsteuer-Ausgaben in {year} sind mit einem Beleg verknüpft."
 
-#: src/frontends/desktop/views/offene-belege-view.ts:116
+#: src/frontends/desktop/views/offene-belege-view.ts:109
 msgid "{n} open · {amount} input VAT"
 msgstr "{n} offen · {amount} Vorsteuer"
 
-#: src/frontends/desktop/views/offene-belege-view.ts:151
+#: src/frontends/desktop/views/offene-belege-view.ts:144
 msgid "Looking for unambiguous matches …"
 msgstr "Suche eindeutige Treffer …"
 
-#: src/frontends/desktop/views/offene-belege-view.ts:154
+#: src/frontends/desktop/views/offene-belege-view.ts:147
 msgid "No unambiguous matches — please match by hand."
 msgstr "Keine eindeutigen Treffer — bitte manuell zuordnen."
 
-#: src/frontends/desktop/views/offene-belege-view.ts:174
+#: src/frontends/desktop/views/offene-belege-view.ts:167
 msgid "{n} unambiguous match will be linked:"
 msgid_plural "{n} unambiguous matches will be linked:"
 msgstr[0] "{n} eindeutiger Treffer wird verknüpft:"
 msgstr[1] "{n} eindeutige Treffer werden verknüpft:"
 
-#: src/frontends/desktop/views/offene-belege-view.ts:184
+#: src/frontends/desktop/views/offene-belege-view.ts:177
 msgid "{n} transaction remains for manual review."
 msgid_plural "{n} transactions remain for manual review."
 msgstr[0] "{n} Buchung bleibt zur Handprüfung."
 msgstr[1] "{n} Buchungen bleiben zur Handprüfung."
 
-#: src/frontends/desktop/views/offene-belege-view.ts:191
+#: src/frontends/desktop/views/offene-belege-view.ts:184
 #: src/frontends/desktop/views/vertrag-kandidat-row.blp:42
 msgid "Link"
 msgstr "Zuordnen"
 
-#: src/frontends/desktop/views/offene-belege-view.ts:196
+#: src/frontends/desktop/views/offene-belege-view.ts:189
 msgid "Not every link succeeded"
 msgstr "Nicht alle Verknüpfungen gelangen"
 
-#: src/frontends/desktop/views/offene-belege-view.ts:202
+#: src/frontends/desktop/views/offene-belege-view.ts:195
 msgid "{n} receipt linked"
 msgid_plural "{n} receipts linked"
 msgstr[0] "{n} Beleg verknüpft"
 msgstr[1] "{n} Belege verknüpft"
 
-#: src/frontends/desktop/views/offene-belege-view.ts:207
+#: src/frontends/desktop/views/offene-belege-view.ts:200
 msgid "Undo incomplete"
 msgstr "Rückgängig unvollständig"
 
-#: src/frontends/desktop/views/offene-belege-view.ts:219
+#: src/frontends/desktop/views/offene-belege-view.ts:212
 msgid "Matching failed"
 msgstr "Abgleich fehlgeschlagen"
 
@@ -13893,20 +13896,39 @@ msgstr "Rechnungsentwurf aus diesen Zeiten erzeugen"
 msgid "Customer missing"
 msgstr "Kunde fehlt"
 
-#: src/frontends/desktop/views/pairing-dialogs.ts:35
-msgid "Pair a device"
-msgstr "Gerät koppeln"
-
-#: src/frontends/desktop/views/pairing-dialogs.ts:36
-msgid "The code is on its way …"
-msgstr "Der Code wird erstellt …"
-
-#: src/frontends/desktop/views/pairing-dialogs.ts:39
-#: src/frontends/desktop/views/pairing-dialogs.ts:127
+#: src/frontends/desktop/views/pairing-code-dialog.blp:5
+#: src/frontends/desktop/views/pairing-enter-dialog.blp:27
 msgid "Pairing code"
 msgstr "Kopplungscode"
 
-#: src/frontends/desktop/views/pairing-dialogs.ts:64
+#: src/frontends/desktop/views/pairing-code-dialog.blp:15
+msgid "Pair a device"
+msgstr "Gerät koppeln"
+
+#: src/frontends/desktop/views/pairing-code-dialog.blp:16
+msgid "The code is on its way …"
+msgstr "Der Code wird erstellt …"
+
+#: src/frontends/desktop/views/pairing-code-dialog.blp:36
+msgid "Pairing code as a QR code"
+msgstr "Kopplungscode als QR-Code"
+
+#: src/frontends/desktop/views/pairing-code-dialog.blp:40
+msgid "Copy code"
+msgstr "Code kopieren"
+
+#: src/frontends/desktop/views/pairing-code-dialog.ts:67
+msgid "The code has expired. Close this and show a new one."
+msgstr ""
+"Der Code ist abgelaufen. Schließe das Fenster und lass dir einen neuen "
+"anzeigen."
+
+#: src/frontends/desktop/views/pairing-code-dialog.ts:68
+#: src/frontends/desktop/views/pairing-enter-dialog.ts:56
+msgid "Paired with {device}"
+msgstr "Mit {device} gekoppelt"
+
+#: src/frontends/desktop/views/pairing-code-dialog.ts:93
 msgid ""
 "Enter this code on the other device, under Settings → Devices. It is good "
 "for one device until {time}."
@@ -13914,30 +13936,15 @@ msgstr ""
 "Gib diesen Code auf dem anderen Gerät ein, unter Einstellungen → Geräte. Er "
 "gilt für ein Gerät bis {time} Uhr."
 
-#: src/frontends/desktop/views/pairing-dialogs.ts:77
-#: src/frontends/desktop/views/pairing-dialogs.ts:162
-msgid "Paired with {device}"
-msgstr "Mit {device} gekoppelt"
-
-#: src/frontends/desktop/views/pairing-dialogs.ts:81
-msgid "The code has expired. Close this and show a new one."
-msgstr ""
-"Der Code ist abgelaufen. Schließe das Fenster und lass dir einen neuen "
-"anzeigen."
-
-#: src/frontends/desktop/views/pairing-dialogs.ts:97
-msgid "Copy code"
-msgstr "Code kopieren"
-
-#: src/frontends/desktop/views/pairing-dialogs.ts:101
+#: src/frontends/desktop/views/pairing-code-dialog.ts:109
 msgid "Copied"
 msgstr "Kopiert"
 
-#: src/frontends/desktop/views/pairing-dialogs.ts:117
-msgid "Pairing code as a QR code"
-msgstr "Kopplungscode als QR-Code"
+#: src/frontends/desktop/views/pairing-enter-dialog.blp:5
+msgid "Enter a pairing code"
+msgstr "Kopplungscode eingeben"
 
-#: src/frontends/desktop/views/pairing-dialogs.ts:130
+#: src/frontends/desktop/views/pairing-enter-dialog.blp:23
 msgid ""
 "On the other device open Settings → Devices and show a pairing code. On a "
 "server run “steuer serve --pair”."
@@ -13945,19 +13952,11 @@ msgstr ""
 "Öffne auf dem anderen Gerät Einstellungen → Geräte und lass einen "
 "Kopplungscode anzeigen. Auf einem Server: „steuer serve --pair“."
 
-#: src/frontends/desktop/views/pairing-dialogs.ts:136
+#: src/frontends/desktop/views/pairing-enter-dialog.blp:44
 msgid "Pair"
 msgstr "Koppeln"
 
-#: src/frontends/desktop/views/pairing-dialogs.ts:150
-msgid "Enter a pairing code"
-msgstr "Kopplungscode eingeben"
-
-#: src/frontends/desktop/views/pairing-dialogs.ts:184
-msgid "Use the data of {device}?"
-msgstr "Daten von {device} übernehmen?"
-
-#: src/frontends/desktop/views/pairing-dialogs.ts:186
+#: src/frontends/desktop/views/pairing-join-dialog.blp:6
 msgid ""
 "This device then shows a copy of its data. What is here now is backed up "
 "first and then replaced.\n"
@@ -13971,15 +13970,19 @@ msgstr ""
 "Ein Server ist immer an, behält ältere Kopien und gibt die Daten an deine "
 "anderen Geräte weiter."
 
-#: src/frontends/desktop/views/pairing-dialogs.ts:190
+#: src/frontends/desktop/views/pairing-join-dialog.blp:13
 msgid "As a server"
 msgstr "Als Server"
 
-#: src/frontends/desktop/views/pairing-dialogs.ts:191
+#: src/frontends/desktop/views/pairing-join-dialog.blp:14
 msgid "Use the data"
 msgstr "Daten übernehmen"
 
-#: src/frontends/desktop/views/pairing-dialogs.ts:199
+#: src/frontends/desktop/views/pairing-join-dialog.ts:22
+msgid "Use the data of {device}?"
+msgstr "Daten von {device} übernehmen?"
+
+#: src/frontends/desktop/views/pairing-join-dialog.ts:27
 msgid "Backed up. The data arrives in the background."
 msgstr "Gesichert. Die Daten kommen im Hintergrund an."
 
@@ -14139,7 +14142,7 @@ msgstr "Regel entfernen: {pattern}"
 
 #: src/frontends/desktop/views/projekt-detail-dialog.ts:246
 #: src/frontends/desktop/views/transactions-view.ts:362
-#: src/frontends/desktop/views/tx-detail-dialog.ts:391
+#: src/frontends/desktop/views/tx-detail-dialog.ts:390
 msgid "Assignment taken back"
 msgstr "Zuordnung zurückgenommen"
 
@@ -14508,7 +14511,7 @@ msgstr "Fehlgeschlagen"
 
 #: src/frontends/desktop/views/rechnung-dateien.ts:29
 #: src/frontends/desktop/views/steuer-formular-row.ts:39
-#: src/frontends/desktop/views/steuer-view.ts:299
+#: src/frontends/desktop/views/steuer-view.ts:298
 msgid "PDF not available"
 msgstr "PDF nicht verfügbar"
 
@@ -14863,7 +14866,7 @@ msgid "＋ Add line item"
 msgstr "＋ Position hinzufügen"
 
 #: src/frontends/desktop/views/rechnung-form-dialog.blp:102
-#: src/frontends/desktop/views/rechnung-form-dialog.ts:360
+#: src/frontends/desktop/views/rechnung-form-dialog.ts:358
 msgid "Save draft"
 msgstr "Entwurf speichern"
 
@@ -14891,21 +14894,21 @@ msgstr ""
 "Offene Zeiten des Projekts werden Positionen. Abgerechnet gelten sie erst "
 "beim Festschreiben."
 
-#: src/frontends/desktop/views/rechnung-form-dialog.ts:284
+#: src/frontends/desktop/views/rechnung-form-dialog.ts:282
 msgid "{n} time entry inserted — billed only once finalized"
 msgid_plural "{n} time entries inserted — billed only once finalized"
 msgstr[0] "{n} Zeiten eingefügt — abgerechnet erst beim Festschreiben"
 msgstr[1] "{n} Zeiten eingefügt — abgerechnet erst beim Festschreiben"
 
-#: src/frontends/desktop/views/rechnung-form-dialog.ts:299
+#: src/frontends/desktop/views/rechnung-form-dialog.ts:297
 msgid "Net {net} € · VAT {vat} € · Gross {gross} €"
 msgstr "Netto {net} € · USt {vat} € · Brutto {gross} €"
 
-#: src/frontends/desktop/views/rechnung-form-dialog.ts:313
+#: src/frontends/desktop/views/rechnung-form-dialog.ts:311
 msgid "Please check"
 msgstr "Bitte prüfen"
 
-#: src/frontends/desktop/views/rechnung-form-dialog.ts:356
+#: src/frontends/desktop/views/rechnung-form-dialog.ts:354
 msgid "Draft saved"
 msgstr "Entwurf gespeichert"
 
@@ -15231,44 +15234,44 @@ msgstr "Rückzahlung verknüpfen …"
 msgid "Refunded elsewhere …"
 msgstr "Außerhalb zurückgezahlt …"
 
-#: src/frontends/desktop/views/scan-camera-page.ts:21
+#: src/frontends/desktop/views/scan-camera-page.blp:12
 msgid "Picture of the camera"
 msgstr "Bild der Kamera"
 
-#: src/frontends/desktop/views/scan-camera-page.ts:24
+#: src/frontends/desktop/views/scan-camera-page.blp:38
 msgid "Other camera"
 msgstr "Andere Kamera"
 
-#: src/frontends/desktop/views/scan-scanner-page.ts:27
+#: src/frontends/desktop/views/scan-scanner-page.blp:19
 msgid "Scanners in your network"
 msgstr "Scanner in deinem Netzwerk"
 
-#: src/frontends/desktop/views/scan-scanner-page.ts:28
+#: src/frontends/desktop/views/scan-scanner-page.blp:20
 msgid ""
 "Works with scanners that support AirScan (eSCL). Put the paper in first."
 msgstr ""
 "Geht mit Scannern, die AirScan (eSCL) unterstützen. Leg zuerst das Papier "
 "ein."
 
-#: src/frontends/desktop/views/scan-scanner-page.ts:32
-msgid "Address, for example 192.168.1.20"
-msgstr "Adresse, zum Beispiel 192.168.1.20"
-
-#: src/frontends/desktop/views/scan-scanner-page.ts:37
+#: src/frontends/desktop/views/scan-scanner-page.blp:24
 msgid "Search again"
 msgstr "Noch einmal suchen"
 
-#: src/frontends/desktop/views/scan-scanner-page.ts:42
-msgid "Not in the list?"
-msgstr "Nicht in der Liste?"
-
-#: src/frontends/desktop/views/scan-scanner-page.ts:61
+#: src/frontends/desktop/views/scan-scanner-page.blp:34
 msgid "Searching …"
 msgstr "Suche …"
 
-#: src/frontends/desktop/views/scan-scanner-page.ts:73
+#: src/frontends/desktop/views/scan-scanner-page.blp:41
 msgid "No scanner answered"
 msgstr "Kein Scanner hat geantwortet"
+
+#: src/frontends/desktop/views/scan-scanner-page.blp:47
+msgid "Not in the list?"
+msgstr "Nicht in der Liste?"
+
+#: src/frontends/desktop/views/scan-scanner-page.blp:50
+msgid "Address, for example 192.168.1.20"
+msgstr "Adresse, zum Beispiel 192.168.1.20"
 
 #: src/frontends/desktop/views/serie-korrigieren-dialog.blp:6
 msgid "Correct the recurring cost"
@@ -15346,7 +15349,7 @@ msgid "Where your data will be stored"
 msgstr "Wo die Daten liegen werden"
 
 #: src/frontends/desktop/views/setup-assistant.blp:43
-#: src/frontends/desktop/views/setup-assistant.ts:500
+#: src/frontends/desktop/views/setup-assistant.ts:495
 msgid "Configuration"
 msgstr "Konfiguration"
 
@@ -15386,13 +15389,13 @@ msgstr "Name und Art lassen sich jederzeit ändern."
 
 #: src/frontends/desktop/views/setup-assistant.blp:129
 #: src/frontends/desktop/views/setup-assistant.blp:184
-#: src/frontends/desktop/views/setup-assistant.ts:476
+#: src/frontends/desktop/views/setup-assistant.ts:471
 msgid "Kind"
 msgstr "Art"
 
 #: src/frontends/desktop/views/setup-assistant.blp:136
 #: src/frontends/desktop/views/setup-assistant.blp:230
-#: src/frontends/desktop/views/setup-assistant.ts:74
+#: src/frontends/desktop/views/setup-assistant.ts:76
 msgid "Partnership (GbR)"
 msgstr "Personengesellschaft (GbR)"
 
@@ -15417,22 +15420,22 @@ msgid "This decides which questions follow. Everything can be changed later."
 msgstr "Davon hängt ab, welche Fragen folgen. Alles lässt sich später ändern."
 
 #: src/frontends/desktop/views/setup-assistant.blp:208
-#: src/frontends/desktop/views/setup-assistant.ts:68
+#: src/frontends/desktop/views/setup-assistant.ts:70
 msgid "No business: wages, work expenses, household services"
 msgstr "Kein Betrieb: Lohn, Werbungskosten, haushaltsnahe Dienste"
 
 #: src/frontends/desktop/views/setup-assistant.blp:219
-#: src/frontends/desktop/views/setup-assistant.ts:72
+#: src/frontends/desktop/views/setup-assistant.ts:74
 msgid "Trade or freelance work in your own name"
 msgstr "Gewerbe oder freiberufliche Arbeit im eigenen Namen"
 
 #: src/frontends/desktop/views/setup-assistant.blp:231
-#: src/frontends/desktop/views/setup-assistant.ts:74
+#: src/frontends/desktop/views/setup-assistant.ts:76
 msgid "Several partners, separate assessment"
 msgstr "Mehrere Gesellschafter, gesonderte Feststellung"
 
 #: src/frontends/desktop/views/setup-assistant.blp:300
-#: src/frontends/desktop/window.ts:963 src/frontends/desktop/window.ts:994
+#: src/frontends/desktop/window.ts:967 src/frontends/desktop/window.ts:997
 msgid "Business"
 msgstr "Unternehmen"
 
@@ -15442,7 +15445,7 @@ msgstr ""
 "Wenn du es noch nicht weißt, wähle „Später“ — dann wird nichts angenommen."
 
 #: src/frontends/desktop/views/setup-assistant.blp:323
-#: src/frontends/desktop/views/setup-assistant.ts:482
+#: src/frontends/desktop/views/setup-assistant.ts:477
 msgid "Small business"
 msgstr "Kleinunternehmer"
 
@@ -15455,7 +15458,7 @@ msgid "Yes, small business (§ 19 UStG)"
 msgstr "Ja, Kleinunternehmer (§ 19 UStG)"
 
 #: src/frontends/desktop/views/setup-assistant.blp:337
-#: src/frontends/desktop/views/setup-assistant.ts:483
+#: src/frontends/desktop/views/setup-assistant.ts:478
 msgid "VAT return period"
 msgstr "USt-VA-Zeitraum"
 
@@ -15467,22 +15470,22 @@ msgstr ""
 "Voranmeldungen befreit hat."
 
 #: src/frontends/desktop/views/setup-assistant.blp:343
-#: src/frontends/desktop/views/setup-assistant.ts:480
+#: src/frontends/desktop/views/setup-assistant.ts:475
 msgid "Monthly"
 msgstr "Monatlich"
 
 #: src/frontends/desktop/views/setup-assistant.blp:344
-#: src/frontends/desktop/views/setup-assistant.ts:480
+#: src/frontends/desktop/views/setup-assistant.ts:475
 msgid "Quarterly"
 msgstr "Vierteljährlich"
 
 #: src/frontends/desktop/views/setup-assistant.blp:345
-#: src/frontends/desktop/views/setup-assistant.ts:480
+#: src/frontends/desktop/views/setup-assistant.ts:475
 msgid "None, annual return only"
 msgstr "Keiner, nur Jahreserklärung"
 
 #: src/frontends/desktop/views/setup-assistant.blp:352
-#: src/frontends/desktop/views/setup-assistant.ts:484
+#: src/frontends/desktop/views/setup-assistant.ts:479
 msgid "Permanent deadline extension"
 msgstr "Dauerfristverlängerung"
 
@@ -15506,7 +15509,7 @@ msgstr ""
 "Zusammenveranlagung gilt für Ehe- und Lebenspartner, die gemeinsam erklären."
 
 #: src/frontends/desktop/views/setup-assistant.blp:490
-#: src/frontends/desktop/views/setup-assistant.ts:496
+#: src/frontends/desktop/views/setup-assistant.ts:491
 msgid "Bank accounts"
 msgstr "Bankkonten"
 
@@ -15539,7 +15542,7 @@ msgid "Receipt source"
 msgstr "Belegquelle"
 
 #: src/frontends/desktop/views/setup-assistant.blp:587
-#: src/frontends/desktop/views/setup-assistant.ts:499
+#: src/frontends/desktop/views/setup-assistant.ts:494
 msgid "Built-in document management"
 msgstr "Eingebaute Belegverwaltung"
 
@@ -15547,28 +15550,28 @@ msgstr "Eingebaute Belegverwaltung"
 msgid "URL"
 msgstr "URL"
 
-#: src/frontends/desktop/views/setup-assistant.ts:191
+#: src/frontends/desktop/views/setup-assistant.ts:193
 msgid "Setup"
 msgstr "Einrichtung"
 
-#: src/frontends/desktop/views/setup-assistant.ts:191
+#: src/frontends/desktop/views/setup-assistant.ts:193
 msgid "New entity"
 msgstr "Neue Entität"
 
-#: src/frontends/desktop/views/setup-assistant.ts:207
+#: src/frontends/desktop/views/setup-assistant.ts:209
 #: src/frontends/desktop/window.blp:306
 msgid "Finish setup"
 msgstr "Einrichtung abschließen"
 
-#: src/frontends/desktop/views/setup-assistant.ts:207
+#: src/frontends/desktop/views/setup-assistant.ts:209
 msgid "Add entity"
 msgstr "Entität anlegen"
 
-#: src/frontends/desktop/views/setup-assistant.ts:423
+#: src/frontends/desktop/views/setup-assistant.ts:420
 msgid "Same as your other entities. You can still choose differently."
 msgstr "Wie bei deinen anderen Entitäten. Du kannst trotzdem anders wählen."
 
-#: src/frontends/desktop/views/setup-assistant.ts:425
+#: src/frontends/desktop/views/setup-assistant.ts:422
 msgid ""
 "The built-in document management needs nothing else. Use Paperless-ngx if "
 "you already keep your receipts there."
@@ -15576,11 +15579,11 @@ msgstr ""
 "Die eingebaute Belegverwaltung braucht sonst nichts. Paperless-ngx lohnt "
 "sich, wenn deine Belege schon dort liegen."
 
-#: src/frontends/desktop/views/setup-assistant.ts:431
+#: src/frontends/desktop/views/setup-assistant.ts:428
 msgid "Leave the token empty to use the one your other entities use."
 msgstr "Lass das Token leer, um das deiner anderen Entitäten zu verwenden."
 
-#: src/frontends/desktop/views/setup-assistant.ts:432
+#: src/frontends/desktop/views/setup-assistant.ts:429
 msgid ""
 "URL and API token. The token is stored in the configuration file only you "
 "can read."
@@ -15588,15 +15591,15 @@ msgstr ""
 "URL und API-Token. Das Token steht in der Konfigurationsdatei, die nur du "
 "lesen kannst."
 
-#: src/frontends/desktop/views/setup-assistant.ts:493
+#: src/frontends/desktop/views/setup-assistant.ts:488
 msgid "German tax features on"
 msgstr "Deutsche Steuerfunktionen an"
 
-#: src/frontends/desktop/views/setup-assistant.ts:493
+#: src/frontends/desktop/views/setup-assistant.ts:488
 msgid "German tax features off"
 msgstr "Deutsche Steuerfunktionen aus"
 
-#: src/frontends/desktop/views/setup-assistant.ts:525
+#: src/frontends/desktop/views/setup-assistant.ts:520
 msgid "Please enter a name."
 msgstr "Bitte einen Namen eingeben."
 
@@ -15863,33 +15866,33 @@ msgstr "EÜR konnte nicht berechnet werden"
 msgid "Anlage EÜR {year}"
 msgstr "Anlage EÜR {year}"
 
-#: src/frontends/desktop/views/steuer-view.ts:219
+#: src/frontends/desktop/views/steuer-view.ts:218
 msgid "{n} booking is unclassified — please check"
 msgid_plural "{n} bookings are unclassified — please check"
 msgstr[0] "{n} Buchung unklassifiziert — bitte prüfen"
 msgstr[1] "{n} Buchungen unklassifiziert — bitte prüfen"
 
-#: src/frontends/desktop/views/steuer-view.ts:243
+#: src/frontends/desktop/views/steuer-view.ts:242
 msgid "Annual VAT return {year}"
 msgstr "USt-Jahreserklärung {year}"
 
-#: src/frontends/desktop/views/steuer-view.ts:247
+#: src/frontends/desktop/views/steuer-view.ts:246
 msgid "Final payment"
 msgstr "Abschlusszahlung"
 
-#: src/frontends/desktop/views/steuer-view.ts:277
+#: src/frontends/desktop/views/steuer-view.ts:276
 msgid "EÜR check sheet"
 msgstr "EÜR-Prüfblatt"
 
-#: src/frontends/desktop/views/steuer-view.ts:281
+#: src/frontends/desktop/views/steuer-view.ts:280
 msgid "VAT check sheet"
 msgstr "USt-Prüfblatt"
 
-#: src/frontends/desktop/views/steuer-view.ts:285
+#: src/frontends/desktop/views/steuer-view.ts:284
 msgid "GewSt check sheet"
 msgstr "GewSt-Prüfblatt"
 
-#: src/frontends/desktop/views/steuer-view.ts:289
+#: src/frontends/desktop/views/steuer-view.ts:288
 msgid "Feststellung check sheet"
 msgstr "Feststellungs-Prüfblatt"
 
@@ -16072,7 +16075,7 @@ msgid "PayPal item"
 msgstr "PayPal-Posten"
 
 #: src/frontends/desktop/views/tx-detail-dialog.blp:197
-#: src/frontends/desktop/views/tx-detail-dialog.ts:48
+#: src/frontends/desktop/views/tx-detail-dialog.ts:49
 msgid "Transfer"
 msgstr "Umbuchung"
 
@@ -16112,52 +16115,52 @@ msgstr "Quelle (Import)"
 msgid "Transaction ID"
 msgstr "Transaktions-ID"
 
-#: src/frontends/desktop/views/tx-detail-dialog.ts:46
+#: src/frontends/desktop/views/tx-detail-dialog.ts:47
 msgid "manual"
 msgstr "manuell"
 
-#: src/frontends/desktop/views/tx-detail-dialog.ts:51
+#: src/frontends/desktop/views/tx-detail-dialog.ts:52
 msgctxt "transaction kind"
 msgid "Income"
 msgstr "Einnahme"
 
-#: src/frontends/desktop/views/tx-detail-dialog.ts:52
+#: src/frontends/desktop/views/tx-detail-dialog.ts:53
 msgid "Expense"
 msgstr "Ausgabe"
 
-#: src/frontends/desktop/views/tx-detail-dialog.ts:218
+#: src/frontends/desktop/views/tx-detail-dialog.ts:219
 msgid "Change split"
 msgstr "Aufteilung ändern"
 
-#: src/frontends/desktop/views/tx-detail-dialog.ts:240
+#: src/frontends/desktop/views/tx-detail-dialog.ts:241
 msgid "Part {n} · remainder"
 msgstr "Teil {n} · Rest"
 
-#: src/frontends/desktop/views/tx-detail-dialog.ts:241
+#: src/frontends/desktop/views/tx-detail-dialog.ts:242
 msgid "private, no input VAT"
 msgstr "privat, keine Vorsteuer"
 
-#: src/frontends/desktop/views/tx-detail-dialog.ts:279
+#: src/frontends/desktop/views/tx-detail-dialog.ts:280
 msgid "manual: no project"
 msgstr "manuell: kein Projekt"
 
-#: src/frontends/desktop/views/tx-detail-dialog.ts:279
+#: src/frontends/desktop/views/tx-detail-dialog.ts:280
 msgid "No assignment and no rule"
 msgstr "Keine Zuordnung und keine Regel"
 
-#: src/frontends/desktop/views/tx-detail-dialog.ts:290
+#: src/frontends/desktop/views/tx-detail-dialog.ts:289
 msgid "Take back assignment: {what}"
 msgstr "Zuordnung zurücknehmen: {what}"
 
-#: src/frontends/desktop/views/tx-detail-dialog.ts:306
+#: src/frontends/desktop/views/tx-detail-dialog.ts:305
 msgid "Document #{id}"
 msgstr "Dokument #{id}"
 
-#: src/frontends/desktop/views/tx-detail-dialog.ts:315
+#: src/frontends/desktop/views/tx-detail-dialog.ts:314
 msgid "to {partner}"
 msgstr "an {partner}"
 
-#: src/frontends/desktop/views/tx-detail-dialog.ts:315
+#: src/frontends/desktop/views/tx-detail-dialog.ts:314
 msgid "from {partner}"
 msgstr "von {partner}"
 
@@ -16240,7 +16243,7 @@ msgid "Save the VAT advance return as XML for the Mein ELSTER upload"
 msgstr "Umsatzsteuer-Voranmeldung als XML für den Mein-ELSTER-Upload speichern"
 
 #: src/frontends/desktop/views/ustva-quartal.blp:24
-#: src/frontends/desktop/views/ustva-quartal.ts:140
+#: src/frontends/desktop/views/ustva-quartal.ts:139
 msgid "Load rates"
 msgstr "Kurse laden"
 
@@ -16279,27 +16282,27 @@ msgstr ""
 msgid "“Load rates” fetches them from the Bundesfinanzministerium."
 msgstr "„Kurse laden“ holt sie vom Bundesfinanzministerium."
 
-#: src/frontends/desktop/views/ustva-quartal.ts:111
+#: src/frontends/desktop/views/ustva-quartal.ts:110
 msgid "{n} outgoing"
 msgstr "{n} Ausgang"
 
-#: src/frontends/desktop/views/ustva-quartal.ts:112
+#: src/frontends/desktop/views/ustva-quartal.ts:110
 msgid "{n} incoming"
 msgstr "{n} Eingang"
 
-#: src/frontends/desktop/views/ustva-quartal.ts:115
+#: src/frontends/desktop/views/ustva-quartal.ts:114
 msgid "Outgoing"
 msgstr "Ausgang"
 
-#: src/frontends/desktop/views/ustva-quartal.ts:116
+#: src/frontends/desktop/views/ustva-quartal.ts:115
 msgid "Incoming"
 msgstr "Eingang"
 
-#: src/frontends/desktop/views/ustva-quartal.ts:121
+#: src/frontends/desktop/views/ustva-quartal.ts:120
 msgid "{n} invoices settled by offset"
 msgstr "{n} Rechnungen durch Verrechnung beglichen"
 
-#: src/frontends/desktop/views/ustva-quartal.ts:137
+#: src/frontends/desktop/views/ustva-quartal.ts:136
 msgid "Loading …"
 msgstr "Lade …"
 
@@ -16331,15 +16334,15 @@ msgstr "Kurse konnten nicht geladen werden"
 msgid "{what} saved"
 msgstr "{what} gespeichert"
 
-#: src/frontends/desktop/views/util.ts:302
+#: src/frontends/desktop/views/util.ts:294
 msgid "Could not refresh — showing the previous data"
 msgstr "Aktualisieren fehlgeschlagen — die bisherigen Daten werden angezeigt"
 
-#: src/frontends/desktop/views/util.ts:337
+#: src/frontends/desktop/views/util.ts:329
 msgid "Not set up yet"
 msgstr "Noch nicht eingerichtet"
 
-#: src/frontends/desktop/views/util.ts:339
+#: src/frontends/desktop/views/util.ts:331
 msgid ""
 "There is no configuration yet. The assistant creates it — entity, "
 "Steuernummer (tax number) and where the data should live."
@@ -16347,28 +16350,28 @@ msgstr ""
 "Es gibt noch keine Konfiguration. Der Assistent legt sie an — Entität, "
 "Steuernummer und wo die Daten liegen sollen."
 
-#: src/frontends/desktop/views/util.ts:342
+#: src/frontends/desktop/views/util.ts:334
 msgid "Start setup"
 msgstr "Einrichtung starten"
 
-#: src/frontends/desktop/views/util.ts:347
+#: src/frontends/desktop/views/util.ts:339
 msgid "{capability} needs Paperless"
 msgstr "{capability} braucht Paperless"
 
-#: src/frontends/desktop/views/util.ts:348
+#: src/frontends/desktop/views/util.ts:340
 msgid "Receipt management can be switched in the settings."
 msgstr "Die Beleg-Verwaltung lässt sich in den Einstellungen umstellen."
 
-#: src/frontends/desktop/views/util.ts:349
-#: src/frontends/desktop/views/util.ts:359
+#: src/frontends/desktop/views/util.ts:341
+#: src/frontends/desktop/views/util.ts:351
 msgid "Go to settings"
 msgstr "Zu den Einstellungen"
 
-#: src/frontends/desktop/views/util.ts:354
+#: src/frontends/desktop/views/util.ts:346
 msgid "Paperless is not set up yet"
 msgstr "Paperless ist noch nicht eingerichtet"
 
-#: src/frontends/desktop/views/util.ts:356
+#: src/frontends/desktop/views/util.ts:348
 msgid ""
 "Paperless lacks the document types and custom fields the figures are read "
 "from. They can be created in the settings."
@@ -17229,15 +17232,15 @@ msgstr ""
 msgid "Take over the selected fields"
 msgstr "Ausgewählte Felder übernehmen"
 
-#: src/frontends/desktop/views/vertrag-vorschlag-dialog.ts:108
+#: src/frontends/desktop/views/vertrag-vorschlag-dialog.ts:109
 msgid "Could not read the contract data from the document"
 msgstr "Vertragsdaten konnten nicht aus dem Dokument gelesen werden"
 
-#: src/frontends/desktop/views/vertrag-vorschlag-dialog.ts:174
+#: src/frontends/desktop/views/vertrag-vorschlag-dialog.ts:175
 msgid "{old} → {new}"
 msgstr "{old} → {new}"
 
-#: src/frontends/desktop/views/vertrag-vorschlag-dialog.ts:175
+#: src/frontends/desktop/views/vertrag-vorschlag-dialog.ts:176
 msgid "{value} — already recorded that way"
 msgstr "{value} — schon so eingetragen"
 
@@ -17459,17 +17462,17 @@ msgstr "Den Assistenten benutzen"
 msgid "You connect an AI provider when you open it for the first time"
 msgstr "Einen KI-Anbieter verbindest du, wenn du ihn zum ersten Mal öffnest"
 
-#: src/frontends/desktop/views/welcome.ts:98
+#: src/frontends/desktop/views/welcome.ts:99
 msgid ""
 "A fictional business with sample transactions — nothing of yours is touched."
 msgstr ""
 "Ein erfundener Betrieb mit Beispielbuchungen — nichts von dir wird angefasst."
 
-#: src/frontends/desktop/views/welcome.ts:99
+#: src/frontends/desktop/views/welcome.ts:100
 msgid "This installation ships no demo data."
 msgstr "Diese Installation enthält keine Demo-Daten."
 
-#: src/frontends/desktop/views/welcome.ts:107
+#: src/frontends/desktop/views/welcome.ts:108
 msgid ""
 "Ask questions about your bookings and documents in your own words, and let "
 "the assistant enter things for you. It is optional: without it, every "
@@ -17479,16 +17482,16 @@ msgstr ""
 "und lass den Assistenten Dinge für dich eintragen. Er ist freiwillig: Auch "
 "ohne ihn funktioniert die ganze App."
 
-#: src/frontends/desktop/views/welcome.ts:172
+#: src/frontends/desktop/views/welcome.ts:173
 msgid "Start the demo"
 msgstr "Demo starten"
 
-#: src/frontends/desktop/views/welcome.ts:172
+#: src/frontends/desktop/views/welcome.ts:173
 msgid "Set up my data"
 msgstr "Meine Daten einrichten"
 
 #
-#: src/frontends/desktop/views/welcome.ts:193
+#: src/frontends/desktop/views/welcome.ts:194
 msgid "Could not open {dir}"
 msgstr "{dir} konnte nicht geöffnet werden"
 
@@ -17664,7 +17667,7 @@ msgid "“{name}” created"
 msgstr "„{name}“ angelegt"
 
 #: src/frontends/desktop/views/wiederkehrend-row.blp:40
-#: src/frontends/desktop/views/wiederkehrend-row.ts:83
+#: src/frontends/desktop/views/wiederkehrend-row.ts:81
 msgid "Create draft"
 msgstr "Entwurf erstellen"
 
@@ -17709,7 +17712,7 @@ msgstr "fällig {date} ({when})"
 msgid "last {number}"
 msgstr "zuletzt {number}"
 
-#: src/frontends/desktop/views/wiederkehrend-row.ts:83
+#: src/frontends/desktop/views/wiederkehrend-row.ts:81
 msgid "Creating draft …"
 msgstr "Erstelle Entwurf …"
 
@@ -17996,13 +17999,13 @@ msgstr "geändert"
 msgid "by rule"
 msgstr "per Regel"
 
-#: src/frontends/desktop/widgets/ai-job-dialog.ts:51
-msgid "The AI task failed"
-msgstr "Die KI-Aufgabe ist fehlgeschlagen"
-
-#: src/frontends/desktop/widgets/ai-job-dialog.ts:116
+#: src/frontends/desktop/widgets/ai-job-dialog.blp:31
 msgid "Running AI task …"
 msgstr "KI-Aufgabe läuft …"
+
+#: src/frontends/desktop/widgets/ai-job-dialog.blp:72
+msgid "The AI task failed"
+msgstr "Die KI-Aufgabe ist fehlgeschlagen"
 
 #: src/frontends/desktop/widgets/ai-job-summary.ts:16
 msgid "{n} document processed"
@@ -18036,24 +18039,24 @@ msgstr[1] "{n} Fehler"
 
 #. TRANSLATORS: Title of the phone sheet holding the entity and year switchers (also the context button's tooltip)
 #. TRANSLATORS: Accessible name of the phone header's button that opens the entity and year switchers
-#: src/frontends/desktop/widgets/context-dialog.ts:39
+#: src/frontends/desktop/widgets/context-dialog.blp:6
 #: src/frontends/desktop/window.blp:192
 msgid "Entity and year"
 msgstr "Entität und Jahr"
 
-#: src/frontends/desktop/widgets/corner-editor.ts:49
+#: src/frontends/desktop/widgets/corner-editor.blp:20
 msgid "Drag the corners onto the corners of the paper"
 msgstr "Zieh die Ecken auf die Ecken des Papiers"
 
-#: src/frontends/desktop/widgets/entity-switcher.ts:100
+#: src/frontends/desktop/widgets/entity-liste.blp:26
 msgid "New entity …"
 msgstr "Neue Entität …"
 
-#: src/frontends/desktop/widgets/entity-switcher.ts:101
+#: src/frontends/desktop/widgets/entity-liste.blp:37
 msgid "Rename …"
 msgstr "Umbenennen …"
 
-#: src/frontends/desktop/widgets/entity-switcher.ts:102
+#: src/frontends/desktop/widgets/entity-liste.blp:48
 msgid "Remove …"
 msgstr "Entfernen …"
 
@@ -18073,62 +18076,62 @@ msgstr "Entität einrichten …"
 msgid "About Steuererklärung"
 msgstr "Über Steuererklärung"
 
-#: src/frontends/desktop/window.ts:355
+#: src/frontends/desktop/window.ts:359
 msgid "Switch to the demo?"
 msgstr "Zur Demo wechseln?"
 
-#: src/frontends/desktop/window.ts:355
+#: src/frontends/desktop/window.ts:359
 msgid "Switch to your own data?"
 msgstr "Zu eigenen Daten wechseln?"
 
-#: src/frontends/desktop/window.ts:358
+#: src/frontends/desktop/window.ts:362
 msgid ""
 "The app restarts with fictional sample data. Your own data is not changed."
 msgstr ""
 "Die App startet mit erfundenen Beispieldaten neu. Deine eigenen Daten "
 "bleiben unverändert."
 
-#: src/frontends/desktop/window.ts:359
+#: src/frontends/desktop/window.ts:363
 msgid "The app restarts with your own data. The demo data stays separate."
 msgstr ""
 "Die App startet mit deinen eigenen Daten neu. Die Demodaten bleiben getrennt."
 
-#: src/frontends/desktop/window.ts:362
+#: src/frontends/desktop/window.ts:366
 msgid "Restart"
 msgstr "Neu starten"
 
-#: src/frontends/desktop/window.ts:376
+#: src/frontends/desktop/window.ts:380
 msgid "Please restart the app yourself to switch."
 msgstr "Bitte starte die App selbst neu, um zu wechseln."
 
-#: src/frontends/desktop/window.ts:864
+#: src/frontends/desktop/window.ts:868
 msgid "Data could not be loaded completely: {error}"
 msgstr "Daten konnten nicht vollständig geladen werden: {error}"
 
-#: src/frontends/desktop/window.ts:882
+#: src/frontends/desktop/window.ts:886
 msgid "Demo data"
 msgstr "Demodaten"
 
-#: src/frontends/desktop/window.ts:882
+#: src/frontends/desktop/window.ts:886
 msgid "Demo data – fictional examples, no real financial data"
 msgstr "Demodaten – fiktive Beispieldaten, keine echten Finanzdaten"
 
-#: src/frontends/desktop/window.ts:884
+#: src/frontends/desktop/window.ts:888
 msgid "My data"
 msgstr "Eigene Daten"
 
-#: src/frontends/desktop/window.ts:927
+#: src/frontends/desktop/window.ts:931
 msgid "Setup is not finished: no business or private tax return is set up yet."
 msgstr ""
 "Die Einrichtung ist nicht abgeschlossen: Es ist noch kein Betrieb und keine "
 "private Steuererklärung eingerichtet."
 
-#: src/frontends/desktop/window.ts:928
+#: src/frontends/desktop/window.ts:932
 msgid "Setup is not finished: “{entity}” has no bank account yet."
 msgstr ""
 "Die Einrichtung ist nicht abgeschlossen: „{entity}“ hat noch kein Bankkonto."
 
-#: src/frontends/desktop/window.ts:1120
+#: src/frontends/desktop/window.ts:1110
 msgid ""
 "“{view}” — this view is being ported to native Adwaita widgets step by step. "
 "It is already available in the web interface (steuer web)."

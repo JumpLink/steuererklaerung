@@ -1,0 +1,26 @@
+using Gtk 4.0;
+// An edition of the app: its name as a pill, the sentence that explains it underneath.
+template $BhEditionBadge: Gtk.Box {
+  orientation: vertical;
+  spacing: 3;
+
+  Gtk.Label pill {
+    halign: center;
+
+    styles [
+      "edition-badge",
+    ]
+  }
+
+  Gtk.Label detail {
+    halign: center;
+    justify: center;
+    wrap: true;
+    max-width-chars: 30;
+
+    styles [
+      "caption",
+      "dim-label",
+    ]
+  }
+}

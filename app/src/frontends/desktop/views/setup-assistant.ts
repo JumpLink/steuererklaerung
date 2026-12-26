@@ -54,6 +54,8 @@ import { errorText } from '../error-text.ts';
 import { onNarrow } from '../widgets/narrow.ts';
 import { phoneSizeDialog } from '../widgets/responsive.ts';
 import Template from './setup-assistant.blp';
+import { BhTextRow } from './text-row.ts';
+import { BhWahlRow } from './wahl-row.ts';
 import { markup } from './util.ts';
 
 interface KindChoice {
@@ -179,7 +181,7 @@ export class BhSetupAssistant extends Adw.Dialog {
     /** Set once setup succeeded, so the caller knows whether to reload rather than guessing. */
     private completed = false;
     private readonly onDone: () => void;
-    private readonly accounts: Array<{ key: string; check: Gtk.CheckButton }> = [];
+    private readonly accounts: Array<{ key: string; row: BhWahlRow }> = [];
     private summaryRows: Adw.ActionRow[] = [];
 
     constructor(onDone: () => void, narrowSource: Gtk.Widget) {
@@ -289,7 +291,7 @@ export class BhSetupAssistant extends Adw.Dialog {
                 this._private_tax_number.set_text(d.taxNumber);
                 return;
             case 'accounts':
-                for (const { key, check } of this.accounts) check.set_active(d.accounts.includes(key));
+                for (const { key, row } of this.accounts) row.chosen = d.accounts.includes(key);
                 return;
             case 'dms':
                 this.fillDms();
@@ -381,16 +383,11 @@ export class BhSetupAssistant extends Adw.Dialog {
 
     private addAccounts(): void {
         for (const key of this.storeAccountKeys()) {
-            const check = new Gtk.CheckButton({ valign: Gtk.Align.CENTER });
             const owner = accountOwner(this.manifest, key);
-            const row = new Adw.ActionRow({
-                title: markup(key),
-                subtitle: markup(owner ? fmt(_('Currently: {entity}'), { entity: owner.name }) : _('Not assigned')),
-                activatableWidget: check,
-            });
-            row.add_prefix(check);
+            const used = owner ? fmt(_('Currently: {entity}'), { entity: owner.name }) : _('Not assigned');
+            const row = new BhWahlRow(key, used, false);
             this._accounts_group.add(row);
-            this.accounts.push({ key, check });
+            this.accounts.push({ key, row });
         }
         this._no_accounts.set_visible(this.accounts.length === 0);
     }
@@ -405,7 +402,7 @@ export class BhSetupAssistant extends Adw.Dialog {
     }
 
     private _onAccountsNext(): void {
-        this.draft.accounts = this.accounts.filter((a) => a.check.get_active()).map((a) => a.key);
+        this.draft.accounts = this.accounts.filter((a) => a.row.chosen).map((a) => a.key);
         this.advance('accounts');
     }
 
@@ -458,9 +455,7 @@ export class BhSetupAssistant extends Adw.Dialog {
     private fillSummary(): void {
         for (const row of this.summaryRows) this._summary.remove(row);
         this.summaryRows = this.summaryLines().map(([title, value]) => {
-            // Both halves are Pango markup — a Windows-style path or an `&` in a firm name would
-            // otherwise render the row blank with no error anywhere.
-            const row = new Adw.ActionRow({ title: markup(title), subtitle: markup(value) });
+            const row = new BhTextRow(title, value);
             row.add_css_class('property');
             this._summary.add(row);
             return row;

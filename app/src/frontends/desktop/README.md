@@ -108,15 +108,14 @@ auf der es auffällt**, sondern die Seite, die den Boden setzt.
 
 Das Prinzip aller Korrekturen: aus „besteht auf" ein „hätte gern" machen. Die NATÜRLICHE Größe
 bleibt gleich, der Desktop liegt also Pixel für Pixel wie vorher — GTK bekommt nur einen Weg nach
-unten. Die Werkzeuge dafür stehen in `widgets/responsive.ts` (`chipScroller`, `rowActions`,
-`wrappingLabel`, `wrapButtonLabel`, `pinNaturalWidth`), die Dokumentation steht jeweils an der
-Funktion.
+unten. Die Werkzeuge dafür stehen in `widgets/responsive.ts` (`pinnableCluster`, `boundRowText`,
+`phoneRowActions`) und in den Vorlagen (`Adw.WrapBox`, `$BhFilterChips`).
 
 **`wrap: true` allein ändert BEIDE Enden.** Ein umbrechendes `Gtk.Label` meldet mit der Vorgabe
 `natural-wrap-mode: inherit` die umgebrochene Breite auch als seine natürliche — die Beschriftung
 hört also nicht nur auf zu bestehen, sie hört auf zu fragen. Sichtbar wurde das auf dem Desktop: die
 Assistenz-Spalte fiel von 424 px auf 320 px, weil ihre Vorschlags-Pillen keine Zeile mehr für sich
-verlangten. Deshalb immer `natural-wrap-mode: none` dazu (in TS: `wrappingLabel`), und **nie
+verlangten. Deshalb immer `natural-wrap-mode: none` dazu, und **nie
 `max-width-chars` als Umbruch-Hilfe** — das deckelt genau die natürliche Breite, die gleich bleiben
 soll. Bei `Gtk.Entry` ist es umgekehrt herum richtig: `width-chars` ist das Minimum,
 `max-width-chars` hält die natürliche Desktop-Breite.
@@ -152,8 +151,8 @@ Ergebnis für einen Fehlschlag der Scroll-Logik. Nach `Gtk.ToggleButton` filtern
 
 **Eine `Adw.ActionRow` legt Titel und ALLE Suffixe in eine waagerechte Box.** Drei beschriftete
 Knöpfe setzen damit einen harten Boden für die ganze Zeile — und was übrig bleibt, bekommt der
-Titel, der dann ein Zeichen pro Zeile umbricht. Dafür gibt es `rowActions` (eine `Adw.WrapBox` als
-EIN Suffix).
+Titel, der dann ein Zeichen pro Zeile umbricht. Deshalb stehen sie in einer `Adw.WrapBox` als
+EINEM Suffix.
 
 **Eine `Adw.Clamp` ohne `tightening-threshold` wird schmaler, sobald ihr Kind nachgeben kann.** Die
 Clamp teilt bis `MAX(Kind-Minimum, tightening-threshold)` die volle Breite zu und lässt sie erst

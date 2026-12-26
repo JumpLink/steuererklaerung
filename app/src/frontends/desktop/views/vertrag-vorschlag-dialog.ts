@@ -31,6 +31,7 @@ import { scoreBadge } from './score-badge.ts';
 import { LoadToken, loadIntoStack, markup } from './util.ts';
 import Template from './vertrag-vorschlag-dialog.blp';
 import { PROPOSAL_FIELD_LABEL, proposalValueText } from './vertrag-labels.ts';
+import { BhInfoRow } from './info-row.ts';
 
 export interface VorschlagHooks {
     entity: AppEntity;
@@ -131,8 +132,8 @@ export class BhVertragVorschlagDialog extends Adw.Dialog {
     private fillHints(hints: readonly string[]): void {
         for (const row of this.hintRows) this._source_group.remove(row);
         this.hintRows = hints.map((hint) => {
-            const row = new Adw.ActionRow({ title: markup(hint), titleLines: 3 });
-            row.add_prefix(new Gtk.Image({ iconName: 'dialog-information-symbolic', cssClasses: ['warning'] }));
+            const row = new BhInfoRow(hint, '', 'warning');
+            row.set_title_lines(3);
             this._source_group.add(row);
             return row;
         });

@@ -1,0 +1,21 @@
+using Gtk 4.0;
+using Adw 1;
+// One entity to switch to, ticked when it is the current one.
+template $BhEntityRow: Adw.ActionRow {
+  activatable: true;
+
+  [prefix]
+  Adw.Avatar avatar {
+    size: 28;
+    show-initials: true;
+  }
+
+  [suffix]
+  Gtk.Image tick {
+    icon-name: "object-select-symbolic";
+
+    styles [
+      "accent",
+    ]
+  }
+}

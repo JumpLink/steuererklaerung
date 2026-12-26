@@ -9,12 +9,13 @@
 import Adw from '@girs/adw-1';
 import Gdk from '@girs/gdk-4.0';
 import type cairo from 'cairo';
+import GObject from '@girs/gobject-2.0';
 import Gtk from '@girs/gtk-4.0';
 import { moveCorner, WHOLE, type Corners, type Point } from '@steuererklaerung/scan';
 
-import { _ } from '../i18n.ts';
+import Template from './corner-editor.blp';
 
-/** Room around the photo, so that a corner at its edge can still be taken. */
+/** Room around the photo, so that a corner at its edge can still be taken. The margins in the template. */
 const EDGE = 16;
 const HANDLE = 10;
 const STEP = 0.002;
@@ -34,20 +35,14 @@ interface Frame {
     height: number;
 }
 
-export class CornerEditor {
-    readonly widget = new Gtk.Overlay({ vexpand: true, hexpand: true });
-    private readonly picture = new Gtk.Picture({
-        contentFit: Gtk.ContentFit.CONTAIN,
-        canShrink: true,
-        marginTop: EDGE,
-        marginBottom: EDGE,
-        marginStart: EDGE,
-        marginEnd: EDGE,
-    });
-    private readonly area = new Gtk.DrawingArea({
-        focusable: true,
-        tooltipText: _('Drag the corners onto the corners of the paper'),
-    });
+export class BhCornerEditor extends Gtk.Overlay {
+    static {
+        GObject.registerClass({ GTypeName: 'BhCornerEditor', Template, InternalChildren: ['picture', 'area'] }, this);
+    }
+
+    declare private _picture: Gtk.Picture;
+    declare private _area: Gtk.DrawingArea;
+
     private corners: Corners = WHOLE;
     private active = 0;
     private grabbed: Point = { x: 0, y: 0 };
@@ -56,28 +51,24 @@ export class CornerEditor {
     onChanged: ((corners: Corners) => void) | null = null;
 
     constructor() {
-        this.widget.set_child(this.picture);
-        this.widget.add_overlay(this.area);
-        this.area.set_draw_func((_area, cr) => this.draw(cr as cairo.Context));
-        this.addDrag();
-        this.addKeys();
-        this.area.connect('notify::has-focus', () => this.area.queue_draw());
+        super();
+        this._area.set_draw_func((_area, cr) => this.drawCorners(cr as cairo.Context));
     }
 
-    show(photo: Gdk.Paintable, corners: Corners): void {
-        this.picture.set_paintable(photo);
+    showPhoto(photo: Gdk.Paintable, corners: Corners): void {
+        this._picture.set_paintable(photo);
         this.setCorners(corners);
     }
 
     setCorners(corners: Corners): void {
         this.corners = corners;
-        this.area.queue_draw();
+        this._area.queue_draw();
     }
 
     /** Where the photo lies in the drawing area. */
     private frame(): Frame {
-        const [width, height] = [this.area.get_width() - 2 * EDGE, this.area.get_height() - 2 * EDGE];
-        const photo = this.picture.get_paintable();
+        const [width, height] = [this._area.get_width() - 2 * EDGE, this._area.get_height() - 2 * EDGE];
+        const photo = this._picture.get_paintable();
         if (!photo || width <= 0 || height <= 0) return { x: EDGE, y: EDGE, width: 1, height: 1 };
         const [w, h] = [photo.get_intrinsic_width(), photo.get_intrinsic_height()];
         const scale = Math.min(width / w, height / h);
@@ -94,48 +85,45 @@ export class CornerEditor {
         return this.corners.map(({ x, y }) => ({ x: frame.x + x * frame.width, y: frame.y + y * frame.height }));
     }
 
-    private move(to: Point): void {
+    private moveActive(to: Point): void {
         this.setCorners(moveCorner(this.corners, this.active, to));
         this.onChanged?.(this.corners);
     }
 
-    private addDrag(): void {
-        const drag = new Gtk.GestureDrag();
-        drag.connect('drag-begin', (_drag, x, y) => {
-            // Claimed, or the dialog takes a downward drag as "close me" on a phone.
-            drag.set_state(Gtk.EventSequenceState.CLAIMED);
-            this.area.grab_focus();
-            const distances = this.placed().map((corner) => Math.hypot(corner.x - x, corner.y - y));
-            this.active = distances.indexOf(Math.min(...distances));
-            this.grabbed = this.corners[this.active];
-            this.area.queue_draw();
-        });
-        drag.connect('drag-update', (_drag, dx, dy) => {
-            const { width, height } = this.frame();
-            this.move({ x: this.grabbed.x + dx / width, y: this.grabbed.y + dy / height });
-        });
-        this.area.add_controller(drag);
+    private _onFocus(): void {
+        this._area.queue_draw();
     }
 
-    private addKeys(): void {
-        const keys = new Gtk.EventControllerKey();
-        keys.connect('key-pressed', (_keys, key, _code, state) => {
-            const arrow = ARROWS[key];
-            if (arrow) {
-                const step = state & Gdk.ModifierType.SHIFT_MASK ? LARGE_STEP : STEP;
-                const { x, y } = this.corners[this.active];
-                this.move({ x: x + arrow.x * step, y: y + arrow.y * step });
-                return true;
-            }
-            if (key !== Gdk.KEY_space) return false;
-            this.active = (this.active + 1) % 4;
-            this.area.queue_draw();
+    private _onDragBegin(drag: Gtk.GestureDrag, x: number, y: number): void {
+        // Claimed, or the dialog takes a downward drag as "close me" on a phone.
+        drag.set_state(Gtk.EventSequenceState.CLAIMED);
+        this._area.grab_focus();
+        const distances = this.placed().map((corner) => Math.hypot(corner.x - x, corner.y - y));
+        this.active = distances.indexOf(Math.min(...distances));
+        this.grabbed = this.corners[this.active];
+        this._area.queue_draw();
+    }
+
+    private _onDragUpdate(_drag: Gtk.GestureDrag, dx: number, dy: number): void {
+        const { width, height } = this.frame();
+        this.moveActive({ x: this.grabbed.x + dx / width, y: this.grabbed.y + dy / height });
+    }
+
+    private _onKeyPressed(_keys: Gtk.EventControllerKey, key: number, _code: number, state: Gdk.ModifierType): boolean {
+        const arrow = ARROWS[key];
+        if (arrow) {
+            const step = state & Gdk.ModifierType.SHIFT_MASK ? LARGE_STEP : STEP;
+            const { x, y } = this.corners[this.active];
+            this.moveActive({ x: x + arrow.x * step, y: y + arrow.y * step });
             return true;
-        });
-        this.area.add_controller(keys);
+        }
+        if (key !== Gdk.KEY_space) return false;
+        this.active = (this.active + 1) % 4;
+        this._area.queue_draw();
+        return true;
     }
 
-    private draw(cr: cairo.Context): void {
+    private drawCorners(cr: cairo.Context): void {
         const placed = this.placed();
         const frame = this.frame();
         const accent = Adw.StyleManager.get_default().get_accent_color_rgba();
@@ -154,7 +142,7 @@ export class CornerEditor {
         cr.setLineWidth(2);
         cr.stroke();
         placed.forEach(({ x, y }, i) => {
-            const chosen = i === this.active && this.area.has_focus;
+            const chosen = i === this.active && this._area.has_focus;
             cr.arc(x, y, chosen ? HANDLE + 2 : HANDLE, 0, 2 * Math.PI);
             cr.setSourceRGBA(1, 1, 1, 1);
             cr.fillPreserve();

@@ -44,7 +44,7 @@ import { showToast } from '../toast.ts';
 import { confirmDialog, errorDialog } from './dialogs.ts';
 import { _, fmt } from '../i18n.ts';
 import { errorText } from '../error-text.ts';
-import { plainActionRow } from './plain-rows.ts';
+import { BhTextRow } from './text-row.ts';
 import Template from './rechnung-versand-dialog.blp';
 
 const kib = (bytes: number): string => `${Math.max(1, Math.round(bytes / 1024))} KB`;
@@ -190,10 +190,10 @@ export class BhRechnungVersandDialog extends Adw.Dialog {
         for (const h of this.setup.history) {
             const sent = h.result === 'sent';
             this._history_group.add(
-                plainActionRow({
-                    title: `${deDateTime(h.at)} · ${sent ? _('sent') : _('failed')}`,
-                    subtitle: sent ? fmt(_('to {recipients}'), { recipients: h.to.join(', ') }) : (h.error ?? ''),
-                }),
+                new BhTextRow(
+                    `${deDateTime(h.at)} · ${sent ? _('sent') : _('failed')}`,
+                    sent ? fmt(_('to {recipients}'), { recipients: h.to.join(', ') }) : (h.error ?? ''),
+                ),
             );
         }
     }

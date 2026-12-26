@@ -39,7 +39,8 @@ import { showSupportPrompt } from './views/support-dialog.ts';
 import { presentRemoveEntity, presentRenameEntity } from './views/entity-dialogs.ts';
 import { BhSetupAssistant } from './views/setup-assistant.ts';
 import { AssistantApprovals } from './views/assistant-approvals.ts';
-import { openEnterCodeDialog, openJoinDialog } from './views/pairing-dialogs.ts';
+import { BhPairingEnterDialog } from './views/pairing-enter-dialog.ts';
+import { BhPairingJoinDialog } from './views/pairing-join-dialog.ts';
 import { BhWelcome, type WelcomeChoice } from './views/welcome.ts';
 import { isDemoMode } from '../../core/config/demo.ts';
 import { loadUserSettings, shouldShowWelcome } from '../../core/config/user-settings.ts';
@@ -62,7 +63,8 @@ import { bumpViewEpoch, markup } from './views/util.ts';
 import { renderHeaderActions, renderHeaderToggle } from './widgets/header-actions.ts';
 import { BhEntitySwitcher } from './widgets/entity-switcher.ts';
 import { BhYearSwitcher } from './widgets/year-switcher.ts';
-import { presentContextDialog } from './widgets/context-dialog.ts';
+import { BhContextDialog } from './widgets/context-dialog.ts';
+import { BhNavRow } from './widgets/nav-row.ts';
 import { badgeLabel, contextTitle, demoBannerVariant, navBadgeCounts } from './widgets/phone-rules.ts';
 import { lastSectionStore, resolveLastSection } from './last-section.ts';
 import { BhAssistentPanel } from './assistent-panel.ts';
@@ -207,8 +209,8 @@ export class MainWindow extends Adw.ApplicationWindow {
     // Ported native views by view id (rebuilt per entity); placeholders aren't tracked here.
     private readonly ported = new Map<string, PortedView>();
 
-    /** The badge label of each sidebar row by view id; rebuilt with the rows. */
-    private readonly navBadges = new Map<string, Gtk.Label>();
+    /** The sidebar rows by view id. */
+    private readonly navRows = new Map<string, BhNavRow>();
 
     /** Backs the `narrow` property; `notify` is emitted by hand, see {@link watchBreakpoint}. */
     private narrowState = false;
@@ -337,7 +339,9 @@ export class MainWindow extends Adw.ApplicationWindow {
         if (choice !== 'existing' && wantsDemo === isDemoMode()) {
             if (choice === 'device') {
                 this.showDevices();
-                openEnterCodeDialog(this, (device) => openJoinDialog(this, device, () => this.refreshBanner()));
+                new BhPairingEnterDialog((device) =>
+                    new BhPairingJoinDialog().open(this, device, () => this.refreshBanner()),
+                ).present(this);
                 return;
             }
             if (!wantsDemo && isFirstRun()) this.presentSetup();
@@ -985,8 +989,7 @@ export class MainWindow extends Adw.ApplicationWindow {
     private presentContext(): void {
         if (!this.workspace || !this.currentEntity) return;
         const years = this.currentEntity.years.length ? this.currentEntity.years : [this.currentEntity.defaultYear];
-        presentContextDialog(
-            this,
+        new BhContextDialog(
             {
                 entities: this.workspace.entities.map((e) => ({
                     id: e.id,
@@ -1005,7 +1008,7 @@ export class MainWindow extends Adw.ApplicationWindow {
                 },
                 onManage: (action, id) => this.onEntityManage(action, id),
             },
-        );
+        ).present(this);
     }
 
     /** Rebuild the sidebar rows + the content stack for the active entity's visible views. */
@@ -1014,7 +1017,7 @@ export class MainWindow extends Adw.ApplicationWindow {
         this.clearChildren(this._nav_list);
         this.clearChildren(this._stack);
         this.ported.clear();
-        this.navBadges.clear();
+        this.navRows.clear();
 
         const items = visibleNavItems({
             kind: this.currentEntity.kind,
@@ -1024,7 +1027,11 @@ export class MainWindow extends Adw.ApplicationWindow {
         });
 
         for (const item of items) {
-            this._nav_list.append(this.buildNavRow(item));
+            const row = new BhNavRow(item);
+            // The view id, for the row selection.
+            row.set_name(item.view);
+            this.navRows.set(item.view, row);
+            this._nav_list.append(row);
             const factory = VIEW_FACTORIES[item.view];
             if (factory) {
                 const view = factory();
@@ -1070,28 +1077,11 @@ export class MainWindow extends Adw.ApplicationWindow {
         if (wanted && view === wanted) this._split_view.set_show_content(true);
     }
 
-    /** One sidebar row: icon + title + subtitle, carrying its view id as the widget name. */
-    private buildNavRow(item: NavItem): Adw.ActionRow {
-        // ActionRow titles/subtitles are Pango markup, so escape the German "&" in labels.
-        const row = new Adw.ActionRow({ title: markup(item.label), subtitle: markup(item.sub) });
-        row.add_prefix(new Gtk.Image({ iconName: item.icon }));
-        row.set_name(item.view);
-        // Numbers only (docs/app/mobile-layout.md): the count's meaning is the row's own subtitle.
-        const badge = new Gtk.Label({ visible: false, valign: Gtk.Align.CENTER, cssClasses: ['numeric', 'dim-label'] });
-        row.add_suffix(badge);
-        this.navBadges.set(item.view, badge);
-        return row;
-    }
-
     /** Show the open-work counts on the sidebar rows — only for the entity/year still on screen. */
     private applyNavBadges(counts: HomeCounts, entity: AppEntity, year: number): void {
         if (entity !== this.currentEntity || year !== this.currentYear) return;
         const byView = navBadgeCounts(counts);
-        for (const [view, label] of this.navBadges) {
-            const text = badgeLabel(byView[view as NavViewId] ?? 0);
-            label.set_label(text ?? '');
-            label.set_visible(text !== null);
-        }
+        for (const [view, row] of this.navRows) row.count = badgeLabel(byView[view as NavViewId] ?? 0);
     }
 
     /**

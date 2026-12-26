@@ -14,7 +14,6 @@ import { showToast } from '../toast.ts';
 import { isDmsUnsupported, isManifestMissing, isPaperlessSetupRequired } from '../../../core/lib/errors.ts';
 import { navigateTo } from '../nav.ts';
 import { stopwatch, timed } from '@steuererklaerung/shared';
-import { wrappingLabel } from '../widgets/responsive.ts';
 import { onNarrow } from '../widgets/narrow.ts';
 import { descriptionCap, middleEllipsis } from '../widgets/phone-rules.ts';
 import { _, _p, fmt } from '../i18n.ts';
@@ -22,6 +21,7 @@ import { errorText } from '../error-text.ts';
 
 import { errorDialog } from './dialogs.ts';
 import { markup } from './markup.ts';
+import { BhAbhilfeKnopf } from './abhilfe-knopf.ts';
 export { markup };
 
 /**
@@ -82,14 +82,6 @@ export const MONTHS = [
     _p('month abbreviation', 'Nov'),
     _p('month abbreviation', 'Dec'),
 ];
-
-/** A right-aligned, tabular amount label, optionally accented (success/error) + emphasised. */
-export function amountLabel(value: string, opts: { accent?: 'success' | 'error'; heading?: boolean } = {}): Gtk.Label {
-    const classes = ['numeric'];
-    if (opts.accent) classes.push(opts.accent);
-    if (opts.heading) classes.push('heading');
-    return new Gtk.Label({ label: value, cssClasses: classes, valign: Gtk.Align.CENTER });
-}
 
 /**
  * A row whose subtitle reports a FILE PATH, phone-shaped: one line cut through the middle
@@ -386,30 +378,12 @@ export function applyRemedy(page: Adw.StatusPage, err: unknown, retry?: () => vo
     page.set_description(markup(remedy ? remedy.description : message));
     page.set_title(remedy ? remedy.title : (originalTitle.get(page) ?? _('Could not load')));
 
-    const buttons: Gtk.Button[] = [];
-    if (remedy?.action) {
-        const { label, run } = remedy.action;
-        const button = new Gtk.Button({ label });
-        button.add_css_class('pill');
-        button.add_css_class('suggested-action');
-        button.connect('clicked', () => run(page));
-        buttons.push(button);
-    }
-    // Not offered next to a remedy that FIXES the cause: retrying a Paperless setup that has not
-    // happened yet just reproduces the same error, and two buttons of which one is known useless
+    // "Try again" is not offered next to a remedy that FIXES the cause: retrying a Paperless setup that
+    // has not happened yet just reproduces the same error, and two buttons of which one is known useless
     // is worse than one.
-    if (retry && !remedy?.action) {
-        const again = new Gtk.Button({ label: _('Try again') });
-        again.add_css_class('pill');
-        again.add_css_class('suggested-action');
-        again.connect('clicked', retry);
-        buttons.push(again);
-    }
-    if (buttons.length === 0) {
-        page.set_child(null);
-        return;
-    }
-    const row = new Gtk.Box({ orientation: Gtk.Orientation.HORIZONTAL, spacing: 12, halign: Gtk.Align.CENTER });
-    for (const b of buttons) row.append(b);
-    page.set_child(row);
+    const { action } = remedy ?? {};
+    const way = action
+        ? { label: action.label, run: () => action.run(page) }
+        : retry && { label: _('Try again'), run: retry };
+    page.set_child(way ? new BhAbhilfeKnopf(way.label, way.run) : null);
 }

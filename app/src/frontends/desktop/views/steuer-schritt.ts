@@ -10,7 +10,7 @@ import type { AppEntity } from '../entities.ts';
 import { _, fmt } from '../i18n.ts';
 import type { NavViewId } from '../nav.ts';
 import { BhGegenpruefungRow } from './gegenpruefung-row.ts';
-import { plainActionRow } from './plain-rows.ts';
+import { BhTextRow } from './text-row.ts';
 import { BhSchrittKnopf } from './schritt-knopf.ts';
 import { BhSteuerFormularRow } from './steuer-formular-row.ts';
 import Template from './steuer-schritt.blp';
@@ -43,7 +43,7 @@ export class BhSteuerSchritt extends Gtk.Box {
     /** The points of the plan, as they are. */
     fill({ headline, details, actions = [] }: WizardStep): this {
         this._points.set_description(markup(headline ?? ''));
-        for (const title of details) this._points.add(plainActionRow({ title }));
+        for (const title of details) this._points.add(new BhTextRow(title));
         this._nothing_open.set_visible(details.length === 0);
         for (const { label, view } of actions) this._ways.append(new BhSchrittKnopf(label, view as NavViewId));
         this._ways.set_visible(actions.length > 0);
@@ -63,7 +63,7 @@ export class BhSteuerSchritt extends Gtk.Box {
         this._points.set_title(_('Cross-checks'));
         this._points.set_description(markup(verdict(summary)));
         for (const check of checks) this._points.add(new BhGegenpruefungRow(check));
-        for (const title of details) this._by_hand.add(plainActionRow({ title }));
+        for (const title of details) this._by_hand.add(new BhTextRow(title));
         this._by_hand.set_visible(details.length > 0);
         return this;
     }

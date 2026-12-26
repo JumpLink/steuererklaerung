@@ -38,6 +38,7 @@ import { BhProjektZuordnenDialog, type ProjektOption } from './projekt-zuordnen-
 import { _, _p, fmt } from '../i18n.ts';
 import { errorText } from '../error-text.ts';
 import Template from './tx-detail-dialog.blp';
+import { BhTextRow } from './text-row.ts';
 
 /** ClassSource → German label (mirrors the web view-helpers SOURCE_LABEL). */
 const SOURCE_LABEL: Record<string, string> = {
@@ -280,9 +281,7 @@ export class BhTxDetailDialog extends Adw.Dialog {
         this._project_group.remove(this._take_back);
         for (const p of a?.projekte ?? []) {
             const teil = r.aufteilung && p.teilNr > 0 ? `${fmt(_('Part {n}'), { n: p.teilNr })} · ` : '';
-            this._project_group.add(
-                new Adw.ActionRow({ title: markup(p.projektName), subtitle: markup(`${teil}${p.herkunft}`) }),
-            );
+            this._project_group.add(new BhTextRow(p.projektName, `${teil}${p.herkunft}`));
         }
         this._project_group.add(this._take_back);
         this._take_back.set_visible(Boolean(a?.hatEntscheidung && a.danach));

@@ -16,6 +16,7 @@ import Gtk from '@girs/gtk-4.0';
 import GLib from '@girs/glib-2.0';
 import GObject from '@girs/gobject-2.0';
 import { _ } from '../i18n.ts';
+import { BhMenuPopover } from './menu-popover.ts';
 import { onNarrow } from './narrow.ts';
 import { TOUCH_GAP, TOUCH_TARGET, actionOverflow, dialogContentHeight } from './phone-rules.ts';
 
@@ -28,29 +29,6 @@ function childrenOf(widget: Gtk.Widget): Gtk.Widget[] {
 
 /** Gap between the parts of a row's action cluster on a desktop; a phone uses {@link TOUCH_GAP}. */
 const CLUSTER_SPACING = 6;
-
-/**
- * The amount + buttons cluster on the right of a list row, as ONE suffix that may wrap.
- *
- * `Adw.ActionRow` lays its title and its suffixes out in a single horizontal box, so three labelled
- * buttons set a hard floor for the whole row — the Laufende-Kosten rows demanded 395 px for the
- * suffixes alone, which pushed the list to 446 px inside a 360 px window and simply cut it off at
- * the right edge. Worse, the row kept what was left for the title, which then wrapped one character
- * per line.
- *
- * Wrapped, the cluster drops under itself when the row is narrow. A desktop row has the width for
- * one line, so it lays out exactly as the plain suffix box did.
- */
-export function rowActions(children: Gtk.Widget[]): Adw.WrapBox {
-    const box = new Adw.WrapBox({
-        childSpacing: CLUSTER_SPACING,
-        lineSpacing: CLUSTER_SPACING,
-        align: 1, // lines sit at the END, where a suffix belongs
-        valign: Gtk.Align.CENTER,
-    });
-    for (const child of children) box.append(child);
-    return box;
-}
 
 /**
  * Bound a row's title and subtitle to a fixed number of lines, so the text column can always give
@@ -90,7 +68,7 @@ export function boundRowText(
 }
 
 /**
- * Keep a {@link rowActions} cluster on ONE line as long as the view is wide, and let it wrap below
+ * Keep a row's action cluster (an `Adw.WrapBox`) on ONE line as long as the view is wide, and let it wrap below
  * that. Returns the switch; call it with `true` when the view is narrow.
  *
  * Needed because wrapping is not free in the other direction: GTK takes a short allocation out of
@@ -168,11 +146,9 @@ export function phoneRowActions(cluster: Adw.WrapBox, after: () => void = () => 
     };
 
     const collapse = (actions: Gtk.Button[]): void => {
-        const popover = new Gtk.Popover({ hasArrow: true, cssClasses: ['menu'] });
-        const box = new Gtk.Box({ orientation: Gtk.Orientation.VERTICAL, spacing: 0 });
-        popover.set_child(box);
+        const popover = new BhMenuPopover();
         for (const action of actions) {
-            box.append(overflowItem(action, popover));
+            addOverflowItem(popover, action);
             action.set_visible(false);
             hidden.push(action);
         }
@@ -239,44 +215,17 @@ export function phoneRowActions(cluster: Adw.WrapBox, after: () => void = () => 
  * The entry re-emits `clicked` on the original rather than borrowing its handlers: whatever the
  * view connected still runs, including anything connected after this menu was built.
  */
-function overflowItem(action: Gtk.Button, popover: Gtk.Popover): Gtk.Button {
-    const item = menuItem(popover, {
+function addOverflowItem(popover: BhMenuPopover, action: Gtk.Button): void {
+    const item = popover.add({
         label: overflowText(action),
         iconName: action.get_icon_name(),
-        // `zeiten-view.ts` disables both row buttons once an entry is invoiced.
-        cssClasses: ['destructive-action', 'suggested-action'].filter((css) => action.has_css_class(css)),
         run: () => action.emit('clicked'),
     });
+    // `zeiten-view.ts` disables both row buttons once an entry is invoiced.
+    for (const css of ['destructive-action', 'suggested-action'])
+        if (action.has_css_class(css)) item.add_css_class(css);
     // Mirrored, not copied — see above; the binding keeps the entry in step with later changes.
     action.bind_property('sensitive', item, 'sensitive', GObject.BindingFlags.SYNC_CREATE);
-    return item;
-}
-
-/**
- * One entry of a `.menu` popover: a flat, thumb-high button with an optional icon and a left-aligned
- * caption.
- *
- * Shared by the row overflow above and the content header's own menu
- * ([`header-actions.ts`](./header-actions.ts)), which is the point — the two menus are the same
- * surface at two sizes, and a user who learns one has learned the other.
- */
-export function menuItem(
-    popover: Gtk.Popover,
-    opts: { label: string; iconName?: string | null; cssClasses?: readonly string[]; run: () => void },
-): Gtk.Button {
-    const box = new Gtk.Box({ orientation: Gtk.Orientation.HORIZONTAL, spacing: 12 });
-    if (opts.iconName) box.append(new Gtk.Image({ iconName: opts.iconName }));
-    box.append(new Gtk.Label({ label: opts.label, xalign: 0, hexpand: true }));
-    const item = new Gtk.Button({
-        cssClasses: ['flat', ...(opts.cssClasses ?? [])],
-        heightRequest: TOUCH_TARGET,
-        child: box,
-    });
-    item.connect('clicked', () => {
-        popover.popdown();
-        opts.run();
-    });
-    return item;
 }
 
 /**
@@ -362,31 +311,4 @@ export function pinNaturalWidth(widget: Gtk.Widget): () => void {
     if (widget.get_mapped()) pin();
     widget.connect('map', pin);
     return pin;
-}
-
-/**
- * A label that MAY wrap but does not ASK to — minimum width ≈ its longest word, natural width the
- * unwrapped single line.
- *
- * `wrap: true` alone changes both ends at once: with the default `natural-wrap-mode: inherit` a
- * wrapping label reports the wrapped width as its natural width too, so every caption this branch
- * taught to wrap also stopped asking for the room it used to get. On the desktop that was visible
- * — the assistant panel collapsed from 424 px to 320 px because its suggestion pills no longer
- * claimed a line each. `NONE` keeps the natural size exactly where it was before the wrap, which
- * is the whole point: a wide window must lay out as it always did.
- */
-export function wrappingLabel(props: Partial<Gtk.Label.ConstructorProps>): Gtk.Label {
-    return new Gtk.Label({ wrap: true, naturalWrapMode: Gtk.NaturalWrapMode.NONE, ...props });
-}
-
-/**
- * Let a button's caption wrap instead of demanding its full width on one line. `Gtk.Button`'s own
- * `label` never wraps, so "Bestätigen und weiter" is a hard 190 px floor; the same text in a
- * wrapping `Gtk.Label` falls to its longest word when crowded and stays one line when it fits.
- */
-export function wrapButtonLabel(button: Gtk.Button): Gtk.Button {
-    const label = button.get_label();
-    if (label === null) return button;
-    button.set_child(wrappingLabel({ label, justify: Gtk.Justification.CENTER }));
-    return button;
 }

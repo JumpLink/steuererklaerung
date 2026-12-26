@@ -1,0 +1,12 @@
+using Gtk 4.0;
+
+// The one way out of a page that could not load (applyRemedy in util.ts).
+template $BhAbhilfeKnopf: Gtk.Button {
+  halign: center;
+  clicked => $_onClicked();
+
+  styles [
+    "pill",
+    "suggested-action",
+  ]
+}

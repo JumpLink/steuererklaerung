@@ -1,5 +1,5 @@
 /**
- * The phone's context sheet — the entity and year switchers, one tap from every content header.
+ * <BhContextDialog> — the phone's context sheet — the entity and year switchers, one tap from every content header.
  *
  * On a phone the sidebar that normally holds `BhEntitySwitcher` and `BhYearSwitcher` is a page
  * away (`docs/app/mobile-layout.md` → "A context button in every content header"). The header's
@@ -12,11 +12,14 @@
  */
 
 import Adw from '@girs/adw-1';
-import Gtk from '@girs/gtk-4.0';
+import GObject from '@girs/gobject-2.0';
 
-import { _ } from '../i18n.ts';
-import { BhEntitySwitcher, type EntityManageAction, type EntitySwitcherItem } from './entity-switcher.ts';
-import { BhYearSwitcher } from './year-switcher.ts';
+import Template from './context-dialog.blp';
+import type { BhEntitySwitcher, EntityManageAction, EntitySwitcherItem } from './entity-switcher.ts';
+import type { BhYearSwitcher } from './year-switcher.ts';
+// The template makes these.
+import './entity-switcher.ts';
+import './year-switcher.ts';
 
 /** What the switchers show — the window's `workspace` / `currentEntity` / `currentYear`, flattened. */
 export interface ContextState {
@@ -33,45 +36,31 @@ export interface ContextHandlers {
     onManage: (action: EntityManageAction, id: string) => void;
 }
 
-export function presentContextDialog(parent: Gtk.Widget, state: ContextState, handlers: ContextHandlers): void {
-    const dialog = new Adw.Dialog({
-        // TRANSLATORS: Title of the phone sheet holding the entity and year switchers (also the context button's tooltip)
-        title: _('Entity and year'),
-        contentWidth: 360,
-    });
+export class BhContextDialog extends Adw.Dialog {
+    static {
+        GObject.registerClass({ GTypeName: 'BhContextDialog', Template, InternalChildren: ['entity', 'year'] }, this);
+    }
 
-    const entity = new BhEntitySwitcher();
-    const year = new BhYearSwitcher();
-    // Closing first, then acting: the choice reloads the whole window, and a sheet left open over
-    // that would show the old state for as long as it takes.
-    entity.onChanged = (id) => {
-        dialog.close();
-        handlers.onEntity(id);
-    };
-    entity.onManage = (action, id) => {
-        dialog.close();
-        handlers.onManage(action, id);
-    };
-    year.onChanged = (value) => {
-        dialog.close();
-        handlers.onYear(value);
-    };
-    entity.setEntities(state.entities, state.entityId);
-    year.setYears(state.years, state.year);
+    declare private _entity: BhEntitySwitcher;
+    declare private _year: BhYearSwitcher;
 
-    const box = new Gtk.Box({
-        orientation: Gtk.Orientation.VERTICAL,
-        spacing: 12,
-        marginTop: 12,
-        marginBottom: 18,
-        marginStart: 12,
-        marginEnd: 12,
-    });
-    box.append(entity);
-    box.append(year);
-
-    const toolbar = new Adw.ToolbarView({ content: box });
-    toolbar.add_top_bar(new Adw.HeaderBar());
-    dialog.set_child(toolbar);
-    dialog.present(parent);
+    constructor(state: ContextState, handlers: ContextHandlers) {
+        super();
+        // Closing first, then acting: the choice reloads the whole window, and a sheet left open over
+        // that would show the old state for as long as it takes.
+        this._entity.onChanged = (id) => {
+            this.close();
+            handlers.onEntity(id);
+        };
+        this._entity.onManage = (action, id) => {
+            this.close();
+            handlers.onManage(action, id);
+        };
+        this._year.onChanged = (value) => {
+            this.close();
+            handlers.onYear(value);
+        };
+        this._entity.setEntities(state.entities, state.entityId);
+        this._year.setYears(state.years, state.year);
+    }
 }

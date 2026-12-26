@@ -1,0 +1,65 @@
+using Gtk 4.0;
+using Adw 1;
+// Choose a scanner in the network: the ones that answered, or an address.
+template $BhScanScannerPage: Adw.Bin {
+  child: Gtk.ScrolledWindow {
+    hscrollbar-policy: never;
+
+    child: Adw.Clamp {
+      margin-top: 18;
+      margin-bottom: 18;
+      margin-start: 12;
+      margin-end: 12;
+
+      child: Gtk.Box {
+        orientation: vertical;
+        spacing: 18;
+
+        Adw.PreferencesGroup scanners {
+          title: _("Scanners in your network");
+          description: _("Works with scanners that support AirScan (eSCL). Put the paper in first.");
+
+          header-suffix: Gtk.Button {
+            icon-name: "view-refresh-symbolic";
+            tooltip-text: _("Search again");
+            valign: center;
+            clicked => $_onSearchAgain();
+
+            styles [
+              "flat",
+            ]
+          };
+
+          Adw.ActionRow searching {
+            title: _("Searching …");
+
+            [prefix]
+            Adw.Spinner {}
+          }
+
+          Adw.ActionRow nothing {
+            title: _("No scanner answered");
+            visible: false;
+          }
+        }
+
+        Adw.PreferencesGroup {
+          title: _("Not in the list?");
+
+          Adw.EntryRow address {
+            title: _("Address, for example 192.168.1.20");
+            show-apply-button: true;
+            changed => $_onAddressEdited();
+            apply => $_onAddress();
+          }
+        }
+
+        Gtk.Button {
+          label: _("Back");
+          halign: center;
+          clicked => $_onBack();
+        }
+      };
+    };
+  };
+}

@@ -1,0 +1,58 @@
+using Gtk 4.0;
+using Adw 1;
+// What the entity card opens: the entities, and what can be done with them (entity-switcher.ts).
+template $BhEntityListe: Gtk.Box {
+  orientation: vertical;
+  spacing: 8;
+
+  Gtk.ListBox entities {
+    selection-mode: none;
+
+    styles [
+      "boxed-list",
+    ]
+  }
+
+  Gtk.Separator separator {}
+
+  Gtk.ListBox actions {
+    selection-mode: none;
+
+    styles [
+      "boxed-list",
+    ]
+
+    Adw.ActionRow {
+      title: _("New entity …");
+      activatable: true;
+      activated => $_onCreate();
+
+      [prefix]
+      Gtk.Image {
+        icon-name: "list-add-symbolic";
+      }
+    }
+
+    Adw.ActionRow {
+      title: _("Rename …");
+      activatable: true;
+      activated => $_onRename();
+
+      [prefix]
+      Gtk.Image {
+        icon-name: "document-edit-symbolic";
+      }
+    }
+
+    Adw.ActionRow {
+      title: _("Remove …");
+      activatable: true;
+      activated => $_onRemove();
+
+      [prefix]
+      Gtk.Image {
+        icon-name: "user-trash-symbolic";
+      }
+    }
+  }
+}

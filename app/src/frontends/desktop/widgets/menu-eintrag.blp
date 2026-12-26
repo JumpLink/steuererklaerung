@@ -1,0 +1,26 @@
+using Gtk 4.0;
+// One entry of a `.menu` popover: thumb-high, an optional icon, the words at the left.
+template $BhMenuEintrag: Gtk.Button {
+  height-request: 48;
+  clicked => $_onClicked();
+  notify::icon => $_onIcon();
+
+  styles [
+    "flat",
+  ]
+
+  child: Gtk.Box {
+    spacing: 12;
+
+    Gtk.Image image {
+      icon-name: bind template.icon;
+      visible: false;
+    }
+
+    Gtk.Label {
+      label: bind template.text;
+      xalign: 0;
+      hexpand: true;
+    }
+  };
+}

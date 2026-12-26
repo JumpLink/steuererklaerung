@@ -34,7 +34,7 @@ import { errorDialog } from './dialogs.ts';
 import { showToast } from '../toast.ts';
 import { _, _n, fmt } from '../i18n.ts';
 import { errorText } from '../error-text.ts';
-import { plainActionRow } from './plain-rows.ts';
+import { BhWahlRow } from './wahl-row.ts';
 import Template from './rechnung-form-dialog.blp';
 import { BhRechnungPositionRow, VAT_OPTIONS } from './rechnung-position-row.ts';
 
@@ -106,7 +106,7 @@ export class BhRechnungFormDialog extends Adw.Dialog {
 
     private projects: Project[] = [];
     private projectTouched = false;
-    private timeRows: { entryId: string; row: Adw.ActionRow; check: Gtk.CheckButton }[] = [];
+    private timeRows: { entryId: string; row: BhWahlRow }[] = [];
     private timeItems: BhRechnungPositionRow[] = [];
     /** Entries inserted as lines: reserved with the draft, billed only on finalize. */
     private timeEntryIds: string[] | undefined;
@@ -235,15 +235,13 @@ export class BhRechnungFormDialog extends Adw.Dialog {
         this._time_vat.set_selected(0);
         this._time_grouping.set_selected(0);
         for (const e of open) {
-            const row = plainActionRow({
-                title: e.description?.trim() || project.name,
-                subtitle: `${e.startedAt.slice(0, 10)} · ${formatDuration(e.durationSeconds ?? 0)}`,
-            });
-            const check = new Gtk.CheckButton({ active: true, valign: Gtk.Align.CENTER });
-            row.add_prefix(check);
-            row.set_activatable_widget(check);
+            const row = new BhWahlRow(
+                e.description?.trim() || project.name,
+                `${e.startedAt.slice(0, 10)} · ${formatDuration(e.durationSeconds ?? 0)}`,
+                true,
+            );
             this._time_group.add(row);
-            this.timeRows.push({ entryId: e.id, row, check });
+            this.timeRows.push({ entryId: e.id, row });
         }
         for (const w of settings) this._time_group.add(w);
     }
@@ -254,7 +252,7 @@ export class BhRechnungFormDialog extends Adw.Dialog {
         try {
             const rate = Number((this._time_rate.get_text() ?? '').replace(',', '.'));
             const grouping: TimeGrouping = this._time_grouping.get_selected() === 1 ? 'gesamt' : 'task';
-            const chosen = this.timeRows.filter((r) => r.check.get_active()).map((r) => r.entryId);
+            const chosen = this.timeRows.filter((r) => r.row.chosen).map((r) => r.entryId);
             const built = buildProjectTimeDraft(this.entity.id, project, {
                 grouping,
                 hourlyRate: rate,
