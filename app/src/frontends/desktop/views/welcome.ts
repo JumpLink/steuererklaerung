@@ -28,7 +28,7 @@ import GObject from '@girs/gobject-2.0';
 import Gtk from '@girs/gtk-4.0';
 
 import { demoAvailable, isDemoMode } from '../../../core/config/demo.ts';
-import { assistantOffered, getManifestPath } from '../../../core/config/index.ts';
+import { assistantOffered, can, getManifestPath } from '../../../core/config/index.ts';
 import { loadUserSettings } from '../../../core/config/user-settings.ts';
 import { runAction } from '../../../core/commands/catalog/run.ts';
 import { defaultManifestPath } from '../../../core/paths.ts';
@@ -52,6 +52,8 @@ export class BhWelcome extends Adw.Dialog {
                 InternalChildren: [
                     'nav',
                     'demo_row',
+                    'device_row',
+                    'existing_row',
                     'location_row',
                     'assistant_row',
                     'connections_button',
@@ -66,6 +68,8 @@ export class BhWelcome extends Adw.Dialog {
 
     declare private _nav: Adw.NavigationView;
     declare private _demo_row: Adw.ActionRow;
+    declare private _device_row: Adw.ActionRow;
+    declare private _existing_row: Adw.ActionRow;
     declare private _location_row: Adw.ActionRow;
     declare private _assistant_row: Adw.ActionRow;
     declare private _connections_button: Gtk.Button;
@@ -100,6 +104,9 @@ export class BhWelcome extends Adw.Dialog {
                 : _('This installation ships no demo data.'),
         );
 
+        this._device_row.set_visible(can('pairing'));
+        // Where no folder can be opened, no file can be put there either.
+        this._existing_row.set_visible(can('folders'));
         this._assistant_row.set_visible(assistantOffered());
         // Without the AI page the connections are the last step, so their button is the one that finishes.
         this._connections_button.set_label(assistantOffered() ? _('Next') : this.finishLabel());
@@ -137,7 +144,7 @@ export class BhWelcome extends Adw.Dialog {
 
     private _onDemo(): void {
         this.choice = 'demo';
-        this.showAi();
+        this._onConnectionsDone();
     }
 
     private _onOwnData(): void {

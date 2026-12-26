@@ -121,6 +121,7 @@ import ledgerOpen from './unit/lib/ledger-open.test.ts';
 import ledgerTransaction from './unit/lib/ledger-transaction.test.ts';
 import paths from './unit/config/paths.test.ts';
 import demo from './unit/config/demo.test.ts';
+import abilitiesSuite from './unit/config/abilities.test.ts';
 import assistantOfferedSuite from './unit/config/assistant-offered.test.ts';
 import importBatches from './unit/actions/import-batches.test.ts';
 import classificationRules from './unit/actions/classification-rules.test.ts';
@@ -420,6 +421,7 @@ const suites = {
     ledgerTransaction,
     paths,
     demo,
+    abilitiesSuite,
     assistantOfferedSuite,
     importBatches,
     classificationRules,

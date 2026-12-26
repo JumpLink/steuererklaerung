@@ -76,6 +76,7 @@ A few files of the window have a version for the phone. The list is `OWN` in
 | nightly backup in a process of its own (`background-backup.ts`) | in the app's process |
 | scan dialog, camera (`scan/`) | not there yet: "One scanner" in the [plan](../plan.md) |
 | assistant panel (`lotsman-panel.ts`) | not offered (`start.ts`); an agent needs a program on the device |
+| pairing with other devices, backup folder of one's choice | not offered: `start.ts` takes them away with `limitAbilities`, a view asks `can(…)` |
 
 Opening and choosing files goes through Android's own dialogs (`platform/files.ts`).
 

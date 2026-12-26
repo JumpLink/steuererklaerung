@@ -11,6 +11,7 @@ import Gtk from '@girs/gtk-4.0';
 
 import { configuredBackupRoot } from '../../../../core/actions/backup.ts';
 import { runAction } from '../../../../core/commands/catalog/run.ts';
+import { can } from '../../../../core/config/abilities.ts';
 import { loadUserSettings } from '../../../../core/config/user-settings.ts';
 import { isBackupRunning, runBackupInBackground } from '../../background-backup.ts';
 import { errorText } from '../../error-text.ts';
@@ -47,6 +48,7 @@ export class BhSicherungGroup extends Adw.PreferencesGroup {
         super();
         this.lastText = pathSubtitle(this._last);
         this.folderText = pathSubtitle(this._folder);
+        this._folder.set_visible(can('folders'));
         this._keep.set_value(loadUserSettings().backup.keep);
         this._keep.connect('notify::value', () => void this.save({ keep: Math.round(this._keep.get_value()) }));
         this.showStored();

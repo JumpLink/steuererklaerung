@@ -11,6 +11,7 @@ import GLib from '@girs/glib-2.0';
 import GObject from '@girs/gobject-2.0';
 import Gtk from '@girs/gtk-4.0';
 
+import { can } from '../../../core/config/abilities.ts';
 import { isManifestMissing } from '../../../core/lib/errors.ts';
 import { appSession } from '../data/session.ts';
 import {
@@ -144,6 +145,7 @@ export class BhEinstellungenView extends Adw.Bin {
     }
 
     devicesChanged(): void {
+        this._devices.set_visible(can('pairing'));
         this._devices.refresh();
     }
 

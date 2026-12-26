@@ -12,6 +12,7 @@ import { installMigrationBackup } from "../../app/src/core/actions/backup.ts";
 import { ensureDemoSeeded } from "../../app/src/core/actions/demo-seed.ts";
 import { setAssistantOfferedOverride } from "../../app/src/core/config/assistant-offered.ts";
 import { applyDemoEnv } from "../../app/src/core/config/demo.ts";
+import { limitAbilities } from "../../app/src/core/config/abilities.ts";
 import { loadUserSettings } from "../../app/src/core/config/user-settings.ts";
 import { setFinTSInteraction } from "../../app/src/core/clients/fints/interaction.ts";
 import { applyPathEnv } from "../../app/src/core/paths.ts";
@@ -27,6 +28,8 @@ import { provideDemo } from "./platform/demo";
 registerAdwaita();
 
 setAssistantOfferedOverride(false);
+// No device node yet, and Android shows no app the folders of another.
+limitAbilities({ pairing: false, folders: false });
 
 provideDemo();
 if (loadUserSettings().preferredMode === "demo") process.env.STEUER_DEMO = "1";
