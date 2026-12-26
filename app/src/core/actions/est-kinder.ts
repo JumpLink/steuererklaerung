@@ -35,29 +35,31 @@ export function listKinder(entityId: string): EstKind[] {
  * An edit keeps its place in the list, so the manifest diff of a corrected IdNr is that correction
  * and not a reordering of the family.
  */
-export function upsertKind(entityId: string, kind: EstKind): EstConfig {
+export function upsertKind(entityId: string, kind: EstKind, path?: string): EstConfig {
     const key = kindKey(kind);
-    return mutateEstConfig(entityId, (raw) => {
+    const mutate = (raw: Record<string, unknown>): void => {
         const kinder = Array.isArray(raw.kinder) ? (raw.kinder as Array<Record<string, unknown>>) : [];
         raw.kinder = kinder;
         const index = kinder.findIndex((k) => kindKey(k as unknown as EstKind) === key);
         if (index === -1) kinder.push(kind as unknown as Record<string, unknown>);
         else kinder[index] = { ...kinder[index], ...(kind as unknown as Record<string, unknown>) };
         syncKinderCount(raw);
-    });
+    };
+    return mutateEstConfig(entityId, mutate, path);
 }
 
 /** Remove one child. Unknown key is a no-op — deleting twice is not an error worth an exception. */
-export function removeKind(entityId: string, key: string): EstConfig {
-    return mutateEstConfig(entityId, (raw) => {
+export function removeKind(entityId: string, key: string, path?: string): EstConfig {
+    const mutate = (raw: Record<string, unknown>): void => {
         const kinder = Array.isArray(raw.kinder) ? (raw.kinder as Array<Record<string, unknown>>) : [];
         raw.kinder = kinder.filter((k) => kindKey(k as unknown as EstKind) !== key);
         syncKinderCount(raw);
-    });
+    };
+    return mutateEstConfig(entityId, mutate, path);
 }
 
 /**
- * Keep `veranlagung.kinder` — the count the zumutbare Belastung is graded by — equal to the list.
+ * Keep `person.kinder` — the count the zumutbare Belastung is graded by — equal to the list.
  *
  * They are two representations of one fact, and ERiC checks that they agree (the E10 plausibility
  * the schema comment names). Letting a person maintain both is letting them disagree; the count
@@ -65,8 +67,7 @@ export function removeKind(entityId: string, key: string): EstConfig {
  */
 function syncKinderCount(raw: Record<string, unknown>): void {
     const kinder = Array.isArray(raw.kinder) ? raw.kinder : [];
-    const veranlagung = raw.veranlagung as Record<string, unknown> | undefined;
-    if (veranlagung) veranlagung.kinder = kinder.length;
+    raw.person = { ...(raw.person as Record<string, unknown> | undefined), kinder: kinder.length };
 }
 
 /** Everything the year-specific part of a child needs, keyed by year. */
