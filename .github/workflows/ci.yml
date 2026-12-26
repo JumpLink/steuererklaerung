@@ -93,6 +93,13 @@ jobs:
       - name: Install dependencies
         run: gjsify install --immutable
 
+      # With an old copy the Flatpak does not know its own version.
+      - name: The Flatpak is built with the pinned gjsify
+        run: |
+          sum() { sha256sum <"$1"; }
+          [ "$(sum node_modules/@gjsify/cli/dist/cli.gjs.mjs)" = "$(sum build-aux/gjsify.gjs.mjs)" ] ||
+            { echo "::error::copy node_modules/@gjsify/cli/dist/cli.gjs.mjs to build-aux/gjsify.gjs.mjs"; exit 1; }
+
       # EVERY workspace, not a hand-picked two. This step used to name `app` and
       # `packages/eric` explicitly, so the other six packages were type-checked only
       # by whoever remembered to run the root `check` locally — `@steuererklaerung/kredit`

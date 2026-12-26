@@ -96,6 +96,9 @@ lotsman-Version einmal laufen lassen und mit committen. Drei Regeln, an denen Op
 Die Release-Pipeline startet das eingebaute OpenCode einmal und prüft die Übersetzungen, bevor sie das
 Bundle veröffentlicht.
 
+Gebaut wird mit `build-aux/gjsify.gjs.mjs`, einer Kopie von `node_modules/@gjsify/cli/dist/cli.gjs.mjs`. Nach jeder
+neuen gjsify-Version neu kopieren; die CI vergleicht beide.
+
 `finish-args`, je mit Grund:
 
 | Argument | Grund |
