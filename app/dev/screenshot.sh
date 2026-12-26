@@ -36,9 +36,10 @@
 #                           name, space-separated) — proves a
 #                           keyboard shortcut's action exists and does something (the accel itself
 #                           needs a real key press, which no headless transport can send)
-#   STEUER_SHOT_ACTIVATE=   activate a widget before capturing, e.g. "GtkButton:suggested-action"
-#                           (type[:css-class]); the capture FAILS if no such widget exists or the
-#                           activation does not take
+#   STEUER_SHOT_ACTIVATE=   activate a widget before capturing, e.g. "GtkButton:suggested-action" or
+#                           "GtkButton@Next" (type[:css-class][@title or label]); several one after the
+#                           other with "|" between them. The capture FAILS if no such widget exists or
+#                           an activation does not take
 #
 # The procedure was written down in docs/app/README.md and never committed as a script, so every
 # screenshot was hand-assembled from a code block — which is why the two traps below kept being
@@ -181,18 +182,21 @@ if [ -n "${STEUER_SHOT_ACTION:-}" ]; then
 fi
 
 if [ -n "${STEUER_SHOT_ACTIVATE:-}" ]; then
-  WPATH="$(gjs -m "$HERE/dbus-find.js" "$APP_ID" "$OBJ" "$STEUER_SHOT_ACTIVATE")" || {
-    echo "no widget matches $STEUER_SHOT_ACTIVATE" >&2; exit 1;
-  }
-  echo "activating $STEUER_SHOT_ACTIVATE at $WPATH" >&2
-  RESULT="$(gdbus call --session --dest "$APP_ID" --object-path "$OBJ" \
-    --method org.gjsify.Devtools.ActivateWidget "$WPATH")"
-  case "$RESULT" in
-    *true*) : ;;
-    *) echo "ActivateWidget refused $WPATH: $RESULT" >&2; exit 1 ;;
-  esac
-  # Whatever the activation triggers (navigation, a dialog, a reload) needs its own settle.
-  sleep "${STEUER_SHOT_SETTLE:-2.5}"
+  IFS='|' read -ra STEPS <<<"$STEUER_SHOT_ACTIVATE"
+  for STEP in "${STEPS[@]}"; do
+    WPATH="$(gjs -m "$HERE/dbus-find.js" "$APP_ID" "$OBJ" "$STEP")" || {
+      echo "no widget matches $STEP" >&2; exit 1;
+    }
+    echo "activating $STEP at $WPATH" >&2
+    RESULT="$(gdbus call --session --dest "$APP_ID" --object-path "$OBJ" \
+      --method org.gjsify.Devtools.ActivateWidget "$WPATH")"
+    case "$RESULT" in
+      *true*) : ;;
+      *) echo "ActivateWidget refused $WPATH: $RESULT" >&2; exit 1 ;;
+    esac
+    # Whatever the activation triggers (navigation, a dialog, a reload) needs its own settle.
+    sleep "${STEUER_SHOT_SETTLE:-2.5}"
+  done
 fi
 
 if [ "${STEUER_SHOT_HOLD:-}" = "1" ]; then

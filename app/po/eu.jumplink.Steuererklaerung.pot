@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eu.jumplink.Steuererklaerung\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/steuererklaerung/issues\n"
-"POT-Creation-Date: 2026-12-26 05:13+0100\n"
+"POT-Creation-Date: 2026-12-26 05:43+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -6404,7 +6404,7 @@ msgid "AI providers…"
 msgstr ""
 
 #: src/frontends/desktop/lotsman-panel.blp:95
-#: src/frontends/desktop/views/welcome.ts:359
+#: src/frontends/desktop/views/welcome.blp:551
 msgid "What is sent?"
 msgstr ""
 
@@ -6432,26 +6432,26 @@ msgstr ""
 msgid "Allow once"
 msgstr ""
 
-#: src/frontends/desktop/main.ts:142
+#: src/frontends/desktop/main.ts:140
 #: src/frontends/desktop/views/support-dialog.ts:37
 msgid "Support"
 msgstr ""
 
-#: src/frontends/desktop/main.ts:143
+#: src/frontends/desktop/main.ts:141
 msgid "Privacy"
 msgstr ""
 
-#: src/frontends/desktop/main.ts:144
+#: src/frontends/desktop/main.ts:142
 msgid "Legal Notice"
 msgstr ""
 
-#: src/frontends/desktop/main.ts:148
+#: src/frontends/desktop/main.ts:146
 msgid ""
 "Native Adwaita interface for the tax return — alongside the web interface, "
 "on the same backend (store, EÜR/tax reports, receipts, contacts)."
 msgstr ""
 
-#: src/frontends/desktop/main.ts:153
+#: src/frontends/desktop/main.ts:151
 msgid ""
 "An early version (0.x), built for its author's own tax returns and largely "
 "written with AI. It can contain mistakes: check every return before you send "
@@ -7354,7 +7354,12 @@ msgstr ""
 #: src/frontends/desktop/views/setup-assistant.ts:79
 #: src/frontends/desktop/views/setup-assistant.ts:205
 #: src/frontends/desktop/views/setup-assistant.ts:606
-#: src/frontends/desktop/views/welcome.ts:113
+#: src/frontends/desktop/views/welcome.blp:79
+#: src/frontends/desktop/views/welcome.blp:190
+#: src/frontends/desktop/views/welcome.blp:318
+#: src/frontends/desktop/views/welcome.blp:391
+#: src/frontends/desktop/views/welcome.blp:502
+#: src/frontends/desktop/views/welcome.blp:571
 msgid "Later"
 msgstr ""
 
@@ -8627,13 +8632,13 @@ msgid "Your own data"
 msgstr ""
 
 #: src/frontends/desktop/views/einstellungen/allgemein.ts:38
-#: src/frontends/desktop/views/welcome.ts:242
+#: src/frontends/desktop/views/welcome.blp:252
 #: src/frontends/desktop/window.ts:884
 msgid "Use my own data"
 msgstr ""
 
 #: src/frontends/desktop/views/einstellungen/allgemein.ts:38
-#: src/frontends/desktop/views/welcome.ts:228
+#: src/frontends/desktop/views/welcome.blp:236
 msgid "Try the demo"
 msgstr ""
 
@@ -8646,9 +8651,9 @@ msgid "Show welcome again"
 msgstr ""
 
 #: src/frontends/desktop/views/einstellungen/allgemein.ts:58
-#: src/frontends/desktop/views/welcome.ts:322
-#: src/frontends/desktop/views/welcome.ts:344
-#: src/frontends/desktop/views/welcome.ts:363
+#: src/frontends/desktop/views/welcome.blp:467
+#: src/frontends/desktop/views/welcome.blp:524
+#: src/frontends/desktop/views/welcome.blp:543
 msgid "AI assistant"
 msgstr ""
 
@@ -12339,8 +12344,8 @@ msgstr ""
 #: src/frontends/desktop/views/setup-assistant.ts:488
 #: src/frontends/desktop/views/setup-assistant.ts:538
 #: src/frontends/desktop/views/setup-assistant.ts:598
-#: src/frontends/desktop/views/welcome.ts:164
-#: src/frontends/desktop/views/welcome.ts:334
+#: src/frontends/desktop/views/welcome.blp:88
+#: src/frontends/desktop/views/welcome.ts:104
 msgid "Next"
 msgstr ""
 
@@ -14258,8 +14263,8 @@ msgstr ""
 #. TRANSLATORS: Primary menu item reopening the first-run introduction
 #: src/frontends/desktop/views/setup-assistant.ts:229
 #: src/frontends/desktop/views/setup-assistant.ts:259
-#: src/frontends/desktop/views/welcome.ts:67
-#: src/frontends/desktop/views/welcome.ts:163
+#: src/frontends/desktop/views/welcome.blp:7
+#: src/frontends/desktop/views/welcome.blp:14
 #: src/frontends/desktop/window.blp:13
 msgid "Welcome"
 msgstr ""
@@ -14284,7 +14289,7 @@ msgid "Transactions and receipts"
 msgstr ""
 
 #: src/frontends/desktop/views/setup-assistant.ts:250
-#: src/frontends/desktop/views/welcome.ts:211
+#: src/frontends/desktop/views/welcome.blp:102
 msgid "Please note"
 msgstr ""
 
@@ -16105,211 +16110,211 @@ msgstr ""
 msgid "Notices, not a block — nothing changes until you act."
 msgstr ""
 
-#: src/frontends/desktop/views/welcome.ts:138
+#: src/frontends/desktop/views/welcome.blp:34
 msgid "Welcome to Steuererklärung"
 msgstr ""
 
-#: src/frontends/desktop/views/welcome.ts:141
+#: src/frontends/desktop/views/welcome.blp:36
 msgid ""
 "Prepare your profit-and-loss statement, VAT and income tax from your bank "
 "transactions and receipts."
 msgstr ""
 
-#: src/frontends/desktop/views/welcome.ts:151
+#: src/frontends/desktop/views/welcome.blp:42
 msgid "Your data stays on this computer"
 msgstr ""
 
-#: src/frontends/desktop/views/welcome.ts:152
+#: src/frontends/desktop/views/welcome.blp:43
 msgid ""
 "Configuration, transactions and receipts are ordinary files in your home "
 "folder."
 msgstr ""
 
-#: src/frontends/desktop/views/welcome.ts:158
+#: src/frontends/desktop/views/welcome.blp:52
 msgid "Connections are optional"
 msgstr ""
 
-#: src/frontends/desktop/views/welcome.ts:159
+#: src/frontends/desktop/views/welcome.blp:54
 msgid ""
 "Qonto, Paperless-ngx, online banking, AI and ELSTER validation only when you "
 "set them up."
 msgstr ""
 
-#: src/frontends/desktop/views/welcome.ts:173
+#: src/frontends/desktop/views/welcome.blp:121
 msgid "Before you start"
 msgstr ""
 
-#: src/frontends/desktop/views/welcome.ts:177
+#: src/frontends/desktop/views/welcome.blp:124
 msgid "An early version"
 msgstr ""
 
-#: src/frontends/desktop/views/welcome.ts:178
+#: src/frontends/desktop/views/welcome.blp:126
 msgid ""
 "Version 0.x, open source, built for its author's own tax returns and tested "
 "only on those so far."
 msgstr ""
 
-#: src/frontends/desktop/views/welcome.ts:184
+#: src/frontends/desktop/views/welcome.blp:136
 msgid "Not made by a tax adviser"
 msgstr ""
 
-#: src/frontends/desktop/views/welcome.ts:186
+#: src/frontends/desktop/views/welcome.blp:138
 msgid ""
 "The tax rules come from cited legal sources, worked out with AI; most of the "
 "code is written by AI. Mistakes are possible."
 msgstr ""
 
-#: src/frontends/desktop/views/welcome.ts:194
+#: src/frontends/desktop/views/welcome.blp:148
 msgid "Check before you send"
 msgstr ""
 
-#: src/frontends/desktop/views/welcome.ts:195
+#: src/frontends/desktop/views/welcome.blp:149
 msgid ""
 "Figures are estimates until ELSTER has validated them. Check every return "
 "yourself."
 msgstr ""
 
-#: src/frontends/desktop/views/welcome.ts:200
+#: src/frontends/desktop/views/welcome.blp:158
 msgid "Your feedback counts"
 msgstr ""
 
-#: src/frontends/desktop/views/welcome.ts:201
+#: src/frontends/desktop/views/welcome.blp:159
 msgid "Report errors or missing cases. This is how the app gets better."
 msgstr ""
 
-#: src/frontends/desktop/views/welcome.ts:203
+#: src/frontends/desktop/views/welcome.blp:168
 msgid "Report a problem"
 msgstr ""
 
-#: src/frontends/desktop/views/welcome.ts:212
+#: src/frontends/desktop/views/welcome.blp:199
 msgid "Understood"
 msgstr ""
 
-#: src/frontends/desktop/views/welcome.ts:222
+#: src/frontends/desktop/views/welcome.blp:213
+msgid "Your data"
+msgstr ""
+
+#: src/frontends/desktop/views/welcome.blp:232
 msgid "How do you want to start?"
 msgstr ""
 
-#: src/frontends/desktop/views/welcome.ts:223
+#: src/frontends/desktop/views/welcome.blp:233
 msgid ""
 "Demo and own data are kept strictly apart. You can switch later in the "
 "Settings."
 msgstr ""
 
-#: src/frontends/desktop/views/welcome.ts:230
-msgid ""
-"A fictional business with sample transactions — nothing of yours is touched."
-msgstr ""
-
-#: src/frontends/desktop/views/welcome.ts:231
-msgid "This installation ships no demo data."
-msgstr ""
-
-#: src/frontends/desktop/views/welcome.ts:243
+#: src/frontends/desktop/views/welcome.blp:253
 msgid "Set up your business or private tax return in a few steps."
 msgstr ""
 
-#: src/frontends/desktop/views/welcome.ts:253
+#: src/frontends/desktop/views/welcome.blp:269
 msgid "I already use the app on another device"
 msgstr ""
 
-#: src/frontends/desktop/views/welcome.ts:254
+#: src/frontends/desktop/views/welcome.blp:270
 msgid "Pair the two and use the same data here."
 msgstr ""
 
-#: src/frontends/desktop/views/welcome.ts:264
+#: src/frontends/desktop/views/welcome.blp:286
 msgid "I already have a steuererklaerung.json"
 msgstr ""
 
-#: src/frontends/desktop/views/welcome.ts:265
+#: src/frontends/desktop/views/welcome.blp:287
 msgid "Show where the app looks for it."
 msgstr ""
 
-#: src/frontends/desktop/views/welcome.ts:270
-msgid "Your data"
-msgstr ""
-
-#: src/frontends/desktop/views/welcome.ts:280
-#: src/frontends/desktop/views/welcome.ts:298
+#: src/frontends/desktop/views/welcome.blp:331
+#: src/frontends/desktop/views/welcome.blp:350
 msgid "Existing configuration"
 msgstr ""
 
-#: src/frontends/desktop/views/welcome.ts:282
+#: src/frontends/desktop/views/welcome.blp:352
 msgid ""
 "Copy your steuererklaerung.json (or the older buchhaltung.json) to this "
 "place, then restart the app. Your transactions and receipts stay where the "
 "file says they are."
 msgstr ""
 
-#: src/frontends/desktop/views/welcome.ts:286
+#: src/frontends/desktop/views/welcome.blp:356
 msgid "Expected location"
 msgstr ""
 
-#: src/frontends/desktop/views/welcome.ts:290
+#: src/frontends/desktop/views/welcome.blp:361
 msgid "Open folder"
 msgstr ""
 
-#: src/frontends/desktop/views/welcome.ts:299
+#: src/frontends/desktop/views/welcome.blp:400
 msgid "Restart now"
 msgstr ""
 
-#: src/frontends/desktop/views/welcome.ts:312
+#: src/frontends/desktop/views/welcome.blp:414
+msgid "Connections"
+msgstr ""
+
+#: src/frontends/desktop/views/welcome.blp:433
 msgid "Optional connections"
 msgstr ""
 
-#: src/frontends/desktop/views/welcome.ts:313
+#: src/frontends/desktop/views/welcome.blp:434
 msgid ""
 "None of them is needed to start. Set them up later in the Settings, whenever "
 "you like."
 msgstr ""
 
-#: src/frontends/desktop/views/welcome.ts:315
+#: src/frontends/desktop/views/welcome.blp:438
 msgid "Fetch business account transactions"
 msgstr ""
 
-#: src/frontends/desktop/views/welcome.ts:317
+#: src/frontends/desktop/views/welcome.blp:448
 msgid "Use receipts from your document archive"
 msgstr ""
 
-#: src/frontends/desktop/views/welcome.ts:319
+#: src/frontends/desktop/views/welcome.blp:458
 msgid "Online banking with German banks"
 msgstr ""
 
-#: src/frontends/desktop/views/welcome.ts:322
+#: src/frontends/desktop/views/welcome.blp:468
 msgid "Answers questions and enters things for you"
 msgstr ""
 
-#: src/frontends/desktop/views/welcome.ts:325
+#: src/frontends/desktop/views/welcome.blp:478
 msgid "Validate returns with the official ELSTER library"
 msgstr ""
 
-#: src/frontends/desktop/views/welcome.ts:331
-msgid "Connections"
+#: src/frontends/desktop/views/welcome.blp:546
+msgid "Use the assistant"
 msgstr ""
 
-#: src/frontends/desktop/views/welcome.ts:346
+#: src/frontends/desktop/views/welcome.blp:547
+msgid "You connect an AI provider when you open it for the first time"
+msgstr ""
+
+#: src/frontends/desktop/views/welcome.ts:98
+msgid ""
+"A fictional business with sample transactions — nothing of yours is touched."
+msgstr ""
+
+#: src/frontends/desktop/views/welcome.ts:99
+msgid "This installation ships no demo data."
+msgstr ""
+
+#: src/frontends/desktop/views/welcome.ts:107
 msgid ""
 "Ask questions about your bookings and documents in your own words, and let "
 "the assistant enter things for you. It is optional: without it, every "
 "function of the app still works."
 msgstr ""
 
-#: src/frontends/desktop/views/welcome.ts:351
-msgid "Use the assistant"
-msgstr ""
-
-#: src/frontends/desktop/views/welcome.ts:352
-msgid "You connect an AI provider when you open it for the first time"
-msgstr ""
-
-#: src/frontends/desktop/views/welcome.ts:370
+#: src/frontends/desktop/views/welcome.ts:172
 msgid "Start the demo"
 msgstr ""
 
-#: src/frontends/desktop/views/welcome.ts:370
+#: src/frontends/desktop/views/welcome.ts:172
 msgid "Set up my data"
 msgstr ""
 
-#: src/frontends/desktop/views/welcome.ts:415
+#: src/frontends/desktop/views/welcome.ts:193
 msgid "Could not open {dir}"
 msgstr ""
 

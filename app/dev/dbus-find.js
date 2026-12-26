@@ -2,7 +2,8 @@
 //
 //   gjs -m dbus-find.js <dest> <object-path> <selector>
 //
-//   selector := Type[:css-class]      e.g. "GtkButton" · "GtkButton:suggested-action"
+//   selector := Type[:css-class][@words]   e.g. "GtkButton:suggested-action" · "GtkButton@Next" (words of
+//                                          its title or label)
 //
 // Companion to dbus-shot.js, used by screenshot.sh's STEUER_SHOT_ACTIVATE: ActivateWidget takes a
 // `toplevel:N/child:M` path, and those paths are positional — writing one into a script by hand
@@ -22,8 +23,8 @@ if (!selector) {
     printerr('usage: dbus-find.js <dest> <object-path> <Type[:css-class][@title-substring]>');
     system.exit(1);
 }
-// `@` selects by the widget's `title` property — the only way to tell twelve AdwPreferencesGroups
-// apart, since a title is not in the tree dump (it needs a GetProperty per candidate).
+// `@` selects by the widget's `title` or `label` — the only way to tell twelve AdwPreferencesGroups or
+// the buttons of a dialog and of the page behind it apart, since neither is in the tree dump (it needs a GetProperty per candidate).
 const atIndex = selector.indexOf('@');
 const wantTitle = atIndex >= 0 ? selector.slice(atIndex + 1) : '';
 const [wantType, wantClass] = (atIndex >= 0 ? selector.slice(0, atIndex) : selector).split(':');
@@ -43,15 +44,15 @@ const reply = bus.call_sync(
 
 const tree = JSON.parse(reply.get_child_value(0).get_string()[0]);
 
-/** Read one widget's `title`, or '' when it has none. */
-function titleOf(widgetPath) {
+/** One property of a widget, or '' when it has none. */
+function propertyOf(widgetPath, name) {
     try {
         const reply = bus.call_sync(
             dest,
             path,
             'org.gjsify.Devtools',
             'GetProperty',
-            GLib.Variant.new_tuple([GLib.Variant.new_string(widgetPath), GLib.Variant.new_string('title')]),
+            GLib.Variant.new_tuple([GLib.Variant.new_string(widgetPath), GLib.Variant.new_string(name)]),
             GLib.VariantType.new('(s)'),
             Gio.DBusCallFlags.NONE,
             12000,
@@ -59,7 +60,7 @@ function titleOf(widgetPath) {
         );
         return JSON.parse(reply.get_child_value(0).get_string()[0]) ?? '';
     } catch {
-        // A widget without the property is simply not a title match — not an error.
+        // A widget without the property is simply not a match — not an error.
         return '';
     }
 }
@@ -72,7 +73,8 @@ function find(node) {
     if (typeOk && classOk && node.mapped !== false && node.visible !== false) {
         // The title check runs LAST: it costs a round-trip per candidate, so it must not be paid
         // for every widget in the tree, only for the handful the cheap checks already accepted.
-        if (!wantTitle || String(titleOf(node.path)).includes(wantTitle)) return node.path;
+        if (!wantTitle || ['title', 'label'].some((name) => String(propertyOf(node.path, name)).includes(wantTitle)))
+            return node.path;
     }
     for (const child of node.children ?? []) {
         const hit = find(child);

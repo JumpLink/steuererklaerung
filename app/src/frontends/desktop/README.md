@@ -222,5 +222,9 @@ Still deferred: Konten import/sync/connect, Beleg upload and Beleg thumbnails/in
   Assistent; migrate the window chrome to Blueprint too; GResource + GSettings (window state); a
   `.desktop`/metainfo + Flatpak manifest; a `steuer app` CLI launcher.
 
-> **UI definition: Blueprint `.blp`** for static structure, programmatic TS for data-driven rows
+> **What a person sees is described in Blueprint `.blp`**: pages, dialogs, groups, buttons, texts. TypeScript
+> decides and acts: it fills in values, shows or hides what a template has, and adds rows whose number comes
+> from the data. The same templates are built for Android and for the browser, so a widget made in TypeScript
+> is one more thing to keep working on three platforms. `views/welcome.blp` is the example for a dialog of
+> several pages
 > (`gjsify build --app gjs` runs `@gjsify/vite-plugin-blueprint`; `blueprint-compiler` is required).
