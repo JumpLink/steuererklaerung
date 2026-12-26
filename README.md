@@ -47,6 +47,9 @@ web UI and the MCP server are thin adapters on top.
 - **CLI** (`steuer`): 23 command groups, most read commands print JSON. Everything works
   here first, including filing.
 - **Web UI** (`steuer web`, local only, 127.0.0.1): the same views in a browser. It opens only with the address the terminal prints.
+- **AI assistant** (optional, off by default): answers questions about your books and enters things
+  for you, with the agent you already have or with OpenCode. What it looks up goes to the provider
+  you choose: [docs/app/ki-und-mcp.md](docs/app/ki-und-mcp.md).
 - **MCP server** (`steuer mcp`): lets an AI assistant search and tag receipts. Read-only by
   default; write tools are an opt-in setting.
 
