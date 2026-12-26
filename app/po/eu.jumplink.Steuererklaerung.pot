@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eu.jumplink.Steuererklaerung\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/steuererklaerung/issues\n"
-"POT-Creation-Date: 2026-12-26 07:47+0100\n"
+"POT-Creation-Date: 2026-12-26 08:12+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -79,13 +79,13 @@ msgid "Back"
 msgstr ""
 
 #: ../app-android/app/ui/beleg-detail-view.ts:20
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:86
+#: src/frontends/desktop/views/beleg-metadaten-dialog.blp:30
 #: src/frontends/desktop/views/tx-detail-dialog.ts:363
 msgid "Title"
 msgstr ""
 
 #: ../app-android/app/ui/beleg-detail-view.ts:21
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:87
+#: src/frontends/desktop/views/beleg-metadaten-dialog.blp:34
 #: src/frontends/desktop/views/einstellungen/klassifizierung.ts:377
 msgid "Correspondent"
 msgstr ""
@@ -120,7 +120,7 @@ msgstr ""
 
 #: ../app-android/app/ui/beleg-eingang-view.ts:47
 #: src/frontends/desktop/views/tx-detail-dialog.ts:383
-#: src/frontends/desktop/views/vertrag-vorschlag-dialog.ts:151
+#: src/frontends/desktop/views/vertrag-vorschlag-dialog.blp:73
 msgid "Document"
 msgstr ""
 
@@ -219,15 +219,15 @@ msgstr ""
 #: src/frontends/desktop/views/beleg-scan-dialog.ts:415
 #: src/frontends/desktop/views/einstellungen/geraete.ts:148
 #: src/frontends/desktop/views/einstellungen/geraete.ts:163
-#: src/frontends/desktop/views/rechnung-versand-dialog.ts:282
+#: src/frontends/desktop/views/rechnung-versand-dialog.ts:253
 msgid "Discard"
 msgstr ""
 
 #. TRANSLATORS: Button that stores the Paperless address and token
 #: ../app-android/app/ui/scan-view.ts:137
 #: ../app-android/app/ui/settings-view.blp:50
-#: src/frontends/desktop/views/aufteilen-dialog.ts:121
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:232
+#: src/frontends/desktop/views/aufteilen-dialog.blp:15
+#: src/frontends/desktop/views/beleg-metadaten-dialog.blp:169
 #: src/frontends/desktop/views/beleg-scan-dialog.ts:114
 #: src/frontends/desktop/views/einstellungen/kinder.ts:174
 #: src/frontends/desktop/views/einstellungen/klassifizierung.ts:223
@@ -240,7 +240,7 @@ msgstr ""
 #: src/frontends/desktop/views/projekt-form-dialog.blp:63
 #: src/frontends/desktop/views/projekt-form-dialog.ts:142
 #: src/frontends/desktop/views/rechnung-detail-dialog.ts:490
-#: src/frontends/desktop/views/umbuchen-dialog.ts:217
+#: src/frontends/desktop/views/umbuchen-dialog.blp:119
 #: src/frontends/desktop/views/vertrag-form-dialog.blp:138
 #: src/frontends/desktop/views/vertrag-form-dialog.ts:262
 #: src/frontends/desktop/views/wiederkehrend-dialog.blp:181
@@ -297,7 +297,7 @@ msgstr ""
 #: src/frontends/desktop/views/laufende-kosten-view.ts:303
 #: src/frontends/desktop/views/pairing-dialogs.ts:189
 #: src/frontends/desktop/views/rechnung-detail-dialog.ts:489
-#: src/frontends/desktop/views/vertrag-vorschlag-dialog.ts:76
+#: src/frontends/desktop/views/vertrag-vorschlag-dialog.blp:48
 #: src/frontends/desktop/widgets/ai-job-dialog.ts:79
 #: src/frontends/desktop/window.ts:361
 msgid "Cancel"
@@ -2239,7 +2239,7 @@ msgid "Completeness"
 msgstr ""
 
 #: src/core/actions/elster/wizard.ts:257 src/core/actions/elster/wizard.ts:268
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:203
+#: src/frontends/desktop/views/beleg-metadaten-dialog.blp:125
 msgid "Complete"
 msgstr ""
 
@@ -2980,7 +2980,7 @@ msgid ""
 msgstr ""
 
 #: src/core/actions/recurring-invoice-mail.ts:116
-#: src/frontends/desktop/views/rechnung-versand-dialog.ts:334
+#: src/frontends/desktop/views/rechnung-versand-dialog.ts:303
 msgid "The sending account is not set up."
 msgstr ""
 
@@ -3464,8 +3464,8 @@ msgid "refund for {original}"
 msgstr ""
 
 #: src/core/elster/euer-transactions.ts:260
-#: src/frontends/desktop/views/beleg-link-dialog.ts:241
-#: src/frontends/desktop/views/beleg-link-dialog.ts:257
+#: src/frontends/desktop/views/beleg-link-dialog.ts:117
+#: src/frontends/desktop/views/beleg-link-dialog.ts:164
 #: src/frontends/desktop/views/fristen-view.ts:342
 #: src/frontends/desktop/views/herleitung-dialog.ts:385
 #: src/frontends/desktop/views/herleitung-dialog.ts:647
@@ -3475,7 +3475,7 @@ msgstr ""
 #: src/core/elster/euer-transactions.ts:260
 #: src/frontends/desktop/views/beleg-eingang-view.ts:390
 #: src/frontends/desktop/views/beleg-eingang-view.ts:704
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:165
+#: src/frontends/desktop/views/beleg-metadaten-dialog.blp:27
 #: src/frontends/desktop/views/herleitung-dialog.ts:639
 #: src/frontends/desktop/views/tx-detail-dialog.ts:39
 msgid "Receipt"
@@ -4653,7 +4653,7 @@ msgid "Assign a document"
 msgstr ""
 
 #: src/core/elster/splitbuchung.ts:84
-#: src/frontends/desktop/views/aufteilen-dialog.ts:349
+#: src/frontends/desktop/views/aufteilen-dialog.ts:260
 msgid "Split into {n} part"
 msgid_plural "Split into {n} parts"
 msgstr[0] ""
@@ -5854,7 +5854,7 @@ msgstr ""
 #. TRANSLATORS: Tooltip on the button that sends the question
 #: src/frontends/desktop/assistent-panel.blp:117
 #: src/frontends/desktop/fints-interaction.ts:59
-#: src/frontends/desktop/views/rechnung-versand-dialog.ts:417
+#: src/frontends/desktop/views/rechnung-versand-dialog.ts:386
 msgid "Send"
 msgstr ""
 
@@ -6772,7 +6772,7 @@ msgid "Note (optional)"
 msgstr ""
 
 #: src/frontends/desktop/views/absenden-section.ts:89
-#: src/frontends/desktop/views/mahnung-dialog.ts:174
+#: src/frontends/desktop/views/mahnung-dialog.ts:125
 msgid "Draft"
 msgstr ""
 
@@ -7542,98 +7542,106 @@ msgstr ""
 msgid "What Is Sent?"
 msgstr ""
 
-#: src/frontends/desktop/views/aufteilen-dialog.ts:59
-#: src/frontends/desktop/views/aufteilen-dialog.ts:175
-msgid "Period already filed"
-msgstr ""
-
-#: src/frontends/desktop/views/aufteilen-dialog.ts:79
-msgid "Remove split?"
-msgstr ""
-
-#: src/frontends/desktop/views/aufteilen-dialog.ts:80
-msgid "The parts are deleted, the transaction counts as a whole again."
-msgstr ""
-
-#: src/frontends/desktop/views/aufteilen-dialog.ts:81
-#: src/frontends/desktop/views/herleitung-dialog.ts:540
-#: src/frontends/desktop/views/tx-detail-dialog.ts:311
-msgid "Remove split"
-msgstr ""
-
-#: src/frontends/desktop/views/aufteilen-dialog.ts:93
-msgid "Remove anyway"
-msgstr ""
-
-#: src/frontends/desktop/views/aufteilen-dialog.ts:101
-msgid "Split removed"
-msgstr ""
-
-#: src/frontends/desktop/views/aufteilen-dialog.ts:104
-msgid "Could not remove"
-msgstr ""
-
-#: src/frontends/desktop/views/aufteilen-dialog.ts:113
-msgid "Parts"
-msgstr ""
-
-#: src/frontends/desktop/views/aufteilen-dialog.ts:133
+#: src/frontends/desktop/views/aufteilen-dialog.blp:6
 msgid "Split transaction"
 msgstr ""
 
-#: src/frontends/desktop/views/aufteilen-dialog.ts:152
-#: src/frontends/desktop/views/herleitung-dialog.ts:495
-#: src/frontends/desktop/views/tx-detail-dialog.ts:145
-msgid "Split"
-msgstr ""
-
-#: src/frontends/desktop/views/aufteilen-dialog.ts:160
+#: src/frontends/desktop/views/aufteilen-dialog.blp:41
 #: src/frontends/desktop/views/beleg-eingang-view.ts:499
 #: src/frontends/desktop/views/tx-detail-dialog.ts:65
-#: src/frontends/desktop/views/umbuchen-dialog.ts:130
+#: src/frontends/desktop/views/umbuchen-dialog.blp:58
 msgid "Transaction"
 msgstr ""
 
-#: src/frontends/desktop/views/aufteilen-dialog.ts:162
+#: src/frontends/desktop/views/aufteilen-dialog.blp:42
 msgid ""
 "Each part counts with its own amount, category and tax rate. One part takes "
 "the remainder."
 msgstr ""
 
-#: src/frontends/desktop/views/aufteilen-dialog.ts:167
+#: src/frontends/desktop/views/aufteilen-dialog.blp:46
 #: src/frontends/desktop/views/frist-erledigen-dialog.ts:59
 #: src/frontends/desktop/views/herleitung-dialog.ts:476
 #: src/frontends/desktop/views/rechnung-detail-dialog.ts:560
 msgid "Amount"
 msgstr ""
 
-#: src/frontends/desktop/views/aufteilen-dialog.ts:177
-msgid "{periods} — saving asks once more."
+#: src/frontends/desktop/views/aufteilen-dialog.blp:58
+#: src/frontends/desktop/views/aufteilen-dialog.ts:44
+msgid "Period already filed"
 msgstr ""
 
-#: src/frontends/desktop/views/aufteilen-dialog.ts:185
+#: src/frontends/desktop/views/aufteilen-dialog.blp:73
 msgid "Not possible"
 msgstr ""
 
-#: src/frontends/desktop/views/aufteilen-dialog.ts:192
+#: src/frontends/desktop/views/aufteilen-dialog.blp:80
+msgid "Parts"
+msgstr ""
+
+#: src/frontends/desktop/views/aufteilen-dialog.blp:89
 msgid "Business meals 70/30"
 msgstr ""
 
-#: src/frontends/desktop/views/aufteilen-dialog.ts:194
+#: src/frontends/desktop/views/aufteilen-dialog.blp:90
 msgid ""
 "70 % business meals, 30 % not deductible — the input VAT stays fully "
 "deductible"
 msgstr ""
 
-#: src/frontends/desktop/views/aufteilen-dialog.ts:198
+#: src/frontends/desktop/views/aufteilen-dialog.blp:100
 msgid "Add part"
 msgstr ""
 
-#: src/frontends/desktop/views/aufteilen-dialog.ts:244
+#: src/frontends/desktop/views/aufteilen-dialog.ts:64
+msgid "Remove split?"
+msgstr ""
+
+#: src/frontends/desktop/views/aufteilen-dialog.ts:65
+msgid "The parts are deleted, the transaction counts as a whole again."
+msgstr ""
+
+#: src/frontends/desktop/views/aufteilen-dialog.ts:66
+#: src/frontends/desktop/views/herleitung-dialog.ts:540
+#: src/frontends/desktop/views/tx-detail-dialog.ts:311
+msgid "Remove split"
+msgstr ""
+
+#: src/frontends/desktop/views/aufteilen-dialog.ts:78
+msgid "Remove anyway"
+msgstr ""
+
+#: src/frontends/desktop/views/aufteilen-dialog.ts:86
+msgid "Split removed"
+msgstr ""
+
+#: src/frontends/desktop/views/aufteilen-dialog.ts:89
+msgid "Could not remove"
+msgstr ""
+
+#: src/frontends/desktop/views/aufteilen-dialog.ts:150
+#: src/frontends/desktop/views/herleitung-dialog.ts:495
+#: src/frontends/desktop/views/tx-detail-dialog.ts:145
+msgid "Split"
+msgstr ""
+
+#: src/frontends/desktop/views/aufteilen-dialog.ts:161
+msgid "{periods} — saving asks once more."
+msgstr ""
+
+#: src/frontends/desktop/views/aufteilen-dialog.ts:251
+msgid "Split anyway"
+msgstr ""
+
+#: src/frontends/desktop/views/aufteilen-dialog.ts:264
+msgid "Could not split"
+msgstr ""
+
+#: src/frontends/desktop/views/aufteilen-teil-row.ts:58
 msgid "Part {n} · Remainder"
 msgstr ""
 
-#: src/frontends/desktop/views/aufteilen-dialog.ts:244
+#: src/frontends/desktop/views/aufteilen-teil-row.ts:58
 #: src/frontends/desktop/views/herleitung-dialog.ts:500
 #: src/frontends/desktop/views/projekt-detail-dialog.ts:147
 #: src/frontends/desktop/views/tx-detail-dialog.ts:202
@@ -7641,16 +7649,8 @@ msgstr ""
 msgid "Part {n}"
 msgstr ""
 
-#: src/frontends/desktop/views/aufteilen-dialog.ts:284
+#: src/frontends/desktop/views/aufteilen-teil-row.ts:71
 msgid "Remove part {n}"
-msgstr ""
-
-#: src/frontends/desktop/views/aufteilen-dialog.ts:340
-msgid "Split anyway"
-msgstr ""
-
-#: src/frontends/desktop/views/aufteilen-dialog.ts:353
-msgid "Could not split"
 msgstr ""
 
 #: src/frontends/desktop/views/auswertungen-view.blp:24
@@ -7659,7 +7659,7 @@ msgstr ""
 
 #: src/frontends/desktop/views/auswertungen-view.blp:34
 #: src/frontends/desktop/views/beleg-eingang-view.blp:34
-#: src/frontends/desktop/views/beleg-link-dialog.ts:40
+#: src/frontends/desktop/views/beleg-link-dialog.blp:44
 #: src/frontends/desktop/views/dokumente-view.blp:33
 #: src/frontends/desktop/views/forderungen-view.blp:33
 #: src/frontends/desktop/views/herleitung-dialog.blp:40
@@ -7739,7 +7739,7 @@ msgid "(untitled)"
 msgstr ""
 
 #: src/frontends/desktop/views/beleg-eingang-view.ts:229
-#: src/frontends/desktop/views/beleg-link-dialog.ts:236
+#: src/frontends/desktop/views/beleg-link-dialog.ts:168
 #: src/frontends/desktop/views/dokumente-view.ts:340
 #: src/frontends/desktop/views/rechnung-detail-dialog.ts:156
 #: src/frontends/desktop/views/rechnung-detail-dialog.ts:438
@@ -7786,7 +7786,7 @@ msgid "Invoice no."
 msgstr ""
 
 #: src/frontends/desktop/views/beleg-eingang-view.ts:411
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:101
+#: src/frontends/desktop/views/beleg-metadaten-dialog.blp:132
 #: src/frontends/desktop/views/steuerkonto-view.ts:102
 #: src/frontends/desktop/views/tx-detail-dialog.ts:215
 msgid "Net"
@@ -7800,7 +7800,7 @@ msgstr ""
 #: src/frontends/desktop/views/beleg-eingang-view.ts:426
 #: src/frontends/desktop/views/herleitung-dialog.ts:488
 #: src/frontends/desktop/views/tx-detail-dialog.ts:196
-#: src/frontends/desktop/views/vertrag-vorschlag-dialog.ts:144
+#: src/frontends/desktop/views/vertrag-vorschlag-dialog.blp:69
 msgid "Source"
 msgstr ""
 
@@ -7841,13 +7841,13 @@ msgid "Leave the category unchanged (accept the AI suggestion) or correct it."
 msgstr ""
 
 #: src/frontends/desktop/views/beleg-eingang-view.ts:529
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:130
+#: src/frontends/desktop/views/beleg-metadaten-dialog.blp:63
 #: src/frontends/desktop/views/herleitung-dialog.ts:484
 #: src/frontends/desktop/views/herleitung-dialog.ts:527
-#: src/frontends/desktop/views/regel-aus-auswahl-dialog.ts:126
+#: src/frontends/desktop/views/regel-aus-auswahl-dialog.blp:76
 #: src/frontends/desktop/views/tx-detail-dialog.ts:195
-#: src/frontends/desktop/views/umbuchen-dialog.ts:140
-#: src/frontends/desktop/views/umbuchen-dialog.ts:148
+#: src/frontends/desktop/views/umbuchen-dialog.blp:64
+#: src/frontends/desktop/views/umbuchen-dialog.blp:68
 #: src/frontends/desktop/views/vertrag-detail-dialog.ts:144
 #: src/frontends/desktop/views/vertrag-form-dialog.blp:36
 msgid "Category"
@@ -7956,223 +7956,223 @@ msgstr ""
 msgid "Could not open the original"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-link-dialog.ts:54
+#: src/frontends/desktop/views/beleg-link-dialog.blp:6
 #: src/frontends/desktop/views/offene-belege-view.ts:142
 msgid "Link receipt"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-link-dialog.ts:65
+#: src/frontends/desktop/views/beleg-link-dialog.blp:30
 msgid "Looking for matching receipts …"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-link-dialog.ts:91
-msgid "Could not determine receipt candidates"
+#: src/frontends/desktop/views/beleg-link-dialog.blp:67
+msgid "Transaction without receipt"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-link-dialog.ts:108
+#: src/frontends/desktop/views/beleg-link-dialog.blp:83
+msgid "Matching receipts"
+msgstr ""
+
+#: src/frontends/desktop/views/beleg-link-dialog.blp:84
+msgid "Tap to link the receipt to this transaction."
+msgstr ""
+
+#: src/frontends/desktop/views/beleg-link-dialog.blp:87
+msgid "No matching receipt found"
+msgstr ""
+
+#: src/frontends/desktop/views/beleg-link-dialog.blp:88
+msgid "No unlinked receipt matches amount, date and correspondent."
+msgstr ""
+
+#: src/frontends/desktop/views/beleg-link-dialog.blp:97
 msgid "Find another receipt"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-link-dialog.ts:110
+#: src/frontends/desktop/views/beleg-link-dialog.blp:98
 msgid ""
 "The suggestions above come from ±92 days around the transaction. Here any "
 "unlinked receipt can be found — by title, correspondent, invoice number or "
 "full text."
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-link-dialog.ts:136
-msgid "Transaction without receipt"
+#: src/frontends/desktop/views/beleg-link-dialog.blp:101
+msgid "Search …"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-link-dialog.ts:137
+#: src/frontends/desktop/views/beleg-link-dialog.blp:106
+msgid "No unlinked receipt found"
+msgstr ""
+
+#: src/frontends/desktop/views/beleg-link-dialog.blp:107
+msgid "Receipts already attached to a transaction are not shown."
+msgstr ""
+
+#: src/frontends/desktop/views/beleg-link-dialog.blp:116
+msgid "Search failed"
+msgstr ""
+
+#: src/frontends/desktop/views/beleg-link-dialog.ts:95
+msgid "Could not determine receipt candidates"
+msgstr ""
+
+#: src/frontends/desktop/views/beleg-link-dialog.ts:103
 #: src/frontends/desktop/views/offene-belege-view.ts:134
 #: src/frontends/desktop/views/ustva-view.ts:185
 #: src/frontends/desktop/views/ustva-view.ts:273
 msgid "net {amount}"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-link-dialog.ts:151
-msgid "Matching receipts"
-msgstr ""
-
-#: src/frontends/desktop/views/beleg-link-dialog.ts:152
-msgid "Tap to link the receipt to this transaction."
-msgstr ""
-
-#: src/frontends/desktop/views/beleg-link-dialog.ts:157
-msgid "No matching receipt found"
-msgstr ""
-
-#: src/frontends/desktop/views/beleg-link-dialog.ts:158
-msgid "No unlinked receipt matches amount, date and correspondent."
-msgstr ""
-
-#: src/frontends/desktop/views/beleg-link-dialog.ts:177
-msgid "Search …"
-msgstr ""
-
-#: src/frontends/desktop/views/beleg-link-dialog.ts:210
-msgid "No unlinked receipt found"
-msgstr ""
-
-#: src/frontends/desktop/views/beleg-link-dialog.ts:211
-msgid "Receipts already attached to a transaction are not shown."
-msgstr ""
-
-#: src/frontends/desktop/views/beleg-link-dialog.ts:222
-msgid "Search failed"
-msgstr ""
-
-#: src/frontends/desktop/views/beleg-link-dialog.ts:280
+#: src/frontends/desktop/views/beleg-link-dialog.ts:190
 msgid "Receipt linked"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-link-dialog.ts:284
+#: src/frontends/desktop/views/beleg-link-dialog.ts:194
 msgid "Linking failed"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:57
-#: src/frontends/desktop/views/einstellungen/klassifizierung.ts:338
-msgid "Incoming (expense)"
+#: src/frontends/desktop/views/beleg-metadaten-dialog.blp:6
+msgid "Edit receipt"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:58
-msgid "Outgoing (income)"
-msgstr ""
-
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:88
+#: src/frontends/desktop/views/beleg-metadaten-dialog.blp:38
 #: src/frontends/desktop/views/einstellungen/vorsteuer-ohne-zahlung.ts:74
 #: src/frontends/desktop/views/tx-detail-dialog.ts:362
 msgid "Invoice number"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:89
+#: src/frontends/desktop/views/beleg-metadaten-dialog.blp:42
 #: src/frontends/desktop/views/frist-erledigen-dialog.ts:58
 msgid "Date (YYYY-MM-DD)"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:91
-#: src/frontends/desktop/views/einstellungen/klassifizierung.ts:379
-msgid "Document type"
-msgstr ""
-
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:96
-msgid "Remember as rule"
-msgstr ""
-
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:98
-msgid ""
-"Future receipts from this correspondent get document type, category and "
-"direction automatically — without AI."
-msgstr ""
-
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:103
-#: src/frontends/desktop/views/tx-detail-dialog.ts:217
-msgid "Gross"
-msgstr ""
-
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:124
+#: src/frontends/desktop/views/beleg-metadaten-dialog.blp:46
 #: src/frontends/desktop/views/einstellungen/klassifizierung.ts:384
 msgid "Direction"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:134
-msgid "Tax rate"
+#: src/frontends/desktop/views/beleg-metadaten-dialog.blp:52
+#: src/frontends/desktop/views/einstellungen/klassifizierung.ts:338
+msgid "Incoming (expense)"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:135
-msgid "Complete fills in the other two from one figure"
+#: src/frontends/desktop/views/beleg-metadaten-dialog.blp:53
+msgid "Outgoing (income)"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:140
-msgid "Edit receipt"
+#: src/frontends/desktop/views/beleg-metadaten-dialog.blp:59
+#: src/frontends/desktop/views/einstellungen/klassifizierung.ts:379
+msgid "Document type"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:166
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:400
-msgid "Untitled"
-msgstr ""
-
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:177
+#: src/frontends/desktop/views/beleg-metadaten-dialog.blp:67
 msgid "Also in"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:189
-msgid "Invoice type"
-msgstr ""
-
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:195
-#: src/frontends/desktop/views/rechnung-detail-dialog.ts:218
-msgid "Amounts"
-msgstr ""
-
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:196
-msgid ""
-"Two figures are enough — the third is filled in. Comma as decimal separator."
-msgstr ""
-
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:227
-msgid "Delete receipt"
-msgstr ""
-
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:247
-#: src/frontends/desktop/views/projekt-zuordnen-dialog.ts:106
-#: src/frontends/desktop/views/regel-aus-auswahl-dialog.ts:108
+#: src/frontends/desktop/views/beleg-metadaten-dialog.blp:77
+#: src/frontends/desktop/views/projekt-zuordnen-dialog.blp:42
+#: src/frontends/desktop/views/regel-aus-auswahl-dialog.blp:67
 #: src/frontends/desktop/views/tx-detail-dialog.ts:40
 #: src/frontends/desktop/views/tx-detail-dialog.ts:197
 msgid "Rule"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:255
-#: src/frontends/desktop/views/umbuchen-dialog.ts:187
-#: src/frontends/desktop/views/umbuchen-dialog.ts:194
+#: src/frontends/desktop/views/beleg-metadaten-dialog.blp:95
+#: src/frontends/desktop/views/umbuchen-dialog.blp:89
+#: src/frontends/desktop/views/umbuchen-dialog.blp:98
 msgid "Revert"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:257
+#: src/frontends/desktop/views/beleg-metadaten-dialog.blp:97
 msgid "Remove the rule’s values from this receipt"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:298
+#: src/frontends/desktop/views/beleg-metadaten-dialog.blp:103
+msgid "Remember as rule"
+msgstr ""
+
+#: src/frontends/desktop/views/beleg-metadaten-dialog.blp:104
+msgid ""
+"Future receipts from this correspondent get document type, category and "
+"direction automatically — without AI."
+msgstr ""
+
+#: src/frontends/desktop/views/beleg-metadaten-dialog.blp:109
+msgid "Invoice type"
+msgstr ""
+
+#: src/frontends/desktop/views/beleg-metadaten-dialog.blp:114
+#: src/frontends/desktop/views/rechnung-detail-dialog.ts:218
+msgid "Amounts"
+msgstr ""
+
+#: src/frontends/desktop/views/beleg-metadaten-dialog.blp:115
+msgid ""
+"Two figures are enough — the third is filled in. Comma as decimal separator."
+msgstr ""
+
+#: src/frontends/desktop/views/beleg-metadaten-dialog.blp:120
+msgid "Tax rate"
+msgstr ""
+
+#: src/frontends/desktop/views/beleg-metadaten-dialog.blp:121
+msgid "Complete fills in the other two from one figure"
+msgstr ""
+
+#: src/frontends/desktop/views/beleg-metadaten-dialog.blp:140
+#: src/frontends/desktop/views/tx-detail-dialog.ts:217
+msgid "Gross"
+msgstr ""
+
+#: src/frontends/desktop/views/beleg-metadaten-dialog.blp:157
+msgid "Delete receipt"
+msgstr ""
+
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:158
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:300
+msgid "Untitled"
+msgstr ""
+
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:203
 msgid "tax rate {rate} %"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:308
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:208
 msgid "incoming"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:308
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:208
 msgid "outgoing"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:334
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:359
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:234
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:259
 msgid "Amount is not a number — please check (comma as decimal separator)."
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:365
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:265
 msgid "Not enough information — enter at least one amount."
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:391
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:291
 msgid "Receipt saved"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:395
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:295
 msgid "Saving failed: {error}"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:406
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:306
 msgid "Remove receipt from this entity?"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:409
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:309
 msgid ""
 "“{title}” is removed from {entity}, with the details entered here. The file "
 "stays with: {others}."
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:413
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:313
 #: src/frontends/desktop/views/einstellungen/gewerbe-aufgabe.ts:220
 #: src/frontends/desktop/views/entity-dialogs.ts:108
 #: src/frontends/desktop/views/konten-view.ts:503
@@ -8180,49 +8180,49 @@ msgstr ""
 msgid "Remove"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:417
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:317
 msgid "Delete receipt?"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:420
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:320
 msgid ""
 "“{title}” is deleted for good. Delete only files that do not belong here, "
 "such as a duplicate or a wrong upload. Business receipts have to be kept."
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:424
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:324
 msgid "Delete for good"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:435
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:335
 msgid "Receipt removed from this entity"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:435
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:335
 msgid "Receipt deleted"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:451
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:351
 msgid "Receipt saved — a rule needs a correspondent"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:458
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:358
 msgid "Receipt saved · rule for “{pattern}” remembered"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:460
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:360
 msgid "Receipt saved · rule for “{pattern}” updated"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:461
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:361
 msgid "Receipt saved · rule for “{pattern}” already existed"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:463
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:363
 msgid "Receipt saved — rule not remembered: {error}"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:480
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:380
 msgid "Reverting failed: {error}"
 msgstr ""
 
@@ -9550,9 +9550,9 @@ msgstr ""
 #: src/frontends/desktop/views/einstellungen/kinder.ts:221
 #: src/frontends/desktop/views/einstellungen-view.ts:407
 #: src/frontends/desktop/views/einstellungen-view.ts:532
-#: src/frontends/desktop/views/projekt-zuordnen-dialog.ts:238
-#: src/frontends/desktop/views/regel-aus-auswahl-dialog.ts:265
-#: src/frontends/desktop/views/umbuchen-dialog.ts:273
+#: src/frontends/desktop/views/projekt-zuordnen-dialog.ts:157
+#: src/frontends/desktop/views/regel-aus-auswahl-dialog.ts:217
+#: src/frontends/desktop/views/umbuchen-dialog.ts:191
 #: src/frontends/desktop/views/wiederkehrend-dialog.ts:452
 msgid "Could not save: {error}"
 msgstr ""
@@ -9833,7 +9833,7 @@ msgid "Empty = the du variant applies to Sie as well."
 msgstr ""
 
 #: src/frontends/desktop/views/einstellungen/mail-vorlagen.ts:112
-#: src/frontends/desktop/views/rechnung-versand-dialog.ts:200
+#: src/frontends/desktop/views/rechnung-versand-dialog.blp:97
 msgid "Placeholders"
 msgstr ""
 
@@ -11298,7 +11298,7 @@ msgid "Could not take back"
 msgstr ""
 
 #: src/frontends/desktop/views/herleitung-dialog.ts:592
-#: src/frontends/desktop/views/umbuchen-dialog.ts:152
+#: src/frontends/desktop/views/umbuchen-dialog.blp:72
 msgid "Reason"
 msgstr ""
 
@@ -12648,87 +12648,87 @@ msgstr ""
 msgid "Booking not opened"
 msgstr ""
 
-#: src/frontends/desktop/views/mahnung-dialog.ts:30
+#: src/frontends/desktop/views/mahnung-dialog.blp:6
 msgid "Draft payment reminder"
 msgstr ""
 
-#: src/frontends/desktop/views/mahnung-dialog.ts:38
-msgid "Level"
-msgstr ""
-
-#: src/frontends/desktop/views/mahnung-dialog.ts:56
-msgid "Invoice {number} · {customer}"
-msgstr ""
-
-#: src/frontends/desktop/views/mahnung-dialog.ts:62
+#: src/frontends/desktop/views/mahnung-dialog.blp:27
 msgid ""
 "This is a draft. The app sends nothing — you copy the text or open it in "
 "your mail program. Only once you have sent it yourself do you mark the level "
 "as sent."
 msgstr ""
 
-#: src/frontends/desktop/views/mahnung-dialog.ts:91
+#: src/frontends/desktop/views/mahnung-dialog.blp:30
+msgid "Level"
+msgstr ""
+
+#: src/frontends/desktop/views/mahnung-dialog.blp:82
 #: src/frontends/desktop/views/mcp-clients-dialog.ts:29
 msgid "Copy"
 msgstr ""
 
-#: src/frontends/desktop/views/mahnung-dialog.ts:92
+#: src/frontends/desktop/views/mahnung-dialog.blp:87
 msgid "Save as text file"
 msgstr ""
 
-#: src/frontends/desktop/views/mahnung-dialog.ts:93
+#: src/frontends/desktop/views/mahnung-dialog.blp:92
 msgid "Open mail draft"
 msgstr ""
 
-#: src/frontends/desktop/views/mahnung-dialog.ts:95
+#: src/frontends/desktop/views/mahnung-dialog.blp:100
 msgid "Mark as sent"
 msgstr ""
 
-#: src/frontends/desktop/views/mahnung-dialog.ts:133
+#: src/frontends/desktop/views/mahnung-dialog.ts:62
+msgid "Invoice {number} · {customer}"
+msgstr ""
+
+#: src/frontends/desktop/views/mahnung-dialog.ts:80
 msgid "Drafting …"
 msgstr ""
 
-#: src/frontends/desktop/views/mahnung-dialog.ts:142
-#: src/frontends/desktop/views/rechnung-versand-dialog.ts:409
+#: src/frontends/desktop/views/mahnung-dialog.ts:93
+#: src/frontends/desktop/views/rechnung-versand-dialog.ts:378
 msgid "Subject: {value}"
 msgstr ""
 
-#: src/frontends/desktop/views/mahnung-dialog.ts:145
+#: src/frontends/desktop/views/mahnung-dialog.ts:96
 msgid "Draft level {level} · payment deadline {date} · not sent"
 msgstr ""
 
-#: src/frontends/desktop/views/mahnung-dialog.ts:148
+#: src/frontends/desktop/views/mahnung-dialog.ts:99
 msgid "this level is already recorded as sent"
 msgstr ""
 
-#: src/frontends/desktop/views/mahnung-dialog.ts:167
+#: src/frontends/desktop/views/mahnung-dialog.ts:118
 msgid "Draft copied to the clipboard"
 msgstr ""
 
-#: src/frontends/desktop/views/mahnung-dialog.ts:196
+#: src/frontends/desktop/views/mahnung-dialog.ts:149
 msgid "Mark level {level} as sent?"
 msgstr ""
 
-#: src/frontends/desktop/views/mahnung-dialog.ts:199
+#: src/frontends/desktop/views/mahnung-dialog.ts:152
 msgid ""
 "The app sends nothing. Mark the {name} for invoice {number} only once you "
 "have sent it to the customer yourself — then this level applies and the next "
 "one is due only after 14 days."
 msgstr ""
 
-#: src/frontends/desktop/views/mahnung-dialog.ts:204
+#: src/frontends/desktop/views/mahnung-dialog.ts:157
 msgid "Yes, I sent it"
 msgstr ""
 
-#: src/frontends/desktop/views/mahnung-dialog.ts:205
+#: src/frontends/desktop/views/mahnung-dialog.ts:158
 msgid "Not yet"
 msgstr ""
 
-#: src/frontends/desktop/views/mahnung-dialog.ts:215
+#: src/frontends/desktop/views/mahnung-dialog.ts:168
 msgid "Level {level} for {number} recorded as sent"
 msgstr ""
 
-#: src/frontends/desktop/views/mahnung-dialog.ts:223
+#: src/frontends/desktop/views/mahnung-dialog.ts:176
 msgid "Not saved"
 msgstr ""
 
@@ -12915,7 +12915,7 @@ msgstr ""
 
 #: src/frontends/desktop/views/projekt-detail-dialog.ts:50
 #: src/frontends/desktop/views/projekt-form-dialog.blp:8
-#: src/frontends/desktop/views/projekt-zuordnen-dialog.ts:99
+#: src/frontends/desktop/views/projekt-zuordnen-dialog.blp:37
 #: src/frontends/desktop/views/rechnung-detail-dialog.ts:267
 #: src/frontends/desktop/views/rechnung-detail-dialog.ts:275
 #: src/frontends/desktop/views/rechnung-form-dialog.blp:24
@@ -12953,7 +12953,7 @@ msgid "Costs"
 msgstr ""
 
 #: src/frontends/desktop/views/projekt-detail-dialog.ts:114
-#: src/frontends/desktop/views/projekt-zuordnen-dialog.ts:96
+#: src/frontends/desktop/views/projekt-zuordnen-dialog.ts:75
 msgid "{n} expense"
 msgid_plural "{n} expenses"
 msgstr[0] ""
@@ -13223,14 +13223,49 @@ msgstr ""
 msgid "Project created"
 msgstr ""
 
-#: src/frontends/desktop/views/projekt-zuordnen-dialog.ts:64
+#: src/frontends/desktop/views/projekt-zuordnen-dialog.blp:6
 #: src/frontends/desktop/views/transactions-view.ts:367
 #: src/frontends/desktop/views/transactions-view.ts:386
 #: src/frontends/desktop/views/tx-detail-dialog.ts:239
 msgid "Assign to project"
 msgstr ""
 
-#: src/frontends/desktop/views/projekt-zuordnen-dialog.ts:67
+#: src/frontends/desktop/views/projekt-zuordnen-dialog.blp:34
+msgid "The assignment changes no figure of the EÜR, only the project result."
+msgstr ""
+
+#: src/frontends/desktop/views/projekt-zuordnen-dialog.blp:43
+msgid ""
+"Future expenses with the same text then go into the project by themselves. "
+"An assignment by hand always wins over a rule."
+msgstr ""
+
+#: src/frontends/desktop/views/projekt-zuordnen-dialog.blp:46
+msgid "Remember as a rule"
+msgstr ""
+
+#: src/frontends/desktop/views/projekt-zuordnen-dialog.blp:47
+msgid "The pattern the bookings share is saved as a project rule"
+msgstr ""
+
+#: src/frontends/desktop/views/projekt-zuordnen-dialog.blp:52
+#: src/frontends/desktop/views/regel-aus-auswahl-dialog.blp:70
+msgid "Pattern"
+msgstr ""
+
+#: src/frontends/desktop/views/projekt-zuordnen-dialog.blp:75
+msgid "Assign"
+msgstr ""
+
+#: src/frontends/desktop/views/projekt-zuordnen-dialog.blp:92
+msgid "No project yet"
+msgstr ""
+
+#: src/frontends/desktop/views/projekt-zuordnen-dialog.blp:93
+msgid "First create a project under “Projects” for the expenses to belong to."
+msgstr ""
+
+#: src/frontends/desktop/views/projekt-zuordnen-dialog.ts:77
 #: src/frontends/desktop/views/rechnung-detail-dialog.ts:274
 #: src/frontends/desktop/views/rechnung-form-dialog.ts:139
 #: src/frontends/desktop/views/tx-detail-dialog.ts:266
@@ -13238,98 +13273,58 @@ msgstr ""
 msgid "No project"
 msgstr ""
 
-#: src/frontends/desktop/views/projekt-zuordnen-dialog.ts:79
-msgid "No project yet"
-msgstr ""
-
-#: src/frontends/desktop/views/projekt-zuordnen-dialog.ts:80
-msgid "First create a project under “Projects” for the expenses to belong to."
-msgstr ""
-
-#: src/frontends/desktop/views/projekt-zuordnen-dialog.ts:97
-msgid "The assignment changes no figure of the EÜR, only the project result."
-msgstr ""
-
-#: src/frontends/desktop/views/projekt-zuordnen-dialog.ts:109
-msgid ""
-"Future expenses with the same text then go into the project by themselves. "
-"An assignment by hand always wins over a rule."
-msgstr ""
-
-#: src/frontends/desktop/views/projekt-zuordnen-dialog.ts:114
-msgid "Remember as a rule"
-msgstr ""
-
-#: src/frontends/desktop/views/projekt-zuordnen-dialog.ts:115
-msgid "The pattern the bookings share is saved as a project rule"
-msgstr ""
-
-#: src/frontends/desktop/views/projekt-zuordnen-dialog.ts:119
-#: src/frontends/desktop/views/regel-aus-auswahl-dialog.ts:120
-msgid "Pattern"
-msgstr ""
-
-#: src/frontends/desktop/views/projekt-zuordnen-dialog.ts:140
-msgid "Assign"
-msgstr ""
-
-#: src/frontends/desktop/views/projekt-zuordnen-dialog.ts:193
+#: src/frontends/desktop/views/projekt-zuordnen-dialog.ts:126
 msgid "Hits {n} expense"
 msgid_plural "Hits {n} expenses"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/frontends/desktop/views/projekt-zuordnen-dialog.ts:197
+#: src/frontends/desktop/views/projekt-zuordnen-dialog.ts:130
 msgid ""
 "Deselected expenses become exceptions of the rule and stay without a project."
 msgstr ""
 
-#: src/frontends/desktop/views/projekt-zuordnen-dialog.ts:199
+#: src/frontends/desktop/views/projekt-zuordnen-dialog.ts:132
 msgid "With this pattern the rule claims no existing expense."
 msgstr ""
 
-#: src/frontends/desktop/views/projekt-zuordnen-dialog.ts:200
+#: src/frontends/desktop/views/projekt-zuordnen-dialog.ts:133
 msgid "No common pattern — type one in."
 msgstr ""
 
-#: src/frontends/desktop/views/projekt-zuordnen-dialog.ts:205
-#: src/frontends/desktop/views/regel-aus-auswahl-dialog.ts:159
-msgid "Include: {line}"
-msgstr ""
-
-#: src/frontends/desktop/views/projekt-zuordnen-dialog.ts:208
+#: src/frontends/desktop/views/projekt-zuordnen-dialog.ts:140
 msgid "marked"
 msgstr ""
 
-#: src/frontends/desktop/views/projekt-zuordnen-dialog.ts:208
+#: src/frontends/desktop/views/projekt-zuordnen-dialog.ts:140
 msgid "another expense with this pattern"
 msgstr ""
 
-#: src/frontends/desktop/views/projekt-zuordnen-dialog.ts:223
+#: src/frontends/desktop/views/projekt-zuordnen-dialog.ts:147
 msgid "not included: {reason}"
 msgstr ""
 
-#: src/frontends/desktop/views/projekt-zuordnen-dialog.ts:270
+#: src/frontends/desktop/views/projekt-zuordnen-dialog.ts:189
 msgid "{n} expense: no project"
 msgid_plural "{n} expenses: no project"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/frontends/desktop/views/projekt-zuordnen-dialog.ts:271
+#: src/frontends/desktop/views/projekt-zuordnen-dialog.ts:190
 msgid "{n} expense → project “{name}”"
 msgid_plural "{n} expenses → project “{name}”"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/frontends/desktop/views/projekt-zuordnen-dialog.ts:276
+#: src/frontends/desktop/views/projekt-zuordnen-dialog.ts:195
 msgid "rule “{pattern}” remembered"
 msgstr ""
 
-#: src/frontends/desktop/views/projekt-zuordnen-dialog.ts:276
+#: src/frontends/desktop/views/projekt-zuordnen-dialog.ts:195
 msgid "rule “{pattern}” already existed"
 msgstr ""
 
-#: src/frontends/desktop/views/projekt-zuordnen-dialog.ts:278
+#: src/frontends/desktop/views/projekt-zuordnen-dialog.ts:197
 msgid "{n} skipped"
 msgstr ""
 
@@ -13383,7 +13378,7 @@ msgstr ""
 
 #: src/frontends/desktop/views/rechnung-detail-dialog.ts:236
 #: src/frontends/desktop/views/rechnung-form-dialog.blp:16
-#: src/frontends/desktop/views/rechnung-versand-dialog.ts:52
+#: src/frontends/desktop/views/rechnung-versand-dialog.blp:48
 msgid "Recipient"
 msgstr ""
 
@@ -13545,17 +13540,17 @@ msgstr ""
 
 #: src/frontends/desktop/views/rechnung-detail-dialog.ts:540
 #: src/frontends/desktop/views/rechnungen-view.ts:698
-#: src/frontends/desktop/views/rechnung-versand-dialog.ts:216
+#: src/frontends/desktop/views/rechnung-versand-dialog.ts:194
 msgid "sent"
 msgstr ""
 
 #: src/frontends/desktop/views/rechnung-detail-dialog.ts:540
-#: src/frontends/desktop/views/rechnung-versand-dialog.ts:216
+#: src/frontends/desktop/views/rechnung-versand-dialog.ts:194
 msgid "failed"
 msgstr ""
 
 #: src/frontends/desktop/views/rechnung-detail-dialog.ts:543
-#: src/frontends/desktop/views/rechnung-versand-dialog.ts:219
+#: src/frontends/desktop/views/rechnung-versand-dialog.ts:195
 msgid "to {recipients}"
 msgstr ""
 
@@ -13871,7 +13866,7 @@ msgid "Create invoice"
 msgstr ""
 
 #: src/frontends/desktop/views/rechnungen-view.ts:699
-#: src/frontends/desktop/views/rechnung-versand-dialog.ts:444
+#: src/frontends/desktop/views/rechnung-versand-dialog.ts:413
 msgid "Sending failed"
 msgstr ""
 
@@ -14003,151 +13998,158 @@ msgstr ""
 msgid "Remove line item"
 msgstr ""
 
-#: src/frontends/desktop/views/rechnung-versand-dialog.ts:53
-msgid "Subject"
+#: src/frontends/desktop/views/rechnung-versand-dialog.blp:6
+msgid "Invoice by email"
 msgstr ""
 
-#: src/frontends/desktop/views/rechnung-versand-dialog.ts:61
+#: src/frontends/desktop/views/rechnung-versand-dialog.blp:16
+msgid "Sending account"
+msgstr ""
+
+#: src/frontends/desktop/views/rechnung-versand-dialog.blp:24
+msgid "Settings → Connections → Email sending"
+msgstr ""
+
+#: src/frontends/desktop/views/rechnung-versand-dialog.blp:28
+msgid "Set up sending account"
+msgstr ""
+
+#: src/frontends/desktop/views/rechnung-versand-dialog.blp:40
+msgid "Message"
+msgstr ""
+
+#: src/frontends/desktop/views/rechnung-versand-dialog.blp:43
 msgid "Template"
 msgstr ""
 
-#: src/frontends/desktop/views/rechnung-versand-dialog.ts:62
-#: src/frontends/desktop/views/rechnung-versand-dialog.ts:316
+#: src/frontends/desktop/views/rechnung-versand-dialog.blp:52
+msgid "Subject"
+msgstr ""
+
+#: src/frontends/desktop/views/rechnung-versand-dialog.blp:86
 #: src/frontends/desktop/views/vertrag-detail-dialog.ts:147
 #: src/frontends/desktop/views/vertrag-form-dialog.blp:44
 msgid "Note"
 msgstr ""
 
-#: src/frontends/desktop/views/rechnung-versand-dialog.ts:97
-msgid "Cannot send"
-msgstr ""
-
-#: src/frontends/desktop/views/rechnung-versand-dialog.ts:102
-msgid "Invoice by email"
-msgstr ""
-
-#: src/frontends/desktop/views/rechnung-versand-dialog.ts:118
-msgid "Sending account"
-msgstr ""
-
-#: src/frontends/desktop/views/rechnung-versand-dialog.ts:122
-msgid "Caution: already sent on {date} to {recipients}"
-msgstr ""
-
-#: src/frontends/desktop/views/rechnung-versand-dialog.ts:129
-msgid "Last sent on {date} to {recipients}"
-msgstr ""
-
-#: src/frontends/desktop/views/rechnung-versand-dialog.ts:137
-msgid "From: {sender} (SMTP)"
-msgstr ""
-
-#: src/frontends/desktop/views/rechnung-versand-dialog.ts:143
-msgid "The sending account’s password is missing"
-msgstr ""
-
-#: src/frontends/desktop/views/rechnung-versand-dialog.ts:144
-msgid "No sending account set up"
-msgstr ""
-
-#: src/frontends/desktop/views/rechnung-versand-dialog.ts:145
-msgid "Settings → Connections → Email sending"
-msgstr ""
-
-#: src/frontends/desktop/views/rechnung-versand-dialog.ts:147
-msgid "Set up sending account"
-msgstr ""
-
-#: src/frontends/desktop/views/rechnung-versand-dialog.ts:159
-msgid "Message"
-msgstr ""
-
-#: src/frontends/desktop/views/rechnung-versand-dialog.ts:161
-msgid "Invoice {number} is attached as a PDF. Subject and text can be changed."
-msgstr ""
-
-#: src/frontends/desktop/views/rechnung-versand-dialog.ts:201
+#: src/frontends/desktop/views/rechnung-versand-dialog.blp:98
 msgid "A click inserts the placeholder at the cursor"
 msgstr ""
 
-#: src/frontends/desktop/views/rechnung-versand-dialog.ts:212
+#: src/frontends/desktop/views/rechnung-versand-dialog.blp:103
 msgid "Previous sends"
 msgstr ""
 
-#: src/frontends/desktop/views/rechnung-versand-dialog.ts:228
+#: src/frontends/desktop/views/rechnung-versand-dialog.blp:109
 msgid "Preview and send …"
 msgstr ""
 
-#: src/frontends/desktop/views/rechnung-versand-dialog.ts:280
+#: src/frontends/desktop/views/rechnung-versand-dialog.ts:124
+msgid "Cannot send"
+msgstr ""
+
+#: src/frontends/desktop/views/rechnung-versand-dialog.ts:142
+msgid "Caution: already sent on {date} to {recipients}"
+msgstr ""
+
+#: src/frontends/desktop/views/rechnung-versand-dialog.ts:149
+msgid "Last sent on {date} to {recipients}"
+msgstr ""
+
+#: src/frontends/desktop/views/rechnung-versand-dialog.ts:156
+msgid "From: {sender} (SMTP)"
+msgstr ""
+
+#: src/frontends/desktop/views/rechnung-versand-dialog.ts:158
+msgid "The sending account’s password is missing"
+msgstr ""
+
+#: src/frontends/desktop/views/rechnung-versand-dialog.ts:158
+msgid "No sending account set up"
+msgstr ""
+
+#: src/frontends/desktop/views/rechnung-versand-dialog.ts:165
+msgid "Invoice {number} is attached as a PDF. Subject and text can be changed."
+msgstr ""
+
+#: src/frontends/desktop/views/rechnung-versand-dialog.ts:251
 msgid "Discard your changes?"
 msgstr ""
 
-#: src/frontends/desktop/views/rechnung-versand-dialog.ts:281
+#: src/frontends/desktop/views/rechnung-versand-dialog.ts:252
 msgid ""
 "Subject and text were edited by hand. Another template discards those "
 "changes."
 msgstr ""
 
-#: src/frontends/desktop/views/rechnung-versand-dialog.ts:312
+#: src/frontends/desktop/views/rechnung-versand-dialog.ts:282
 msgid "Unknown placeholders: {list}"
 msgstr ""
 
-#: src/frontends/desktop/views/rechnung-versand-dialog.ts:314
+#: src/frontends/desktop/views/rechnung-versand-dialog.ts:284
 msgid "Missing values: {list}"
 msgstr ""
 
-#: src/frontends/desktop/views/rechnung-versand-dialog.ts:405
+#: src/frontends/desktop/views/rechnung-versand-dialog.ts:374
 msgid "Send invoice now?"
 msgstr ""
 
-#: src/frontends/desktop/views/rechnung-versand-dialog.ts:407
+#: src/frontends/desktop/views/rechnung-versand-dialog.ts:376
 msgid "To: {value}"
 msgstr ""
 
-#: src/frontends/desktop/views/rechnung-versand-dialog.ts:408
+#: src/frontends/desktop/views/rechnung-versand-dialog.ts:377
 msgid "From: {value}"
 msgstr ""
 
-#: src/frontends/desktop/views/rechnung-versand-dialog.ts:410
+#: src/frontends/desktop/views/rechnung-versand-dialog.ts:379
 msgid "Attachment: {file} ({size})"
 msgstr ""
 
-#: src/frontends/desktop/views/rechnung-versand-dialog.ts:427
+#: src/frontends/desktop/views/rechnung-versand-dialog.ts:396
 msgid ""
 "The mail was sent. The note on the invoice could not be written: {error}"
 msgstr ""
 
-#: src/frontends/desktop/views/rechnung-versand-dialog.ts:435
+#: src/frontends/desktop/views/rechnung-versand-dialog.ts:404
 msgid "Sent, but with warnings"
 msgstr ""
 
-#: src/frontends/desktop/views/rechnung-versand-dialog.ts:436
+#: src/frontends/desktop/views/rechnung-versand-dialog.ts:405
 msgid "Sent, but with a warning"
 msgstr ""
 
-#: src/frontends/desktop/views/rechnung-versand-dialog.ts:440
+#: src/frontends/desktop/views/rechnung-versand-dialog.ts:409
 msgid "Invoice sent"
 msgstr ""
 
-#: src/frontends/desktop/views/regel-aus-auswahl-dialog.ts:22
-msgid "— Choose category —"
-msgstr ""
-
-#: src/frontends/desktop/views/regel-aus-auswahl-dialog.ts:51
+#: src/frontends/desktop/views/regel-aus-auswahl-dialog.blp:6
 #: src/frontends/desktop/views/zu-pruefen-view.blp:97
 #: src/frontends/desktop/views/zu-pruefen-view.ts:232
 msgid "Rule from selection"
 msgstr ""
 
-#: src/frontends/desktop/views/regel-aus-auswahl-dialog.ts:62
+#: src/frontends/desktop/views/regel-aus-auswahl-dialog.blp:30
 msgid "Looking for the common pattern …"
 msgstr ""
 
-#: src/frontends/desktop/views/regel-aus-auswahl-dialog.ts:83
+#: src/frontends/desktop/views/regel-aus-auswahl-dialog.blp:44
 msgid "No preview possible"
 msgstr ""
 
-#: src/frontends/desktop/views/regel-aus-auswahl-dialog.ts:112
+#: src/frontends/desktop/views/regel-aus-auswahl-dialog.blp:86
+msgid "Not matched"
+msgstr ""
+
+#: src/frontends/desktop/views/regel-aus-auswahl-dialog.blp:101
+msgid "Save rule"
+msgstr ""
+
+#: src/frontends/desktop/views/regel-aus-auswahl-dialog.ts:25
+msgid "— Choose category —"
+msgstr ""
+
+#: src/frontends/desktop/views/regel-aus-auswahl-dialog.ts:85
 msgid ""
 "From {n} marked transaction. The pattern is searched as text in the booking "
 "text (counterparty, purpose, reference), ignoring case."
@@ -14157,55 +14159,47 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/frontends/desktop/views/regel-aus-auswahl-dialog.ts:137
+#: src/frontends/desktop/views/regel-aus-auswahl-dialog.ts:123
 msgid ""
 "{n} of the marked transactions are incoming — own rules book as expense. "
 "Better add customers under Settings → Classification."
 msgstr ""
 
-#: src/frontends/desktop/views/regel-aus-auswahl-dialog.ts:149
+#: src/frontends/desktop/views/regel-aus-auswahl-dialog.ts:138
 msgid "Matches {n} transaction"
 msgid_plural "Matches {n} transactions"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/frontends/desktop/views/regel-aus-auswahl-dialog.ts:154
+#: src/frontends/desktop/views/regel-aus-auswahl-dialog.ts:141
 msgid ""
 "Deselected transactions become exceptions to the rule and stay as they are."
 msgstr ""
 
-#: src/frontends/desktop/views/regel-aus-auswahl-dialog.ts:155
+#: src/frontends/desktop/views/regel-aus-auswahl-dialog.ts:142
 msgid ""
 "With this pattern and this category the rule matches no existing transaction."
 msgstr ""
 
-#: src/frontends/desktop/views/regel-aus-auswahl-dialog.ts:163
+#: src/frontends/desktop/views/regel-aus-auswahl-dialog.ts:145
 msgid "now: {category} · {origin}"
 msgstr ""
 
-#: src/frontends/desktop/views/regel-aus-auswahl-dialog.ts:164
+#: src/frontends/desktop/views/regel-aus-auswahl-dialog.ts:146
 msgid " · marked"
 msgstr ""
 
-#: src/frontends/desktop/views/regel-aus-auswahl-dialog.ts:180
-msgid "Not matched"
-msgstr ""
-
-#: src/frontends/desktop/views/regel-aus-auswahl-dialog.ts:204
-msgid "Save rule"
-msgstr ""
-
-#: src/frontends/desktop/views/regel-aus-auswahl-dialog.ts:248
+#: src/frontends/desktop/views/regel-aus-auswahl-dialog.ts:200
 msgid " · {n} exception"
 msgid_plural " · {n} exceptions"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/frontends/desktop/views/regel-aus-auswahl-dialog.ts:255
+#: src/frontends/desktop/views/regel-aus-auswahl-dialog.ts:207
 msgid "Rule saved: “{pattern}” → {category}"
 msgstr ""
 
-#: src/frontends/desktop/views/regel-aus-auswahl-dialog.ts:256
+#: src/frontends/desktop/views/regel-aus-auswahl-dialog.ts:208
 msgid "Rule already existed: “{pattern}” → {category}"
 msgstr ""
 
@@ -14925,6 +14919,10 @@ msgstr ""
 msgid "no receipt"
 msgstr ""
 
+#: src/frontends/desktop/views/treffer-row.ts:29
+msgid "Include: {line}"
+msgstr ""
+
 #: src/frontends/desktop/views/tx-detail-dialog.ts:41
 msgid "manual"
 msgstr ""
@@ -14960,7 +14958,7 @@ msgid "Split the transaction into parts with their own category and tax rate"
 msgstr ""
 
 #: src/frontends/desktop/views/tx-detail-dialog.ts:161
-#: src/frontends/desktop/views/umbuchen-dialog.ts:82
+#: src/frontends/desktop/views/umbuchen-dialog.blp:6
 #: src/frontends/desktop/views/zu-pruefen-view.ts:361
 msgid "Mark as transfer"
 msgstr ""
@@ -15081,67 +15079,67 @@ msgstr ""
 msgid "Transaction ID"
 msgstr ""
 
-#: src/frontends/desktop/views/umbuchen-dialog.ts:93
+#: src/frontends/desktop/views/umbuchen-dialog.blp:30
 msgid "Loading categories …"
 msgstr ""
 
-#: src/frontends/desktop/views/umbuchen-dialog.ts:141
+#: src/frontends/desktop/views/umbuchen-dialog.blp:65
 msgid "A manual classification wins over receipt and rule."
 msgstr ""
 
-#: src/frontends/desktop/views/umbuchen-dialog.ts:168
+#: src/frontends/desktop/views/umbuchen-dialog.blp:77
 msgid "Remember"
 msgstr ""
 
-#: src/frontends/desktop/views/umbuchen-dialog.ts:169
+#: src/frontends/desktop/views/umbuchen-dialog.blp:78
 msgid ""
 "So the next transaction from this counterparty lands in the right place by "
 "itself."
 msgstr ""
 
-#: src/frontends/desktop/views/umbuchen-dialog.ts:172
-msgid "Remember as rule: “{pattern}”"
-msgstr ""
-
-#: src/frontends/desktop/views/umbuchen-dialog.ts:173
+#: src/frontends/desktop/views/umbuchen-dialog.blp:82
 msgid "Maintained in Settings under Classification."
 msgstr ""
 
-#: src/frontends/desktop/views/umbuchen-dialog.ts:190
+#: src/frontends/desktop/views/umbuchen-dialog.blp:90
 msgid ""
 "Removes the manual decision. The transaction then falls back to what receipt "
 "or rule say."
 msgstr ""
 
-#: src/frontends/desktop/views/umbuchen-dialog.ts:193
+#: src/frontends/desktop/views/umbuchen-dialog.blp:94
 msgid "Revert transfer"
 msgstr ""
 
-#: src/frontends/desktop/views/umbuchen-dialog.ts:238
+#: src/frontends/desktop/views/umbuchen-dialog.ts:122
+msgid "Remember as rule: “{pattern}”"
+msgstr ""
+
+#: src/frontends/desktop/views/umbuchen-dialog.ts:156
 msgid "Nothing changed."
 msgstr ""
 
-#: src/frontends/desktop/views/umbuchen-dialog.ts:263
+#: src/frontends/desktop/views/umbuchen-dialog.ts:181
 msgid " · rule remembered"
 msgstr ""
 
-#: src/frontends/desktop/views/umbuchen-dialog.ts:263
+#: src/frontends/desktop/views/umbuchen-dialog.ts:181
 msgid " · rule already existed"
 msgstr ""
 
-#: src/frontends/desktop/views/umbuchen-dialog.ts:265
+#: src/frontends/desktop/views/umbuchen-dialog.ts:183
 msgid " · rule NOT remembered ({error})"
 msgstr ""
 
-#: src/frontends/desktop/views/umbuchen-dialog.ts:270
+#: src/frontends/desktop/views/umbuchen-dialog.ts:188
 msgid "Reclassified to {category}"
 msgstr ""
 
-#: src/frontends/desktop/views/umbuchen-dialog.ts:285
+#: src/frontends/desktop/views/umbuchen-dialog.ts:203
 msgid "Transfer reverted"
 msgstr ""
 
-#: src/frontends/desktop/views/umbuchen-dialog.ts:288
+#: src/frontends/desktop/views/umbuchen-dialog.ts:206
 msgid "Could not revert: {error}"
 msgstr ""
 
@@ -16071,50 +16069,50 @@ msgid_plural "{n} months"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/frontends/desktop/views/vertrag-vorschlag-dialog.ts:48
-msgid "Could not read the document"
-msgstr ""
-
-#: src/frontends/desktop/views/vertrag-vorschlag-dialog.ts:58
+#: src/frontends/desktop/views/vertrag-vorschlag-dialog.blp:6
 msgid "Read from document"
 msgstr ""
 
-#: src/frontends/desktop/views/vertrag-vorschlag-dialog.ts:69
+#: src/frontends/desktop/views/vertrag-vorschlag-dialog.blp:31
 msgid "Reading the document …"
 msgstr ""
 
-#: src/frontends/desktop/views/vertrag-vorschlag-dialog.ts:72
+#: src/frontends/desktop/views/vertrag-vorschlag-dialog.blp:39
 msgid "Nothing is saved — you decide field by field afterwards."
 msgstr ""
 
-#: src/frontends/desktop/views/vertrag-vorschlag-dialog.ts:114
-msgid "Could not read the contract data from the document"
+#: src/frontends/desktop/views/vertrag-vorschlag-dialog.blp:60
+msgid "Could not read the document"
 msgstr ""
 
-#: src/frontends/desktop/views/vertrag-vorschlag-dialog.ts:147
+#: src/frontends/desktop/views/vertrag-vorschlag-dialog.blp:70
 msgid ""
 "Check every value against the passage it was read from — an AI reads a "
 "contract, it does not sign it."
 msgstr ""
 
-#: src/frontends/desktop/views/vertrag-vorschlag-dialog.ts:166
+#: src/frontends/desktop/views/vertrag-vorschlag-dialog.blp:88
 msgid "What the document says"
 msgstr ""
 
-#: src/frontends/desktop/views/vertrag-vorschlag-dialog.ts:167
+#: src/frontends/desktop/views/vertrag-vorschlag-dialog.blp:89
 msgid ""
 "Only the fields switched on are taken over; the others stay as they are."
 msgstr ""
 
-#: src/frontends/desktop/views/vertrag-vorschlag-dialog.ts:187
+#: src/frontends/desktop/views/vertrag-vorschlag-dialog.blp:94
 msgid "Take over the selected fields"
 msgstr ""
 
-#: src/frontends/desktop/views/vertrag-vorschlag-dialog.ts:205
+#: src/frontends/desktop/views/vertrag-vorschlag-dialog.ts:108
+msgid "Could not read the contract data from the document"
+msgstr ""
+
+#: src/frontends/desktop/views/vertrag-vorschlag-dialog.ts:174
 msgid "{old} → {new}"
 msgstr ""
 
-#: src/frontends/desktop/views/vertrag-vorschlag-dialog.ts:206
+#: src/frontends/desktop/views/vertrag-vorschlag-dialog.ts:175
 msgid "{value} — already recorded that way"
 msgstr ""
 

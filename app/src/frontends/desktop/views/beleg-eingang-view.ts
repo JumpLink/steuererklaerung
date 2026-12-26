@@ -44,7 +44,7 @@ import { showToast, showUndoToast } from '../toast.ts';
 import { paperlessZuordnungRow, regelHerkunftRow } from './dokumentregel-row.ts';
 import { rechnungsartRow } from './rechnungsart-row.ts';
 import { errorDialog } from './dialogs.ts';
-import { scoreBadge } from './beleg-link-dialog.ts';
+import { scoreBadge } from './score-badge.ts';
 import { neueBelegeAusMailZaehlen } from '../../../core/actions/mail-eingang.ts';
 import { herkunftSatz as mailHerkunftSatz, neueBelegeSatz } from '../../../core/mail-eingang/herkunft.ts';
 import { wrapButtonLabel } from '../widgets/responsive.ts';

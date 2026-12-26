@@ -37,13 +37,14 @@ import type { AppEntity } from '../entities.ts';
 import { prefillFromLastInvoice, prefillReason, type PrefillRecord } from '../../../core/invoices/e-rechnung/index.ts';
 import { herkunftSatz, suggestDokumentMuster } from '../../../core/dokumentregeln/regeln.ts';
 import { ACCOUNTING_CATEGORY_OPTIONS } from '../../../core/lib/select-field-constants.ts';
-import { BhGlossaryHelp, lernmodusOn } from '../widgets/glossary-help.ts';
+import { type BhGlossaryHelp, lernmodusOn } from '../widgets/glossary-help.ts';
 import { rechnungsartRow } from './rechnungsart-row.ts';
 import { markup } from './util.ts';
 import { parseGermanInput } from '../../../core/lib/parsing.ts';
 import { _, fmt } from '../i18n.ts';
 import { errorText } from '../error-text.ts';
 import { phoneDialogScroller, phoneSizeDialog } from '../widgets/responsive.ts';
+import Template from './beleg-metadaten-dialog.blp';
 
 /** Report the outcome; the caller toasts it and reloads. */
 export type MetadataResult = (message: string, changed: boolean) => void;
@@ -52,11 +53,8 @@ export type MetadataResult = (message: string, changed: boolean) => void;
 const NO_CATEGORY = '—';
 const CATEGORIES: readonly string[] = [NO_CATEGORY, ...ACCOUNTING_CATEGORY_OPTIONS];
 
-const DIRECTIONS: Array<{ id: 'incoming' | 'outgoing' | null; label: string }> = [
-    { id: null, label: '—' },
-    { id: 'incoming', label: _('Incoming (expense)') },
-    { id: 'outgoing', label: _('Outgoing (income)') },
-];
+/** What the direction picker's entries mean, in the order of the template. */
+const DIRECTIONS = [null, 'incoming', 'outgoing'] as const;
 
 /** `1.234,56` and `1234.56` both mean the same thing; empty means "not set". */
 function parseAmount(text: string): number | null | undefined {
@@ -73,38 +71,62 @@ function formatAmount(value: number | null): string {
 
 export class BhBelegMetadatenDialog extends Adw.Dialog {
     static {
-        GObject.registerClass({ GTypeName: 'BhBelegMetadatenDialog' }, this);
+        GObject.registerClass(
+            {
+                GTypeName: 'BhBelegMetadatenDialog',
+                Template,
+                InternalChildren: [
+                    'scroller',
+                    'identity',
+                    'title_row',
+                    'correspondent',
+                    'invoice_number',
+                    'created',
+                    'direction',
+                    'document_type',
+                    'category',
+                    'also_in',
+                    'rule_help',
+                    'origin_row',
+                    'remember',
+                    'kind_group',
+                    'rate',
+                    'net',
+                    'vat',
+                    'gross',
+                    'banner',
+                ],
+            },
+            this,
+        );
     }
+
+    declare private _scroller: Gtk.ScrolledWindow;
+    declare private _identity: Adw.PreferencesGroup;
+    declare private _title_row: Adw.EntryRow;
+    declare private _correspondent: Adw.EntryRow;
+    declare private _invoice_number: Adw.EntryRow;
+    declare private _created: Adw.EntryRow;
+    declare private _direction: Adw.ComboRow;
+    declare private _document_type: Adw.EntryRow;
+    declare private _category: Adw.ComboRow;
+    declare private _also_in: Adw.ActionRow;
+    declare private _rule_help: BhGlossaryHelp;
+    declare private _origin_row: Adw.ActionRow;
+    declare private _remember: Adw.SwitchRow;
+    declare private _kind_group: Adw.PreferencesGroup;
+    declare private _rate: Adw.ComboRow;
+    declare private _net: Adw.EntryRow;
+    declare private _vat: Adw.EntryRow;
+    declare private _gross: Adw.EntryRow;
+    declare private _banner: Adw.Banner;
 
     private readonly doc: DmsDocument;
     private readonly entity: AppEntity;
     private readonly done: MetadataResult;
     private readonly history: readonly PrefillRecord[];
-
-    // NOT `title`: Adw.Dialog already has a string property of that name and the override is a
-    // type error — the sort that only surfaces once someone subclasses.
-    private readonly titleRow = new Adw.EntryRow({ title: _('Title') });
-    private readonly correspondent = new Adw.EntryRow({ title: _('Correspondent') });
-    private readonly invoiceNumber = new Adw.EntryRow({ title: _('Invoice number') });
-    private readonly created = new Adw.EntryRow({ title: _('Date (YYYY-MM-DD)') });
-    private readonly direction: Adw.ComboRow;
-    private readonly documentType = new Adw.EntryRow({ title: _('Document type') });
-    private readonly category: Adw.ComboRow;
     /** The picker's entries; a category outside the SKR03 list (typed into a rule) is kept, not blanked. */
     private readonly categories: readonly string[];
-    private readonly remember = new Adw.SwitchRow({
-        title: _('Remember as rule'),
-        subtitle: _(
-            'Future receipts from this correspondent get document type, category and direction automatically — without AI.',
-        ),
-    });
-    private readonly net = new Adw.EntryRow({ title: _('Net') });
-    private readonly vat = new Adw.EntryRow({ title: 'USt' });
-    private readonly gross = new Adw.EntryRow({ title: _('Gross') });
-    private readonly rate: Adw.ComboRow;
-    private readonly banner = new Adw.Banner({ revealed: false });
-
-    private readonly narrowSource: Gtk.Widget;
 
     constructor(
         doc: DmsDocument,
@@ -118,168 +140,51 @@ export class BhBelegMetadatenDialog extends Adw.Dialog {
         this.entity = entity;
         this.history = history;
         this.done = done;
-        this.narrowSource = narrowSource ?? this;
-
-        this.direction = new Adw.ComboRow({
-            title: _('Direction'),
-            model: Gtk.StringList.new(DIRECTIONS.map((d) => d.label)),
-        });
         this.categories =
             doc.category && !CATEGORIES.includes(doc.category) ? [...CATEGORIES, doc.category] : CATEGORIES;
-        this.category = new Adw.ComboRow({
-            title: _('Category'),
-            model: Gtk.StringList.new([...this.categories]),
-        });
-        this.rate = new Adw.ComboRow({
-            title: _('Tax rate'),
-            subtitle: _('Complete fills in the other two from one figure'),
-            model: Gtk.StringList.new(VAT_RATES.map((r) => `${Math.round(r * 100)} %`)),
-        });
-        this.rate.set_selected(VAT_RATES.indexOf(0.19));
+        this._category.set_model(Gtk.StringList.new([...this.categories]));
+        this._rate.set_model(Gtk.StringList.new(VAT_RATES.map((r) => `${Math.round(r * 100)} %`)));
+        this._rate.set_selected(VAT_RATES.indexOf(0.19));
 
-        this.set_title(_('Edit receipt'));
-        this.set_content_width(540);
-        this.set_content_height(800);
-        this.set_child(this.build());
+        this.describe(doc);
         this.fillFrom(doc);
         this.applyPrefill(doc);
-        phoneSizeDialog(this, 800, this.narrowSource);
+        phoneDialogScroller(this._scroller, narrowSource ?? this);
+        phoneSizeDialog(this, 800, narrowSource ?? this);
     }
 
-    // ── Layout ────────────────────────────────────────────────────────────────────────────────
-
-    private build(): Gtk.Widget {
-        const toolbar = new Adw.ToolbarView();
-        toolbar.add_top_bar(new Adw.HeaderBar());
-
-        const box = new Gtk.Box({
-            orientation: Gtk.Orientation.VERTICAL,
-            spacing: 18,
-            marginTop: 12,
-            marginBottom: 12,
-            marginStart: 16,
-            marginEnd: 16,
-        });
-
-        const identity = new Adw.PreferencesGroup({
-            title: _('Receipt'),
-            description: markup(this.doc.title ?? _('Untitled')),
-        });
-        identity.add(this.titleRow);
-        identity.add(this.correspondent);
-        identity.add(this.invoiceNumber);
-        identity.add(this.created);
-        identity.add(this.direction);
-        identity.add(this.documentType);
-        identity.add(this.category);
-        if (this.doc.alsoIn?.length) {
-            const row = new Adw.ActionRow({
-                title: _('Also in'),
-                subtitle: markup(entityNames(this.doc.alsoIn)),
-                cssClasses: ['property'],
-            });
-            identity.add(row);
+    /** What the app knows about the receipt besides its fields. */
+    private describe(doc: DmsDocument): void {
+        this._identity.set_description(markup(doc.title ?? _('Untitled')));
+        if (doc.alsoIn?.length) {
+            this._also_in.set_subtitle(markup(entityNames(doc.alsoIn)));
+            this._also_in.set_visible(true);
         }
-        box.append(identity);
-
-        box.append(this.ruleGroup());
-
-        const art = rechnungsartRow(this.doc);
-        if (art) {
-            const artGroup = new Adw.PreferencesGroup({ title: _('Invoice type') });
-            artGroup.add(art);
-            box.append(artGroup);
+        this._rule_help.setTerm('dokumentregel');
+        this._rule_help.setLernmodus(lernmodusOn());
+        // Dokumentregeln (Idee 11): where the fields came from, if a rule set them.
+        if (doc.ruleOrigin) {
+            this._origin_row.set_title(markup(herkunftSatz(doc.ruleOrigin)));
+            this._origin_row.set_visible(true);
         }
-
-        const amounts = new Adw.PreferencesGroup({
-            title: _('Amounts'),
-            description: _('Two figures are enough — the third is filled in. Comma as decimal separator.'),
-        });
-
-        // Rate + "ergänzen" FIRST, and the button as a suffix on the rate row rather than a
-        // trailing widget: at the window heights this dialog actually opens at, a button below
-        // three entry rows falls below the fold — the affordance that makes the form quick to fill
-        // was the one thing the user could not see.
-        const derive = new Gtk.Button({ label: _('Complete'), valign: Gtk.Align.CENTER });
-        derive.connect('clicked', () => this.onDerive());
-        this.rate.add_suffix(derive);
-        amounts.add(this.rate);
-
-        amounts.add(this.net);
-        amounts.add(this.vat);
-        amounts.add(this.gross);
-        box.append(amounts);
-        box.append(this.banner);
-
-        const scroller = new Gtk.ScrolledWindow({ hexpand: true, vexpand: true });
-        scroller.set_child(box);
-        phoneDialogScroller(scroller, this.narrowSource);
-        toolbar.set_content(scroller);
-
-        const bottom = new Gtk.Box({
-            orientation: Gtk.Orientation.HORIZONTAL,
-            spacing: 8,
-            marginTop: 10,
-            marginBottom: 12,
-            marginStart: 12,
-            marginEnd: 12,
-        });
-        const remove = new Gtk.Button({ label: _('Delete receipt'), hexpand: true, halign: Gtk.Align.START });
-        remove.add_css_class('destructive-action');
-        remove.add_css_class('pill');
-        remove.connect('clicked', () => void this.onDelete());
-        bottom.append(remove);
-        const save = new Gtk.Button({ label: _('Save') });
-        save.add_css_class('suggested-action');
-        save.add_css_class('pill');
-        save.connect('clicked', () => void this.onSave());
-        bottom.append(save);
-        toolbar.add_bottom_bar(bottom);
-
-        return toolbar;
-    }
-
-    /**
-     * Dokumentregeln (Idee 11): where the fields above came from, if a rule set them, and the switch
-     * that turns what is on screen into a rule for the next receipt of this sender.
-     */
-    private ruleGroup(): Gtk.Widget {
-        const group = new Adw.PreferencesGroup({ title: _('Rule') });
-        group.set_header_suffix(new BhGlossaryHelp('dokumentregel', lernmodusOn()));
-        const origin = this.doc.ruleOrigin;
-        if (origin) {
-            const row = new Adw.ActionRow({ title: markup(herkunftSatz(origin)) });
-            row.set_title_lines(0);
-            row.add_prefix(new Gtk.Image({ iconName: 'emblem-system-symbolic', cssClasses: ['dim-label'] }));
-            const undo = new Gtk.Button({
-                label: _('Revert'),
-                valign: Gtk.Align.CENTER,
-                tooltipText: _('Remove the rule’s values from this receipt'),
-            });
-            undo.connect('clicked', () => void this.onUndoRule());
-            row.add_suffix(undo);
-            group.add(row);
+        const kind = rechnungsartRow(doc);
+        if (kind) {
+            this._kind_group.add(kind);
+            this._kind_group.set_visible(true);
         }
-        group.add(this.remember);
-        return group;
     }
 
     private fillFrom(doc: DmsDocument): void {
-        this.documentType.set_text(doc.documentType ?? '');
-        this.category.set_selected(Math.max(0, this.categories.indexOf(doc.category ?? NO_CATEGORY)));
-        this.titleRow.set_text(doc.title ?? '');
-        this.correspondent.set_text(doc.correspondent ?? '');
-        this.invoiceNumber.set_text(doc.invoiceNumber ?? '');
-        this.created.set_text(doc.created ?? '');
-        this.direction.set_selected(
-            Math.max(
-                0,
-                DIRECTIONS.findIndex((d) => d.id === doc.direction),
-            ),
-        );
-        this.net.set_text(formatAmount(doc.net));
-        this.vat.set_text(formatAmount(doc.vat));
-        this.gross.set_text(formatAmount(doc.gross));
+        this._document_type.set_text(doc.documentType ?? '');
+        this._category.set_selected(Math.max(0, this.categories.indexOf(doc.category ?? NO_CATEGORY)));
+        this._title_row.set_text(doc.title ?? '');
+        this._correspondent.set_text(doc.correspondent ?? '');
+        this._invoice_number.set_text(doc.invoiceNumber ?? '');
+        this._created.set_text(doc.created ?? '');
+        this._direction.set_selected(Math.max(0, DIRECTIONS.indexOf(doc.direction ?? null)));
+        this._net.set_text(formatAmount(doc.net));
+        this._vat.set_text(formatAmount(doc.vat));
+        this._gross.set_text(formatAmount(doc.gross));
     }
 
     /**
@@ -294,21 +199,16 @@ export class BhBelegMetadatenDialog extends Adw.Dialog {
         if (prefill.vatRate != null && doc.net == null && doc.vat == null && doc.gross == null) {
             const index = VAT_RATES.findIndex((r) => Math.abs(r - prefill.vatRate!) < 0.001);
             if (index >= 0) {
-                this.rate.set_selected(index);
+                this._rate.set_selected(index);
                 parts.push(fmt(_('tax rate {rate} %'), { rate: Math.round(VAT_RATES[index] * 100) }));
             }
         }
         if (prefill.direction && doc.direction == null) {
-            this.direction.set_selected(
-                Math.max(
-                    0,
-                    DIRECTIONS.findIndex((d) => d.id === prefill.direction),
-                ),
-            );
+            this._direction.set_selected(Math.max(0, DIRECTIONS.indexOf(prefill.direction)));
             parts.push(prefill.direction === 'incoming' ? _('incoming') : _('outgoing'));
         }
         if (parts.length > 0) {
-            this.rate.set_subtitle(`${prefillReason(prefill, doc.correspondent)} (${parts.join(', ')})`);
+            this._rate.set_subtitle(`${prefillReason(prefill, doc.correspondent)} (${parts.join(', ')})`);
         }
     }
 
@@ -316,15 +216,15 @@ export class BhBelegMetadatenDialog extends Adw.Dialog {
 
     /** Null when a field is unparseable — the caller reports which one rather than saving a NaN. */
     private readAmounts(): { net: number | null; vat: number | null; gross: number | null } | null {
-        const net = parseAmount(this.net.get_text() ?? '');
-        const vat = parseAmount(this.vat.get_text() ?? '');
-        const gross = parseAmount(this.gross.get_text() ?? '');
+        const net = parseAmount(this._net.get_text() ?? '');
+        const vat = parseAmount(this._vat.get_text() ?? '');
+        const gross = parseAmount(this._gross.get_text() ?? '');
         if (net === undefined || vat === undefined || gross === undefined) return null;
         return { net, vat, gross };
     }
 
     private selectedCategory(): string | null {
-        const picked = this.categories[this.category.get_selected()];
+        const picked = this.categories[this._category.get_selected()];
         return picked && picked !== NO_CATEGORY ? picked : null;
     }
 
@@ -339,12 +239,12 @@ export class BhBelegMetadatenDialog extends Adw.Dialog {
             return value === '' ? null : value;
         };
         return {
-            title: text(this.titleRow),
-            correspondent: text(this.correspondent),
-            invoiceNumber: text(this.invoiceNumber),
-            created: text(this.created),
-            direction: DIRECTIONS[this.direction.get_selected()]?.id ?? null,
-            documentType: text(this.documentType),
+            title: text(this._title_row),
+            correspondent: text(this._correspondent),
+            invoiceNumber: text(this._invoice_number),
+            created: text(this._created),
+            direction: DIRECTIONS[this._direction.get_selected()] ?? null,
+            documentType: text(this._document_type),
             category: this.selectedCategory(),
             ...amounts,
         };
@@ -353,25 +253,25 @@ export class BhBelegMetadatenDialog extends Adw.Dialog {
     // ── Actions ───────────────────────────────────────────────────────────────────────────────
 
     /** Complete the missing figure(s) from what is there, using the chosen rate. */
-    private onDerive(): void {
+    private _onDerive(): void {
         const amounts = this.readAmounts();
         if (!amounts) {
             this.warn(_('Amount is not a number — please check (comma as decimal separator).'));
             return;
         }
-        const rate = VAT_RATES[this.rate.get_selected()] ?? 0.19;
+        const rate = VAT_RATES[this._rate.get_selected()] ?? 0.19;
         const derived = deriveAmounts(amounts, rate);
         if (derived.net === amounts.net && derived.vat === amounts.vat && derived.gross === amounts.gross) {
             this.warn(_('Not enough information — enter at least one amount.'));
             return;
         }
-        this.net.set_text(formatAmount(derived.net));
-        this.vat.set_text(formatAmount(derived.vat));
-        this.gross.set_text(formatAmount(derived.gross));
-        this.banner.set_revealed(false);
+        this._net.set_text(formatAmount(derived.net));
+        this._vat.set_text(formatAmount(derived.vat));
+        this._gross.set_text(formatAmount(derived.gross));
+        this._banner.set_revealed(false);
     }
 
-    private async onSave(): Promise<void> {
+    private async _onSave(): Promise<void> {
         const input = this.collect();
         if (!input) return;
 
@@ -388,7 +288,7 @@ export class BhBelegMetadatenDialog extends Adw.Dialog {
                 { entityId: this.entity.id, documentId: this.doc.id, patch: input },
                 { origin: 'desktop' },
             );
-            const message = this.remember.get_active() ? await this.rememberRule(input) : _('Receipt saved');
+            const message = this._remember.get_active() ? await this.rememberRule(input) : _('Receipt saved');
             this.done(message, true);
             this.close();
         } catch (err) {
@@ -396,7 +296,7 @@ export class BhBelegMetadatenDialog extends Adw.Dialog {
         }
     }
 
-    private async onDelete(): Promise<void> {
+    private async _onDelete(): Promise<void> {
         const title = this.doc.title ?? _('Untitled');
         const keptBy = this.doc.alsoIn ?? [];
         const confirmed = await confirmDialog(
@@ -467,7 +367,7 @@ export class BhBelegMetadatenDialog extends Adw.Dialog {
     }
 
     /** „Zurücknehmen": clear what the rule set on this receipt and say what applies then. */
-    private async onUndoRule(): Promise<void> {
+    private async _onUndoRule(): Promise<void> {
         try {
             const { satz } = (await runAction(
                 'undo_document_rule',
@@ -482,7 +382,7 @@ export class BhBelegMetadatenDialog extends Adw.Dialog {
     }
 
     private warn(message: string): void {
-        this.banner.set_title(markup(message));
-        this.banner.set_revealed(true);
+        this._banner.set_title(markup(message));
+        this._banner.set_revealed(true);
     }
 }

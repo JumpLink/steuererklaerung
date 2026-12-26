@@ -1,0 +1,50 @@
+using Gtk 4.0;
+using Adw 1;
+
+// One part of a split transaction. The last part takes the remainder and has a label instead of an entry.
+template $BhAufteilenTeilRow: Adw.ActionRow {
+  [suffix]
+  Gtk.DropDown category {
+    valign: center;
+    notify::selected => $_onChanged();
+  }
+
+  [suffix]
+  Gtk.DropDown vat_rate {
+    valign: center;
+    notify::selected => $_onChanged();
+  }
+
+  [suffix]
+  Gtk.Label remainder {
+    width-chars: 11;
+    xalign: 1;
+    visible: false;
+
+    styles [
+      "numeric",
+      "heading",
+    ]
+  }
+
+  [suffix]
+  Gtk.Entry amount {
+    placeholder-text: "0,00";
+    width-chars: 9;
+    xalign: 1;
+    valign: center;
+    input-purpose: number;
+    changed => $_onChanged();
+  }
+
+  [suffix]
+  Gtk.Button remove {
+    icon-name: "user-trash-symbolic";
+    valign: center;
+    clicked => $_onRemove();
+
+    styles [
+      "flat",
+    ]
+  }
+}

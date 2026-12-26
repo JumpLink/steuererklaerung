@@ -1,0 +1,16 @@
+using Gtk 4.0;
+using Adw 1;
+
+// Something to know, with an info icon before it.
+template $BhInfoRow: Adw.ActionRow {
+  title-lines: 1;
+
+  [prefix]
+  Gtk.Image {
+    icon-name: "dialog-information-symbolic";
+
+    styles [
+      "dim-label",
+    ]
+  }
+}

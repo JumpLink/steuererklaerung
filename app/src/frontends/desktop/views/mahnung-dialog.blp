@@ -1,0 +1,112 @@
+using Gtk 4.0;
+using Adw 1;
+
+// The draft of a payment reminder: read it, take it along, and say when it was sent.
+template $BhMahnungDialog: Adw.Dialog {
+  title: _("Draft payment reminder");
+  content-width: 640;
+  content-height: 720;
+
+  child: Adw.ToolbarView {
+    [top]
+    Adw.HeaderBar {}
+
+    content: Gtk.ScrolledWindow {
+      hscrollbar-policy: never;
+      vexpand: true;
+
+      child: Gtk.Box {
+        orientation: vertical;
+        spacing: 14;
+        margin-top: 12;
+        margin-bottom: 18;
+        margin-start: 18;
+        margin-end: 18;
+
+        Adw.PreferencesGroup invoice {
+          description: _("This is a draft. The app sends nothing — you copy the text or open it in your mail program. Only once you have sent it yourself do you mark the level as sent.");
+
+          Adw.ComboRow level {
+            title: _("Level");
+          }
+        }
+
+        Gtk.Label status {
+          xalign: 0;
+          wrap: true;
+
+          styles [
+            "dim-label",
+          ]
+        }
+
+        Gtk.Box {
+          orientation: vertical;
+          spacing: 12;
+          margin-top: 6;
+
+          styles [
+            "card",
+          ]
+
+          Gtk.Label subject {
+            xalign: 0;
+            wrap: true;
+            selectable: true;
+            margin-start: 14;
+            margin-end: 14;
+            margin-top: 14;
+
+            styles [
+              "heading",
+            ]
+          }
+
+          Gtk.Label text {
+            xalign: 0;
+            yalign: 0;
+            wrap: true;
+            selectable: true;
+            margin-start: 14;
+            margin-end: 14;
+            margin-bottom: 14;
+          }
+        }
+
+        Gtk.Box draft_actions {
+          spacing: 8;
+          halign: start;
+          sensitive: false;
+
+          Gtk.Button {
+            label: _("Copy");
+            clicked => $_onCopy();
+          }
+
+          Gtk.Button {
+            label: _("Save as text file");
+            clicked => $_onSaveFile();
+          }
+
+          Gtk.Button {
+            label: _("Open mail draft");
+            clicked => $_onMailDraft();
+          }
+        }
+
+        Gtk.Separator {}
+
+        Gtk.Button mark_sent {
+          label: _("Mark as sent");
+          halign: start;
+          sensitive: bind draft_actions.sensitive;
+          clicked => $_onMarkSent();
+
+          styles [
+            "suggested-action",
+          ]
+        }
+      };
+    };
+  };
+}
