@@ -54,10 +54,14 @@ import { BhMailVorlagenGroup } from './einstellungen/mail-vorlagen-group.ts';
 import { BhKinderGroup } from './einstellungen/kinder-group.ts';
 import { buildLandSteuerGroup } from './einstellungen/land-steuer.ts';
 import { BhKlassifizierungGroup } from './einstellungen/klassifizierung-group.ts';
-import { buildBetriebGroup, buildUstGroup } from './einstellungen/betrieb-ust.ts';
-import { buildAufgabeGroup, buildGewerbeGroup } from './einstellungen/gewerbe-aufgabe.ts';
-import { buildAnlagenGroup, buildPrivatanteileGroup, buildSonderbetriebGroup } from './einstellungen/abschluss.ts';
-import { buildVorsteuerOhneZahlungGroup } from './einstellungen/vorsteuer-ohne-zahlung.ts';
+import { BhAnlagenGroup } from './einstellungen/anlagen-group.ts';
+import { BhBetriebGroup } from './einstellungen/betrieb-group.ts';
+import { BhBetriebsaufgabeGroup } from './einstellungen/betriebsaufgabe-group.ts';
+import { BhGewerbeGroup } from './einstellungen/gewerbe-group.ts';
+import { BhPrivatanteileGroup } from './einstellungen/privatanteile-group.ts';
+import { BhSonderbetriebsausgabenGroup } from './einstellungen/sonderbetriebsausgaben-group.ts';
+import { BhUstGroup } from './einstellungen/ust-group.ts';
+import { BhVorsteuerOhneZahlungGroup } from './einstellungen/vorsteuer-ohne-zahlung-group.ts';
 import { BhAbzuegeGroup } from './einstellungen/abzuege-group.ts';
 import { BhEntlastungGroup } from './einstellungen/entlastung-group.ts';
 import { BhLohnGroup } from './einstellungen/lohn-group.ts';
@@ -435,20 +439,20 @@ export class BhEinstellungenView extends Adw.Bin {
             if (entity.hasElster) {
                 try {
                     const elster = loadElster(entity);
-                    this._entity_groups.append(buildBetriebGroup(this.host, entity, elster));
-                    this._entity_groups.append(buildUstGroup(this.host, entity, elster));
-                    this._entity_groups.append(buildGewerbeGroup(this.host, entity, elster));
-                    this._entity_groups.append(buildAnlagenGroup(this.host, entity, elster));
-                    this._entity_groups.append(buildPrivatanteileGroup(this.host, entity, elster));
-                    this._entity_groups.append(buildVorsteuerOhneZahlungGroup(this.host, entity, elster));
+                    this._entity_groups.append(new BhBetriebGroup(this.host, entity, elster));
+                    this._entity_groups.append(new BhUstGroup(this.host, entity, elster));
+                    this._entity_groups.append(new BhGewerbeGroup(this.host, entity, elster));
+                    this._entity_groups.append(new BhAnlagenGroup(this.host, entity, elster));
+                    this._entity_groups.append(new BhPrivatanteileGroup(this.host, entity, elster));
+                    this._entity_groups.append(new BhVorsteuerOhneZahlungGroup(this.host, entity, elster));
                     // The counterparty knowledge that classifies a booking with no receipt — the
                     // part of the app that stands in for the AI, and until now the one part of the
                     // config only a terminal or an agent could write.
                     this._entity_groups.append(new BhKlassifizierungGroup(this.host, entity, this));
-                    this._entity_groups.append(buildSonderbetriebGroup(this.host, entity, elster));
+                    this._entity_groups.append(new BhSonderbetriebsausgabenGroup(this.host, entity, elster));
                     // Last of the business blocks: it only applies to a year the business ENDED in,
                     // so it sits below the ones every year needs rather than above them.
-                    this._entity_groups.append(buildAufgabeGroup(this.host, entity, elster));
+                    this._entity_groups.append(new BhBetriebsaufgabeGroup(this.host, entity, elster));
                 } catch (err) {
                     this.banner(fmt(_('Could not read the ELSTER configuration: {error}'), { error: msg(err) }));
                 }

@@ -1,0 +1,36 @@
+using Gtk 4.0;
+using Adw 1;
+// What counts for the year in which the business ceased.
+template $BhBetriebsaufgabeGroup: Adw.PreferencesGroup {
+  title: _("Business cessation");
+  description: _(
+    "Only when the business ceases: the remaining fixed assets move into private assets at their fair value."
+  );
+
+  header-suffix: $BhGlossaryHelp help {};
+
+  Adw.EntryRow date {
+    title: _("Cessation date (YYYY-MM-DD)");
+    show-apply-button: true;
+    apply => $_onDate();
+  }
+
+  Adw.SpinRow costs {
+    title: _("Cessation costs (€)");
+    digits: 2;
+
+    adjustment: Gtk.Adjustment {
+      lower: 0;
+      upper: 100000000;
+      step-increment: 0.01;
+      page-increment: 100;
+    };
+  }
+
+  // The fair values go here, in front of the row below. An asset without one is withdrawn at its
+  // residual book value, which is a default and not a measurement.
+  Adw.ButtonRow add {
+    title: _("＋ Add fair value");
+    activated => $_onAdd();
+  }
+}

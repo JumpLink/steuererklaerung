@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eu.jumplink.Steuererklaerung\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/steuererklaerung/issues\n"
-"POT-Creation-Date: 2026-12-26 08:48+0100\n"
+"POT-Creation-Date: 2026-12-26 09:09+0100\n"
 "PO-Revision-Date: 2026-10-09 19:00+0200\n"
 "Last-Translator: Steuererklärung contributors\n"
 "Language-Team: German\n"
@@ -2464,7 +2464,7 @@ msgid "Refund"
 msgstr "Erstattung"
 
 #: src/core/actions/elster/wizard.ts:213
-#: src/frontends/desktop/views/einstellungen/gewerbe-aufgabe.ts:46
+#: src/frontends/desktop/views/einstellungen/gewerbe-group.blp:5
 msgid "Gewerbesteuer"
 msgstr "Gewerbesteuer"
 
@@ -3508,7 +3508,7 @@ msgstr ""
 "Der KI-Agent konnte nicht gestartet werden oder wurde unerwartet beendet."
 
 #: src/core/clients/llm/job-error.ts:65
-#: src/frontends/desktop/views/einstellungen-view.ts:202
+#: src/frontends/desktop/views/einstellungen-view.ts:206
 msgid "The assistant is not set up yet. Open it to begin."
 msgstr "Der Assistent ist noch nicht eingerichtet. Öffne ihn, um zu beginnen."
 
@@ -7236,7 +7236,7 @@ msgid "timer & unbilled hours"
 msgstr "Timer & offene Stunden"
 
 #: src/frontends/desktop/nav.ts:59
-#: src/frontends/desktop/views/einstellungen-view.ts:86
+#: src/frontends/desktop/views/einstellungen-view.ts:90
 #: src/frontends/desktop/views/kontakte-view.ts:179
 msgid "Contacts"
 msgstr "Kontakte"
@@ -7280,7 +7280,7 @@ msgid "customer · costs · result"
 msgstr "Kunde · Kosten · Ergebnis"
 
 #: src/frontends/desktop/nav.ts:79
-#: src/frontends/desktop/views/einstellungen-view.ts:87
+#: src/frontends/desktop/views/einstellungen-view.ts:91
 #: src/frontends/desktop/views/vertraege-view.blp:90
 msgid "Contracts"
 msgstr "Verträge"
@@ -7968,31 +7968,31 @@ msgid "Depreciable asset for the Anlage AVEÜR (straight-line AfA)."
 msgstr "Abschreibbares Anlagegut für die Anlage AVEÜR (lineare AfA)."
 
 #: src/frontends/desktop/views/anlagen-view.ts:312
-#: src/frontends/desktop/views/einstellungen/abschluss.ts:101
-#: src/frontends/desktop/views/einstellungen/abschluss.ts:197
-#: src/frontends/desktop/views/einstellungen/abschluss.ts:281
-#: src/frontends/desktop/views/einstellungen/vorsteuer-ohne-zahlung.ts:71
+#: src/frontends/desktop/views/einstellungen/anlagegut-row.blp:15
+#: src/frontends/desktop/views/einstellungen/privatanteil-row.blp:9
+#: src/frontends/desktop/views/einstellungen/sonderbetriebsausgabe-row.blp:17
+#: src/frontends/desktop/views/einstellungen/vorsteuer-ohne-zahlung-row.blp:15
 #: src/frontends/desktop/views/wiederkehrend-dialog.blp:49
 msgid "Designation"
 msgstr "Bezeichnung"
 
 #: src/frontends/desktop/views/anlagen-view.ts:314
-#: src/frontends/desktop/views/einstellungen/abschluss.ts:102
+#: src/frontends/desktop/views/einstellungen/anlagegut-row.blp:21
 msgid "Acquisition (YYYY-MM-DD)"
 msgstr "Anschaffung (JJJJ-MM-TT)"
 
 #: src/frontends/desktop/views/anlagen-view.ts:318
-#: src/frontends/desktop/views/einstellungen/abschluss.ts:103
+#: src/frontends/desktop/views/einstellungen/anlagegut-row.blp:27
 msgid "Acquisition cost AHK (€)"
 msgstr "Anschaffungskosten AHK (€)"
 
 #: src/frontends/desktop/views/anlagen-view.ts:323
-#: src/frontends/desktop/views/einstellungen/abschluss.ts:104
+#: src/frontends/desktop/views/einstellungen/anlagegut-row.blp:41
 msgid "Useful life (years)"
 msgstr "Nutzungsdauer (Jahre)"
 
 #: src/frontends/desktop/views/anlagen-view.ts:331
-#: src/frontends/desktop/views/einstellungen/abschluss.ts:105
+#: src/frontends/desktop/views/einstellungen/anlagegut-row.blp:54
 msgid "Residual book value at 01.01. (€)"
 msgstr "Restbuchwert 01.01. (€)"
 
@@ -8001,17 +8001,17 @@ msgid "Book value at the start of the year — in the year of acquisition = AHK"
 msgstr "Buchwert am Jahresanfang — im Anschaffungsjahr = AHK"
 
 #: src/frontends/desktop/views/anlagen-view.ts:341
-#: src/frontends/desktop/views/einstellungen/abschluss.ts:106
+#: src/frontends/desktop/views/einstellungen/anlagegut-row.blp:72
 msgid "Movable"
 msgstr "beweglich"
 
 #: src/frontends/desktop/views/anlagen-view.ts:341
-#: src/frontends/desktop/views/einstellungen/abschluss.ts:106
+#: src/frontends/desktop/views/einstellungen/anlagegut-row.blp:73
 msgid "Building"
 msgstr "Gebäude"
 
 #: src/frontends/desktop/views/anlagen-view.ts:342
-#: src/frontends/desktop/views/einstellungen/abschluss.ts:106
+#: src/frontends/desktop/views/einstellungen/anlagegut-row.blp:68
 #: src/frontends/desktop/views/kontakt-form-dialog.blp:31
 #: src/frontends/desktop/views/tx-detail-dialog.blp:93
 msgid "Type"
@@ -8163,7 +8163,7 @@ msgid "Bank call failed: {reason}"
 msgstr "Bankabruf fehlgeschlagen: {reason}"
 
 #: src/frontends/desktop/views/assistant-conversations.ts:29
-#: src/frontends/desktop/views/einstellungen-view.ts:304
+#: src/frontends/desktop/views/einstellungen-view.ts:308
 msgid "Conversations"
 msgstr "Gespräche"
 
@@ -8819,7 +8819,7 @@ msgid "Edit receipt"
 msgstr "Beleg bearbeiten"
 
 #: src/frontends/desktop/views/beleg-metadaten-dialog.blp:38
-#: src/frontends/desktop/views/einstellungen/vorsteuer-ohne-zahlung.ts:74
+#: src/frontends/desktop/views/einstellungen/vorsteuer-ohne-zahlung-row.blp:49
 #: src/frontends/desktop/views/tx-detail-dialog.blp:149
 msgid "Invoice number"
 msgstr "Rechnungsnummer"
@@ -8960,7 +8960,7 @@ msgstr ""
 "Datei bleibt erhalten bei: {others}."
 
 #: src/frontends/desktop/views/beleg-metadaten-dialog.ts:313
-#: src/frontends/desktop/views/einstellungen/gewerbe-aufgabe.ts:220
+#: src/frontends/desktop/views/einstellungen/gemeiner-wert-row.blp:61
 #: src/frontends/desktop/views/entity-dialogs.ts:108
 #: src/frontends/desktop/views/konten-view.ts:503
 #: src/frontends/desktop/views/projekt-detail-dialog.ts:170
@@ -9333,106 +9333,6 @@ msgstr "Prüfe, welche Paperless-Regel gegriffen hat"
 msgid "Paperless assignment not available"
 msgstr "Paperless-Zuordnung nicht verfügbar"
 
-#: src/frontends/desktop/views/einstellungen/abschluss.ts:70
-msgid "Fixed assets (AfA)"
-msgstr "Anlagegüter (AfA)"
-
-#: src/frontends/desktop/views/einstellungen/abschluss.ts:71
-msgid "Depreciable assets (straight-line AfA) for the Anlage AVEÜR."
-msgstr "Abschreibbare Wirtschaftsgüter (lineare AfA) für die Anlage AVEÜR."
-
-#: src/frontends/desktop/views/einstellungen/abschluss.ts:76
-msgid "＋ Add asset"
-msgstr "＋ Anlagegut hinzufügen"
-
-#: src/frontends/desktop/views/einstellungen/abschluss.ts:94
-#: src/frontends/desktop/views/einstellungen/abschluss.ts:108
-#: src/frontends/desktop/views/einstellungen/gewerbe-aufgabe.ts:182
-#: src/frontends/desktop/views/einstellungen/gewerbe-aufgabe.ts:184
-msgid "New asset"
-msgstr "Neues Anlagegut"
-
-#: src/frontends/desktop/views/einstellungen/abschluss.ts:100
-msgid "Key (id)"
-msgstr "Kennung (id)"
-
-#: src/frontends/desktop/views/einstellungen/abschluss.ts:109
-msgid "Remove asset"
-msgstr "Anlagegut entfernen"
-
-#: src/frontends/desktop/views/einstellungen/abschluss.ts:169
-msgid "Private shares"
-msgstr "Privatanteile"
-
-#: src/frontends/desktop/views/einstellungen/abschluss.ts:170
-msgid "Gratuitous transfers — recognised as notional business income."
-msgstr "Unentgeltliche Wertabgaben — als fiktive Betriebseinnahme angesetzt."
-
-#: src/frontends/desktop/views/einstellungen/abschluss.ts:175
-msgid "＋ Add private share"
-msgstr "＋ Privatanteil hinzufügen"
-
-#: src/frontends/desktop/views/einstellungen/abschluss.ts:193
-#: src/frontends/desktop/views/einstellungen/abschluss.ts:201
-msgid "New private share"
-msgstr "Neuer Privatanteil"
-
-#: src/frontends/desktop/views/einstellungen/abschluss.ts:198
-#: src/frontends/desktop/views/einstellungen/vorsteuer-ohne-zahlung.ts:72
-msgid "Net (€)"
-msgstr "Netto (€)"
-
-#: src/frontends/desktop/views/einstellungen/abschluss.ts:199
-#: src/frontends/desktop/views/rechnung-position-row.blp:34
-msgid "VAT rate"
-msgstr "USt-Satz"
-
-#: src/frontends/desktop/views/einstellungen/abschluss.ts:202
-msgid "Remove private share"
-msgstr "Privatanteil entfernen"
-
-#: src/frontends/desktop/views/einstellungen/abschluss.ts:234
-msgid "Special partner expenses"
-msgstr "Sonderbetriebsausgaben"
-
-#: src/frontends/desktop/views/einstellungen/abschluss.ts:235
-msgid "Expenses of individual partners (e.g. a home office)."
-msgstr ""
-"Aufwendungen einzelner Gesellschafter (z. B. häusliches Arbeitszimmer)."
-
-#: src/frontends/desktop/views/einstellungen/abschluss.ts:241
-msgid "＋ Add special partner expense"
-msgstr "＋ Sonderbetriebsausgabe hinzufügen"
-
-#: src/frontends/desktop/views/einstellungen/abschluss.ts:244
-msgid ""
-"Expenses of individual partners — create the partners in the configuration "
-"first."
-msgstr ""
-"Aufwendungen einzelner Gesellschafter — erst Gesellschafter in der "
-"Konfiguration anlegen."
-
-#: src/frontends/desktop/views/einstellungen/abschluss.ts:265
-#: src/frontends/desktop/views/einstellungen/abschluss.ts:285
-msgid "New special partner expense"
-msgstr "Neue Sonderbetriebsausgabe"
-
-#: src/frontends/desktop/views/einstellungen/abschluss.ts:276
-msgid "Partner"
-msgstr "Gesellschafter"
-
-#: src/frontends/desktop/views/einstellungen/abschluss.ts:282
-#: src/frontends/desktop/views/laufende-kosten-view.ts:295
-#: src/frontends/desktop/views/vertrag-form-dialog.blp:53
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:275
-#: src/frontends/desktop/views/vertrag-labels.ts:159
-msgid "Amount (€)"
-msgstr "Betrag (€)"
-
-#: src/frontends/desktop/views/einstellungen/abschluss.ts:287
-msgid "Remove special partner expense"
-msgstr "Sonderbetriebsausgabe entfernen"
-
 #: src/frontends/desktop/views/einstellungen/abzuege-group.blp:5
 msgid ""
 "Amounts nobody reports — donations, medical costs, tradespeople, school fees."
@@ -9599,6 +9499,33 @@ msgstr "Sicherungen behalten"
 msgid "Older ones are deleted after each new backup"
 msgstr "Ältere werden nach jeder neuen Sicherung gelöscht"
 
+#: src/frontends/desktop/views/einstellungen/anlagegut-row.blp:5
+#: src/frontends/desktop/views/einstellungen/anlagegut-row.ts:71
+#: src/frontends/desktop/views/einstellungen/gemeiner-wert-row.blp:5
+#: src/frontends/desktop/views/einstellungen/gemeiner-wert-row.ts:71
+msgid "New asset"
+msgstr "Neues Anlagegut"
+
+#: src/frontends/desktop/views/einstellungen/anlagegut-row.blp:9
+msgid "Key (id)"
+msgstr "Kennung (id)"
+
+#: src/frontends/desktop/views/einstellungen/anlagegut-row.blp:81
+msgid "Remove asset"
+msgstr "Anlagegut entfernen"
+
+#: src/frontends/desktop/views/einstellungen/anlagen-group.blp:5
+msgid "Fixed assets (AfA)"
+msgstr "Anlagegüter (AfA)"
+
+#: src/frontends/desktop/views/einstellungen/anlagen-group.blp:6
+msgid "Depreciable assets (straight-line AfA) for the Anlage AVEÜR."
+msgstr "Abschreibbare Wirtschaftsgüter (lineare AfA) für die Anlage AVEÜR."
+
+#: src/frontends/desktop/views/einstellungen/anlagen-group.blp:12
+msgid "＋ Add asset"
+msgstr "＋ Anlagegut hinzufügen"
+
 #: src/frontends/desktop/views/einstellungen/bearbeiten-row.blp:9
 #: src/frontends/desktop/views/projekt-detail-dialog.blp:15
 #: src/frontends/desktop/views/rechnung-detail-dialog.ts:574
@@ -9760,15 +9687,15 @@ msgstr "Kategorie (SKR03, wie in der EÜR)"
 msgid "Outgoing (revenue)"
 msgstr "Ausgang (Einnahme)"
 
-#: src/frontends/desktop/views/einstellungen/betrieb-ust.ts:47
+#: src/frontends/desktop/views/einstellungen/betrieb-group.blp:5
 msgid "Business (master data)"
 msgstr "Betrieb (Stammdaten)"
 
-#: src/frontends/desktop/views/einstellungen/betrieb-ust.ts:48
+#: src/frontends/desktop/views/einstellungen/betrieb-group.blp:6
 msgid "Details for the Anlage EÜR / tax return."
 msgstr "Angaben für die Anlage-EÜR / Steuererklärung."
 
-#: src/frontends/desktop/views/einstellungen/betrieb-ust.ts:53
+#: src/frontends/desktop/views/einstellungen/betrieb-group.blp:9
 #: src/frontends/desktop/views/einstellungen/dms-invoicing.ts:250
 #: src/frontends/desktop/views/einstellungen/geraete.ts:185
 #: src/frontends/desktop/views/einstellungen/person-group.blp:8
@@ -9781,76 +9708,45 @@ msgstr "Angaben für die Anlage-EÜR / Steuererklärung."
 msgid "Name"
 msgstr "Name"
 
-#: src/frontends/desktop/views/einstellungen/betrieb-ust.ts:54
+#: src/frontends/desktop/views/einstellungen/betrieb-group.blp:15
 msgid "Street"
 msgstr "Straße"
 
-#: src/frontends/desktop/views/einstellungen/betrieb-ust.ts:55
+#: src/frontends/desktop/views/einstellungen/betrieb-group.blp:21
 msgid "House number"
 msgstr "Hausnummer"
 
-#: src/frontends/desktop/views/einstellungen/betrieb-ust.ts:56
+#: src/frontends/desktop/views/einstellungen/betrieb-group.blp:27
 #: src/frontends/desktop/views/einstellungen/dms-invoicing.ts:253
 msgid "Postcode"
 msgstr "PLZ"
 
-#: src/frontends/desktop/views/einstellungen/betrieb-ust.ts:57
+#: src/frontends/desktop/views/einstellungen/betrieb-group.blp:33
 #: src/frontends/desktop/views/einstellungen/dms-invoicing.ts:254
 msgid "City"
 msgstr "Ort"
 
-#: src/frontends/desktop/views/einstellungen/betrieb-ust.ts:58
+#: src/frontends/desktop/views/einstellungen/betrieb-group.blp:39
 msgid "Type of activity"
 msgstr "Art der Tätigkeit"
 
-#: src/frontends/desktop/views/einstellungen/betrieb-ust.ts:61
+#: src/frontends/desktop/views/einstellungen/betrieb-group.blp:46
 msgid "W-IdNr, 11 characters without -00001 (DE123456789)"
 msgstr "W-IdNr, 11-stellig ohne -00001 (DE123456789)"
 
-#: src/frontends/desktop/views/einstellungen/betrieb-ust.ts:62
+#: src/frontends/desktop/views/einstellungen/betrieb-group.blp:52
 msgid "USt-IdNr (DE123456789)"
 msgstr "USt-IdNr (DE123456789)"
 
-#: src/frontends/desktop/views/einstellungen/betrieb-ust.ts:66
+#: src/frontends/desktop/views/einstellungen/betrieb-group.blp:59
 msgid "Legal form"
 msgstr "Rechtsform"
 
-#: src/frontends/desktop/views/einstellungen/betrieb-ust.ts:69
+#: src/frontends/desktop/views/einstellungen/betrieb-group.blp:64
 msgid "Type of income"
 msgstr "Einkunftsart"
 
-#: src/frontends/desktop/views/einstellungen/betrieb-ust.ts:80
-msgid "Business opened on (YYYY-MM-DD)"
-msgstr "Betrieb eröffnet am (JJJJ-MM-TT)"
-
-#: src/frontends/desktop/views/einstellungen/betrieb-ust.ts:83
-msgid "The opening date must be YYYY-MM-DD, e.g. 2019-04-01."
-msgstr "Das Eröffnungsdatum muss JJJJ-MM-TT sein, z. B. 2019-04-01."
-
-#: src/frontends/desktop/views/einstellungen/betrieb-ust.ts:103
-#: src/frontends/desktop/views/setup-assistant.blp:135
-#: src/frontends/desktop/views/setup-assistant.blp:218
-#: src/frontends/desktop/views/setup-assistant.ts:71
-msgid "Sole proprietorship"
-msgstr "Einzelunternehmen"
-
-#: src/frontends/desktop/views/einstellungen/betrieb-ust.ts:114
-msgid "Agriculture and forestry"
-msgstr "Land- und Forstwirtschaft"
-
-#: src/frontends/desktop/views/einstellungen/betrieb-ust.ts:115
-msgid "Trade or business"
-msgstr "Gewerbebetrieb"
-
-#: src/frontends/desktop/views/einstellungen/betrieb-ust.ts:116
-msgid "Self-employment"
-msgstr "Selbständige Arbeit"
-
-#: src/frontends/desktop/views/einstellungen/betrieb-ust.ts:135
-msgid "Code {code}"
-msgstr "Code {code}"
-
-#: src/frontends/desktop/views/einstellungen/betrieb-ust.ts:171
+#: src/frontends/desktop/views/einstellungen/betrieb-group.blp:69
 #: src/frontends/desktop/views/setup-assistant.blp:150
 #: src/frontends/desktop/views/setup-assistant.blp:367
 #: src/frontends/desktop/views/setup-assistant.blp:371
@@ -9860,15 +9756,38 @@ msgstr "Code {code}"
 msgid "Tax number"
 msgstr "Steuernummer"
 
-#: src/frontends/desktop/views/einstellungen/betrieb-ust.ts:181
-msgid "Tax number not applied — {reason}"
-msgstr "Steuernummer nicht übernommen — {reason}"
+#: src/frontends/desktop/views/einstellungen/betrieb-group.blp:75
+msgid "Business opened on (YYYY-MM-DD)"
+msgstr "Betrieb eröffnet am (JJJJ-MM-TT)"
 
-#: src/frontends/desktop/views/einstellungen/betrieb-ust.ts:194
+#: src/frontends/desktop/views/einstellungen/betrieb-group.ts:27
+#: src/frontends/desktop/views/setup-assistant.blp:135
+#: src/frontends/desktop/views/setup-assistant.blp:218
+#: src/frontends/desktop/views/setup-assistant.ts:71
+msgid "Sole proprietorship"
+msgstr "Einzelunternehmen"
+
+#: src/frontends/desktop/views/einstellungen/betrieb-group.ts:38
+msgid "Agriculture and forestry"
+msgstr "Land- und Forstwirtschaft"
+
+#: src/frontends/desktop/views/einstellungen/betrieb-group.ts:39
+msgid "Trade or business"
+msgstr "Gewerbebetrieb"
+
+#: src/frontends/desktop/views/einstellungen/betrieb-group.ts:40
+msgid "Self-employment"
+msgstr "Selbständige Arbeit"
+
+#: src/frontends/desktop/views/einstellungen/betrieb-group.ts:53
+msgid "Code {code}"
+msgstr "Code {code}"
+
+#: src/frontends/desktop/views/einstellungen/betrieb-group.ts:132
 msgid "The postcode must have 5 digits."
 msgstr "PLZ muss 5-stellig sein."
 
-#: src/frontends/desktop/views/einstellungen/betrieb-ust.ts:201
+#: src/frontends/desktop/views/einstellungen/betrieb-group.ts:138
 msgid ""
 "The W-IdNr must be DE + 9 digits (11 characters) — ELSTER does not take the "
 "“-00001” suffix."
@@ -9876,60 +9795,45 @@ msgstr ""
 "W-IdNr muss DE + 9 Ziffern sein (11 Zeichen) — ELSTER nimmt das "
 "Unterscheidungsmerkmal „-00001\" nicht."
 
-#: src/frontends/desktop/views/einstellungen/betrieb-ust.ts:205
+#: src/frontends/desktop/views/einstellungen/betrieb-group.ts:144
 msgid "The USt-IdNr must be DE + 9 digits."
 msgstr "USt-IdNr muss DE + 9 Ziffern sein."
 
-#: src/frontends/desktop/views/einstellungen/betrieb-ust.ts:227
-#: src/frontends/desktop/views/setup-assistant.blp:319
-#: src/frontends/desktop/views/zeit-rechnung-dialog.ts:49
-#: data/eu.jumplink.Steuererklaerung.metainfo.xml:124
-msgid "VAT"
-msgstr "Umsatzsteuer"
+#: src/frontends/desktop/views/einstellungen/betrieb-group.ts:176
+msgid "Tax number not applied — {reason}"
+msgstr "Steuernummer nicht übernommen — {reason}"
 
-#: src/frontends/desktop/views/einstellungen/betrieb-ust.ts:230
-msgid "VAT prepayments already made (€)"
-msgstr "Bereits gezahlte USt-Vorauszahlungen (€)"
+#: src/frontends/desktop/views/einstellungen/betrieb-group.ts:189
+msgid "The opening date must be YYYY-MM-DD, e.g. 2019-04-01."
+msgstr "Das Eröffnungsdatum muss JJJJ-MM-TT sein, z. B. 2019-04-01."
 
-#: src/frontends/desktop/views/einstellungen/betrieb-ust.ts:237
-msgid "Taxation basis"
-msgstr "Versteuerungsart"
+#: src/frontends/desktop/views/einstellungen/betriebsaufgabe-group.blp:5
+msgid "Business cessation"
+msgstr "Betriebsaufgabe"
 
-#: src/frontends/desktop/views/einstellungen/betrieb-ust.ts:238
-msgid "Cash accounting (Ist)"
-msgstr "Ist-Versteuerung"
-
-#: src/frontends/desktop/views/einstellungen/betrieb-ust.ts:238
-msgid "Accrual accounting (Soll)"
-msgstr "Soll-Versteuerung"
-
-#: src/frontends/desktop/views/einstellungen/betrieb-ust.ts:247
-msgid "Test mode (ELSTER Testmerker)"
-msgstr "Test-Modus (ELSTER Testmerker)"
-
-#: src/frontends/desktop/views/einstellungen/betrieb-ust.ts:248
-msgid "Transmissions go to the ELSTER test server."
-msgstr "Übermittlungen gehen an den ELSTER-Testserver."
-
-#: src/frontends/desktop/views/einstellungen/betrieb-ust.ts:252
-msgid "VAT permanent deadline extension"
-msgstr "USt-Dauerfristverlängerung"
-
-#: src/frontends/desktop/views/einstellungen/betrieb-ust.ts:257
-msgid "Released from VAT returns"
-msgstr "Von Voranmeldungen befreit"
-
-#: src/frontends/desktop/views/einstellungen/betrieb-ust.ts:258
+#: src/frontends/desktop/views/einstellungen/betriebsaufgabe-group.blp:7
 msgid ""
-"The tax office released you (§ 18 (2) UStG): annual VAT return only, no VAT "
-"return deadlines."
+"Only when the business ceases: the remaining fixed assets move into private "
+"assets at their fair value."
 msgstr ""
-"Das Finanzamt hat dich befreit (§ 18 Abs. 2 UStG): nur die Jahreserklärung, "
-"keine Voranmeldungs-Fristen."
+"Nur bei Aufgabe des Betriebs: das restliche Anlagevermögen geht zum gemeinen "
+"Wert ins Privatvermögen."
 
-#: src/frontends/desktop/views/einstellungen/betrieb-ust.ts:264
-msgid "Deadline extension (months)"
-msgstr "Fristverlängerung (Monate)"
+#: src/frontends/desktop/views/einstellungen/betriebsaufgabe-group.blp:13
+msgid "Cessation date (YYYY-MM-DD)"
+msgstr "Aufgabedatum (JJJJ-MM-TT)"
+
+#: src/frontends/desktop/views/einstellungen/betriebsaufgabe-group.blp:19
+msgid "Cessation costs (€)"
+msgstr "Aufgabekosten (€)"
+
+#: src/frontends/desktop/views/einstellungen/betriebsaufgabe-group.blp:33
+msgid "＋ Add fair value"
+msgstr "＋ Gemeinen Wert hinzufügen"
+
+#: src/frontends/desktop/views/einstellungen/betriebsaufgabe-group.ts:68
+msgid "The cessation date must be YYYY-MM-DD, e.g. 2025-12-31."
+msgstr "Das Aufgabedatum muss JJJJ-MM-TT sein, z. B. 2025-12-31."
 
 #: src/frontends/desktop/views/einstellungen/dms-invoicing.ts:25
 msgid "Receipt management"
@@ -10147,6 +10051,34 @@ msgstr "Voraussichtlicher Entlastungsbetrag"
 msgid "Single-parent allowance (§24b) {year}"
 msgstr "Entlastungsbetrag für Alleinerziehende (§24b) {year}"
 
+#: src/frontends/desktop/views/einstellungen/gemeiner-wert-row.blp:9
+msgid "Asset ID"
+msgstr "Anlagegut-ID"
+
+#: src/frontends/desktop/views/einstellungen/gemeiner-wert-row.blp:15
+msgid "Fair value (€)"
+msgstr "Gemeiner Wert (€)"
+
+#: src/frontends/desktop/views/einstellungen/gemeiner-wert-row.blp:29
+msgid "Name of this part"
+msgstr "Bezeichnung dieses Teils"
+
+#: src/frontends/desktop/views/einstellungen/gemeiner-wert-row.blp:35
+msgid "Share of the book value (0 = whole asset)"
+msgstr "Anteil am Buchwert (0 = ganzes Wirtschaftsgut)"
+
+#: src/frontends/desktop/views/einstellungen/gemeiner-wert-row.blp:49
+msgid "Taken over by (partner ID)"
+msgstr "Übernommen von (Gesellschafter-ID)"
+
+#: src/frontends/desktop/views/einstellungen/gemeiner-wert-row.blp:55
+msgid "Into the partner’s own business"
+msgstr "In den eigenen Betrieb des Gesellschafters"
+
+#: src/frontends/desktop/views/einstellungen/gemeiner-wert-row.blp:56
+msgid "Realteilung: the book value carries over, no cessation gain"
+msgstr "Realteilung: Buchwert wird fortgeführt, kein Aufgabegewinn"
+
 #: src/frontends/desktop/views/einstellungen/geraete.ts:54
 msgid "The devices could not be read"
 msgstr "Die Geräte konnten nicht gelesen werden"
@@ -10220,7 +10152,7 @@ msgstr "Verworfen"
 #: src/frontends/desktop/views/einstellungen/geraete.ts:187
 #: src/frontends/desktop/views/einstellungen/geraete.ts:194
 #: src/frontends/desktop/views/einstellungen/geraete.ts:221
-#: src/frontends/desktop/views/einstellungen-view.ts:525
+#: src/frontends/desktop/views/einstellungen-view.ts:529
 #: src/frontends/desktop/views/filing-event-dialog.ts:123
 msgid "Saved"
 msgstr "Gespeichert"
@@ -10273,129 +10205,73 @@ msgstr "Gesperrt"
 msgid "That did not work"
 msgstr "Das hat nicht geklappt"
 
-#: src/frontends/desktop/views/einstellungen/gewerbe-aufgabe.ts:47
+#: src/frontends/desktop/views/einstellungen/gewerbe-group.blp:6
 msgid "The levying municipality and the Hebesatz for the GewSt 1 A."
 msgstr "Hebende Gemeinde und Hebesatz für die GewSt 1 A."
 
-#: src/frontends/desktop/views/einstellungen/gewerbe-aufgabe.ts:53
+#: src/frontends/desktop/views/einstellungen/gewerbe-group.blp:11
 msgid "Municipality"
 msgstr "Gemeinde"
 
-#: src/frontends/desktop/views/einstellungen/gewerbe-aufgabe.ts:58
+#: src/frontends/desktop/views/einstellungen/gewerbe-group.blp:16
 msgid "Official municipality key (AGS)"
 msgstr "Amtlicher Gemeindeschlüssel (AGS)"
 
-#: src/frontends/desktop/views/einstellungen/gewerbe-aufgabe.ts:61
+#: src/frontends/desktop/views/einstellungen/gewerbe-group.blp:22
+msgid "Hebesatz (%)"
+msgstr "Hebesatz (%)"
+
+#: src/frontends/desktop/views/einstellungen/gewerbe-group.blp:33
+msgid "Add-backs (§ 8 GewStG)"
+msgstr "Hinzurechnungen (§ 8 GewStG)"
+
+#: src/frontends/desktop/views/einstellungen/gewerbe-group.blp:34
+#: src/frontends/desktop/views/einstellungen/gewerbe-group.blp:87
+msgid "Only fill in if there were such items — otherwise 0."
+msgstr "Nur ausfüllen, wenn es solche Posten gab — sonst 0."
+
+#: src/frontends/desktop/views/einstellungen/gewerbe-group.blp:37
+msgid "Financing shares (consideration for debts, rents, licences)"
+msgstr "Finanzierungsanteile (Entgelte für Schulden, Mieten, Lizenzen)"
+
+#: src/frontends/desktop/views/einstellungen/gewerbe-group.blp:49
+msgid "Free-float dividends"
+msgstr "Streubesitzdividenden"
+
+#: src/frontends/desktop/views/einstellungen/gewerbe-group.blp:61
+msgid "Loss shares from partnerships"
+msgstr "Verlustanteile aus Personengesellschaften"
+
+#: src/frontends/desktop/views/einstellungen/gewerbe-group.blp:73
+msgid "Other add-backs"
+msgstr "Sonstige Hinzurechnungen"
+
+#: src/frontends/desktop/views/einstellungen/gewerbe-group.blp:86
+msgid "Reductions (§ 9 GewStG)"
+msgstr "Kürzungen (§ 9 GewStG)"
+
+#: src/frontends/desktop/views/einstellungen/gewerbe-group.blp:90
+msgid "Real property (1.2 % of the assessed value)"
+msgstr "Grundbesitz (1,2 % des Einheitswerts)"
+
+#: src/frontends/desktop/views/einstellungen/gewerbe-group.blp:102
+msgid "Profit shares from partnerships"
+msgstr "Gewinnanteile aus Personengesellschaften"
+
+#: src/frontends/desktop/views/einstellungen/gewerbe-group.blp:114
+msgid "Donations and membership dues"
+msgstr "Spenden und Mitgliedsbeiträge"
+
+#: src/frontends/desktop/views/einstellungen/gewerbe-group.blp:126
+msgid "Other reductions"
+msgstr "Sonstige Kürzungen"
+
+#: src/frontends/desktop/views/einstellungen/gewerbe-group.ts:93
 msgid ""
 "The AGS has 8 digits (e.g. 03459015). Leave it empty if it is not known."
 msgstr ""
 "Der AGS ist 8-stellig (z. B. 03459015). Leer lassen, wenn er nicht bekannt "
 "ist."
-
-#: src/frontends/desktop/views/einstellungen/gewerbe-aufgabe.ts:68
-msgid "Hebesatz (%)"
-msgstr "Hebesatz (%)"
-
-#: src/frontends/desktop/views/einstellungen/gewerbe-aufgabe.ts:74
-msgid "Add-backs (§ 8 GewStG)"
-msgstr "Hinzurechnungen (§ 8 GewStG)"
-
-#: src/frontends/desktop/views/einstellungen/gewerbe-aufgabe.ts:75
-#: src/frontends/desktop/views/einstellungen/gewerbe-aufgabe.ts:94
-msgid "Only fill in if there were such items — otherwise 0."
-msgstr "Nur ausfüllen, wenn es solche Posten gab — sonst 0."
-
-#: src/frontends/desktop/views/einstellungen/gewerbe-aufgabe.ts:78
-msgid "Financing shares (consideration for debts, rents, licences)"
-msgstr "Finanzierungsanteile (Entgelte für Schulden, Mieten, Lizenzen)"
-
-#: src/frontends/desktop/views/einstellungen/gewerbe-aufgabe.ts:79
-msgid "Free-float dividends"
-msgstr "Streubesitzdividenden"
-
-#: src/frontends/desktop/views/einstellungen/gewerbe-aufgabe.ts:80
-msgid "Loss shares from partnerships"
-msgstr "Verlustanteile aus Personengesellschaften"
-
-#: src/frontends/desktop/views/einstellungen/gewerbe-aufgabe.ts:81
-msgid "Other add-backs"
-msgstr "Sonstige Hinzurechnungen"
-
-#: src/frontends/desktop/views/einstellungen/gewerbe-aufgabe.ts:93
-msgid "Reductions (§ 9 GewStG)"
-msgstr "Kürzungen (§ 9 GewStG)"
-
-#: src/frontends/desktop/views/einstellungen/gewerbe-aufgabe.ts:97
-msgid "Real property (1.2 % of the assessed value)"
-msgstr "Grundbesitz (1,2 % des Einheitswerts)"
-
-#: src/frontends/desktop/views/einstellungen/gewerbe-aufgabe.ts:98
-msgid "Profit shares from partnerships"
-msgstr "Gewinnanteile aus Personengesellschaften"
-
-#: src/frontends/desktop/views/einstellungen/gewerbe-aufgabe.ts:99
-msgid "Donations and membership dues"
-msgstr "Spenden und Mitgliedsbeiträge"
-
-#: src/frontends/desktop/views/einstellungen/gewerbe-aufgabe.ts:100
-msgid "Other reductions"
-msgstr "Sonstige Kürzungen"
-
-#: src/frontends/desktop/views/einstellungen/gewerbe-aufgabe.ts:134
-msgid "Business cessation"
-msgstr "Betriebsaufgabe"
-
-#: src/frontends/desktop/views/einstellungen/gewerbe-aufgabe.ts:136
-msgid ""
-"Only when the business ceases: the remaining fixed assets move into private "
-"assets at their fair value."
-msgstr ""
-"Nur bei Aufgabe des Betriebs: das restliche Anlagevermögen geht zum gemeinen "
-"Wert ins Privatvermögen."
-
-#: src/frontends/desktop/views/einstellungen/gewerbe-aufgabe.ts:143
-msgid "Cessation date (YYYY-MM-DD)"
-msgstr "Aufgabedatum (JJJJ-MM-TT)"
-
-#: src/frontends/desktop/views/einstellungen/gewerbe-aufgabe.ts:146
-msgid "The cessation date must be YYYY-MM-DD, e.g. 2025-12-31."
-msgstr "Das Aufgabedatum muss JJJJ-MM-TT sein, z. B. 2025-12-31."
-
-#: src/frontends/desktop/views/einstellungen/gewerbe-aufgabe.ts:155
-msgid "Cessation costs (€)"
-msgstr "Aufgabekosten (€)"
-
-#: src/frontends/desktop/views/einstellungen/gewerbe-aufgabe.ts:183
-msgid "Asset ID"
-msgstr "Anlagegut-ID"
-
-#: src/frontends/desktop/views/einstellungen/gewerbe-aufgabe.ts:189
-msgid "Fair value (€)"
-msgstr "Gemeiner Wert (€)"
-
-#: src/frontends/desktop/views/einstellungen/gewerbe-aufgabe.ts:194
-msgid "Name of this part"
-msgstr "Bezeichnung dieses Teils"
-
-#: src/frontends/desktop/views/einstellungen/gewerbe-aufgabe.ts:197
-msgid "Share of the book value (0 = whole asset)"
-msgstr "Anteil am Buchwert (0 = ganzes Wirtschaftsgut)"
-
-#: src/frontends/desktop/views/einstellungen/gewerbe-aufgabe.ts:202
-msgid "Taken over by (partner ID)"
-msgstr "Übernommen von (Gesellschafter-ID)"
-
-#: src/frontends/desktop/views/einstellungen/gewerbe-aufgabe.ts:205
-msgid "Into the partner’s own business"
-msgstr "In den eigenen Betrieb des Gesellschafters"
-
-#: src/frontends/desktop/views/einstellungen/gewerbe-aufgabe.ts:206
-msgid "Realteilung: the book value carries over, no cessation gain"
-msgstr "Realteilung: Buchwert wird fortgeführt, kein Aufgabegewinn"
-
-#: src/frontends/desktop/views/einstellungen/gewerbe-aufgabe.ts:230
-msgid "＋ Add fair value"
-msgstr "＋ Gemeinen Wert hinzufügen"
 
 #: src/frontends/desktop/views/einstellungen/kind-dialog.blp:5
 msgid "Add child"
@@ -10481,8 +10357,8 @@ msgid "The Kindergeld claim is not a number."
 msgstr "Der Kindergeld-Anspruch ist keine Zahl."
 
 #: src/frontends/desktop/views/einstellungen/kind-dialog.ts:134
-#: src/frontends/desktop/views/einstellungen-view.ts:402
-#: src/frontends/desktop/views/einstellungen-view.ts:528
+#: src/frontends/desktop/views/einstellungen-view.ts:406
+#: src/frontends/desktop/views/einstellungen-view.ts:532
 #: src/frontends/desktop/views/projekt-zuordnen-dialog.ts:157
 #: src/frontends/desktop/views/regel-aus-auswahl-dialog.ts:217
 #: src/frontends/desktop/views/umbuchen-dialog.ts:191
@@ -10990,9 +10866,133 @@ msgstr "Kirchensteuersatz"
 msgid "The Steuer-IdNr must have 11 digits."
 msgstr "Steuer-IdNr muss 11-stellig sein."
 
+#: src/frontends/desktop/views/einstellungen/privatanteile-group.blp:5
+msgid "Private shares"
+msgstr "Privatanteile"
+
+#: src/frontends/desktop/views/einstellungen/privatanteile-group.blp:6
+msgid "Gratuitous transfers — recognised as notional business income."
+msgstr "Unentgeltliche Wertabgaben — als fiktive Betriebseinnahme angesetzt."
+
+#: src/frontends/desktop/views/einstellungen/privatanteile-group.blp:12
+msgid "＋ Add private share"
+msgstr "＋ Privatanteil hinzufügen"
+
+#: src/frontends/desktop/views/einstellungen/privatanteil-row.blp:5
+#: src/frontends/desktop/views/einstellungen/privatanteil-row.ts:67
+msgid "New private share"
+msgstr "Neuer Privatanteil"
+
+#: src/frontends/desktop/views/einstellungen/privatanteil-row.blp:15
+#: src/frontends/desktop/views/einstellungen/vorsteuer-ohne-zahlung-row.blp:21
+msgid "Net (€)"
+msgstr "Netto (€)"
+
+#: src/frontends/desktop/views/einstellungen/privatanteil-row.blp:29
+#: src/frontends/desktop/views/rechnung-position-row.blp:34
+msgid "VAT rate"
+msgstr "USt-Satz"
+
+#: src/frontends/desktop/views/einstellungen/privatanteil-row.blp:43
+msgid "Remove private share"
+msgstr "Privatanteil entfernen"
+
+#: src/frontends/desktop/views/einstellungen/sonderbetriebsausgaben-group.blp:5
+msgid "Special partner expenses"
+msgstr "Sonderbetriebsausgaben"
+
+#: src/frontends/desktop/views/einstellungen/sonderbetriebsausgaben-group.blp:6
+msgid "Expenses of individual partners (e.g. a home office)."
+msgstr ""
+"Aufwendungen einzelner Gesellschafter (z. B. häusliches Arbeitszimmer)."
+
+#: src/frontends/desktop/views/einstellungen/sonderbetriebsausgaben-group.blp:12
+msgid "＋ Add special partner expense"
+msgstr "＋ Sonderbetriebsausgabe hinzufügen"
+
+#: src/frontends/desktop/views/einstellungen/sonderbetriebsausgaben-group.ts:41
+msgid ""
+"Expenses of individual partners — create the partners in the configuration "
+"first."
+msgstr ""
+"Aufwendungen einzelner Gesellschafter — erst Gesellschafter in der "
+"Konfiguration anlegen."
+
+#: src/frontends/desktop/views/einstellungen/sonderbetriebsausgabe-row.blp:5
+#: src/frontends/desktop/views/einstellungen/sonderbetriebsausgabe-row.ts:78
+msgid "New special partner expense"
+msgstr "Neue Sonderbetriebsausgabe"
+
+#: src/frontends/desktop/views/einstellungen/sonderbetriebsausgabe-row.blp:9
+msgid "Partner"
+msgstr "Gesellschafter"
+
+#: src/frontends/desktop/views/einstellungen/sonderbetriebsausgabe-row.blp:23
+#: src/frontends/desktop/views/laufende-kosten-view.ts:295
+#: src/frontends/desktop/views/vertrag-form-dialog.blp:53
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:275
+#: src/frontends/desktop/views/vertrag-labels.ts:159
+msgid "Amount (€)"
+msgstr "Betrag (€)"
+
+#: src/frontends/desktop/views/einstellungen/sonderbetriebsausgabe-row.blp:37
+msgid "Remove special partner expense"
+msgstr "Sonderbetriebsausgabe entfernen"
+
 #: src/frontends/desktop/views/einstellungen/suchtext-row.blp:10
 msgid "Remove entry — changes the classification of years already booked"
 msgstr "Eintrag entfernen — ändert die Einordnung bereits gebuchter Jahre"
+
+#: src/frontends/desktop/views/einstellungen/ust-group.blp:5
+#: src/frontends/desktop/views/setup-assistant.blp:319
+#: src/frontends/desktop/views/zeit-rechnung-dialog.ts:49
+#: data/eu.jumplink.Steuererklaerung.metainfo.xml:124
+msgid "VAT"
+msgstr "Umsatzsteuer"
+
+#: src/frontends/desktop/views/einstellungen/ust-group.blp:10
+msgid "VAT prepayments already made (€)"
+msgstr "Bereits gezahlte USt-Vorauszahlungen (€)"
+
+#: src/frontends/desktop/views/einstellungen/ust-group.blp:22
+msgid "Taxation basis"
+msgstr "Versteuerungsart"
+
+#: src/frontends/desktop/views/einstellungen/ust-group.blp:26
+msgid "Cash accounting (Ist)"
+msgstr "Ist-Versteuerung"
+
+#: src/frontends/desktop/views/einstellungen/ust-group.blp:27
+msgid "Accrual accounting (Soll)"
+msgstr "Soll-Versteuerung"
+
+#: src/frontends/desktop/views/einstellungen/ust-group.blp:33
+msgid "Test mode (ELSTER Testmerker)"
+msgstr "Test-Modus (ELSTER Testmerker)"
+
+#: src/frontends/desktop/views/einstellungen/ust-group.blp:34
+msgid "Transmissions go to the ELSTER test server."
+msgstr "Übermittlungen gehen an den ELSTER-Testserver."
+
+#: src/frontends/desktop/views/einstellungen/ust-group.blp:38
+msgid "VAT permanent deadline extension"
+msgstr "USt-Dauerfristverlängerung"
+
+#: src/frontends/desktop/views/einstellungen/ust-group.blp:42
+msgid "Released from VAT returns"
+msgstr "Von Voranmeldungen befreit"
+
+#: src/frontends/desktop/views/einstellungen/ust-group.blp:43
+msgid ""
+"The tax office released you (§ 18 (2) UStG): annual VAT return only, no VAT "
+"return deadlines."
+msgstr ""
+"Das Finanzamt hat dich befreit (§ 18 Abs. 2 UStG): nur die Jahreserklärung, "
+"keine Voranmeldungs-Fristen."
+
+#: src/frontends/desktop/views/einstellungen/ust-group.blp:47
+msgid "Deadline extension (months)"
+msgstr "Fristverlängerung (Monate)"
 
 #
 #: src/frontends/desktop/views/einstellungen-view.blp:32
@@ -11069,93 +11069,93 @@ msgstr "MCP-Tool-Gruppen"
 msgid "Which groups are visible to the outside."
 msgstr "Welche Gruppen nach außen sichtbar sind."
 
-#: src/frontends/desktop/views/einstellungen-view.ts:77
+#: src/frontends/desktop/views/einstellungen-view.ts:81
 msgid "Documents (DMS)"
 msgstr "Dokumente (DMS)"
 
-#: src/frontends/desktop/views/einstellungen-view.ts:80
+#: src/frontends/desktop/views/einstellungen-view.ts:84
 msgctxt "MCP tool group"
 msgid "Transactions"
 msgstr "Transaktionen"
 
-#: src/frontends/desktop/views/einstellungen-view.ts:81
+#: src/frontends/desktop/views/einstellungen-view.ts:85
 msgctxt "auto-matching"
 msgid "Matching"
 msgstr "Abgleich"
 
-#: src/frontends/desktop/views/einstellungen-view.ts:82
+#: src/frontends/desktop/views/einstellungen-view.ts:86
 msgid "Document workflow"
 msgstr "Dokument-Workflow"
 
-#: src/frontends/desktop/views/einstellungen-view.ts:85
+#: src/frontends/desktop/views/einstellungen-view.ts:89
 msgid "Invoices (self)"
 msgstr "Rechnungen (self)"
 
-#: src/frontends/desktop/views/einstellungen-view.ts:88
+#: src/frontends/desktop/views/einstellungen-view.ts:92
 msgctxt "MCP tool group"
 msgid "Workspace & settings"
 msgstr "Arbeitsbereich & Einstellungen"
 
-#: src/frontends/desktop/views/einstellungen-view.ts:89
+#: src/frontends/desktop/views/einstellungen-view.ts:93
 msgctxt "MCP tool group"
 msgid "Projects & time tracking"
 msgstr "Projekte & Zeiterfassung"
 
-#: src/frontends/desktop/views/einstellungen-view.ts:90
+#: src/frontends/desktop/views/einstellungen-view.ts:94
 msgctxt "MCP tool group"
 msgid "ELSTER filing"
 msgstr "ELSTER-Abgabe"
 
-#: src/frontends/desktop/views/einstellungen-view.ts:91
+#: src/frontends/desktop/views/einstellungen-view.ts:95
 msgctxt "MCP tool group"
 msgid "Financing & budget"
 msgstr "Finanzierung & Budget"
 
-#: src/frontends/desktop/views/einstellungen-view.ts:190
+#: src/frontends/desktop/views/einstellungen-view.ts:194
 msgid "Connection"
 msgstr "Verbindung"
 
-#: src/frontends/desktop/views/einstellungen-view.ts:195
+#: src/frontends/desktop/views/einstellungen-view.ts:199
 msgid "Looking …"
 msgstr "Es wird nachgesehen …"
 
-#: src/frontends/desktop/views/einstellungen-view.ts:200
+#: src/frontends/desktop/views/einstellungen-view.ts:204
 msgid "An AI provider is connected."
 msgstr "Ein KI-Anbieter ist verbunden."
 
-#: src/frontends/desktop/views/einstellungen-view.ts:201
+#: src/frontends/desktop/views/einstellungen-view.ts:205
 msgid "No AI provider is connected yet. Open the assistant to connect one."
 msgstr ""
 "Es ist noch kein KI-Anbieter verbunden. Öffne den Assistenten, um einen zu "
 "verbinden."
 
-#: src/frontends/desktop/views/einstellungen-view.ts:203
+#: src/frontends/desktop/views/einstellungen-view.ts:207
 msgid "Not tested yet."
 msgstr "Noch nicht geprüft."
 
-#: src/frontends/desktop/views/einstellungen-view.ts:209
-#: src/frontends/desktop/views/einstellungen-view.ts:221
+#: src/frontends/desktop/views/einstellungen-view.ts:213
+#: src/frontends/desktop/views/einstellungen-view.ts:225
 msgid "Test connection"
 msgstr "Verbindung testen"
 
-#: src/frontends/desktop/views/einstellungen-view.ts:210
+#: src/frontends/desktop/views/einstellungen-view.ts:214
 msgid "Asks the AI a tiny question, which may cost a fraction of a cent."
 msgstr ""
 "Stellt der KI eine winzige Frage, was den Bruchteil eines Cents kosten kann."
 
-#: src/frontends/desktop/views/einstellungen-view.ts:214
+#: src/frontends/desktop/views/einstellungen-view.ts:218
 msgid "Testing …"
 msgstr "Teste …"
 
-#: src/frontends/desktop/views/einstellungen-view.ts:256
+#: src/frontends/desktop/views/einstellungen-view.ts:260
 msgid "Settings not available: {error}"
 msgstr "Einstellungen nicht verfügbar: {error}"
 
-#: src/frontends/desktop/views/einstellungen-view.ts:263
+#: src/frontends/desktop/views/einstellungen-view.ts:267
 msgid "Learning mode"
 msgstr "Lernmodus"
 
-#: src/frontends/desktop/views/einstellungen-view.ts:264
+#: src/frontends/desktop/views/einstellungen-view.ts:268
 msgid ""
 "Shows a “?” next to technical terms — Overview, Reports, USt-VA (VAT return) "
 "and the master data"
@@ -11163,103 +11163,103 @@ msgstr ""
 "Blendet neben Fachbegriffen ein „?\" ein — Übersicht, Auswertungen, USt-VA "
 "und die Stammdaten"
 
-#: src/frontends/desktop/views/einstellungen-view.ts:273
+#: src/frontends/desktop/views/einstellungen-view.ts:277
 msgid "Sync automatically"
 msgstr "Automatisch abgleichen"
 
-#: src/frontends/desktop/views/einstellungen-view.ts:274
+#: src/frontends/desktop/views/einstellungen-view.ts:278
 msgid "At start-up and then at fixed intervals, without blocking the view"
 msgstr ""
 "Beim Start und danach in festen Abständen, ohne die Ansicht zu blockieren"
 
-#: src/frontends/desktop/views/einstellungen-view.ts:282
+#: src/frontends/desktop/views/einstellungen-view.ts:286
 msgid "Invoices (Qonto)"
 msgstr "Rechnungen (Qonto)"
 
-#: src/frontends/desktop/views/einstellungen-view.ts:282
-#: src/frontends/desktop/views/einstellungen-view.ts:284
+#: src/frontends/desktop/views/einstellungen-view.ts:286
+#: src/frontends/desktop/views/einstellungen-view.ts:288
 msgid "Minutes, at least 5; 0 = off"
 msgstr "Minuten, mindestens 5; 0 = aus"
 
-#: src/frontends/desktop/views/einstellungen-view.ts:283
+#: src/frontends/desktop/views/einstellungen-view.ts:287
 msgid "Transactions (Qonto)"
 msgstr "Buchungen (Qonto)"
 
-#: src/frontends/desktop/views/einstellungen-view.ts:283
+#: src/frontends/desktop/views/einstellungen-view.ts:287
 msgid "Minutes, at least 15 (rate limit); 0 = off"
 msgstr "Minuten, mindestens 15 (Ratenlimit); 0 = aus"
 
-#: src/frontends/desktop/views/einstellungen-view.ts:284
+#: src/frontends/desktop/views/einstellungen-view.ts:288
 msgid "Receipts (Paperless)"
 msgstr "Belege (Paperless)"
 
-#: src/frontends/desktop/views/einstellungen-view.ts:296
+#: src/frontends/desktop/views/einstellungen-view.ts:300
 msgid "AI providers"
 msgstr "KI-Anbieter"
 
-#: src/frontends/desktop/views/einstellungen-view.ts:297
+#: src/frontends/desktop/views/einstellungen-view.ts:301
 msgid "Connect one, or remove one you no longer want to use"
 msgstr ""
 "Einen verbinden oder einen entfernen, den du nicht mehr benutzen willst"
 
-#: src/frontends/desktop/views/einstellungen-view.ts:305
+#: src/frontends/desktop/views/einstellungen-view.ts:309
 msgid "Read or delete what you have asked so far"
 msgstr "Lies oder lösche, was du bisher gefragt hast"
 
-#: src/frontends/desktop/views/einstellungen-view.ts:312
+#: src/frontends/desktop/views/einstellungen-view.ts:316
 msgid "MCP server for external agents"
 msgstr "MCP-Server für externe Agenten"
 
-#: src/frontends/desktop/views/einstellungen-view.ts:313
+#: src/frontends/desktop/views/einstellungen-view.ts:317
 msgid "Claude, Cursor, VS Code … — your own client, connected to this app"
 msgstr ""
 "Claude, Cursor, VS Code … — dein eigener Client, verbunden mit dieser App"
 
-#: src/frontends/desktop/views/einstellungen-view.ts:322
+#: src/frontends/desktop/views/einstellungen-view.ts:326
 msgid "Allow writing tools"
 msgstr "Schreibende Tools erlauben"
 
-#: src/frontends/desktop/views/einstellungen-view.ts:323
+#: src/frontends/desktop/views/einstellungen-view.ts:327
 msgid "Expose mutating MCP tools (default: read-only)"
 msgstr "Mutierende MCP-Tools nach außen öffnen (Standard: nur lesen)"
 
-#: src/frontends/desktop/views/einstellungen-view.ts:330
+#: src/frontends/desktop/views/einstellungen-view.ts:334
 msgid "Connect an external agent …"
 msgstr "Externen Agenten verbinden …"
 
-#: src/frontends/desktop/views/einstellungen-view.ts:347
+#: src/frontends/desktop/views/einstellungen-view.ts:351
 msgid "Ask only before big steps"
 msgstr "Nur vor großen Schritten fragen"
 
-#: src/frontends/desktop/views/einstellungen-view.ts:348
+#: src/frontends/desktop/views/einstellungen-view.ts:352
 msgid "Ask before every change"
 msgstr "Vor jeder Änderung fragen"
 
-#: src/frontends/desktop/views/einstellungen-view.ts:349
+#: src/frontends/desktop/views/einstellungen-view.ts:353
 msgid "Read only — no changes at all"
 msgstr "Nur lesen — keinerlei Änderungen"
 
-#: src/frontends/desktop/views/einstellungen-view.ts:350
+#: src/frontends/desktop/views/einstellungen-view.ts:354
 msgid "Never ask"
 msgstr "Ohne Rückfrage"
 
-#: src/frontends/desktop/views/einstellungen-view.ts:353
+#: src/frontends/desktop/views/einstellungen-view.ts:357
 msgid "May change things"
 msgstr "Darf Dinge ändern"
 
-#: src/frontends/desktop/views/einstellungen-view.ts:430
+#: src/frontends/desktop/views/einstellungen-view.ts:434
 msgid "Could not read connections: {error}"
 msgstr "Anbindungen nicht lesbar: {error}"
 
-#: src/frontends/desktop/views/einstellungen-view.ts:453
+#: src/frontends/desktop/views/einstellungen-view.ts:457
 msgid "Could not read the ELSTER configuration: {error}"
 msgstr "ELSTER-Konfiguration nicht lesbar: {error}"
 
-#: src/frontends/desktop/views/einstellungen-view.ts:477
+#: src/frontends/desktop/views/einstellungen-view.ts:481
 msgid "Could not read the ESt (income tax) configuration: {error}"
 msgstr "ESt-Konfiguration nicht lesbar: {error}"
 
-#: src/frontends/desktop/views/einstellungen-view.ts:508
+#: src/frontends/desktop/views/einstellungen-view.ts:512
 msgid ""
 "The configuration was changed from outside in the meantime (CLI, MCP or a "
 "second window). The view is reloaded — please repeat the input."
@@ -11300,12 +11300,12 @@ msgstr "Arbeitgeberzuschuss"
 msgid "Insurance contributions {year}"
 msgstr "Vorsorgeaufwendungen {year}"
 
-#: src/frontends/desktop/views/einstellungen/vorsteuer-ohne-zahlung.ts:44
+#: src/frontends/desktop/views/einstellungen/vorsteuer-ohne-zahlung-group.blp:5
 #: src/frontends/desktop/views/ustva-view.ts:181
 msgid "Input VAT without payment"
 msgstr "Vorsteuer ohne Zahlung"
 
-#: src/frontends/desktop/views/einstellungen/vorsteuer-ohne-zahlung.ts:45
+#: src/frontends/desktop/views/einstellungen/vorsteuer-ohne-zahlung-group.blp:6
 msgid ""
 "Invoices settled by offset — deductible when service and invoice are "
 "received."
@@ -11313,28 +11313,28 @@ msgstr ""
 "Durch Verrechnung beglichene Rechnungen — abziehbar, sobald Leistung und "
 "Rechnung vorliegen."
 
-#: src/frontends/desktop/views/einstellungen/vorsteuer-ohne-zahlung.ts:48
+#: src/frontends/desktop/views/einstellungen/vorsteuer-ohne-zahlung-group.blp:9
 msgid "＋ Add invoice without payment"
 msgstr "＋ Rechnung ohne Zahlung hinzufügen"
 
-#: src/frontends/desktop/views/einstellungen/vorsteuer-ohne-zahlung.ts:66
-#: src/frontends/desktop/views/einstellungen/vorsteuer-ohne-zahlung.ts:78
+#: src/frontends/desktop/views/einstellungen/vorsteuer-ohne-zahlung-row.blp:5
+#: src/frontends/desktop/views/einstellungen/vorsteuer-ohne-zahlung-row.ts:68
 msgid "New invoice without payment"
 msgstr "Neue Rechnung ohne Zahlung"
 
-#: src/frontends/desktop/views/einstellungen/vorsteuer-ohne-zahlung.ts:70
+#: src/frontends/desktop/views/einstellungen/vorsteuer-ohne-zahlung-row.blp:9
 msgid "Invoice received (YYYY-MM-DD)"
 msgstr "Rechnungseingang (JJJJ-MM-TT)"
 
-#: src/frontends/desktop/views/einstellungen/vorsteuer-ohne-zahlung.ts:73
+#: src/frontends/desktop/views/einstellungen/vorsteuer-ohne-zahlung-row.blp:35
 msgid "Input VAT (€)"
 msgstr "Vorsteuer (€)"
 
-#: src/frontends/desktop/views/einstellungen/vorsteuer-ohne-zahlung.ts:75
+#: src/frontends/desktop/views/einstellungen/vorsteuer-ohne-zahlung-row.blp:55
 msgid "Document ID"
 msgstr "Dokument-ID"
 
-#: src/frontends/desktop/views/einstellungen/vorsteuer-ohne-zahlung.ts:80
+#: src/frontends/desktop/views/einstellungen/vorsteuer-ohne-zahlung-row.blp:61
 msgid "Remove invoice without payment"
 msgstr "Rechnung ohne Zahlung entfernen"
 
