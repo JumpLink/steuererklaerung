@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eu.jumplink.Steuererklaerung\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/steuererklaerung/issues\n"
-"POT-Creation-Date: 2026-12-26 08:25+0100\n"
+"POT-Creation-Date: 2026-12-26 08:35+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -80,7 +80,7 @@ msgstr ""
 
 #: ../app-android/app/ui/beleg-detail-view.ts:20
 #: src/frontends/desktop/views/beleg-metadaten-dialog.blp:30
-#: src/frontends/desktop/views/tx-detail-dialog.ts:363
+#: src/frontends/desktop/views/tx-detail-dialog.blp:153
 msgid "Title"
 msgstr ""
 
@@ -119,7 +119,7 @@ msgid "Enter the address and API token of your Paperless-ngx."
 msgstr ""
 
 #: ../app-android/app/ui/beleg-eingang-view.ts:47
-#: src/frontends/desktop/views/tx-detail-dialog.ts:383
+#: src/frontends/desktop/views/tx-detail-dialog.blp:181
 #: src/frontends/desktop/views/vertrag-vorschlag-dialog.blp:73
 msgid "Document"
 msgstr ""
@@ -2207,7 +2207,7 @@ msgstr ""
 
 #: src/core/actions/elster/wizard.ts:203 src/core/actions/elster/wizard.ts:603
 #: src/frontends/desktop/views/absenden-section.ts:621
-#: src/frontends/desktop/views/erstattung-group.ts:127
+#: src/frontends/desktop/views/erstattung-group.ts:132
 #: src/frontends/desktop/views/steuer-view.ts:313
 msgid "Refund"
 msgstr ""
@@ -3477,7 +3477,7 @@ msgstr ""
 #: src/frontends/desktop/views/beleg-eingang-view.ts:704
 #: src/frontends/desktop/views/beleg-metadaten-dialog.blp:27
 #: src/frontends/desktop/views/herleitung-dialog.ts:639
-#: src/frontends/desktop/views/tx-detail-dialog.ts:39
+#: src/frontends/desktop/views/tx-detail-dialog.ts:44
 msgid "Receipt"
 msgstr ""
 
@@ -4967,7 +4967,7 @@ msgstr ""
 
 #: src/core/elster/zu-pruefen.ts:69 src/core/elster/zu-pruefen.ts:98
 #: src/frontends/desktop/views/herleitung-dialog.ts:79
-#: src/frontends/desktop/views/tx-detail-dialog.ts:42
+#: src/frontends/desktop/views/tx-detail-dialog.ts:47
 msgid "unclassified"
 msgstr ""
 
@@ -6488,7 +6488,7 @@ msgid "all accounts"
 msgstr ""
 
 #: src/frontends/desktop/nav.ts:57
-#: src/frontends/desktop/views/projekt-detail-dialog.ts:172
+#: src/frontends/desktop/views/projekt-detail-dialog.blp:57
 #: src/frontends/desktop/views/tab-hub.ts:233
 msgid "Invoices"
 msgstr ""
@@ -7257,7 +7257,7 @@ msgstr ""
 #: src/frontends/desktop/views/anlagen-view.ts:342
 #: src/frontends/desktop/views/einstellungen/abschluss.ts:106
 #: src/frontends/desktop/views/kontakt-form-dialog.blp:31
-#: src/frontends/desktop/views/tx-detail-dialog.ts:214
+#: src/frontends/desktop/views/tx-detail-dialog.blp:93
 msgid "Type"
 msgstr ""
 
@@ -7538,7 +7538,7 @@ msgstr ""
 
 #: src/frontends/desktop/views/aufteilen-dialog.blp:41
 #: src/frontends/desktop/views/beleg-eingang-view.ts:499
-#: src/frontends/desktop/views/tx-detail-dialog.ts:65
+#: src/frontends/desktop/views/tx-detail-dialog.blp:6
 #: src/frontends/desktop/views/umbuchen-dialog.blp:58
 msgid "Transaction"
 msgstr ""
@@ -7556,7 +7556,7 @@ msgid "Amount"
 msgstr ""
 
 #: src/frontends/desktop/views/aufteilen-dialog.blp:58
-#: src/frontends/desktop/views/aufteilen-dialog.ts:44
+#: src/frontends/desktop/views/aufteilen-dialog.ts:45
 msgid "Period already filed"
 msgstr ""
 
@@ -7582,35 +7582,35 @@ msgstr ""
 msgid "Add part"
 msgstr ""
 
-#: src/frontends/desktop/views/aufteilen-dialog.ts:64
+#: src/frontends/desktop/views/aufteilen-dialog.ts:65
 msgid "Remove split?"
 msgstr ""
 
-#: src/frontends/desktop/views/aufteilen-dialog.ts:65
+#: src/frontends/desktop/views/aufteilen-dialog.ts:66
 msgid "The parts are deleted, the transaction counts as a whole again."
 msgstr ""
 
-#: src/frontends/desktop/views/aufteilen-dialog.ts:66
+#: src/frontends/desktop/views/aufteilen-dialog.ts:67
 #: src/frontends/desktop/views/herleitung-dialog.ts:540
-#: src/frontends/desktop/views/tx-detail-dialog.ts:311
+#: src/frontends/desktop/views/tx-detail-dialog.ts:257
 msgid "Remove split"
 msgstr ""
 
-#: src/frontends/desktop/views/aufteilen-dialog.ts:78
+#: src/frontends/desktop/views/aufteilen-dialog.ts:79
 msgid "Remove anyway"
 msgstr ""
 
-#: src/frontends/desktop/views/aufteilen-dialog.ts:86
+#: src/frontends/desktop/views/aufteilen-dialog.ts:87
 msgid "Split removed"
 msgstr ""
 
-#: src/frontends/desktop/views/aufteilen-dialog.ts:89
+#: src/frontends/desktop/views/aufteilen-dialog.ts:90
 msgid "Could not remove"
 msgstr ""
 
 #: src/frontends/desktop/views/aufteilen-dialog.ts:150
 #: src/frontends/desktop/views/herleitung-dialog.ts:495
-#: src/frontends/desktop/views/tx-detail-dialog.ts:145
+#: src/frontends/desktop/views/tx-detail-dialog.blp:47
 msgid "Split"
 msgstr ""
 
@@ -7632,9 +7632,9 @@ msgstr ""
 
 #: src/frontends/desktop/views/aufteilen-teil-row.ts:58
 #: src/frontends/desktop/views/herleitung-dialog.ts:500
-#: src/frontends/desktop/views/projekt-detail-dialog.ts:147
-#: src/frontends/desktop/views/tx-detail-dialog.ts:202
-#: src/frontends/desktop/views/tx-detail-dialog.ts:260
+#: src/frontends/desktop/views/projekt-detail-dialog.ts:162
+#: src/frontends/desktop/views/tx-detail-dialog.ts:240
+#: src/frontends/desktop/views/tx-detail-dialog.ts:282
 msgid "Part {n}"
 msgstr ""
 
@@ -7777,7 +7777,7 @@ msgstr ""
 #: src/frontends/desktop/views/beleg-eingang-view.ts:411
 #: src/frontends/desktop/views/beleg-metadaten-dialog.blp:132
 #: src/frontends/desktop/views/steuerkonto-view.ts:102
-#: src/frontends/desktop/views/tx-detail-dialog.ts:215
+#: src/frontends/desktop/views/tx-detail-dialog.blp:97
 msgid "Net"
 msgstr ""
 
@@ -7788,7 +7788,7 @@ msgstr ""
 
 #: src/frontends/desktop/views/beleg-eingang-view.ts:426
 #: src/frontends/desktop/views/herleitung-dialog.ts:488
-#: src/frontends/desktop/views/tx-detail-dialog.ts:196
+#: src/frontends/desktop/views/tx-detail-dialog.blp:64
 #: src/frontends/desktop/views/vertrag-vorschlag-dialog.blp:69
 msgid "Source"
 msgstr ""
@@ -7834,7 +7834,7 @@ msgstr ""
 #: src/frontends/desktop/views/herleitung-dialog.ts:484
 #: src/frontends/desktop/views/herleitung-dialog.ts:527
 #: src/frontends/desktop/views/regel-aus-auswahl-dialog.blp:76
-#: src/frontends/desktop/views/tx-detail-dialog.ts:195
+#: src/frontends/desktop/views/tx-detail-dialog.blp:60
 #: src/frontends/desktop/views/umbuchen-dialog.blp:64
 #: src/frontends/desktop/views/umbuchen-dialog.blp:68
 #: src/frontends/desktop/views/vertrag-detail-dialog.ts:144
@@ -8026,7 +8026,7 @@ msgstr ""
 
 #: src/frontends/desktop/views/beleg-metadaten-dialog.blp:38
 #: src/frontends/desktop/views/einstellungen/vorsteuer-ohne-zahlung.ts:74
-#: src/frontends/desktop/views/tx-detail-dialog.ts:362
+#: src/frontends/desktop/views/tx-detail-dialog.blp:149
 msgid "Invoice number"
 msgstr ""
 
@@ -8060,8 +8060,8 @@ msgstr ""
 #: src/frontends/desktop/views/beleg-metadaten-dialog.blp:77
 #: src/frontends/desktop/views/projekt-zuordnen-dialog.blp:42
 #: src/frontends/desktop/views/regel-aus-auswahl-dialog.blp:67
-#: src/frontends/desktop/views/tx-detail-dialog.ts:40
-#: src/frontends/desktop/views/tx-detail-dialog.ts:197
+#: src/frontends/desktop/views/tx-detail-dialog.blp:68
+#: src/frontends/desktop/views/tx-detail-dialog.ts:45
 msgid "Rule"
 msgstr ""
 
@@ -8108,7 +8108,7 @@ msgid "Complete fills in the other two from one figure"
 msgstr ""
 
 #: src/frontends/desktop/views/beleg-metadaten-dialog.blp:140
-#: src/frontends/desktop/views/tx-detail-dialog.ts:217
+#: src/frontends/desktop/views/tx-detail-dialog.blp:105
 msgid "Gross"
 msgstr ""
 
@@ -8116,7 +8116,7 @@ msgstr ""
 msgid "Delete receipt"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:158
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:159
 #: src/frontends/desktop/views/beleg-metadaten-dialog.ts:300
 msgid "Untitled"
 msgstr ""
@@ -8164,7 +8164,7 @@ msgstr ""
 #: src/frontends/desktop/views/einstellungen/gewerbe-aufgabe.ts:220
 #: src/frontends/desktop/views/entity-dialogs.ts:108
 #: src/frontends/desktop/views/konten-view.ts:503
-#: src/frontends/desktop/views/projekt-detail-dialog.ts:156
+#: src/frontends/desktop/views/projekt-detail-dialog.ts:170
 msgid "Remove"
 msgstr ""
 
@@ -9563,7 +9563,7 @@ msgstr ""
 #: src/frontends/desktop/views/einstellungen/klassifizierung.ts:81
 #: src/frontends/desktop/views/einstellungen/klassifizierung.ts:112
 #: src/frontends/desktop/views/einstellungen/klassifizierung.ts:151
-#: src/frontends/desktop/views/projekt-detail-dialog.ts:55
+#: src/frontends/desktop/views/projekt-detail-dialog.blp:15
 #: src/frontends/desktop/views/rechnung-detail-dialog.ts:574
 #: src/frontends/desktop/views/vertrag-detail-dialog.ts:71
 msgid "Edit"
@@ -10571,38 +10571,38 @@ msgstr ""
 msgid "Pick another payment …"
 msgstr ""
 
-#: src/frontends/desktop/views/erstattung-group.ts:35
+#: src/frontends/desktop/views/erstattung-group.ts:37
 msgid "same amount"
 msgstr ""
 
-#: src/frontends/desktop/views/erstattung-group.ts:36
+#: src/frontends/desktop/views/erstattung-group.ts:38
 msgid "partial refund — {amount} € still open"
 msgstr ""
 
-#: src/frontends/desktop/views/erstattung-group.ts:37
+#: src/frontends/desktop/views/erstattung-group.ts:39
 msgid "reference matches"
 msgstr ""
 
-#: src/frontends/desktop/views/erstattung-group.ts:88
+#: src/frontends/desktop/views/erstattung-group.ts:93
 msgid "Does not belong to: {booking}"
 msgstr ""
 
-#: src/frontends/desktop/views/erstattung-group.ts:89
+#: src/frontends/desktop/views/erstattung-group.ts:94
 msgid "Belongs to: {booking}"
 msgstr ""
 
-#: src/frontends/desktop/views/erstattung-group.ts:93
+#: src/frontends/desktop/views/erstattung-group.ts:98
 msgid "{n} candidate"
 msgid_plural "{n} candidates"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/frontends/desktop/views/erstattung-group.ts:103
+#: src/frontends/desktop/views/erstattung-group.ts:108
 #: src/frontends/desktop/views/setup-assistant.ts:388
 msgid "Not assigned"
 msgstr ""
 
-#: src/frontends/desktop/views/erstattung-group.ts:114
+#: src/frontends/desktop/views/erstattung-group.ts:119
 msgid "Refund assigned: {category}"
 msgstr ""
 
@@ -10757,7 +10757,7 @@ msgstr ""
 #: src/frontends/desktop/views/forderungen-view.ts:127
 #: src/frontends/desktop/views/forderungen-view.ts:157
 #: src/frontends/desktop/views/invoices-overview-view.ts:43
-#: src/frontends/desktop/views/projekt-detail-dialog.ts:109
+#: src/frontends/desktop/views/projekt-detail-dialog.ts:138
 #: src/frontends/desktop/views/projekte-view.ts:169
 #: src/frontends/desktop/views/rechnungen-view.ts:517
 #: src/frontends/desktop/views/rechnungen-view.ts:523
@@ -11205,7 +11205,7 @@ msgid "Counterparty"
 msgstr ""
 
 #: src/frontends/desktop/views/herleitung-dialog.ts:475
-#: src/frontends/desktop/views/tx-detail-dialog.ts:130
+#: src/frontends/desktop/views/tx-detail-dialog.blp:30
 #: src/frontends/desktop/views/zu-pruefen-view.ts:311
 msgid "Purpose"
 msgstr ""
@@ -11245,49 +11245,49 @@ msgid ""
 msgstr ""
 
 #: src/frontends/desktop/views/herleitung-dialog.ts:542
-#: src/frontends/desktop/views/tx-detail-dialog.ts:313
+#: src/frontends/desktop/views/tx-detail-dialog.ts:258
 msgctxt "split"
 msgid "Remove"
 msgstr ""
 
 #: src/frontends/desktop/views/herleitung-dialog.ts:558
-#: src/frontends/desktop/views/tx-detail-dialog.ts:326
+#: src/frontends/desktop/views/tx-detail-dialog.ts:263
 msgctxt "refund"
 msgid "Unlink"
 msgstr ""
 
 #: src/frontends/desktop/views/herleitung-dialog.ts:558
-#: src/frontends/desktop/views/tx-detail-dialog.ts:326
+#: src/frontends/desktop/views/tx-detail-dialog.ts:263
 msgid "Take back transfer"
 msgstr ""
 
 #: src/frontends/desktop/views/herleitung-dialog.ts:563
-#: src/frontends/desktop/views/tx-detail-dialog.ts:330
+#: src/frontends/desktop/views/tx-detail-dialog.ts:265
 msgctxt "button"
 msgid "Unlink"
 msgstr ""
 
 #: src/frontends/desktop/views/herleitung-dialog.ts:563
 #: src/frontends/desktop/views/laufende-kosten-view.ts:249
-#: src/frontends/desktop/views/projekt-detail-dialog.ts:156
-#: src/frontends/desktop/views/tx-detail-dialog.ts:274
-#: src/frontends/desktop/views/tx-detail-dialog.ts:330
+#: src/frontends/desktop/views/projekt-detail-dialog.ts:170
+#: src/frontends/desktop/views/tx-detail-dialog.blp:133
+#: src/frontends/desktop/views/tx-detail-dialog.ts:265
 msgid "Take back"
 msgstr ""
 
 #: src/frontends/desktop/views/herleitung-dialog.ts:578
-#: src/frontends/desktop/views/tx-detail-dialog.ts:346
+#: src/frontends/desktop/views/tx-detail-dialog.ts:416
 msgid "Unlinked"
 msgstr ""
 
 #: src/frontends/desktop/views/herleitung-dialog.ts:578
-#: src/frontends/desktop/views/tx-detail-dialog.ts:346
+#: src/frontends/desktop/views/tx-detail-dialog.ts:416
 msgid "Transfer taken back"
 msgstr ""
 
 #: src/frontends/desktop/views/herleitung-dialog.ts:582
-#: src/frontends/desktop/views/tx-detail-dialog.ts:291
-#: src/frontends/desktop/views/tx-detail-dialog.ts:350
+#: src/frontends/desktop/views/tx-detail-dialog.ts:394
+#: src/frontends/desktop/views/tx-detail-dialog.ts:419
 msgid "Could not take back"
 msgstr ""
 
@@ -12476,7 +12476,7 @@ msgid ""
 msgstr ""
 
 #: src/frontends/desktop/views/konto-hinzufuegen-dialog.ts:535
-#: src/frontends/desktop/views/tx-detail-dialog.ts:407
+#: src/frontends/desktop/views/tx-detail-dialog.blp:205
 msgid "Account"
 msgstr ""
 
@@ -12907,90 +12907,104 @@ msgstr ""
 msgid "Backed up. The data arrives in the background."
 msgstr ""
 
-#: src/frontends/desktop/views/projekt-detail-dialog.ts:50
+#: src/frontends/desktop/views/projekt-detail-dialog.blp:6
 #: src/frontends/desktop/views/projekt-form-dialog.blp:8
 #: src/frontends/desktop/views/projekt-zuordnen-dialog.blp:37
 #: src/frontends/desktop/views/rechnung-detail-dialog.ts:267
 #: src/frontends/desktop/views/rechnung-detail-dialog.ts:275
 #: src/frontends/desktop/views/rechnung-form-dialog.blp:24
 #: src/frontends/desktop/views/rechnung-form-dialog.blp:27
-#: src/frontends/desktop/views/tx-detail-dialog.ts:238
+#: src/frontends/desktop/views/tx-detail-dialog.blp:110
 #: src/frontends/desktop/views/wiederkehrend-dialog.blp:36
 #: src/frontends/desktop/views/zeit-projekt-dialog.ts:35
 msgid "Project"
 msgstr ""
 
-#: src/frontends/desktop/views/projekt-detail-dialog.ts:56
+#: src/frontends/desktop/views/projekt-detail-dialog.blp:16
 msgid "Change the name, customer, domains and contact person of the project"
 msgstr ""
 
-#: src/frontends/desktop/views/projekt-detail-dialog.ts:76
-msgid "The project could not be loaded"
-msgstr ""
-
-#: src/frontends/desktop/views/projekt-detail-dialog.ts:98
-msgid "Project result {year}"
-msgstr ""
-
-#: src/frontends/desktop/views/projekt-detail-dialog.ts:99
+#: src/frontends/desktop/views/projekt-detail-dialog.blp:25
 msgid "Internal evaluation, not a tax figure. Net, without VAT."
 msgstr ""
 
-#: src/frontends/desktop/views/projekt-detail-dialog.ts:108
+#: src/frontends/desktop/views/projekt-detail-dialog.blp:29
 msgid "Revenue"
 msgstr ""
 
-#: src/frontends/desktop/views/projekt-detail-dialog.ts:113
-#: src/frontends/desktop/views/projekt-detail-dialog.ts:133
+#: src/frontends/desktop/views/projekt-detail-dialog.blp:33
+#: src/frontends/desktop/views/projekt-detail-dialog.blp:47
 #: src/frontends/desktop/views/vertrag-detail-dialog.ts:129
 msgid "Costs"
 msgstr ""
 
-#: src/frontends/desktop/views/projekt-detail-dialog.ts:114
+#: src/frontends/desktop/views/projekt-detail-dialog.blp:37
+#: src/frontends/desktop/views/zeit-rechnung-dialog.ts:57
+msgid "Result"
+msgstr ""
+
+#: src/frontends/desktop/views/projekt-detail-dialog.blp:38
+msgid "Revenue − costs"
+msgstr ""
+
+#: src/frontends/desktop/views/projekt-detail-dialog.blp:42
+msgid "Hours"
+msgstr ""
+
+#: src/frontends/desktop/views/projekt-detail-dialog.blp:48
+msgid "Assigned expenses, net. Private and neutral parts do not count."
+msgstr ""
+
+#: src/frontends/desktop/views/projekt-detail-dialog.blp:51
+msgid "No expenses assigned yet"
+msgstr ""
+
+#: src/frontends/desktop/views/projekt-detail-dialog.blp:52
+msgid "In “Bookings”, mark them with “Select” and choose “Assign to project”."
+msgstr ""
+
+#: src/frontends/desktop/views/projekt-detail-dialog.blp:61
+msgid "Project rules"
+msgstr ""
+
+#: src/frontends/desktop/views/projekt-detail-dialog.blp:62
+msgid ""
+"An expense whose counterparty, purpose or reference contains the pattern "
+"belongs to this project. An assignment by hand wins."
+msgstr ""
+
+#: src/frontends/desktop/views/projekt-detail-dialog.blp:65
+msgid "New rule: pattern"
+msgstr ""
+
+#: src/frontends/desktop/views/projekt-detail-dialog.ts:107
+msgid "The project could not be loaded"
+msgstr ""
+
+#: src/frontends/desktop/views/projekt-detail-dialog.ts:134
+msgid "Project result {year}"
+msgstr ""
+
+#: src/frontends/desktop/views/projekt-detail-dialog.ts:142
 #: src/frontends/desktop/views/projekt-zuordnen-dialog.ts:75
 msgid "{n} expense"
 msgid_plural "{n} expenses"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/frontends/desktop/views/projekt-detail-dialog.ts:117
-#: src/frontends/desktop/views/zeit-rechnung-dialog.ts:57
-msgid "Result"
-msgstr ""
-
-#: src/frontends/desktop/views/projekt-detail-dialog.ts:117
-msgid "Revenue − costs"
-msgstr ""
-
-#: src/frontends/desktop/views/projekt-detail-dialog.ts:120
-msgid "Hours"
-msgstr ""
-
-#: src/frontends/desktop/views/projekt-detail-dialog.ts:121
+#: src/frontends/desktop/views/projekt-detail-dialog.ts:150
 msgid "{hours} h recorded"
 msgstr ""
 
-#: src/frontends/desktop/views/projekt-detail-dialog.ts:134
-msgid "Assigned expenses, net. Private and neutral parts do not count."
-msgstr ""
-
-#: src/frontends/desktop/views/projekt-detail-dialog.ts:139
-msgid "No expenses assigned yet"
-msgstr ""
-
-#: src/frontends/desktop/views/projekt-detail-dialog.ts:140
-msgid "In “Bookings”, mark them with “Select” and choose “Assign to project”."
-msgstr ""
-
-#: src/frontends/desktop/views/projekt-detail-dialog.ts:161
+#: src/frontends/desktop/views/projekt-detail-dialog.ts:172
 msgid "Take the assignment back: {what}"
 msgstr ""
 
-#: src/frontends/desktop/views/projekt-detail-dialog.ts:161
+#: src/frontends/desktop/views/projekt-detail-dialog.ts:172
 msgid "Take out of the project: {what}"
 msgstr ""
 
-#: src/frontends/desktop/views/projekt-detail-dialog.ts:178
+#: src/frontends/desktop/views/projekt-detail-dialog.ts:193
 msgid ""
 "{n} invoice of this customer without a project — assign it in the invoice "
 "under “Project”."
@@ -13000,81 +13014,67 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/frontends/desktop/views/projekt-detail-dialog.ts:190
+#: src/frontends/desktop/views/projekt-detail-dialog.ts:203
 msgid "{percent} % of the hours"
 msgstr ""
 
-#: src/frontends/desktop/views/projekt-detail-dialog.ts:193
-msgid "(draft)"
-msgstr ""
-
-#: src/frontends/desktop/views/projekt-detail-dialog.ts:195
+#: src/frontends/desktop/views/projekt-detail-dialog.ts:204
 msgid "assigned directly"
 msgstr ""
 
-#: src/frontends/desktop/views/projekt-detail-dialog.ts:195
+#: src/frontends/desktop/views/projekt-detail-dialog.ts:204
 msgid "via time entries"
 msgstr ""
 
-#: src/frontends/desktop/views/projekt-detail-dialog.ts:218
-#: src/frontends/desktop/views/transactions-view.ts:407
-#: src/frontends/desktop/views/tx-detail-dialog.ts:287
-msgid "Assignment taken back"
+#: src/frontends/desktop/views/projekt-detail-dialog.ts:205
+msgid "(draft)"
 msgstr ""
 
-#: src/frontends/desktop/views/projekt-detail-dialog.ts:225
-msgid "Taken out of the project — the rule now leaves this expense alone"
-msgstr ""
-
-#: src/frontends/desktop/views/projekt-detail-dialog.ts:230
-msgid "Could not change"
-msgstr ""
-
-#: src/frontends/desktop/views/projekt-detail-dialog.ts:236
-msgid "Project rules"
-msgstr ""
-
-#: src/frontends/desktop/views/projekt-detail-dialog.ts:239
-msgid ""
-"An expense whose counterparty, purpose or reference contains the pattern "
-"belongs to this project. An assignment by hand wins."
-msgstr ""
-
-#: src/frontends/desktop/views/projekt-detail-dialog.ts:246
+#: src/frontends/desktop/views/projekt-detail-dialog.ts:217
 msgid "{n} exception"
 msgid_plural "{n} exceptions"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/frontends/desktop/views/projekt-detail-dialog.ts:249
+#: src/frontends/desktop/views/projekt-detail-dialog.ts:221
 msgid "“{pattern}”"
 msgstr ""
 
-#: src/frontends/desktop/views/projekt-detail-dialog.ts:251
+#: src/frontends/desktop/views/projekt-detail-dialog.ts:222
 msgid "assigns {n} expense"
 msgid_plural "assigns {n} expenses"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/frontends/desktop/views/projekt-detail-dialog.ts:254
+#: src/frontends/desktop/views/projekt-detail-dialog.ts:225
 msgid "Remove rule"
 msgstr ""
 
-#: src/frontends/desktop/views/projekt-detail-dialog.ts:255
+#: src/frontends/desktop/views/projekt-detail-dialog.ts:226
 msgid "Remove rule: {pattern}"
 msgstr ""
 
-#: src/frontends/desktop/views/projekt-detail-dialog.ts:264
+#: src/frontends/desktop/views/projekt-detail-dialog.ts:246
+#: src/frontends/desktop/views/transactions-view.ts:407
+#: src/frontends/desktop/views/tx-detail-dialog.ts:391
+msgid "Assignment taken back"
+msgstr ""
+
+#: src/frontends/desktop/views/projekt-detail-dialog.ts:253
+msgid "Taken out of the project — the rule now leaves this expense alone"
+msgstr ""
+
+#: src/frontends/desktop/views/projekt-detail-dialog.ts:258
+msgid "Could not change"
+msgstr ""
+
+#: src/frontends/desktop/views/projekt-detail-dialog.ts:269
 msgid "Rule removed — assignments by hand stay"
 msgstr ""
 
-#: src/frontends/desktop/views/projekt-detail-dialog.ts:268
+#: src/frontends/desktop/views/projekt-detail-dialog.ts:273
 msgctxt "rule"
 msgid "Could not remove"
-msgstr ""
-
-#: src/frontends/desktop/views/projekt-detail-dialog.ts:275
-msgid "New rule: pattern"
 msgstr ""
 
 #: src/frontends/desktop/views/projekt-detail-dialog.ts:288
@@ -13220,7 +13220,7 @@ msgstr ""
 #: src/frontends/desktop/views/projekt-zuordnen-dialog.blp:6
 #: src/frontends/desktop/views/transactions-view.ts:367
 #: src/frontends/desktop/views/transactions-view.ts:386
-#: src/frontends/desktop/views/tx-detail-dialog.ts:239
+#: src/frontends/desktop/views/tx-detail-dialog.blp:114
 msgid "Assign to project"
 msgstr ""
 
@@ -13262,7 +13262,7 @@ msgstr ""
 #: src/frontends/desktop/views/projekt-zuordnen-dialog.ts:77
 #: src/frontends/desktop/views/rechnung-detail-dialog.ts:274
 #: src/frontends/desktop/views/rechnung-form-dialog.ts:139
-#: src/frontends/desktop/views/tx-detail-dialog.ts:266
+#: src/frontends/desktop/views/tx-detail-dialog.blp:121
 #: src/frontends/desktop/views/zeiten-view.ts:186
 msgid "No project"
 msgstr ""
@@ -14917,160 +14917,160 @@ msgstr ""
 msgid "Include: {line}"
 msgstr ""
 
-#: src/frontends/desktop/views/tx-detail-dialog.ts:41
-msgid "manual"
-msgstr ""
-
-#: src/frontends/desktop/views/tx-detail-dialog.ts:43
-#: src/frontends/desktop/views/tx-detail-dialog.ts:395
-msgid "Transfer"
-msgstr ""
-
-#: src/frontends/desktop/views/tx-detail-dialog.ts:46
-msgctxt "transaction kind"
-msgid "Income"
-msgstr ""
-
-#: src/frontends/desktop/views/tx-detail-dialog.ts:47
-msgid "Expense"
-msgstr ""
-
-#: src/frontends/desktop/views/tx-detail-dialog.ts:129
+#: src/frontends/desktop/views/tx-detail-dialog.blp:26
 msgid "Value date"
 msgstr ""
 
-#: src/frontends/desktop/views/tx-detail-dialog.ts:141
+#: src/frontends/desktop/views/tx-detail-dialog.blp:37
 msgid "Classification (EÜR)"
 msgstr ""
 
-#: src/frontends/desktop/views/tx-detail-dialog.ts:145
-msgid "Change split"
-msgstr ""
-
-#: src/frontends/desktop/views/tx-detail-dialog.ts:146
+#: src/frontends/desktop/views/tx-detail-dialog.blp:48
 msgid "Split the transaction into parts with their own category and tax rate"
 msgstr ""
 
-#: src/frontends/desktop/views/tx-detail-dialog.ts:161
+#: src/frontends/desktop/views/tx-detail-dialog.blp:53
 #: src/frontends/desktop/views/umbuchen-dialog.blp:6
 #: src/frontends/desktop/views/zu-pruefen-view.ts:361
 msgid "Mark as transfer"
 msgstr ""
 
-#: src/frontends/desktop/views/tx-detail-dialog.ts:202
-msgid "Part {n} · remainder"
-msgstr ""
-
-#: src/frontends/desktop/views/tx-detail-dialog.ts:203
-msgid "private, no input VAT"
-msgstr ""
-
-#: src/frontends/desktop/views/tx-detail-dialog.ts:213
+#: src/frontends/desktop/views/tx-detail-dialog.blp:89
 msgid "Form line (Kz)"
 msgstr ""
 
-#: src/frontends/desktop/views/tx-detail-dialog.ts:216
+#: src/frontends/desktop/views/tx-detail-dialog.blp:101
 msgid "VAT (Umsatzsteuer)"
 msgstr ""
 
-#: src/frontends/desktop/views/tx-detail-dialog.ts:240
+#: src/frontends/desktop/views/tx-detail-dialog.blp:115
 msgid "Assign this expense to a project"
 msgstr ""
 
-#: src/frontends/desktop/views/tx-detail-dialog.ts:267
-msgid "manual: no project"
-msgstr ""
-
-#: src/frontends/desktop/views/tx-detail-dialog.ts:267
-msgid "No assignment and no rule"
-msgstr ""
-
-#: src/frontends/desktop/views/tx-detail-dialog.ts:272
+#: src/frontends/desktop/views/tx-detail-dialog.blp:126
 msgid "Take back assignment"
 msgstr ""
 
-#: src/frontends/desktop/views/tx-detail-dialog.ts:277
-msgid "Take back assignment: {what}"
-msgstr ""
-
-#: src/frontends/desktop/views/tx-detail-dialog.ts:360
+#: src/frontends/desktop/views/tx-detail-dialog.blp:145
 msgid "Receipt (Paperless)"
 msgstr ""
 
-#: src/frontends/desktop/views/tx-detail-dialog.ts:364
+#: src/frontends/desktop/views/tx-detail-dialog.blp:157
 msgid "Net (receipt)"
 msgstr ""
 
-#: src/frontends/desktop/views/tx-detail-dialog.ts:365
+#: src/frontends/desktop/views/tx-detail-dialog.blp:161
 msgid "Gross (receipt)"
 msgstr ""
 
-#: src/frontends/desktop/views/tx-detail-dialog.ts:366
+#: src/frontends/desktop/views/tx-detail-dialog.blp:165
 msgid "VAT (receipt)"
 msgstr ""
 
-#: src/frontends/desktop/views/tx-detail-dialog.ts:372
+#: src/frontends/desktop/views/tx-detail-dialog.blp:169
 msgid "Open in Paperless"
 msgstr ""
 
-#: src/frontends/desktop/views/tx-detail-dialog.ts:373
-msgid "Document #{id}"
-msgstr ""
-
-#: src/frontends/desktop/views/tx-detail-dialog.ts:389
+#: src/frontends/desktop/views/tx-detail-dialog.blp:186
 msgid "Links"
 msgstr ""
 
-#: src/frontends/desktop/views/tx-detail-dialog.ts:391
+#: src/frontends/desktop/views/tx-detail-dialog.blp:189
 msgid "PayPal merchant"
 msgstr ""
 
-#: src/frontends/desktop/views/tx-detail-dialog.ts:392
+#: src/frontends/desktop/views/tx-detail-dialog.blp:193
 msgid "PayPal item"
 msgstr ""
 
-#: src/frontends/desktop/views/tx-detail-dialog.ts:396
-msgid "to {partner}"
+#: src/frontends/desktop/views/tx-detail-dialog.blp:197
+#: src/frontends/desktop/views/tx-detail-dialog.ts:48
+msgid "Transfer"
 msgstr ""
 
-#: src/frontends/desktop/views/tx-detail-dialog.ts:396
-msgid "from {partner}"
-msgstr ""
-
-#: src/frontends/desktop/views/tx-detail-dialog.ts:405
+#: src/frontends/desktop/views/tx-detail-dialog.blp:202
 msgid "Bank details"
 msgstr ""
 
-#: src/frontends/desktop/views/tx-detail-dialog.ts:408
+#: src/frontends/desktop/views/tx-detail-dialog.blp:209
 msgid "Account key"
 msgstr ""
 
-#: src/frontends/desktop/views/tx-detail-dialog.ts:409
+#: src/frontends/desktop/views/tx-detail-dialog.blp:213
 msgid "IBAN (own)"
 msgstr ""
 
-#: src/frontends/desktop/views/tx-detail-dialog.ts:410
+#: src/frontends/desktop/views/tx-detail-dialog.blp:217
 msgid "IBAN (counterparty)"
 msgstr ""
 
-#: src/frontends/desktop/views/tx-detail-dialog.ts:411
+#: src/frontends/desktop/views/tx-detail-dialog.blp:221
 msgid "Currency"
 msgstr ""
 
-#: src/frontends/desktop/views/tx-detail-dialog.ts:412
+#: src/frontends/desktop/views/tx-detail-dialog.blp:225
 msgid "Reference"
 msgstr ""
 
-#: src/frontends/desktop/views/tx-detail-dialog.ts:413
+#: src/frontends/desktop/views/tx-detail-dialog.blp:229
 msgid "Booking text / type"
 msgstr ""
 
-#: src/frontends/desktop/views/tx-detail-dialog.ts:414
+#: src/frontends/desktop/views/tx-detail-dialog.blp:233
 msgid "Source (import)"
 msgstr ""
 
-#: src/frontends/desktop/views/tx-detail-dialog.ts:415
+#: src/frontends/desktop/views/tx-detail-dialog.blp:237
 msgid "Transaction ID"
+msgstr ""
+
+#: src/frontends/desktop/views/tx-detail-dialog.ts:46
+msgid "manual"
+msgstr ""
+
+#: src/frontends/desktop/views/tx-detail-dialog.ts:51
+msgctxt "transaction kind"
+msgid "Income"
+msgstr ""
+
+#: src/frontends/desktop/views/tx-detail-dialog.ts:52
+msgid "Expense"
+msgstr ""
+
+#: src/frontends/desktop/views/tx-detail-dialog.ts:218
+msgid "Change split"
+msgstr ""
+
+#: src/frontends/desktop/views/tx-detail-dialog.ts:240
+msgid "Part {n} · remainder"
+msgstr ""
+
+#: src/frontends/desktop/views/tx-detail-dialog.ts:241
+msgid "private, no input VAT"
+msgstr ""
+
+#: src/frontends/desktop/views/tx-detail-dialog.ts:279
+msgid "manual: no project"
+msgstr ""
+
+#: src/frontends/desktop/views/tx-detail-dialog.ts:279
+msgid "No assignment and no rule"
+msgstr ""
+
+#: src/frontends/desktop/views/tx-detail-dialog.ts:290
+msgid "Take back assignment: {what}"
+msgstr ""
+
+#: src/frontends/desktop/views/tx-detail-dialog.ts:306
+msgid "Document #{id}"
+msgstr ""
+
+#: src/frontends/desktop/views/tx-detail-dialog.ts:315
+msgid "to {partner}"
+msgstr ""
+
+#: src/frontends/desktop/views/tx-detail-dialog.ts:315
+msgid "from {partner}"
 msgstr ""
 
 #: src/frontends/desktop/views/umbuchen-dialog.blp:30

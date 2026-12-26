@@ -26,7 +26,7 @@ export class BhErstattungAuswahlDialog extends Adw.Dialog {
     constructor(zahlungen: readonly Zahlung[]) {
         super();
         for (const { line, subtitle, pick } of zahlungen) {
-            const row = new BhNextRow(line, subtitle);
+            const row = new BhNextRow().fill(line, subtitle);
             row.set_subtitle_lines(0);
             row.connect('activated', () => {
                 this.close();

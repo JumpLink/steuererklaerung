@@ -11,9 +11,10 @@ export class BhNextRow extends Adw.ActionRow {
         GObject.registerClass({ GTypeName: 'BhNextRow', Template }, this);
     }
 
-    constructor(line = '', subtitle = '') {
-        super();
+    /** Say where the row leads and what belongs to it. */
+    fill(line: string, subtitle: string): this {
         this.set_title(markup(line));
         this.set_subtitle(markup(subtitle));
+        return this;
     }
 }

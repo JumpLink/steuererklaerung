@@ -291,7 +291,7 @@ export class BhZuPruefenView extends Adw.Bin {
         if (item.grund === 'erstattung' && this.entity) {
             // „Gehört das zu dieser Zahlung?" replaces Bestätigen: Ja/Nein IS the decision here.
             this._detail_box.append(
-                new BhErstattungGroup(this, this.entity, this.year, item.id, (what) => void this.refresh(what)),
+                new BhErstattungGroup().ask(this, this.entity, this.year, item.id, (what) => void this.refresh(what)),
             );
         } else {
             this._detail_box.append(this.warumGroup(item));
@@ -323,7 +323,7 @@ export class BhZuPruefenView extends Adw.Bin {
     private warumGroup(item: ZuPruefenRow): Gtk.Widget {
         const group = new Adw.PreferencesGroup({ title: _('To review') });
         const lernmodus = lernmodusOn();
-        group.set_header_suffix(new BhGlossaryHelp('zu-pruefen', lernmodus));
+        group.set_header_suffix(new BhGlossaryHelp().explain('zu-pruefen', lernmodus));
         const unklar = item.grund === 'unklassifiziert';
         const row = new Adw.ActionRow({
             title: unklar ? _('No rule and no receipt') : markup(item.category),
@@ -340,7 +340,7 @@ export class BhZuPruefenView extends Adw.Bin {
                 cssClasses: [unklar ? 'warning' : 'accent'],
             }),
         );
-        if (!unklar) row.add_suffix(new BhGlossaryHelp('auffangregel', lernmodus));
+        if (!unklar) row.add_suffix(new BhGlossaryHelp().explain('auffangregel', lernmodus));
         group.add(row);
         return group;
     }

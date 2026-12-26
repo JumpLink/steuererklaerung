@@ -12,7 +12,7 @@ import Gtk from '@girs/gtk-4.0';
 
 import { invoiceKindLabel } from '../../../core/invoices/e-rechnung/index.ts';
 import type { DmsDocument } from '../../../core/presenters/belege.ts';
-import { BhGlossaryHelp, lernmodusOn } from '../widgets/glossary-help.ts';
+import { BhGlossaryHelp } from '../widgets/glossary-help.ts';
 import { markup } from './util.ts';
 
 /** The badge row for a classified, non-outgoing document; null when there is nothing to say. */
@@ -33,7 +33,7 @@ export function rechnungsartRow(
             cssClasses: eRechnung ? ['success'] : ['dim-label'],
         }),
     );
-    const help = new BhGlossaryHelp(doc.invoiceKind, lernmodusOn());
+    const help = new BhGlossaryHelp().explain(doc.invoiceKind);
     if (help.get_visible()) row.add_suffix(help);
     return row;
 }

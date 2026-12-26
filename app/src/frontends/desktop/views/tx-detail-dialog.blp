@@ -1,0 +1,242 @@
+using Gtk 4.0;
+using Adw 1;
+
+// Everything known about one transaction. A fact without a value is hidden (fact-row.blp).
+template $BhTxDetailDialog: Adw.Dialog {
+  title: _("Transaction");
+  content-width: 540;
+  content-height: 680;
+
+  child: Adw.ToolbarView {
+    [top]
+    Adw.HeaderBar {}
+
+    content: Adw.PreferencesPage {
+      Adw.PreferencesGroup overview {
+        header-suffix: Gtk.Label amount {
+          valign: center;
+
+          styles [
+            "title-2",
+            "numeric",
+          ]
+        };
+
+        $BhFactRow value_date {
+          title: _("Value date");
+        }
+
+        $BhFactRow purpose {
+          title: _("Purpose");
+        }
+      }
+
+      $BhErstattungGroup refund {}
+
+      Adw.PreferencesGroup class_group {
+        title: _("Classification (EÜR)");
+
+        header-suffix: Adw.WrapBox class_actions {
+          child-spacing: 6;
+          line-spacing: 6;
+          align: 1;
+          valign: center;
+          visible: false;
+
+          Gtk.Button split {
+            label: _("Split");
+            tooltip-text: _("Split the transaction into parts with their own category and tax rate");
+            clicked => $_onSplit();
+          }
+
+          Gtk.Button reclassify {
+            label: _("Mark as transfer");
+            valign: center;
+            clicked => $_onReclassify();
+          }
+        };
+
+        $BhFactRow category {
+          title: _("Category");
+        }
+
+        $BhFactRow source {
+          title: _("Source");
+        }
+
+        $BhFactRow rule {
+          title: _("Rule");
+        }
+
+        // The parts of a split transaction go here, in front of the rows below.
+        Adw.ActionRow undo {
+          use-markup: false;
+          subtitle-lines: 0;
+          visible: false;
+
+          [suffix]
+          Gtk.Button undo_button {
+            valign: center;
+            clicked => $_onUndo();
+
+            styles [
+              "destructive-action",
+            ]
+          }
+        }
+
+        $BhFactRow form_line {
+          title: _("Form line (Kz)");
+        }
+
+        $BhFactRow kind {
+          title: _("Type");
+        }
+
+        $BhFactRow net {
+          title: _("Net");
+        }
+
+        $BhFactRow vat {
+          title: _("VAT (Umsatzsteuer)");
+        }
+
+        $BhFactRow gross {
+          title: _("Gross");
+        }
+      }
+
+      Adw.PreferencesGroup project_group {
+        title: _("Project");
+        visible: false;
+
+        header-suffix: Gtk.Button {
+          label: _("Assign to project");
+          tooltip-text: _("Assign this expense to a project");
+          valign: center;
+          clicked => $_onAssignProject();
+        };
+
+        Adw.ActionRow no_project {
+          title: _("No project");
+        }
+
+        // The projects of the transaction go here, in front of the row below.
+        Adw.ActionRow take_back {
+          title: _("Take back assignment");
+          use-markup: false;
+          subtitle-lines: 0;
+          visible: false;
+
+          [suffix]
+          Gtk.Button take_back_button {
+            label: _("Take back");
+            valign: center;
+            clicked => $_onTakeBackProject();
+
+            styles [
+              "destructive-action",
+            ]
+          }
+        }
+      }
+
+      Adw.PreferencesGroup receipt_group {
+        title: _("Receipt (Paperless)");
+        visible: false;
+
+        $BhFactRow receipt_number {
+          title: _("Invoice number");
+        }
+
+        $BhFactRow receipt_title {
+          title: _("Title");
+        }
+
+        $BhFactRow receipt_net {
+          title: _("Net (receipt)");
+        }
+
+        $BhFactRow receipt_gross {
+          title: _("Gross (receipt)");
+        }
+
+        $BhFactRow receipt_vat {
+          title: _("VAT (receipt)");
+        }
+
+        Adw.ActionRow open_receipt {
+          title: _("Open in Paperless");
+          activatable: true;
+          activated => $_onOpenReceipt();
+
+          [suffix]
+          Gtk.Image {
+            icon-name: "external-link-symbolic";
+            valign: center;
+          }
+        }
+
+        Adw.ActionRow receipt_id {
+          title: _("Document");
+        }
+      }
+
+      Adw.PreferencesGroup links_group {
+        title: _("Links");
+
+        $BhFactRow paypal_merchant {
+          title: _("PayPal merchant");
+        }
+
+        $BhFactRow paypal_item {
+          title: _("PayPal item");
+        }
+
+        $BhFactRow transfer {
+          title: _("Transfer");
+        }
+      }
+
+      Adw.PreferencesGroup {
+        title: _("Bank details");
+
+        $BhFactRow account {
+          title: _("Account");
+        }
+
+        $BhFactRow account_key {
+          title: _("Account key");
+        }
+
+        $BhFactRow own_iban {
+          title: _("IBAN (own)");
+        }
+
+        $BhFactRow counterparty_iban {
+          title: _("IBAN (counterparty)");
+        }
+
+        $BhFactRow currency {
+          title: _("Currency");
+        }
+
+        $BhFactRow reference {
+          title: _("Reference");
+        }
+
+        $BhFactRow booking_type {
+          title: _("Booking text / type");
+        }
+
+        $BhFactRow import_source {
+          title: _("Source (import)");
+        }
+
+        $BhFactRow transaction_id {
+          title: _("Transaction ID");
+        }
+      }
+    };
+  };
+}

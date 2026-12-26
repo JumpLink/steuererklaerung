@@ -184,7 +184,7 @@ export class BhHomeView extends Adw.Bin {
         const label = this.dim(text);
         label.set_hexpand(true);
         box.append(label);
-        box.append(new BhGlossaryHelp(help.term, help.lernmodus));
+        box.append(new BhGlossaryHelp().explain(help.term, help.lernmodus));
         return box;
     }
 

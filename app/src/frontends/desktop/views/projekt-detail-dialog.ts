@@ -9,7 +9,8 @@
  */
 
 import Adw from '@girs/adw-1';
-import Gtk from '@girs/gtk-4.0';
+import GObject from '@girs/gobject-2.0';
+import type Gtk from '@girs/gtk-4.0';
 
 import { deDate, eur } from '../../../core/lib/format.ts';
 import { fmtDe } from '../../../core/lib/money.ts';
@@ -20,20 +21,61 @@ import { _, _n, _p, fmt } from '../i18n.ts';
 import { errorText } from '../error-text.ts';
 import type { AppEntity } from '../entities.ts';
 import { showToast } from '../toast.ts';
-import { BhGlossaryHelp, lernmodusOn } from '../widgets/glossary-help.ts';
+import '../widgets/glossary-help.ts';
+import type { BhGlossaryHelp } from '../widgets/glossary-help.ts';
 import { phoneSizeDialog } from '../widgets/responsive.ts';
 import { errorDialog } from './dialogs.ts';
-import { amountLabel, markup } from './util.ts';
+import { BhActionRow } from './action-row.ts';
+import { BhAmountRow } from './amount-row.ts';
+import Template from './projekt-detail-dialog.blp';
+import { markup } from './util.ts';
 
-export class BhProjektDetailDialog {
-    private dialog!: Adw.Dialog;
+type Projekt = ProjektAnsicht['projekte'][number];
+
+export class BhProjektDetailDialog extends Adw.Dialog {
+    static {
+        GObject.registerClass(
+            {
+                GTypeName: 'BhProjektDetailDialog',
+                Template,
+                InternalChildren: [
+                    'page',
+                    'result_group',
+                    'result_help',
+                    'revenue',
+                    'costs',
+                    'result',
+                    'hours',
+                    'costs_group',
+                    'no_costs',
+                    'invoices_group',
+                    'rules_group',
+                    'new_rule',
+                ],
+            },
+            this,
+        );
+    }
+
+    declare private _page: Adw.PreferencesPage;
+    declare private _result_group: Adw.PreferencesGroup;
+    declare private _result_help: BhGlossaryHelp;
+    declare private _revenue: BhAmountRow;
+    declare private _costs: BhAmountRow;
+    declare private _result: BhAmountRow;
+    declare private _hours: BhAmountRow;
+    declare private _costs_group: Adw.PreferencesGroup;
+    declare private _no_costs: Adw.ActionRow;
+    declare private _invoices_group: Adw.PreferencesGroup;
+    declare private _rules_group: Adw.PreferencesGroup;
+    declare private _new_rule: Adw.EntryRow;
+
     private entity!: AppEntity;
     private year = 0;
     private projectId = '';
-    private onChanged: () => void = () => {};
-    private page: Adw.PreferencesPage | null = null;
-    private shownGroups: Adw.PreferencesGroup[] = [];
-    private narrowSource!: Gtk.Widget;
+    private hooks: { onEdit: () => void; onChanged: () => void } = { onEdit: () => {}, onChanged: () => {} };
+    /** The rows made from the figures, with the group each stands in. */
+    private rows: Array<[Adw.PreferencesGroup, Gtk.Widget]> = [];
 
     open(
         parent: Gtk.Widget,
@@ -45,163 +87,149 @@ export class BhProjektDetailDialog {
         this.entity = entity;
         this.year = year;
         this.projectId = projectId;
-        this.onChanged = hooks.onChanged;
-        this.narrowSource = parent;
-        this.dialog = new Adw.Dialog({ title: _('Project'), contentWidth: 600, contentHeight: 720 });
-        phoneSizeDialog(this.dialog, 720, this.narrowSource);
-
-        const toolbar = new Adw.ToolbarView();
-        const header = new Adw.HeaderBar();
-        const edit = new Gtk.Button({ label: _('Edit') });
-        edit.set_tooltip_text(_('Change the name, customer, domains and contact person of the project'));
-        edit.connect('clicked', () => {
-            this.dialog.close();
-            hooks.onEdit();
-        });
-        header.pack_start(edit);
-        toolbar.add_top_bar(header);
-        this.page = new Adw.PreferencesPage();
-        toolbar.set_content(this.page);
-        this.dialog.set_child(toolbar);
-        this.dialog.present(parent);
+        this.hooks = hooks;
+        this._result_help.explain('projektergebnis');
+        phoneSizeDialog(this, 720, parent);
+        this.present(parent);
         void this.refresh();
     }
 
-    /** Re-read the figures and rebuild the groups — after every write, so the dialog never shows stale costs. */
+    private _onEdit(): void {
+        this.close();
+        this.hooks.onEdit();
+    }
+
+    /** Re-read the figures and refill the groups — after every write, so the dialog never shows stale costs. */
     private async refresh(): Promise<void> {
         try {
-            const a = await loadProjektAnsicht(appSession(), this.entity, this.year);
-            this.render(a);
+            this.fill(await loadProjektAnsicht(appSession(), this.entity, this.year));
         } catch (err) {
-            void errorDialog(this.dialog, _('The project could not be loaded'), errorText(err));
+            void errorDialog(this, _('The project could not be loaded'), errorText(err));
         }
     }
 
-    private render(a: ProjektAnsicht): void {
-        const page = this.page;
-        if (!page) return;
-        for (const g of this.shownGroups) page.remove(g);
-        this.shownGroups = [];
-        const add = (g: Adw.PreferencesGroup) => {
-            page.add(g);
-            this.shownGroups.push(g);
-        };
+    private fill(a: ProjektAnsicht): void {
+        for (const [group, row] of this.rows) group.remove(row);
+        this.rows = [];
         const p = a.projekte.find((x) => x.projectId === this.projectId);
         if (!p) {
-            this.dialog.close();
+            this.close();
             return;
         }
-        this.dialog.set_title(p.name);
+        this.set_title(p.name);
+        this.fillResult(p, a.year);
+        this.fillCosts(p);
+        this.fillInvoices(p);
+        this.fillRules(a);
+        this._page.set_visible(true);
+    }
 
-        const ergebnis = new Adw.PreferencesGroup({
-            // markup-ok: numbers / catalogue text only
-            title: fmt(_('Project result {year}'), { year: a.year }),
-            description: markup(_('Internal evaluation, not a tax figure. Net, without VAT.')),
-        });
-        ergebnis.set_header_suffix(new BhGlossaryHelp('projektergebnis', lernmodusOn()));
-        const zeile = (title: string, subtitle: string, value: number, accent?: 'success' | 'error') => {
-            const row = new Adw.ActionRow({ title, subtitle: markup(subtitle) });
-            row.add_suffix(amountLabel(eur(value), { accent }));
-            ergebnis.add(row);
-        };
-        zeile(
-            _('Revenue'),
-            fmt(_n('{n} invoice', '{n} invoices', p.rechnungen.length), { n: p.rechnungen.length }),
-            p.umsatz,
-        );
-        zeile(
-            _('Costs'),
-            fmt(_n('{n} expense', '{n} expenses', p.ausgaben.length), { n: p.ausgaben.length }),
-            p.kosten === 0 ? 0 : -p.kosten,
-        );
-        zeile(_('Result'), _('Revenue − costs'), p.ergebnis, p.ergebnis >= 0 ? 'success' : 'error');
-        if (p.stunden != null) {
-            const h = new Adw.ActionRow({
-                title: _('Hours'),
-                subtitle: markup(fmt(_('{hours} h recorded'), { hours: fmtDe(p.stunden) })),
-            });
-            h.add_suffix(
-                amountLabel(`${eur(p.ergebnisProStunde ?? 0)} / h`, {
-                    accent: (p.ergebnisProStunde ?? 0) >= 0 ? 'success' : 'error',
-                }),
-            );
-            ergebnis.add(h);
-        }
-        add(ergebnis);
+    private addRow(group: Adw.PreferencesGroup, row: Gtk.Widget): void {
+        group.add(row);
+        this.rows.push([group, row]);
+    }
 
-        const kosten = new Adw.PreferencesGroup({
-            title: _('Costs'),
-            description: markup(_('Assigned expenses, net. Private and neutral parts do not count.')),
-        });
-        if (p.ausgaben.length === 0) {
-            kosten.add(
-                new Adw.ActionRow({
-                    title: _('No expenses assigned yet'),
-                    subtitle: markup(_('In “Bookings”, mark them with “Select” and choose “Assign to project”.')),
-                }),
-            );
-        }
+    private fillResult(p: Projekt, year: number): void {
+        // markup-ok: numbers / catalogue text only
+        this._result_group.set_title(fmt(_('Project result {year}'), { year }));
+        const invoices = p.rechnungen.length;
+        const expenses = p.ausgaben.length;
+        this._revenue.fill(
+            { subtitle: fmt(_n('{n} invoice', '{n} invoices', invoices), { n: invoices }) },
+            eur(p.umsatz),
+        );
+        this._costs.fill(
+            { subtitle: fmt(_n('{n} expense', '{n} expenses', expenses), { n: expenses }) },
+            eur(p.kosten === 0 ? 0 : -p.kosten),
+        );
+        this._result.fill({}, eur(p.ergebnis), p.ergebnis >= 0 ? 'success' : 'error');
+        this._hours.set_visible(p.stunden != null);
+        if (p.stunden == null) return;
+        const perHour = p.ergebnisProStunde ?? 0;
+        this._hours.fill(
+            { subtitle: fmt(_('{hours} h recorded'), { hours: fmtDe(p.stunden) }) },
+            `${eur(perHour)} / h`,
+            perHour >= 0 ? 'success' : 'error',
+        );
+    }
+
+    /** The assigned expenses, the latest first, each with a way out of the project. */
+    private fillCosts(p: Projekt): void {
+        this._no_costs.set_visible(p.ausgaben.length === 0);
         const sorted = [...p.ausgaben].sort((x, y) => y.bookingDate.localeCompare(x.bookingDate));
         for (const k of sorted) {
-            const wer = k.counterparty?.trim() || k.purpose?.trim() || k.category;
-            const teil = k.teilNr != null ? ` · ${fmt(_('Part {n}'), { n: k.teilNr })}` : '';
-            const row = new Adw.ActionRow({
-                title: markup(wer),
-                subtitle: markup(`${deDate(k.bookingDate)} · ${k.category}${teil} · ${k.herkunft.label}`),
-            });
-            row.set_title_lines(1);
-            row.add_suffix(amountLabel(eur(-k.net), { accent: 'error' }));
             const manuell = k.herkunft.art === 'manuell';
-            const button = new Gtk.Button({
-                label: manuell ? _('Take back') : _('Remove'),
-                valign: Gtk.Align.CENTER,
-                cssClasses: ['flat'],
-            });
-            button.set_tooltip_text(
-                fmt(manuell ? _('Take the assignment back: {what}') : _('Take out of the project: {what}'), {
-                    what: k.counterparty?.trim() || k.purpose?.trim() || k.txId,
-                }),
+            const teil = k.teilNr != null ? ` · ${fmt(_('Part {n}'), { n: k.teilNr })}` : '';
+            const what = k.counterparty?.trim() || k.purpose?.trim();
+            const row = new BhActionRow(
+                {
+                    title: what || k.category,
+                    subtitle: `${deDate(k.bookingDate)} · ${k.category}${teil} · ${k.herkunft.label}`,
+                },
+                {
+                    label: manuell ? _('Take back') : _('Remove'),
+                    tooltip: fmt(
+                        manuell ? _('Take the assignment back: {what}') : _('Take out of the project: {what}'),
+                        {
+                            what: what || k.txId,
+                        },
+                    ),
+                    run: () => void this.nimmHeraus(k.txId, k.teilNr, manuell),
+                },
+                eur(-k.net),
             );
-            button.connect('clicked', () => void this.nimmHeraus(k.txId, k.teilNr, manuell));
-            row.add_suffix(button);
-            kosten.add(row);
+            row.set_title_lines(1);
+            this.addRow(this._costs_group, row);
         }
-        add(kosten);
+    }
 
-        if (p.rechnungen.length > 0 || p.rechnungenOhneProjekt > 0) {
-            const rechnungen = new Adw.PreferencesGroup({ title: _('Invoices') });
-            if (p.rechnungenOhneProjekt > 0) {
-                rechnungen.set_description(
-                    markup(
-                        fmt(
-                            _n(
-                                '{n} invoice of this customer without a project — assign it in the invoice under “Project”.',
-                                '{n} invoices of this customer without a project — assign them in the invoice under “Project”.',
-                                p.rechnungenOhneProjekt,
-                            ),
-                            { n: p.rechnungenOhneProjekt },
-                        ),
-                    ),
-                );
-            }
-            for (const r of p.rechnungen) {
-                const anteil =
-                    r.anteil < 1
-                        ? ` · ${fmt(_('{percent} % of the hours'), { percent: Math.round(r.anteil * 100) })}`
-                        : '';
-                const row = new Adw.ActionRow({
-                    title: markup(r.nummer ?? _('(draft)')),
-                    subtitle: markup(
-                        `${deDate(r.datum)} · ${r.herkunft === 'direkt' ? _('assigned directly') : _('via time entries')}${anteil}`,
-                    ),
-                });
-                row.add_suffix(amountLabel(eur(r.netto)));
-                rechnungen.add(row);
-            }
-            add(rechnungen);
+    private fillInvoices(p: Projekt): void {
+        const open = p.rechnungenOhneProjekt;
+        this._invoices_group.set_visible(p.rechnungen.length > 0 || open > 0);
+        this._invoices_group.set_description(
+            open > 0
+                ? fmt(
+                      _n(
+                          '{n} invoice of this customer without a project — assign it in the invoice under “Project”.',
+                          '{n} invoices of this customer without a project — assign them in the invoice under “Project”.',
+                          open,
+                      ),
+                      { n: open },
+                  )
+                : null,
+        );
+        for (const r of p.rechnungen) {
+            const anteil =
+                r.anteil < 1 ? ` · ${fmt(_('{percent} % of the hours'), { percent: Math.round(r.anteil * 100) })}` : '';
+            const how = r.herkunft === 'direkt' ? _('assigned directly') : _('via time entries');
+            const words = { title: r.nummer ?? _('(draft)'), subtitle: `${deDate(r.datum)} · ${how}${anteil}` };
+            this.addRow(this._invoices_group, new BhAmountRow().fill(words, eur(r.netto)));
         }
+    }
 
-        add(this.regelGroup(a, p.projectId));
+    /** The rules of the project, in front of the entry for a new one. */
+    private fillRules(a: ProjektAnsicht): void {
+        this._rules_group.remove(this._new_rule);
+        this._new_rule.set_text('');
+        for (const r of a.regeln.filter((x) => x.projekt === this.projectId)) {
+            const exceptions = r.ausnahmen?.length ?? 0;
+            const aus = exceptions
+                ? ` · ${fmt(_n('{n} exception', '{n} exceptions', exceptions), { n: exceptions })}`
+                : '';
+            const row = new BhActionRow(
+                {
+                    title: fmt(_('“{pattern}”'), { pattern: r.muster }),
+                    subtitle: `${fmt(_n('assigns {n} expense', 'assigns {n} expenses', r.treffer), { n: r.treffer })}${aus}`,
+                },
+                {
+                    label: _('Remove rule'),
+                    tooltip: fmt(_('Remove rule: {pattern}'), { pattern: r.muster }),
+                    run: () => void this.removeRule(r.muster),
+                },
+            );
+            this.addRow(this._rules_group, row);
+        }
+        this._rules_group.add(this._new_rule);
     }
 
     /** Take an expense out of the project: a decision is taken back, a rule's hit is told „kein Projekt". */
@@ -224,78 +252,46 @@ export class BhProjektDetailDialog {
                 );
                 showToast(_('Taken out of the project — the rule now leaves this expense alone'));
             }
-            this.onChanged();
+            this.hooks.onChanged();
             await this.refresh();
         } catch (err) {
-            void errorDialog(this.dialog, _('Could not change'), errorText(err));
+            void errorDialog(this, _('Could not change'), errorText(err));
         }
     }
 
-    private regelGroup(a: ProjektAnsicht, projectId: string): Adw.PreferencesGroup {
-        const group = new Adw.PreferencesGroup({
-            title: _('Project rules'),
-            description: markup(
-                _(
-                    'An expense whose counterparty, purpose or reference contains the pattern belongs to this project. An assignment by hand wins.',
-                ),
-            ),
-        });
-        const eigene = a.regeln.filter((r) => r.projekt === projectId);
-        for (const r of eigene) {
-            const aus = r.ausnahmen?.length
-                ? ` · ${fmt(_n('{n} exception', '{n} exceptions', r.ausnahmen.length), { n: r.ausnahmen.length })}`
-                : '';
-            const row = new Adw.ActionRow({
-                title: markup(fmt(_('“{pattern}”'), { pattern: r.muster })),
-                subtitle: markup(
-                    `${fmt(_n('assigns {n} expense', 'assigns {n} expenses', r.treffer), { n: r.treffer })}${aus}`,
-                ),
-            });
-            const button = new Gtk.Button({ label: _('Remove rule'), valign: Gtk.Align.CENTER, cssClasses: ['flat'] });
-            button.set_tooltip_text(fmt(_('Remove rule: {pattern}'), { pattern: r.muster }));
-            button.connect('clicked', () => {
-                void (async () => {
-                    try {
-                        await runAction(
-                            'remove_project_rule',
-                            { entityId: this.entity.id, pattern: r.muster, projectId },
-                            { origin: 'desktop' },
-                        );
-                        showToast(_('Rule removed — assignments by hand stay'));
-                        this.onChanged();
-                        await this.refresh();
-                    } catch (err) {
-                        void errorDialog(this.dialog, _p('rule', 'Could not remove'), errorText(err));
-                    }
-                })();
-            });
-            row.add_suffix(button);
-            group.add(row);
+    private async removeRule(pattern: string): Promise<void> {
+        try {
+            await runAction(
+                'remove_project_rule',
+                { entityId: this.entity.id, pattern, projectId: this.projectId },
+                { origin: 'desktop' },
+            );
+            showToast(_('Rule removed — assignments by hand stay'));
+            this.hooks.onChanged();
+            await this.refresh();
+        } catch (err) {
+            void errorDialog(this, _p('rule', 'Could not remove'), errorText(err));
         }
-        const neu = new Adw.EntryRow({ title: _('New rule: pattern'), showApplyButton: true });
-        neu.connect('apply', () => {
-            const muster = neu.get_text().trim();
-            if (!muster) return;
-            void (async () => {
-                try {
-                    const r = (await runAction(
-                        'remember_project_rule',
-                        { entityId: this.entity.id, pattern: muster, projectId },
-                        { origin: 'desktop', context: { extra: { session: appSession() } } },
-                    )) as { added: boolean };
-                    showToast(
-                        r.added
-                            ? fmt(_('Rule remembered: “{pattern}”'), { pattern: markup(muster) })
-                            : _('This rule already existed'),
-                    );
-                    this.onChanged();
-                    await this.refresh();
-                } catch (err) {
-                    void errorDialog(this.dialog, _('Could not save'), errorText(err));
-                }
-            })();
-        });
-        group.add(neu);
-        return group;
+    }
+
+    private async _onNewRule(): Promise<void> {
+        const pattern = this._new_rule.get_text().trim();
+        if (!pattern) return;
+        try {
+            const r = (await runAction(
+                'remember_project_rule',
+                { entityId: this.entity.id, pattern, projectId: this.projectId },
+                { origin: 'desktop', context: { extra: { session: appSession() } } },
+            )) as { added: boolean };
+            showToast(
+                r.added
+                    ? fmt(_('Rule remembered: “{pattern}”'), { pattern: markup(pattern) })
+                    : _('This rule already existed'),
+            );
+            this.hooks.onChanged();
+            await this.refresh();
+        } catch (err) {
+            void errorDialog(this, _('Could not save'), errorText(err));
+        }
     }
 }

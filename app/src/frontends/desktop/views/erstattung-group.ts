@@ -25,9 +25,11 @@ import { errorDialog } from './dialogs.ts';
 import { markup } from './util.ts';
 import { _, _n, fmt } from '../i18n.ts';
 import { errorText } from '../error-text.ts';
-import { type BhGlossaryHelp, lernmodusOn } from '../widgets/glossary-help.ts';
+import '../widgets/glossary-help.ts';
+import type { BhGlossaryHelp } from '../widgets/glossary-help.ts';
 import { BhErstattungAuswahlDialog } from './erstattung-auswahl-dialog.ts';
 import Template from './erstattung-group.blp';
+import './next-row.ts';
 import type { BhNextRow } from './next-row.ts';
 
 function kandidatSub(k: ErstattungKandidatView): string {
@@ -55,28 +57,31 @@ export class BhErstattungGroup extends Adw.PreferencesGroup {
     declare private _yes: Gtk.Button;
     declare private _others: BhNextRow;
 
+    private opener!: Gtk.Widget;
+    private entity!: AppEntity;
+    private year = 0;
+    private txId = '';
+    private onChanged: (what: string) => void = () => {};
     private kandidaten: ErstattungKandidatView[] = [];
     private busy = false;
 
     /**
-     * The group for one booking; it shows up once a candidate is found. `onChanged` runs after „Ja" or
-     * „Nein" (the caller reloads; the EÜR changed on „Ja").
+     * Look for the payment this booking may refund; the group shows up once a candidate is found.
+     * `onChanged` runs after „Ja" or „Nein" (the caller reloads; the EÜR changed on „Ja").
      */
-    constructor(
-        private readonly opener: Gtk.Widget,
-        private readonly entity: AppEntity,
-        private readonly year: number,
-        private readonly txId: string,
-        private readonly onChanged: (what: string) => void,
-    ) {
-        super();
-        this._help.setTerm('erstattung');
-        this._help.setLernmodus(lernmodusOn());
+    ask(opener: Gtk.Widget, entity: AppEntity, year: number, txId: string, onChanged: (what: string) => void): this {
+        this.opener = opener;
+        this.entity = entity;
+        this.year = year;
+        this.txId = txId;
+        this.onChanged = onChanged;
+        this._help.explain('erstattung');
         erstattungFrage(appSession(), entity, year, txId)
             .then((frage) => this.fill(frage.kandidaten))
             .catch((err: unknown) => {
                 console.error(`[app] Erstattung ${txId}: ${err instanceof Error ? err.message : err}`);
             });
+        return this;
     }
 
     private fill(kandidaten: ErstattungKandidatView[]): void {

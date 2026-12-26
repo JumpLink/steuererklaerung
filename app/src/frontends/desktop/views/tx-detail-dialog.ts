@@ -11,7 +11,8 @@
  */
 
 import Adw from '@girs/adw-1';
-import Gtk from '@girs/gtk-4.0';
+import GObject from '@girs/gobject-2.0';
+import type Gtk from '@girs/gtk-4.0';
 import Gio from '@girs/gio-2.0';
 
 import type { EnrichedTxRow } from '../../../core/presenters/buchungen.ts';
@@ -19,20 +20,24 @@ import { deDate, eur } from '../../../core/lib/format.ts';
 import { markup } from './util.ts';
 import type { AppEntity } from '../entities.ts';
 import { showToast } from '../toast.ts';
-import { phoneRowActions, phoneSizeDialog, rowActions } from '../widgets/responsive.ts';
+import { phoneRowActions, phoneSizeDialog } from '../widgets/responsive.ts';
 import { BhUmbuchenDialog } from './umbuchen-dialog.ts';
 import { removeDecision } from '../data/decisions.ts';
 import { appSession } from '../data/session.ts';
 import { herkunftText, istAufteilung, istErstattung, wasGiltDanach } from '../../../core/elster/zu-pruefen.ts';
 import { BhAufteilenDialog, aufteilungAufheben } from './aufteilen-dialog.ts';
 import { runAction } from '../../../core/commands/catalog/run.ts';
-import { BhErstattungGroup } from './erstattung-group.ts';
+import { BhAmountRow } from './amount-row.ts';
+import './erstattung-group.ts';
+import type { BhErstattungGroup } from './erstattung-group.ts';
+import './fact-row.ts';
+import type { BhFactRow } from './fact-row.ts';
 import { errorDialog } from './dialogs.ts';
 import { type BuchungProjektAnsicht } from '../../../core/presenters/projekt.ts';
 import { BhProjektZuordnenDialog, type ProjektOption } from './projekt-zuordnen-dialog.ts';
 import { _, _p, fmt } from '../i18n.ts';
 import { errorText } from '../error-text.ts';
-import { plainActionRow } from './plain-rows.ts';
+import Template from './tx-detail-dialog.blp';
 
 /** ClassSource → German label (mirrors the web view-helpers SOURCE_LABEL). */
 const SOURCE_LABEL: Record<string, string> = {
@@ -48,372 +53,370 @@ const KIND_LABEL: Record<string, string> = {
     neutral: 'neutral',
 };
 
-export class BhTxDetailDialog {
-    /** Present the detail for one booking. `paperlessBase` (if set) enables the "open document" link. */
-    open(
-        parent: Gtk.Widget,
-        row: EnrichedTxRow,
-        paperlessBase?: string | null,
-        edit?: {
-            entity: AppEntity;
-            year: number;
-            onChanged: () => void;
-            /** The entity's projects and this booking's assignment (business entities). */
-            projekt?: { projekte: ProjektOption[]; ansicht: BuchungProjektAnsicht | null };
-        },
-    ): void {
-        const dialog = new Adw.Dialog({ title: _('Transaction'), contentWidth: 540, contentHeight: 680 });
+/** What the sheet needs to change the booking; without it the sheet only shows. */
+export interface TxEdit {
+    entity: AppEntity;
+    year: number;
+    onChanged: () => void;
+    /** The entity's projects and this booking's assignment (business entities). */
+    projekt?: { projekte: ProjektOption[]; ansicht: BuchungProjektAnsicht | null };
+}
 
-        const page = new Adw.PreferencesPage();
-        page.add(this.overviewGroup(row));
-        // The EÜR classification only applies to a business entity; a raw privat row has no category.
+export class BhTxDetailDialog extends Adw.Dialog {
+    static {
+        GObject.registerClass(
+            {
+                GTypeName: 'BhTxDetailDialog',
+                Template,
+                InternalChildren: [
+                    'overview',
+                    'amount',
+                    'refund',
+                    'class_group',
+                    'class_actions',
+                    'split',
+                    'reclassify',
+                    'undo',
+                    'undo_button',
+                    'project_group',
+                    'no_project',
+                    'take_back',
+                    'take_back_button',
+                    'receipt_group',
+                    'open_receipt',
+                    'receipt_id',
+                    'links_group',
+                    'value_date',
+                    'purpose',
+                    'category',
+                    'source',
+                    'rule',
+                    'form_line',
+                    'kind',
+                    'net',
+                    'vat',
+                    'gross',
+                    'receipt_number',
+                    'receipt_title',
+                    'receipt_net',
+                    'receipt_gross',
+                    'receipt_vat',
+                    'paypal_merchant',
+                    'paypal_item',
+                    'transfer',
+                    'account',
+                    'account_key',
+                    'own_iban',
+                    'counterparty_iban',
+                    'currency',
+                    'reference',
+                    'booking_type',
+                    'import_source',
+                    'transaction_id',
+                ],
+            },
+            this,
+        );
+    }
+
+    declare private _overview: Adw.PreferencesGroup;
+    declare private _amount: Gtk.Label;
+    declare private _refund: BhErstattungGroup;
+    declare private _class_group: Adw.PreferencesGroup;
+    declare private _class_actions: Adw.WrapBox;
+    declare private _split: Gtk.Button;
+    declare private _reclassify: Gtk.Button;
+    declare private _undo: Adw.ActionRow;
+    declare private _undo_button: Gtk.Button;
+    declare private _project_group: Adw.PreferencesGroup;
+    declare private _no_project: Adw.ActionRow;
+    declare private _take_back: Adw.ActionRow;
+    declare private _take_back_button: Gtk.Button;
+    declare private _receipt_group: Adw.PreferencesGroup;
+    declare private _open_receipt: Adw.ActionRow;
+    declare private _receipt_id: Adw.ActionRow;
+    declare private _links_group: Adw.PreferencesGroup;
+    declare private _value_date: BhFactRow;
+    declare private _purpose: BhFactRow;
+    declare private _category: BhFactRow;
+    declare private _source: BhFactRow;
+    declare private _rule: BhFactRow;
+    declare private _form_line: BhFactRow;
+    declare private _kind: BhFactRow;
+    declare private _net: BhFactRow;
+    declare private _vat: BhFactRow;
+    declare private _gross: BhFactRow;
+    declare private _receipt_number: BhFactRow;
+    declare private _receipt_title: BhFactRow;
+    declare private _receipt_net: BhFactRow;
+    declare private _receipt_gross: BhFactRow;
+    declare private _receipt_vat: BhFactRow;
+    declare private _paypal_merchant: BhFactRow;
+    declare private _paypal_item: BhFactRow;
+    declare private _transfer: BhFactRow;
+    declare private _account: BhFactRow;
+    declare private _account_key: BhFactRow;
+    declare private _own_iban: BhFactRow;
+    declare private _counterparty_iban: BhFactRow;
+    declare private _currency: BhFactRow;
+    declare private _reference: BhFactRow;
+    declare private _booking_type: BhFactRow;
+    declare private _import_source: BhFactRow;
+    declare private _transaction_id: BhFactRow;
+
+    private row!: EnrichedTxRow;
+    private opener!: Gtk.Widget;
+    private edit: TxEdit | null = null;
+    private receiptUri: string | null = null;
+
+    /** Present the detail for one booking. `paperlessBase` (if set) enables the "open document" link. */
+    open(parent: Gtk.Widget, row: EnrichedTxRow, paperlessBase?: string | null, edit?: TxEdit): void {
+        this.opener = parent;
+        this.row = row;
+        this.edit = edit ?? null;
+        this.fillOverview(row);
+        this.fillClass(row);
+        this.fillProject(row);
+        this.fillReceipt(row, paperlessBase);
+        this.fillLinks(row);
+        this.fillBank(row);
         // An incoming payment may refund an earlier debit — asked right under the booking, because the
         // answer decides the classification below. Hidden while there is no candidate.
-        if (edit && row.category && row.amount > 0 && !istErstattung(row)) {
-            page.add(
-                new BhErstattungGroup(dialog, edit.entity, edit.year, row.id, () => {
-                    dialog.close();
-                    edit.onChanged();
-                }),
-            );
-        }
-        if (row.category) page.add(this.classGroup(row, dialog, parent, edit));
-        if (edit?.projekt && row.category && row.amount < 0) page.add(this.projektGroup(row, dialog, edit, parent));
-        const beleg = this.belegGroup(row, paperlessBase);
-        if (beleg) page.add(beleg);
-        const links = this.linksGroup(row);
-        if (links) page.add(links);
-        page.add(this.bankGroup(row));
-
-        const toolbar = new Adw.ToolbarView();
-        toolbar.add_top_bar(new Adw.HeaderBar());
-        toolbar.set_content(page);
-        dialog.set_child(toolbar);
-        dialog.present(parent);
-        phoneSizeDialog(dialog, 680, parent);
+        if (edit && row.category && row.amount > 0 && !istErstattung(row))
+            this._refund.ask(this, edit.entity, edit.year, row.id, () => this.closeChanged());
+        this.present(parent);
+        phoneSizeDialog(this, 680, parent);
     }
 
-    /** One "label → value" row; returns null (skipped) when the value is empty. */
-    private row(label: string, value: string | null | undefined): Adw.ActionRow | null {
-        if (value == null || value === '') return null;
-        const r = plainActionRow({ title: label, subtitle: value });
-        r.set_subtitle_selectable(true);
-        r.set_subtitle_lines(0);
-        return r;
+    /** What the EÜR sums is different now: close and let the caller reload. */
+    private closeChanged(): void {
+        this.close();
+        this.edit?.onChanged();
     }
 
-    private fill(group: Adw.PreferencesGroup, rows: (Adw.ActionRow | null)[]): Adw.PreferencesGroup | null {
-        const present = rows.filter((r): r is Adw.ActionRow => r != null);
-        if (present.length === 0) return null;
-        for (const r of present) group.add(r);
-        return group;
+    /** Who or what the booking is, for a button that many bookings have. */
+    private get subject(): string {
+        return this.row.counterparty?.trim() || this.row.purpose?.trim() || this.row.id;
     }
 
-    private overviewGroup(r: EnrichedTxRow): Adw.PreferencesGroup {
-        // Hero header (mirrors the web <bh-modal-amt>): counterparty · date+account · big signed amount.
-        const account = r.account?.trim();
-        const group = new Adw.PreferencesGroup({
-            title: markup(r.counterparty?.trim() || '—'),
-            description: markup([deDate(r.bookingDate), account].filter(Boolean).join('  ·  ')),
-        });
-        const accent = r.amount < 0 ? 'error' : r.amount > 0 ? 'success' : undefined;
-        group.set_header_suffix(
-            new Gtk.Label({
-                label: eur(r.amount),
-                cssClasses: ['title-2', 'numeric', ...(accent ? [accent] : [])],
-                valign: Gtk.Align.CENTER,
-            }),
+    private fillOverview(r: EnrichedTxRow): void {
+        this._overview.set_title(markup(r.counterparty?.trim() || '—'));
+        this._overview.set_description(
+            markup([deDate(r.bookingDate), r.account?.trim()].filter(Boolean).join('  ·  ')),
         );
-        // The hero already carries counterparty + date + amount, so the body only adds the extras.
-        this.fill(group, [
-            this.row(_('Value date'), r.raw?.valueDate ? deDate(r.raw.valueDate) : ''),
-            this.row(_('Purpose'), r.purpose),
-        ]);
-        return group;
+        this._amount.set_label(eur(r.amount));
+        if (r.amount !== 0) this._amount.add_css_class(r.amount < 0 ? 'error' : 'success');
+        this._value_date.value = r.raw?.valueDate ? deDate(r.raw.valueDate) : null;
+        this._purpose.value = r.purpose;
     }
 
-    private classGroup(
-        r: EnrichedTxRow,
-        dialog: Adw.Dialog,
-        parent: Gtk.Widget,
-        edit?: { entity: AppEntity; year: number; onChanged: () => void },
-    ): Adw.PreferencesGroup {
-        const group = new Adw.PreferencesGroup({ title: _('Classification (EÜR)') });
+    /** The EÜR classification only applies to a business entity; a raw privat row has no category. */
+    private fillClass(r: EnrichedTxRow): void {
+        this._class_group.set_visible(Boolean(r.category));
+        if (!r.category) return;
         const geteilt = istAufteilung(r);
-        if (edit) {
-            const buttons = rowActions([]);
-            const aufteilen = new Gtk.Button({ label: geteilt ? _('Change split') : _('Split') });
-            aufteilen.set_tooltip_text(_('Split the transaction into parts with their own category and tax rate'));
-            aufteilen.connect('clicked', () =>
-                new BhAufteilenDialog(
-                    edit.entity,
-                    edit.year,
-                    r.id,
-                    () => {
-                        dialog.close();
-                        edit.onChanged();
-                    },
-                    parent,
-                ).present(dialog),
-            );
-            buttons.append(aufteilen);
-            const button = new Gtk.Button({
-                label: _('Mark as transfer'),
-                valign: Gtk.Align.CENTER,
-                visible: !geteilt,
-            });
-            button.connect('clicked', () => {
-                const umbuchen = new BhUmbuchenDialog(
-                    edit.entity,
-                    edit.year,
-                    {
-                        transactionId: r.id,
-                        category: r.category,
-                        source: r.source,
-                        counterparty: r.counterparty,
-                        purpose: r.purpose,
-                        note: r.note,
-                        danach: wasGiltDanach(r) ?? undefined,
-                    },
-                    (message, changed) => {
-                        showToast(message);
-                        if (!changed) return;
-                        // The category is what the EÜR sums, so both the list and the shared
-                        // aggregate behind it are stale — close and let the caller reload.
-                        dialog.close();
-                        edit.onChanged();
-                    },
-                    parent,
-                );
-                umbuchen.present(dialog);
-            });
-            buttons.append(button);
-            phoneRowActions(buttons, () => {}, parent);
-            group.set_header_suffix(buttons);
-        }
-        this.fill(group, [
-            this.row(_('Category'), r.category),
-            this.row(_('Source'), r.matchedRule || r.source !== 'rule' ? herkunftText(r) : SOURCE_LABEL[r.source]),
-            r.matchedRule ? null : this.row(_('Rule'), r.rule),
-        ]);
-        // The parts of a split booking, each with what it books (Idee 13).
-        for (const p of r.aufteilung ?? []) {
-            const part = plainActionRow({
-                title: p.rest ? fmt(_('Part {n} · remainder'), { n: p.nr }) : fmt(_('Part {n}'), { n: p.nr }),
-                subtitle: `${p.category} · ${Math.round(p.vatRate * 100)} %${p.betrieblich ? '' : ` · ${_('private, no input VAT')}`}`,
-            });
-            part.set_subtitle_lines(0);
-            part.add_suffix(new Gtk.Label({ label: eur(p.betrag), cssClasses: ['numeric'], valign: Gtk.Align.CENTER }));
-            group.add(part);
-        }
-        // Right under „Herkunft: manuell" — where the question „and without my Umbuchung?" arises.
-        const undo = edit ? this.undoRow(r, dialog, edit) : null;
-        if (undo) group.add(undo);
-        this.fill(group, [
-            this.row(_('Form line (Kz)'), r.kz ? `Kz ${r.kz}` : ''),
-            this.row(_('Type'), KIND_LABEL[r.kind] ?? r.kind),
-            this.row(_('Net'), eur(r.net)),
-            this.row(_('VAT (Umsatzsteuer)'), eur(r.vat)),
-            this.row(_('Gross'), eur(r.gross)),
-        ]);
-        return group;
+        if (geteilt) this._split.set_label(_('Change split'));
+        this._reclassify.set_visible(!geteilt);
+        this._class_actions.set_visible(this.edit != null);
+        if (this.edit) phoneRowActions(this._class_actions, () => {}, this.opener);
+
+        this._category.value = r.category;
+        this._source.value = r.matchedRule || r.source !== 'rule' ? herkunftText(r) : SOURCE_LABEL[r.source];
+        this._rule.value = r.matchedRule ? null : r.rule;
+        this._form_line.value = r.kz ? `Kz ${r.kz}` : null;
+        this._kind.value = KIND_LABEL[r.kind] ?? r.kind;
+        this._net.value = eur(r.net);
+        this._vat.value = eur(r.vat);
+        this._gross.value = eur(r.gross);
+        this.fillUndo(r);
+        if (r.aufteilung?.length) this.fillParts(r.aufteilung);
     }
 
-    /**
-     * The booking's project (Idee 14): the project and where the assignment comes from, a button to set
-     * it, and „Zuordnung zurücknehmen“ with the sentence what applies afterwards when the person decided.
-     */
-    private projektGroup(
-        r: EnrichedTxRow,
-        dialog: Adw.Dialog,
-        edit: {
-            entity: AppEntity;
-            year: number;
-            onChanged: () => void;
-            projekt?: { projekte: ProjektOption[]; ansicht: BuchungProjektAnsicht | null };
-        },
-        parent: Gtk.Widget,
-    ): Adw.PreferencesGroup {
-        const projekt = edit.projekt!;
-        const group = new Adw.PreferencesGroup({ title: _('Project') });
-        const zuordnen = new Gtk.Button({ label: _('Assign to project'), valign: Gtk.Align.CENTER });
-        zuordnen.set_tooltip_text(_('Assign this expense to a project'));
-        zuordnen.connect('clicked', () =>
-            new BhProjektZuordnenDialog(
-                edit.entity,
-                edit.year,
-                [r.id],
-                projekt.projekte,
-                true,
-                (message) => {
-                    showToast(message);
-                    dialog.close();
-                    edit.onChanged();
-                },
-                parent,
-            ).present(dialog),
-        );
-        group.set_header_suffix(zuordnen);
-
-        const a = projekt.ansicht;
-        for (const p of a?.projekte ?? []) {
-            const teil = r.aufteilung && p.teilNr > 0 ? `${fmt(_('Part {n}'), { n: p.teilNr })} · ` : '';
-            group.add(new Adw.ActionRow({ title: markup(p.projektName), subtitle: markup(`${teil}${p.herkunft}`) }));
+    /** The parts of a split booking, each with what it books (Idee 13), in front of the undo row. */
+    private fillParts(teile: NonNullable<EnrichedTxRow['aufteilung']>): void {
+        const after = [this._undo, this._form_line, this._kind, this._net, this._vat, this._gross];
+        for (const row of after) this._class_group.remove(row);
+        for (const p of teile) {
+            const title = p.rest ? fmt(_('Part {n} · remainder'), { n: p.nr }) : fmt(_('Part {n}'), { n: p.nr });
+            const subtitle = `${p.category} · ${Math.round(p.vatRate * 100)} %${p.betrieblich ? '' : ` · ${_('private, no input VAT')}`}`;
+            this._class_group.add(new BhAmountRow().fill({ title, subtitle }, eur(p.betrag)));
         }
-        if (!a?.projekte.length) {
-            group.add(
-                new Adw.ActionRow({
-                    title: _('No project'),
-                    subtitle: a?.ausgenommen ? _('manual: no project') : _('No assignment and no rule'),
-                }),
-            );
-        }
-        if (a?.hatEntscheidung && a.danach) {
-            const row = new Adw.ActionRow({ title: _('Take back assignment'), subtitle: markup(a.danach) });
-            row.set_subtitle_lines(0);
-            const button = new Gtk.Button({ label: _('Take back'), valign: Gtk.Align.CENTER });
-            button.add_css_class('destructive-action');
-            button.set_tooltip_text(
-                fmt(_('Take back assignment: {what}'), { what: r.counterparty?.trim() || r.purpose?.trim() || r.id }),
-            );
-            button.connect('clicked', () => {
-                void runAction(
-                    'unassign_project',
-                    { entityId: edit.entity.id, year: edit.year, transactionIds: [r.id] },
-                    { origin: 'desktop', context: { extra: { session: appSession() } } },
-                )
-                    .then((res) => {
-                        const taken = res as { zurueckgenommen?: Array<{ danach: string }> };
-                        showToast(taken.zurueckgenommen?.[0]?.danach ?? _('Assignment taken back'));
-                        dialog.close();
-                        edit.onChanged();
-                    })
-                    .catch((err: unknown) => errorDialog(dialog, _('Could not take back'), errorText(err)));
-            });
-            row.add_suffix(button);
-            group.add(row);
-        }
-        return group;
+        for (const row of after) this._class_group.add(row);
     }
 
     /**
      * „Umbuchung zurücknehmen" right at the booking, with the sentence what applies afterwards — only
      * when there is a manual decision to take back.
      */
-    private undoRow(
-        r: EnrichedTxRow,
-        dialog: Adw.Dialog,
-        edit: { entity: AppEntity; year: number; onChanged: () => void },
-    ): Adw.ActionRow | null {
-        const danach = wasGiltDanach(r);
-        if (!danach) return null;
+    private fillUndo(r: EnrichedTxRow): void {
+        const danach = this.edit ? wasGiltDanach(r) : null;
+        this._undo.set_visible(Boolean(danach));
+        if (!danach) return;
+        this._undo.set_subtitle(danach);
         if (istAufteilung(r)) {
-            const row = plainActionRow({ title: _('Remove split'), subtitle: danach });
-            row.set_subtitle_lines(0);
-            const button = new Gtk.Button({ label: _p('split', 'Remove'), valign: Gtk.Align.CENTER });
-            button.add_css_class('destructive-action');
-            button.connect('clicked', () => {
-                void aufteilungAufheben(dialog, edit.entity, edit.year, r.id, danach, () => {
-                    dialog.close();
-                    edit.onChanged();
-                });
-            });
-            row.add_suffix(button);
-            return row;
+            this._undo.set_title(_('Remove split'));
+            this._undo_button.set_label(_p('split', 'Remove'));
+            return;
         }
         // A linked Erstattung is undone by lifting the link; the sentence says what applies then.
         const erstattung = istErstattung(r);
         const title = erstattung ? _p('refund', 'Unlink') : _('Take back transfer');
-        const row = plainActionRow({ title, subtitle: danach });
-        row.set_subtitle_lines(0);
-        const button = new Gtk.Button({
-            label: erstattung ? _p('button', 'Unlink') : _('Take back'),
-            valign: Gtk.Align.CENTER,
-        });
-        button.add_css_class('destructive-action');
-        button.set_tooltip_text(`${title}: ${r.counterparty?.trim() || r.purpose?.trim() || r.id}`);
-        button.connect('clicked', () => {
-            void (async () => {
-                try {
-                    if (erstattung)
-                        await runAction(
-                            'resolve_refund',
-                            { entityId: edit.entity.id, transactionId: r.id },
-                            { origin: 'desktop', context: { extra: { session: appSession() } } },
-                        );
-                    else await removeDecision(edit.entity, r.id);
-                    appSession().invalidate(edit.entity.id, edit.year);
-                    showToast(erstattung ? _('Unlinked') : _('Transfer taken back'));
-                    dialog.close();
-                    edit.onChanged();
-                } catch (err) {
-                    void errorDialog(dialog, _('Could not take back'), errorText(err));
-                }
-            })();
-        });
-        row.add_suffix(button);
-        return row;
+        this._undo.set_title(title);
+        this._undo_button.set_label(erstattung ? _p('button', 'Unlink') : _('Take back'));
+        this._undo_button.set_tooltip_text(`${title}: ${this.subject}`);
     }
 
-    private belegGroup(r: EnrichedTxRow, base?: string | null): Adw.PreferencesGroup | null {
-        if (!r.receipt) return null;
-        const group = new Adw.PreferencesGroup({ title: _('Receipt (Paperless)') });
-        this.fill(group, [
-            this.row(_('Invoice number'), r.receipt.invoiceNumber),
-            this.row(_('Title'), r.receipt.title),
-            this.row(_('Net (receipt)'), r.receipt.net != null ? eur(r.receipt.net) : ''),
-            this.row(_('Gross (receipt)'), r.receipt.gross != null ? eur(r.receipt.gross) : ''),
-            this.row(_('VAT (receipt)'), r.receipt.vat != null ? eur(r.receipt.vat) : ''),
-        ]);
-        // A tappable row that opens the document in Paperless (when the base URL is known).
-        const docId = r.receipt.docId;
-        if (base) {
-            const open = new Adw.ActionRow({
-                title: _('Open in Paperless'),
-                subtitle: fmt(_('Document #{id}'), { id: docId }),
-            });
-            open.add_suffix(new Gtk.Image({ iconName: 'external-link-symbolic', valign: Gtk.Align.CENTER }));
-            open.set_activatable(true);
-            const uri = `${base.replace(/\/+$/, '')}/documents/${docId}`;
-            open.connect('activated', () => {
-                Gio.AppInfo.launch_default_for_uri(uri, null);
-            });
-            group.add(open);
-        } else {
-            group.add(new Adw.ActionRow({ title: _('Document'), subtitle: `#${docId}` }));
+    /**
+     * The booking's project (Idee 14): the project and where the assignment comes from, a button to set
+     * it, and „Zuordnung zurücknehmen“ with the sentence what applies afterwards when the person decided.
+     */
+    private fillProject(r: EnrichedTxRow): void {
+        const projekt = this.edit?.projekt;
+        if (!projekt || !r.category || r.amount >= 0) return;
+        this._project_group.set_visible(true);
+        const a = projekt.ansicht;
+        this._no_project.set_visible(!a?.projekte.length);
+        this._no_project.set_subtitle(a?.ausgenommen ? _('manual: no project') : _('No assignment and no rule'));
+        this._project_group.remove(this._take_back);
+        for (const p of a?.projekte ?? []) {
+            const teil = r.aufteilung && p.teilNr > 0 ? `${fmt(_('Part {n}'), { n: p.teilNr })} · ` : '';
+            this._project_group.add(
+                new Adw.ActionRow({ title: markup(p.projektName), subtitle: markup(`${teil}${p.herkunft}`) }),
+            );
         }
-        return group;
+        this._project_group.add(this._take_back);
+        this._take_back.set_visible(Boolean(a?.hatEntscheidung && a.danach));
+        this._take_back.set_subtitle(a?.danach ?? '');
+        this._take_back_button.set_tooltip_text(fmt(_('Take back assignment: {what}'), { what: this.subject }));
     }
 
-    private linksGroup(r: EnrichedTxRow): Adw.PreferencesGroup | null {
-        const group = new Adw.PreferencesGroup({ title: _('Links') });
-        return this.fill(group, [
-            r.paypal ? this.row(_('PayPal merchant'), r.paypal.merchant) : null,
-            r.paypal ? this.row(_('PayPal item'), r.paypal.item) : null,
-            r.transfer
-                ? this.row(
-                      _('Transfer'),
-                      fmt(r.transfer.direction === 'out' ? _('to {partner}') : _('from {partner}'), {
-                          partner: r.transfer.partner,
-                      }),
-                  )
-                : null,
-        ]);
+    private fillReceipt(r: EnrichedTxRow, base?: string | null): void {
+        const { receipt } = r;
+        if (!receipt) return;
+        const money = (value: number | null | undefined) => (value != null ? eur(value) : null);
+        this._receipt_group.set_visible(true);
+        this._receipt_number.value = receipt.invoiceNumber;
+        this._receipt_title.value = receipt.title;
+        this._receipt_net.value = money(receipt.net);
+        this._receipt_gross.value = money(receipt.gross);
+        this._receipt_vat.value = money(receipt.vat);
+        // The document opens in Paperless when the base URL is known.
+        this.receiptUri = base ? `${base.replace(/\/+$/, '')}/documents/${receipt.docId}` : null;
+        this._open_receipt.set_visible(Boolean(base));
+        this._open_receipt.set_subtitle(fmt(_('Document #{id}'), { id: receipt.docId }));
+        this._receipt_id.set_visible(!base);
+        this._receipt_id.set_subtitle(`#${receipt.docId}`);
     }
 
-    private bankGroup(r: EnrichedTxRow): Adw.PreferencesGroup {
-        const group = new Adw.PreferencesGroup({ title: _('Bank details') });
-        this.fill(group, [
-            this.row(_('Account'), r.account),
-            this.row(_('Account key'), r.accountKey),
-            this.row(_('IBAN (own)'), r.raw?.iban),
-            this.row(_('IBAN (counterparty)'), r.raw?.counterpartyIban),
-            this.row(_('Currency'), r.raw?.currency),
-            this.row(_('Reference'), r.raw?.reference),
-            this.row(_('Booking text / type'), r.raw?.type),
-            this.row(_('Source (import)'), r.raw?.source),
-            this.row(_('Transaction ID'), r.id),
-        ]);
-        return group;
+    private fillLinks({ paypal, transfer }: EnrichedTxRow): void {
+        this._paypal_merchant.value = paypal?.merchant;
+        this._paypal_item.value = paypal?.item;
+        this._transfer.value = transfer
+            ? fmt(transfer.direction === 'out' ? _('to {partner}') : _('from {partner}'), { partner: transfer.partner })
+            : null;
+        this._links_group.set_visible(Boolean(paypal?.merchant || paypal?.item || transfer));
+    }
+
+    private fillBank(r: EnrichedTxRow): void {
+        this._account.value = r.account;
+        this._account_key.value = r.accountKey;
+        this._own_iban.value = r.raw?.iban;
+        this._counterparty_iban.value = r.raw?.counterpartyIban;
+        this._currency.value = r.raw?.currency;
+        this._reference.value = r.raw?.reference;
+        this._booking_type.value = r.raw?.type;
+        this._import_source.value = r.raw?.source;
+        this._transaction_id.value = r.id;
+    }
+
+    private _onOpenReceipt(): void {
+        if (this.receiptUri) Gio.AppInfo.launch_default_for_uri(this.receiptUri, null);
+    }
+
+    private _onSplit(): void {
+        const { edit, row } = this;
+        if (!edit) return;
+        new BhAufteilenDialog(edit.entity, edit.year, row.id, () => this.closeChanged(), this.opener).present(this);
+    }
+
+    private _onReclassify(): void {
+        const { edit, row } = this;
+        if (!edit) return;
+        new BhUmbuchenDialog(
+            edit.entity,
+            edit.year,
+            {
+                transactionId: row.id,
+                category: row.category,
+                source: row.source,
+                counterparty: row.counterparty,
+                purpose: row.purpose,
+                note: row.note,
+                danach: wasGiltDanach(row) ?? undefined,
+            },
+            (message, changed) => {
+                showToast(message);
+                if (changed) this.closeChanged();
+            },
+            this.opener,
+        ).present(this);
+    }
+
+    private _onAssignProject(): void {
+        const { edit, row } = this;
+        if (!edit?.projekt) return;
+        new BhProjektZuordnenDialog(
+            edit.entity,
+            edit.year,
+            [row.id],
+            edit.projekt.projekte,
+            true,
+            (message) => {
+                showToast(message);
+                this.closeChanged();
+            },
+            this.opener,
+        ).present(this);
+    }
+
+    private async _onTakeBackProject(): Promise<void> {
+        const { edit, row } = this;
+        if (!edit) return;
+        try {
+            const taken = (await runAction(
+                'unassign_project',
+                { entityId: edit.entity.id, year: edit.year, transactionIds: [row.id] },
+                { origin: 'desktop', context: { extra: { session: appSession() } } },
+            )) as { zurueckgenommen?: Array<{ danach: string }> };
+            showToast(taken.zurueckgenommen?.[0]?.danach ?? _('Assignment taken back'));
+            this.closeChanged();
+        } catch (err) {
+            void errorDialog(this, _('Could not take back'), errorText(err));
+        }
+    }
+
+    private async _onUndo(): Promise<void> {
+        const { edit, row } = this;
+        if (!edit) return;
+        if (istAufteilung(row)) {
+            const danach = wasGiltDanach(row);
+            await aufteilungAufheben(this, edit.entity, edit.year, row.id, danach, () => this.closeChanged());
+            return;
+        }
+        const erstattung = istErstattung(row);
+        try {
+            if (erstattung)
+                await runAction(
+                    'resolve_refund',
+                    { entityId: edit.entity.id, transactionId: row.id },
+                    { origin: 'desktop', context: { extra: { session: appSession() } } },
+                );
+            else await removeDecision(edit.entity, row.id);
+            appSession().invalidate(edit.entity.id, edit.year);
+            showToast(erstattung ? _('Unlinked') : _('Transfer taken back'));
+            this.closeChanged();
+        } catch (err) {
+            void errorDialog(this, _('Could not take back'), errorText(err));
+        }
     }
 }

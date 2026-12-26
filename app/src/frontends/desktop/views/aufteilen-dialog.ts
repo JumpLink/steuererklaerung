@@ -31,7 +31,8 @@ import type { AppEntity } from '../entities.ts';
 import { showToast } from '../toast.ts';
 import { confirmDialog, errorDialog } from './dialogs.ts';
 import { markup } from './util.ts';
-import { type BhGlossaryHelp, lernmodusOn } from '../widgets/glossary-help.ts';
+import '../widgets/glossary-help.ts';
+import type { BhGlossaryHelp } from '../widgets/glossary-help.ts';
 import { _, _n, fmt } from '../i18n.ts';
 import { errorText } from '../error-text.ts';
 import { phoneRowActions, phoneSizeDialog } from '../widgets/responsive.ts';
@@ -135,8 +136,7 @@ export class BhAufteilenDialog extends Adw.Dialog {
         narrowSource?: Gtk.Widget,
     ) {
         super();
-        this._split_help.setTerm('splitbuchung');
-        this._split_help.setLernmodus(lernmodusOn());
+        this._split_help.explain('splitbuchung');
         phoneSizeDialog(this, 600, narrowSource ?? this);
         phoneRowActions(this._part_actions, () => {}, narrowSource ?? this);
 

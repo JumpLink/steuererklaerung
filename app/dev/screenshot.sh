@@ -127,11 +127,14 @@ fi
 # (subshell → gjsify → gjs); killing the bare subshell PID orphans the gjs child, which then lingers
 # and blocks future single-instance runs. `pkill -f steuer-app` is NOT the way — it matches this
 # script's own command line too.
-setsid env "${UNSET_ARGS[@]}" "${ENV_ARGS[@]}" bash -c "cd \"$APP\" && exec \"$GJSIFY\" run start:app" >/tmp/steuer-shot.log 2>&1 &
+# One log per run: pictures may be taken side by side.
+APP_LOG="$(mktemp /tmp/steuer-shot.XXXXXX.log)"
+setsid env "${UNSET_ARGS[@]}" "${ENV_ARGS[@]}" bash -c "cd \"$APP\" && exec \"$GJSIFY\" run start:app" >"$APP_LOG" 2>&1 &
 APP_PID=$!
 cleanup() {
   kill -- -"$APP_PID" 2>/dev/null || kill "$APP_PID" 2>/dev/null || true
   [ -n "$TMPHOME" ] && rm -rf "$TMPHOME"
+  rm -f "$APP_LOG"
   # An EXIT trap's last command decides the script's exit status. Without this, the `[ -n "$TMPHOME" ]`
   # test above returned 1 whenever TMPHOME was empty (every non-first-run capture) and a screenshot
   # that had just been written successfully reported failure — a rig that lies about its own result.
@@ -240,3 +243,9 @@ case "$SHOT" in
   *"${WANT_W}×"*) : ;;
   *) echo "warning: captured at a different width than the requested ${WANT_W} px" >&2 ;;
 esac
+# A fault inside the app does not stop it: a dialog whose code throws simply never opens, and the
+# picture then shows the view behind it as if nothing had been asked for.
+# (A property this script asks for and a widget does not have is an answer, not a fault.)
+if grep -aE "JS ERROR|-CRITICAL \*\*" "$APP_LOG" | grep -av "Exception in method call" >&2; then
+  echo "the app reported the faults above" >&2; exit 1
+fi

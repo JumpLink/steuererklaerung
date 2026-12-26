@@ -1,0 +1,28 @@
+using Gtk 4.0;
+using Adw 1;
+
+// A line with an amount and one thing that can be done with it. Its words are plain text.
+template $BhActionRow: Adw.ActionRow {
+  use-markup: false;
+
+  [suffix]
+  Gtk.Label amount {
+    valign: center;
+    visible: false;
+
+    styles [
+      "numeric",
+      "error",
+    ]
+  }
+
+  [suffix]
+  Gtk.Button button {
+    valign: center;
+    clicked => $_onClicked();
+
+    styles [
+      "flat",
+    ]
+  }
+}

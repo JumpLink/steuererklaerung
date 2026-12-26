@@ -37,7 +37,8 @@ import type { AppEntity } from '../entities.ts';
 import { prefillFromLastInvoice, prefillReason, type PrefillRecord } from '../../../core/invoices/e-rechnung/index.ts';
 import { herkunftSatz, suggestDokumentMuster } from '../../../core/dokumentregeln/regeln.ts';
 import { ACCOUNTING_CATEGORY_OPTIONS } from '../../../core/lib/select-field-constants.ts';
-import { type BhGlossaryHelp, lernmodusOn } from '../widgets/glossary-help.ts';
+import '../widgets/glossary-help.ts';
+import type { BhGlossaryHelp } from '../widgets/glossary-help.ts';
 import { rechnungsartRow } from './rechnungsart-row.ts';
 import { markup } from './util.ts';
 import { parseGermanInput } from '../../../core/lib/parsing.ts';
@@ -160,8 +161,7 @@ export class BhBelegMetadatenDialog extends Adw.Dialog {
             this._also_in.set_subtitle(markup(entityNames(doc.alsoIn)));
             this._also_in.set_visible(true);
         }
-        this._rule_help.setTerm('dokumentregel');
-        this._rule_help.setLernmodus(lernmodusOn());
+        this._rule_help.explain('dokumentregel');
         // Dokumentregeln (Idee 11): where the fields came from, if a rule set them.
         if (doc.ruleOrigin) {
             this._origin_row.set_title(markup(herkunftSatz(doc.ruleOrigin)));
