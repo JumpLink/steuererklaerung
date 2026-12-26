@@ -21,7 +21,7 @@ import { APP_ID_NOW, buildProfile, builtVersion } from '../../core/build-profile
  */
 export const APP_ID = process.env.STEUER_APP_ID || APP_ID_NOW;
 export const APP_NAME = buildProfile === 'development' ? 'Steuererklärung (Dev)' : 'Steuererklärung';
-export const APP_VERSION = builtVersion ?? '0.1.9';
+export const APP_VERSION = builtVersion ?? '0.2.0';
 /** Where people report errors and missing cases — the metainfo's bugtracker URL. */
 export const ISSUES_URL = 'https://github.com/JumpLink/steuererklaerung/issues';
 

@@ -1,6 +1,6 @@
 {
  "name": "steuererklaerung",
- "version": "0.1.9",
+ "version": "0.2.0",
  "license": "AGPL-3.0-or-later",
  "author": "Pascal Garber",
  "private": true,
@@ -214,6 +214,16 @@
     ]
    },
    "releases": [
+    {
+     "version": "0.2.0",
+     "date": "2026-12-26",
+     "description": [
+      {
+       "p": "New: an AI assistant, if you want one. It answers questions about your books and enters things for you, and it is off until you switch it on. It uses the AI agent you already have or sets up OpenCode, and you choose the provider. You can also scan receipts with a camera or a network scanner, use the same data on several devices without a cloud, keep track of letters from the tax office and their deadlines, and delete receipts.",
+       "translatorHint": "Release notes for 0.2.0 — the one-line summary"
+      }
+     ]
+    },
     {
      "version": "0.1.9",
      "date": "2026-11-20",

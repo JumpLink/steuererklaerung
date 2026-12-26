@@ -10,7 +10,7 @@
     <p>Receipts, transactions and invoices in one place. From them the app computes the income-surplus statement (EÜR), the VAT returns, trade tax and the separate assessment for partnerships, and files them through ELSTER.</p>
     <p>It runs on your machine: your bank data and documents stay in a local store. Every figure can be traced back to the transaction it came from.</p>
     <p>The interface adapts to the screen: the same app works on phones, tablets and desktop monitors, with touch, mouse and keyboard.</p>
-    <p>AI is optional: everything works without it. If you want help from an AI assistant, switch on the built-in MCP server and connect the assistant of your choice. It can read your books and, only if you allow it, make changes.</p>
+    <p>AI is optional: everything works without it, and it is off until you switch it on. The assistant answers questions about your books and enters things for you. You decide how much it may change on its own. It uses the AI agent you already have or sets up OpenCode, and you choose the provider. What it looks up for an answer goes to that provider.</p>
     <p>The tax logic follows German law, so the interface keeps the official German terms.</p>
     <p>The app is an early version and a preparation aid, not tax advice: check every return before you send it.</p>
   </description>
@@ -61,6 +61,11 @@
   <url type="donation">https://jumplink.eu/steuererklaerung/en/support/</url>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.2.0" date="2026-12-26">
+      <description>
+        <p>New: an AI assistant, if you want one. It answers questions about your books and enters things for you, and it is off until you switch it on. It uses the AI agent you already have or sets up OpenCode, and you choose the provider. You can also scan receipts with a camera or a network scanner, use the same data on several devices without a cloud, keep track of letters from the tax office and their deadlines, and delete receipts.</p>
+      </description>
+    </release>
     <release version="0.1.9" date="2026-11-20">
       <description>
         <p>Invoices can show the billing period in recurring items, draft invoices can be finalised in Qonto, and a copy of each sent invoice is filed in the IMAP Sent folder. The app adapts to phone-sized windows, the larger views load without freezing the window, and AI actions in the documents and invoices views can be cancelled.</p>
