@@ -50,7 +50,8 @@ freiwillig: Alles, was er kann, geht auch von Hand.
    - **OpenCode hat noch keinen Anbieter**: Das Panel bittet dich, einen zu verbinden, mit einem Login im Browser
      oder einem API-Schlüssel. Du brauchst dort ein Konto, und es kann Geld kosten. Die kostenlosen Modelle von
      OpenCode nutzt diese App nicht. Läuft auf deinem Computer ein lokales Modell (etwa mit Ollama), findet
-     OpenCode es; wähle es dann im neuen Chat unter **Modell** aus.
+     OpenCode es, und der Chat beginnt damit. Einen Anbieter brauchst du dann nicht. Stelle dort genug Kontext ein:
+     Schon die erste Nachricht hat mit den Funktionen der App etwa 10.000 Token.
 
 Später erreichst du die Anbieter über das Menü im Panel oder Einstellungen → Assistent → KI-Anbieter.
 

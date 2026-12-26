@@ -67,9 +67,9 @@
     "dependencies": {
         "@gjsify/peer": "0.64.74",
         "@gjsify/web-worker": "0.64.74",
-        "@lotsman/core": "^0.9.1",
-        "@lotsman/session": "^0.9.1",
-        "@lotsman/widget": "^0.9.1",
+        "@lotsman/core": "^0.9.2",
+        "@lotsman/session": "^0.9.2",
+        "@lotsman/widget": "^0.9.2",
         "@steuererklaerung/charts": "*",
         "@steuererklaerung/dms": "*",
         "@steuererklaerung/eric": "*",

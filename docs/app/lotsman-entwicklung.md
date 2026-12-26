@@ -3,11 +3,11 @@
 Das Assistenten-Panel (siehe [KI-Assistent und MCP-Server](ki-und-mcp.md#der-ki-assistent))
 nutzt die Pakete `@lotsman/core`, `@lotsman/session` und `@lotsman/widget` aus
 [JumpLink/lotsman](https://github.com/JumpLink/lotsman). Sie sind auf npm veröffentlicht
-(`@lotsman/{acp,session,core,widget}` ab 0.2.0, aktuell 0.9.1).
+(`@lotsman/{acp,session,core,widget}` ab 0.2.0, aktuell 0.9.2).
 
 ## Standard: aus der Registry
 
-`app/package.json` führt die drei Pakete als `^0.9.1`, `gjsify-lock.json` hält die Registry-Einträge
+`app/package.json` führt die drei Pakete als `^0.9.2`, `gjsify-lock.json` hält die Registry-Einträge
 (einschließlich des transitiven `@lotsman/acp`). Es braucht nichts Besonderes:
 
 ```bash
@@ -62,7 +62,7 @@ fragst, geht mit den Demodaten an den Anbieter des Agenten.
    hat der Agent das Werkzeug im selben Chat angenommen. Steht der Agent in der zweiten Liste, kann er es nicht.
 
 Die Übersetzungen des Panels stehen in lotsmans `de.po`; `dev/i18n.sh compile` legt sie als `lotsman.mo`
-neben den Katalog der App. Das Panel findet sie über `GJSIFY_LOCALE_DIR` (setzt `desktop/i18n.ts`).
+neben den Katalog der App, und `lotsman-panel.ts` nennt dem Panel diesen Ordner mit `initWidgetI18n`.
 
 ## Optional: unveröffentlichte lotsman-Änderungen testen
 
