@@ -123,3 +123,12 @@ Nothing else moves. The approval tier and `request_submission` wait in the app's
 never offered, and at `autonomous` and `full` the chat asks nothing. A server started without the variable, such as
 the one of an external client, queues as before. The agent cannot set it: lotsman's relay starts the server, not the
 agent.
+
+## Addendum 2026-12-26: a chat starts with few tools
+
+All tools together are 277 KB in every request to the model. The assistant's server therefore lists the everyday
+tools for what the person has set up, and `open_tools`, which names the others by area and switches them on.
+`open_tools` calls nothing and takes no arguments for another tool: each tool is still called by its own name, so
+gate, tiers, approvals and change log see what they saw before. What is withheld, switched off or not allowed at the
+level is never registered, so it cannot be switched on either. No tier changed. `open_tools` is, like
+`assistant_await_approval`, a protocol tool of the MCP frontend and no catalog action.

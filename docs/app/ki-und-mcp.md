@@ -89,9 +89,11 @@ Belegen, Zahlen deiner Steuererklärung. Darin können Namen, Adressen, Konto- u
 Anbieter, den du ausgewählt hast, und an niemanden sonst. Bevor du fragst, wird nichts gesendet. Mehr dazu in der
 [Datenschutzseite](../privacy.de.md), Abschnitt 5.
 
-Mit jeder Nachricht geht auch die Liste der Werkzeuge an den Anbieter. Sie ist lang (etwa 300 Werkzeuge) und zählt
-bei Anbietern, die nach Menge abrechnen, mit. Bereiche, die du nicht brauchst, schaltest du unter Einstellungen →
-MCP-Tool-Gruppen ab.
+Mit jeder Nachricht geht auch die Liste der Funktionen an den Anbieter, die der Assistent gerade benutzen kann. Sie
+zählt bei Anbietern mit, die nach Menge abrechnen. Darum beginnt ein Gespräch mit wenigen: denen für den Alltag und
+für das, was du eingerichtet hast. Die übrigen kennt der Assistent und schaltet sie ein, wenn du danach fragst. Bei
+manchen Agenten geht das nicht mitten im Gespräch. Dann bittet er dich, ein neues zu beginnen. Bereiche, die er nie
+benutzen soll, schaltest du unter Einstellungen → MCP-Tool-Gruppen ab.
 
 ### Gespräche
 

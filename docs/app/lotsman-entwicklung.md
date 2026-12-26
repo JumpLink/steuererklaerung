@@ -29,6 +29,21 @@ Sperrdatei mit committen).
 | `toolPresenter` | die Sätze über den Werkzeugen, aus `tool-words.ts`. Ein neues schreibendes Werkzeug ohne Satz lässt einen Test scheitern |
 | `runJob` (`opencode-provider.ts`) | Aufträge ohne Chat: gleicher Agent, gleiche Anmeldung, gleiche Grenzen, dazu `denyFreeHostedModels` |
 
+## Mit welchen Werkzeugen ein Gespräch beginnt
+
+Ein Agent schickt Name, Beschreibung und Eingabe jedes Werkzeugs mit jeder Nachricht an das Modell. Alle zusammen
+sind 277 KB, etwa 70.000 Token. Der Server des Assistenten (`STEUER_ASSISTANT=1`) beginnt darum mit den Listen in
+`core/actions/assistant/start-tools.ts`, ausgesucht nach dem, was eingerichtet ist. `open_tools`
+(`frontends/mcp/open-tools.ts`) zeigt die übrigen nach Bereichen und schaltet sie mit Namen ein. Es ruft nichts
+auf: Jedes Werkzeug läuft weiter unter seinem eigenen Namen durch Stufen, Freigaben und Änderungsprotokoll.
+
+- `tests/unit/assistant/start-size.test.ts` hält die Größe. Ein neues Werkzeug gehört nur in die Startlisten, wenn
+  man es in den meisten Wochen braucht. Sonst findet der Assistent es über seinen Bereich und den **ersten Satz**
+  seiner Beschreibung; der muss sagen, was es tut.
+- Ob ein Agent mitten im Gespräch neue Werkzeuge annimmt (`tools/list_changed`), prüft der Server: Holt der Agent
+  die Liste nicht neu, stehen die gewünschten Werkzeuge in `assistant-tools.json` und sind im nächsten Gespräch da.
+- Fremde Agenten am MCP-Server bekommen weiter die ganze Liste.
+
 Die Übersetzungen des Panels stehen in lotsmans `de.po`; `dev/i18n.sh compile` legt sie als `lotsman.mo`
 neben den Katalog der App. Das Panel findet sie über `GJSIFY_LOCALE_DIR` (setzt `desktop/i18n.ts`).
 
