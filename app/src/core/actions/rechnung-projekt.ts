@@ -15,7 +15,7 @@ import {
     setInvoiceProject,
     type InvoiceProjectChange,
 } from '@steuererklaerung/store';
-import { loadProjects, type Project } from '../config/index.ts';
+import { loadProjects } from '../config/index.ts';
 import { withLedger } from './ledger-scope.ts';
 
 const nowIso = () => new Date().toISOString();

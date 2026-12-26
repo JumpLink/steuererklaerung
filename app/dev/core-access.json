@@ -104,8 +104,7 @@
     ],
     "frontends/desktop/views/beleg-metadaten-dialog.ts": [
         "core/actions/documents.ts",
-        "core/actions/steuerzahlungen.ts",
-        "core/invoices/e-rechnung/index.ts"
+        "core/actions/steuerzahlungen.ts"
     ],
     "frontends/desktop/views/beleg-scan-dialog.ts": [
         "core/clients/escl/index.ts"
@@ -119,14 +118,10 @@
         "core/paths.ts"
     ],
     "frontends/desktop/views/dokumente-view.ts": [
-        "core/config/index.ts",
-        "core/invoices/e-rechnung/index.ts"
+        "core/config/index.ts"
     ],
     "frontends/desktop/views/dokumentregel-row.ts": [
         "core/actions/paperless/zuordnung.ts"
-    ],
-    "frontends/desktop/views/doppelzahlung-box.ts": [
-        "core/presenters/rechnungen.ts"
     ],
     "frontends/desktop/views/einstellungen/allgemein-group.ts": [
         "core/config/assistant-preference.ts",
@@ -175,25 +170,8 @@
         "@steuererklaerung/store",
         "core/actions/filing-events.ts"
     ],
-    "frontends/desktop/views/forderung-row.ts": [
-        "core/presenters/forderungen.ts"
-    ],
-    "frontends/desktop/views/forderungen-view.ts": [
-        "core/presenters/forderungen.ts",
-        "core/presenters/rechnungen.ts"
-    ],
     "frontends/desktop/views/fristen-view.ts": [
         "core/actions/filing-events.ts"
-    ],
-    "frontends/desktop/views/hinweis-handlung.ts": [
-        "core/invoices/e-rechnung/index.ts",
-        "core/presenters/rechnungen.ts"
-    ],
-    "frontends/desktop/views/home-view.ts": [
-        "core/presenters/rechnungen.ts"
-    ],
-    "frontends/desktop/views/invoices-overview-view.ts": [
-        "core/presenters/rechnungen.ts"
     ],
     "frontends/desktop/views/konten-view.ts": [
         "core/actions/check-apis.ts",
@@ -213,40 +191,11 @@
         "core/actions/entities.ts",
         "core/actions/entity-setup.ts"
     ],
-    "frontends/desktop/views/mahnung-dialog.ts": [
-        "@steuererklaerung/store",
-        "core/presenters/forderungen.ts",
-        "core/presenters/rechnungen.ts"
-    ],
-    "frontends/desktop/views/mailverlauf-group.ts": [
-        "core/actions/send-invoice-email.ts",
-        "core/config/index.ts"
-    ],
     "frontends/desktop/views/mcp-clients-dialog.ts": [
         "core/actions/mcp-clients.ts"
     ],
     "frontends/desktop/views/pairing-code-dialog.ts": [
         "core/devices/index.ts"
-    ],
-    "frontends/desktop/views/rechnung-bezahlt-dialog.ts": [
-        "core/presenters/rechnungen.ts"
-    ],
-    "frontends/desktop/views/rechnung-dateien.ts": [
-        "core/presenters/rechnungen.ts"
-    ],
-    "frontends/desktop/views/rechnung-detail-dialog.ts": [
-        "core/presenters/rechnungen.ts"
-    ],
-    "frontends/desktop/views/rechnung-form-dialog.ts": [
-        "@steuererklaerung/store",
-        "core/actions/projects.ts",
-        "core/actions/rechnung-projekt.ts",
-        "core/actions/time-invoice.ts",
-        "core/presenters/rechnungen.ts"
-    ],
-    "frontends/desktop/views/rechnung-projekt-group.ts": [
-        "core/actions/projects.ts",
-        "core/actions/rechnung-projekt.ts"
     ],
     "frontends/desktop/views/rechnung-versand-dialog.ts": [
         "core/actions/outgoing-invoices.ts",
@@ -254,12 +203,7 @@
     ],
     "frontends/desktop/views/rechnungen-view.ts": [
         "core/actions/paperless/extract-invoice.ts",
-        "core/actions/send-invoice-email.ts",
-        "core/config/index.ts",
-        "core/presenters/rechnungen.ts"
-    ],
-    "frontends/desktop/views/rechnungsart-row.ts": [
-        "core/invoices/e-rechnung/index.ts"
+        "core/config/index.ts"
     ],
     "frontends/desktop/views/scan-scanner-page.ts": [
         "core/clients/escl/index.ts",
@@ -278,9 +222,6 @@
     ],
     "frontends/desktop/views/steuer-thema-group.ts": [
         "core/actions/elster/est-intake.ts"
-    ],
-    "frontends/desktop/views/steuer-view.ts": [
-        "core/presenters/steuer.ts"
     ],
     "frontends/desktop/views/steuererklaerung-view.ts": [
         "core/actions/elster/cross-checks.ts"

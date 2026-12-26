@@ -11,17 +11,15 @@ import type Gtk from '@girs/gtk-4.0';
 
 import { verdachtTitel, zahlungZeile } from '../../../core/invoices/doppelzahlung-text.ts';
 import { deDate, eur } from '../../../core/lib/format.ts';
-import {
-    loadInvoiceDoppelzahlung,
-    loadOpenInvoicesForPicker,
-    loadRueckzahlungKandidaten,
-    type DoppelzahlungEntscheidung,
-    type DoppelzahlungVerdachtDetail,
-    type OffeneRueckzahlung,
+import type {
+    DoppelzahlungEntscheidung,
+    DoppelzahlungVerdachtDetail,
+    OffeneRueckzahlung,
 } from '../../../core/presenters/rechnungen.ts';
 import { decideDuplicatePayment } from '../data/duplicate-payments.ts';
 import { errorText } from '../error-text.ts';
 import { _, fmt } from '../i18n.ts';
+import { reads } from '../read/index.ts';
 import { showToast } from '../toast.ts';
 import { BhAuswahlDialog } from './auswahl-dialog.ts';
 import { errorDialog } from './dialogs.ts';
@@ -67,7 +65,7 @@ export class BhDoppelzahlungBox extends Adw.Bin {
     private async refresh(): Promise<void> {
         const token = this.token.next();
         try {
-            const { verdacht, rueckzahlungOffen } = await loadInvoiceDoppelzahlung(this.entityId, this.invoiceId);
+            const { verdacht, rueckzahlungOffen } = await reads.invoiceDoppelzahlung(this.entityId, this.invoiceId);
             if (token !== this.token.current) return;
             this.showSuspicions(verdacht);
             this.refundRows.clear();
@@ -105,14 +103,14 @@ export class BhDoppelzahlungBox extends Adw.Bin {
                 ? zahlungZeile({ bookingDate, amount })
                 : { title: refund.bezeichnung, sub: '' };
         return new BhRueckzahlungRow(words, {
-            link: () => this.pickRefund(refund),
+            link: () => void this.pickRefund(refund),
             elsewhere: () => void this.askElsewhere(refund.txId),
         });
     }
 
     private async pickOtherInvoice(txId: string): Promise<void> {
         try {
-            const items = await loadOpenInvoicesForPicker(this.entityId, this.invoiceId);
+            const items = await reads.openInvoices(this.entityId, this.invoiceId);
             new BhAuswahlDialog().open(
                 this,
                 {
@@ -135,8 +133,9 @@ export class BhDoppelzahlungBox extends Adw.Bin {
         }
     }
 
-    private pickRefund({ txId, amount }: OffeneRueckzahlung): void {
+    private async pickRefund({ txId, amount }: OffeneRueckzahlung): Promise<void> {
         try {
+            const items = await reads.refundCandidates(this.entityId, amount ?? 0);
             new BhAuswahlDialog().open(
                 this,
                 {
@@ -144,7 +143,7 @@ export class BhDoppelzahlungBox extends Adw.Bin {
                     empty: _(
                         'No debit found. If the refund was paid outside the accounts, choose “Refunded elsewhere”.',
                     ),
-                    items: loadRueckzahlungKandidaten(this.entityId, amount ?? 0),
+                    items,
                     words: (debit) => {
                         const { title, sub } = zahlungZeile(debit);
                         return { title, subtitle: sub || debit.accountKey };
@@ -155,7 +154,7 @@ export class BhDoppelzahlungBox extends Adw.Bin {
                 this.narrowSource,
             );
         } catch (err) {
-            void errorDialog(this, _('Could not load debits'), errorText(err));
+            await errorDialog(this, _('Could not load debits'), errorText(err));
         }
     }
 

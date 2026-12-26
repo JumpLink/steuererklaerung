@@ -171,7 +171,7 @@ export class BhVertragDetailDialog extends Adw.Dialog {
         try {
             const view = await reads.contract(this.contractId);
             if (token !== this.token.current) return;
-            if (!view) return void this.close();
+            if (!view) return from === this ? void this.close() : undefined;
             this.showContract(view);
             if (from !== this) this.present(from);
         } catch (err) {

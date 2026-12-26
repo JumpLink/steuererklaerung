@@ -23,7 +23,6 @@ import {
 } from '../config/index.ts';
 import { ConfigError } from '../lib/errors.ts';
 import { _, fmt } from '../lib/i18n.ts';
-import { matchProjectByName, normalizeLabel } from '../projects/labels.ts';
 import { listEntityContacts } from './contacts.ts';
 import { uniqueScheduleId } from '../invoices/schedule-form.ts';
 

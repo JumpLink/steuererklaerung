@@ -18,13 +18,7 @@ import type { EuerCategoryTotal } from '../../../core/elster/euer-aggregate.ts';
 import { UNKLASSIFIZIERT } from '../../../core/elster/euer-classify.ts';
 import type { UsteAggregate } from '../../../core/elster/uste-aggregate.ts';
 import { eur, pct } from '../../../core/lib/format.ts';
-import {
-    type EuerData,
-    loadEuerPdf,
-    loadFeststellungPdf,
-    loadGewstPdf,
-    loadUstePdf,
-} from '../../../core/presenters/steuer.ts';
+import type { EuerData } from '../../../core/presenters/steuer.ts';
 import type { AppEntity } from '../entities.ts';
 import { errorText } from '../error-text.ts';
 import { _, _n, fmt } from '../i18n.ts';

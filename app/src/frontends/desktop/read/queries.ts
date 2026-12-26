@@ -55,6 +55,25 @@ import { listProjects } from '../../../core/actions/projects.ts';
 import { contractAccountKeys, loadContractDetail, loadContractOverview } from '../../../core/presenters/contracts.ts';
 import { loadContacts, loadOpenReceivables } from '../../../core/presenters/kontakte.ts';
 import { loadProjectsData } from '../../../core/presenters/projekte.ts';
+import { loadClaimsPage } from '../../../core/presenters/forderungen.ts';
+import {
+    findInvoice,
+    loadInvoiceDetail,
+    loadInvoiceDoppelzahlung,
+    loadInvoiceForm,
+    loadInvoiceList,
+    loadInvoiceMails,
+    loadInvoicePdf,
+    loadInvoiceProject,
+    loadInvoicesOverviewPage,
+    loadInvoicesPage,
+    loadInvoiceXml,
+    loadOpenInvoicesForPicker,
+    loadPaymentCandidates,
+    loadRecurring,
+    loadRueckzahlungKandidaten,
+} from '../../../core/presenters/rechnungen.ts';
+import { buildProjectTimeDraft, listOpenTimeForInvoice } from '../../../core/actions/time-invoice.ts';
 import { loadScheduleForm } from '../../../core/presenters/wiederkehrend.ts';
 import { loadTimeView } from '../../../core/presenters/zeiten.ts';
 import { abgabeWarnungen } from '../../../core/invoices/doppelzahlung-text.ts';
@@ -80,6 +99,15 @@ export function auswertungenQuery(
     return loadAuswertungen(session, entity, year);
 }
 
+/** The projects a booking may be assigned to; none when they cannot be read, which must not hide the bookings. */
+function projectChoices(entityId: string): TransaktionenData['projektAuswahl'] {
+    try {
+        return listProjects(entityId).map(({ id, name }) => ({ id, name }));
+    } catch {
+        return [];
+    }
+}
+
 /**
  * Transaktionen: a business entity gets the classified aggregate, a `privat` one the raw cash list.
  * The project of each expense is an extra — its failure comes back as `projekteFehler`, not as an error.
@@ -91,7 +119,7 @@ export async function transaktionenQuery(
 ): Promise<TransaktionenData> {
     if (!entity.elster) return { data: loadRawTransactions(entity, year), projekte: null, projektAuswahl: [] };
     const data = await loadEnrichedTransactions(session, entity, year);
-    const projektAuswahl = listProjects(entity.id).map(({ id, name }) => ({ id, name }));
+    const projektAuswahl = projectChoices(entity.id);
     try {
         return { data, projektAuswahl, projekte: await loadProjektAnsicht(session, entity, year) };
     } catch (err) {
@@ -210,6 +238,7 @@ export const queries = {
     aufteilung: aufteilungAnsicht,
     auswertungen: auswertungenQuery,
     belegEingang: loadBelegEingang,
+    claims: local(loadClaimsPage),
     contacts: local(loadContacts),
     contract: local((id: string) => loadContractDetail(id) ?? null),
     contractAccounts: local(contractAccountKeys),
@@ -222,14 +251,33 @@ export const queries = {
     figureExplanation: figureExplanationQuery,
     freiVerfuegbar: freiVerfuegbarQuery,
     home: homeQuery,
+    invoice: local(findInvoice),
+    invoiceDetail: local(loadInvoiceDetail),
+    invoiceDoppelzahlung: local(loadInvoiceDoppelzahlung),
+    invoiceForm: local(loadInvoiceForm),
+    invoiceMails: local(loadInvoiceMails),
+    invoicePdf: local(loadInvoicePdf),
+    invoiceProject: local(loadInvoiceProject),
+    invoiceXml: local(loadInvoiceXml),
+    invoices: local(loadInvoiceList),
+    invoicesOverview: local(loadInvoicesOverviewPage),
+    invoicesPage: local(loadInvoicesPage),
     laufendeKosten: (session: PresenterSession, entity: EntityModel) => loadLaufendeKosten(session, entity),
     offeneBelege: loadOffeneBelege,
+    openInvoices: local(loadOpenInvoicesForPicker),
+    openProjectTime: local((entityId: string, projectId: string, exceptInvoiceId?: string) =>
+        listOpenTimeForInvoice(entityId, { projectId }, exceptInvoiceId),
+    ),
     openReceivables: local(loadOpenReceivables),
+    paymentCandidates: local(loadPaymentCandidates),
+    projectTimeDraft: local(buildProjectTimeDraft),
     projektAnsicht: loadProjektAnsicht,
     projektDanach,
     projektRegelVorschau,
     pruefblatt: pruefblattQuery,
     projects: local(loadProjectsData),
+    recurring: local((entityId: string) => loadRecurring(entityId)),
+    refundCandidates: local(loadRueckzahlungKandidaten),
     regelAusAuswahl,
     scheduleForm: local(loadScheduleForm),
     steuer: steuerQuery,

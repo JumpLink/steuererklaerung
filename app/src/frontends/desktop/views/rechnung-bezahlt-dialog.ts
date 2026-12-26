@@ -5,10 +5,10 @@ import GObject from '@girs/gobject-2.0';
 import type Gtk from '@girs/gtk-4.0';
 
 import { deDate, eur } from '../../../core/lib/format.ts';
-import { loadPaymentCandidates } from '../../../core/presenters/rechnungen.ts';
 import { markInvoicePaid } from '../data/outgoing-invoices.ts';
 import { errorText } from '../error-text.ts';
 import { _ } from '../i18n.ts';
+import { reads } from '../read/index.ts';
 import { showToast } from '../toast.ts';
 import { phoneSizeDialog } from '../widgets/responsive.ts';
 import { errorDialog } from './dialogs.ts';
@@ -52,7 +52,7 @@ export class BhRechnungBezahltDialog extends Adw.Dialog {
 
     private async loadBookings(): Promise<void> {
         try {
-            const bookings = await loadPaymentCandidates(this.entityId, this.invoiceId);
+            const bookings = await reads.paymentCandidates(this.entityId, this.invoiceId);
             const words = bookings.map(({ bookingDate, amount, counterparty, accountKey }) =>
                 [deDate(bookingDate), eur(amount), counterparty || accountKey].join(' · '),
             );

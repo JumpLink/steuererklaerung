@@ -2,9 +2,9 @@
 
 import Gtk from '@girs/gtk-4.0';
 
-import { loadInvoicePdf, loadInvoiceXml } from '../../../core/presenters/rechnungen.ts';
 import { errorText } from '../error-text.ts';
 import { _ } from '../i18n.ts';
+import { reads } from '../read/index.ts';
 import { openCopy, windowOf } from './datei-oeffnen.ts';
 import { errorDialog } from './dialogs.ts';
 import { saveFileViaDialog } from './util.ts';
@@ -20,7 +20,7 @@ export function openUri(parent: Gtk.Widget, uri: string): void {
 
 export async function openInvoicePdf(parent: Gtk.Widget, invoice: InvoiceRef, how: 'open' | 'save'): Promise<void> {
     try {
-        const file = await loadInvoicePdf(invoice.entityId, invoice.id);
+        const file = await reads.invoicePdf(invoice.entityId, invoice.id);
         if (!file) return;
         if (file.kind === 'url') openUri(parent, file.url);
         else if (how === 'save') saveFileViaDialog(parent, file.filename, file.bytes, _('Invoice'));
@@ -32,7 +32,7 @@ export async function openInvoicePdf(parent: Gtk.Widget, invoice: InvoiceRef, ho
 
 export async function saveInvoiceXml(parent: Gtk.Widget, invoice: InvoiceRef): Promise<void> {
     try {
-        const file = await loadInvoiceXml(invoice.entityId, invoice.id);
+        const file = await reads.invoiceXml(invoice.entityId, invoice.id);
         if (file?.kind === 'bytes') saveFileViaDialog(parent, file.filename, file.bytes, 'XRechnung');
     } catch (err) {
         await errorDialog(parent, _('XRechnung not available'), errorText(err));

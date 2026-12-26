@@ -140,6 +140,12 @@
                 "recurring.ts:nextDueDate"
             ]
         },
+        "kunde-kommt-aus-den-kontakten": {
+            "reason": "qontoClientId ist der alte, von Hand eingetragene Verweis auf den Qonto-Kunden. Der Vertragsdialog wählt stattdessen den Kontakt (contactId), und der Core löst die Qonto-Nummer über dessen Verknüpfung auf oder legt den Kunden dort an (core/actions/recurring-invoices.ts). Eine Zeile für eine nackte ID wäre keine Oberfläche; vorhandene Werte gelten weiter.",
+            "fields": [
+                "recurring.ts:qontoClientId"
+            ]
+        },
         "hinweis-in-ordnung": {
             "reason": "Erreichbar über „Als in Ordnung markieren“ an jedem Hinweis (views/hinweis-handlung.ts, Einblicke-Karten und „Als Nächstes“), aber nicht unter diesem Namen: die Ansicht ruft markHinweisInOrdnung() aus core/presenters/hinweise.ts mit dem Schlüssel des Hinweises auf, und erst der Core schreibt den Fingerabdruck des aktuellen Befunds und das Datum. Beides zum Eintippen anzubieten hieße, etwas abzufragen, das die Anwendung besser weiß.",
             "fields": [
