@@ -410,6 +410,14 @@ jobs:
           cp /tmp/ci-manifest.json ./ci-manifest.json
           flatpak-builder --disable-rofiles-fuse --force-clean --state-dir=/tmp/fp-state /tmp/fp-build ci-manifest.json
 
+      # A build that installs may still not start: the one of 0.1.9 had no SQLite library. With a home of its own.
+      - name: The app in the build reads its store
+        run: |
+          set -eu
+          flatpak-builder --run /tmp/fp-build ci-manifest.json \
+            env HOME=/tmp/app-home XDG_DATA_HOME=/tmp/app-home/data XDG_CONFIG_HOME=/tmp/app-home/config \
+            timeout 60 /app/bin/steuererklaerung ledger_status
+
       # The build ships no ERiC (licence § 4), but it must ship the GJS binding that loads a
       # user-provided one (#172): the typelib and the library it names.
       - name: The build carries the ERiC binding, and no ERiC

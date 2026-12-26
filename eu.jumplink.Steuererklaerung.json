@@ -46,6 +46,8 @@
         "install -d /app/lib/girepository-1.0",
         "install -m644 node_modules/@gjsify/http-soup-bridge-linux-x64/prebuilds/linux-x64/GjsifyHttpSoupBridge-1.0.typelib /app/lib/girepository-1.0/",
         "install -m755 node_modules/@gjsify/http-soup-bridge-linux-x64/prebuilds/linux-x64/libgjsifyhttpsoupbridge.so /app/lib/",
+        "install -m644 node_modules/@gjsify/sqlite-native-linux-x64/prebuilds/linux-x64/GjsifySqlite-1.0.typelib /app/lib/girepository-1.0/",
+        "install -m755 node_modules/@gjsify/sqlite-native-linux-x64/prebuilds/linux-x64/libgjsifysqlite.so /app/lib/",
         "install -d /app/demo",
         "cp -r app/demo/. /app/demo/",
         "install -d /app/share/locale",
