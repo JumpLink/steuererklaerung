@@ -1,0 +1,24 @@
+using Gtk 4.0;
+using Adw 1;
+
+// Payments of an invoice that may be too many: one group per suspicion is added in code. Hidden while there is none.
+template $BhDoppelzahlungBox: Adw.Bin {
+  visible: false;
+
+  child: Gtk.Box {
+    orientation: vertical;
+    spacing: 18;
+
+    Gtk.Box suspicions {
+      orientation: vertical;
+      spacing: 18;
+      visible: false;
+    }
+
+    Adw.PreferencesGroup refunds {
+      title: _("Refund outstanding");
+      description: _("The overpaid amount has not been refunded to the customer yet.");
+      visible: false;
+    }
+  };
+}

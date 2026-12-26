@@ -1,0 +1,42 @@
+using Gtk 4.0;
+using Adw 1;
+
+// Say that an invoice was paid: when, and by which booking.
+template $BhRechnungBezahltDialog: Adw.Dialog {
+  title: _("Mark as paid");
+  content-width: 520;
+
+  child: Adw.ToolbarView {
+    [top]
+    Adw.HeaderBar {}
+
+    content: Adw.PreferencesPage {
+      Adw.PreferencesGroup {
+        Adw.EntryRow date {
+          title: _("Paid on (YYYY-MM-DD)");
+        }
+
+        Adw.ComboRow transaction {
+          title: C_("invoice payment", "Transaction");
+
+          model: Gtk.StringList transactions {
+            strings [
+              _("Without link"),
+            ]
+          };
+        }
+      }
+
+      Adw.PreferencesGroup {
+        Adw.ButtonRow {
+          title: _("Book as paid");
+          activated => $_onConfirm();
+
+          styles [
+            "suggested-action",
+          ]
+        }
+      }
+    };
+  };
+}

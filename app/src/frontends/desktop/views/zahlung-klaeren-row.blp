@@ -1,0 +1,32 @@
+using Gtk 4.0;
+using Adw 1;
+
+// A payment that may be one too many, and the three ways to settle that.
+template $BhZahlungKlaerenRow: Adw.ExpanderRow {
+  use-markup: false;
+
+  [prefix]
+  Gtk.Image {
+    icon-name: "dialog-warning-symbolic";
+    valign: center;
+
+    styles [
+      "warning",
+    ]
+  }
+
+  Adw.ButtonRow {
+    title: _("Is a double payment");
+    activated => $_onDouble();
+  }
+
+  Adw.ButtonRow {
+    title: _("Belongs to another invoice …");
+    activated => $_onOther();
+  }
+
+  Adw.ButtonRow {
+    title: _("Is fine");
+    activated => $_onFine();
+  }
+}

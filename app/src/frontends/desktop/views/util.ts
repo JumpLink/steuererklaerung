@@ -21,6 +21,7 @@ import { descriptionCap, kpiColumns, middleEllipsis } from '../widgets/phone-rul
 import { _, _p, fmt } from '../i18n.ts';
 import { errorText } from '../error-text.ts';
 
+import { errorDialog } from './dialogs.ts';
 import { markup } from './markup.ts';
 export { markup };
 
@@ -49,14 +50,18 @@ export function saveFileViaDialog(widget: Gtk.Widget, filename: string, bytes: U
     GLib.file_set_contents(path, bytes);
     const dialog = new Gtk.FileDialog({ initialName: filename });
     dialog.save(widget.get_root() as Gtk.Window | null, null, (_s, res) => {
+        let dest: Gio.File | null;
         try {
-            const dest = dialog.save_finish(res);
-            if (dest) {
-                Gio.File.new_for_path(path).copy(dest, Gio.FileCopyFlags.OVERWRITE, null, null);
-                showToast(fmt(_('{what} saved'), { what: toastLabel }));
-            }
+            dest = dialog.save_finish(res);
         } catch {
-            /* user cancelled the save dialog */
+            return; // cancelled
+        }
+        if (!dest) return;
+        try {
+            Gio.File.new_for_path(path).copy(dest, Gio.FileCopyFlags.OVERWRITE, null, null);
+            showToast(fmt(_('{what} saved'), { what: toastLabel }));
+        } catch (err) {
+            void errorDialog(widget, _('Could not save'), errorText(err));
         }
     });
 }

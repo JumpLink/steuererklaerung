@@ -1,0 +1,16 @@
+using Gtk 4.0;
+using Adw 1;
+
+// The date of a refund that ran outside the accounts of the entity.
+template $BhRueckzahlungExternDialog: Adw.AlertDialog {
+  heading: _("Refunded elsewhere");
+  body: _("Date of the refund (YYYY-MM-DD), e.g. when paid from private funds.");
+  close-response: "cancel";
+
+  responses [
+    cancel: _("Cancel"),
+    confirm: _("Save") suggested,
+  ]
+
+  extra-child: Gtk.Entry date {};
+}
