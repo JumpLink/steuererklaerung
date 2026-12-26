@@ -1,0 +1,54 @@
+using Gtk 4.0;
+using Adw 1;
+
+// One line item of an invoice draft. Its title is what the person typed, never markup.
+template $BhRechnungPositionRow: Adw.ExpanderRow {
+  use-markup: false;
+  title: _("New line item");
+  expanded: true;
+
+  Adw.EntryRow item_title {
+    title: _("Item name");
+    changed => $_onTitle();
+  }
+
+  Adw.EntryRow item_description {
+    title: _("Description (optional)");
+  }
+
+  Adw.EntryRow quantity {
+    title: _("Quantity");
+    changed => $_onChanged();
+  }
+
+  Adw.EntryRow unit {
+    title: _("Unit (optional)");
+  }
+
+  Adw.EntryRow unit_price {
+    title: _("Net unit price (€)");
+    changed => $_onChanged();
+  }
+
+  Adw.ComboRow vat_rate {
+    title: _("VAT rate");
+    notify::selected => $_onChanged();
+
+    model: Gtk.StringList {
+      strings [
+        "19 %",
+        "7 %",
+        "0 %",
+      ]
+    };
+  }
+
+  Adw.ButtonRow {
+    title: _("Remove line item");
+    activated => $_onRemove();
+
+    styles [
+      "destructive-action",
+    ]
+  }
+}

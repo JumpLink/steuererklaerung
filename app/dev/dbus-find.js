@@ -3,7 +3,7 @@
 //   gjs -m dbus-find.js <dest> <object-path> <selector>
 //
 //   selector := Type[:css-class][@words]   e.g. "GtkButton:suggested-action" · "GtkButton@Next" (words of
-//                                          its title or label)
+//                                          its title, label or tooltip)
 //
 // Companion to dbus-shot.js, used by screenshot.sh's STEUER_SHOT_ACTIVATE: ActivateWidget takes a
 // `toplevel:N/child:M` path, and those paths are positional — writing one into a script by hand
@@ -23,7 +23,7 @@ if (!selector) {
     printerr('usage: dbus-find.js <dest> <object-path> <Type[:css-class][@title-substring]>');
     system.exit(1);
 }
-// `@` selects by the widget's `title` or `label` — the only way to tell twelve AdwPreferencesGroups or
+// `@` selects by the widget's `title`, `label` or tooltip — the only way to tell twelve AdwPreferencesGroups or
 // the buttons of a dialog and of the page behind it apart, since neither is in the tree dump (it needs a GetProperty per candidate).
 const atIndex = selector.indexOf('@');
 const wantTitle = atIndex >= 0 ? selector.slice(atIndex + 1) : '';
@@ -65,6 +65,13 @@ function propertyOf(widgetPath, name) {
     }
 }
 
+/** Whether a widget's words hold `text`. A button may carry them in a label of its own inside it. */
+function says(node, text) {
+    if (['title', 'label', 'tooltip-text'].some((name) => String(propertyOf(node.path, name)).includes(text)))
+        return true;
+    return wantType.endsWith('Button') && (node.children ?? []).some((child) => says(child, text));
+}
+
 /** Depth-first, so the first hit is the topmost one in reading order. */
 function find(node) {
     const typeOk = !wantType || node.type === wantType;
@@ -73,8 +80,7 @@ function find(node) {
     if (typeOk && classOk && node.mapped !== false && node.visible !== false) {
         // The title check runs LAST: it costs a round-trip per candidate, so it must not be paid
         // for every widget in the tree, only for the handful the cheap checks already accepted.
-        if (!wantTitle || ['title', 'label'].some((name) => String(propertyOf(node.path, name)).includes(wantTitle)))
-            return node.path;
+        if (!wantTitle || says(node, wantTitle)) return node.path;
     }
     for (const child of node.children ?? []) {
         const hit = find(child);
