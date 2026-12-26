@@ -1,0 +1,31 @@
+using Gtk 4.0;
+using Adw 1;
+// One booking a receipt may belong to. Exactly one of a list is chosen.
+template $BhBuchungTrefferRow: Adw.ActionRow {
+  use-markup: false;
+  subtitle-lines: 0;
+  activatable-widget: choice;
+
+  [prefix]
+  Gtk.CheckButton choice {
+    toggled => $_onToggled();
+  }
+
+  [suffix]
+  Gtk.Label score {
+    valign: center;
+
+    styles [
+      "caption",
+    ]
+  }
+
+  [suffix]
+  Gtk.Label amount {
+    valign: center;
+
+    styles [
+      "numeric",
+    ]
+  }
+}

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eu.jumplink.Steuererklaerung\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/steuererklaerung/issues\n"
-"POT-Creation-Date: 2026-12-26 10:01+0100\n"
+"POT-Creation-Date: 2026-12-26 10:07+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -227,7 +227,7 @@ msgstr ""
 #: ../app-android/app/ui/scan-view.ts:137
 #: ../app-android/app/ui/settings-view.blp:50
 #: src/frontends/desktop/views/aufteilen-dialog.blp:15
-#: src/frontends/desktop/views/beleg-metadaten-dialog.blp:169
+#: src/frontends/desktop/views/beleg-metadaten-dialog.blp:171
 #: src/frontends/desktop/views/beleg-scan-dialog.ts:114
 #: src/frontends/desktop/views/einstellungen/kind-dialog.blp:67
 #: src/frontends/desktop/views/einstellungen/regeln-dialog.blp:34
@@ -2236,7 +2236,7 @@ msgid "Completeness"
 msgstr ""
 
 #: src/core/actions/elster/wizard.ts:257 src/core/actions/elster/wizard.ts:268
-#: src/frontends/desktop/views/beleg-metadaten-dialog.blp:125
+#: src/frontends/desktop/views/beleg-metadaten-dialog.blp:127
 msgid "Complete"
 msgstr ""
 
@@ -3470,8 +3470,8 @@ msgid "Receipt #{id}"
 msgstr ""
 
 #: src/core/elster/euer-transactions.ts:260
-#: src/frontends/desktop/views/beleg-eingang-view.ts:390
-#: src/frontends/desktop/views/beleg-eingang-view.ts:704
+#: src/frontends/desktop/views/beleg-angaben-group.blp:5
+#: src/frontends/desktop/views/beleg-eingang-view.ts:460
 #: src/frontends/desktop/views/beleg-metadaten-dialog.blp:27
 #: src/frontends/desktop/views/buchung-detail-inhalt.blp:70
 #: src/frontends/desktop/views/tx-detail-dialog.ts:44
@@ -7535,7 +7535,7 @@ msgid "Split transaction"
 msgstr ""
 
 #: src/frontends/desktop/views/aufteilen-dialog.blp:41
-#: src/frontends/desktop/views/beleg-eingang-view.ts:499
+#: src/frontends/desktop/views/buchung-treffer-row.ts:34
 #: src/frontends/desktop/views/tx-detail-dialog.blp:6
 #: src/frontends/desktop/views/umbuchen-dialog.blp:58
 msgid "Transaction"
@@ -7645,7 +7645,7 @@ msgid "Calculating reports …"
 msgstr ""
 
 #: src/frontends/desktop/views/auswertungen-view.blp:34
-#: src/frontends/desktop/views/beleg-eingang-view.blp:34
+#: src/frontends/desktop/views/beleg-eingang-view.blp:41
 #: src/frontends/desktop/views/beleg-link-dialog.blp:44
 #: src/frontends/desktop/views/dokumente-view.blp:33
 #: src/frontends/desktop/views/forderungen-view.blp:33
@@ -7701,30 +7701,62 @@ msgstr ""
 msgid "No hints for {year}"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-eingang-view.blp:24
-msgid "Loading receipt inbox …"
+#: src/frontends/desktop/views/beleg-angaben-group.blp:10
+#: src/frontends/desktop/views/buchung-detail-inhalt.blp:24
+msgid "Date"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-eingang-view.ts:55
+#: src/frontends/desktop/views/beleg-angaben-group.blp:14
+msgid "Invoice no."
+msgstr ""
+
+#: src/frontends/desktop/views/beleg-angaben-group.blp:18
+#: src/frontends/desktop/views/beleg-metadaten-dialog.blp:134
+#: src/frontends/desktop/views/steuerkonto-view.ts:102
+#: src/frontends/desktop/views/tx-detail-dialog.blp:97
+msgid "Net"
+msgstr ""
+
+#: src/frontends/desktop/views/beleg-angaben-group.blp:22
+msgctxt "receipt"
+msgid "VAT"
+msgstr ""
+
+#: src/frontends/desktop/views/beleg-angaben-group.blp:30
+#: src/frontends/desktop/views/buchung-detail-inhalt.blp:59
+#: src/frontends/desktop/views/tx-detail-dialog.blp:64
+#: src/frontends/desktop/views/vertrag-vorschlag-dialog.blp:69
+msgid "Source"
+msgstr ""
+
+#: src/frontends/desktop/views/beleg-angaben-group.blp:41
+msgid "Open original"
+msgstr ""
+
+#: src/frontends/desktop/views/beleg-angaben-group.blp:42
+msgid "Show the receipt file"
+msgstr ""
+
+#: src/frontends/desktop/views/beleg-angaben-group.ts:25
 #: src/frontends/desktop/views/dokumente-view.ts:49
 msgid "built-in DMS"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-eingang-view.ts:58
-msgid "— unchanged (accept AI suggestion) —"
-msgstr ""
-
-#: src/frontends/desktop/views/beleg-eingang-view.ts:160
-msgid "Could not load the receipt inbox"
-msgstr ""
-
-#: src/frontends/desktop/views/beleg-eingang-view.ts:225
-#: src/frontends/desktop/views/beleg-eingang-view.ts:395
+#: src/frontends/desktop/views/beleg-angaben-group.ts:66
+#: src/frontends/desktop/views/beleg-eingang-row.ts:35
 #: src/frontends/desktop/views/dokumente-view.ts:346
 msgid "(untitled)"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-eingang-view.ts:229
+#: src/frontends/desktop/views/beleg-angaben-group.ts:88
+msgid "The receipt file is not available."
+msgstr ""
+
+#: src/frontends/desktop/views/beleg-angaben-group.ts:92
+msgid "Could not open the original"
+msgstr ""
+
+#: src/frontends/desktop/views/beleg-eingang-row.ts:27
 #: src/frontends/desktop/views/beleg-link-dialog.ts:168
 #: src/frontends/desktop/views/dokumente-view.ts:340
 #: src/frontends/desktop/views/doppelzahlung-box.ts:123
@@ -7733,100 +7765,50 @@ msgstr ""
 msgid "No. {number}"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-eingang-view.ts:354
-#: src/frontends/desktop/views/beleg-eingang-view.ts:441
-#: src/frontends/desktop/views/beleg-eingang-view.ts:478
+#: src/frontends/desktop/views/beleg-eingang-view.blp:27
+msgid "Loading receipt inbox …"
+msgstr ""
+
+#: src/frontends/desktop/views/beleg-eingang-view.blp:152
+#: src/frontends/desktop/views/laufende-kosten-view.ts:158
+msgid "Confirmed"
+msgstr ""
+
+#: src/frontends/desktop/views/beleg-eingang-view.blp:153
+msgid "This receipt was confirmed and booked in this session."
+msgstr ""
+
+#: src/frontends/desktop/views/beleg-eingang-view.blp:170
 msgid "Match transaction"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-eingang-view.ts:356
+#: src/frontends/desktop/views/beleg-eingang-view.blp:173
+msgid "Looking for matching transactions …"
+msgstr ""
+
+#: src/frontends/desktop/views/beleg-eingang-view.blp:181
 msgid "Could not determine candidate transactions"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-eingang-view.ts:361
+#: src/frontends/desktop/views/beleg-eingang-view.blp:196
 #: src/frontends/desktop/views/invoices-overview-view.ts:163
 #: src/frontends/desktop/views/util.ts:595
 msgid "Try again"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-eingang-view.ts:375
-#: src/frontends/desktop/views/buchung-detail-inhalt.blp:86
-msgid "AI note"
-msgstr ""
-
-#: src/frontends/desktop/views/beleg-eingang-view.ts:377
-msgid "Not matched to a transaction yet"
-msgstr ""
-
-#: src/frontends/desktop/views/beleg-eingang-view.ts:378
-msgid "Choose the matching transaction, then confirm."
-msgstr ""
-
-#: src/frontends/desktop/views/beleg-eingang-view.ts:408
-#: src/frontends/desktop/views/buchung-detail-inhalt.blp:24
-msgid "Date"
-msgstr ""
-
-#: src/frontends/desktop/views/beleg-eingang-view.ts:409
-msgid "Invoice no."
-msgstr ""
-
-#: src/frontends/desktop/views/beleg-eingang-view.ts:411
-#: src/frontends/desktop/views/beleg-metadaten-dialog.blp:132
-#: src/frontends/desktop/views/steuerkonto-view.ts:102
-#: src/frontends/desktop/views/tx-detail-dialog.blp:97
-msgid "Net"
-msgstr ""
-
-#: src/frontends/desktop/views/beleg-eingang-view.ts:412
-msgctxt "receipt"
-msgid "VAT"
-msgstr ""
-
-#: src/frontends/desktop/views/beleg-eingang-view.ts:426
-#: src/frontends/desktop/views/buchung-detail-inhalt.blp:59
-#: src/frontends/desktop/views/tx-detail-dialog.blp:64
-#: src/frontends/desktop/views/vertrag-vorschlag-dialog.blp:69
-msgid "Source"
-msgstr ""
-
-#: src/frontends/desktop/views/beleg-eingang-view.ts:431
-msgid "Open original"
-msgstr ""
-
-#: src/frontends/desktop/views/beleg-eingang-view.ts:431
-msgid "Show the receipt file"
-msgstr ""
-
-#: src/frontends/desktop/views/beleg-eingang-view.ts:442
-msgid "Looking for matching transactions …"
-msgstr ""
-
-#: src/frontends/desktop/views/beleg-eingang-view.ts:461
-msgid "Unknown error"
-msgstr ""
-
-#: src/frontends/desktop/views/beleg-eingang-view.ts:479
-msgid "The receipt is linked to the chosen transaction."
-msgstr ""
-
-#: src/frontends/desktop/views/beleg-eingang-view.ts:484
+#: src/frontends/desktop/views/beleg-eingang-view.blp:207
 msgid "No matching transaction found"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-eingang-view.ts:485
+#: src/frontends/desktop/views/beleg-eingang-view.blp:208
 msgid "No unlinked transaction matches amount, date and counterparty — skip."
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-eingang-view.ts:521
-msgid "Check & confirm"
-msgstr ""
-
-#: src/frontends/desktop/views/beleg-eingang-view.ts:522
+#: src/frontends/desktop/views/beleg-eingang-view.blp:217
 msgid "Leave the category unchanged (accept the AI suggestion) or correct it."
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-eingang-view.ts:529
+#: src/frontends/desktop/views/beleg-eingang-view.blp:220
 #: src/frontends/desktop/views/beleg-metadaten-dialog.blp:63
 #: src/frontends/desktop/views/buchung-detail-inhalt.blp:45
 #: src/frontends/desktop/views/buchung-detail-inhalt.blp:112
@@ -7839,107 +7821,121 @@ msgstr ""
 msgid "Category"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-eingang-view.ts:536
-msgid "derived VAT rate: {rate} %"
-msgstr ""
-
-#: src/frontends/desktop/views/beleg-eingang-view.ts:538
-msgid "The VAT rate is derived from the category"
-msgstr ""
-
-#: src/frontends/desktop/views/beleg-eingang-view.ts:550
+#: src/frontends/desktop/views/beleg-eingang-view.blp:225
 msgid "Reason (optional)"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-eingang-view.ts:565
+#: src/frontends/desktop/views/beleg-eingang-view.blp:245
+#: src/frontends/desktop/views/beleg-eingang-view.blp:334
 msgid "Skip"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-eingang-view.ts:569
+#: src/frontends/desktop/views/beleg-eingang-view.blp:265
+#: src/frontends/desktop/views/beleg-eingang-view.blp:355
 #: src/frontends/desktop/views/zu-pruefen-view.ts:364
 msgid "Confirm and continue"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-eingang-view.ts:574
+#: src/frontends/desktop/views/beleg-eingang-view.blp:274
 #: src/frontends/desktop/views/zu-pruefen-view.ts:374
 msgid "Tip: ←/→ to browse · Enter confirms"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-eingang-view.ts:617
-#: src/frontends/desktop/views/zu-pruefen-view.blp:122
-msgid "Show the queue"
-msgstr ""
-
-#: src/frontends/desktop/views/beleg-eingang-view.ts:628
-#: src/frontends/desktop/views/laufende-kosten-view.ts:158
-msgid "Confirmed"
-msgstr ""
-
-#: src/frontends/desktop/views/beleg-eingang-view.ts:629
-msgid "This receipt was confirmed and booked in this session."
-msgstr ""
-
-#: src/frontends/desktop/views/beleg-eingang-view.ts:636
+#: src/frontends/desktop/views/beleg-eingang-view.blp:285
 msgctxt "confirmed receipt"
 msgid "Undo"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-eingang-view.ts:649
+#: src/frontends/desktop/views/beleg-eingang-view.blp:304
+msgid "Go to transactions"
+msgstr ""
+
+#: src/frontends/desktop/views/beleg-eingang-view.ts:142
+msgid "Check & confirm"
+msgstr ""
+
+#: src/frontends/desktop/views/beleg-eingang-view.ts:156
+msgid "Could not load the receipt inbox"
+msgstr ""
+
+#: src/frontends/desktop/views/beleg-eingang-view.ts:183
+#: src/frontends/desktop/views/zu-pruefen-view.blp:122
+msgid "Show the queue"
+msgstr ""
+
+#: src/frontends/desktop/views/beleg-eingang-view.ts:286
+#: src/frontends/desktop/views/buchung-detail-inhalt.blp:86
+msgid "AI note"
+msgstr ""
+
+#: src/frontends/desktop/views/beleg-eingang-view.ts:286
+msgid "Not matched to a transaction yet"
+msgstr ""
+
+#: src/frontends/desktop/views/beleg-eingang-view.ts:287
+msgid "Choose the matching transaction, then confirm."
+msgstr ""
+
+#: src/frontends/desktop/views/beleg-eingang-view.ts:297
 msgid "All matched"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-eingang-view.ts:649
+#: src/frontends/desktop/views/beleg-eingang-view.ts:297
 msgid "All checked"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-eingang-view.ts:652
+#: src/frontends/desktop/views/beleg-eingang-view.ts:300
 msgid ""
 "Every receipt in {year} is matched to a transaction. New receipts appear "
 "here."
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-eingang-view.ts:656
+#: src/frontends/desktop/views/beleg-eingang-view.ts:304
 msgid ""
 "Every receipt in the inbox is confirmed and booked. New receipts from "
 "Paperless and the mail import appear here automatically."
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-eingang-view.ts:663
-msgid "Go to transactions"
+#: src/frontends/desktop/views/beleg-eingang-view.ts:349
+msgid "The receipt is linked to the chosen transaction."
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-eingang-view.ts:707
-msgid "Receipt “{vendor}” booked — marking it in Paperless failed"
+#: src/frontends/desktop/views/beleg-eingang-view.ts:370
+msgid "— unchanged (accept AI suggestion) —"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-eingang-view.ts:711
-msgid "Receipt “{vendor}” booked"
+#: src/frontends/desktop/views/beleg-eingang-view.ts:387
+msgid "The VAT rate is derived from the category"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-eingang-view.ts:730
+#: src/frontends/desktop/views/beleg-eingang-view.ts:391
+msgid "derived VAT rate: {rate} %"
+msgstr ""
+
+#: src/frontends/desktop/views/beleg-eingang-view.ts:452
 #: src/frontends/desktop/views/zu-pruefen-view.ts:444
 msgid "Confirming failed"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-eingang-view.ts:746
+#: src/frontends/desktop/views/beleg-eingang-view.ts:462
+msgid "Receipt “{vendor}” booked — marking it in Paperless failed"
+msgstr ""
+
+#: src/frontends/desktop/views/beleg-eingang-view.ts:463
+msgid "Receipt “{vendor}” booked"
+msgstr ""
+
+#: src/frontends/desktop/views/beleg-eingang-view.ts:476
 msgid "Undo is no longer possible"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-eingang-view.ts:751
+#: src/frontends/desktop/views/beleg-eingang-view.ts:483
 #: src/frontends/desktop/views/offene-belege-view.ts:220
 msgid "Undone"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-eingang-view.ts:764
+#: src/frontends/desktop/views/beleg-eingang-view.ts:488
 msgid "Undo failed"
-msgstr ""
-
-#: src/frontends/desktop/views/beleg-eingang-view.ts:779
-msgid "The receipt file is not available."
-msgstr ""
-
-#: src/frontends/desktop/views/beleg-eingang-view.ts:794
-msgid "Could not open the original"
 msgstr ""
 
 #: src/frontends/desktop/views/beleg-link-dialog.blp:6
@@ -8086,78 +8082,78 @@ msgstr ""
 msgid "Invoice type"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.blp:114
+#: src/frontends/desktop/views/beleg-metadaten-dialog.blp:116
 #: src/frontends/desktop/views/rechnung-detail-dialog.blp:83
 msgid "Amounts"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.blp:115
+#: src/frontends/desktop/views/beleg-metadaten-dialog.blp:117
 msgid ""
 "Two figures are enough — the third is filled in. Comma as decimal separator."
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.blp:120
+#: src/frontends/desktop/views/beleg-metadaten-dialog.blp:122
 msgid "Tax rate"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.blp:121
+#: src/frontends/desktop/views/beleg-metadaten-dialog.blp:123
 msgid "Complete fills in the other two from one figure"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.blp:140
+#: src/frontends/desktop/views/beleg-metadaten-dialog.blp:142
 #: src/frontends/desktop/views/tx-detail-dialog.blp:105
 msgid "Gross"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.blp:157
+#: src/frontends/desktop/views/beleg-metadaten-dialog.blp:159
 msgid "Delete receipt"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:159
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:300
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:160
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:297
 msgid "Untitled"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:203
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:200
 msgid "tax rate {rate} %"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:208
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:205
 msgid "incoming"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:208
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:205
 msgid "outgoing"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:234
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:259
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:231
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:256
 msgid "Amount is not a number — please check (comma as decimal separator)."
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:265
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:262
 msgid "Not enough information — enter at least one amount."
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:291
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:288
 msgid "Receipt saved"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:295
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:292
 msgid "Saving failed: {error}"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:306
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:303
 msgid "Remove receipt from this entity?"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:309
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:306
 msgid ""
 "“{title}” is removed from {entity}, with the details entered here. The file "
 "stays with: {others}."
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:313
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:310
 #: src/frontends/desktop/views/einstellungen/gemeiner-wert-row.blp:61
 #: src/frontends/desktop/views/entity-dialogs.ts:108
 #: src/frontends/desktop/views/eric-bereich.blp:151
@@ -8165,49 +8161,49 @@ msgstr ""
 msgid "Remove"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:317
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:314
 msgid "Delete receipt?"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:320
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:317
 msgid ""
 "“{title}” is deleted for good. Delete only files that do not belong here, "
 "such as a duplicate or a wrong upload. Business receipts have to be kept."
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:324
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:321
 msgid "Delete for good"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:335
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:332
 msgid "Receipt removed from this entity"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:335
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:332
 msgid "Receipt deleted"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:351
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:348
 msgid "Receipt saved — a rule needs a correspondent"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:358
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:355
 msgid "Receipt saved · rule for “{pattern}” remembered"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:360
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:357
 msgid "Receipt saved · rule for “{pattern}” updated"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:361
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:358
 msgid "Receipt saved · rule for “{pattern}” already existed"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:363
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:360
 msgid "Receipt saved — rule not remembered: {error}"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:380
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:377
 msgid "Reverting failed: {error}"
 msgstr ""
 
@@ -8627,11 +8623,11 @@ msgstr[1] ""
 msgid "no transaction"
 msgstr ""
 
-#: src/frontends/desktop/views/dokumentregel-row.ts:41
+#: src/frontends/desktop/views/dokumentregel-row.ts:45
 msgid "Paperless assignment …"
 msgstr ""
 
-#: src/frontends/desktop/views/dokumentregel-row.ts:42
+#: src/frontends/desktop/views/dokumentregel-row.ts:45
 msgid "Checking which Paperless rule applied"
 msgstr ""
 
@@ -12435,19 +12431,19 @@ msgstr ""
 msgid "Qonto (every account of the connection)"
 msgstr ""
 
-#: src/frontends/desktop/views/konto-quelle.ts:92
+#: src/frontends/desktop/views/konto-quelle.ts:93
 msgid "Qonto connected ({env}). Sync now to fetch transactions."
 msgstr ""
 
-#: src/frontends/desktop/views/konto-quelle.ts:114
+#: src/frontends/desktop/views/konto-quelle.ts:118
 msgid "Bank “{name}” connected. Sync now to fetch transactions."
 msgstr ""
 
-#: src/frontends/desktop/views/konto-quelle.ts:130
+#: src/frontends/desktop/views/konto-quelle.ts:136
 msgid "It also still counts for {entities} through a pattern."
 msgstr ""
 
-#: src/frontends/desktop/views/konto-quelle.ts:134
+#: src/frontends/desktop/views/konto-quelle.ts:140
 msgid "Not assigned: {error}"
 msgstr ""
 
@@ -13405,7 +13401,7 @@ msgstr ""
 msgid "Failed"
 msgstr ""
 
-#: src/frontends/desktop/views/rechnung-dateien.ts:41
+#: src/frontends/desktop/views/rechnung-dateien.ts:26
 #: src/frontends/desktop/views/rechnung-detail-dialog.ts:143
 #: src/frontends/desktop/views/rechnungen-view.ts:685
 #: src/frontends/desktop/views/zeiten-view.ts:321
@@ -13413,13 +13409,13 @@ msgstr ""
 msgid "Invoice"
 msgstr ""
 
-#: src/frontends/desktop/views/rechnung-dateien.ts:49
+#: src/frontends/desktop/views/rechnung-dateien.ts:29
 #: src/frontends/desktop/views/steuererklaerung-view.ts:552
 #: src/frontends/desktop/views/steuer-view.ts:384
 msgid "PDF not available"
 msgstr ""
 
-#: src/frontends/desktop/views/rechnung-dateien.ts:58
+#: src/frontends/desktop/views/rechnung-dateien.ts:38
 msgid "XRechnung not available"
 msgstr ""
 

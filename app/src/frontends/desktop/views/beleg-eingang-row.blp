@@ -1,0 +1,24 @@
+using Gtk 4.0;
+using Adw 1;
+// One receipt that waits. Once confirmed it stays in the list, struck through.
+template $BhBelegEingangRow: Adw.ActionRow {
+  [suffix]
+  Gtk.Label amount {
+    valign: center;
+
+    styles [
+      "numeric",
+      "caption",
+    ]
+  }
+
+  [suffix]
+  Gtk.Image check {
+    icon-name: "object-select-symbolic";
+    visible: false;
+
+    styles [
+      "success",
+    ]
+  }
+}

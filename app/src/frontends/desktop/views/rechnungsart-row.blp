@@ -1,0 +1,14 @@
+using Gtk 4.0;
+using Adw 1;
+// Whether an incoming invoice is an e-invoice, and why. Hidden where that is no question.
+template $BhRechnungsartRow: Adw.ActionRow {
+  use-markup: false;
+  subtitle-lines: 0;
+  visible: false;
+
+  [prefix]
+  Gtk.Image icon {}
+
+  [suffix]
+  $BhGlossaryHelp help {}
+}
