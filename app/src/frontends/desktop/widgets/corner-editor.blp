@@ -18,7 +18,11 @@ template $BhCornerEditor: Gtk.Overlay {
   Gtk.DrawingArea area {
     focusable: true;
     tooltip-text: _("Drag the corners onto the corners of the paper");
-    notify::has-focus => $_onFocus();
+
+    Gtk.EventControllerFocus {
+      enter => $_onFocus();
+      leave => $_onFocus();
+    }
 
     Gtk.GestureDrag {
       drag-begin => $_onDragBegin();
