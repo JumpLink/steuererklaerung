@@ -3,7 +3,7 @@
  * per month, when notice must be given at the latest, what the account data says about its debits
  * (missing / returned / changed), which bookings are candidates, and which documents belong to it.
  *
- * Nothing is computed here: the figures come from `presenters/contracts.ts`, the wording from
+ * Nothing is computed here: the figures come from the core, the wording from
  * `vertrag-labels.ts`, and every write (link a booking, reject it, attach a document, archive) goes
  * through the actions layer and is followed by a fresh read — so the dialog never shows a state the
  * ledger does not hold.
@@ -13,22 +13,23 @@ import Adw from '@girs/adw-1';
 import GObject from '@girs/gobject-2.0';
 import Gtk from '@girs/gtk-4.0';
 
-import { CONTRACT_DOCUMENT_ROLES, type ContractDocumentRole } from '@steuererklaerung/store';
+import { CONTRACT_DOCUMENT_ROLES, type ContractDocumentRole } from '@steuererklaerung/store/model';
 
 import { runAction } from '../../../core/commands/catalog/run.ts';
 import type { ContractCandidate } from '../../../core/contracts/contracts.ts';
 import { deDate, eur } from '../../../core/lib/format.ts';
-import { type ContractDetailView, deadlineUrgency, loadContractDetail } from '../../../core/presenters/contracts.ts';
+import { type ContractDetailView, deadlineUrgency } from '../../../core/contracts/contract-list.ts';
 import type { AppEntity } from '../entities.ts';
 import { errorText } from '../error-text.ts';
 import { _, _n, fmt } from '../i18n.ts';
+import { reads } from '../read/index.ts';
 import { showToast } from '../toast.ts';
 import { phoneSizeDialog } from '../widgets/responsive.ts';
 import { confirmDialog, errorDialog } from './dialogs.ts';
 import './fact-row.ts';
 import type { BhFactRow } from './fact-row.ts';
 import { BhTextRow } from './text-row.ts';
-import { currentOperator, GroupRows } from './util.ts';
+import { currentOperator, GroupRows, LoadToken } from './util.ts';
 import { BhVertragBefundRow } from './vertrag-befund-row.ts';
 import Template from './vertrag-detail-dialog.blp';
 import { BhVertragDokumentRow } from './vertrag-dokument-row.ts';
@@ -137,6 +138,7 @@ export class BhVertragDetailDialog extends Adw.Dialog {
     declare private _role: Adw.ComboRow;
     declare private _reference: Adw.EntryRow;
 
+    private readonly token = new LoadToken();
     private readonly accounts: GroupRows;
     private readonly findings: GroupRows;
     private readonly bookings: GroupRows;
@@ -160,18 +162,20 @@ export class BhVertragDetailDialog extends Adw.Dialog {
         this.contractId = contractId;
         this.hooks = hooks;
         phoneSizeDialog(this, 720, parent);
-        this.present(parent);
-        this.refresh();
+        void this.refresh(parent);
     }
 
-    /** Read the contract again after every write, so that nothing shown is stale. */
-    private refresh(): void {
+    /** Read the contract, first and after every write, so that nothing shown is stale. */
+    private async refresh(from: Gtk.Widget = this): Promise<void> {
+        const token = this.token.next();
         try {
-            const view = loadContractDetail(this.contractId);
-            if (view) this.showContract(view);
-            else this.close();
+            const view = await reads.contract(this.contractId);
+            if (token !== this.token.current) return;
+            if (!view) return void this.close();
+            this.showContract(view);
+            if (from !== this) this.present(from);
         } catch (err) {
-            void errorDialog(this, _('Contract could not be loaded'), errorText(err));
+            if (token === this.token.current) void errorDialog(from, _('Contract could not be loaded'), errorText(err));
         }
     }
 
@@ -286,7 +290,7 @@ export class BhVertragDetailDialog extends Adw.Dialog {
             decidedBy: currentOperator(),
         };
         const run = () => runAction('decide_contract_transaction', input, { origin: 'desktop' });
-        if (await this.write(run, decidedText(status), _('Could not change the booking'))) this.refresh();
+        if (await this.write(run, decidedText(status), _('Could not change the booking'))) void this.refresh();
     }
 
     /**
@@ -301,7 +305,7 @@ export class BhVertragDetailDialog extends Adw.Dialog {
             onApply: (input) => {
                 const run = () => runAction('save_contract', input as never, { origin: 'desktop' });
                 void this.write(run, _('Contract updated from the document'), _('Could not save')).then((ok) => {
-                    if (ok) this.refresh();
+                    if (ok) void this.refresh();
                 });
             },
         });
@@ -312,7 +316,7 @@ export class BhVertragDetailDialog extends Adw.Dialog {
         const done = role ? _('Document attached') : _('Document detached');
         const run = () => runAction('link_contract_document', input, { origin: 'desktop' });
         const ok = await this.write(run, done, _('Could not change the documents'));
-        if (ok) this.refresh();
+        if (ok) void this.refresh();
         return ok;
     }
 

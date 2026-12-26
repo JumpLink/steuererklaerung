@@ -15,11 +15,6 @@
     "frontends/desktop/data/auswertungen.ts": [
         "core/presenters/hinweise.ts"
     ],
-    "frontends/desktop/data/contacts.ts": [
-        "@steuererklaerung/store",
-        "core/actions/contacts.ts",
-        "core/actions/recurring-invoices.ts"
-    ],
     "frontends/desktop/data/contract-extract.ts": [
         "core/actions/contracts-extract.ts"
     ],
@@ -46,11 +41,6 @@
     "frontends/desktop/data/mail-secret.ts": [
         "core/secrets/store.ts"
     ],
-    "frontends/desktop/data/projects.ts": [
-        "core/actions/contacts.ts",
-        "core/actions/projects.ts",
-        "core/actions/recurring-schedules.ts"
-    ],
     "frontends/desktop/data/settings.ts": [
         "core/config/accessors.ts",
         "core/config/index.ts"
@@ -61,13 +51,6 @@
         "core/commands/catalog/index.ts",
         "core/vault/manage.ts",
         "core/vault/send.ts"
-    ],
-    "frontends/desktop/data/time.ts": [
-        "@steuererklaerung/store",
-        "core/actions/projects.ts",
-        "core/actions/time-invoice.ts",
-        "core/actions/time.ts",
-        "core/presenters/zeiten.ts"
     ],
     "frontends/desktop/data/ustva.ts": [
         "core/actions/elster/ustva.ts",
@@ -212,12 +195,6 @@
     "frontends/desktop/views/invoices-overview-view.ts": [
         "core/presenters/rechnungen.ts"
     ],
-    "frontends/desktop/views/kontakt-row.ts": [
-        "@steuererklaerung/store"
-    ],
-    "frontends/desktop/views/kontakte-view.ts": [
-        "@steuererklaerung/store"
-    ],
     "frontends/desktop/views/konten-view.ts": [
         "core/actions/check-apis.ts",
         "core/presenters/konten.ts"
@@ -251,12 +228,6 @@
     "frontends/desktop/views/pairing-code-dialog.ts": [
         "core/devices/index.ts"
     ],
-    "frontends/desktop/views/projekt-form-dialog.ts": [
-        "@steuererklaerung/store"
-    ],
-    "frontends/desktop/views/projekte-view.ts": [
-        "@steuererklaerung/store"
-    ],
     "frontends/desktop/views/rechnung-bezahlt-dialog.ts": [
         "core/presenters/rechnungen.ts"
     ],
@@ -271,7 +242,6 @@
         "core/actions/projects.ts",
         "core/actions/rechnung-projekt.ts",
         "core/actions/time-invoice.ts",
-        "core/actions/time.ts",
         "core/presenters/rechnungen.ts"
     ],
     "frontends/desktop/views/rechnung-projekt-group.ts": [
@@ -284,7 +254,6 @@
     ],
     "frontends/desktop/views/rechnungen-view.ts": [
         "core/actions/paperless/extract-invoice.ts",
-        "core/actions/recurring-schedules.ts",
         "core/actions/send-invoice-email.ts",
         "core/config/index.ts",
         "core/presenters/rechnungen.ts"
@@ -322,30 +291,11 @@
     "frontends/desktop/views/umbuchen-dialog.ts": [
         "core/actions/classification-rules.ts"
     ],
-    "frontends/desktop/views/vertraege-view.ts": [
-        "core/presenters/contracts.ts"
-    ],
-    "frontends/desktop/views/vertrag-detail-dialog.ts": [
-        "@steuererklaerung/store",
-        "core/presenters/contracts.ts"
-    ],
-    "frontends/desktop/views/vertrag-form-dialog.ts": [
-        "@steuererklaerung/store",
-        "core/presenters/contracts.ts"
-    ],
-    "frontends/desktop/views/vertrag-row.ts": [
-        "core/presenters/contracts.ts"
-    ],
     "frontends/desktop/views/welcome.ts": [
         "core/config/demo.ts",
         "core/config/index.ts",
         "core/config/user-settings.ts",
         "core/paths.ts"
-    ],
-    "frontends/desktop/views/wiederkehrend-dialog.ts": [
-        "@steuererklaerung/store",
-        "core/actions/recurring-invoices.ts",
-        "core/actions/recurring-schedules.ts"
     ],
     "frontends/desktop/widgets/glossary-help.ts": [
         "core/config/index.ts"

@@ -50,6 +50,13 @@ import type { FigureExplanation, FigureRef } from '../../../core/actions/elster/
 import { buildSubmissionOverview, type SubmissionTarget } from '../../../core/actions/elster/submission-overview.ts';
 import { doppelzahlungHinweisCounts } from '../../../core/actions/invoices/doppelzahlung.ts';
 import { loadVorAbgabeHinweise } from '../../../core/presenters/hinweise.ts';
+import { contractDeadlinesIcs } from '../../../core/actions/contracts.ts';
+import { listProjects } from '../../../core/actions/projects.ts';
+import { contractAccountKeys, loadContractDetail, loadContractOverview } from '../../../core/presenters/contracts.ts';
+import { loadContacts, loadOpenReceivables } from '../../../core/presenters/kontakte.ts';
+import { loadProjectsData } from '../../../core/presenters/projekte.ts';
+import { loadScheduleForm } from '../../../core/presenters/wiederkehrend.ts';
+import { loadTimeView } from '../../../core/presenters/zeiten.ts';
 import { abgabeWarnungen } from '../../../core/invoices/doppelzahlung-text.ts';
 import type { AbsendenData, PruefblattForm, SteuerData, SteuererklaerungData, TransaktionenData } from './models.ts';
 
@@ -82,12 +89,18 @@ export async function transaktionenQuery(
     entity: EntityModel,
     year: number,
 ): Promise<TransaktionenData> {
-    if (!entity.elster) return { data: loadRawTransactions(entity, year), projekte: null };
+    if (!entity.elster) return { data: loadRawTransactions(entity, year), projekte: null, projektAuswahl: [] };
     const data = await loadEnrichedTransactions(session, entity, year);
+    const projektAuswahl = listProjects(entity.id).map(({ id, name }) => ({ id, name }));
     try {
-        return { data, projekte: await loadProjektAnsicht(session, entity, year) };
+        return { data, projektAuswahl, projekte: await loadProjektAnsicht(session, entity, year) };
     } catch (err) {
-        return { data, projekte: null, projekteFehler: err instanceof Error ? err.message : String(err) };
+        return {
+            data,
+            projektAuswahl,
+            projekte: null,
+            projekteFehler: err instanceof Error ? err.message : String(err),
+        };
     }
 }
 
@@ -185,12 +198,23 @@ export function pruefblattQuery(
     return PRUEFBLATT[form](session, entity, year);
 }
 
+/** A read of the ledger or the manifest: it has no use for the session. */
+const local =
+    <Args extends unknown[], Result>(read: (...args: Args) => Result) =>
+    (_session: PresenterSession, ...args: Args): Result =>
+        read(...args);
+
 /** The reads by name. Arguments and results are plain data: they leave the thread, or the machine. */
 export const queries = {
     absenden: absendenQuery,
     aufteilung: aufteilungAnsicht,
     auswertungen: auswertungenQuery,
     belegEingang: loadBelegEingang,
+    contacts: local(loadContacts),
+    contract: local((id: string) => loadContractDetail(id) ?? null),
+    contractAccounts: local(contractAccountKeys),
+    contractDeadlinesIcs: local((entityId: string) => contractDeadlinesIcs({ entityId })),
+    contracts: local((entityId: string) => loadContractOverview({ entityId })),
     documents: documentsQuery,
     enrichedTransactions: enrichedTransactionsQuery,
     erstattungFrage,
@@ -200,14 +224,18 @@ export const queries = {
     home: homeQuery,
     laufendeKosten: (session: PresenterSession, entity: EntityModel) => loadLaufendeKosten(session, entity),
     offeneBelege: loadOffeneBelege,
+    openReceivables: local(loadOpenReceivables),
     projektAnsicht: loadProjektAnsicht,
     projektDanach,
     projektRegelVorschau,
     pruefblatt: pruefblattQuery,
+    projects: local(loadProjectsData),
     regelAusAuswahl,
+    scheduleForm: local(loadScheduleForm),
     steuer: steuerQuery,
     steuererklaerung: steuererklaerungQuery,
     steuerkonto: loadSteuerkonto,
+    time: local(loadTimeView),
     transaktionen: transaktionenQuery,
     vorAbgabeHinweise: loadVorAbgabeHinweise,
     zuPruefen: loadZuPruefen,

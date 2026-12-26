@@ -21,8 +21,8 @@ import {
     loadRechnungProjekte,
     rechnungProjektAnsicht,
     setRechnungProjekt,
-    vorschlagProjekt,
 } from '../../../src/core/actions/rechnung-projekt.ts';
+import { vorschlagProjekt } from '../../../src/core/projects/labels.ts';
 import {
     buildProjectTimeDraft,
     buildTimeLines,

@@ -16,6 +16,8 @@ export interface TransaktionenData {
     data: EnrichedTxData;
     /** Null for a privat entity, or when the project view failed (an extra that must not hide the bookings). */
     projekte: ProjektAnsicht | null;
+    /** The projects a booking may be assigned to. */
+    projektAuswahl: { id: string; name: string }[];
     /** Why `projekte` is null for a business entity, for the log; undefined otherwise. */
     projekteFehler?: string;
 }

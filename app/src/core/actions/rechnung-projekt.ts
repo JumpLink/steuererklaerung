@@ -59,19 +59,6 @@ export function loadRechnungProjekte(entityId: string): Map<string, string> {
     }
 }
 
-/**
- * The project to PRESELECT for a customer: the only project that customer has. Never silent — a surface
- * shows it as the proposal and the person confirms. Zero or several projects: no proposal.
- */
-export function vorschlagProjekt(
-    projects: readonly Pick<Project, 'id' | 'contactId'>[],
-    contactId: string | null | undefined,
-): string | null {
-    if (!contactId) return null;
-    const own = projects.filter((p) => p.contactId === contactId);
-    return own.length === 1 ? own[0].id : null;
-}
-
 /** „Danach gilt: …" — what the invoice counts as once the direct assignment is taken back. */
 export function danachGiltRechnung(hatZeiten: boolean): string {
     return hatZeiten ? 'Danach gilt: Zuordnung über die abgerechneten Zeiten.' : 'Danach gilt: kein Projekt.';

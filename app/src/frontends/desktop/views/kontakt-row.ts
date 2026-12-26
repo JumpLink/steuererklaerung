@@ -3,7 +3,7 @@
 import Adw from '@girs/adw-1';
 import GObject from '@girs/gobject-2.0';
 import Gtk from '@girs/gtk-4.0';
-import { contactDisplayName } from '@steuererklaerung/store';
+import { contactDisplayName } from '@steuererklaerung/store/model';
 
 import { eur } from '../../../core/lib/format.ts';
 import { humanizeKey } from '../../../core/lib/qonto-categories.ts';

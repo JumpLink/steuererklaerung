@@ -22,6 +22,7 @@ import {
     selectInvoicesForYear,
 } from '../../../core/presenters/rechnungen.ts';
 import type { AppEntity } from '../entities.ts';
+import { reads } from '../read/index.ts';
 import { eur } from '../../../core/lib/format.ts';
 import { loadRecurringInvoices } from '../../../core/config/index.ts';
 import { loadEntityMailStatus, withLegacySent } from '../../../core/actions/send-invoice-email.ts';
@@ -29,8 +30,6 @@ import type { InvoiceMailRecord } from '@steuererklaerung/store';
 import { type DisplayInvoiceStatus, displayInvoiceStatus } from '../../../core/invoices/status.ts';
 import { runAction } from '../../../core/commands/catalog/run.ts';
 import type { CreateRecurringResult } from '../../../core/actions/recurring-invoices.ts';
-import { listSchedules } from '../../../core/actions/recurring-schedules.ts';
-import type { RecurringInvoice } from '../../../core/config/schema/recurring.ts';
 import { BhWiederkehrendDialog } from './wiederkehrend-dialog.ts';
 import { GroupRows, LoadToken, loadIntoStack, markup } from './util.ts';
 import './kpi-reihe.ts';
@@ -254,37 +253,35 @@ export class BhRechnungenView extends Adw.Bin {
     }
 
     private _onNewSchedule(): void {
-        this.editSchedule(null);
+        void this.editSchedule(null);
     }
 
     /**
      * Open the schedule editor. `null` creates one.
      *
-     * The dashboard entry carries only what a REMINDER needs, so an edit re-reads the schedule from
-     * the manifest by id — editing a projection would write back whatever the projection dropped.
+     * The dashboard entry carries only what a REMINDER needs, so an edit reads the schedule again by
+     * its id — editing a projection would write back whatever the projection dropped.
      */
-    private editSchedule(id: string | null): void {
+    private async editSchedule(id: string | null): Promise<void> {
         const entity = this.entity;
         if (!entity) return;
-        let existing: RecurringInvoice | null = null;
-        if (id) {
-            existing = listSchedules(entity.id).find((s) => s.id === id) ?? null;
-            if (!existing) {
-                showToast(fmt(_('Recurring item “{id}” not found.'), { id }));
-                return;
-            }
+        try {
+            const form = await reads.scheduleForm(entity.id, id);
+            if (id && !form.schedule) return showToast(fmt(_('Recurring item “{id}” not found.'), { id }));
+            const dialog = new BhWiederkehrendDialog(entity, form, (message, changed) => {
+                showToast(message);
+                if (changed) this.reload(entity, this.year);
+            });
+            dialog.present(this);
+        } catch (err) {
+            await errorDialog(this, _('The recurring schedule could not be loaded'), errorText(err));
         }
-        const dialog = new BhWiederkehrendDialog(entity, existing, (message, changed) => {
-            showToast(message);
-            if (changed) this.reload(entity, this.year);
-        });
-        dialog.present(this);
     }
 
     private recurringRow(e: RecurringDueEntry): BhWiederkehrendRow {
         const row = new BhWiederkehrendRow(e, {
             draft: () => void this.createDraftFromRecurring(e, row),
-            edit: () => this.editSchedule(e.id),
+            edit: () => void this.editSchedule(e.id),
         });
         row.setNarrow(this.narrow);
         return row;

@@ -9,7 +9,7 @@ import {
     findingDate,
     latestFinding,
     monthlyTotal,
-} from '../../../src/core/presenters/contracts.ts';
+} from '../../../src/core/contracts/contract-list.ts';
 
 function contract(over: Partial<ContractSummary>): ContractSummary {
     return {
@@ -54,7 +54,7 @@ const fixed = (daysLeft: number): NoticeDeadline => ({
 });
 
 export default async () => {
-    await describe('presenters/contracts — monthlyTotal', async () => {
+    await describe('contracts/contract-list — monthlyTotal', async () => {
         await it('sums only the active contracts, rounded to cents', async () => {
             const list = [
                 contract({ id: 'a', monthlyAmount: 68.19 }),
@@ -70,7 +70,7 @@ export default async () => {
         });
     });
 
-    await describe('presenters/contracts — deadlineUrgency', async () => {
+    await describe('contracts/contract-list — deadlineUrgency', async () => {
         await it('grades a fixed deadline by the days left', async () => {
             expect(deadlineUrgency(fixed(0))).toBe('urgent');
             expect(deadlineUrgency(fixed(DEADLINE_URGENT_DAYS))).toBe('urgent');
@@ -85,7 +85,7 @@ export default async () => {
         });
     });
 
-    await describe('presenters/contracts — findings', async () => {
+    await describe('contracts/contract-list — findings', async () => {
         const missing: ContractFinding = { kind: 'missing', expectedDate: '2026-05-03', expectedAmount: 68.19 };
         const changed: ContractFinding = {
             kind: 'changed',
@@ -126,7 +126,7 @@ export default async () => {
         });
     });
 
-    await describe('presenters/contracts — filterContracts', async () => {
+    await describe('contracts/contract-list — filterContracts', async () => {
         const list = [
             contract({ id: 'active-later', deadline: fixed(120) }),
             contract({ id: 'active-soon', deadline: fixed(30) }),

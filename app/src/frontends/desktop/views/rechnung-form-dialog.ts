@@ -18,13 +18,14 @@ import {
 } from '../../../core/presenters/rechnungen.ts';
 import { runAction } from '../../../core/commands/catalog/run.ts';
 import { listProjects } from '../../../core/actions/projects.ts';
-import { getRechnungProjekt, vorschlagProjekt } from '../../../core/actions/rechnung-projekt.ts';
+import { getRechnungProjekt } from '../../../core/actions/rechnung-projekt.ts';
+import { vorschlagProjekt } from '../../../core/projects/labels.ts';
 import {
     buildProjectTimeDraft,
     listOpenTimeForInvoice,
     type TimeGrouping,
 } from '../../../core/actions/time-invoice.ts';
-import { formatDuration } from '../../../core/actions/time.ts';
+import { formatDuration } from '../../../core/time/duration.ts';
 import type { Project } from '../../../core/config/index.ts';
 import type { AppEntity } from '../entities.ts';
 import { contactDisplayName } from '@steuererklaerung/store';

@@ -11,9 +11,9 @@
  * is a query, not a spreadsheet column somebody has to maintain by hand.
  */
 
-import type { Project } from '../config/index.ts';
 import { _, fmt } from '../lib/i18n.ts';
-import { listProjects, matchProjectByName, normalizeLabel } from './projects.ts';
+import { normalizeLabel, projectTarget, type TimeProjectTarget } from '../projects/labels.ts';
+import { listProjects } from './projects.ts';
 import {
     type Contact,
     type LedgerDatabase,
@@ -40,21 +40,6 @@ import { withLedger } from './ledger-scope.ts';
 /** Today's instant as an ISO timestamp (single place so callers can reason about it). */
 function nowIso(): string {
     return new Date().toISOString();
-}
-
-/** `3661` → `01:01:01`. The report format; seconds stay visible because entries are often short. */
-export function formatDuration(seconds: number): string {
-    const s = Math.max(0, Math.round(seconds));
-    const h = Math.floor(s / 3600);
-    const m = Math.floor((s % 3600) / 60);
-    const sec = s % 60;
-    const pad = (n: number) => String(n).padStart(2, '0');
-    return `${pad(h)}:${pad(m)}:${pad(sec)}`;
-}
-
-/** Decimal hours, rounded to 2 places — the unit an invoice line is written in. */
-export function toHours(seconds: number): number {
-    return Math.round((seconds / 3600) * 100) / 100;
 }
 
 /**
@@ -409,55 +394,9 @@ export function customerContacts(entityId: string): Contact[] {
 
 // --- Projects ---------------------------------------------------------------------------------
 
-/** What a time entry stores about its project: the label, the manifest project's id and its customer. */
-export interface TimeProjectTarget {
-    project: string;
-    projectId: string | null;
-    contactId: string | null;
-}
-
-/**
- * Resolve a project argument (id or name) to what an entry stores.
- *
- * A hit sets the project id, takes the project's name as the label (so one project is one line on an
- * invoice) and its customer as the contact. A free label stays a label. A `contact` that contradicts
- * the project's customer is refused: hours on the wrong customer's invoice are the mistake this link
- * exists to prevent.
- */
-export function resolveTimeProject(
-    entityId: string,
-    label: string,
-    contact?: string | null,
-    projects: readonly Project[] = listProjects(entityId),
-): TimeProjectTarget {
-    const hit = projects.find((p) => p.id === label) ?? matchProjectByName(label, projects, contact);
-    if (!hit) return { project: label, projectId: null, contactId: contact ?? null };
-    if (contact && contact !== hit.contactId) {
-        throw new Error(
-            fmt(_('Project “{project}” belongs to contact {owner}, not to {contact}.'), {
-                project: hit.name,
-                owner: hit.contactId,
-                contact,
-            }),
-        );
-    }
-    return { project: hit.name, projectId: hit.id, contactId: hit.contactId };
-}
-
-/** The projects an entry of this customer may be put on; all of them while the customer is unknown. */
-export function projectsForContact(projects: readonly Project[], contactId?: string | null): Project[] {
-    return contactId ? projects.filter((p) => p.contactId === contactId) : [...projects];
-}
-
-/**
- * The name to show for an entry or a summary row: the manifest project's current name when its id
- * resolves, otherwise the stored label (also for a `projectId` whose project has since been deleted).
- */
-export function timeProjectLabel(
-    row: { project: string; projectId: string | null },
-    projects: readonly Project[],
-): string {
-    return (row.projectId ? projects.find((p) => p.id === row.projectId)?.name : undefined) ?? row.project;
+/** {@link projectTarget} among the projects of an entity. */
+export function resolveTimeProject(entityId: string, label: string, contact?: string | null): TimeProjectTarget {
+    return projectTarget(label, listProjects(entityId), contact);
 }
 
 /**

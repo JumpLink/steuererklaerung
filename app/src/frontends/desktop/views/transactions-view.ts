@@ -26,7 +26,7 @@ import type { ProjektAnsicht } from '../../../core/presenters/projekt.ts';
 import { appSession } from '../data/session.ts';
 import { reads } from '../read/index.ts';
 import { loadDms } from '../data/settings.ts';
-import { loadEntityProjects, takeProjectBack } from '../data/projects.ts';
+import { takeProjectBack } from '../data/projects.ts';
 import { errorText } from '../error-text.ts';
 import { errorDialog } from './dialogs.ts';
 import type { AppEntity } from '../entities.ts';
@@ -124,6 +124,8 @@ export class BhTransactionsView extends Adw.Bin {
     private classified = true;
     /** The projects of the year (Idee 14); null for a privat entity or when they could not be read. */
     private projekte: ProjektAnsicht | null = null;
+    /** The projects a booking may be assigned to. */
+    private projektAuswahl: { id: string; name: string }[] = [];
     /** „Auswählen“: the expense rows carry a check box, a click toggles instead of opening the detail. */
     private selecting = false;
     private readonly marked = new Set<string>();
@@ -204,9 +206,10 @@ export class BhTransactionsView extends Adw.Bin {
             token: this.token,
             errorContext: _('Could not load the transactions'),
             load: () => reads.transaktionen(entity, year),
-            fill: ({ data, projekte, projekteFehler }) => {
+            fill: ({ data, projekte, projektAuswahl, projekteFehler }) => {
                 if (projekteFehler) console.error(`[app] Projekte: ${projekteFehler}`);
                 this.projekte = projekte;
+                this.projektAuswahl = projektAuswahl;
                 this.fill(data, year);
             },
         });
@@ -347,13 +350,12 @@ export class BhTransactionsView extends Adw.Bin {
     private openZuordnen(): void {
         const entity = this.entity;
         if (!entity || this.marked.size === 0) return;
-        const projekte = loadEntityProjects(entity.id).map((p) => ({ id: p.id, name: p.name }));
         const ids = [...this.marked];
         new BhProjektZuordnenDialog(
             entity,
             this.year,
             ids,
-            projekte,
+            this.projektAuswahl,
             true,
             (message, geaendert) => {
                 appSession().invalidate(entity.id, this.year);
@@ -412,7 +414,7 @@ export class BhTransactionsView extends Adw.Bin {
             year: this.year,
             projekt: this.classified
                 ? {
-                      projekte: loadEntityProjects(entity.id).map((p) => ({ id: p.id, name: p.name })),
+                      projekte: this.projektAuswahl,
                       ansicht: this.projekte?.buchungen[r.id] ?? null,
                   }
                 : undefined,
