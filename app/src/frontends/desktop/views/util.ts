@@ -14,10 +14,9 @@ import { showToast } from '../toast.ts';
 import { isDmsUnsupported, isManifestMissing, isPaperlessSetupRequired } from '../../../core/lib/errors.ts';
 import { navigateTo } from '../nav.ts';
 import { stopwatch, timed } from '@steuererklaerung/shared';
-import { BhGlossaryHelp } from '../widgets/glossary-help.ts';
 import { wrappingLabel } from '../widgets/responsive.ts';
 import { onNarrow } from '../widgets/narrow.ts';
-import { descriptionCap, kpiColumns, middleEllipsis } from '../widgets/phone-rules.ts';
+import { descriptionCap, middleEllipsis } from '../widgets/phone-rules.ts';
 import { _, _p, fmt } from '../i18n.ts';
 import { errorText } from '../error-text.ts';
 
@@ -90,103 +89,6 @@ export function amountLabel(value: string, opts: { accent?: 'success' | 'error';
     if (opts.accent) classes.push(opts.accent);
     if (opts.heading) classes.push('heading');
     return new Gtk.Label({ label: value, cssClasses: classes, valign: Gtk.Align.CENTER });
-}
-
-/** One KPI card's data (a headline metric the design shows as a card, not a list row). */
-export interface Kpi {
-    label: string;
-    value: string;
-    accent?: 'success' | 'error';
-    sub?: string;
-    /**
-     * Glossary term explained by a "?" beside the label, when Lernmodus is on.
-     *
-     * A KPI label IS the technical term — "Rohertrag", "Betriebsergebnis" — so this is where a
-     * stranger needs the explanation, not in a manual they would have to know to look for.
-     */
-    help?: string;
-}
-
-/** A single Adwaita `.card` KPI tile: dim label · big tabular value (optionally accented) · sub. */
-export function kpiCard(k: Kpi): Gtk.Widget {
-    const content = new Gtk.Box({
-        orientation: Gtk.Orientation.VERTICAL,
-        spacing: 4,
-        marginTop: 14,
-        marginBottom: 14,
-        marginStart: 16,
-        marginEnd: 16,
-    });
-    // Both captions wrap: a KPI card is as wide as its longest caption, and "fehlende,
-    // zurückgebuchte oder geänderte Abbuchungen" on one line made the Verträge card 356 px — wider
-    // than a phone screen, which cut the whole view off at the right edge. A desktop card has the
-    // room for one line and looks exactly as before.
-    const label = wrappingLabel({ label: k.label, xalign: 0, cssClasses: ['dim-label', 'caption'] });
-    if (k.help) {
-        const row = new Gtk.Box({ orientation: Gtk.Orientation.HORIZONTAL, spacing: 4 });
-        row.append(label);
-        row.append(new BhGlossaryHelp().explain(k.help));
-        content.append(row);
-    } else {
-        content.append(label);
-    }
-    content.append(
-        new Gtk.Label({
-            label: k.value,
-            xalign: 0,
-            halign: Gtk.Align.START,
-            cssClasses: ['title-2', 'numeric', ...(k.accent ? [k.accent] : [])],
-        }),
-    );
-    if (k.sub) content.append(wrappingLabel({ label: k.sub, xalign: 0, cssClasses: ['dim-label', 'caption'] }));
-    const card = new Gtk.Box({ cssClasses: ['card'] });
-    card.append(content);
-    return card;
-}
-
-/**
- * A responsive row of KPI cards (design's leading metric row) — up to `max`-up wide, two-up on a
- * phone, one-up in between.
- *
- * The phone rule is a floor AND a ceiling, see {@link kpiColumns}: at 360 px one card per line
- * spends the whole first screen on numbers before any list starts, and a flow box left to itself
- * will fit three of them instead and make none readable.
- */
-export function kpiFlow(kpis: Kpi[], max = 4): Gtk.Widget {
-    const fb = new Gtk.FlowBox({
-        selectionMode: Gtk.SelectionMode.NONE,
-        homogeneous: true,
-        minChildrenPerLine: 1,
-        maxChildrenPerLine: max,
-        columnSpacing: 12,
-        rowSpacing: 12,
-        activateOnSingleClick: false,
-    });
-    for (const k of kpis) fb.append(kpiCard(k));
-    phoneKpiColumns(fb, max);
-    return fb;
-}
-
-/**
- * Put an EXISTING flow box of KPI cards under the phone's two-up rule.
- *
- * Separate from {@link kpiFlow} because `home-view.ts` — the view the rule was written for, with
- * five cards filling a 360 px screen — builds its own rows: its cards carry a sparkline and a
- * "derivation" click target, so they are not {@link kpiCard}s. The box differs, the rule does not.
- *
- * Only for rows of NUMBERS. The Overview's Categories-and-Liquidity pair is also a two-column flow
- * box and must stay one-up on a phone: those are charts, and half a phone screen is not a chart.
- *
- * Call it once the cards are in: the count decides whether a lone card keeps the full width.
- */
-export function phoneKpiColumns(fb: Gtk.FlowBox, max: number): void {
-    let count = 0;
-    for (let child = fb.get_first_child(); child; child = child.get_next_sibling()) count++;
-    onNarrow(fb, (narrow) => {
-        const columns = kpiColumns(count, narrow, max);
-        fb.set_min_children_per_line(columns.min);
-        fb.set_max_children_per_line(columns.max);
-    });
 }
 
 /**

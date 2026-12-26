@@ -1,8 +1,8 @@
 using Gtk 4.0;
 using Adw 1;
 
-// Übersicht / Home view body. Static chrome in Blueprint; the KPI cards, charts, category bars,
-// liquidity and "Als Nächstes" list are built programmatically into content_box (see home-view.ts).
+// The overview: the year's figures, what to do next, the charts and the accounts. Which block follows
+// which depends on the width, see overviewSections().
 template $BhHomeView: Adw.Bin {
   Gtk.Stack stack {
     Gtk.StackPage {
@@ -50,6 +50,169 @@ template $BhHomeView: Adw.Bin {
           child: Gtk.Box content_box {
             orientation: vertical;
             spacing: 16;
+
+            $BhKpiReihe kpis {}
+
+            // Each of these opens the derivation of its figure.
+            $BhKpiReihe frei {}
+
+            Adw.PreferencesGroup tasks {
+              title: _("Up next");
+              visible: false;
+            }
+
+            Gtk.Box bars {
+              styles [
+                "card",
+              ]
+
+              Gtk.Box {
+                orientation: vertical;
+                spacing: 10;
+                margin-top: 14;
+                margin-bottom: 14;
+                margin-start: 16;
+                margin-end: 16;
+
+                // Side by side the heading and the legend want about 364 px; wrapped, the legend drops
+                // below the heading instead of widening the card past a phone's screen.
+                Adw.WrapBox {
+                  child-spacing: 12;
+                  line-spacing: 4;
+                  justify: fill;
+
+                  Gtk.Label {
+                    label: _("Income and expenses");
+                    xalign: 0;
+                    hexpand: true;
+
+                    styles [
+                      "heading",
+                    ]
+                  }
+
+                  Gtk.Box {
+                    spacing: 14;
+                    valign: center;
+
+                    Gtk.Label income_legend {
+                      label: _("Income");
+
+                      styles [
+                        "caption",
+                        "dim-label",
+                      ]
+                    }
+
+                    Gtk.Label expense_legend {
+                      label: _("Expenses");
+
+                      styles [
+                        "caption",
+                        "dim-label",
+                      ]
+                    }
+                  }
+                }
+
+                $BhChart months {}
+              }
+            }
+
+            // Side by side on a wide window, one below the other on a narrow one.
+            Gtk.FlowBox split {
+              selection-mode: none;
+              homogeneous: true;
+              min-children-per-line: 1;
+              max-children-per-line: 2;
+              column-spacing: 14;
+              row-spacing: 14;
+              activate-on-single-click: false;
+
+              Gtk.Box {
+                styles [
+                  "card",
+                ]
+
+                Gtk.Box {
+                  orientation: vertical;
+                  spacing: 12;
+                  margin-top: 14;
+                  margin-bottom: 14;
+                  margin-start: 16;
+                  margin-end: 16;
+
+                  Gtk.Label {
+                    label: _("Expenses by category");
+                    xalign: 0;
+
+                    styles [
+                      "heading",
+                    ]
+                  }
+
+                  Gtk.Box categories {
+                    orientation: vertical;
+                    spacing: 12;
+                  }
+
+                  Gtk.Label no_categories {
+                    label: _("No expenses recorded");
+                    xalign: 0;
+                    wrap: true;
+                    natural-wrap-mode: none;
+
+                    styles [
+                      "dim-label",
+                      "caption",
+                    ]
+                  }
+                }
+              }
+
+              Gtk.Box {
+                styles [
+                  "card",
+                ]
+
+                Gtk.Box {
+                  orientation: vertical;
+                  spacing: 10;
+                  margin-top: 14;
+                  margin-bottom: 14;
+                  margin-start: 16;
+                  margin-end: 16;
+
+                  Gtk.Box {
+                    spacing: 8;
+
+                    Gtk.Label {
+                      label: _("Liquidity");
+                      xalign: 0;
+                      hexpand: true;
+
+                      styles [
+                        "heading",
+                      ]
+                    }
+
+                    Gtk.Label liquidity {
+                      styles [
+                        "numeric",
+                        "heading",
+                      ]
+                    }
+                  }
+
+                  $BhChart balance_line {}
+
+                  Gtk.Box accounts {
+                    orientation: vertical;
+                    spacing: 10;
+                  }
+                }
+              }
+            }
           };
         };
       };

@@ -35,7 +35,9 @@ import { UNKLASSIFIZIERT } from '../../../core/elster/euer-classify.ts';
 import { showToast, showUndoToast } from '../toast.ts';
 import { BhProjektZuordnenDialog } from './projekt-zuordnen-dialog.ts';
 import { BhTxDetailDialog } from './tx-detail-dialog.ts';
-import { GroupRows, LoadToken, amountLabel, emptyState, kpiFlow, loadIntoStack, markup, type Kpi } from './util.ts';
+import { GroupRows, LoadToken, amountLabel, emptyState, loadIntoStack, markup } from './util.ts';
+import { BhKpiReihe } from './kpi-reihe.ts';
+import type { Kpi } from './kpi-inhalt.ts';
 import { onNarrow } from '../widgets/narrow.ts';
 import { kpiBlockMode, phoneSubtitleLines, searchVisible } from '../widgets/phone-rules.ts';
 import type { ViewAction } from '../view.ts';
@@ -220,7 +222,7 @@ export class BhTransactionsView extends Adw.Bin {
             this._kpi_box.remove(child);
             child = next;
         }
-        const cards = kpiFlow(this.kpis);
+        const cards = new BhKpiReihe().fill(this.kpis);
         if (kpiBlockMode(this.phone, this.kpis.length) === 'cards') {
             this._kpi_box.append(cards);
             return;

@@ -40,12 +40,12 @@ import {
     amountLabel,
     emptyState,
     GroupRows,
-    kpiFlow,
     loadIntoStack,
     LoadToken,
     markup,
     saveFileViaDialog,
 } from './util.ts';
+import { BhKpiReihe } from './kpi-reihe.ts';
 import { BhVertragDetailDialog } from './vertrag-detail-dialog.ts';
 import { BhVertragFormDialog } from './vertrag-form-dialog.ts';
 import {
@@ -148,7 +148,7 @@ export class BhVertraegeView extends Adw.Bin {
         const soon = live.filter((c) => deadlineUrgency(c.deadline) === 'soon');
         const withFinding = live.filter((c) => (overview.findings[c.id]?.length ?? 0) > 0);
         this._kpi_box.append(
-            kpiFlow([
+            new BhKpiReihe().fill([
                 {
                     label: _('Per month'),
                     value: eur(monthlyTotal(live)),

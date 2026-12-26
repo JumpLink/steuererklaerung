@@ -29,7 +29,8 @@ import { _, _n, _p, fmt } from '../i18n.ts';
 import type { AppEntity } from '../entities.ts';
 import { type NavViewId, navigateTo } from '../nav.ts';
 import { BhRechnungDetailDialog } from './rechnung-detail-dialog.ts';
-import { LoadToken, amountLabel, applyScrollHook, emptyState, kpiFlow, loadIntoStack, markup } from './util.ts';
+import { LoadToken, amountLabel, applyScrollHook, emptyState, loadIntoStack, markup } from './util.ts';
+import { BhKpiReihe } from './kpi-reihe.ts';
 
 interface Loaded {
     overview: InvoicesOverview;
@@ -127,7 +128,7 @@ export class BhInvoicesOverviewView extends Adw.Bin {
         const t = o.issued?.totals;
         const seconds = o.unbilled.reduce((s, w) => s + w.seconds, 0);
         const drafts = o.issued?.drafts.length ?? 0;
-        return kpiFlow([
+        return new BhKpiReihe().fill([
             ...(t
                 ? [
                       {

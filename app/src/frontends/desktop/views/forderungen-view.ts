@@ -25,7 +25,8 @@ import {
 import { loadInvoicingBlock } from '../../../core/presenters/rechnungen.ts';
 import type { AppEntity } from '../entities.ts';
 import { deDate, eur } from '../../../core/lib/format.ts';
-import { LoadToken, amountLabel, applyScrollHook, emptyState, kpiFlow, loadIntoStack, markup } from './util.ts';
+import { LoadToken, amountLabel, applyScrollHook, emptyState, loadIntoStack, markup } from './util.ts';
+import { BhKpiReihe } from './kpi-reihe.ts';
 import { BhMahnungDialog } from './mahnung-dialog.ts';
 import { helpFor } from '../widgets/glossary-help.ts';
 import { _, _n, _p, fmt } from '../i18n.ts';
@@ -120,7 +121,7 @@ export class BhForderungenView extends Adw.Bin {
         const ueberfaellig = ueberfaellige(u.posten);
         const faellig = u.posten.filter((p) => p.mahnungFaellig).length;
         this._content_box.append(
-            kpiFlow([
+            new BhKpiReihe().fill([
                 {
                     label: _('Open'),
                     value: eur(u.alter.gesamt.summe),

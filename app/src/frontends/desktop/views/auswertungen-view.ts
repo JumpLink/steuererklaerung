@@ -21,7 +21,8 @@ import { type AuswertungenData, type BwaLine, type BwaResult, type Hinweis } fro
 import { reads } from '../read/index.ts';
 import type { AppEntity } from '../entities.ts';
 import { eur, pct } from '../../../core/lib/format.ts';
-import { LoadToken, MONTHS, applyScrollHook, kpiFlow, loadIntoStack, markup } from './util.ts';
+import { LoadToken, MONTHS, applyScrollHook, loadIntoStack, markup } from './util.ts';
+import { BhKpiReihe } from './kpi-reihe.ts';
 import { chipScroller } from '../widgets/responsive.ts';
 import { onNarrow } from '../widgets/narrow.ts';
 import { bwaDefaultMonth, bwaMonthColumnStart, bwaMonthScrollTarget } from '../widgets/phone-rules.ts';
@@ -100,7 +101,7 @@ export class BhAuswertungenView extends Adw.Bin {
         this.clearBox(this._kpi_box);
         const ergebnis = r.totals.betriebsergebnis;
         this._kpi_box.append(
-            kpiFlow([
+            new BhKpiReihe().fill([
                 {
                     label: 'Gesamtleistung',
                     value: eur(r.totals.gesamtleistung),

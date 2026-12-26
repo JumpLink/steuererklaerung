@@ -33,7 +33,8 @@ import type { CreateRecurringResult } from '../../../core/actions/recurring-invo
 import { listSchedules } from '../../../core/actions/recurring-schedules.ts';
 import type { RecurringInvoice } from '../../../core/config/schema/recurring.ts';
 import { BhWiederkehrendDialog } from './wiederkehrend-dialog.ts';
-import { GroupRows, LoadToken, amountLabel, emptyState, kpiFlow, loadIntoStack, markup } from './util.ts';
+import { GroupRows, LoadToken, amountLabel, emptyState, loadIntoStack, markup } from './util.ts';
+import { BhKpiReihe } from './kpi-reihe.ts';
 import { BhRechnungDetailDialog } from './rechnung-detail-dialog.ts';
 import { BhRechnungVersandDialog } from './rechnung-versand-dialog.ts';
 import { BhRechnungFormDialog } from './rechnung-form-dialog.ts';
@@ -510,7 +511,7 @@ export class BhRechnungenView extends Adw.Bin {
         const overdue = sum((d) => d === 'overdue');
         const paid = sum((d) => d === 'paid');
         this._kpi_box.append(
-            kpiFlow([
+            new BhKpiReihe().fill([
                 {
                     label: _p('invoice status', 'Open'),
                     value: eur(open.total),
