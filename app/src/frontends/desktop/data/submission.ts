@@ -9,9 +9,6 @@ import type { FilingFormType, FilingSnapshot } from '../../../core/actions/elste
 import type { SignOffResult } from '../../../core/actions/elster/signoffs.ts';
 import type { SubmitFilingResult, SnapshotValidationResult } from '../../../core/actions/elster/submit.ts';
 
-// ELSTER credentials seam (shared with the Konten ERiC card): the configured certificate path plus
-// the keyring-backed PIN helpers. The test send pre-fills from these and, on opt-in, persists the PIN.
-export { loadKeystorePath, keyringAvailable, lookupElsterPin, storeElsterPin, clearElsterPin } from './eric.ts';
 export type { SubmissionOverview, FormSubmissionState } from '../../../core/actions/elster/submission-overview.ts';
 export type { FilingFormType, FilingSnapshot } from '../../../core/actions/elster/snapshots.ts';
 export type { SignOffResult } from '../../../core/actions/elster/signoffs.ts';

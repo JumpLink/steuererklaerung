@@ -15,7 +15,7 @@ import { afterEach, beforeEach, describe, expect, it } from '@gjsify/unit';
 import { readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { connectionAccountPattern, importedAccountKeys } from '../../../src/core/actions/accounts.ts';
+import { connectionAccountPattern, importedAccountKeys } from '../../../src/core/accounts/connections.ts';
 import { assignAccount } from '../../../src/core/actions/entities.ts';
 import {
     accountOwner,

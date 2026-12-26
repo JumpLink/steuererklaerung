@@ -2,7 +2,8 @@ import { describe, it, expect } from '@gjsify/unit';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { detectFormat, upsertEnv } from '../../../src/core/actions/accounts.ts';
+import { detectFormat } from '../../../src/core/accounts/connections.ts';
+import { upsertEnv } from '../../../src/core/actions/accounts.ts';
 
 export default async () => {
     await describe('accounts.upsertEnv', async () => {

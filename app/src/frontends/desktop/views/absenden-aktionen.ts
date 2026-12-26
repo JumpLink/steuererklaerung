@@ -13,16 +13,13 @@ import { eur } from '../../../core/lib/format.ts';
 import type { SendingDevice } from '../../../core/presenters/absenden.ts';
 import {
     captureSnapshot,
-    keyringAvailable,
-    loadKeystorePath,
-    lookupElsterPin,
     releaseSignoff,
     sendLive,
     sendTest,
-    storeElsterPin,
     validateSnapshot,
     type FormSubmissionState,
 } from '../data/submission.ts';
+import { keyringAvailable, lookupElsterPin, storeElsterPin } from '../data/elster-secret.ts';
 import type { AppEntity } from '../entities.ts';
 import { errorText } from '../error-text.ts';
 import { _, _n, fmt } from '../i18n.ts';
@@ -165,7 +162,7 @@ export class AbsendenAktionen {
         if (this.sender) return { canSavePin: false, mainDevice: this.sender.name };
         const canSavePin = keyringAvailable();
         return {
-            keystorePath: loadKeystorePath(this.entity),
+            keystorePath: this.entity.elster?.keystore_path,
             pin: canSavePin ? (lookupElsterPin(this.entity.id) ?? undefined) : undefined,
             canSavePin,
             ericNotices: ericWarnings.map((w) => ericWarningMessage(w, this.ericBundled)),

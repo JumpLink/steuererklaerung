@@ -5,15 +5,16 @@
  *     pass `deps.entities` into the account routes) and the desktop connection list;
  *   - {@link loadConnections}: the desktop's global connection list — resolve every entity fresh from
  *     the store (transactionsSummary + resolveWorkspaceEntities), then listConnections;
- *   - {@link accountSyncScope}: map a connection to the syncTransactions `account` scope (the FinTS
- *     config name vs "qonto") — the pure derive the desktop's per-card Synchronisieren used.
+ *   - {@link loadAccountTargets}: whom a new account can be given to.
  *
  * Pure TS (core + `@steuererklaerung/*` only) — no gi://, GTK/Adwaita, DOM, Hono, yargs or zod; runs on GJS
  * in every frontend.
  */
 
 import { listConnections, type ConnectionInfo, type EntityAccounts } from '../actions/accounts.ts';
-import { resolveWorkspaceEntities } from '../config/index.ts';
+import { assertAccountsMovable } from '../actions/entities.ts';
+import { accountOwner } from '../actions/entity-setup.ts';
+import { loadManifest, resolveWorkspaceEntities, type Manifest } from '../config/index.ts';
 import { transactionsSummary } from '../actions/transactions.ts';
 
 export type { ConnectionInfo, EntityAccounts, RemoveMode } from '../actions/accounts.ts';
@@ -35,12 +36,37 @@ export function loadConnections(): ConnectionInfo[] {
     return listConnections(entities).accounts;
 }
 
-/**
- * The syncTransactions `account` scope for one connection: the literal "qonto" for Qonto, else the
- * FinTS *config name* — the accountKey's second segment (e.g. `fints:musterbank-privat:DE…` →
- * `musterbank-privat`). A FinTS login can hold several bank accounts, so syncing one FinTS card pulls
- * that whole login (the finest granularity the sync action offers).
- */
-export function accountSyncScope(a: ConnectionInfo): string {
-    return a.source === 'fints' ? a.accountKey.split(':')[1] : 'qonto';
+/** Whom a new account can be given to. */
+export interface AccountTargets {
+    /** `refusal` says why the account cannot be taken from the one who has it. */
+    entities: { id: string; name: string; refusal?: string }[];
+    /** Who has the accounts of `pattern` today. */
+    owner: { id: string; name: string } | null;
+}
+
+function refusalFor(pattern: string, entityId: string, manifest: Manifest): string | undefined {
+    try {
+        assertAccountsMovable([pattern], entityId, manifest);
+        return undefined;
+    } catch (err) {
+        return err instanceof Error ? err.message : String(err);
+    }
+}
+
+/** The entities for an account; null without a workspace, when there is nobody it could belong to. */
+export function loadAccountTargets(pattern?: string): AccountTargets | null {
+    let manifest: Manifest;
+    try {
+        manifest = loadManifest();
+    } catch {
+        return null;
+    }
+    return {
+        entities: manifest.entities.map(({ id, name }) => ({
+            id,
+            name,
+            refusal: pattern ? refusalFor(pattern, id, manifest) : undefined,
+        })),
+        owner: (pattern && accountOwner(manifest, pattern)) || null,
+    };
 }

@@ -25,10 +25,6 @@
     "frontends/desktop/data/elster-secret.ts": [
         "core/secrets/store.ts"
     ],
-    "frontends/desktop/data/eric.ts": [
-        "core/actions/elster/eric-status.ts",
-        "core/elster/eds-envelope.ts"
-    ],
     "frontends/desktop/data/link-candidates.ts": [
         "core/actions/link-candidates.ts"
     ],
@@ -95,11 +91,6 @@
         "core/actions/documents.ts",
         "core/actions/steuerzahlungen.ts"
     ],
-    "frontends/desktop/views/datenschutz-dialog.ts": [
-        "core/actions/elster/eric-status.ts",
-        "core/actions/elster/privacy-ack.ts",
-        "core/paths.ts"
-    ],
     "frontends/desktop/views/dokumente-view.ts": [
         "core/config/index.ts"
     ],
@@ -145,27 +136,6 @@
     ],
     "frontends/desktop/views/entity-dialogs.ts": [
         "core/actions/entities.ts"
-    ],
-    "frontends/desktop/views/eric-bereich.ts": [
-        "core/paths.ts"
-    ],
-    "frontends/desktop/views/konten-view.ts": [
-        "core/actions/check-apis.ts",
-        "core/presenters/konten.ts"
-    ],
-    "frontends/desktop/views/konto-datei-page.ts": [
-        "core/actions/accounts.ts"
-    ],
-    "frontends/desktop/views/konto-hinzufuegen-dialog.ts": [
-        "core/actions/accounts.ts",
-        "core/config/index.ts"
-    ],
-    "frontends/desktop/views/konto-quelle.ts": [
-        "core/actions/accounts.ts"
-    ],
-    "frontends/desktop/views/konto-zuordnen-page.ts": [
-        "core/actions/entities.ts",
-        "core/actions/entity-setup.ts"
     ],
     "frontends/desktop/views/mcp-clients-dialog.ts": [
         "core/actions/mcp-clients.ts"

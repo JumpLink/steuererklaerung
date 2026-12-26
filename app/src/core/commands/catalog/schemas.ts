@@ -17,7 +17,7 @@ import { z } from 'zod';
 
 import { FILING_EVENT_TYPES } from '@steuererklaerung/store';
 
-import { IMPORT_FORMATS } from '../../actions/accounts.ts';
+import { IMPORT_FORMATS } from '../../accounts/connections.ts';
 import { FILING_FORMS } from '../../actions/elster/filing-keys.ts';
 import { EstKindSchema } from '../../config/schema/est.ts';
 import { monthSchema, quarterSchema } from './report-scope.ts';

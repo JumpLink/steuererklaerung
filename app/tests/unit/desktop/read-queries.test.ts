@@ -320,6 +320,23 @@ export default async () => {
             expect(file.ok).toBe(false);
         });
 
+        await it('accountTargets: who may get an account, and nobody without a workspace', async () => {
+            const targets = await read(api.accountTargets('fints:Musterbank:*'));
+            expect(targets?.entities.map((e) => e.id)).toStrictEqual(['firma', 'andere']);
+            expect(targets?.entities.every((e) => e.refusal === undefined)).toBe(true);
+            expect(targets?.owner).toBe(null);
+            process.env.STEUER_WORKSPACE = join(dir, 'fehlt.json');
+            expect(await read(api.accountTargets())).toBe(null);
+        });
+
+        await it('ericCard: what the entity stores, and never the number of the build', async () => {
+            const card = await read(api.ericCard('firma', 'files'));
+            expect(card.configuredHome).toBe(undefined);
+            expect(typeof card.herstellerIdBundled).toBe('boolean');
+            expect(typeof card.libPath).toBe('string');
+            expect((await read(api.ericCard(null, 'files'))).keystorePath).toBe(undefined);
+        });
+
         await it('invoiceForm: the customers and projects to choose from', async () => {
             const form = await read(api.invoiceForm('firma', null));
             expect(form.customers.map((c) => c.id)).toStrictEqual(['c-1']);

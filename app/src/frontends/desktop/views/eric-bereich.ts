@@ -11,23 +11,13 @@ import Gtk from '@girs/gtk-4.0';
 
 import { ericSourceLabel, ericVersionLabel } from '../../../core/actions/elster/eric-warnings.ts';
 import { runAction } from '../../../core/commands/catalog/run.ts';
-import { displayPath } from '../../../core/paths.ts';
+import type { EricCard } from '../../../core/presenters/eric.ts';
 import { logTiming } from '@steuererklaerung/shared';
-import {
-    clearElsterPin,
-    clearEricStatusCache,
-    keyringAvailable,
-    loadEricStatus,
-    loadKeystorePath,
-    loadSubmitter,
-    lookupElsterPin,
-    probeEricStatusForEntity,
-    storeElsterPin,
-    type EricStatusView,
-} from '../data/eric.ts';
+import { clearElsterPin, keyringAvailable, lookupElsterPin, storeElsterPin } from '../data/elster-secret.ts';
 import type { AppEntity } from '../entities.ts';
 import { errorText } from '../error-text.ts';
 import { _, _n, fmt } from '../i18n.ts';
+import { reads } from '../read/index.ts';
 import { showToast } from '../toast.ts';
 import Template from './eric-bereich.blp';
 import { BhEricPinDialog } from './eric-pin-dialog.ts';
@@ -54,7 +44,7 @@ function chosenPath(finish: () => Gio.File | null): string | null {
 }
 
 /** Why ERiC cannot be used. */
-function missingText(status: EricStatusView): string {
+function missingText(status: EricCard): string {
     const error = status.error ?? '';
     if (status.ffiMissing)
         return fmt(_('The native FFI module of this installation is missing, so ERiC cannot be loaded: {error}'), {
@@ -66,21 +56,21 @@ function missingText(status: EricStatusView): string {
         );
     if (error) return fmt(_('Library cannot be loaded: {error}'), { error });
     return [
-        fmt(_('not found — expected at {path}'), { path: displayPath(status.libPath) }),
+        fmt(_('not found — expected at {path}'), { path: status.libPath }),
         status.missing.length ? fmt(_(' · missing: {names}'), { names: status.missing.join(', ') }) : '',
         fmt(_n(' · {n} plugin', ' · {n} plugins', status.pluginCount), { n: status.pluginCount }),
     ].join('');
 }
 
 /** What the status row says below its title, and the pill at its end. */
-function statusWords(status: EricStatusView): { text: string; ok: boolean; pill: string } {
+function statusWords(status: EricCard): { text: string; ok: boolean; pill: string } {
     if (status.available) {
         const version = ericVersionLabel(status.version) ?? _('ERiC version unknown');
-        const text = [version, displayPath(status.ericHome), ericSourceLabel(status.source)].join(' · ');
+        const text = [version, status.ericHome, ericSourceLabel(status.source)].join(' · ');
         return { text, ok: true, pill: _('available') };
     }
     if (status.nativePending) {
-        const text = fmt(_('found at {path} — reading version'), { path: displayPath(status.ericHome) });
+        const text = fmt(_('found at {path} — reading version'), { path: status.ericHome });
         return { text, ok: false, pill: _('checking') };
     }
     const pill = status.error ? _('Error') : _('not found');
@@ -159,9 +149,9 @@ export class BhEricBereich extends Gtk.Box {
 
     /**
      * Look for ERiC and fill the card. The look at the files shows at once; loading the native library may
-     * take longer and waits until the page was drawn.
+     * take longer and waits until the page was drawn. `again` forgets what the last look found.
      */
-    async load(entity: AppEntity | null): Promise<void> {
+    async load(entity: AppEntity | null, again = false): Promise<void> {
         this.entity = entity;
         const token = this.token.next();
         this.cancelIdle();
@@ -171,14 +161,14 @@ export class BhEricBereich extends Gtk.Box {
         if (!filing) return;
         try {
             const start = performance.now();
-            const probe = await probeEricStatusForEntity(entity);
-            logTiming('konten-view.probeEricStatus', performance.now() - start);
+            const probe = await reads.ericCard(entity?.id ?? null, 'files');
+            logTiming('konten-view.ericFiles', performance.now() - start);
             if (token !== this.token.current) return;
             this.showStatus(probe);
             this.fillFields(probe);
             this.idleSource = GLib.idle_add(GLib.PRIORITY_LOW, () => {
                 this.idleSource = 0;
-                void this.loadNative(token);
+                void this.loadNative(token, again);
                 return GLib.SOURCE_REMOVE;
             });
         } catch (err: unknown) {
@@ -186,11 +176,11 @@ export class BhEricBereich extends Gtk.Box {
         }
     }
 
-    private async loadNative(token: number): Promise<void> {
+    private async loadNative(token: number, again: boolean): Promise<void> {
         try {
             const start = performance.now();
-            const status = await loadEricStatus(this.entity);
-            logTiming('konten-view.loadEricStatus', performance.now() - start);
+            const status = await reads.ericCard(this.entity?.id ?? null, again ? 'again' : 'library');
+            logTiming('konten-view.ericLibrary', performance.now() - start);
             if (token === this.token.current) this.showStatus(status);
         } catch (err: unknown) {
             this.statusFailed(err);
@@ -202,7 +192,7 @@ export class BhEricBereich extends Gtk.Box {
         this.idleSource = 0;
     }
 
-    private showStatus(status: EricStatusView): void {
+    private showStatus(status: EricCard): void {
         const { text, ok, pill } = statusWords(status);
         this._status.set_subtitle(text);
         this._status_pill.say(ok ? 'success' : 'error', pill);
@@ -214,7 +204,7 @@ export class BhEricBereich extends Gtk.Box {
                 _(
                     'ERiC writes its log files locally to {path}. They stay on this computer and are passed on only in a support case and only with your explicit permission.',
                 ),
-                { path: displayPath(status.logPath) },
+                { path: status.logPath },
             ),
         );
         const supported = status.platformSupported;
@@ -225,13 +215,13 @@ export class BhEricBereich extends Gtk.Box {
     }
 
     /** What is stored for the entity. Filling a field never writes. */
-    private fillFields({ configuredHome }: EricStatusView): void {
-        const { herstellerId, datenlieferant, herstellerIdBundled } = loadSubmitter(this.entity);
+    private fillFields(card: EricCard): void {
+        const { configuredHome, keystorePath, herstellerId, datenlieferant, herstellerIdBundled } = card;
         fillEntry(this._home, configuredHome);
         this._reset_home.set_sensitive(Boolean(configuredHome));
-        fillEntry(this._certificate, loadKeystorePath(this.entity));
+        fillEntry(this._certificate, keystorePath);
         // An official build carries a number: say so, never show it. An own one goes first.
-        const bundled = !herstellerId && herstellerIdBundled === true;
+        const bundled = !herstellerId && herstellerIdBundled;
         this._hersteller.set_title(
             bundled
                 ? _('ELSTER Hersteller-ID (bundled with the app, enter your own to override)')
@@ -271,8 +261,7 @@ export class BhEricBereich extends Gtk.Box {
     }
 
     private _onCheck(): void {
-        clearEricStatusCache();
-        void this.load(this.entity);
+        void this.load(this.entity, true);
     }
 
     private _onHome(): void {
@@ -336,7 +325,7 @@ export class BhEricBereich extends Gtk.Box {
         const failed = (error: string) => fmt(_('ERiC path could not be saved: {error}'), { error });
         if (!(await this.write('save_eric_home', { ericHome }, failed))) return;
         showToast(_('ERiC path saved'));
-        await this.load(this.entity);
+        await this.load(this.entity, true);
     }
 
     private async saveCertificate(keystorePath: string): Promise<void> {

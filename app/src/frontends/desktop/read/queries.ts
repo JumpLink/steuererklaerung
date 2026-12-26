@@ -56,6 +56,8 @@ import { listSteuertermine } from '../../../core/actions/steuertermine.ts';
 import { listOffeneSteuerzahlungen } from '../../../core/actions/steuerzahlungen.ts';
 import type { SubmissionTarget } from '../../../core/elster/submission-targets.ts';
 import { sendingDevice } from '../../../core/presenters/absenden.ts';
+import { loadEricCard, loadPrivacyNotice } from '../../../core/presenters/eric.ts';
+import { loadAccountTargets, loadConnections } from '../../../core/presenters/konten.ts';
 import { loadUstvaYear, ustvaQuarterXml } from '../../../core/presenters/ustva.ts';
 import { doppelzahlungHinweisCounts } from '../../../core/actions/invoices/doppelzahlung.ts';
 import { loadVorAbgabeHinweise } from '../../../core/presenters/hinweise.ts';
@@ -269,10 +271,12 @@ const local =
 /** The reads by name. Arguments and results are plain data: they leave the thread, or the machine. */
 export const queries = {
     absenden: absendenQuery,
+    accountTargets: local(loadAccountTargets),
     aufteilung: aufteilungAnsicht,
     auswertungen: auswertungenQuery,
     belegEingang: loadBelegEingang,
     claims: local(loadClaimsPage),
+    connections: local(loadConnections),
     contacts: local(loadContacts),
     contract: local((id: string) => loadContractDetail(id) ?? null),
     contractAccounts: local(contractAccountKeys),
@@ -280,6 +284,7 @@ export const queries = {
     contracts: local((entityId: string) => loadContractOverview({ entityId })),
     documents: documentsQuery,
     enrichedTransactions: enrichedTransactionsQuery,
+    ericCard: local(loadEricCard),
     erstattungFrage,
     euerCategories: euerCategoriesQuery,
     figureExplanation: figureExplanationQuery,
@@ -306,6 +311,7 @@ export const queries = {
     ),
     openReceivables: local(loadOpenReceivables),
     paymentCandidates: local(loadPaymentCandidates),
+    privacyNotice: local(loadPrivacyNotice),
     projectTimeDraft: local(buildProjectTimeDraft),
     projektAnsicht: loadProjektAnsicht,
     projektDanach,

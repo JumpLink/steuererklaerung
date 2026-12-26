@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eu.jumplink.Steuererklaerung\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/steuererklaerung/issues\n"
-"POT-Creation-Date: 2026-12-27 00:11+0100\n"
+"POT-Creation-Date: 2026-12-27 00:29+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2206,7 +2206,7 @@ msgid "Abschlusszahlung"
 msgstr ""
 
 #: src/core/actions/elster/wizard.ts:203 src/core/actions/elster/wizard.ts:603
-#: src/frontends/desktop/views/absenden-aktionen.ts:151
+#: src/frontends/desktop/views/absenden-aktionen.ts:148
 #: src/frontends/desktop/views/erstattung-group.ts:131
 #: src/frontends/desktop/views/steuer-view.ts:231
 msgid "Refund"
@@ -2539,7 +2539,7 @@ msgid "Tax reduction §35a"
 msgstr ""
 
 #: src/core/actions/elster/wizard.ts:603
-#: src/frontends/desktop/views/absenden-aktionen.ts:151
+#: src/frontends/desktop/views/absenden-aktionen.ts:148
 msgid "Additional payment"
 msgstr ""
 
@@ -6786,75 +6786,75 @@ msgstr ""
 msgid "Only on the main device"
 msgstr ""
 
-#: src/frontends/desktop/views/absenden-aktionen.ts:54
+#: src/frontends/desktop/views/absenden-aktionen.ts:51
 msgid "Check PDF not available"
 msgstr ""
 
-#: src/frontends/desktop/views/absenden-aktionen.ts:60
+#: src/frontends/desktop/views/absenden-aktionen.ts:57
 msgid "{form} XML"
 msgstr ""
 
-#: src/frontends/desktop/views/absenden-aktionen.ts:62
+#: src/frontends/desktop/views/absenden-aktionen.ts:59
 #: src/frontends/desktop/views/ustva-view.ts:131
 msgid "XML not available"
 msgstr ""
 
-#: src/frontends/desktop/views/absenden-aktionen.ts:67
+#: src/frontends/desktop/views/absenden-aktionen.ts:64
 msgid "Snapshot failed"
 msgstr ""
 
-#: src/frontends/desktop/views/absenden-aktionen.ts:69
+#: src/frontends/desktop/views/absenden-aktionen.ts:66
 msgid "Snapshot captured: {form}"
 msgstr ""
 
-#: src/frontends/desktop/views/absenden-aktionen.ts:74
+#: src/frontends/desktop/views/absenden-aktionen.ts:71
 msgid "Validation failed"
 msgstr ""
 
-#: src/frontends/desktop/views/absenden-aktionen.ts:76
+#: src/frontends/desktop/views/absenden-aktionen.ts:73
 msgid "ERiC validation"
 msgstr ""
 
-#: src/frontends/desktop/views/absenden-aktionen.ts:77
+#: src/frontends/desktop/views/absenden-aktionen.ts:74
 msgid "Validated locally: {form}"
 msgstr ""
 
-#: src/frontends/desktop/views/absenden-aktionen.ts:78
+#: src/frontends/desktop/views/absenden-aktionen.ts:75
 msgid "(with ERiC notices)"
 msgstr ""
 
-#: src/frontends/desktop/views/absenden-aktionen.ts:85
+#: src/frontends/desktop/views/absenden-aktionen.ts:82
 msgid "Release failed"
 msgstr ""
 
-#: src/frontends/desktop/views/absenden-aktionen.ts:92
+#: src/frontends/desktop/views/absenden-aktionen.ts:89
 msgid "Released: {form}"
 msgstr ""
 
-#: src/frontends/desktop/views/absenden-aktionen.ts:95
+#: src/frontends/desktop/views/absenden-aktionen.ts:92
 msgid "Released — cross-checks clean ({ok} ok · {warn} warning)."
 msgstr ""
 
-#: src/frontends/desktop/views/absenden-aktionen.ts:104
+#: src/frontends/desktop/views/absenden-aktionen.ts:101
 msgid "Released — but {n} cross-check has an error; clear it before filing."
 msgid_plural ""
 "Released — but {n} cross-checks have errors; clear them before filing."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/frontends/desktop/views/absenden-aktionen.ts:119
+#: src/frontends/desktop/views/absenden-aktionen.ts:116
 msgid "Test submission failed"
 msgstr ""
 
-#: src/frontends/desktop/views/absenden-aktionen.ts:122
+#: src/frontends/desktop/views/absenden-aktionen.ts:119
 msgid "Test submission"
 msgstr ""
 
-#: src/frontends/desktop/views/absenden-aktionen.ts:137
+#: src/frontends/desktop/views/absenden-aktionen.ts:134
 msgid "Live submission failed"
 msgstr ""
 
-#: src/frontends/desktop/views/absenden-aktionen.ts:139
+#: src/frontends/desktop/views/absenden-aktionen.ts:136
 msgid "Live submission"
 msgstr ""
 
@@ -7032,7 +7032,7 @@ msgstr ""
 
 #: src/frontends/desktop/views/absenden-section.ts:42
 #: src/frontends/desktop/views/absenden-section.ts:126
-#: src/frontends/desktop/views/eric-bereich.ts:80
+#: src/frontends/desktop/views/eric-bereich.ts:70
 msgid "available"
 msgstr ""
 
@@ -7332,7 +7332,7 @@ msgstr ""
 
 #: src/frontends/desktop/views/assistant-approvals.ts:134
 #: src/frontends/desktop/views/invoices-overview-view.blp:93
-#: src/frontends/desktop/views/konto-zuordnen-page.ts:41
+#: src/frontends/desktop/views/konto-zuordnen-page.ts:42
 #: src/frontends/desktop/views/setup-assistant.blp:328
 #: src/frontends/desktop/views/setup-assistant.blp:342
 #: src/frontends/desktop/views/setup-assistant.blp:357
@@ -8413,7 +8413,7 @@ msgstr ""
 msgid "I have read the privacy notice and the privacy letter."
 msgstr ""
 
-#: src/frontends/desktop/views/datenschutz-dialog.ts:62
+#: src/frontends/desktop/views/datenschutz-dialog.ts:47
 msgid "Open the privacy letter on elster.de"
 msgstr ""
 
@@ -10725,152 +10725,152 @@ msgstr ""
 msgid "Certificate PIN"
 msgstr ""
 
-#: src/frontends/desktop/views/eric-bereich.ts:60
+#: src/frontends/desktop/views/eric-bereich.ts:50
 msgid ""
 "The native FFI module of this installation is missing, so ERiC cannot be "
 "loaded: {error}"
 msgstr ""
 
-#: src/frontends/desktop/views/eric-bereich.ts:65
+#: src/frontends/desktop/views/eric-bereich.ts:55
 msgid ""
 "The ERiC binding of this installation is broken. Rebuild it with \"gjsify "
 "run -w @steuererklaerung/eric build:meson\" or reinstall the app."
 msgstr ""
 
-#: src/frontends/desktop/views/eric-bereich.ts:67
+#: src/frontends/desktop/views/eric-bereich.ts:57
 msgid "Library cannot be loaded: {error}"
 msgstr ""
 
-#: src/frontends/desktop/views/eric-bereich.ts:69
+#: src/frontends/desktop/views/eric-bereich.ts:59
 msgid "not found — expected at {path}"
 msgstr ""
 
-#: src/frontends/desktop/views/eric-bereich.ts:70
+#: src/frontends/desktop/views/eric-bereich.ts:60
 msgid " · missing: {names}"
 msgstr ""
 
-#: src/frontends/desktop/views/eric-bereich.ts:71
+#: src/frontends/desktop/views/eric-bereich.ts:61
 msgid " · {n} plugin"
 msgid_plural " · {n} plugins"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/frontends/desktop/views/eric-bereich.ts:78
+#: src/frontends/desktop/views/eric-bereich.ts:68
 msgid "ERiC version unknown"
 msgstr ""
 
-#: src/frontends/desktop/views/eric-bereich.ts:83
+#: src/frontends/desktop/views/eric-bereich.ts:73
 msgid "found at {path} — reading version"
 msgstr ""
 
-#: src/frontends/desktop/views/eric-bereich.ts:84
+#: src/frontends/desktop/views/eric-bereich.ts:74
 msgid "checking"
 msgstr ""
 
-#: src/frontends/desktop/views/eric-bereich.ts:86
+#: src/frontends/desktop/views/eric-bereich.ts:76
 #: src/frontends/desktop/views/mailverlauf-group.ts:20
 msgid "Error"
 msgstr ""
 
-#: src/frontends/desktop/views/eric-bereich.ts:86
+#: src/frontends/desktop/views/eric-bereich.ts:76
 msgid "not found"
 msgstr ""
 
-#: src/frontends/desktop/views/eric-bereich.ts:88
+#: src/frontends/desktop/views/eric-bereich.ts:78
 msgid "there is no ERiC for this architecture"
 msgstr ""
 
-#: src/frontends/desktop/views/eric-bereich.ts:156
+#: src/frontends/desktop/views/eric-bereich.ts:146
 msgid "bundled"
 msgstr ""
 
-#: src/frontends/desktop/views/eric-bereich.ts:215
+#: src/frontends/desktop/views/eric-bereich.ts:205
 msgid ""
 "ERiC writes its log files locally to {path}. They stay on this computer and "
 "are passed on only in a support case and only with your explicit permission."
 msgstr ""
 
-#: src/frontends/desktop/views/eric-bereich.ts:237
+#: src/frontends/desktop/views/eric-bereich.ts:227
 msgid "ELSTER Hersteller-ID (bundled with the app, enter your own to override)"
 msgstr ""
 
-#: src/frontends/desktop/views/eric-bereich.ts:238
+#: src/frontends/desktop/views/eric-bereich.ts:228
 msgid "ELSTER Hersteller-ID (elster.de)"
 msgstr ""
 
-#: src/frontends/desktop/views/eric-bereich.ts:258
+#: src/frontends/desktop/views/eric-bereich.ts:248
 msgid "Change"
 msgstr ""
 
-#: src/frontends/desktop/views/eric-bereich.ts:258
+#: src/frontends/desktop/views/eric-bereich.ts:248
 msgid "Store"
 msgstr ""
 
-#: src/frontends/desktop/views/eric-bereich.ts:264
+#: src/frontends/desktop/views/eric-bereich.ts:254
 msgid "stored in the keyring"
 msgstr ""
 
-#: src/frontends/desktop/views/eric-bereich.ts:264
+#: src/frontends/desktop/views/eric-bereich.ts:254
 msgid "no PIN stored"
 msgstr ""
 
-#: src/frontends/desktop/views/eric-bereich.ts:268
+#: src/frontends/desktop/views/eric-bereich.ts:258
 msgid "Keyring not available — the PIN is asked for when sending."
 msgstr ""
 
-#: src/frontends/desktop/views/eric-bereich.ts:288
+#: src/frontends/desktop/views/eric-bereich.ts:277
 msgid "Choose ERiC folder"
 msgstr ""
 
-#: src/frontends/desktop/views/eric-bereich.ts:300
+#: src/frontends/desktop/views/eric-bereich.ts:289
 msgid "Choose ELSTER certificate"
 msgstr ""
 
-#: src/frontends/desktop/views/eric-bereich.ts:324
+#: src/frontends/desktop/views/eric-bereich.ts:313
 msgid "Certificate PIN stored in the keyring"
 msgstr ""
 
-#: src/frontends/desktop/views/eric-bereich.ts:325
+#: src/frontends/desktop/views/eric-bereich.ts:314
 msgid "Certificate PIN could not be saved."
 msgstr ""
 
-#: src/frontends/desktop/views/eric-bereich.ts:331
+#: src/frontends/desktop/views/eric-bereich.ts:320
 msgid "Certificate PIN removed"
 msgstr ""
 
-#: src/frontends/desktop/views/eric-bereich.ts:336
+#: src/frontends/desktop/views/eric-bereich.ts:325
 msgid "ERiC path could not be saved: {error}"
 msgstr ""
 
-#: src/frontends/desktop/views/eric-bereich.ts:338
+#: src/frontends/desktop/views/eric-bereich.ts:327
 msgid "ERiC path saved"
 msgstr ""
 
-#: src/frontends/desktop/views/eric-bereich.ts:343
+#: src/frontends/desktop/views/eric-bereich.ts:332
 msgid "Certificate path could not be saved: {error}"
 msgstr ""
 
-#: src/frontends/desktop/views/eric-bereich.ts:345
+#: src/frontends/desktop/views/eric-bereich.ts:334
 msgid "Certificate path saved"
 msgstr ""
 
-#: src/frontends/desktop/views/eric-bereich.ts:345
+#: src/frontends/desktop/views/eric-bereich.ts:334
 msgid "Certificate path removed"
 msgstr ""
 
-#: src/frontends/desktop/views/eric-bereich.ts:349
+#: src/frontends/desktop/views/eric-bereich.ts:338
 msgid "{label} could not be saved: {error}"
 msgstr ""
 
-#: src/frontends/desktop/views/eric-bereich.ts:351
+#: src/frontends/desktop/views/eric-bereich.ts:340
 msgid "{label} saved"
 msgstr ""
 
-#: src/frontends/desktop/views/eric-bereich.ts:359
+#: src/frontends/desktop/views/eric-bereich.ts:348
 msgid "No entity is selected."
 msgstr ""
 
-#: src/frontends/desktop/views/eric-bereich.ts:369
+#: src/frontends/desktop/views/eric-bereich.ts:358
 msgid "ERiC status not available: {error}"
 msgstr ""
 
@@ -12123,13 +12123,13 @@ msgid "Active connections"
 msgstr ""
 
 #: src/frontends/desktop/views/konten-view.blp:97
-#: src/frontends/desktop/views/konten-view.ts:83
+#: src/frontends/desktop/views/konten-view.ts:80
 msgid "Check connections"
 msgstr ""
 
 #: src/frontends/desktop/views/konten-view.blp:116
 #: src/frontends/desktop/views/konten-view.blp:133
-#: src/frontends/desktop/views/konten-view.ts:81
+#: src/frontends/desktop/views/konten-view.ts:78
 #: src/frontends/desktop/views/konto-hinzufuegen-dialog.blp:6
 #: src/frontends/desktop/views/konto-hinzufuegen-dialog.blp:12
 #: src/frontends/desktop/views/konto-zuordnen-page.blp:69
@@ -12146,18 +12146,18 @@ msgid ""
 "FinTS — then the app calculates from your transactions."
 msgstr ""
 
-#: src/frontends/desktop/views/konten-view.ts:97
+#: src/frontends/desktop/views/konten-view.ts:94
 #: src/frontends/desktop/views/vertraege-view.ts:234
 msgid "Accounts could not be loaded"
 msgstr ""
 
-#: src/frontends/desktop/views/konten-view.ts:112
+#: src/frontends/desktop/views/konten-view.ts:109
 msgid "{total} account · {live} live"
 msgid_plural "{total} accounts · {live} live"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/frontends/desktop/views/konten-view.ts:135
+#: src/frontends/desktop/views/konten-view.ts:134
 msgid "Accounts could not be reloaded: {error}"
 msgstr ""
 
@@ -12306,7 +12306,7 @@ msgstr ""
 msgid "Automatic sync and the connection test"
 msgstr ""
 
-#: src/frontends/desktop/views/konto-fints-page.ts:49
+#: src/frontends/desktop/views/konto-fints-page.ts:50
 msgid "Still empty: {fields}"
 msgstr ""
 
@@ -12345,7 +12345,7 @@ msgstr ""
 msgid "Nothing is saved until you confirm on the last page."
 msgstr ""
 
-#: src/frontends/desktop/views/konto-hinzufuegen-dialog.ts:68
+#: src/frontends/desktop/views/konto-hinzufuegen-dialog.ts:57
 msgid "Preview only — nothing was saved."
 msgstr ""
 
@@ -12414,60 +12414,60 @@ msgstr ""
 msgid "How often transactions and invoices are fetched"
 msgstr ""
 
-#: src/frontends/desktop/views/konto-qonto-page.ts:43
+#: src/frontends/desktop/views/konto-qonto-page.ts:44
 msgid "Login and secret key are required."
 msgstr ""
 
-#: src/frontends/desktop/views/konto-quelle.ts:48
+#: src/frontends/desktop/views/konto-quelle.ts:45
 msgid "The standard statement of almost every bank"
 msgstr ""
 
-#: src/frontends/desktop/views/konto-quelle.ts:51
+#: src/frontends/desktop/views/konto-quelle.ts:48
 msgid "PayPal activity report (CSV)"
 msgstr ""
 
-#: src/frontends/desktop/views/konto-quelle.ts:52
+#: src/frontends/desktop/views/konto-quelle.ts:49
 msgid "Enrichment only — not in the profit statement"
 msgstr ""
 
-#: src/frontends/desktop/views/konto-quelle.ts:54
+#: src/frontends/desktop/views/konto-quelle.ts:51
 msgid "Qonto export (XLS)"
 msgstr ""
 
-#: src/frontends/desktop/views/konto-quelle.ts:54
-#: src/frontends/desktop/views/konto-quelle.ts:55
+#: src/frontends/desktop/views/konto-quelle.ts:51
+#: src/frontends/desktop/views/konto-quelle.ts:52
 msgid "Enriches existing transactions"
 msgstr ""
 
-#: src/frontends/desktop/views/konto-quelle.ts:55
+#: src/frontends/desktop/views/konto-quelle.ts:52
 msgid "Amazon orders (CSV)"
 msgstr ""
 
-#: src/frontends/desktop/views/konto-quelle.ts:74
+#: src/frontends/desktop/views/konto-quelle.ts:71
 msgid "{file}: {count} new transactions imported."
 msgstr ""
 
-#: src/frontends/desktop/views/konto-quelle.ts:75
+#: src/frontends/desktop/views/konto-quelle.ts:72
 msgid "{file}: {count} transactions enriched."
 msgstr ""
 
-#: src/frontends/desktop/views/konto-quelle.ts:88
+#: src/frontends/desktop/views/konto-quelle.ts:85
 msgid "Qonto (every account of the connection)"
 msgstr ""
 
-#: src/frontends/desktop/views/konto-quelle.ts:93
+#: src/frontends/desktop/views/konto-quelle.ts:90
 msgid "Qonto connected ({env}). Sync now to fetch transactions."
 msgstr ""
 
-#: src/frontends/desktop/views/konto-quelle.ts:118
+#: src/frontends/desktop/views/konto-quelle.ts:115
 msgid "Bank “{name}” connected. Sync now to fetch transactions."
 msgstr ""
 
-#: src/frontends/desktop/views/konto-quelle.ts:136
+#: src/frontends/desktop/views/konto-quelle.ts:133
 msgid "It also still counts for {entities} through a pattern."
 msgstr ""
 
-#: src/frontends/desktop/views/konto-quelle.ts:140
+#: src/frontends/desktop/views/konto-quelle.ts:137
 msgid "Not assigned: {error}"
 msgstr ""
 
@@ -12562,7 +12562,7 @@ msgstr ""
 msgid "Currently: {entity}"
 msgstr ""
 
-#: src/frontends/desktop/views/konto-zuordnen-page.ts:62
+#: src/frontends/desktop/views/konto-zuordnen-page.ts:56
 msgid "Adding failed: {error}"
 msgstr ""
 
