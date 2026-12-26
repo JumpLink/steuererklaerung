@@ -1,0 +1,591 @@
+using Gtk 4.0;
+using Adw 1;
+
+// The pages of the welcome, one after the other. What depends on this installation (demo data there or not,
+// the assistant offered or not, the path of the file) and which page comes next is in welcome.ts.
+template $BhWelcome: Adw.Dialog {
+  title: _("Welcome");
+  content-width: 560;
+  content-height: 620;
+
+  child: Adw.NavigationView nav {
+    Adw.NavigationPage {
+      tag: "intro";
+      title: _("Welcome");
+
+      child: Adw.ToolbarView {
+        [top]
+        Adw.HeaderBar {}
+
+        content: Gtk.ScrolledWindow {
+          hexpand: true;
+          vexpand: true;
+
+          child: Gtk.Box {
+            orientation: vertical;
+            spacing: 18;
+            margin-top: 12;
+            margin-bottom: 12;
+            margin-start: 16;
+            margin-end: 16;
+
+            Adw.StatusPage {
+              icon-name: "accessories-calculator-symbolic";
+              title: _("Welcome to Steuererklärung");
+              description: _(
+                "Prepare your profit-and-loss statement, VAT and income tax from your bank transactions and receipts."
+              );
+            }
+
+            Adw.PreferencesGroup {
+              Adw.ActionRow {
+                title: _("Your data stays on this computer");
+                subtitle: _("Configuration, transactions and receipts are ordinary files in your home folder.");
+
+                [prefix]
+                Gtk.Image {
+                  icon-name: "drive-harddisk-symbolic";
+                }
+              }
+
+              Adw.ActionRow {
+                title: _("Connections are optional");
+                subtitle: _(
+                  "Qonto, Paperless-ngx, online banking, AI and ELSTER validation only when you set them up."
+                );
+
+                [prefix]
+                Gtk.Image {
+                  icon-name: "network-transmit-receive-symbolic";
+                }
+              }
+            }
+          };
+        };
+
+        // Wraps: side by side, two long labels are wider than a phone.
+        [bottom]
+        Adw.WrapBox {
+          align: 1;
+          child-spacing: 8;
+          line-spacing: 8;
+          margin-top: 10;
+          margin-bottom: 12;
+          margin-start: 12;
+          margin-end: 12;
+
+          // On every page: no choice is saved, only that the welcome was put off.
+          Gtk.Button {
+            label: _("Later");
+            clicked => $_onLater();
+
+            styles [
+              "pill",
+            ]
+          }
+
+          Gtk.Button {
+            label: _("Next");
+            clicked => $_onNotice();
+
+            styles [
+              "suggested-action",
+              "pill",
+            ]
+          }
+        }
+      };
+    }
+
+    Adw.NavigationPage {
+      tag: "notice";
+      title: _("Please note");
+
+      child: Adw.ToolbarView {
+        [top]
+        Adw.HeaderBar {}
+
+        content: Gtk.ScrolledWindow {
+          hexpand: true;
+          vexpand: true;
+
+          child: Gtk.Box {
+            orientation: vertical;
+            spacing: 18;
+            margin-top: 12;
+            margin-bottom: 12;
+            margin-start: 16;
+            margin-end: 16;
+
+            Adw.PreferencesGroup {
+              title: _("Before you start");
+
+              Adw.ActionRow {
+                title: _("An early version");
+                subtitle: _(
+                  "Version 0.x, open source, built for its author's own tax returns and tested only on those so far."
+                );
+
+                [prefix]
+                Gtk.Image {
+                  icon-name: "dialog-information-symbolic";
+                }
+              }
+
+              Adw.ActionRow {
+                title: _("Not made by a tax adviser");
+                subtitle: _(
+                  "The tax rules come from cited legal sources, worked out with AI; most of the code is written by AI. Mistakes are possible."
+                );
+
+                [prefix]
+                Gtk.Image {
+                  icon-name: "starred-symbolic";
+                }
+              }
+
+              Adw.ActionRow {
+                title: _("Check before you send");
+                subtitle: _("Figures are estimates until ELSTER has validated them. Check every return yourself.");
+
+                [prefix]
+                Gtk.Image {
+                  icon-name: "object-select-symbolic";
+                }
+              }
+
+              Adw.ActionRow {
+                title: _("Your feedback counts");
+                subtitle: _("Report errors or missing cases. This is how the app gets better.");
+
+                [prefix]
+                Gtk.Image {
+                  icon-name: "mail-send-symbolic";
+                }
+
+                [suffix]
+                Gtk.Button {
+                  label: _("Report a problem");
+                  valign: center;
+                  clicked => $_onReport();
+                }
+              }
+            }
+          };
+        };
+
+        // Wraps: side by side, two long labels are wider than a phone.
+        [bottom]
+        Adw.WrapBox {
+          align: 1;
+          child-spacing: 8;
+          line-spacing: 8;
+          margin-top: 10;
+          margin-bottom: 12;
+          margin-start: 12;
+          margin-end: 12;
+
+          // On every page: no choice is saved, only that the welcome was put off.
+          Gtk.Button {
+            label: _("Later");
+            clicked => $_onLater();
+
+            styles [
+              "pill",
+            ]
+          }
+
+          Gtk.Button {
+            label: _("Understood");
+            clicked => $_onData();
+
+            styles [
+              "suggested-action",
+              "pill",
+            ]
+          }
+        }
+      };
+    }
+
+    Adw.NavigationPage {
+      tag: "data";
+      title: _("Your data");
+
+      child: Adw.ToolbarView {
+        [top]
+        Adw.HeaderBar {}
+
+        content: Gtk.ScrolledWindow {
+          hexpand: true;
+          vexpand: true;
+
+          child: Gtk.Box {
+            orientation: vertical;
+            spacing: 18;
+            margin-top: 12;
+            margin-bottom: 12;
+            margin-start: 16;
+            margin-end: 16;
+
+            Adw.PreferencesGroup {
+              title: _("How do you want to start?");
+              description: _("Demo and own data are kept strictly apart. You can switch later in the Settings.");
+
+              Adw.ActionRow demo_row {
+                title: _("Try the demo");
+                activatable: true;
+                activated => $_onDemo();
+
+                [prefix]
+                Gtk.Image {
+                  icon-name: "applications-games-symbolic";
+                }
+
+                [suffix]
+                Gtk.Image {
+                  icon-name: "go-next-symbolic";
+                }
+              }
+
+              Adw.ActionRow {
+                title: _("Use my own data");
+                subtitle: _("Set up your business or private tax return in a few steps.");
+                activatable: true;
+                activated => $_onOwnData();
+
+                [prefix]
+                Gtk.Image {
+                  icon-name: "avatar-default-symbolic";
+                }
+
+                [suffix]
+                Gtk.Image {
+                  icon-name: "go-next-symbolic";
+                }
+              }
+
+              Adw.ActionRow {
+                title: _("I already use the app on another device");
+                subtitle: _("Pair the two and use the same data here.");
+                activatable: true;
+                activated => $_onOtherDevice();
+
+                [prefix]
+                Gtk.Image {
+                  icon-name: "computer-symbolic";
+                }
+
+                [suffix]
+                Gtk.Image {
+                  icon-name: "go-next-symbolic";
+                }
+              }
+
+              Adw.ActionRow {
+                title: _("I already have a steuererklaerung.json");
+                subtitle: _("Show where the app looks for it.");
+                activatable: true;
+                activated => $_onExisting();
+
+                [prefix]
+                Gtk.Image {
+                  icon-name: "document-open-symbolic";
+                }
+
+                [suffix]
+                Gtk.Image {
+                  icon-name: "go-next-symbolic";
+                }
+              }
+            }
+          };
+        };
+
+        // Wraps: side by side, two long labels are wider than a phone.
+        [bottom]
+        Adw.WrapBox {
+          align: 1;
+          child-spacing: 8;
+          line-spacing: 8;
+          margin-top: 10;
+          margin-bottom: 12;
+          margin-start: 12;
+          margin-end: 12;
+
+          // On every page: no choice is saved, only that the welcome was put off.
+          Gtk.Button {
+            label: _("Later");
+            clicked => $_onLater();
+
+            styles [
+              "pill",
+            ]
+          }
+        }
+      };
+    }
+
+    Adw.NavigationPage {
+      tag: "existing";
+      title: _("Existing configuration");
+
+      child: Adw.ToolbarView {
+        [top]
+        Adw.HeaderBar {}
+
+        content: Gtk.ScrolledWindow {
+          hexpand: true;
+          vexpand: true;
+
+          child: Gtk.Box {
+            orientation: vertical;
+            spacing: 18;
+            margin-top: 12;
+            margin-bottom: 12;
+            margin-start: 16;
+            margin-end: 16;
+
+            Adw.PreferencesGroup {
+              title: _("Existing configuration");
+              description: _(
+                "Copy your steuererklaerung.json (or the older buchhaltung.json) to this place, then restart the app. Your transactions and receipts stay where the file says they are."
+              );
+
+              Adw.ActionRow location_row {
+                title: _("Expected location");
+
+                [suffix]
+                Gtk.Button {
+                  icon-name: "folder-open-symbolic";
+                  tooltip-text: _("Open folder");
+                  valign: center;
+                  clicked => $_onOpenFolder();
+
+                  styles [
+                    "flat",
+                  ]
+                }
+
+                styles [
+                  "property",
+                ]
+              }
+            }
+          };
+        };
+
+        // Wraps: side by side, two long labels are wider than a phone.
+        [bottom]
+        Adw.WrapBox {
+          align: 1;
+          child-spacing: 8;
+          line-spacing: 8;
+          margin-top: 10;
+          margin-bottom: 12;
+          margin-start: 12;
+          margin-end: 12;
+
+          // On every page: no choice is saved, only that the welcome was put off.
+          Gtk.Button {
+            label: _("Later");
+            clicked => $_onLater();
+
+            styles [
+              "pill",
+            ]
+          }
+
+          Gtk.Button {
+            label: _("Restart now");
+            clicked => $_onRestart();
+
+            styles [
+              "suggested-action",
+              "pill",
+            ]
+          }
+        }
+      };
+    }
+
+    Adw.NavigationPage {
+      tag: "connections";
+      title: _("Connections");
+
+      child: Adw.ToolbarView {
+        [top]
+        Adw.HeaderBar {}
+
+        content: Gtk.ScrolledWindow {
+          hexpand: true;
+          vexpand: true;
+
+          child: Gtk.Box {
+            orientation: vertical;
+            spacing: 18;
+            margin-top: 12;
+            margin-bottom: 12;
+            margin-start: 16;
+            margin-end: 16;
+
+            Adw.PreferencesGroup {
+              title: _("Optional connections");
+              description: _("None of them is needed to start. Set them up later in the Settings, whenever you like.");
+
+              Adw.ActionRow {
+                title: "Qonto";
+                subtitle: _("Fetch business account transactions");
+
+                [prefix]
+                Gtk.Image {
+                  icon-name: "network-workgroup-symbolic";
+                }
+              }
+
+              Adw.ActionRow {
+                title: "Paperless-ngx";
+                subtitle: _("Use receipts from your document archive");
+
+                [prefix]
+                Gtk.Image {
+                  icon-name: "folder-documents-symbolic";
+                }
+              }
+
+              Adw.ActionRow {
+                title: "FinTS";
+                subtitle: _("Online banking with German banks");
+
+                [prefix]
+                Gtk.Image {
+                  icon-name: "network-server-symbolic";
+                }
+              }
+
+              Adw.ActionRow assistant_row {
+                title: _("AI assistant");
+                subtitle: _("Answers questions and enters things for you");
+
+                [prefix]
+                Gtk.Image {
+                  icon-name: "starred-symbolic";
+                }
+              }
+
+              Adw.ActionRow {
+                title: "ERiC";
+                subtitle: _("Validate returns with the official ELSTER library");
+
+                [prefix]
+                Gtk.Image {
+                  icon-name: "object-select-symbolic";
+                }
+              }
+            }
+          };
+        };
+
+        // Wraps: side by side, two long labels are wider than a phone.
+        [bottom]
+        Adw.WrapBox {
+          align: 1;
+          child-spacing: 8;
+          line-spacing: 8;
+          margin-top: 10;
+          margin-bottom: 12;
+          margin-start: 12;
+          margin-end: 12;
+
+          // On every page: no choice is saved, only that the welcome was put off.
+          Gtk.Button {
+            label: _("Later");
+            clicked => $_onLater();
+
+            styles [
+              "pill",
+            ]
+          }
+
+          Gtk.Button connections_button {
+            clicked => $_onConnectionsDone();
+
+            styles [
+              "suggested-action",
+              "pill",
+            ]
+          }
+        }
+      };
+    }
+
+    Adw.NavigationPage {
+      tag: "ai";
+      title: _("AI assistant");
+
+      child: Adw.ToolbarView {
+        [top]
+        Adw.HeaderBar {}
+
+        content: Gtk.ScrolledWindow {
+          hexpand: true;
+          vexpand: true;
+
+          child: Gtk.Box {
+            orientation: vertical;
+            spacing: 18;
+            margin-top: 12;
+            margin-bottom: 12;
+            margin-start: 16;
+            margin-end: 16;
+
+            Adw.PreferencesGroup ai_group {
+              title: _("AI assistant");
+
+              Adw.SwitchRow ai_row {
+                title: _("Use the assistant");
+                subtitle: _("You connect an AI provider when you open it for the first time");
+              }
+
+              Adw.ButtonRow {
+                title: _("What is sent?");
+                activated => $_onPrivacy();
+              }
+            }
+          };
+        };
+
+        // Wraps: side by side, two long labels are wider than a phone.
+        [bottom]
+        Adw.WrapBox {
+          align: 1;
+          child-spacing: 8;
+          line-spacing: 8;
+          margin-top: 10;
+          margin-bottom: 12;
+          margin-start: 12;
+          margin-end: 12;
+
+          // On every page: no choice is saved, only that the welcome was put off.
+          Gtk.Button {
+            label: _("Later");
+            clicked => $_onLater();
+
+            styles [
+              "pill",
+            ]
+          }
+
+          Gtk.Button finish_button {
+            clicked => $_onFinish();
+
+            styles [
+              "suggested-action",
+              "pill",
+            ]
+          }
+        }
+      };
+    }
+  };
+}

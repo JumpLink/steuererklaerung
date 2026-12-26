@@ -1,0 +1,126 @@
+using Gtk 4.0;
+using Adw 1;
+
+// Split a transaction. aufteilen-dialog.ts adds one row per part (aufteilen-teil-row.blp).
+template $BhAufteilenDialog: Adw.Dialog {
+  title: _("Split transaction");
+  content-width: 720;
+  content-height: 600;
+
+  child: Adw.ToolbarView {
+    [top]
+    Adw.HeaderBar {
+      [end]
+      Gtk.Button save {
+        label: _("Save");
+        sensitive: false;
+        clicked => $_onSave();
+
+        styles [
+          "suggested-action",
+        ]
+      }
+    }
+
+    content: Gtk.Stack stack {
+      Gtk.StackPage {
+        name: "loading";
+
+        child: Adw.Spinner {
+          width-request: 32;
+          height-request: 32;
+          valign: center;
+        };
+      }
+
+      Gtk.StackPage {
+        name: "content";
+
+        child: Adw.PreferencesPage {
+          Adw.PreferencesGroup {
+            title: _("Transaction");
+            description: _("Each part counts with its own amount, category and tax rate. One part takes the remainder.");
+            header-suffix: $BhGlossaryHelp split_help {};
+
+            Adw.ActionRow amount_row {
+              title: _("Amount");
+
+              [suffix]
+              Gtk.Label amount {
+                styles [
+                  "numeric",
+                  "title-4",
+                ]
+              }
+            }
+
+            Adw.ActionRow filed {
+              title: _("Period already filed");
+              subtitle-lines: 0;
+              visible: false;
+
+              [prefix]
+              Gtk.Image {
+                icon-name: "dialog-warning-symbolic";
+
+                styles [
+                  "warning",
+                ]
+              }
+            }
+
+            Adw.ActionRow locked {
+              title: _("Not possible");
+              subtitle-lines: 0;
+              visible: false;
+            }
+          }
+
+          Adw.PreferencesGroup parts {
+            title: _("Parts");
+
+            header-suffix: Adw.WrapBox part_actions {
+              child-spacing: 6;
+              line-spacing: 6;
+              align: 1;
+              valign: center;
+
+              Gtk.Button {
+                label: _("Business meals 70/30");
+                tooltip-text: _("70 % business meals, 30 % not deductible — the input VAT stays fully deductible");
+                clicked => $_onBusinessMeals();
+
+                styles [
+                  "flat",
+                ]
+              }
+
+              Gtk.Button {
+                icon-name: "list-add-symbolic";
+                tooltip-text: _("Add part");
+                clicked => $_onAddPart();
+
+                styles [
+                  "flat",
+                ]
+              }
+            };
+          }
+
+          Adw.PreferencesGroup {
+            Gtk.Label hint {
+              wrap: true;
+              xalign: 0;
+              margin-top: 6;
+              visible: false;
+
+              styles [
+                "caption",
+              ]
+            }
+          }
+        };
+      }
+    };
+  };
+}

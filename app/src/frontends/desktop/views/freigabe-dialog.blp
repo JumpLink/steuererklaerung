@@ -1,0 +1,20 @@
+using Gtk 4.0;
+using Adw 1;
+
+// Confirm the release of a form, with a note that goes on the record.
+template $BhFreigabeDialog: Adw.AlertDialog {
+  heading: C_("button", "Release");
+  close-response: "cancel";
+  default-response: "confirm";
+
+  responses [
+    cancel: _("Cancel"),
+    confirm: C_("button", "Release") suggested,
+  ]
+
+  extra-child: Adw.PreferencesGroup {
+    Adw.EntryRow note {
+      title: _("Note (optional)");
+    }
+  };
+}

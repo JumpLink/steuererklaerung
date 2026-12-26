@@ -9,6 +9,7 @@
  */
 
 import Adw from '@girs/adw-1';
+import GObject from '@girs/gobject-2.0';
 import Gtk from '@girs/gtk-4.0';
 
 import { contactDisplayName } from '@steuererklaerung/store';
@@ -18,34 +19,51 @@ import { loadInvoicing } from '../data/settings.ts';
 import type { AppEntity } from '../entities.ts';
 import { showToast } from '../toast.ts';
 import { errorDialog } from './dialogs.ts';
-import { _, _p } from '../i18n.ts';
+import { _ } from '../i18n.ts';
 import { errorText } from '../error-text.ts';
+import Template from './projekt-form-dialog.blp';
 
-/** Anredeform options in combo order: unset falls through to the contract, then to `du`. */
-const FORMALITY_OPTIONS: Array<{ label: string; value: 'du' | 'sie' | null }> = [
-    { label: _('as in the contract'), value: null },
-    { label: 'Du', value: 'du' },
-    { label: 'Sie', value: 'sie' },
-];
+/** Anredeform in the order of the template: unset falls through to the contract, then to `du`. */
+const FORMALITIES = [null, 'du', 'sie'] as const;
 
-export class BhProjektFormDialog {
-    private readonly dialog = new Adw.PreferencesDialog();
+export class BhProjektFormDialog extends Adw.PreferencesDialog {
+    static {
+        GObject.registerClass(
+            {
+                GTypeName: 'BhProjektFormDialog',
+                Template,
+                InternalChildren: [
+                    'name_row',
+                    'customer',
+                    'domains',
+                    'greeting',
+                    'first_name',
+                    'formality',
+                    'mail_template',
+                    'notes',
+                    'save_button',
+                ],
+            },
+            this,
+        );
+    }
+
+    declare private _name_row: Adw.EntryRow;
+    declare private _customer: Adw.ComboRow;
+    declare private _domains: Adw.EntryRow;
+    declare private _greeting: Adw.EntryRow;
+    declare private _first_name: Adw.EntryRow;
+    declare private _formality: Adw.ComboRow;
+    declare private _mail_template: Adw.ComboRow;
+    declare private _notes: Adw.EntryRow;
+    declare private _save_button: Adw.ButtonRow;
+
     private entity!: AppEntity;
     private existing: Project | null = null;
     private onSaved: (() => void) | null = null;
     /** The contacts offered as customer, in combo order. */
     private customers: Contact[] = [];
-
-    private nameRow!: Adw.EntryRow;
-    private customerRow!: Adw.ComboRow;
-    private domainsRow!: Adw.EntryRow;
-    private greetingRow!: Adw.EntryRow;
-    private firstNameRow!: Adw.EntryRow;
-    private formalityRow!: Adw.ComboRow;
-    private notesRow!: Adw.EntryRow;
-    private templateRow!: Adw.ComboRow;
     private templates: MailTemplate[] = [];
-    private saveButton!: Adw.ButtonRow;
 
     open(
         parent: Gtk.Widget,
@@ -62,121 +80,71 @@ export class BhProjektFormDialog {
         this.customers = contacts
             .filter((c) => c.isCustomer || c.id === existing?.contactId)
             .sort((a, b) => contactDisplayName(a).localeCompare(contactDisplayName(b), 'de'));
-        this.build(parent);
+        this.templates = loadInvoicing(entity).mailTemplates;
+        this.set_title(existing ? _('Edit project') : _('New project'));
+        this.fill(existing);
+        this.present(parent);
     }
 
-    private build(parent: Gtk.Widget): void {
-        const p = this.existing;
-        this.dialog.set_title(p ? _('Edit project') : _('New project'));
-        const page = new Adw.PreferencesPage();
-
-        const master = new Adw.PreferencesGroup({ title: _('Project') });
-        this.nameRow = new Adw.EntryRow({ title: _('Name'), text: p?.name ?? '' });
-        this.customerRow = new Adw.ComboRow({
-            title: _('Customer'),
-            model: Gtk.StringList.new(this.customers.map((c) => contactDisplayName(c))),
-        });
-        this.customerRow.set_selected(
+    private fill(p: Project | null): void {
+        this._name_row.set_text(p?.name ?? '');
+        this._customer.set_model(Gtk.StringList.new(this.customers.map((c) => contactDisplayName(c))));
+        this._customer.set_selected(
             Math.max(
                 0,
                 this.customers.findIndex((c) => c.id === p?.contactId),
             ),
         );
         if (this.customers.length === 0) {
-            this.customerRow.set_subtitle(_('Create a customer under Contacts first'));
-            this.customerRow.set_sensitive(false);
+            this._customer.set_subtitle(_('Create a customer under Contacts first'));
+            this._customer.set_sensitive(false);
         }
-        this.domainsRow = new Adw.EntryRow({
-            title: _('Domains (comma separated)'),
-            text: (p?.domains ?? []).join(', '),
-        });
-        for (const row of [this.nameRow, this.customerRow, this.domainsRow]) master.add(row);
-        page.add(master);
-
-        const person = new Adw.PreferencesGroup({
-            title: _('Contact person'),
-            description: _(
-                'Who the cover letter addresses. Empty fields fall back to what the recurring contract says.',
-            ),
-        });
-        this.greetingRow = new Adw.EntryRow({
-            title: _('Salutation (e.g. “Silke”; empty = from the contract)'),
-            text: p?.contactPerson?.greeting ?? '',
-        });
-        this.firstNameRow = new Adw.EntryRow({ title: _('First name'), text: p?.contactPerson?.firstName ?? '' });
-        this.formalityRow = new Adw.ComboRow({
-            title: _('Form of address'),
-            model: Gtk.StringList.new(FORMALITY_OPTIONS.map((o) => o.label)),
-        });
-        this.formalityRow.set_selected(
-            Math.max(
-                0,
-                FORMALITY_OPTIONS.findIndex((o) => o.value === (p?.contactPerson?.formality ?? null)),
-            ),
+        this._domains.set_text((p?.domains ?? []).join(', '));
+        this._greeting.set_text(p?.contactPerson?.greeting ?? '');
+        this._first_name.set_text(p?.contactPerson?.firstName ?? '');
+        this._formality.set_selected(Math.max(0, FORMALITIES.indexOf(p?.contactPerson?.formality ?? null)));
+        this._mail_template.set_model(
+            Gtk.StringList.new([_('as the entity’s default'), ...this.templates.map((t) => t.name)]),
         );
-        for (const row of [this.greetingRow, this.firstNameRow, this.formalityRow]) person.add(row);
-        page.add(person);
-
-        this.templates = loadInvoicing(this.entity).mailTemplates;
-        this.templateRow = new Adw.ComboRow({
-            title: _('Mail template'),
-            subtitle: _('For the contracts of this project; a contract can pick its own'),
-            model: Gtk.StringList.new([_('as the entity’s default'), ...this.templates.map((t) => t.name)]),
-        });
-        this.templateRow.set_selected(Math.max(0, this.templates.findIndex((t) => t.id === p?.mailTemplateId) + 1));
-        this.templateRow.set_sensitive(this.templates.length > 0);
-        person.add(this.templateRow);
-
-        const extra = new Adw.PreferencesGroup({ title: _p('project', 'Note') });
-        this.notesRow = new Adw.EntryRow({ title: _p('project', 'Note'), text: p?.notes ?? '' });
-        extra.add(this.notesRow);
-        page.add(extra);
-
-        const actions = new Adw.PreferencesGroup();
-        this.saveButton = new Adw.ButtonRow({ title: _('Save') });
-        this.saveButton.add_css_class('suggested-action');
-        this.saveButton.connect('activated', () => void this.save());
-        actions.add(this.saveButton);
-        page.add(actions);
-
-        this.dialog.add(page);
-        this.dialog.present(parent);
+        this._mail_template.set_selected(Math.max(0, this.templates.findIndex((t) => t.id === p?.mailTemplateId) + 1));
+        this._mail_template.set_sensitive(this.templates.length > 0);
+        this._notes.set_text(p?.notes ?? '');
     }
 
-    private async save(): Promise<void> {
+    private async _onSave(): Promise<void> {
         const text = (row: Adw.EntryRow): string => row.get_text()?.trim() ?? '';
-        const customer = this.customers[this.customerRow.get_selected()];
-        if (!text(this.nameRow)) return void (await this.fail(_('The project name is missing.')));
+        const customer = this.customers[this._customer.get_selected()];
+        if (!text(this._name_row)) return void (await this.fail(_('The project name is missing.')));
         if (!customer) return void (await this.fail(_('Please pick a customer.')));
         const contactPerson = {
-            greeting: text(this.greetingRow) || null,
-            firstName: text(this.firstNameRow) || null,
-            formality: FORMALITY_OPTIONS[this.formalityRow.get_selected()]?.value ?? null,
+            greeting: text(this._greeting) || null,
+            firstName: text(this._first_name) || null,
+            formality: FORMALITIES[this._formality.get_selected()] ?? null,
         };
         const common = {
-            name: text(this.nameRow),
+            name: text(this._name_row),
             contactId: customer.id,
-            domains: text(this.domainsRow).split(','),
+            domains: text(this._domains).split(','),
             contactPerson,
-            notes: text(this.notesRow) || null,
-            mailTemplateId: this.templates[this.templateRow.get_selected() - 1]?.id ?? null,
+            notes: text(this._notes) || null,
+            mailTemplateId: this.templates[this._mail_template.get_selected() - 1]?.id ?? null,
         };
-        this.saveButton.set_sensitive(false);
-        this.saveButton.set_title(_('Saving …'));
+        this._save_button.set_sensitive(false);
+        this._save_button.set_title(_('Saving …'));
         try {
             if (this.existing) await updateProject(this.entity.id, this.existing.id, common);
             else await addProject(this.entity.id, common);
-            this.dialog.close();
+            this.close();
             showToast(this.existing ? _('Project updated') : _('Project created'));
             this.onSaved?.();
         } catch (err) {
-            this.saveButton.set_sensitive(true);
-            this.saveButton.set_title(_('Save'));
+            this._save_button.set_sensitive(true);
+            this._save_button.set_title(_('Save'));
             await this.fail(errorText(err));
         }
     }
 
     private fail(message: string): Promise<void> {
-        return errorDialog(this.dialog, _('Saving failed'), message);
+        return errorDialog(this, _('Saving failed'), message);
     }
 }

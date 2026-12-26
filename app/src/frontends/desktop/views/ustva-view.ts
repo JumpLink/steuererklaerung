@@ -124,7 +124,7 @@ export class BhUstvaView extends Adw.Bin {
         const lernmodus = lernmodusOn();
         const summary = (title: string, label: Gtk.Label, term?: string): void => {
             const row = new Adw.ActionRow({ title });
-            if (term) row.add_prefix(new BhGlossaryHelp(term, lernmodus));
+            if (term) row.add_prefix(new BhGlossaryHelp().explain(term, lernmodus));
             row.add_suffix(label);
             group.add(row);
         };

@@ -18,7 +18,7 @@ import type { AppEntity } from '../../entities.ts';
 import { _ } from '../../i18n.ts';
 import { errorText } from '../../error-text.ts';
 import { showToast } from '../../toast.ts';
-import { BhGlossaryHelp, lernmodusOn } from '../../widgets/glossary-help.ts';
+import { BhGlossaryHelp } from '../../widgets/glossary-help.ts';
 import { errorDialog } from '../dialogs.ts';
 import type { SettingsHost } from './rows.ts';
 import { plainActionRow } from '../plain-rows.ts';
@@ -34,7 +34,7 @@ export function buildBelegeMailGroup(host: SettingsHost, entity: AppEntity, pare
             'PDF and e-invoice attachments of new messages in a folder land in the receipt inbox. It only reads — nothing is marked, moved or deleted. The password lives in the keyring.',
         ),
     });
-    group.set_header_suffix(new BhGlossaryHelp('belege-aus-mail', lernmodusOn()));
+    group.set_header_suffix(new BhGlossaryHelp().explain('belege-aus-mail'));
 
     if (loadDms(entity).type === 'paperless') {
         group.add(new Adw.ActionRow({ title: _('Set up with Paperless'), subtitle: paperlessMailHint() }));

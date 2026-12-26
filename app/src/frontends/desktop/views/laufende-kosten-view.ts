@@ -136,7 +136,7 @@ export class BhLaufendeKostenView extends Adw.Bin {
                     'Regular debits to the same recipient, detected from all bookings. Only confirmed ones count in Free to spend and drop out of the money checks.',
                 ) + (u.datenstand ? ' ' + fmt(_('Data as of {date}.'), { date: deDate(u.datenstand) }) : ''),
         });
-        offen.set_header_suffix(new BhGlossaryHelp('laufende-kosten', lernmodus));
+        offen.set_header_suffix(new BhGlossaryHelp().explain('laufende-kosten', lernmodus));
         if (u.vorschlaege.length === 0) {
             offen.add(
                 emptyState({

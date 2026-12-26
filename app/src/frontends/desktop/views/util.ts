@@ -14,7 +14,7 @@ import { showToast } from '../toast.ts';
 import { isDmsUnsupported, isManifestMissing, isPaperlessSetupRequired } from '../../../core/lib/errors.ts';
 import { navigateTo } from '../nav.ts';
 import { stopwatch, timed } from '@steuererklaerung/shared';
-import { BhGlossaryHelp, lernmodusOn } from '../widgets/glossary-help.ts';
+import { BhGlossaryHelp } from '../widgets/glossary-help.ts';
 import { wrappingLabel } from '../widgets/responsive.ts';
 import { onNarrow } from '../widgets/narrow.ts';
 import { descriptionCap, kpiColumns, middleEllipsis } from '../widgets/phone-rules.ts';
@@ -120,7 +120,7 @@ export function kpiCard(k: Kpi): Gtk.Widget {
     if (k.help) {
         const row = new Gtk.Box({ orientation: Gtk.Orientation.HORIZONTAL, spacing: 4 });
         row.append(label);
-        row.append(new BhGlossaryHelp(k.help, lernmodusOn()));
+        row.append(new BhGlossaryHelp().explain(k.help));
         content.append(row);
     } else {
         content.append(label);

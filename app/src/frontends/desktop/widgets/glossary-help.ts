@@ -38,11 +38,11 @@ export class BhGlossaryHelp extends Gtk.MenuButton {
     private hasEntry = false;
     private lernmodus = false;
 
-    /** @param term glossary key (e.g. `gewinn`); @param lernmodus whether Lernmodus is currently on. */
-    constructor(term = '', lernmodus = false) {
-        super();
+    /** Explain a glossary term (e.g. `gewinn`); the button shows when Lernmodus is on. */
+    explain(term: string, lernmodus = lernmodusOn()): this {
         this.setTerm(term);
         this.setLernmodus(lernmodus);
+        return this;
     }
 
     /** Point the button at another glossary term (fills the popover; hides the button for unknown terms). */
@@ -91,7 +91,7 @@ export function lernmodusOn(): boolean {
  * and `header_suffix` is the slot Adwaita gives for exactly this.
  */
 export function helpFor<T extends Adw.PreferencesGroup>(group: T, term: string, lernmodus = lernmodusOn()): T {
-    const help = new BhGlossaryHelp(term, lernmodus);
+    const help = new BhGlossaryHelp().explain(term, lernmodus);
     // Only claim the suffix slot when the button will actually show: an invisible widget in there
     // still reserves its space, which shifts every group header by a few pixels for no reason.
     if (help.get_visible()) group.set_header_suffix(help);

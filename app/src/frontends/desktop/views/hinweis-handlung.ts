@@ -254,7 +254,7 @@ export function hinweisDetails(parent: Gtk.Widget, ctx: HinweisKontext, h: YearH
     if (h.begriff && lernmodus) {
         const line = new Gtk.Box({ orientation: Gtk.Orientation.HORIZONTAL, spacing: 4, halign: Gtk.Align.START });
         line.append(new Gtk.Label({ label: _('What does this mean?'), cssClasses: ['caption', 'dim-label'] }));
-        line.append(new BhGlossaryHelp(h.begriff, lernmodus));
+        line.append(new BhGlossaryHelp().explain(h.begriff, lernmodus));
         box.append(line);
     }
     const zeile = statusZeile(h);
@@ -270,7 +270,7 @@ export function hinweisDetails(parent: Gtk.Widget, ctx: HinweisKontext, h: YearH
                 cssClasses: ['caption', h.status === 'ohne_befund' ? 'success' : 'dim-label'],
             }),
         );
-        line.append(new BhGlossaryHelp('ohne-befund', lernmodus));
+        line.append(new BhGlossaryHelp().explain('ohne-befund', lernmodus));
         box.append(line);
     }
     if (h.betroffen?.length) {

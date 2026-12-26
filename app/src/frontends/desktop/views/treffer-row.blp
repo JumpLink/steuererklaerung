@@ -1,0 +1,15 @@
+using Gtk 4.0;
+using Adw 1;
+
+// One transaction a rule would take. Taking the mark away makes it an exception of the rule.
+template $BhTrefferRow: Adw.ActionRow {
+  title-lines: 1;
+  activatable-widget: check;
+
+  [prefix]
+  Gtk.CheckButton check {
+    active: true;
+    valign: center;
+    toggled => $_onToggled();
+  }
+}

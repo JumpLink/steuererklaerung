@@ -11,6 +11,7 @@
  */
 
 import Adw from '@girs/adw-1';
+import GObject from '@girs/gobject-2.0';
 import Gtk from '@girs/gtk-4.0';
 
 import {
@@ -30,51 +31,84 @@ import { _, fmt } from '../i18n.ts';
 import { errorText } from '../error-text.ts';
 import { showToast } from '../toast.ts';
 import { errorDialog } from './dialogs.ts';
+import Template from './vertrag-form-dialog.blp';
 import { CYCLE_LABEL, NOTICE_UNIT_LABEL, PAYMENT_METHOD_LABEL, STATUS_LABEL } from './vertrag-labels.ts';
 import { BhVertragVorschlagDialog } from './vertrag-vorschlag-dialog.ts';
 
 /** `undefined` = the field could not be read; `null` = it was left empty, which clears the value. */
 type Parsed<T> = T | null | undefined;
 
-/** The combo entry standing for "not stated" — index 0 of every optional enum picker. */
-const UNSET = () => _('(not stated)');
+export class BhVertragFormDialog extends Adw.PreferencesDialog {
+    static {
+        GObject.registerClass(
+            {
+                GTypeName: 'BhVertragFormDialog',
+                Template,
+                InternalChildren: [
+                    'extract_group',
+                    'extract_ref',
+                    'name_row',
+                    'counterparty',
+                    'contract_number',
+                    'category',
+                    'status',
+                    'notes',
+                    'amount',
+                    'cycle',
+                    'tolerance',
+                    'account',
+                    'payment_method',
+                    'start_date',
+                    'initial_term',
+                    'auto_renewal',
+                    'renewal',
+                    'notice_value',
+                    'notice_unit',
+                    'end_date',
+                    'creditor_id',
+                    'mandate',
+                    'iban',
+                    'match_text',
+                    'counterparty_ref',
+                    'save_button',
+                ],
+            },
+            this,
+        );
+    }
 
-export class BhVertragFormDialog {
-    private readonly dialog = new Adw.PreferencesDialog();
+    declare private _extract_group: Adw.PreferencesGroup;
+    declare private _extract_ref: Adw.EntryRow;
+    declare private _name_row: Adw.EntryRow;
+    declare private _counterparty: Adw.EntryRow;
+    declare private _contract_number: Adw.EntryRow;
+    declare private _category: Adw.EntryRow;
+    declare private _status: Adw.ComboRow;
+    declare private _notes: Adw.EntryRow;
+    declare private _amount: Adw.EntryRow;
+    declare private _cycle: Adw.ComboRow;
+    declare private _tolerance: Adw.EntryRow;
+    declare private _account: Adw.ComboRow;
+    declare private _payment_method: Adw.ComboRow;
+    declare private _start_date: Adw.EntryRow;
+    declare private _initial_term: Adw.EntryRow;
+    declare private _auto_renewal: Adw.SwitchRow;
+    declare private _renewal: Adw.EntryRow;
+    declare private _notice_value: Adw.EntryRow;
+    declare private _notice_unit: Adw.ComboRow;
+    declare private _end_date: Adw.EntryRow;
+    declare private _creditor_id: Adw.EntryRow;
+    declare private _mandate: Adw.EntryRow;
+    declare private _iban: Adw.EntryRow;
+    declare private _match_text: Adw.EntryRow;
+    declare private _counterparty_ref: Adw.EntryRow;
+    declare private _save_button: Adw.ButtonRow;
+
     private entity!: AppEntity;
     private existing: ContractSummary | null = null;
     private onSaved: () => void = () => {};
     /** The account keys offered, in combo order after the leading "(not stated)". */
     private accounts: string[] = [];
-
-    private nameRow!: Adw.EntryRow;
-    private counterpartyRow!: Adw.EntryRow;
-    private contractNumberRow!: Adw.EntryRow;
-    private categoryRow!: Adw.EntryRow;
-    private statusRow!: Adw.ComboRow;
-    private notesRow!: Adw.EntryRow;
-
-    private amountRow!: Adw.EntryRow;
-    private cycleRow!: Adw.ComboRow;
-    private toleranceRow!: Adw.EntryRow;
-    private accountRow!: Adw.ComboRow;
-    private paymentMethodRow!: Adw.ComboRow;
-
-    private startDateRow!: Adw.EntryRow;
-    private initialTermRow!: Adw.EntryRow;
-    private autoRenewalRow!: Adw.SwitchRow;
-    private renewalRow!: Adw.EntryRow;
-    private noticeValueRow!: Adw.EntryRow;
-    private noticeUnitRow!: Adw.ComboRow;
-    private endDateRow!: Adw.EntryRow;
-
-    private creditorIdRow!: Adw.EntryRow;
-    private mandateRow!: Adw.EntryRow;
-    private ibanRow!: Adw.EntryRow;
-    private matchTextRow!: Adw.EntryRow;
-    private counterpartyRefRow!: Adw.EntryRow;
-
-    private saveButton!: Adw.ButtonRow;
 
     open(parent: Gtk.Widget, entity: AppEntity, existing: ContractSummary | null, onSaved: () => void): void {
         this.entity = entity;
@@ -85,29 +119,11 @@ export class BhVertragFormDialog {
         const keys = contractAccountKeys(entity.id);
         const own = existing?.accountKey;
         this.accounts = own && !keys.includes(own) ? [own, ...keys] : keys;
-        this.build(parent);
-    }
-
-    private build(parent: Gtk.Widget): void {
-        const c = this.existing;
-        this.dialog.set_title(c ? _('Edit contract') : _('New contract'));
-        const page = new Adw.PreferencesPage();
-
-        if (contractExtractionAvailable()) page.add(this.buildExtractGroup());
-        page.add(this.buildContractGroup(c));
-        page.add(this.buildPaymentGroup(c));
-        page.add(this.buildTermGroup(c));
-        page.add(this.buildMatchingGroup(c));
-
-        const actions = new Adw.PreferencesGroup();
-        this.saveButton = new Adw.ButtonRow({ title: _('Save') });
-        this.saveButton.add_css_class('suggested-action');
-        this.saveButton.connect('activated', () => void this.save());
-        actions.add(this.saveButton);
-        page.add(actions);
-
-        this.dialog.add(page);
-        this.dialog.present(parent);
+        this.set_title(existing ? _('Edit contract') : _('New contract'));
+        this._extract_group.set_visible(contractExtractionAvailable());
+        this.fillChoices(existing);
+        this.fillFields(existing);
+        this.present(parent);
     }
 
     /**
@@ -115,27 +131,15 @@ export class BhVertragFormDialog {
      * nothing is written until Save, which is also why a contract that does not exist yet can be
      * started this way.
      */
-    private buildExtractGroup(): Adw.PreferencesGroup {
-        const group = new Adw.PreferencesGroup({
-            title: _('Take the data from a document'),
-            description: _(
-                'Reads term, notice period and price off a document in the document store and offers them field by field. Only Save writes anything.',
-            ),
+    private _onExtract(): void {
+        const ref = textOf(this._extract_ref);
+        if (!ref) return;
+        new BhVertragVorschlagDialog().open(this, {
+            entity: this.entity,
+            documentRef: ref,
+            ...(this.existing ? { contractId: this.existing.id } : {}),
+            onApply: (input) => this.applyToRows(input),
         });
-        const row = new Adw.EntryRow({ title: _('Document (reference)'), showApplyButton: true });
-        row.set_tooltip_text(_('The reference in the document store, e.g. paperless:42.'));
-        row.connect('apply', () => {
-            const ref = row.get_text()?.trim() ?? '';
-            if (!ref) return;
-            new BhVertragVorschlagDialog().open(this.dialog, {
-                entity: this.entity,
-                documentRef: ref,
-                ...(this.existing ? { contractId: this.existing.id } : {}),
-                onApply: (input) => this.applyToRows(input),
-            });
-        });
-        group.add(row);
-        return group;
     }
 
     /** The accepted fields into the form rows — the one place the proposal touches this dialog. */
@@ -146,189 +150,63 @@ export class BhVertragFormDialog {
         const setNumber = (row: Adw.EntryRow, value: number | null | undefined) => {
             if (value != null) row.set_text(String(value));
         };
-        setText(this.counterpartyRow, input.counterparty);
-        setText(this.contractNumberRow, input.contractNumber);
-        setText(this.startDateRow, input.startDate);
-        setNumber(this.amountRow, input.amount);
-        setNumber(this.initialTermRow, input.initialTermMonths);
-        setNumber(this.renewalRow, input.renewalMonths);
-        setNumber(this.noticeValueRow, input.noticeValue);
-        if (input.cycle != null) this.cycleRow.set_selected(indexOfOptional(CONTRACT_CYCLES, input.cycle));
-        if (input.noticeUnit != null) this.noticeUnitRow.set_selected(indexOfOptional(NOTICE_UNITS, input.noticeUnit));
-        if (input.autoRenewal != null) this.autoRenewalRow.set_active(input.autoRenewal);
+        setText(this._counterparty, input.counterparty);
+        setText(this._contract_number, input.contractNumber);
+        setText(this._start_date, input.startDate);
+        setNumber(this._amount, input.amount);
+        setNumber(this._initial_term, input.initialTermMonths);
+        setNumber(this._renewal, input.renewalMonths);
+        setNumber(this._notice_value, input.noticeValue);
+        if (input.cycle != null) this._cycle.set_selected(indexOfOptional(CONTRACT_CYCLES, input.cycle));
+        if (input.noticeUnit != null) this._notice_unit.set_selected(indexOfOptional(NOTICE_UNITS, input.noticeUnit));
+        if (input.autoRenewal != null) this._auto_renewal.set_active(input.autoRenewal);
         // The name is the one required field and not something a contract document states reliably —
         // offer the provider for it rather than leaving the form unsavable.
-        if (!(this.nameRow.get_text()?.trim() ?? '') && input.counterparty) this.nameRow.set_text(input.counterparty);
+        if (!textOf(this._name_row) && input.counterparty) this._name_row.set_text(input.counterparty);
         showToast(_('Fields filled in — check them and save'));
     }
 
-    private buildContractGroup(c: ContractSummary | null): Adw.PreferencesGroup {
-        const group = new Adw.PreferencesGroup({ title: _('Contract') });
-        this.nameRow = new Adw.EntryRow({ title: _('Name'), text: c?.name ?? '' });
-        this.counterpartyRow = new Adw.EntryRow({
-            title: _('Provider'),
-            text: c?.counterparty ?? '',
-        });
-        this.counterpartyRow.set_tooltip_text(_('As it appears on bank statements — that is how debits are matched.'));
-        this.contractNumberRow = new Adw.EntryRow({ title: _('Contract number'), text: c?.contractNumber ?? '' });
-        this.categoryRow = new Adw.EntryRow({ title: _('Category'), text: c?.category ?? '' });
-        this.statusRow = this.enumRow(
-            _('Status'),
-            CONTRACT_STATUSES.map((s) => STATUS_LABEL[s]),
-            [...CONTRACT_STATUSES].indexOf(c?.status ?? 'active'),
-            false,
-        );
-        this.notesRow = new Adw.EntryRow({ title: _('Note'), text: c?.notes ?? '' });
-        for (const row of [
-            this.nameRow,
-            this.counterpartyRow,
-            this.contractNumberRow,
-            this.categoryRow,
-            this.statusRow,
-            this.notesRow,
-        ]) {
-            group.add(row);
-        }
-        return group;
+    private fillFields(c: ContractSummary | null): void {
+        this._name_row.set_text(c?.name ?? '');
+        this._counterparty.set_text(c?.counterparty ?? '');
+        this._contract_number.set_text(c?.contractNumber ?? '');
+        this._category.set_text(c?.category ?? '');
+        this._notes.set_text(c?.notes ?? '');
+        this._amount.set_text(numberText(c?.amount));
+        this._tolerance.set_text(numberText(c?.amountTolerance));
+        this._start_date.set_text(c?.startDate ?? '');
+        this._initial_term.set_text(numberText(c?.initialTermMonths));
+        this._auto_renewal.set_active(c?.autoRenewal ?? true);
+        this._renewal.set_text(numberText(c?.renewalMonths));
+        this._notice_value.set_text(numberText(c?.noticeValue));
+        this._end_date.set_text(c?.endDate ?? '');
+        this._creditor_id.set_text(c?.creditorId ?? '');
+        this._mandate.set_text(c?.mandateReference ?? '');
+        this._iban.set_text(c?.counterpartyIban ?? '');
+        this._match_text.set_text(c?.matchText ?? '');
+        this._counterparty_ref.set_text(c?.counterpartyRef ?? '');
     }
 
-    private buildPaymentGroup(c: ContractSummary | null): Adw.PreferencesGroup {
-        const group = new Adw.PreferencesGroup({
-            title: _('Payment'),
-            description: _('What it costs and how often. The monthly figure in the list is derived from these two.'),
-        });
-        this.amountRow = new Adw.EntryRow({ title: _('Amount (€)'), text: numberText(c?.amount) });
-        this.cycleRow = this.enumRow(
-            _('Interval'),
-            CONTRACT_CYCLES.map((x) => CYCLE_LABEL[x]),
-            indexOfOptional(CONTRACT_CYCLES, c?.cycle),
-            true,
-        );
-        this.toleranceRow = new Adw.EntryRow({
-            title: _('Tolerance (€)'),
-            text: numberText(c?.amountTolerance),
-        });
-        this.toleranceRow.set_tooltip_text(
-            _('How far a debit may differ from the amount and still count as the expected payment.'),
-        );
-        this.accountRow = this.enumRow(
-            _('Paid from'),
-            this.accounts,
-            indexOfOptional(this.accounts, c?.accountKey),
-            true,
-        );
-        if (this.accounts.length === 0) this.accountRow.set_subtitle(_('No accounts imported yet'));
-        this.paymentMethodRow = this.enumRow(
-            _('Payment method'),
-            CONTRACT_PAYMENT_METHODS.map((m) => PAYMENT_METHOD_LABEL[m]),
-            indexOfOptional(CONTRACT_PAYMENT_METHODS, c?.paymentMethod),
-            true,
-        );
-        for (const row of [this.amountRow, this.cycleRow, this.toleranceRow, this.accountRow, this.paymentMethodRow]) {
-            group.add(row);
-        }
-        return group;
+    private fillChoices(c: ContractSummary | null): void {
+        this._status.set_model(Gtk.StringList.new(CONTRACT_STATUSES.map((s) => STATUS_LABEL[s])));
+        this._status.set_selected(Math.max(0, [...CONTRACT_STATUSES].indexOf(c?.status ?? 'active')));
+        offer(this._cycle, CONTRACT_CYCLES, (x) => CYCLE_LABEL[x], c?.cycle);
+        offer(this._account, this.accounts, (key) => key, c?.accountKey);
+        if (this.accounts.length === 0) this._account.set_subtitle(_('No accounts imported yet'));
+        offer(this._payment_method, CONTRACT_PAYMENT_METHODS, (m) => PAYMENT_METHOD_LABEL[m], c?.paymentMethod);
+        offer(this._notice_unit, NOTICE_UNITS, (u) => NOTICE_UNIT_LABEL[u], c?.noticeUnit);
     }
 
-    private buildTermGroup(c: ContractSummary | null): Adw.PreferencesGroup {
-        const group = new Adw.PreferencesGroup({
-            title: _('Term and notice period'),
-            description: _(
-                'The notice deadline is derived from these, never stored — a start date and a notice period are what it takes.',
-            ),
-        });
-        this.startDateRow = new Adw.EntryRow({ title: _('Start (YYYY-MM-DD)'), text: c?.startDate ?? '' });
-        this.initialTermRow = new Adw.EntryRow({
-            title: _('Initial term (months)'),
-            text: numberText(c?.initialTermMonths),
-        });
-        this.autoRenewalRow = new Adw.SwitchRow({
-            title: _('Renews automatically'),
-            subtitle: _('Off: the contract ends with its term, with no notice needed.'),
-            active: c?.autoRenewal ?? true,
-        });
-        this.renewalRow = new Adw.EntryRow({
-            title: _('Renewal (months)'),
-            text: numberText(c?.renewalMonths),
-        });
-        this.renewalRow.set_tooltip_text(_('Empty: it runs indefinitely and can be cancelled at any time.'));
-        this.noticeValueRow = new Adw.EntryRow({ title: _('Notice period'), text: numberText(c?.noticeValue) });
-        this.noticeUnitRow = this.enumRow(
-            _('Notice period unit'),
-            NOTICE_UNITS.map((u) => NOTICE_UNIT_LABEL[u]),
-            indexOfOptional(NOTICE_UNITS, c?.noticeUnit),
-            true,
-        );
-        this.endDateRow = new Adw.EntryRow({ title: _('End (YYYY-MM-DD)'), text: c?.endDate ?? '' });
-        this.endDateRow.set_tooltip_text(_('Set once the end is known — after giving notice or for a fixed term.'));
-        for (const row of [
-            this.startDateRow,
-            this.initialTermRow,
-            this.autoRenewalRow,
-            this.renewalRow,
-            this.noticeValueRow,
-            this.noticeUnitRow,
-            this.endDateRow,
-        ]) {
-            group.add(row);
-        }
-        return group;
-    }
-
-    private buildMatchingGroup(c: ContractSummary | null): Adw.PreferencesGroup {
-        const group = new Adw.PreferencesGroup({
-            title: _('Recognising the debits'),
-            description: _(
-                'Which bookings belong to this contract. A creditor ID or mandate reference is the strongest match and holds even when the debit moves to another account.',
-            ),
-        });
-        this.creditorIdRow = new Adw.EntryRow({ title: _('SEPA creditor ID'), text: c?.creditorId ?? '' });
-        this.mandateRow = new Adw.EntryRow({ title: _('Mandate reference'), text: c?.mandateReference ?? '' });
-        this.ibanRow = new Adw.EntryRow({ title: _('Provider IBAN'), text: c?.counterpartyIban ?? '' });
-        this.matchTextRow = new Adw.EntryRow({ title: _('Extra text to match'), text: c?.matchText ?? '' });
-        this.counterpartyRefRow = new Adw.EntryRow({
-            title: _('DMS correspondent'),
-            text: c?.counterpartyRef ?? '',
-        });
-        this.counterpartyRefRow.set_tooltip_text(
-            _('The reference of the sender in the document store, e.g. paperless:42.'),
-        );
-        for (const row of [
-            this.creditorIdRow,
-            this.mandateRow,
-            this.ibanRow,
-            this.matchTextRow,
-            this.counterpartyRefRow,
-        ]) {
-            group.add(row);
-        }
-        return group;
-    }
-
-    /**
-     * A combo over a fixed list of labels. `optional` prepends "(not stated)", so index 0 means the
-     * field is cleared and the stored enums keep their own indices behind it.
-     */
-    private enumRow(title: string, labels: readonly string[], selected: number, optional: boolean): Adw.ComboRow {
-        const row = new Adw.ComboRow({
-            title,
-            model: Gtk.StringList.new(optional ? [UNSET(), ...labels] : [...labels]),
-        });
-        row.set_selected(Math.max(0, selected));
-        return row;
-    }
-
-    private async save(): Promise<void> {
-        const text = (row: Adw.EntryRow): string => row.get_text()?.trim() ?? '';
-        const name = text(this.nameRow);
+    private async _onSave(): Promise<void> {
+        const name = textOf(this._name_row);
         if (!name) return void (await this.fail(_('The contract needs a name.')));
 
         const numbers: Record<string, Parsed<number>> = {
-            amount: money(text(this.amountRow)),
-            amountTolerance: money(text(this.toleranceRow)),
-            initialTermMonths: wholeNumber(text(this.initialTermRow)),
-            renewalMonths: wholeNumber(text(this.renewalRow)),
-            noticeValue: wholeNumber(text(this.noticeValueRow)),
+            amount: money(textOf(this._amount)),
+            amountTolerance: money(textOf(this._tolerance)),
+            initialTermMonths: wholeNumber(textOf(this._initial_term)),
+            renewalMonths: wholeNumber(textOf(this._renewal)),
+            noticeValue: wholeNumber(textOf(this._notice_value)),
         };
         const bad = Object.entries(numbers).find(([, v]) => v === undefined);
         if (bad)
@@ -339,7 +217,7 @@ export class BhVertragFormDialog {
         // A notice period is value AND unit — half of it derives no deadline at all, so the form says
         // so rather than saving something that silently shows "no notice period".
         const noticeValue = numbers.noticeValue ?? null;
-        const noticeUnit = pick(NOTICE_UNITS, this.noticeUnitRow);
+        const noticeUnit = pick(NOTICE_UNITS, this._notice_unit);
         if ((noticeValue == null) !== (noticeUnit == null)) {
             return void (await this.fail(_('A notice period needs both a number and a unit.')));
         }
@@ -348,46 +226,46 @@ export class BhVertragFormDialog {
             ...(this.existing ? { id: this.existing.id } : {}),
             entityId: this.entity.id,
             name,
-            counterparty: text(this.counterpartyRow) || null,
-            counterpartyRef: text(this.counterpartyRefRow) || null,
-            contractNumber: text(this.contractNumberRow) || null,
-            accountKey: this.accounts[this.accountRow.get_selected() - 1] ?? null,
-            category: text(this.categoryRow) || null,
+            counterparty: textOf(this._counterparty) || null,
+            counterpartyRef: textOf(this._counterparty_ref) || null,
+            contractNumber: textOf(this._contract_number) || null,
+            accountKey: this.accounts[this._account.get_selected() - 1] ?? null,
+            category: textOf(this._category) || null,
             amount: numbers.amount ?? null,
-            cycle: pick(CONTRACT_CYCLES, this.cycleRow),
+            cycle: pick(CONTRACT_CYCLES, this._cycle),
             amountTolerance: numbers.amountTolerance ?? null,
-            startDate: text(this.startDateRow) || null,
+            startDate: textOf(this._start_date) || null,
             initialTermMonths: numbers.initialTermMonths ?? null,
             renewalMonths: numbers.renewalMonths ?? null,
             noticeValue,
             noticeUnit,
-            autoRenewal: this.autoRenewalRow.get_active(),
-            endDate: text(this.endDateRow) || null,
-            paymentMethod: pick(CONTRACT_PAYMENT_METHODS, this.paymentMethodRow),
-            creditorId: text(this.creditorIdRow) || null,
-            mandateReference: text(this.mandateRow) || null,
-            counterpartyIban: text(this.ibanRow) || null,
-            matchText: text(this.matchTextRow) || null,
-            status: CONTRACT_STATUSES[this.statusRow.get_selected()] ?? 'active',
-            notes: text(this.notesRow) || null,
+            autoRenewal: this._auto_renewal.get_active(),
+            endDate: textOf(this._end_date) || null,
+            paymentMethod: pick(CONTRACT_PAYMENT_METHODS, this._payment_method),
+            creditorId: textOf(this._creditor_id) || null,
+            mandateReference: textOf(this._mandate) || null,
+            counterpartyIban: textOf(this._iban) || null,
+            matchText: textOf(this._match_text) || null,
+            status: CONTRACT_STATUSES[this._status.get_selected()] ?? 'active',
+            notes: textOf(this._notes) || null,
         };
 
-        this.saveButton.set_sensitive(false);
-        this.saveButton.set_title(_('Saving …'));
+        this._save_button.set_sensitive(false);
+        this._save_button.set_title(_('Saving …'));
         try {
             await runAction('save_contract', input as never, { origin: 'desktop' });
-            this.dialog.close();
+            this.close();
             showToast(this.existing ? _('Contract updated') : _('Contract created'));
             this.onSaved();
         } catch (err) {
-            this.saveButton.set_sensitive(true);
-            this.saveButton.set_title(_('Save'));
+            this._save_button.set_sensitive(true);
+            this._save_button.set_title(_('Save'));
             await this.fail(errorText(err));
         }
     }
 
     private fail(message: string): Promise<void> {
-        return errorDialog(this.dialog, _('Could not save'), message);
+        return errorDialog(this, _('Could not save'), message);
     }
 }
 
@@ -400,6 +278,14 @@ function FIELD_LABEL(): Record<string, string> {
         renewalMonths: _('Renewal (months)'),
         noticeValue: _('Notice period'),
     };
+}
+
+const textOf = (row: Adw.EntryRow): string => row.get_text()?.trim() ?? '';
+
+/** Offer the values of an optional field; the first entry is "(not stated)" and clears it. */
+function offer<T>(row: Adw.ComboRow, values: readonly T[], label: (value: T) => string, value: T | null | undefined) {
+    row.set_model(Gtk.StringList.new([_('(not stated)'), ...values.map(label)]));
+    row.set_selected(indexOfOptional(values, value));
 }
 
 /** What an existing value looks like in an entry row: the plain number, or nothing. */

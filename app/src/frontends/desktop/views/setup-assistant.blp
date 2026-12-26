@@ -1,0 +1,691 @@
+using Gtk 4.0;
+using Adw 1;
+
+// Every page of the setup. Which one comes first and which follows is decided by `entitySetupPages` in
+// core/actions/entity-setup.ts; setup-assistant.ts fills a page before it is shown and reads it on "Next".
+template $BhSetupAssistant: Adw.Dialog {
+  content-width: 560;
+  content-height: 620;
+
+  child: Adw.NavigationView nav {
+    Adw.NavigationPage {
+      tag: "welcome";
+      title: _("Welcome");
+
+      child: Adw.ToolbarView {
+        [top]
+        Adw.HeaderBar {}
+
+        content: Gtk.ScrolledWindow {
+          hexpand: true;
+          vexpand: bind template.narrow inverted;
+
+          child: Gtk.Box {
+            orientation: vertical;
+            spacing: 18;
+            margin-top: 12;
+            margin-bottom: 12;
+            margin-start: 16;
+            margin-end: 16;
+
+            Adw.StatusPage {
+              icon-name: "accessories-calculator-symbolic";
+              title: _("Welcome");
+              description: _(
+                "This app works out the profit statement, VAT and income tax from your bank transactions and receipts. A name is all it takes to start."
+              );
+            }
+
+            Adw.PreferencesGroup {
+              title: _("Where your data will be stored");
+
+              Adw.ActionRow config_row {
+                title: _("Configuration");
+
+                styles [
+                  "property",
+                ]
+              }
+
+              Adw.ActionRow store_row {
+                title: _("Transactions and receipts");
+
+                styles [
+                  "property",
+                ]
+              }
+            }
+
+            // The welcome's notice page can be skipped with "Later", so the setup assistant carries the same
+            // warning: whoever configures here must know the results still need checking.
+            Adw.PreferencesGroup {
+              title: _("Please note");
+
+              Adw.ActionRow {
+                title: _("Early version (0.x)");
+                subtitle: _(
+                  "This is an early version: check every return before you send it, since mistakes are possible."
+                );
+
+                styles [
+                  "property",
+                ]
+              }
+            }
+          };
+        };
+
+        [bottom]
+        Gtk.Box {
+          halign: end;
+          spacing: 8;
+          margin-top: 10;
+          margin-bottom: 12;
+          margin-start: 12;
+          margin-end: 12;
+
+          Gtk.Button {
+            label: _("Let’s go");
+            clicked => $_onWelcomeNext();
+
+            styles [
+              "suggested-action",
+              "pill",
+            ]
+          }
+        }
+      };
+    }
+
+    Adw.NavigationPage {
+      tag: "entity";
+      title: _("Entity");
+
+      child: Adw.ToolbarView {
+        [top]
+        Adw.HeaderBar {}
+
+        content: Gtk.ScrolledWindow {
+          hexpand: true;
+          vexpand: bind template.narrow inverted;
+
+          child: Gtk.Box {
+            orientation: vertical;
+            spacing: 18;
+            margin-top: 12;
+            margin-bottom: 12;
+            margin-start: 16;
+            margin-end: 16;
+
+            Adw.PreferencesGroup {
+              title: _("Who are we filing for?");
+              description: _("Name and kind can be changed at any time.");
+
+              Adw.EntryRow entity_name {
+                title: _("Name");
+              }
+
+              Adw.ComboRow entity_kind {
+                title: _("Kind");
+                notify::selected => $_onEntityKind();
+
+                model: Gtk.StringList {
+                  strings [
+                    _("Private"),
+                    _("Sole proprietorship"),
+                    _("Partnership (GbR)")
+                    ,
+                  ]
+                };
+              }
+            }
+
+            Adw.PreferencesGroup {
+              title: _("Tax details");
+              description: _(
+                "Optional — you can add them later in the settings. The tax office is already part of the tax number and is not asked for separately."
+              );
+
+              Adw.EntryRow entity_tax_number {
+                title: _("Tax number");
+              }
+            }
+
+            Adw.Banner entity_error {
+              revealed: false;
+            }
+          };
+        };
+
+        [bottom]
+        Gtk.Box {
+          halign: end;
+          spacing: 8;
+          margin-top: 10;
+          margin-bottom: 12;
+          margin-start: 12;
+          margin-end: 12;
+
+          Gtk.Button {
+            label: _("Next");
+            clicked => $_onEntityNext();
+
+            styles [
+              "suggested-action",
+              "pill",
+            ]
+          }
+        }
+      };
+    }
+
+    Adw.NavigationPage {
+      tag: "kind";
+      title: _("Kind");
+
+      child: Adw.ToolbarView {
+        [top]
+        Adw.HeaderBar {}
+
+        content: Gtk.ScrolledWindow {
+          hexpand: true;
+          vexpand: bind template.narrow inverted;
+
+          child: Gtk.Box {
+            orientation: vertical;
+            spacing: 18;
+            margin-top: 12;
+            margin-bottom: 12;
+            margin-start: 16;
+            margin-end: 16;
+
+            Adw.PreferencesGroup {
+              title: _("Private or business?");
+              description: _("This decides which questions follow. Everything can be changed later.");
+
+              Adw.ActionRow {
+                title: _("Private");
+                subtitle: _("No business: wages, work expenses, household services");
+                activatable-widget: kind_privat;
+
+                [prefix]
+                Gtk.CheckButton kind_privat {
+                  valign: center;
+                }
+              }
+
+              Adw.ActionRow {
+                title: _("Sole proprietorship");
+                subtitle: _("Trade or freelance work in your own name");
+                activatable-widget: kind_einzelunternehmen;
+
+                [prefix]
+                Gtk.CheckButton kind_einzelunternehmen {
+                  valign: center;
+                  group: kind_privat;
+                }
+              }
+
+              Adw.ActionRow {
+                title: _("Partnership (GbR)");
+                subtitle: _("Several partners, separate assessment");
+                activatable-widget: kind_gbr;
+
+                [prefix]
+                Gtk.CheckButton kind_gbr {
+                  valign: center;
+                  group: kind_privat;
+                }
+              }
+            }
+
+            Adw.PreferencesGroup {
+              Adw.EntryRow kind_name {
+                title: _("Name");
+              }
+            }
+
+            // Country and the German tax features (ADR 0001); the default, Germany and on, writes nothing. The title
+            // holds an `&` and is markup, so it is set in setup-assistant.ts.
+            Adw.PreferencesGroup country_group {
+              Adw.ComboRow country {
+                title: _("Country");
+                notify::selected => $_onCountry();
+
+                model: Gtk.StringList {
+                  strings [
+                    _("Germany"),
+                    _("Other (bookkeeping only)")
+                    ,
+                  ]
+                };
+              }
+
+              Adw.SwitchRow tax_features {
+                title: _("German tax features");
+                subtitle: _("ELSTER returns, tax forecast, tax deadlines and the Tax area");
+              }
+            }
+
+            Adw.Banner kind_error {
+              revealed: false;
+            }
+          };
+        };
+
+        [bottom]
+        Gtk.Box {
+          halign: end;
+          spacing: 8;
+          margin-top: 10;
+          margin-bottom: 12;
+          margin-start: 12;
+          margin-end: 12;
+
+          Gtk.Button {
+            label: _("Next");
+            clicked => $_onKindNext();
+
+            styles [
+              "suggested-action",
+              "pill",
+            ]
+          }
+        }
+      };
+    }
+
+    Adw.NavigationPage {
+      tag: "business";
+      title: _("Business");
+
+      child: Adw.ToolbarView {
+        [top]
+        Adw.HeaderBar {}
+
+        content: Gtk.ScrolledWindow {
+          hexpand: true;
+          vexpand: bind template.narrow inverted;
+
+          child: Gtk.Box {
+            orientation: vertical;
+            spacing: 18;
+            margin-top: 12;
+            margin-bottom: 12;
+            margin-start: 16;
+            margin-end: 16;
+
+            Adw.PreferencesGroup {
+              title: _("VAT");
+              description: _("If you are not sure yet, choose “Later” — nothing is assumed for it.");
+
+              Adw.ComboRow small_business {
+                title: _("Small business");
+                notify::selected => $_onSmallBusiness();
+
+                model: Gtk.StringList {
+                  strings [
+                    _("Later"),
+                    _("No, I charge VAT"),
+                    _("Yes, small business (§ 19 UStG)")
+                    ,
+                  ]
+                };
+              }
+
+              Adw.ComboRow cadence {
+                title: _("VAT return period");
+                subtitle: _("As set by the tax office. “None” only if it released you from VAT returns.");
+
+                model: Gtk.StringList {
+                  strings [
+                    _("Later"),
+                    _("Monthly"),
+                    _("Quarterly"),
+                    _("None, annual return only")
+                    ,
+                  ]
+                };
+              }
+
+              Adw.ComboRow extension {
+                title: _("Permanent deadline extension");
+                subtitle: _("Dauerfristverlängerung: every VAT return is due one month later.");
+
+                model: Gtk.StringList {
+                  strings [
+                    _("Later"),
+                    _("No"),
+                    _("Yes, granted")
+                    ,
+                  ]
+                };
+              }
+            }
+
+            Adw.PreferencesGroup {
+              title: _("Tax number");
+              description: _("Optional. The tax office is already part of the tax number.");
+
+              Adw.EntryRow business_tax_number {
+                title: _("Tax number");
+              }
+            }
+          };
+        };
+
+        [bottom]
+        Gtk.Box {
+          halign: end;
+          spacing: 8;
+          margin-top: 10;
+          margin-bottom: 12;
+          margin-start: 12;
+          margin-end: 12;
+
+          Gtk.Button {
+            label: _("Later");
+            clicked => $_onBusinessLater();
+
+            styles [
+              "pill",
+            ]
+          }
+
+          Gtk.Button {
+            label: _("Next");
+            clicked => $_onBusinessNext();
+
+            styles [
+              "suggested-action",
+              "pill",
+            ]
+          }
+        }
+      };
+    }
+
+    Adw.NavigationPage {
+      tag: "private";
+      title: _("Private");
+
+      child: Adw.ToolbarView {
+        [top]
+        Adw.HeaderBar {}
+
+        content: Gtk.ScrolledWindow {
+          hexpand: true;
+          vexpand: bind template.narrow inverted;
+
+          child: Gtk.Box {
+            orientation: vertical;
+            spacing: 18;
+            margin-top: 12;
+            margin-bottom: 12;
+            margin-start: 16;
+            margin-end: 16;
+
+            Adw.PreferencesGroup {
+              title: _("Income tax");
+              description: _("Joint assessment is for married couples and civil partners filing together.");
+
+              Adw.ComboRow assessment {
+                title: _("Assessment");
+
+                model: Gtk.StringList {
+                  strings [
+                    _("Later"),
+                    _("Individual assessment"),
+                    _("Joint assessment (splitting)")
+                    ,
+                  ]
+                };
+              }
+            }
+
+            Adw.PreferencesGroup {
+              title: _("Tax number");
+              description: _("Optional. The tax office is already part of the tax number.");
+
+              Adw.EntryRow private_tax_number {
+                title: _("Tax number");
+              }
+            }
+          };
+        };
+
+        [bottom]
+        Gtk.Box {
+          halign: end;
+          spacing: 8;
+          margin-top: 10;
+          margin-bottom: 12;
+          margin-start: 12;
+          margin-end: 12;
+
+          Gtk.Button {
+            label: _("Later");
+            clicked => $_onPrivateLater();
+
+            styles [
+              "pill",
+            ]
+          }
+
+          Gtk.Button {
+            label: _("Next");
+            clicked => $_onPrivateNext();
+
+            styles [
+              "suggested-action",
+              "pill",
+            ]
+          }
+        }
+      };
+    }
+
+    Adw.NavigationPage {
+      tag: "accounts";
+      title: _("Bank accounts");
+
+      child: Adw.ToolbarView {
+        [top]
+        Adw.HeaderBar {}
+
+        content: Gtk.ScrolledWindow {
+          hexpand: true;
+          vexpand: bind template.narrow inverted;
+
+          child: Gtk.Box {
+            orientation: vertical;
+            spacing: 18;
+            margin-top: 12;
+            margin-bottom: 12;
+            margin-start: 16;
+            margin-end: 16;
+
+            // One row for each account the store knows, added in setup-assistant.ts.
+            Adw.PreferencesGroup accounts_group {
+              title: _("Which bank accounts belong to it?");
+              description: _(
+                "A ticked account moves to the new entity. New accounts are added under Accounts → Connections & import."
+              );
+
+              Adw.ActionRow no_accounts {
+                title: _("No bank accounts yet");
+                subtitle: _("Add one under Accounts once the entity exists.");
+
+                styles [
+                  "property",
+                ]
+              }
+            }
+          };
+        };
+
+        [bottom]
+        Gtk.Box {
+          halign: end;
+          spacing: 8;
+          margin-top: 10;
+          margin-bottom: 12;
+          margin-start: 12;
+          margin-end: 12;
+
+          Gtk.Button {
+            label: _("Later");
+            clicked => $_onAccountsLater();
+
+            styles [
+              "pill",
+            ]
+          }
+
+          Gtk.Button {
+            label: _("Next");
+            clicked => $_onAccountsNext();
+
+            styles [
+              "suggested-action",
+              "pill",
+            ]
+          }
+        }
+      };
+    }
+
+    Adw.NavigationPage {
+      tag: "dms";
+      title: _("Receipts");
+
+      child: Adw.ToolbarView {
+        [top]
+        Adw.HeaderBar {}
+
+        content: Gtk.ScrolledWindow {
+          hexpand: true;
+          vexpand: bind template.narrow inverted;
+
+          child: Gtk.Box {
+            orientation: vertical;
+            spacing: 18;
+            margin-top: 12;
+            margin-bottom: 12;
+            margin-start: 16;
+            margin-end: 16;
+
+            Adw.PreferencesGroup dms_group {
+              title: _("Where do the receipts come from?");
+
+              Adw.ComboRow dms_choice {
+                title: _("Receipt source");
+                notify::selected => $_onDmsChoice();
+
+                model: Gtk.StringList {
+                  strings [
+                    _("Built-in document management"),
+                    "Paperless-ngx",
+                  ]
+                };
+              }
+            }
+
+            Adw.PreferencesGroup paperless_group {
+              title: "Paperless-ngx";
+
+              Adw.EntryRow paperless_url {
+                title: _("URL");
+              }
+
+              Adw.PasswordEntryRow paperless_token {
+                title: _("API token");
+              }
+            }
+          };
+        };
+
+        [bottom]
+        Gtk.Box {
+          halign: end;
+          spacing: 8;
+          margin-top: 10;
+          margin-bottom: 12;
+          margin-start: 12;
+          margin-end: 12;
+
+          Gtk.Button {
+            label: _("Later");
+            clicked => $_onDmsLater();
+
+            styles [
+              "pill",
+            ]
+          }
+
+          Gtk.Button {
+            label: _("Next");
+            clicked => $_onDmsNext();
+
+            styles [
+              "suggested-action",
+              "pill",
+            ]
+          }
+        }
+      };
+    }
+
+    Adw.NavigationPage {
+      tag: "finish";
+      title: _("Done");
+
+      child: Adw.ToolbarView {
+        [top]
+        Adw.HeaderBar {}
+
+        content: Gtk.ScrolledWindow {
+          hexpand: true;
+          vexpand: bind template.narrow inverted;
+
+          child: Gtk.Box {
+            orientation: vertical;
+            spacing: 18;
+            margin-top: 12;
+            margin-bottom: 12;
+            margin-start: 16;
+            margin-end: 16;
+
+            // What was answered, added in setup-assistant.ts: which lines there are depends on the answers.
+            Adw.PreferencesGroup summary {
+              title: _("Summary");
+            }
+
+            Adw.Banner finish_error {
+              revealed: false;
+            }
+          };
+        };
+
+        [bottom]
+        Gtk.Box {
+          halign: end;
+          spacing: 8;
+          margin-top: 10;
+          margin-bottom: 12;
+          margin-start: 12;
+          margin-end: 12;
+
+          Gtk.Button finish_button {
+            clicked => $_onFinish();
+
+            styles [
+              "suggested-action",
+              "pill",
+            ]
+          }
+        }
+      };
+    }
+  };
+}

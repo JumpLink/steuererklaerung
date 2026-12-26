@@ -15,7 +15,7 @@ import Gtk from '@girs/gtk-4.0';
 import { paperlessZuordnungForEntity } from '../../../core/actions/paperless/zuordnung.ts';
 import { herkunftSatz } from '../../../core/dokumentregeln/regeln.ts';
 import type { DmsDocument } from '../../../core/presenters/belege.ts';
-import { BhGlossaryHelp, lernmodusOn } from '../widgets/glossary-help.ts';
+import { BhGlossaryHelp } from '../widgets/glossary-help.ts';
 import { markup } from './util.ts';
 import { _ } from '../i18n.ts';
 import { errorText } from '../error-text.ts';
@@ -25,7 +25,7 @@ function baseRow(title: string, icon: string): Adw.ActionRow {
     row.set_title_lines(0);
     row.set_subtitle_lines(0);
     row.add_prefix(new Gtk.Image({ iconName: icon, cssClasses: ['dim-label'] }));
-    const help = new BhGlossaryHelp('dokumentregel', lernmodusOn());
+    const help = new BhGlossaryHelp().explain('dokumentregel');
     if (help.get_visible()) row.add_suffix(help);
     return row;
 }

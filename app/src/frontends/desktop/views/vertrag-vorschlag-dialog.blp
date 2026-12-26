@@ -1,0 +1,106 @@
+using Gtk 4.0;
+using Adw 1;
+
+// What a document says about a contract. vertrag-vorschlag-dialog.ts adds the hints and one switch per field.
+template $BhVertragVorschlagDialog: Adw.Dialog {
+  title: _("Read from document");
+  content-width: 560;
+  content-height: 620;
+  closed => $_onClosed();
+
+  child: Adw.ToolbarView {
+    [top]
+    Adw.HeaderBar {}
+
+    content: Gtk.Stack stack {
+      Gtk.StackPage {
+        name: "loading";
+
+        child: Gtk.Box {
+          orientation: vertical;
+          valign: center;
+          halign: center;
+          spacing: 12;
+
+          Adw.Spinner {
+            width-request: 32;
+            height-request: 32;
+          }
+
+          Gtk.Label {
+            label: _("Reading the document …");
+
+            styles [
+              "dim-label",
+            ]
+          }
+
+          Gtk.Label {
+            label: _("Nothing is saved — you decide field by field afterwards.");
+
+            styles [
+              "caption",
+              "dim-label",
+            ]
+          }
+
+          Gtk.Button {
+            label: _("Cancel");
+            halign: center;
+            clicked => $_onCancel();
+          }
+        };
+      }
+
+      Gtk.StackPage {
+        name: "error";
+
+        child: Adw.StatusPage error_page {
+          icon-name: "dialog-error-symbolic";
+          title: _("Could not read the document");
+        };
+      }
+
+      Gtk.StackPage {
+        name: "content";
+
+        child: Adw.PreferencesPage {
+          Adw.PreferencesGroup source_group {
+            title: _("Source");
+            description: _("Check every value against the passage it was read from — an AI reads a contract, it does not sign it.");
+
+            Adw.ActionRow document {
+              title: _("Document");
+
+              [suffix]
+              Gtk.Label model {
+                valign: center;
+
+                styles [
+                  "caption",
+                  "dim-label",
+                ]
+              }
+            }
+          }
+
+          Adw.PreferencesGroup fields_group {
+            title: _("What the document says");
+            description: _("Only the fields switched on are taken over; the others stay as they are.");
+          }
+
+          Adw.PreferencesGroup apply_group {
+            Adw.ButtonRow {
+              title: _("Take over the selected fields");
+              activated => $_onApply();
+
+              styles [
+                "suggested-action",
+              ]
+            }
+          }
+        };
+      }
+    };
+  };
+}
