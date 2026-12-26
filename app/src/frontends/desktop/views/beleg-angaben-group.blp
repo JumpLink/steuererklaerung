@@ -1,0 +1,60 @@
+using Gtk 4.0;
+using Adw 1;
+// What is known about a receipt, to read only.
+template $BhBelegAngabenGroup: Adw.PreferencesGroup {
+  title: _("Receipt");
+
+  $BhAmountRow heading {}
+
+  $BhWertRow date {
+    title: _("Date");
+  }
+
+  $BhWertRow number {
+    title: _("Invoice no.");
+  }
+
+  $BhWertRow net {
+    title: _("Net");
+  }
+
+  $BhWertRow vat {
+    title: C_("receipt", "VAT");
+  }
+
+  $BhRechnungsartRow kind {}
+
+  $BhDokumentregelRow rule {}
+
+  Adw.ActionRow origin {
+    title: _("Source");
+    use-markup: false;
+    visible: false;
+
+    [prefix]
+    Gtk.Image {
+      icon-name: "mail-unread-symbolic";
+    }
+  }
+
+  Adw.ActionRow {
+    title: _("Open original");
+    subtitle: _("Show the receipt file");
+    activatable: true;
+    activated => $_onOpen();
+
+    [prefix]
+    Gtk.Image {
+      icon-name: "document-open-symbolic";
+    }
+
+    [suffix]
+    Gtk.Image {
+      icon-name: "go-next-symbolic";
+
+      styles [
+        "dim-label",
+      ]
+    }
+  }
+}

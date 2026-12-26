@@ -1,0 +1,8 @@
+using Gtk 4.0;
+using Adw 1;
+// Which services answer. A dialog, not a toast: one line among four may be the red one.
+template $BhVerbindungenGeprueftDialog: Adw.AlertDialog {
+  responses [
+    close: _("Close"),
+  ]
+}

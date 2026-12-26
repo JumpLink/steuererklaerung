@@ -1,0 +1,12 @@
+using Gtk 4.0;
+using Adw 1;
+// The return has arrived. The ticket is the proof of that.
+template $BhAbsendenErfolgDialog: Adw.AlertDialog {
+  heading: _("Successfully submitted");
+  default-response: "ok";
+  close-response: "ok";
+
+  responses [
+    ok: "OK",
+  ]
+}

@@ -1,0 +1,130 @@
+using Gtk 4.0;
+using Adw 1;
+
+// Attach a receipt to a transaction. beleg-link-dialog.ts adds the receipts found (beleg-treffer-row.blp).
+template $BhBelegLinkDialog: Adw.Dialog {
+  title: _("Link receipt");
+  content-width: 560;
+  content-height: 600;
+
+  child: Adw.ToolbarView {
+    [top]
+    Adw.HeaderBar {}
+
+    content: Gtk.Stack stack {
+      Gtk.StackPage {
+        name: "loading";
+
+        child: Gtk.Box {
+          orientation: vertical;
+          valign: center;
+          halign: center;
+          spacing: 12;
+
+          Adw.Spinner {
+            width-request: 32;
+            height-request: 32;
+          }
+
+          Gtk.Label {
+            label: _("Looking for matching receipts …");
+
+            styles [
+              "dim-label",
+            ]
+          }
+        };
+      }
+
+      Gtk.StackPage {
+        name: "error";
+
+        child: Adw.StatusPage error_page {
+          icon-name: "dialog-error-symbolic";
+          title: _("Could not load");
+        };
+      }
+
+      Gtk.StackPage {
+        name: "content";
+
+        child: Gtk.ScrolledWindow scroller {
+          hscrollbar-policy: never;
+          vexpand: true;
+
+          child: Adw.Clamp {
+            maximum-size: 900;
+            margin-top: 18;
+            margin-bottom: 18;
+            margin-start: 12;
+            margin-end: 12;
+
+            child: Gtk.Box {
+              orientation: vertical;
+              spacing: 18;
+
+              Adw.PreferencesGroup {
+                title: _("Transaction without receipt");
+
+                Adw.ActionRow booking {
+                  [suffix]
+                  Gtk.Label booking_vat {
+                    valign: center;
+
+                    styles [
+                      "numeric",
+                      "error",
+                    ]
+                  }
+                }
+              }
+
+              Adw.PreferencesGroup candidates {
+                title: _("Matching receipts");
+                description: _("Tap to link the receipt to this transaction.");
+
+                Adw.ActionRow no_candidate {
+                  title: _("No matching receipt found");
+                  subtitle: _("No unlinked receipt matches amount, date and correspondent.");
+
+                  styles [
+                    "dim-label",
+                  ]
+                }
+              }
+
+              Adw.PreferencesGroup hits {
+                title: _("Find another receipt");
+                description: _("The suggestions above come from ±92 days around the transaction. Here any unlinked receipt can be found — by title, correspondent, invoice number or full text.");
+
+                Adw.EntryRow search {
+                  title: _("Search …");
+                  changed => $_onSearch();
+                }
+
+                Adw.ActionRow no_hit {
+                  title: _("No unlinked receipt found");
+                  subtitle: _("Receipts already attached to a transaction are not shown.");
+                  visible: false;
+
+                  styles [
+                    "dim-label",
+                  ]
+                }
+
+                Adw.ActionRow search_failed {
+                  title: _("Search failed");
+                  visible: false;
+
+                  styles [
+                    "dim-label",
+                  ]
+                }
+              }
+            };
+          };
+        };
+      }
+    };
+  };
+}

@@ -1,0 +1,43 @@
+using Gtk 4.0;
+using Adw 1;
+
+// One kind of deadline, with a row for "could not be read" and one for "nothing to do".
+template $BhFristenGruppe: Adw.PreferencesGroup {
+  $BhErklaerungRow more {
+    title: _("More about this");
+    visible: false;
+  }
+
+  Adw.ActionRow failed {
+    title: _("Could not be loaded");
+    use-markup: false;
+    visible: false;
+
+    [prefix]
+    Gtk.Image {
+      icon-name: "dialog-warning-symbolic";
+
+      styles [
+        "warning",
+      ]
+    }
+  }
+
+  Adw.ActionRow nothing {
+    title: bind template.nothing-due;
+    visible: false;
+
+    styles [
+      "dim-label",
+    ]
+
+    [prefix]
+    Gtk.Image {
+      icon-name: "object-select-symbolic";
+
+      styles [
+        "success",
+      ]
+    }
+  }
+}

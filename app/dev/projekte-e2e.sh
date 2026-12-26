@@ -216,7 +216,7 @@ for _ in $(seq 1 20); do [ "$(links)" = "$FONT_ID|0|wattkueste-relaunch;$DOMAIN_
 KEEP=1 launch STEUER_APP_VIEW=projekte
 await "Ergebnis 2026: 1.170,00"
 click "$PROJEKT" AdwActionRow
-await "ordnet 0 Ausgabe(n) zu"
+await "ordnet 0 Ausgaben zu"
 ui texts | grep -F "via Regel „Relaunch Wattküste“" | grep -vF "ordnet" >&2 && fail "the rule still assigns the domain"
 step "taking the rule's hit out stores „kein Projekt“ as a decision of its own; the rule stays but assigns nothing"
 

@@ -1,0 +1,12 @@
+using Gtk 4.0;
+using Adw 1;
+// The invoices settled by offset.
+template $BhVorsteuerOhneZahlungGroup: Adw.PreferencesGroup {
+  title: _("Input VAT without payment");
+  description: _("Invoices settled by offset — deductible when service and invoice are received.");
+  // The entries go here, in front of the row below.
+  Adw.ButtonRow add {
+    title: _("＋ Add invoice without payment");
+    activated => $_onAdd();
+  }
+}

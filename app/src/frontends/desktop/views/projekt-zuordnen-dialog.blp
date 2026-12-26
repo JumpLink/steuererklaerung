@@ -1,0 +1,98 @@
+using Gtk 4.0;
+using Adw 1;
+
+// Assign expenses to a project. projekt-zuordnen-dialog.ts adds what a rule would take (treffer-row.blp).
+template $BhProjektZuordnenDialog: Adw.Dialog {
+  title: _("Assign to project");
+  content-width: 560;
+  content-height: 640;
+
+  child: Adw.ToolbarView {
+    [top]
+    Adw.HeaderBar {}
+
+    content: Gtk.Stack stack {
+      Gtk.StackPage {
+        name: "content";
+
+        child: Gtk.Box {
+          orientation: vertical;
+
+          Gtk.ScrolledWindow {
+            hexpand: true;
+            vexpand: true;
+
+            child: Gtk.Box {
+              orientation: vertical;
+              spacing: 18;
+              margin-top: 12;
+              margin-bottom: 12;
+              margin-start: 16;
+              margin-end: 16;
+
+              Adw.PreferencesGroup expenses {
+                description: _("The assignment changes no figure of the EÜR, only the project result.");
+
+                Adw.ComboRow project {
+                  title: _("Project");
+                }
+              }
+
+              Adw.PreferencesGroup {
+                title: _("Rule");
+                description: _("Future expenses with the same text then go into the project by themselves. An assignment by hand always wins over a rule.");
+
+                Adw.SwitchRow rule {
+                  title: _("Remember as a rule");
+                  subtitle: _("The pattern the bookings share is saved as a project rule");
+                  notify::active => $_onRuleToggled();
+                }
+
+                Adw.EntryRow pattern {
+                  title: _("Pattern");
+                  show-apply-button: true;
+                  visible: bind rule.active;
+                  apply => $_onPatternApplied();
+                }
+              }
+
+              Adw.PreferencesGroup hits {
+                visible: bind rule.active;
+              }
+
+              Adw.Banner banner {}
+            };
+          }
+
+          Gtk.Box {
+            halign: end;
+            margin-top: 10;
+            margin-bottom: 12;
+            margin-start: 12;
+            margin-end: 12;
+
+            Gtk.Button assign {
+              label: _("Assign");
+              clicked => $_onAssign();
+
+              styles [
+                "suggested-action",
+                "pill",
+              ]
+            }
+          }
+        };
+      }
+
+      Gtk.StackPage {
+        name: "empty";
+
+        child: Adw.StatusPage {
+          icon-name: "folder-symbolic";
+          title: _("No project yet");
+          description: _("First create a project under “Projects” for the expenses to belong to.");
+        };
+      }
+    };
+  };
+}

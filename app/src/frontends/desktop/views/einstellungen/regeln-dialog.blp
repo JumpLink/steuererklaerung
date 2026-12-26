@@ -1,0 +1,44 @@
+using Gtk 4.0;
+using Adw 1;
+// Edit a list of rules. The entries go below the description; one empty entry is always there.
+template $BhRegelnDialog: Adw.Dialog {
+  content-width: 620;
+  content-height: 660;
+
+  child: Adw.ToolbarView {
+    [top]
+    Adw.HeaderBar {}
+
+    content: Adw.PreferencesPage page {
+      Adw.PreferencesGroup list {}
+    };
+
+    [bottom]
+    Gtk.Box {
+      spacing: 8;
+      halign: end;
+      margin-top: 10;
+      margin-bottom: 12;
+      margin-start: 12;
+      margin-end: 12;
+
+      Gtk.Button add {
+        clicked => $_onAdd();
+
+        styles [
+          "pill",
+        ]
+      }
+
+      Gtk.Button {
+        label: _("Save");
+        clicked => $_onSave();
+
+        styles [
+          "pill",
+          "suggested-action",
+        ]
+      }
+    }
+  };
+}

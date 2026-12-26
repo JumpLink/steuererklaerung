@@ -11,10 +11,12 @@
  */
 
 import Adw from '@girs/adw-1';
-import Gtk from '@girs/gtk-4.0';
+import GObject from '@girs/gobject-2.0';
+
 import { parseGermanInput } from '../../../core/lib/parsing.ts';
-import { _, _p, fmt } from '../i18n.ts';
+import { _, fmt } from '../i18n.ts';
 import { markup } from './util.ts';
+import Template from './zeit-rechnung-dialog.blp?template';
 
 export interface ZeitRechnungOptions {
     hourlyRate: number;
@@ -29,108 +31,72 @@ export interface ZeitRechnungDialogInit {
     onConfirm: (opts: ZeitRechnungOptions) => void | Promise<void>;
 }
 
-/** Rounding choices in combo order; the selected index maps back to these. */
+/** Minutes per choice, in the order of the template. */
 const ROUNDING = [0, 15, 30, 60];
 
-/** The labels for {@link ROUNDING}. A function, not a constant: a constant is built at import time,
- *  before the frontend registers its translator. */
-function roundingLabels(): string[] {
-    return [_('exact'), _('to 15 min'), _('to 30 min'), _('to the full hour')];
-}
-
-/** VAT choices in combo order. 19 % is the normal case; 0 % covers Kleinunternehmer/§13b. */
+/** VAT rates per choice, in the order of the template. 0 % is for Kleinunternehmer and §13b. */
 const VAT_RATES = [0.19, 0.07, 0];
-const VAT_LABELS = ['19 %', '7 %', '0 %'];
 
-export class BhZeitRechnungDialog {
-    private readonly dialog = new Adw.PreferencesDialog();
-    private readonly rateRow = new Adw.EntryRow({ title: _('Hourly rate net (€)') });
-    private readonly vatRow = new Adw.ComboRow({
-        title: _('VAT'),
-        model: Gtk.StringList.new(VAT_LABELS),
-    });
-    private readonly roundRow = new Adw.ComboRow({
-        title: _('Rounding'),
-        subtitle: _('per project, not per entry'),
-        model: Gtk.StringList.new(roundingLabels()),
-    });
-    private readonly previewRow = new Adw.ActionRow({ title: _('Result') });
+export class BhZeitRechnungDialog extends Adw.PreferencesDialog {
+    static {
+        GObject.registerClass(
+            {
+                GTypeName: 'BhZeitRechnungDialog',
+                Template,
+                InternalChildren: ['project', 'hourly_rate', 'vat', 'rounding', 'result'],
+            },
+            this,
+        );
+    }
+
+    declare private _project: Adw.PreferencesGroup;
+    declare private _hourly_rate: Adw.EntryRow;
+    declare private _vat: Adw.ComboRow;
+    declare private _rounding: Adw.ComboRow;
+    declare private _result: Adw.ActionRow;
 
     constructor(private readonly init: ZeitRechnungDialogInit) {
-        this.dialog.set_title(_('Invoice from time entries'));
-
-        const page = new Adw.PreferencesPage();
-        const group = new Adw.PreferencesGroup({
-            title: markup(init.project),
-            description: markup(fmt(_('{hours} h for {customer}'), { hours: init.hours, customer: init.customer })),
-        });
-
-        this.rateRow.set_text('');
-        this.rateRow.connect('changed', () => this.updatePreview());
-        this.vatRow.connect('notify::selected', () => this.updatePreview());
-        this.roundRow.connect('notify::selected', () => this.updatePreview());
-
-        group.add(this.rateRow);
-        group.add(this.vatRow);
-        group.add(this.roundRow);
-        group.add(this.previewRow);
-
-        const confirm = new Adw.ButtonRow({ title: _p('time invoice', 'Create draft') });
-        confirm.add_css_class('suggested-action');
-        confirm.connect('activated', () => this.confirm());
-        group.add(confirm);
-
-        page.add(group);
-        this.dialog.add(page);
-        this.updatePreview();
+        super();
+        this._project.set_title(markup(init.project));
+        this._project.set_description(
+            markup(fmt(_('{hours} h for {customer}'), { hours: init.hours, customer: init.customer })),
+        );
+        this.connect('map', () => this._hourly_rate.grab_focus());
     }
 
-    present(parent: Gtk.Widget): void {
-        this.dialog.present(parent);
-        this.rateRow.grab_focus();
+    /** What was chosen; the rate is 0 while none is typed. "120" and "120,50" both count. */
+    private terms(): ZeitRechnungOptions {
+        return {
+            hourlyRate: Math.max(0, parseGermanInput(this._hourly_rate.get_text()) ?? 0),
+            vatRate: VAT_RATES[this._vat.get_selected()],
+            roundToMinutes: ROUNDING[this._rounding.get_selected()],
+        };
     }
 
-    /** Accept both "120" and "120,50" — a German keyboard writes the comma. */
-    private rate(): number {
-        const n = parseGermanInput(this.rateRow.get_text());
-        return n != null && n > 0 ? n : 0;
-    }
-
-    private roundedHours(): number {
-        const minutes = ROUNDING[this.roundRow.get_selected()] ?? 0;
-        if (!minutes) return this.init.hours;
-        const step = minutes / 60;
-        return Math.ceil(this.init.hours / step) * step;
-    }
-
-    private updatePreview(): void {
-        const rate = this.rate();
+    private _onTerms(): void {
+        // The template sets its own values before the dialog knows what it is about.
+        if (!this.init) return;
+        const { hourlyRate: rate, vatRate, roundToMinutes } = this.terms();
         if (rate <= 0) {
-            this.previewRow.set_subtitle(_('Enter an hourly rate'));
+            this._result.set_subtitle(_('Enter an hourly rate'));
             return;
         }
-        const hours = this.roundedHours();
-        const vat = VAT_RATES[this.vatRow.get_selected()] ?? 0.19;
+        const step = roundToMinutes / 60;
+        const hours = step ? Math.ceil(this.init.hours / step) * step : this.init.hours;
         const net = Math.round(hours * rate * 100) / 100;
-        const gross = Math.round(net * (1 + vat) * 100) / 100;
-        this.previewRow.set_subtitle(
+        const gross = Math.round(net * (1 + vatRate) * 100) / 100;
+        this._result.set_subtitle(
             fmt(_('{hours} h × {rate} € = {net} € net · {gross} € gross'), { hours, rate, net, gross }),
         );
     }
 
-    private confirm(): void {
-        const hourlyRate = this.rate();
-        if (hourlyRate <= 0) {
-            this.rateRow.grab_focus();
+    private _onConfirm(): void {
+        const terms = this.terms();
+        if (terms.hourlyRate <= 0) {
+            this._hourly_rate.grab_focus();
             return;
         }
-        this.dialog.close();
-        void Promise.resolve(
-            this.init.onConfirm({
-                hourlyRate,
-                vatRate: VAT_RATES[this.vatRow.get_selected()] ?? 0.19,
-                roundToMinutes: ROUNDING[this.roundRow.get_selected()] ?? 0,
-            }),
-        );
+        this.close();
+        void Promise.resolve(this.init.onConfirm(terms));
     }
 }

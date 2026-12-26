@@ -1,0 +1,29 @@
+using Gtk 4.0;
+using Adw 1;
+// One thing of a list that a person keeps: open it, or remove it. Its words are plain text.
+template $BhEintragRow: Adw.ActionRow {
+  use-markup: false;
+  activatable-widget: edit;
+
+  [suffix]
+  Gtk.Button edit {
+    icon-name: "document-edit-symbolic";
+    valign: center;
+    clicked => $_onEdit();
+
+    styles [
+      "flat",
+    ]
+  }
+
+  [suffix]
+  Gtk.Button remove {
+    icon-name: "user-trash-symbolic";
+    valign: center;
+    clicked => $_onRemove();
+
+    styles [
+      "flat",
+    ]
+  }
+}

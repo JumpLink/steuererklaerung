@@ -1,9 +1,8 @@
 using Gtk 4.0;
 using Adw 1;
 
-// „Offene Forderungen" tab of the Rechnungen hub — open items by age, the open invoices with Mahnstufe and
-// Verjährung, and how each customer pays. The groups are filled programmatically (see
-// forderungen-view.ts).
+// The receivables tab of the invoices hub: open items by age, the open invoices with their reminder
+// stage and limitation period, and how each customer pays.
 template $BhForderungenView: Adw.Bin {
   Gtk.Stack stack {
     Gtk.StackPage {
@@ -48,9 +47,66 @@ template $BhForderungenView: Adw.Bin {
           margin-start: 16;
           margin-end: 16;
 
-          child: Gtk.Box content_box {
+          child: Gtk.Box {
             orientation: vertical;
-            spacing: 24;
+
+            $BhLeerHinweis nothing {
+              icon-name: "object-select-symbolic";
+              title: _("No open receivables");
+              description: _("As soon as an outgoing invoice is finalised and not yet paid, it appears here.");
+              visible: false;
+            }
+
+            Gtk.Box overview {
+              orientation: vertical;
+              spacing: 24;
+
+              $BhKpiReihe kpis {}
+
+              Adw.PreferencesGroup ages {
+                title: _("Open items by age");
+                description: _("Days past the due date; calculated on the balance left after partial payments.");
+
+                $BhAmountRow ages_total {
+                  title: C_("receivables", "Total");
+                }
+              }
+
+              Adw.PreferencesGroup open_invoices {
+                title: _("Open invoices");
+                description: _("Reminder stage and limitation period per invoice. “Draft a reminder” only produces a text — you send it yourself.");
+
+                header-suffix: Gtk.Box help {
+                  $BhGlossaryHelp reminder_help {}
+
+                  $BhGlossaryHelp limitation_help {}
+                };
+
+                $BhLeerHinweis all_paid {
+                  icon-name: "object-select-symbolic";
+                  title: _("Nothing open");
+                  description: _("All invoices are paid.");
+                  visible: false;
+                }
+              }
+
+              Adw.PreferencesGroup presumably_paid {
+                title: _("Presumably already paid");
+                description: _("Incoming payments carrying the invoice number cover the full amount, but the invoice is not marked as paid — no reminder is sent for it.");
+              }
+
+              Adw.PreferencesGroup behaviour {
+                title: _("Payment behaviour per customer");
+                description: _("Payment date minus due date, across the paid invoices. The trend compares the last two with the earlier ones, from four paid invoices on.");
+
+                $BhLeerHinweis no_behaviour {
+                  icon-name: "view-list-symbolic";
+                  title: _("No paid invoices yet");
+                  description: _("As soon as invoices with a due date and a payment date are paid, this shows how quickly each customer pays.");
+                  visible: false;
+                }
+              }
+            }
           };
         };
       };

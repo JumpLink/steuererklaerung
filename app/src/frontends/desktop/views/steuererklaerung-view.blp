@@ -1,12 +1,11 @@
 using Gtk 4.0;
 using Adw 1;
-
-// Steuererklärungs-Assistent view body. Static chrome in Blueprint; the step groups + form previews
-// are built programmatically (see steuererklaerung-view.ts) from the shared TaxReturnPlan.
+// The way to the annual return: what it comes to, whether it can be filed, and the steps up to that.
 template $BhSteuererklaerungView: Adw.Bin {
   Gtk.Stack stack {
     Gtk.StackPage {
       name: "loading";
+
       child: Gtk.Box {
         orientation: vertical;
         valign: center;
@@ -20,13 +19,17 @@ template $BhSteuererklaerungView: Adw.Bin {
 
         Gtk.Label {
           label: _("Checking the tax return …");
-          styles ["dim-label"]
+
+          styles [
+            "dim-label",
+          ]
         }
       };
     }
 
     Gtk.StackPage {
       name: "error";
+
       child: Adw.StatusPage error_page {
         icon-name: "dialog-error-symbolic";
         title: _("Could not load");
@@ -35,6 +38,7 @@ template $BhSteuererklaerungView: Adw.Bin {
 
     Gtk.StackPage {
       name: "content";
+
       child: Gtk.ScrolledWindow {
         hscrollbar-policy: never;
         vexpand: true;
@@ -47,9 +51,73 @@ template $BhSteuererklaerungView: Adw.Bin {
           margin-start: 12;
           margin-end: 12;
 
-          child: Gtk.Box steps_box {
+          child: Gtk.Box {
             orientation: vertical;
             spacing: 18;
+
+            $BhSteuerErgebnisKarte result {}
+
+            Gtk.Box {
+              styles [
+                "card",
+              ]
+
+              Gtk.Box {
+                orientation: vertical;
+                spacing: 2;
+                margin-top: 14;
+                margin-bottom: 14;
+                margin-start: 16;
+                margin-end: 16;
+
+                Gtk.Label caption {
+                  xalign: 0;
+
+                  styles [
+                    "dim-label",
+                    "caption",
+                  ]
+                }
+
+                Gtk.Label verdict {
+                  xalign: 0;
+                }
+
+                Gtk.Label way_out {
+                  xalign: 0;
+                  wrap: true;
+
+                  styles [
+                    "dim-label",
+                    "caption",
+                  ]
+                }
+
+                // The reason it cannot be filed.
+                Gtk.Label failed_checks {
+                  xalign: 0;
+                  wrap: true;
+
+                  styles [
+                    "error",
+                    "caption",
+                  ]
+                }
+              }
+            }
+
+            // Only for the income tax of a person.
+            Adw.PreferencesGroup topics {
+              title: _("Tax topics");
+              margin-top: 6;
+            }
+
+            Adw.PreferencesGroup calculation {
+              title: _("Calculation");
+              margin-top: 6;
+            }
+
+            Adw.Bin steps {}
           };
         };
       };

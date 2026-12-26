@@ -9,7 +9,8 @@
  */
 
 import Adw from '@girs/adw-1';
-import Gtk from '@girs/gtk-4.0';
+import GObject from '@girs/gobject-2.0';
+import type Gtk from '@girs/gtk-4.0';
 
 import { type Contact, type ContactInput, saveContact } from '../data/contacts.ts';
 import type { AppEntity } from '../entities.ts';
@@ -17,106 +18,90 @@ import { errorDialog } from './dialogs.ts';
 import { showToast } from '../toast.ts';
 import { _ } from '../i18n.ts';
 import { errorText } from '../error-text.ts';
+import Template from './kontakt-form-dialog.blp?template';
 
-/** Contact kinds in combo-row order; the combo's selected index maps back to these. */
+/** Contact kinds in the order of the template; the combo's selected index maps back to these. */
 const KINDS: ContactInput['kind'][] = ['company', 'individual', 'freelancer', 'organization'];
 
-/** Combo labels, parallel to KINDS. */
-const KIND_LABELS = [_('Company'), _('Individual'), _('Freelancer'), _('Organisation')];
+export class BhKontaktFormDialog extends Adw.PreferencesDialog {
+    static {
+        GObject.registerClass(
+            {
+                GTypeName: 'BhKontaktFormDialog',
+                Template,
+                InternalChildren: [
+                    'name_row',
+                    'first_name',
+                    'last_name',
+                    'email',
+                    'vat_number',
+                    'kind',
+                    'customer',
+                    'supplier',
+                    'save_button',
+                ],
+            },
+            this,
+        );
+    }
 
-export class BhKontaktFormDialog {
-    private readonly dialog = new Adw.PreferencesDialog();
+    declare private _name_row: Adw.EntryRow;
+    declare private _first_name: Adw.EntryRow;
+    declare private _last_name: Adw.EntryRow;
+    declare private _email: Adw.EntryRow;
+    declare private _vat_number: Adw.EntryRow;
+    declare private _kind: Adw.ComboRow;
+    declare private _customer: Adw.SwitchRow;
+    declare private _supplier: Adw.SwitchRow;
+    declare private _save_button: Adw.ButtonRow;
+
     private entity!: AppEntity;
     /** The contact being edited (null → create); its non-form fields survive a save. */
     private existing: Contact | null = null;
     private onSaved: (() => void) | null = null;
 
-    private nameRow!: Adw.EntryRow;
-    private firstNameRow!: Adw.EntryRow;
-    private lastNameRow!: Adw.EntryRow;
-    private emailRow!: Adw.EntryRow;
-    private vatRow!: Adw.EntryRow;
-    private kindRow!: Adw.ComboRow;
-    private customerRow!: Adw.SwitchRow;
-    private supplierRow!: Adw.SwitchRow;
-    private saveButton!: Adw.ButtonRow;
-
-    open(parent: Gtk.Widget, entity: AppEntity, existing: Contact | null, onSaved: () => void): void {
+    openOver(parent: Gtk.Widget, entity: AppEntity, existing: Contact | null, onSaved: () => void): void {
         this.entity = entity;
         this.existing = existing;
         this.onSaved = onSaved;
-        this.build(parent);
+        this.set_title(existing ? _('Edit contact') : _('New contact'));
+        this._name_row.set_text(existing?.name ?? '');
+        this._first_name.set_text(existing?.firstName ?? '');
+        this._last_name.set_text(existing?.lastName ?? '');
+        this._email.set_text(existing?.email ?? '');
+        this._vat_number.set_text(existing?.vatNumber ?? '');
+        this._kind.set_selected(Math.max(0, KINDS.indexOf(existing?.kind ?? 'company')));
+        this._customer.set_active(existing?.isCustomer ?? false);
+        this._supplier.set_active(existing?.isSupplier ?? false);
+        this.present(parent);
     }
 
-    private build(parent: Gtk.Widget): void {
-        const c = this.existing;
-        this.dialog.set_title(c ? _('Edit contact') : _('New contact'));
-
-        const page = new Adw.PreferencesPage();
-
-        // Stammdaten.
-        const master = new Adw.PreferencesGroup({ title: _('Master data') });
-        this.nameRow = new Adw.EntryRow({ title: _('Display name / company'), text: c?.name ?? '' });
-        this.firstNameRow = new Adw.EntryRow({ title: _('First name'), text: c?.firstName ?? '' });
-        this.lastNameRow = new Adw.EntryRow({ title: _('Last name'), text: c?.lastName ?? '' });
-        this.emailRow = new Adw.EntryRow({ title: _('Email'), text: c?.email ?? '' });
-        this.vatRow = new Adw.EntryRow({ title: _('VAT ID'), text: c?.vatNumber ?? '' });
-        const kinds = new Gtk.StringList();
-        for (const l of KIND_LABELS) kinds.append(l);
-        this.kindRow = new Adw.ComboRow({ title: _('Type'), model: kinds });
-        this.kindRow.set_selected(Math.max(0, KINDS.indexOf(c?.kind ?? 'company')));
-        for (const r of [this.nameRow, this.firstNameRow, this.lastNameRow, this.emailRow, this.vatRow, this.kindRow])
-            master.add(r);
-        page.add(master);
-
-        // Rollen.
-        const roles = new Adw.PreferencesGroup({ title: _('Roles') });
-        this.customerRow = new Adw.SwitchRow({ title: _('Customer'), subtitle: _('Invoices → Qonto') });
-        this.customerRow.set_active(c?.isCustomer ?? false);
-        this.supplierRow = new Adw.SwitchRow({ title: _('Supplier'), subtitle: _('Receipts → Paperless') });
-        this.supplierRow.set_active(c?.isSupplier ?? false);
-        roles.add(this.customerRow);
-        roles.add(this.supplierRow);
-        page.add(roles);
-
-        // Speichern.
-        const actions = new Adw.PreferencesGroup();
-        this.saveButton = new Adw.ButtonRow({ title: _('Save') });
-        this.saveButton.add_css_class('suggested-action');
-        this.saveButton.connect('activated', () => void this.save());
-        actions.add(this.saveButton);
-        page.add(actions);
-
-        this.dialog.add(page);
-        this.dialog.present(parent);
-    }
-
-    private async save(): Promise<void> {
+    private async _onSave(): Promise<void> {
         const text = (row: Adw.EntryRow): string => row.get_text()?.trim() ?? '';
         // Only the 8 form fields go in; the rest are omitted so upsertContact preserves them on edit.
         const input: ContactInput = {
             entityId: this.entity.id,
             ...(this.existing ? { id: this.existing.id } : {}),
-            kind: KINDS[this.kindRow.get_selected()] ?? 'company',
-            name: text(this.nameRow),
-            firstName: text(this.firstNameRow),
-            lastName: text(this.lastNameRow),
-            email: text(this.emailRow),
-            vatNumber: text(this.vatRow),
-            isCustomer: this.customerRow.get_active(),
-            isSupplier: this.supplierRow.get_active(),
+            kind: KINDS[this._kind.get_selected()] ?? 'company',
+            name: text(this._name_row),
+            firstName: text(this._first_name),
+            lastName: text(this._last_name),
+            email: text(this._email),
+            vatNumber: text(this._vat_number),
+            isCustomer: this._customer.get_active(),
+            isSupplier: this._supplier.get_active(),
         };
-        this.saveButton.set_sensitive(false);
-        this.saveButton.set_title(_('Saving …'));
+        this._save_button.set_sensitive(false);
+        this._save_button.set_title(_('Saving …'));
         try {
             await saveContact(input);
-            this.dialog.close();
+            this.close();
             showToast(this.existing ? _('Contact updated') : _('Contact created'));
             this.onSaved?.();
         } catch (err) {
-            this.saveButton.set_sensitive(true);
-            this.saveButton.set_title(_('Save'));
-            await errorDialog(this.dialog, _('Saving failed'), errorText(err));
+            this._save_button.set_sensitive(true);
+            this._save_button.set_title(_('Save'));
+            await errorDialog(this, _('Saving failed'), errorText(err));
         }
     }
 }

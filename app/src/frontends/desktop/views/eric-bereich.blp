@@ -1,0 +1,167 @@
+using Gtk 4.0;
+using Adw 1;
+// ERiC, the library ELSTER takes returns with: whether it is there, and what sending needs besides.
+template $BhEricBereich: Gtk.Box {
+  orientation: vertical;
+  spacing: 18;
+  // What went wrong stands next to the card it is about.
+  Adw.Banner banner {
+    revealed: false;
+  }
+
+  Adw.PreferencesGroup group {
+    title: _("System libraries (ELSTER/ERiC)");
+    description: _(
+      "Needed to check and send to ELSTER. Official builds include ERiC; otherwise install it yourself (ELSTER developer area). Empty = ERIC_HOME, bundled ERiC or the default location."
+    );
+
+    Adw.ActionRow status {
+      title: "ERiC (ELSTER Rich Client)";
+      use-markup: false;
+
+      [suffix]
+      $BhStatusPill status_pill {}
+    }
+
+    $BhEricWarningRow warning {
+      visible: false;
+    }
+
+    // Licence § 15: a person must be told that ERiC writes log files and that they stay local.
+    Adw.ActionRow logs {
+      title: _("ERiC log files");
+      use-markup: false;
+      subtitle-lines: 0;
+    }
+
+    // ERiC exists only for some processors. Without it this is all there is to say.
+    Adw.ActionRow unsupported {
+      title: _("Sending to ELSTER is not possible");
+      subtitle: _(
+        "Generating and checking the XML still works; to send, upload the XML to Mein ELSTER or start the app on an x86_64 system."
+      );
+      subtitle-lines: 0;
+      visible: false;
+    }
+
+    Adw.EntryRow home {
+      title: _("Own ERiC folder (overrides ERIC_HOME and the bundled one)");
+      show-apply-button: true;
+      apply => $_onHome();
+
+      [suffix]
+      Gtk.Button {
+        icon-name: "folder-open-symbolic";
+        tooltip-text: _("Choose ERiC folder (contains lib/libericapi.so)");
+        valign: center;
+        clicked => $_onChooseHome();
+
+        styles [
+          "flat",
+        ]
+      }
+
+      [suffix]
+      Gtk.Button reset_home {
+        icon-name: "edit-clear-symbolic";
+        tooltip-text: _("Reset to the bundled or detected ERiC");
+        valign: center;
+        clicked => $_onResetHome();
+
+        styles [
+          "flat",
+        ]
+      }
+    }
+
+    // The licence forbids most builds to bring ERiC along. Nobody could guess that from an empty path.
+    Adw.ActionRow help {
+      title: _("Download ERiC yourself");
+      subtitle: _(
+        "This build does not bring ERiC with it (the licence allows redistribution only in the official release). After unpacking, choose the folder here that contains lib/libericapi.so (Windows: dll/ericapi.dll). Without ERiC everything works except sending directly — generating the XML and uploading it to Mein ELSTER still does."
+      );
+      subtitle-lines: 0;
+      visible: false;
+
+      [suffix]
+      Gtk.LinkButton {
+        uri: "https://www.elster.de/elsterweb/entwickler/infoseite/eric";
+        label: _("Open elster.de");
+        valign: center;
+      }
+    }
+
+    Adw.EntryRow certificate {
+      title: _("ELSTER certificate (.pfx)");
+      show-apply-button: true;
+      apply => $_onCertificate();
+
+      [suffix]
+      Gtk.Button {
+        icon-name: "document-open-symbolic";
+        tooltip-text: _("Choose certificate file");
+        valign: center;
+        clicked => $_onChooseCertificate();
+
+        styles [
+          "flat",
+        ]
+      }
+    }
+
+    // Without this number ELSTER refuses even a test. An official build carries one.
+    Adw.EntryRow hersteller {
+      show-apply-button: true;
+      apply => $_onHersteller();
+
+      [suffix]
+      $BhStatusPill hersteller_pill {}
+    }
+
+    Adw.EntryRow lieferant {
+      title: _("DatenLieferant (name)");
+      show-apply-button: true;
+      apply => $_onLieferant();
+    }
+
+    // Says whether a PIN is stored, never which.
+    Adw.ActionRow pin {
+      title: _("Certificate PIN");
+
+      [prefix]
+      Gtk.Image pin_icon {
+        valign: center;
+      }
+
+      [suffix]
+      Gtk.Box pin_actions {
+        spacing: 6;
+        valign: center;
+
+        Gtk.Button set_pin {
+          valign: center;
+          clicked => $_onSetPin();
+
+          styles [
+            "flat",
+          ]
+        }
+
+        Gtk.Button clear_pin {
+          label: _("Remove");
+          valign: center;
+          clicked => $_onClearPin();
+
+          styles [
+            "flat",
+          ]
+        }
+      }
+    }
+
+    Adw.ButtonRow check {
+      title: _("Check");
+      activated => $_onCheck();
+    }
+  }
+}

@@ -6,7 +6,7 @@
   "description": "Android shell (NativeScript, route D) for the Steuererkl\u00e4rung app: spike",
   "main": "app/app.ts",
   "scripts": {
-    "check": "tsc --noEmit",
+    "check": "tsc --noEmit && node check-names.mjs",
     "test": "node --test app/data/*.test.ts app/platform/*.test.ts",
     "test:device": "npm run sync && node device-tests/run.mjs",
     "build:bundle": "npm run sync && ns prepare android",

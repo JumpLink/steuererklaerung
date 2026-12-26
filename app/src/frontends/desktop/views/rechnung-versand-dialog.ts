@@ -8,6 +8,7 @@
  */
 
 import Adw from '@girs/adw-1';
+import GObject from '@girs/gobject-2.0';
 import Gtk from '@girs/gtk-4.0';
 
 import {
@@ -43,27 +44,53 @@ import { showToast } from '../toast.ts';
 import { confirmDialog, errorDialog } from './dialogs.ts';
 import { _, fmt } from '../i18n.ts';
 import { errorText } from '../error-text.ts';
-import { plainActionRow } from './plain-rows.ts';
+import { BhTextRow } from './text-row.ts';
+import Template from './rechnung-versand-dialog.blp?template';
 
 const kib = (bytes: number): string => `${Math.max(1, Math.round(bytes / 1024))} KB`;
 
-export class BhRechnungVersandDialog {
-    private readonly dialog = new Adw.Dialog();
-    private readonly toRow = new Adw.EntryRow({ title: _('Recipient') });
-    private readonly subjectRow = new Adw.EntryRow({ title: _('Subject') });
-    private readonly textView = new Gtk.TextView({
-        wrapMode: Gtk.WrapMode.WORD_CHAR,
-        topMargin: 8,
-        bottomMargin: 8,
-        leftMargin: 12,
-        rightMargin: 12,
-    });
-    private readonly templateRow = new Adw.ComboRow({ title: _('Template') });
-    private readonly warnRow = new Adw.ActionRow({ title: _('Note'), visible: false });
-    private previewRow: Adw.ButtonRow | null = null;
+export class BhRechnungVersandDialog extends Adw.Dialog {
+    static {
+        GObject.registerClass(
+            {
+                GTypeName: 'BhRechnungVersandDialog',
+                Template,
+                InternalChildren: [
+                    'account_group',
+                    'sender',
+                    'no_account',
+                    'message_group',
+                    'mail_template',
+                    'recipient',
+                    'subject',
+                    'text',
+                    'warning',
+                    'placeholders',
+                    'history_group',
+                    'preview',
+                ],
+            },
+            this,
+        );
+    }
+
+    declare private _account_group: Adw.PreferencesGroup;
+    declare private _sender: Adw.ActionRow;
+    declare private _no_account: Adw.ActionRow;
+    declare private _message_group: Adw.PreferencesGroup;
+    declare private _mail_template: Adw.ComboRow;
+    declare private _recipient: Adw.EntryRow;
+    declare private _subject: Adw.EntryRow;
+    declare private _text: Gtk.TextBuffer;
+    declare private _warning: Adw.ActionRow;
+    declare private _placeholders: Adw.ExpanderRow;
+    declare private _history_group: Adw.PreferencesGroup;
+    declare private _preview: Adw.ButtonRow;
+
     private templateIds: string[] = [];
     private currentTemplate = BUILTIN_TEMPLATE_ID;
     private missing: string[] = [];
+    /** The app fills the fields itself; that is no edit of the person. */
     private filling = false;
     private dirty = false;
     private lastFocus: 'subject' | 'text' = 'text';
@@ -71,19 +98,19 @@ export class BhRechnungVersandDialog {
     private entity!: AppEntity;
     private summary!: OutgoingInvoiceSummary;
     private storedPassword: string | null = null;
-    private parent!: Gtk.Widget;
+    private opener!: Gtk.Widget;
     private busy = false;
     /** Called after a send attempt reached the ledger — success or failure — so lists can reload. */
     onSent: (() => void) | null = null;
 
     /** Open the dialog for one invoice on a parent widget. */
-    open(
+    openOver(
         parent: Gtk.Widget,
         entity: AppEntity,
         summary: OutgoingInvoiceSummary,
         detail: OutgoingInvoiceDetail | null,
     ): void {
-        this.parent = parent;
+        this.opener = parent;
         this.entity = entity;
         this.summary = summary;
         try {
@@ -98,151 +125,95 @@ export class BhRechnungVersandDialog {
             return;
         }
         this.storedPassword = lookupMailPassword(entity.id);
-
-        this.dialog.set_title(_('Invoice by email'));
-        this.dialog.set_content_width(560);
-        this.dialog.set_content_height(900);
-
-        const toolbar = new Adw.ToolbarView();
-        toolbar.add_top_bar(new Adw.HeaderBar());
-        toolbar.set_content(this.buildPage());
-        this.dialog.set_child(toolbar);
-        this.fillFields();
-        this.dialog.present(parent);
-        if (this.ready()) this.toRow.grab_focus();
+        this.fillAccount();
+        this.fillMessage();
+        this.fillPlaceholders();
+        this.fillHistory();
+        this.present(parent);
+        if (this.ready()) this._recipient.grab_focus();
     }
 
-    private buildPage(): Adw.PreferencesPage {
-        const page = new Adw.PreferencesPage();
-
-        const accounts = new Adw.PreferencesGroup({ title: _('Sending account') });
-        const sentBefore = this.setup.history.find((h) => h.result === 'sent');
+    /** Who sends, and whether the invoice went out before. */
+    private fillAccount(): void {
+        const { account, history, lastSent } = this.setup;
+        const sentBefore = history.find((h) => h.result === 'sent');
         if (sentBefore)
-            accounts.set_description(
+            this._account_group.set_description(
                 fmt(_('Caution: already sent on {date} to {recipients}'), {
                     date: deDateTime(sentBefore.at),
                     recipients: sentBefore.to.join(', '),
                 }),
             );
-        else if (this.setup.lastSent)
-            accounts.set_description(
+        else if (lastSent)
+            this._account_group.set_description(
                 fmt(_('Last sent on {date} to {recipients}'), {
-                    date: deDateTime(this.setup.lastSent.sentAt),
-                    recipients: this.setup.lastSent.sentTo.join(', '),
+                    date: deDateTime(lastSent.sentAt),
+                    recipients: lastSent.sentTo.join(', '),
                 }),
             );
-        if (this.setup.account && this.storedPassword) {
-            accounts.add(
-                plainActionRow({
-                    title: fmt(_('From: {sender} (SMTP)'), { sender: this.setup.account.from }),
-                }),
-            );
-        } else {
-            const missing = new Adw.ActionRow({
-                title: this.setup.account
-                    ? _('The sending account’s password is missing')
-                    : _('No sending account set up'),
-                subtitle: _('Settings → Connections → Email sending'),
-            });
-            const open = new Gtk.Button({ label: _('Set up sending account'), valign: Gtk.Align.CENTER });
-            open.add_css_class('suggested-action');
-            open.connect('clicked', () => {
-                this.dialog.close();
-                navigateTo(this.parent, 'settings');
-            });
-            missing.add_suffix(open);
-            accounts.add(missing);
-        }
-        page.add(accounts);
+        this._sender.set_visible(this.ready());
+        this._no_account.set_visible(!this.ready());
+        if (account) this._sender.set_title(fmt(_('From: {sender} (SMTP)'), { sender: account.from }));
+        this._no_account.set_title(
+            account ? _('The sending account’s password is missing') : _('No sending account set up'),
+        );
+    }
 
-        const message = new Adw.PreferencesGroup({
-            title: _('Message'),
+    private fillMessage(): void {
+        this._message_group.set_description(
             // markup-ok: numbers / catalogue text only
-            description: fmt(_('Invoice {number} is attached as a PDF. Subject and text can be changed.'), {
+            fmt(_('Invoice {number} is attached as a PDF. Subject and text can be changed.'), {
                 number: this.summary.number ?? '',
             }),
-        });
-        this.templateIds = [BUILTIN_TEMPLATE_ID, ...this.setup.templates.map((t) => t.id)];
-        this.templateRow.set_model(
-            Gtk.StringList.new([BUILTIN_TEMPLATE_NAME, ...this.setup.templates.map((t) => t.name)]),
         );
-        this.templateRow.set_selected(Math.max(0, this.templateIds.indexOf(this.setup.templateId)));
-        this.currentTemplate = this.templateIds[this.templateRow.get_selected()];
-        this.templateRow.connect('notify::selected', () => void this.onTemplateChosen());
-        message.add(this.templateRow);
-        message.add(this.toRow);
-        message.add(this.subjectRow);
-        this.subjectRow.connect('changed', () => this.onEdited());
-        this.textView.get_buffer().connect('changed', () => this.onEdited());
-        const subjectFocus = new Gtk.EventControllerFocus();
-        subjectFocus.connect('enter', () => (this.lastFocus = 'subject'));
-        this.subjectRow.add_controller(subjectFocus);
-        const textFocus = new Gtk.EventControllerFocus();
-        textFocus.connect('enter', () => (this.lastFocus = 'text'));
-        this.textView.add_controller(textFocus);
-        const frame = new Gtk.Frame({
-            child: new Gtk.ScrolledWindow({
-                hscrollbarPolicy: Gtk.PolicyType.NEVER,
-                minContentHeight: 200,
-                child: this.textView,
-            }),
-        });
-        message.add(frame);
-        page.add(message);
+        const { templates, templateId, recipient } = this.setup;
+        this.templateIds = [BUILTIN_TEMPLATE_ID, ...templates.map((t) => t.id)];
+        this.filling = true;
+        this._mail_template.set_model(Gtk.StringList.new([BUILTIN_TEMPLATE_NAME, ...templates.map((t) => t.name)]));
+        this._mail_template.set_selected(Math.max(0, this.templateIds.indexOf(templateId)));
+        this.filling = false;
+        this.currentTemplate = this.templateIds[this._mail_template.get_selected()];
+        this._recipient.set_text(recipient);
+        this.applyTemplate(this.currentTemplate);
+    }
 
-        const warn = new Adw.PreferencesGroup();
-        this.warnRow.add_css_class('error');
-        warn.add(this.warnRow);
-        page.add(warn);
-
-        const holders = new Adw.PreferencesGroup();
-        const expander = new Adw.ExpanderRow({
-            title: _('Placeholders'),
-            subtitle: _('A click inserts the placeholder at the cursor'),
-        });
+    private fillPlaceholders(): void {
         for (const [name, what] of Object.entries(mailPlaceholderHelp())) {
             const row = new Adw.ActionRow({ title: `{${name}}`, subtitle: what, activatable: true });
             row.connect('activated', () => this.insertPlaceholder(name as MailPlaceholder));
-            expander.add_row(row);
+            this._placeholders.add_row(row);
         }
-        holders.add(expander);
-        page.add(holders);
+    }
 
-        if (this.setup.history.length) {
-            const hist = new Adw.PreferencesGroup({ title: _('Previous sends') });
-            for (const h of this.setup.history) {
-                hist.add(
-                    plainActionRow({
-                        title: `${deDateTime(h.at)} · ${h.result === 'sent' ? _('sent') : _('failed')}`,
-                        subtitle:
-                            h.result === 'sent'
-                                ? fmt(_('to {recipients}'), { recipients: h.to.join(', ') })
-                                : (h.error ?? ''),
-                    }),
-                );
-            }
-            page.add(hist);
+    private fillHistory(): void {
+        this._history_group.set_visible(this.setup.history.length > 0);
+        for (const h of this.setup.history) {
+            const sent = h.result === 'sent';
+            this._history_group.add(
+                new BhTextRow(
+                    `${deDateTime(h.at)} · ${sent ? _('sent') : _('failed')}`,
+                    sent ? fmt(_('to {recipients}'), { recipients: h.to.join(', ') }) : (h.error ?? ''),
+                ),
+            );
         }
+    }
 
-        const actions = new Adw.PreferencesGroup();
-        const preview = new Adw.ButtonRow({ title: _('Preview and send …') });
-        preview.add_css_class('suggested-action');
-        this.previewRow = preview;
-        preview.set_sensitive(this.ready());
-        preview.connect('activated', () => void this.previewAndSend());
-        actions.add(preview);
-        page.add(actions);
-        return page;
+    private _onSetUpAccount(): void {
+        this.close();
+        navigateTo(this.opener, 'settings');
+    }
+
+    private _onSubjectFocus(): void {
+        this.lastFocus = 'subject';
+    }
+
+    private _onTextFocus(): void {
+        this.lastFocus = 'text';
     }
 
     /** The account is saved and its password is in the keyring. */
     private ready(): boolean {
         return !!this.setup.account && !!this.storedPassword;
-    }
-
-    private fillFields(): void {
-        this.toRow.set_text(this.setup.recipient);
-        this.applyTemplate(this.currentTemplate);
     }
 
     private invoiceFacts(): InvoiceMailFacts {
@@ -263,20 +234,20 @@ export class BhRechnungVersandDialog {
     private applyTemplate(templateId: string): void {
         const mail = draftInvoiceMail(this.setup, this.invoiceFacts(), templateId);
         this.filling = true;
-        this.subjectRow.set_text(mail.subject);
-        this.textView.get_buffer().set_text(mail.text, -1);
+        this._subject.set_text(mail.subject);
+        this._text.set_text(mail.text, -1);
         this.filling = false;
         this.dirty = false;
         this.missing = mail.missing;
         this.refreshWarning();
     }
 
-    private async onTemplateChosen(): Promise<void> {
+    private async _onTemplateChosen(): Promise<void> {
         if (this.filling) return;
-        const next = this.templateIds[this.templateRow.get_selected()];
+        const next = this.templateIds[this._mail_template.get_selected()];
         if (!next || next === this.currentTemplate) return;
         if (this.dirty) {
-            const ok = await confirmDialog(this.dialog, {
+            const ok = await confirmDialog(this, {
                 heading: _('Discard your changes?'),
                 body: _('Subject and text were edited by hand. Another template discards those changes.'),
                 confirmLabel: _('Discard'),
@@ -284,7 +255,7 @@ export class BhRechnungVersandDialog {
             });
             if (!ok) {
                 this.filling = true;
-                this.templateRow.set_selected(Math.max(0, this.templateIds.indexOf(this.currentTemplate)));
+                this._mail_template.set_selected(Math.max(0, this.templateIds.indexOf(this.currentTemplate)));
                 this.filling = false;
                 return;
             }
@@ -293,39 +264,37 @@ export class BhRechnungVersandDialog {
         this.applyTemplate(next);
     }
 
-    private onEdited(): void {
+    private _onEdited(): void {
         if (this.filling) return;
         this.dirty = true;
         this.refreshWarning();
     }
 
     private currentText(): string {
-        const buffer = this.textView.get_buffer();
-        return buffer.get_text(buffer.get_start_iter(), buffer.get_end_iter(), false);
+        return this._text.get_text(this._text.get_start_iter(), this._text.get_end_iter(), false);
     }
 
     /** Unknown placeholders block sending; missing values are only reported. */
     private refreshWarning(): void {
-        const unknown = unknownMailPlaceholders(`${this.subjectRow.get_text()}\n${this.currentText()}`);
+        const unknown = unknownMailPlaceholders(`${this._subject.get_text()}\n${this.currentText()}`);
         const lines: string[] = [];
         if (unknown.length)
             lines.push(fmt(_('Unknown placeholders: {list}'), { list: unknown.map((u) => `{${u}}`).join(', ') }));
         if (this.missing.length && !this.dirty)
             lines.push(fmt(_('Missing values: {list}'), { list: this.missing.map((m) => `{${m}}`).join(', ') }));
-        this.warnRow.set_visible(lines.length > 0);
-        this.warnRow.set_title(_('Note'));
-        this.warnRow.set_subtitle(lines.join(' · '));
-        this.previewRow?.set_sensitive(this.ready() && unknown.length === 0);
+        this._warning.set_visible(lines.length > 0);
+        this._warning.set_subtitle(lines.join(' · '));
+        this._preview.set_sensitive(this.ready() && unknown.length === 0);
     }
 
     private insertPlaceholder(name: MailPlaceholder): void {
         const token = `{${name}}`;
         if (this.lastFocus === 'subject') {
-            const pos = this.subjectRow.get_position();
-            this.subjectRow.insert_text(token, -1, pos);
-            this.subjectRow.set_position(pos + token.length);
+            const pos = this._subject.get_position();
+            this._subject.insert_text(token, -1, pos);
+            this._subject.set_position(pos + token.length);
         } else {
-            this.textView.get_buffer().insert_at_cursor(token, -1);
+            this._text.insert_at_cursor(token, -1);
         }
     }
 
@@ -338,12 +307,12 @@ export class BhRechnungVersandDialog {
             invoiceId: this.summary.id,
             invoiceNumber: this.summary.number,
             from: mail.from,
-            to: this.toRow
+            to: this._recipient
                 .get_text()
                 .split(/[,;]/)
                 .map((a) => a.trim())
                 .filter(Boolean),
-            subject: this.subjectRow.get_text(),
+            subject: this._subject.get_text(),
             text: this.currentText(),
             context: invoiceMailContext(this.setup, this.invoiceFacts()),
             account,
@@ -351,7 +320,7 @@ export class BhRechnungVersandDialog {
     }
 
     /** Build the preview, ask, and only then send — the single place `confirm: true` is set. */
-    private async previewAndSend(): Promise<void> {
+    private async _onPreviewAndSend(): Promise<void> {
         if (this.busy) return;
         this.busy = true;
         let attempted = false;
@@ -401,7 +370,7 @@ export class BhRechnungVersandDialog {
             };
             const result = await sendInvoiceEmail(req, { confirm: false }, deps);
             const p = result.preview;
-            const ok = await confirmDialog(this.dialog, {
+            const ok = await confirmDialog(this, {
                 heading: _('Send invoice now?'),
                 body: [
                     fmt(_('To: {value}'), { value: p.to.join(', ') }),
@@ -430,7 +399,7 @@ export class BhRechnungVersandDialog {
                     );
                 if (sent.sentCopyWarning) parts.push(sent.sentCopyWarning);
                 await errorDialog(
-                    this.dialog,
+                    this,
                     sent.logError && sent.sentCopyWarning
                         ? _('Sent, but with warnings')
                         : _('Sent, but with a warning'),
@@ -439,9 +408,9 @@ export class BhRechnungVersandDialog {
             } else {
                 showToast(_('Invoice sent'));
             }
-            this.dialog.close();
+            this.close();
         } catch (err) {
-            await errorDialog(this.dialog, _('Sending failed'), errorText(err));
+            await errorDialog(this, _('Sending failed'), errorText(err));
         } finally {
             this.busy = false;
             if (attempted) this.onSent?.();

@@ -1,54 +1,58 @@
 /**
- * The origin line of a receipt's classification (Idee 11): which Dokumentregel set its fields.
+ * <BhDokumentregelRow> — which rule set the fields of a receipt (Idee 11).
  *
- * Built-in DMS: the rule is stored on the receipt (`ruleOrigin`), so the row states it as a fact —
- * „via Regel „Fernmelde AG“ gesetzt: Dokumenttyp und Kategorie".
- *
- * Paperless: the matching is Paperless' own and it does not record which rule assigned a value, so
- * the row asks `paperlessZuordnung` (re-runs the rules against the document's text) and says
- * „vermutlich". It loads after the detail is on screen — three list calls must not hold it up.
+ * The built-in DMS stores the rule on the receipt, so the row states it as a fact. Paperless assigns by rules of
+ * its own and does not record which: there the row asks `paperlessZuordnung`, which runs the rules against the
+ * text again, and says "probably". That answer comes after the receipt is on screen: three list calls must not
+ * hold it up.
  */
 
 import Adw from '@girs/adw-1';
-import Gtk from '@girs/gtk-4.0';
+import GObject from '@girs/gobject-2.0';
 
 import { paperlessZuordnungForEntity } from '../../../core/actions/paperless/zuordnung.ts';
 import { herkunftSatz } from '../../../core/dokumentregeln/regeln.ts';
 import type { DmsDocument } from '../../../core/presenters/belege.ts';
-import { BhGlossaryHelp, lernmodusOn } from '../widgets/glossary-help.ts';
-import { markup } from './util.ts';
-import { _ } from '../i18n.ts';
 import { errorText } from '../error-text.ts';
+import { _ } from '../i18n.ts';
+import '../widgets/glossary-help.ts';
+import type { BhGlossaryHelp } from '../widgets/glossary-help.ts';
+import Template from './dokumentregel-row.blp?template';
+import { LoadToken } from './util.ts';
 
-function baseRow(title: string, icon: string): Adw.ActionRow {
-    const row = new Adw.ActionRow({ title: markup(title) });
-    row.set_title_lines(0);
-    row.set_subtitle_lines(0);
-    row.add_prefix(new Gtk.Image({ iconName: icon, cssClasses: ['dim-label'] }));
-    const help = new BhGlossaryHelp('dokumentregel', lernmodusOn());
-    if (help.get_visible()) row.add_suffix(help);
-    return row;
-}
+export class BhDokumentregelRow extends Adw.ActionRow {
+    static {
+        GObject.registerClass({ GTypeName: 'BhDokumentregelRow', Template, InternalChildren: ['help'] }, this);
+    }
 
-/** The „via Regel …" row of a built-in receipt a rule filled; null when none did. */
-export function regelHerkunftRow(doc: Pick<DmsDocument, 'ruleOrigin'>): Adw.ActionRow | null {
-    if (!doc.ruleOrigin) return null;
-    return baseRow(herkunftSatz(doc.ruleOrigin), 'emblem-system-symbolic');
-}
+    declare private _help: BhGlossaryHelp;
+    private readonly token = new LoadToken();
 
-/** The Paperless row: a placeholder now, the explanation once Paperless has answered. */
-export function paperlessZuordnungRow(entityId: string, doc: Pick<DmsDocument, 'id'>): Adw.ActionRow {
-    const row = baseRow(_('Paperless assignment …'), 'emblem-system-symbolic');
-    row.set_subtitle(_('Checking which Paperless rule applied'));
-    void paperlessZuordnungForEntity(entityId, Number(doc.id)).then(
-        (result) => {
-            row.set_title(markup(result.kopf));
-            row.set_subtitle(markup(result.eintraege.map((e) => e.satz).join('\n')));
-        },
-        (err: unknown) => {
-            row.set_title(_('Paperless assignment not available'));
-            row.set_subtitle(markup(errorText(err)));
-        },
-    );
-    return row;
+    constructor() {
+        super();
+        this._help.explain('dokumentregel');
+    }
+
+    /** A receipt of the built-in DMS. */
+    fill({ ruleOrigin }: Pick<DmsDocument, 'ruleOrigin'>): void {
+        this.token.next();
+        this.say(ruleOrigin ? herkunftSatz(ruleOrigin) : '');
+        this.set_visible(Boolean(ruleOrigin));
+    }
+
+    async askPaperless(entityId: string, { id }: Pick<DmsDocument, 'id'>): Promise<void> {
+        const token = this.token.next();
+        this.say(_('Paperless assignment …'), _('Checking which Paperless rule applied'));
+        this.set_visible(true);
+        const [title, subtitle] = await paperlessZuordnungForEntity(entityId, Number(id)).then(
+            ({ kopf, eintraege }) => [kopf, eintraege.map((e) => e.satz).join('\n')],
+            (err: unknown) => [_('Paperless assignment not available'), errorText(err)],
+        );
+        if (token === this.token.current) this.say(title, subtitle);
+    }
+
+    private say(title: string, subtitle = ''): void {
+        this.set_title(title);
+        this.set_subtitle(subtitle);
+    }
 }

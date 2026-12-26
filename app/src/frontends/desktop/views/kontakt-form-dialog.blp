@@ -1,0 +1,69 @@
+using Gtk 4.0;
+using Adw 1;
+
+// One contact. The kinds behind the choices: KINDS in kontakt-form-dialog.ts.
+template $BhKontaktFormDialog: Adw.PreferencesDialog {
+  Adw.PreferencesPage {
+    Adw.PreferencesGroup {
+      title: _("Master data");
+
+      Adw.EntryRow name_row {
+        title: _("Display name / company");
+      }
+
+      Adw.EntryRow first_name {
+        title: _("First name");
+      }
+
+      Adw.EntryRow last_name {
+        title: _("Last name");
+      }
+
+      Adw.EntryRow email {
+        title: _("Email");
+      }
+
+      Adw.EntryRow vat_number {
+        title: _("VAT ID");
+      }
+
+      Adw.ComboRow kind {
+        title: _("Type");
+
+        model: Gtk.StringList {
+          strings [
+            _("Company"),
+            _("Individual"),
+            _("Freelancer"),
+            _("Organisation"),
+          ]
+        };
+      }
+    }
+
+    Adw.PreferencesGroup {
+      title: _("Roles");
+
+      Adw.SwitchRow customer {
+        title: _("Customer");
+        subtitle: _("Invoices → Qonto");
+      }
+
+      Adw.SwitchRow supplier {
+        title: _("Supplier");
+        subtitle: _("Receipts → Paperless");
+      }
+    }
+
+    Adw.PreferencesGroup {
+      Adw.ButtonRow save_button {
+        title: _("Save");
+        activated => $_onSave();
+
+        styles [
+          "suggested-action",
+        ]
+      }
+    }
+  }
+}

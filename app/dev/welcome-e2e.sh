@@ -151,7 +151,7 @@ wait_bus
 await "$L_BANNER"
 [ "$(setting welcomeCompleted)" = True ] || fail "welcomeCompleted not recorded"
 [ "$(setting preferredMode)" = demo ] || fail "preferredMode: $(setting preferredMode)"
-[ "$(setting aiAssistant)" = None ] || fail "a build without the assistant must not record aiAssistant: $(setting aiAssistant)"
+[ "$(setting aiAssistant)" = False ] || fail "nobody switched the assistant on, aiAssistant: $(setting aiAssistant)"
 [ -e "$T/cfg/steuererklaerung/steuererklaerung.json" ] && fail "the welcome wrote a manifest"
 step "„$L_DEMO“ → „$L_START“ restarts the app in demo mode; the choice is in settings.json, no manifest written"
 

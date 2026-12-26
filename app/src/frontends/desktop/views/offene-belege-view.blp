@@ -53,9 +53,26 @@ template $BhOffeneBelegeView: Adw.Bin {
 
             Adw.Banner gap_banner {
               revealed: false;
+              button-label: _("Match automatically");
+              button-clicked => $_onAutoLink();
             }
 
-            // Per-month Adw.PreferencesGroups are appended here.
+            Adw.PreferencesGroup all_clear {
+              Adw.ActionRow all_clear_row {
+                title: _("No missing receipts");
+
+                [prefix]
+                Gtk.Image {
+                  icon-name: "object-select-symbolic";
+
+                  styles [
+                    "success",
+                  ]
+                }
+              }
+            }
+
+            // One group per month.
             Gtk.Box months_box {
               orientation: vertical;
               spacing: 18;

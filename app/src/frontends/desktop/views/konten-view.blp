@@ -1,12 +1,11 @@
 using Gtk 4.0;
 using Adw 1;
-
-// Konten view body. Static chrome in Blueprint; the "Active connections" card grid and the ERiC
-// card are filled programmatically (see konten-view.ts).
+// The connected accounts as cards, and below them what sending to ELSTER needs.
 template $BhKontenView: Adw.Bin {
   Gtk.Stack stack {
     Gtk.StackPage {
       name: "loading";
+
       child: Gtk.Box {
         orientation: vertical;
         valign: center;
@@ -20,13 +19,17 @@ template $BhKontenView: Adw.Bin {
 
         Gtk.Label {
           label: _("Loading accounts …");
-          styles ["dim-label"]
+
+          styles [
+            "dim-label",
+          ]
         }
       };
     }
 
     Gtk.StackPage {
       name: "error";
+
       child: Adw.StatusPage error_page {
         icon-name: "dialog-error-symbolic";
         title: _("Could not load");
@@ -35,38 +38,122 @@ template $BhKontenView: Adw.Bin {
 
     Gtk.StackPage {
       name: "content";
+
       child: Gtk.ScrolledWindow scroller {
         hscrollbar-policy: never;
         vexpand: true;
+        // By default a viewport gives its child the least height it can live with, and a status page
+        // can live with almost none: "No accounts yet" was cut down to half an icon.
+        child: Gtk.Viewport {
+          vscroll-policy: natural;
 
-        child: Adw.Clamp {
-          maximum-size: 900;
-          tightening-threshold: 900;
-          margin-top: 18;
-          margin-bottom: 18;
-          margin-start: 12;
-          margin-end: 12;
+          child: Adw.Clamp {
+            maximum-size: 900;
+            tightening-threshold: 900;
+            margin-top: 18;
+            margin-bottom: 18;
+            margin-start: 12;
+            margin-end: 12;
 
-          child: Gtk.Box {
-            orientation: vertical;
-            spacing: 18;
-
-            // "Active connections" — section heading + a responsive card grid (one card per
-            // connection, with a per-card Sync + Disconnect), filled programmatically.
-            Gtk.Box connections_box {
+            child: Gtk.Box {
               orientation: vertical;
-              spacing: 12;
-            }
+              spacing: 18;
 
-            // ERiC status/apply errors surface here (adjacent to the ERiC card).
-            Adw.Banner eric_banner {
-              revealed: false;
-            }
+              Gtk.Box {
+                orientation: vertical;
+                spacing: 12;
+                // Side by side these want seven pixels more than a phone has, so they may wrap.
+                Adw.WrapBox {
+                  child-spacing: 8;
+                  line-spacing: 6;
+                  justify: fill;
 
-            // Systembibliotheken (ELSTER/ERiC) — status + path import, filled programmatically.
-            Adw.PreferencesGroup eric_group {
-              title: _("System libraries (ELSTER/ERiC)");
-            }
+                  Gtk.Label {
+                    label: _("Active connections");
+                    xalign: 0;
+                    hexpand: true;
+                    wrap: true;
+                    natural-wrap-mode: none;
+
+                    styles [
+                      "title-4",
+                    ]
+                  }
+
+                  Gtk.Label count {
+                    valign: center;
+                    wrap: true;
+                    natural-wrap-mode: none;
+
+                    styles [
+                      "dim-label",
+                      "caption",
+                    ]
+                  }
+
+                  // On a phone the header bar carries both buttons.
+                  Gtk.Button probe {
+                    icon-name: "network-transmit-receive-symbolic";
+                    tooltip-text: _("Check connections");
+                    valign: center;
+                    clicked => $_onCheckConnections();
+
+                    styles [
+                      "flat",
+                    ]
+                  }
+
+                  Gtk.Button add {
+                    valign: center;
+                    clicked => $_onAddAccount();
+
+                    styles [
+                      "suggested-action",
+                      "pill",
+                    ]
+
+                    child: Gtk.Label {
+                      label: _("Add account");
+                      justify: center;
+                      wrap: true;
+                      natural-wrap-mode: none;
+                    };
+                  }
+                }
+
+                Adw.StatusPage empty {
+                  icon-name: "network-server-symbolic";
+                  title: _("No accounts yet");
+                  description: _(
+                    "Import a bank statement (CAMT, PayPal) or connect Qonto or your bank via FinTS — then the app calculates from your transactions."
+                  );
+                  visible: false;
+
+                  child: Gtk.Button {
+                    label: _("Add account");
+                    halign: center;
+                    clicked => $_onAddAccount();
+
+                    styles [
+                      "suggested-action",
+                      "pill",
+                    ]
+                  };
+                }
+
+                Gtk.FlowBox cards {
+                  selection-mode: none;
+                  homogeneous: true;
+                  min-children-per-line: 1;
+                  max-children-per-line: 3;
+                  column-spacing: 12;
+                  row-spacing: 12;
+                  activate-on-single-click: false;
+                }
+              }
+
+              $BhEricBereich eric {}
+            };
           };
         };
       };

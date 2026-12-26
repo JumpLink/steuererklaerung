@@ -1,0 +1,60 @@
+using Gtk 4.0;
+// A suggested entry for the tax return. It is written only when the person presses "Apply".
+template $BhAssistentVorschlag: Gtk.Box {
+  orientation: vertical;
+  spacing: 6;
+  margin-top: 4;
+
+  styles [
+    "card",
+  ]
+
+  Gtk.Label heading {
+    xalign: 0;
+    wrap: true;
+    margin-top: 10;
+    margin-start: 12;
+    margin-end: 12;
+
+    styles [
+      "heading",
+    ]
+  }
+
+  Gtk.Label outcome {
+    xalign: 0;
+    wrap: true;
+    margin-start: 12;
+    margin-end: 12;
+
+    styles [
+      "title-4",
+    ]
+  }
+
+  Gtk.Label hints {
+    xalign: 0;
+    wrap: true;
+    margin-start: 12;
+    margin-end: 12;
+
+    styles [
+      "dim-label",
+      "caption",
+    ]
+  }
+
+  Gtk.Button apply_button {
+    label: _("Apply");
+    halign: end;
+    margin-top: 4;
+    margin-bottom: 12;
+    margin-start: 12;
+    margin-end: 12;
+    clicked => $_onApply();
+
+    styles [
+      "suggested-action",
+    ]
+  }
+}

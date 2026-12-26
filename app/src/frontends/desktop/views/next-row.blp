@@ -1,0 +1,16 @@
+using Gtk 4.0;
+using Adw 1;
+
+// A row that leads somewhere.
+template $BhNextRow: Adw.ActionRow {
+  activatable: true;
+
+  [suffix]
+  Gtk.Image {
+    icon-name: "go-next-symbolic";
+
+    styles [
+      "dim-label",
+    ]
+  }
+}

@@ -1,0 +1,127 @@
+using Gtk 4.0;
+using Adw 1;
+// The page behind "What is sent?". The long form is docs/privacy.md, section 5; a change to one is a change to both.
+template $BhAssistentDatenschutzDialog: Adw.Dialog {
+  title: _("What Is Sent?");
+  content-width: 520;
+
+  child: Adw.ToolbarView {
+    [top]
+    Adw.HeaderBar {}
+
+    content: Gtk.ScrolledWindow {
+      hscrollbar-policy: never;
+      propagate-natural-height: true;
+
+      child: Adw.Clamp {
+        maximum-size: 560;
+
+        child: Gtk.Box {
+          orientation: vertical;
+          spacing: 24;
+          margin-top: 18;
+          margin-bottom: 24;
+          margin-start: 18;
+          margin-end: 18;
+
+          Gtk.Box {
+            orientation: vertical;
+            spacing: 6;
+
+            Gtk.Label {
+              label: _("What goes out");
+              xalign: 0;
+              wrap: true;
+
+              styles [
+                "heading",
+              ]
+            }
+
+            Gtk.Label {
+              label: _(
+                "Your question, and what the assistant looks up in this app to answer it: bookings, invoices, the text of documents, figures of your tax returns. This can include names, addresses, account numbers and tax numbers. Nothing is sent before you ask."
+              );
+              xalign: 0;
+              wrap: true;
+            }
+          }
+
+          Gtk.Box {
+            orientation: vertical;
+            spacing: 6;
+
+            Gtk.Label {
+              label: _("Who receives it");
+              xalign: 0;
+              wrap: true;
+
+              styles [
+                "heading",
+              ]
+            }
+
+            Gtk.Label {
+              label: _(
+                "The AI provider you choose: the one you connect here, or the one of an agent you already use on this computer. It handles the data under its own terms, so read them first. The developer of this app receives nothing."
+              );
+              xalign: 0;
+              wrap: true;
+            }
+          }
+
+          Gtk.Box {
+            orientation: vertical;
+            spacing: 6;
+
+            Gtk.Label {
+              label: _("What stays here");
+              xalign: 0;
+              wrap: true;
+
+              styles [
+                "heading",
+              ]
+            }
+
+            Gtk.Label {
+              label: _(
+                "The assistant can only use the functions of this app. It cannot read other files, run other programs or open websites. It never gets your passwords or PINs, and it cannot submit anything to ELSTER; only you can. Your conversations are stored in this app’s own folder on this computer and are part of your backups."
+              );
+              xalign: 0;
+              wrap: true;
+            }
+          }
+
+          Gtk.Box {
+            orientation: vertical;
+            spacing: 6;
+
+            Gtk.Label {
+              label: _("Other functions with AI");
+              xalign: 0;
+              wrap: true;
+
+              styles [
+                "heading",
+              ]
+            }
+
+            Gtk.Label {
+              label: _(
+                "If you let AI read an invoice or sort documents, the text of those documents goes to the same provider. All of it can also be done by hand."
+              );
+              xalign: 0;
+              wrap: true;
+            }
+          }
+
+          Gtk.LinkButton policy {
+            label: _("Full privacy policy");
+            halign: start;
+          }
+        };
+      };
+    };
+  };
+}

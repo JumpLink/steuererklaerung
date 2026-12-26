@@ -1,0 +1,72 @@
+using Gtk 4.0;
+using Adw 1;
+
+// One project. The customers and the mail templates offered are filled in by projekt-form-dialog.ts.
+template $BhProjektFormDialog: Adw.PreferencesDialog {
+  Adw.PreferencesPage {
+    Adw.PreferencesGroup {
+      title: _("Project");
+
+      Adw.EntryRow name_row {
+        title: _("Name");
+      }
+
+      Adw.ComboRow customer {
+        title: _("Customer");
+      }
+
+      Adw.EntryRow domains {
+        title: _("Domains (comma separated)");
+      }
+    }
+
+    Adw.PreferencesGroup {
+      title: _("Contact person");
+      description: _("Who the cover letter addresses. Empty fields fall back to what the recurring contract says.");
+
+      Adw.EntryRow greeting {
+        title: _("Salutation (e.g. “Silke”; empty = from the contract)");
+      }
+
+      Adw.EntryRow first_name {
+        title: _("First name");
+      }
+
+      Adw.ComboRow formality {
+        title: _("Form of address");
+
+        model: Gtk.StringList {
+          strings [
+            _("as in the contract"),
+            "Du",
+            "Sie",
+          ]
+        };
+      }
+
+      Adw.ComboRow mail_template {
+        title: _("Mail template");
+        subtitle: _("For the contracts of this project; a contract can pick its own");
+      }
+    }
+
+    Adw.PreferencesGroup {
+      title: C_("project", "Note");
+
+      Adw.EntryRow notes {
+        title: C_("project", "Note");
+      }
+    }
+
+    Adw.PreferencesGroup {
+      Adw.ButtonRow save_button {
+        title: _("Save");
+        activated => $_onSave();
+
+        styles [
+          "suggested-action",
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,41 @@
+using Gtk 4.0;
+using Adw 1;
+// One rule: bookings with this text belong to this category.
+template $BhLieferantenregelGroup: Adw.PreferencesGroup {
+  Adw.EntryRow pattern {
+    title: _("Text in the payment reference");
+
+    [suffix]
+    Gtk.Button {
+      icon-name: "user-trash-symbolic";
+      tooltip-text: _("Remove rule — changes the classification of years already booked");
+      valign: center;
+      clicked => $_onRemove();
+
+      styles [
+        "flat",
+      ]
+    }
+  }
+
+  Adw.EntryRow category {
+    title: _("Category (SKR03, as in the EÜR)");
+  }
+
+  Adw.ActionRow exceptions {
+    subtitle: _("Bookings deselected when the rule was created — the rule leaves them out.");
+    visible: false;
+
+    [suffix]
+    Gtk.Button {
+      label: C_("exceptions", "Clear");
+      tooltip-text: _("Clear exceptions — the rule then catches these bookings again");
+      valign: center;
+      clicked => $_onClearExceptions();
+
+      styles [
+        "flat",
+      ]
+    }
+  }
+}

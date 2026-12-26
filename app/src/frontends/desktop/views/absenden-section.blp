@@ -1,0 +1,75 @@
+using Gtk 4.0;
+using Adw 1;
+// How far every return is on its way to ELSTER. The findings to settle first and one group per form
+// are filled in.
+template $BhAbsendenSection: Gtk.Box {
+  orientation: vertical;
+  spacing: 18;
+
+  Adw.PreferencesGroup waiting {
+    title: _("Submit");
+
+    Adw.ActionRow loading {
+      title: _("Loading the submission status …");
+
+      styles [
+        "dim-label",
+      ]
+
+      [prefix]
+      Adw.Spinner {
+        valign: center;
+      }
+    }
+
+    Adw.ActionRow failed {
+      title: _("Could not load the overview");
+      use-markup: false;
+      visible: false;
+    }
+  }
+
+  Adw.PreferencesGroup eric_group {
+    title: _("Submit");
+    description: _(
+      "Per form: capture a snapshot → release it → send it to ELSTER as a test. The live submission happens separately, with your ELSTER certificate."
+    );
+    visible: false;
+
+    Adw.ActionRow eric {
+      title: "ERiC (ELSTER Rich Client)";
+      use-markup: false;
+      subtitle-lines: 0;
+
+      [prefix]
+      Gtk.Image eric_icon {
+        valign: center;
+      }
+
+      [suffix]
+      $BhStatusPill eric_pill {}
+    }
+
+    Adw.ActionRow without_eric {
+      title: _("Without ERiC: upload the XML yourself");
+      subtitle: _(
+        "The USt-VA XML can be saved below and uploaded in Mein ELSTER (XML import). The annual returns are typed into the Mein ELSTER forms — use the check PDF as the template."
+      );
+      subtitle-lines: 0;
+
+      [prefix]
+      Gtk.Image {
+        icon-name: "document-save-symbolic";
+        valign: center;
+      }
+    }
+
+    $BhEricWarningRow warning {}
+  }
+
+  Gtk.Box forms {
+    orientation: vertical;
+    spacing: 18;
+    visible: false;
+  }
+}

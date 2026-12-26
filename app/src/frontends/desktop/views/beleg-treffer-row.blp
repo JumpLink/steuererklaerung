@@ -1,0 +1,36 @@
+using Gtk 4.0;
+using Adw 1;
+
+// One receipt that can be picked. The badge shows only where the app itself judged how well it fits.
+template $BhBelegTrefferRow: Adw.ActionRow {
+  activatable: true;
+
+  [suffix]
+  Gtk.Label score {
+    valign: center;
+    visible: false;
+
+    styles [
+      "caption",
+    ]
+  }
+
+  [suffix]
+  Gtk.Label amount {
+    valign: center;
+    visible: false;
+
+    styles [
+      "numeric",
+    ]
+  }
+
+  [suffix]
+  Gtk.Image {
+    icon-name: "go-next-symbolic";
+
+    styles [
+      "dim-label",
+    ]
+  }
+}

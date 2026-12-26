@@ -55,10 +55,26 @@ template $BhSteuerkontoView: Adw.Bin {
               revealed: false;
             }
 
-            Adw.PreferencesGroup summary_group {}
+            Adw.PreferencesGroup summary_group {
+              $BhAmountRow paid {
+                title: _("paid to the Finanzamt");
+              }
+
+              $BhAmountRow refunded {
+                title: _("refunded");
+              }
+
+              $BhAmountRow net {
+                title: _("Net");
+              }
+            }
 
             Adw.PreferencesGroup list_group {
               title: _("By tax type");
+
+              Adw.ActionRow nothing {
+                title: _("No tax payments found");
+              }
             }
           };
         };

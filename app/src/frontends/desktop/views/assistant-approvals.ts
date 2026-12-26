@@ -16,8 +16,7 @@
 
 import Adw from '@girs/adw-1';
 import Gio from '@girs/gio-2.0';
-import Gtk from '@girs/gtk-4.0';
-import Pango from '@girs/pango-1.0';
+import type Gtk from '@girs/gtk-4.0';
 
 import type { ApprovalRecord } from '@steuererklaerung/store';
 
@@ -33,31 +32,7 @@ import { resolveEntityElster } from '../../../core/config/accessors.ts';
 import { _, fmt } from '../i18n.ts';
 import { showActionToast, showToast } from '../toast.ts';
 import { promptLiveSend, promptTestSend } from './absenden-dialog.ts';
-
-/** The arguments in a box of their own: long ones scroll, none are cut off. */
-export function argumentsBox(args: unknown): Gtk.Widget {
-    const label = new Gtk.Label({
-        label: approvalArgsText(args),
-        xalign: 0,
-        yalign: 0,
-        wrap: true,
-        wrap_mode: Pango.WrapMode.WORD_CHAR,
-        css_classes: ['monospace', 'caption'],
-        margin_top: 12,
-        margin_bottom: 12,
-        margin_start: 12,
-        margin_end: 12,
-    });
-    return new Gtk.ScrolledWindow({
-        child: label,
-        focusable: true,
-        hscrollbar_policy: Gtk.PolicyType.NEVER,
-        overlay_scrolling: false,
-        propagate_natural_height: true,
-        max_content_height: 320,
-        css_classes: ['card'],
-    });
-}
+import { BhArgumenteBox } from './argumente-box.ts';
 
 /** The figures and flags the person reads before sending. */
 export function submissionSummary(d: SubmissionDetails): string {
@@ -181,7 +156,7 @@ export class AssistantApprovals {
             _('The assistant asks for approval'),
             wordsForWrite(record.tool) ?? record.summary,
             { label: _('Approve'), destructive: false },
-            argumentsBox(record.args),
+            new BhArgumenteBox(approvalArgsText(record.args)),
         );
         if (answer === 'later') return false;
         await runAction(

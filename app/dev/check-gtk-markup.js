@@ -5,8 +5,8 @@
 // `Failed to set text … from markup` and leaves the label EMPTY. Nothing else notices.
 //
 // So every such property in src/frontends/desktop must be a literal, a translation call
-// (`_()` / `_p()` / `_n()`), wrapped in `markup()` (views/util.ts), or sit in a constructor that
-// is built through `plainActionRow` / `plainExpanderRow` (views/plain-rows.ts). A constructor that
+// (`_()` / `_p()` / `_n()`) or wrapped in `markup()` (views/markup.ts); a row that shows text as it
+// is has a template with `use-markup: false` (views/text-row.blp). A constructor that
 // passes `useMarkup: false` AND computed text is flagged too: GTK can parse the text before the flag
 // lands and logs `Failed to set text … from markup`. Put `// markup-ok` on the line when a computed value is known safe.
 import { readFileSync, readdirSync, statSync } from 'node:fs';
@@ -105,7 +105,7 @@ for (const file of walk(DIR)) {
                 if (!PROPS.has(e.key) || STATIC.test(e.value.trim())) continue;
                 const abs = text.slice(0, open + 1 + e.at + body.slice(e.at).search(/\S/)).split('\n').length;
                 problems.push(
-                    `${file.slice(ROOT.length)}:${abs}: ${m[0].slice(4, -2)} ${e.key}: ${e.value.slice(0, 60).replace(/\s+/g, ' ')} — useMarkup: false im Konstruktor reicht nicht (GTK parst den Text ggf. vor dem Flag und warnt „Failed to set text … from markup"): plainActionRow() / plainExpanderRow() aus views/plain-rows.ts nehmen`,
+                    `${file.slice(ROOT.length)}:${abs}: ${m[0].slice(4, -2)} ${e.key}: ${e.value.slice(0, 60).replace(/\s+/g, ' ')} — useMarkup: false im Konstruktor reicht nicht (GTK parst den Text ggf. vor dem Flag und warnt „Failed to set text … from markup"): eine Zeile mit Vorlage und use-markup: false nehmen, etwa BhTextRow`,
                 );
             }
             continue;

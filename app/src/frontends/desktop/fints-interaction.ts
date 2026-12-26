@@ -12,11 +12,11 @@
  * attempts against a lock counter.
  */
 
-import Adw from '@girs/adw-1';
 import Gio from '@girs/gio-2.0';
-import Gtk from '@girs/gtk-4.0';
+import type Gtk from '@girs/gtk-4.0';
 
 import type { FinTSInteraction, PinRequest, TanRequest } from '../../core/clients/fints/interaction.ts';
+import { BhBankFrageDialog, type BankQuestion } from './bank-frage-dialog.ts';
 import { showToast } from './toast.ts';
 import { _, fmt } from './i18n.ts';
 
@@ -32,54 +32,10 @@ function activeWindow(): Gtk.Window | null {
     return app?.get_active_window() ?? null;
 }
 
-/**
- * One question, one answer. Resolves with the entered text, rejects when the user cancels or when
- * there is no window to ask in — never resolves with an empty string, which the bank would count
- * as a wrong TAN.
- */
-function ask(opts: { heading: string; body: string; placeholder: string; secret: boolean }): Promise<string> {
-    return new Promise((resolve, reject) => {
-        const parent = activeWindow();
-        if (!parent) {
-            reject(new Error(_('No window is open in which the bank could ask.')));
-            return;
-        }
-        const dialog = new Adw.AlertDialog({ heading: opts.heading, body: opts.body });
-        const entry = opts.secret
-            ? new Gtk.PasswordEntry({ showPeekIcon: true })
-            : new Gtk.Entry({ inputPurpose: Gtk.InputPurpose.DIGITS });
-        entry.set_margin_top(8);
-        entry.set_margin_bottom(8);
-        entry.set_margin_start(8);
-        entry.set_margin_end(8);
-        if (entry instanceof Gtk.Entry) entry.set_placeholder_text(opts.placeholder);
-        dialog.set_extra_child(entry);
-
-        dialog.add_response('cancel', _('Cancel'));
-        dialog.add_response('ok', _('Send'));
-        dialog.set_default_response('ok');
-        dialog.set_close_response('cancel');
-        dialog.set_response_appearance('ok', Adw.ResponseAppearance.SUGGESTED);
-
-        // Enter in the field is the same as pressing Senden — a TAN is typed and confirmed in one go.
-        const send = () => dialog.choose(parent, null, null);
-        if (entry instanceof Gtk.Entry) entry.connect('activate', send);
-        else entry.connect('activate', send);
-
-        dialog.connect('response', (_d: Adw.AlertDialog, response: string) => {
-            if (response !== 'ok') {
-                reject(new Error(_('Cancelled — the bank received no answer.')));
-                return;
-            }
-            const text = (entry.get_text() ?? '').trim();
-            if (text === '') {
-                reject(new Error(_('Nothing entered — the bank received no answer.')));
-                return;
-            }
-            resolve(text);
-        });
-        dialog.present(parent);
-    });
+function ask(question: BankQuestion): Promise<string> {
+    const parent = activeWindow();
+    if (!parent) return Promise.reject(new Error(_('No window is open in which the bank could ask.')));
+    return new BhBankFrageDialog().ask(parent, question);
 }
 
 export const dialogFinTSInteraction: FinTSInteraction = {
@@ -90,16 +46,14 @@ export const dialogFinTSInteraction: FinTSInteraction = {
             // The bank's own challenge text carries the essentials (amount, recipient, which card),
             // so it is shown verbatim rather than summarised.
             body: request.challenge ?? _('The bank requires a TAN for this access.'),
-            placeholder: 'TAN',
-            secret: false,
+            kind: 'tan',
         });
     },
     requestPin(request: PinRequest): Promise<string> {
         return ask({
             heading: fmt(_('PIN for “{account}”'), { account: request.accountName }),
             body: fmt(_('Online banking PIN of bank {blz}. It is used for this session only.'), { blz: request.blz }),
-            placeholder: 'PIN',
-            secret: true,
+            kind: 'pin',
         });
     },
     notify(message: string): void {

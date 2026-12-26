@@ -1,0 +1,43 @@
+using Gtk 4.0;
+// The live picture of the camera and a button to take the photo.
+template $BhScanCameraPage: Gtk.Box {
+  orientation: vertical;
+  spacing: 12;
+  margin-bottom: 12;
+
+  Gtk.Picture picture {
+    content-fit: contain;
+    can-shrink: true;
+    vexpand: true;
+    alternative-text: _("Picture of the camera");
+  }
+
+  Gtk.CenterBox {
+    margin-start: 12;
+    margin-end: 12;
+
+    start-widget: Gtk.Button {
+      icon-name: "go-previous-symbolic";
+      tooltip-text: _("Back");
+      valign: center;
+      clicked => $_onBack();
+    };
+
+    center-widget: Gtk.Button shutter {
+      label: _("Take photo");
+      clicked => $_onShutter();
+
+      styles [
+        "suggested-action",
+        "pill",
+      ]
+    };
+
+    end-widget: Gtk.Button other {
+      icon-name: "view-refresh-symbolic";
+      tooltip-text: _("Other camera");
+      valign: center;
+      clicked => $_onOther();
+    };
+  }
+}

@@ -1,49 +1,62 @@
 /**
- * <BhSteuerkontoView> — the Zahlungen / Steuerkonto view.
- *
- * Mirrors the web "Zahlungen" (bh-steuerkonto-view): the actual tax flows to/from the authorities
- * over this entity's accounts. A summary (gezahlt · erstattet · Netto), an internal-reserve banner,
- * then one expander per tax type (USt/GewSt/ESt/Sonstige) revealing the individual bookings.
- * Pure store (see presenters/steuer.ts `loadSteuerkonto`) — a fast synchronous load.
+ * <BhSteuerkontoView> — what really went to the tax office and came back over this entity's accounts:
+ * the sums, a note about money that only moved to the tax sub-account, and one row per kind of tax that
+ * unfolds into its bookings.
  */
 
 import Adw from '@girs/adw-1';
-import type Gtk from '@girs/gtk-4.0';
 import GObject from '@girs/gobject-2.0';
+import type Gtk from '@girs/gtk-4.0';
 
-import Template from './steuerkonto-view.blp?template';
+import { deDate, eur } from '../../../core/lib/format.ts';
 import { loadSteuerkonto, type SteuerkontoReport } from '../../../core/presenters/steuer.ts';
 import { appSession } from '../data/session.ts';
 import type { AppEntity } from '../entities.ts';
-import { deDate, eur } from '../../../core/lib/format.ts';
-import { GroupRows, LoadToken, amountLabel, loadIntoStack, markup } from './util.ts';
 import { _, _n, fmt } from '../i18n.ts';
+import { BhAmountExpanderRow } from './amount-expander-row.ts';
+import { BhAmountRow } from './amount-row.ts';
+import Template from './steuerkonto-view.blp?template';
+import { GroupRows, LoadToken, loadIntoStack } from './util.ts';
+
+type Group = SteuerkontoReport['groups'][number];
 
 export class BhSteuerkontoView extends Adw.Bin {
     declare private _stack: Gtk.Stack;
     declare private _error_page: Adw.StatusPage;
     declare private _reserve_banner: Adw.Banner;
     declare private _summary_group: Adw.PreferencesGroup;
+    declare private _paid: BhAmountRow;
+    declare private _refunded: BhAmountRow;
+    declare private _net: BhAmountRow;
     declare private _list_group: Adw.PreferencesGroup;
+    declare private _nothing: Adw.ActionRow;
 
     static {
         GObject.registerClass(
             {
                 GTypeName: 'BhSteuerkontoView',
                 Template,
-                InternalChildren: ['stack', 'error_page', 'reserve_banner', 'summary_group', 'list_group'],
+                InternalChildren: [
+                    'stack',
+                    'error_page',
+                    'reserve_banner',
+                    'summary_group',
+                    'paid',
+                    'refunded',
+                    'net',
+                    'list_group',
+                    'nothing',
+                ],
             },
             this,
         );
     }
 
     private readonly token = new LoadToken();
-    private readonly summary: GroupRows;
     private readonly list: GroupRows;
 
     constructor() {
         super();
-        this.summary = new GroupRows(this._summary_group);
         this.list = new GroupRows(this._list_group);
     }
 
@@ -68,76 +81,59 @@ export class BhSteuerkontoView extends Adw.Bin {
         }
     }
 
-    private fillBanner(r: SteuerkontoReport): void {
-        const n = r.internalReserve.count;
-        if (n > 0) {
-            this._reserve_banner.set_title(
-                fmt(
-                    _n(
-                        '{n} internal transfer to the tax sub-account · {amount}',
-                        '{n} internal transfers to the tax sub-account · {amount}',
-                        n,
-                    ),
-                    { n, amount: eur(r.internalReserve.out) },
+    private fillBanner({ internalReserve: { count: n, out } }: SteuerkontoReport): void {
+        this._reserve_banner.set_revealed(n > 0);
+        if (n === 0) return;
+        this._reserve_banner.set_title(
+            fmt(
+                _n(
+                    '{n} internal transfer to the tax sub-account · {amount}',
+                    '{n} internal transfers to the tax sub-account · {amount}',
+                    n,
                 ),
-            );
-            this._reserve_banner.set_revealed(true);
-        } else {
-            this._reserve_banner.set_revealed(false);
-        }
+                { n, amount: eur(out) },
+            ),
+        );
     }
 
-    private fillSummary(r: SteuerkontoReport): void {
-        this.summary.clear();
-        this._summary_group.set_title(fmt(_('Tax payments {year}'), { year: r.year }));
-        const gezahlt = r.groups.reduce((s, g) => s + g.gezahlt, 0);
-        const erstattet = r.groups.reduce((s, g) => s + g.erstattet, 0);
-        const netto = r.groups.reduce((s, g) => s + g.netto, 0);
-
-        const add = (title: string, value: string, accent?: 'success' | 'error', heading?: boolean) => {
-            this.summary.add(new Adw.ActionRow({ title })).add_suffix(amountLabel(value, { accent, heading }));
-        };
-        add(_('paid to the Finanzamt'), eur(gezahlt));
-        add(_('refunded'), eur(erstattet));
-        add(_('Net'), eur(netto), netto >= 0 ? 'success' : 'error', true);
+    private fillSummary({ year, groups }: SteuerkontoReport): void {
+        const sum = (of: (g: Group) => number): number => groups.reduce((total, g) => total + of(g), 0);
+        const net = sum((g) => g.netto);
+        this._summary_group.set_title(fmt(_('Tax payments {year}'), { year }));
+        this._paid.fill({}, eur(sum((g) => g.gezahlt)));
+        this._refunded.fill({}, eur(sum((g) => g.erstattet)));
+        this._net.fill({}, eur(net), net >= 0 ? 'success' : 'error', 'heading');
     }
 
     private fillGroups(r: SteuerkontoReport): void {
-        this.list.clear();
-        if (r.groups.length === 0) {
-            this.list.add(new Adw.ActionRow({ title: _('No tax payments found') }));
-            return;
-        }
-        for (const g of r.groups) {
-            const entityLabel = r.entities[g.entity] ?? g.entity;
-            const expander = this.list.add(
-                new Adw.ExpanderRow({
-                    title: markup(g.art),
-                    subtitle: markup(
-                        [
-                            entityLabel,
-                            fmt(_n('{n} booking', '{n} bookings', g.items.length), { n: g.items.length }),
-                            fmt(_('paid {amount}'), { amount: eur(g.gezahlt) }),
-                            fmt(_('refunded {amount}'), { amount: eur(g.erstattet) }),
-                        ].join(' · '),
-                    ),
-                }),
+        this._nothing.set_visible(r.groups.length === 0);
+        this.list.fill(r.groups.map((g) => this.groupRow(g, r.entities[g.entity] ?? g.entity)));
+    }
+
+    private groupRow(g: Group, entity: string): BhAmountExpanderRow {
+        const facts = [
+            entity,
+            fmt(_n('{n} booking', '{n} bookings', g.items.length), { n: g.items.length }),
+            fmt(_('paid {amount}'), { amount: eur(g.gezahlt) }),
+            fmt(_('refunded {amount}'), { amount: eur(g.erstattet) }),
+        ];
+        const row = new BhAmountExpanderRow(
+            { title: g.art, subtitle: facts.join(' · ') },
+            eur(g.netto),
+            g.netto >= 0 ? 'success' : 'error',
+            'heading',
+        );
+        for (const it of g.items) {
+            const when = [deDate(it.bookingDate)];
+            if (it.bezugsjahr) when.push(fmt(_('reference {year}'), { year: it.bezugsjahr }));
+            row.add_row(
+                new BhAmountRow().fill(
+                    { title: it.counterparty?.trim() || it.purpose?.trim() || g.art, subtitle: when.join('  ·  ') },
+                    eur(it.amount),
+                    it.amount < 0 ? 'error' : 'success',
+                ),
             );
-            expander.add_action(
-                amountLabel(eur(g.netto), { accent: g.netto >= 0 ? 'success' : 'error', heading: true }),
-            );
-            for (const it of g.items) {
-                const sub = [
-                    deDate(it.bookingDate),
-                    it.bezugsjahr ? fmt(_('reference {year}'), { year: it.bezugsjahr }) : null,
-                ].filter(Boolean);
-                const row = new Adw.ActionRow({
-                    title: markup(it.counterparty?.trim() || it.purpose?.trim() || g.art),
-                    subtitle: markup(sub.join('  ·  ')),
-                });
-                row.add_suffix(amountLabel(eur(it.amount), { accent: it.amount < 0 ? 'error' : 'success' }));
-                expander.add_row(row);
-            }
         }
+        return row;
     }
 }

@@ -14,6 +14,7 @@ import { describe, expect, it } from '@gjsify/unit';
 import { existsSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
 
 import { openLedger } from '@steuererklaerung/store';
 
@@ -53,6 +54,23 @@ export default async () => {
                 expect(Number(pragma(db, 'busy_timeout'))).toBe(5000);
             } finally {
                 db.close();
+                rmSync(dir, { recursive: true, force: true });
+            }
+        });
+
+        await it('waits for another program that is writing already while it opens', async () => {
+            const dir = mkdtempSync(join(tmpdir(), 'bh-ledger-'));
+            const file = join(dir, 'ledger.db');
+            const other = new DatabaseSync(file);
+            try {
+                other.exec('BEGIN EXCLUSIVE');
+                const start = Date.now();
+                expect(() => openLedger(file, 200)).toThrow('locked');
+                expect(Date.now() - start >= 150).toBe(true);
+                other.exec('ROLLBACK');
+                openLedger(file, 200).close();
+            } finally {
+                other.close();
                 rmSync(dir, { recursive: true, force: true });
             }
         });

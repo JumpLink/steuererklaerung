@@ -1,0 +1,119 @@
+using Gtk 4.0;
+using Adw 1;
+
+// Mail an invoice. rechnung-versand-dialog.ts adds the placeholders and the earlier sends.
+template $BhRechnungVersandDialog: Adw.Dialog {
+  title: _("Invoice by email");
+  content-width: 560;
+  content-height: 900;
+
+  child: Adw.ToolbarView {
+    [top]
+    Adw.HeaderBar {}
+
+    content: Adw.PreferencesPage {
+      Adw.PreferencesGroup account_group {
+        title: _("Sending account");
+
+        // The sender is what a person typed in the settings, never markup.
+        Adw.ActionRow sender {
+          use-markup: false;
+        }
+
+        Adw.ActionRow no_account {
+          subtitle: _("Settings → Connections → Email sending");
+
+          [suffix]
+          Gtk.Button {
+            label: _("Set up sending account");
+            valign: center;
+            clicked => $_onSetUpAccount();
+
+            styles [
+              "suggested-action",
+            ]
+          }
+        }
+      }
+
+      Adw.PreferencesGroup message_group {
+        title: _("Message");
+
+        Adw.ComboRow mail_template {
+          title: _("Template");
+          notify::selected => $_onTemplateChosen();
+        }
+
+        Adw.EntryRow recipient {
+          title: _("Recipient");
+        }
+
+        Adw.EntryRow subject {
+          title: _("Subject");
+          changed => $_onEdited();
+
+          Gtk.EventControllerFocus {
+            enter => $_onSubjectFocus();
+          }
+        }
+
+        Gtk.Frame {
+          child: Gtk.ScrolledWindow {
+            hscrollbar-policy: never;
+            min-content-height: 200;
+
+            child: Gtk.TextView text_view {
+              wrap-mode: word_char;
+              top-margin: 8;
+              bottom-margin: 8;
+              left-margin: 12;
+              right-margin: 12;
+
+              buffer: Gtk.TextBuffer text {
+                changed => $_onEdited();
+              };
+
+              Gtk.EventControllerFocus {
+                enter => $_onTextFocus();
+              }
+            };
+          };
+        }
+      }
+
+      Adw.PreferencesGroup {
+        Adw.ActionRow warning {
+          title: _("Note");
+          visible: false;
+
+          styles [
+            "error",
+          ]
+        }
+      }
+
+      Adw.PreferencesGroup {
+        Adw.ExpanderRow placeholders {
+          title: _("Placeholders");
+          subtitle: _("A click inserts the placeholder at the cursor");
+        }
+      }
+
+      Adw.PreferencesGroup history_group {
+        title: _("Previous sends");
+        visible: false;
+      }
+
+      Adw.PreferencesGroup {
+        Adw.ButtonRow preview {
+          title: _("Preview and send …");
+          activated => $_onPreviewAndSend();
+
+          styles [
+            "suggested-action",
+          ]
+        }
+      }
+    };
+  };
+}

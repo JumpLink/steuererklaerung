@@ -1,0 +1,84 @@
+using Gtk 4.0;
+using Adw 1;
+
+// The BWA month by month, twice, because it is wider than most windows. On a desktop the whole table
+// scrolls. On a phone the names stay where they are, only the months scroll, and a row of buttons
+// jumps to one. bwa-matrix.ts writes the cells, whose number comes from the data.
+template $BhBwaMatrix: Adw.Bin {
+  child: Gtk.Box {
+    orientation: vertical;
+
+    Gtk.ScrolledWindow wide {
+      hscrollbar-policy: automatic;
+      vscrollbar-policy: never;
+      propagate-natural-width: false;
+
+      child: Adw.Bin {
+        styles [
+          "card",
+        ]
+
+        child: Gtk.Grid table {
+          column-spacing: 24;
+          row-spacing: 8;
+          margin-top: 12;
+          margin-bottom: 12;
+          margin-start: 12;
+          margin-end: 12;
+        };
+      };
+    }
+
+    Gtk.Box phone {
+      orientation: vertical;
+      spacing: 12;
+      visible: false;
+
+      $BhFilterChips chips {}
+
+      Gtk.Box {
+        orientation: vertical;
+
+        styles [
+          "card",
+        ]
+
+        Gtk.Box {
+          Gtk.Grid items {
+            row-homogeneous: true;
+            row-spacing: 8;
+            margin-top: 12;
+            margin-bottom: 12;
+            margin-start: 12;
+          }
+
+          Gtk.ScrolledWindow scroller {
+            hscrollbar-policy: automatic;
+            vscrollbar-policy: never;
+            propagate-natural-width: false;
+            hexpand: true;
+
+            child: Gtk.Grid months {
+              row-homogeneous: true;
+              column-homogeneous: true;
+              column-spacing: 24;
+              row-spacing: 8;
+              margin-top: 12;
+              margin-bottom: 12;
+              margin-end: 12;
+            };
+          }
+        }
+      }
+    }
+  };
+}
+
+// The names and the months are two tables side by side; their rows have to keep level.
+Gtk.SizeGroup {
+  mode: vertical;
+  widgets [
+    items,
+    scroller,
+  ]
+}

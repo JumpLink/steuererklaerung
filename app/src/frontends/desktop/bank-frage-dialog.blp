@@ -1,0 +1,33 @@
+using Gtk 4.0;
+using Adw 1;
+// One question of the bank: a TAN or the PIN (fints-interaction.ts).
+template $BhBankFrageDialog: Adw.AlertDialog {
+  default-response: "ok";
+  close-response: "cancel";
+
+  responses [
+    cancel: _("Cancel"),
+    ok: _("Send") suggested,
+  ]
+
+  extra-child: Gtk.Box {
+    margin-top: 8;
+    margin-bottom: 8;
+    margin-start: 8;
+    margin-end: 8;
+
+    Gtk.Entry tan {
+      hexpand: true;
+      input-purpose: digits;
+      placeholder-text: "TAN";
+      activates-default: true;
+    }
+
+    Gtk.PasswordEntry pin {
+      hexpand: true;
+      show-peek-icon: true;
+      activates-default: true;
+      visible: false;
+    }
+  };
+}

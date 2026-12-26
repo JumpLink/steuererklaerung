@@ -24,7 +24,6 @@ import { entityNames } from '../../../core/actions/steuerzahlungen.ts';
 import { runAction } from '../../../core/commands/catalog/run.ts';
 import type { DmsDocument } from '../../../core/presenters/belege.ts';
 import type { AppEntity } from '../entities.ts';
-import { markup } from './util.ts';
 import { _, _n, fmt } from '../i18n.ts';
 import { errorText } from '../error-text.ts';
 
@@ -211,7 +210,7 @@ export function presentUploadFailures(parent: Gtk.Widget, outcome: UploadOutcome
     const lines = outcome.failed.map((f) => `• ${f.filename}: ${f.reason}`).join('\n');
     const dialog = new Adw.AlertDialog({
         heading: outcome.stored > 0 ? _('Not all receipts could be saved') : _('Receipt could not be saved'),
-        body: markup(lines),
+        body: lines,
     });
     dialog.add_response('close', _('Close'));
     dialog.present(parent);

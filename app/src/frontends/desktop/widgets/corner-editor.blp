@@ -1,0 +1,32 @@
+using Gtk 4.0;
+// A photo with the four corners of the paper on it (corner-editor.ts). The room around the photo is
+// EDGE there, so that a corner at its edge can still be taken.
+template $BhCornerEditor: Gtk.Overlay {
+  vexpand: true;
+  hexpand: true;
+
+  child: Gtk.Picture picture {
+    content-fit: contain;
+    can-shrink: true;
+    margin-top: 16;
+    margin-bottom: 16;
+    margin-start: 16;
+    margin-end: 16;
+  };
+
+  [overlay]
+  Gtk.DrawingArea area {
+    focusable: true;
+    tooltip-text: _("Drag the corners onto the corners of the paper");
+    notify::has-focus => $_onFocus();
+
+    Gtk.GestureDrag {
+      drag-begin => $_onDragBegin();
+      drag-update => $_onDragUpdate();
+    }
+
+    Gtk.EventControllerKey {
+      key-pressed => $_onKeyPressed();
+    }
+  }
+}

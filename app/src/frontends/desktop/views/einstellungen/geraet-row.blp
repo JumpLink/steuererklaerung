@@ -1,0 +1,34 @@
+using Gtk 4.0;
+using Adw 1;
+// Another device of the person, and what can be done about it.
+template $BhGeraetRow: Adw.ExpanderRow {
+  use-markup: false;
+
+  Adw.EntryRow device_name {
+    title: _("Name");
+    show-apply-button: true;
+    apply => $_onRename();
+  }
+
+  Adw.EntryRow address {
+    title: _("Further address (host:port)");
+    tooltip-text: _("For a VPN or a port forward. In the same network the devices find each other.");
+    show-apply-button: true;
+    apply => $_onAddAddress();
+  }
+
+  // Its known addresses go here, in front of the rows below.
+  Adw.ButtonRow join {
+    title: _("Use the data of this device …");
+    activated => $_onJoin();
+  }
+
+  Adw.ButtonRow revoke {
+    title: _("Revoke …");
+    activated => $_onRevoke();
+
+    styles [
+      "destructive-action",
+    ]
+  }
+}

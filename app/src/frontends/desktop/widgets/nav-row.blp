@@ -1,0 +1,22 @@
+using Gtk 4.0;
+using Adw 1;
+// One row of the sidebar: icon, title, subtitle and the open work of the view.
+template $BhNavRow: Adw.ActionRow {
+  activatable: true;
+
+  [prefix]
+  Gtk.Image icon {}
+
+  // Numbers only (docs/app/mobile-layout.md): the count's meaning is the row's own subtitle.
+
+  [suffix]
+  Gtk.Label badge {
+    visible: false;
+    valign: center;
+
+    styles [
+      "numeric",
+      "dim-label",
+    ]
+  }
+}

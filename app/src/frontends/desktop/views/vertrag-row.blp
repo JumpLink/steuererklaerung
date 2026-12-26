@@ -1,0 +1,55 @@
+using Gtk 4.0;
+using Adw 1;
+
+// One contract: what it costs a month, and what wants a look.
+template $BhVertragRow: Adw.ActionRow {
+  use-markup: false;
+  subtitle-lines: 2;
+  activatable: true;
+
+  [suffix]
+  Adw.WrapBox cluster {
+    child-spacing: 6;
+    line-spacing: 6;
+    align: 1;
+    valign: center;
+
+    Gtk.Label amount {
+      valign: center;
+
+      styles [
+        "numeric",
+      ]
+    }
+
+    // Its words are in the subtitle; here it only carries the colour.
+    Gtk.Image finding {
+      icon-name: "dialog-warning-symbolic";
+    }
+
+    Gtk.Label deadline {
+      valign: center;
+
+      styles [
+        "caption",
+      ]
+    }
+
+    Gtk.Label status {
+      valign: center;
+
+      styles [
+        "caption",
+      ]
+    }
+  }
+
+  [suffix]
+  Gtk.Image {
+    icon-name: "go-next-symbolic";
+
+    styles [
+      "dim-label",
+    ]
+  }
+}

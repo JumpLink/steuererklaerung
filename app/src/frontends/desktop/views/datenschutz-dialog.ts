@@ -11,10 +11,11 @@
 
 import Adw from '@girs/adw-1';
 import Gio from '@girs/gio-2.0';
+import GObject from '@girs/gobject-2.0';
 import Gtk from '@girs/gtk-4.0';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { getEricStatus } from '../../../core/actions/elster/eric-status.ts';
+import { getEricStatus, type EricStatus } from '../../../core/actions/elster/eric-status.ts';
 import {
     PRIVACY_NOTICE_VERSION,
     backupNoticeText,
@@ -26,74 +27,71 @@ import { runAction } from '../../../core/commands/catalog/run.ts';
 import { fmt } from '../../../core/lib/i18n.ts';
 import { displayPath } from '../../../core/paths.ts';
 import { _ } from '../i18n.ts';
+import Template from './datenschutz-dialog.blp?template';
 
 /** The official page the same letter is published on (fallback when no `lizenz.pdf` is on disk). */
 const ELSTER_DEVELOPER_URL = 'https://www.elster.de/elsterweb/entwickler';
 
-/** True when the notice is (now) confirmed; false when the person cancelled. */
-export async function ensurePrivacyAck(parent: Gtk.Widget): Promise<boolean> {
-    if (isPrivacyAcknowledged()) return true;
-    const status = await getEricStatus();
-    const letter = join(status.ericHome, 'lizenz.pdf');
-    const hasLetter = existsSync(letter);
+export class BhDatenschutzDialog extends Adw.AlertDialog {
+    static {
+        GObject.registerClass(
+            {
+                GTypeName: 'BhDatenschutzDialog',
+                Template,
+                InternalChildren: ['log_note', 'backup_note', 'open_button', 'read_check'],
+            },
+            this,
+        );
+    }
 
-    const dlg = new Adw.AlertDialog({
-        heading: _('Privacy notice for ELSTER transmissions'),
-        body: privacyNoticeText(),
-    });
-    // The notice is long; AlertDialog scrolls its body, but the extra child sits below it, so keep
-    // that part compact.
-    const box = new Gtk.Box({ orientation: Gtk.Orientation.VERTICAL, spacing: 12, margin_top: 6 });
+    declare private _log_note: Gtk.Label;
+    declare private _backup_note: Gtk.Label;
+    declare private _open_button: Gtk.Button;
+    declare private _read_check: Gtk.CheckButton;
 
-    const logNote = new Gtk.Label({
-        label: fmt(logFileNoticeText(), { path: displayPath(status.logPath) }),
-        wrap: true,
-        xalign: 0,
-        selectable: true,
-    });
-    logNote.add_css_class('dim-label');
-    box.append(logNote);
+    private readonly letter: string;
+    private readonly hasLetter: boolean;
 
-    const backupNote = new Gtk.Label({ label: backupNoticeText(), wrap: true, xalign: 0 });
-    box.append(backupNote);
+    constructor(status: EricStatus) {
+        super();
+        this.letter = join(status.ericHome, 'lizenz.pdf');
+        this.hasLetter = existsSync(this.letter);
+        this.set_body(privacyNoticeText());
+        this._log_note.set_label(fmt(logFileNoticeText(), { path: displayPath(status.logPath) }));
+        this._backup_note.set_label(backupNoticeText());
+        if (!this.hasLetter) this._open_button.set_label(_('Open the privacy letter on elster.de'));
+    }
 
-    const open = new Gtk.Button({
-        label: hasLetter ? _('Open the full privacy letter (PDF)') : _('Open the privacy letter on elster.de'),
-        halign: Gtk.Align.START,
-    });
-    open.connect('clicked', () => {
-        const root = parent.get_root() as Gtk.Window | null;
-        if (hasLetter) {
-            new Gtk.FileLauncher({ file: Gio.File.new_for_path(letter) }).launch(root, null, () => {});
+    /** Ask, and record the confirmation. True when it was given. */
+    ask(parent: Gtk.Widget): Promise<boolean> {
+        return new Promise((resolve) => {
+            this.choose(parent, null, (_src, res) => {
+                const confirmed = this.choose_finish(res) === 'confirm';
+                if (confirmed) {
+                    const version = String(PRIVACY_NOTICE_VERSION);
+                    void runAction('acknowledge_privacy', { version }, { origin: 'desktop' });
+                }
+                resolve(confirmed);
+            });
+        });
+    }
+
+    private _onOpen(): void {
+        const root = this.get_root() as Gtk.Window | null;
+        if (this.hasLetter) {
+            new Gtk.FileLauncher({ file: Gio.File.new_for_path(this.letter) }).launch(root, null, () => {});
         } else {
             new Gtk.UriLauncher({ uri: ELSTER_DEVELOPER_URL }).launch(root, null, () => {});
         }
-    });
-    box.append(open);
+    }
 
-    const check = new Gtk.CheckButton({ label: _('I have read the privacy notice and the privacy letter.') });
-    box.append(check);
-    dlg.set_extra_child(box);
+    private _onRead(): void {
+        this.set_response_enabled('confirm', this._read_check.get_active());
+    }
+}
 
-    dlg.add_response('cancel', _('Cancel'));
-    dlg.add_response('confirm', _('Confirm'));
-    dlg.set_response_appearance('confirm', Adw.ResponseAppearance.SUGGESTED);
-    dlg.set_response_enabled('confirm', false);
-    dlg.set_close_response('cancel');
-    dlg.set_default_response('cancel');
-    check.connect('toggled', () => dlg.set_response_enabled('confirm', check.get_active()));
-
-    return new Promise((resolve) => {
-        dlg.choose(parent, null, (_src, res) => {
-            const confirmed = dlg.choose_finish(res) === 'confirm';
-            if (confirmed) {
-                void runAction(
-                    'acknowledge_privacy',
-                    { version: String(PRIVACY_NOTICE_VERSION) },
-                    { origin: 'desktop' },
-                );
-            }
-            resolve(confirmed);
-        });
-    });
+/** True when the notice is (now) confirmed; false when the person cancelled. */
+export async function ensurePrivacyAck(parent: Gtk.Widget): Promise<boolean> {
+    if (isPrivacyAcknowledged()) return true;
+    return new BhDatenschutzDialog(await getEricStatus()).ask(parent);
 }

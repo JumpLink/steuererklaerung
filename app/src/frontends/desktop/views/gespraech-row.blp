@@ -1,0 +1,19 @@
+using Gtk 4.0;
+using Adw 1;
+// One stored conversation: open it, or delete it.
+template $BhGespraechRow: Adw.ActionRow {
+  use-markup: false;
+  title-lines: 2;
+
+  [suffix]
+  Gtk.Button {
+    icon-name: "user-trash-symbolic";
+    tooltip-text: _("Delete conversation");
+    valign: center;
+    clicked => $_onDelete();
+
+    styles [
+      "flat",
+    ]
+  }
+}

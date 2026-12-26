@@ -10,11 +10,11 @@ die in das ausgelieferte Bundle eingebunden wird, mit Version und Lizenz.
   @gjsify/web-worker@0.64.74 — MIT
   @gjsify/webcrypto@0.64.74 — MIT
   @hono/node-server@2.1.4 — MIT
-  @lotsman/core@0.9.1 — LGPL-3.0-or-later  [eigenes Paket, LGPL-3.0-or-later, Quelltext öffentlich]
+  @lotsman/core@0.9.2 — LGPL-3.0-or-later  [eigenes Paket, LGPL-3.0-or-later, Quelltext öffentlich]
       Vom selben Autor, unverändert eingebunden. Der vollständige Quelltext dieses Programms samt Build-Anweisung ist öffentlich; die Bibliothek lässt sich also ersetzen und neu bauen.
-  @lotsman/session@0.9.1 — LGPL-3.0-or-later  [eigenes Paket, LGPL-3.0-or-later, Quelltext öffentlich]
+  @lotsman/session@0.9.2 — LGPL-3.0-or-later  [eigenes Paket, LGPL-3.0-or-later, Quelltext öffentlich]
       Vom selben Autor, unverändert eingebunden. Der vollständige Quelltext dieses Programms samt Build-Anweisung ist öffentlich; die Bibliothek lässt sich also ersetzen und neu bauen.
-  @lotsman/widget@0.9.1 — LGPL-3.0-or-later  [eigenes Paket, LGPL-3.0-or-later, Quelltext öffentlich]
+  @lotsman/widget@0.9.2 — LGPL-3.0-or-later  [eigenes Paket, LGPL-3.0-or-later, Quelltext öffentlich]
       Vom selben Autor, unverändert eingebunden. Der vollständige Quelltext dieses Programms samt Build-Anweisung ist öffentlich; die Bibliothek lässt sich also ersetzen und neu bauen.
   @modelcontextprotocol/sdk@1.32.2 — MIT
   @steuererklaerung/charts@0.1.0 — LGPL-3.0-or-later  [eigenes Paket, LGPL-3.0-or-later, Quelltext öffentlich]

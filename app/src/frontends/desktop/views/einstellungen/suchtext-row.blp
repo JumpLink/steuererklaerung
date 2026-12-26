@@ -1,0 +1,18 @@
+using Gtk 4.0;
+using Adw 1;
+// One text that is looked for in the payment reference.
+template $BhSuchtextRow: Adw.EntryRow {
+  title: _("Text in the payment reference");
+
+  [suffix]
+  Gtk.Button {
+    icon-name: "user-trash-symbolic";
+    tooltip-text: _("Remove entry — changes the classification of years already booked");
+    valign: center;
+    clicked => $_onRemove();
+
+    styles [
+      "flat",
+    ]
+  }
+}

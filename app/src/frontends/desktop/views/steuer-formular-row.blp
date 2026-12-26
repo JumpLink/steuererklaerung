@@ -1,0 +1,25 @@
+using Gtk 4.0;
+using Adw 1;
+// One form of the return with its main figures. Its check sheet is what a person types off in Mein ELSTER.
+template $BhSteuerFormularRow: Adw.ActionRow {
+  use-markup: false;
+
+  [suffix]
+  Gtk.Button save {
+    icon-name: "document-save-symbolic";
+    tooltip-text: _("Save check data sheet as PDF");
+    valign: center;
+    clicked => $_onSave();
+
+    styles [
+      "flat",
+    ]
+  }
+
+  [suffix]
+  Gtk.Label blocked {
+    styles [
+      "dim-label",
+    ]
+  }
+}

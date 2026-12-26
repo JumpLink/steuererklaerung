@@ -1,0 +1,191 @@
+using Gtk 4.0;
+using Adw 1;
+
+// One recurring schedule. The line items are added in wiederkehrend-dialog.ts, four rows for each.
+template $BhWiederkehrendDialog: Adw.Dialog {
+  content-width: 640;
+  content-height: 720;
+
+  child: Adw.ToolbarView {
+    [top]
+    Adw.HeaderBar {}
+
+    content: Gtk.ScrolledWindow {
+      hexpand: true;
+      vexpand: true;
+
+      child: Adw.PreferencesPage {
+        Adw.PreferencesGroup {
+          Adw.Banner banner {
+            revealed: false;
+          }
+        }
+
+        Adw.PreferencesGroup {
+          title: _("Customer");
+
+          Adw.EntryRow customer {
+            title: _("Customer");
+          }
+
+          Adw.ComboRow contact {
+            title: _("Customer contact");
+          }
+
+          Adw.ComboRow project {
+            title: _("Project");
+          }
+
+          Adw.ComboRow mail_template {
+            title: _("Mail template");
+            subtitle: _("Picks the text used when the invoice is mailed; empty = the project’s or the entity’s default");
+          }
+
+          Adw.EntryRow email {
+            title: _("Email (for the reminder)");
+          }
+
+          Adw.EntryRow description {
+            title: _("Designation");
+          }
+
+          Adw.EntryRow notes {
+            title: _("Note (internal only)");
+          }
+        }
+
+        Adw.PreferencesGroup {
+          title: _("Period");
+          description: _("The period the NEXT invoice covers. After that it moves on automatically.");
+
+          Adw.ComboRow interval {
+            title: _("Rhythm");
+
+            // The months behind them: INTERVALS in wiederkehrend-dialog.ts.
+            model: Gtk.StringList {
+              strings [
+                _("monthly"),
+                _("quarterly"),
+                _("half-yearly"),
+                _("yearly"),
+              ]
+            };
+          }
+
+          Adw.EntryRow start {
+            title: _("Next period from (YYYY-MM-DD)");
+          }
+
+          Adw.EntryRow end {
+            title: _("until (YYYY-MM-DD)");
+          }
+        }
+
+        Adw.PreferencesGroup items_group {
+          title: _("Line items");
+          description: _("Net per unit; VAT is added when the invoice is issued.");
+        }
+
+        Adw.PreferencesGroup letter_group {
+          title: _("Cover letter");
+
+          Adw.ComboRow formality {
+            title: _("Form of address");
+
+            model: Gtk.StringList {
+              strings [
+                "Du",
+                "Sie",
+              ]
+            };
+          }
+
+          Adw.EntryRow greeting {
+            title: _("Salutation in the contract (e.g. “Silke”; the project takes precedence)");
+          }
+
+          Adw.EntryRow closing {
+            title: _("Sign-off (empty = the entity’s default)");
+          }
+
+          Gtk.ScrolledWindow {
+            min-content-height: 140;
+            has-frame: true;
+
+            child: Gtk.TextView header_view {
+              wrap-mode: word_char;
+              top-margin: 8;
+              bottom-margin: 8;
+              left-margin: 8;
+              right-margin: 8;
+            };
+          }
+
+          Gtk.Box {
+            orientation: vertical;
+            spacing: 4;
+            margin-top: 12;
+
+            Gtk.Label {
+              label: _("Preview");
+              xalign: 0;
+
+              styles [
+                "heading",
+              ]
+            }
+
+            Gtk.Label addressed {
+              wrap: true;
+              xalign: 0;
+
+              styles [
+                "caption",
+              ]
+            }
+
+            Gtk.Label preview {
+              wrap: true;
+              selectable: true;
+              xalign: 0;
+              yalign: 0;
+
+              styles [
+                "dim-label",
+              ]
+            }
+          }
+        }
+      };
+    };
+
+    [bottom]
+    Gtk.Box {
+      halign: end;
+      spacing: 8;
+      margin-top: 10;
+      margin-bottom: 12;
+      margin-start: 12;
+      margin-end: 12;
+
+      Gtk.Button {
+        label: _("Add line item");
+        clicked => $_onAddItem();
+
+        styles [
+          "pill",
+        ]
+      }
+
+      Gtk.Button {
+        label: _("Save");
+        clicked => $_onSave();
+
+        styles [
+          "suggested-action",
+          "pill",
+        ]
+      }
+    }
+  };
+}

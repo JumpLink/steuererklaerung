@@ -1,0 +1,20 @@
+using Gtk 4.0;
+using Adw 1;
+
+// How to connect an external agent, one group per program (mcp-client-group.blp).
+template $BhMcpClientsDialog: Adw.Dialog {
+  title: _("Connect an external agent");
+  content-width: 680;
+  content-height: 760;
+
+  child: Adw.ToolbarView {
+    [top]
+    Adw.HeaderBar {}
+
+    content: Adw.PreferencesPage page {
+      Adw.PreferencesGroup {
+        description: _("The agent starts the MCP server itself. Turn on “MCP server for external agents” first; writing tools stay off unless you allow them. Restart the agent after changing its config.");
+      }
+    };
+  };
+}

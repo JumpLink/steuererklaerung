@@ -1,0 +1,12 @@
+using Gtk 4.0;
+using Adw 1;
+// One figure checked against another way to compute it.
+template $BhGegenpruefungRow: Adw.ActionRow {
+  use-markup: false;
+  subtitle-lines: 0;
+
+  [prefix]
+  Gtk.Label glyph {
+    valign: center;
+  }
+}

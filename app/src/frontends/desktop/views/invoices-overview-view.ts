@@ -7,7 +7,7 @@
  */
 
 import Adw from '@girs/adw-1';
-import Gtk from '@girs/gtk-4.0';
+import type Gtk from '@girs/gtk-4.0';
 import GObject from '@girs/gobject-2.0';
 
 import Template from './invoices-overview-view.blp?template';
@@ -27,9 +27,15 @@ import { localDay } from '../../../core/lib/dates.ts';
 import { deDate, eur } from '../../../core/lib/format.ts';
 import { _, _n, _p, fmt } from '../i18n.ts';
 import type { AppEntity } from '../entities.ts';
-import { type NavViewId, navigateTo } from '../nav.ts';
+import { navigateTo } from '../nav.ts';
 import { BhRechnungDetailDialog } from './rechnung-detail-dialog.ts';
-import { LoadToken, amountLabel, applyScrollHook, emptyState, kpiFlow, loadIntoStack, markup } from './util.ts';
+import { GroupRows, LoadToken, applyScrollHook, loadIntoStack, markup } from './util.ts';
+import { BhAmountNextRow } from './amount-next-row.ts';
+import type { Kpi } from './kpi-inhalt.ts';
+import './kpi-reihe.ts';
+import type { BhKpiReihe } from './kpi-reihe.ts';
+import './leer-hinweis.ts';
+import type { BhLeerHinweis } from './leer-hinweis.ts';
 
 interface Loaded {
     overview: InvoicesOverview;
@@ -68,14 +74,43 @@ export class BhInvoicesOverviewView extends Adw.Bin {
     declare private _stack: Gtk.Stack;
     declare private _error_page: Adw.StatusPage;
     declare private _scroller: Gtk.ScrolledWindow;
-    declare private _content_box: Gtk.Box;
+    declare private _kpis: BhKpiReihe;
+    declare private _unreadable: Adw.PreferencesGroup;
+    declare private _problem: BhLeerHinweis;
+    declare private _never_sent: Adw.PreferencesGroup;
+    declare private _recurring: Adw.PreferencesGroup;
+    declare private _nothing_due: Adw.ActionRow;
+    declare private _later: Adw.ExpanderRow;
+    declare private _to_bill: Adw.PreferencesGroup;
+    declare private _all_billed: Adw.ActionRow;
+    declare private _presumably_paid: Adw.PreferencesGroup;
+    declare private _issued: Adw.PreferencesGroup;
+    declare private _none_open: Adw.ActionRow;
+    declare private _paid: Adw.ExpanderRow;
 
     static {
         GObject.registerClass(
             {
                 GTypeName: 'BhInvoicesOverviewView',
                 Template,
-                InternalChildren: ['stack', 'error_page', 'scroller', 'content_box'],
+                InternalChildren: [
+                    'stack',
+                    'error_page',
+                    'scroller',
+                    'kpis',
+                    'unreadable',
+                    'problem',
+                    'never_sent',
+                    'recurring',
+                    'nothing_due',
+                    'later',
+                    'to_bill',
+                    'all_billed',
+                    'presumably_paid',
+                    'issued',
+                    'none_open',
+                    'paid',
+                ],
             },
             this,
         );
@@ -84,6 +119,24 @@ export class BhInvoicesOverviewView extends Adw.Bin {
     private readonly token = new LoadToken();
     private entity?: AppEntity;
     private list: OutgoingInvoiceSummary[] = [];
+    private readonly neverSent: GroupRows;
+    private readonly recurring: GroupRows;
+    private readonly later: GroupRows;
+    private readonly toBill: GroupRows;
+    private readonly presumablyPaid: GroupRows;
+    private readonly issued: GroupRows;
+    private readonly paid: GroupRows;
+
+    constructor() {
+        super();
+        this.neverSent = new GroupRows(this._never_sent);
+        this.recurring = new GroupRows(this._recurring, [this._nothing_due, this._later]);
+        this.later = new GroupRows(this._later);
+        this.toBill = new GroupRows(this._to_bill);
+        this.presumablyPaid = new GroupRows(this._presumably_paid);
+        this.issued = new GroupRows(this._issued, [this._none_open, this._paid]);
+        this.paid = new GroupRows(this._paid);
+    }
 
     reload(entity: AppEntity): void {
         this.entity = entity;
@@ -109,216 +162,150 @@ export class BhInvoicesOverviewView extends Adw.Bin {
         });
     }
 
-    private render(o: InvoicesOverview): void {
-        for (let c = this._content_box.get_first_child(); c; c = this._content_box.get_first_child())
-            this._content_box.remove(c);
-        this._content_box.append(this.kpis(o));
-        const groups = [
-            o.issued ? this.neverSentGroup(o.issued) : this.unreadableGroup(o.issuedProblem ?? ''),
-            this.recurringGroup(o.recurring),
-            this.toBillGroup(o.unbilled, o.issued?.drafts ?? []),
-            o.issued ? this.presumablyPaidGroup(o.issued) : null,
-            o.issued ? this.issuedGroup(o.issued, o.since) : null,
-        ];
-        for (const g of groups) if (g) this._content_box.append(g);
-    }
-
-    private kpis(o: InvoicesOverview): Gtk.Widget {
-        const t = o.issued?.totals;
-        const seconds = o.unbilled.reduce((s, w) => s + w.seconds, 0);
-        const drafts = o.issued?.drafts.length ?? 0;
-        return kpiFlow([
-            ...(t
-                ? [
-                      {
-                          label: _('No sending recorded'),
-                          value: String(t.neverSent),
-                          accent: t.neverSent ? ('error' as const) : undefined,
-                          sub: _('issued and unpaid'),
-                      },
-                      {
-                          label: _('Overdue'),
-                          value: eur(t.overdue.amount),
-                          accent: t.overdue.count ? ('error' as const) : undefined,
-                          sub: invoiceCount(t.overdue.count),
-                      },
-                      { label: _('Open'), value: eur(t.open.amount), sub: invoiceCount(t.open.count) },
-                  ]
-                : []),
-            {
-                label: _('Still to bill'),
-                value: hours(seconds),
-                sub: fmt(_n('and {n} draft', 'and {n} drafts', drafts), { n: drafts }),
-            },
-        ]);
-    }
-
-    private unreadableGroup(problem: string): Gtk.Widget {
-        const group = new Adw.PreferencesGroup({ title: _('Issued invoices') });
-        group.add(
-            emptyState({
-                icon: 'dialog-warning-symbolic',
-                title: _('Invoices not available'),
-                description: problem,
-                action: { label: _('Try again'), run: () => this.entity && this.reload(this.entity) },
-            }),
-        );
-        return group;
-    }
-
-    private neverSentGroup(issued: IssuedOverview): Gtk.Widget | null {
-        const rows = issued.invoices.filter((i) => i.neverSent);
-        if (rows.length === 0) return null;
-        const group = new Adw.PreferencesGroup({
-            title: _('No sending recorded'),
-            description: markup(
-                issued.sendNote ??
+    private render({ issued, issuedProblem, recurring, unbilled, since }: InvoicesOverview): void {
+        const drafts = issued?.drafts ?? [];
+        this._kpis.fill(this.figures(issued ?? null, unbilled));
+        this._unreadable.set_visible(!issued);
+        this._problem.description = issuedProblem ?? '';
+        this.fillIssued(issued?.invoices ?? [], since);
+        this._issued.set_visible(Boolean(issued));
+        this._never_sent.set_description(
+            markup(
+                issued?.sendNote ??
                     _('Issued and unpaid, but not sent from the app. Check whether the customer has the invoice.'),
             ),
-        });
-        for (const inv of rows) group.add(this.invoiceRow(inv));
-        return group;
+        );
+        this.fillRecurring(recurring);
+        this.toBill.fill([...unbilled.map((w) => this.workRow(w)), ...drafts.map((d) => this.draftRow(d))]);
+        this._all_billed.set_visible(unbilled.length === 0 && drafts.length === 0);
     }
 
-    private presumablyPaidGroup(issued: IssuedOverview): Gtk.Widget | null {
-        const rows = issued.invoices.filter((i) => i.payment === 'presumably_paid');
-        if (rows.length === 0) return null;
-        const group = new Adw.PreferencesGroup({
-            title: _('Presumably already paid'),
-            description: _('The bank shows the full amount, but the invoice still counts as unpaid. Mark it as paid.'),
-        });
-        for (const inv of rows) group.add(this.invoiceRow(inv));
-        return group;
+    private figures(issued: IssuedOverview | null, unbilled: UnbilledWork[]): Kpi[] {
+        const drafts = issued?.drafts.length ?? 0;
+        const toBill: Kpi = {
+            label: _('Still to bill'),
+            value: hours(unbilled.reduce((s, w) => s + w.seconds, 0)),
+            sub: fmt(_n('and {n} draft', 'and {n} drafts', drafts), { n: drafts }),
+        };
+        if (!issued) return [toBill];
+        const { neverSent, overdue, open } = issued.totals;
+        return [
+            {
+                label: _('No sending recorded'),
+                value: String(neverSent),
+                accent: neverSent ? 'error' : undefined,
+                sub: _('issued and unpaid'),
+            },
+            {
+                label: _('Overdue'),
+                value: eur(overdue.amount),
+                accent: overdue.count ? 'error' : undefined,
+                sub: invoiceCount(overdue.count),
+            },
+            { label: _('Open'), value: eur(open.amount), sub: invoiceCount(open.count) },
+            toBill,
+        ];
     }
 
-    private issuedGroup(issued: IssuedOverview, since: string): Gtk.Widget {
-        const group = new Adw.PreferencesGroup({ title: _('Sent and paid') });
-        const open = issued.invoices.filter((i) => !i.neverSent && (i.payment === 'open' || i.payment === 'overdue'));
-        const paid = issued.invoices.filter((i) => i.payment === 'paid');
-        for (const inv of open) group.add(this.invoiceRow(inv));
-        if (open.length === 0)
-            group.add(new Adw.ActionRow({ title: _('No sent invoice is open'), cssClasses: ['dim-label'] }));
-        if (paid.length) {
-            const expander = new Adw.ExpanderRow({
-                title: _p('invoice status', 'Paid'),
-                // markup-ok: a count and a date only
-                subtitle: fmt(_('{invoices} since {date}'), {
-                    invoices: invoiceCount(paid.length),
-                    date: deDate(since),
-                }),
-            });
-            for (const inv of paid) expander.add_row(this.invoiceRow(inv));
-            group.add(expander);
-        }
-        return group;
+    /** Every invoice stands in the one group that says what to do about it. */
+    private fillIssued(invoices: OverviewInvoice[], since: string): void {
+        const rows = (of: (i: OverviewInvoice) => boolean): Gtk.Widget[] =>
+            invoices.filter(of).map((i) => this.invoiceRow(i));
+        const neverSent = rows((i) => i.neverSent);
+        const presumablyPaid = rows((i) => i.payment === 'presumably_paid');
+        const open = rows((i) => !i.neverSent && (i.payment === 'open' || i.payment === 'overdue'));
+        const paid = rows((i) => i.payment === 'paid');
+        this.neverSent.fill(neverSent);
+        this._never_sent.set_visible(neverSent.length > 0);
+        this.presumablyPaid.fill(presumablyPaid);
+        this._presumably_paid.set_visible(presumablyPaid.length > 0);
+        this.issued.fill(open);
+        this._none_open.set_visible(open.length === 0);
+        this.paid.fill(paid);
+        this._paid.set_visible(paid.length > 0);
+        // markup-ok: a count and a date only
+        this._paid.set_subtitle(
+            fmt(_('{invoices} since {date}'), { invoices: invoiceCount(paid.length), date: deDate(since) }),
+        );
     }
 
-    private invoiceRow(inv: OverviewInvoice): Adw.ActionRow {
-        const row = new Adw.ActionRow({
-            title: markup([inv.number ?? _('Without a number'), inv.customer].filter(Boolean).join(' · ')),
-            subtitle: markup([dateText(inv), sendText(inv)].filter(Boolean).join('\n')),
-            subtitleLines: 0,
-        });
-        const amount = inv.outstanding ?? inv.total;
-        if (amount != null)
-            row.add_suffix(amountLabel(eur(amount), { accent: inv.payment === 'overdue' ? 'error' : undefined }));
-        this.opensInvoice(row, inv.id);
-        return row;
-    }
-
-    private opensInvoice(row: Adw.ActionRow, id: string): void {
-        const summary = this.list.find((i) => i.id === id);
-        if (!summary) return;
-        this.leadsOn(row, () => {
-            const { entity } = this;
-            if (!entity) return;
-            const dialog = new BhRechnungDetailDialog();
-            dialog.onChanged = () => this.reload(entity);
-            dialog.open(this, entity, summary, loadCapabilities(entity.id));
-        });
-    }
-
-    private leadsOn(row: Adw.ActionRow, run: () => void): void {
-        row.add_suffix(new Gtk.Image({ iconName: 'go-next-symbolic', cssClasses: ['dim-label'] }));
-        row.set_activatable(true);
-        row.connect('activated', run);
-    }
-
-    private leadsTo(row: Adw.ActionRow, view: NavViewId, tab?: string): void {
-        this.leadsOn(row, () => navigateTo(this, view, tab));
-    }
-
-    private recurringGroup(entries: RecurringDueEntry[]): Gtk.Widget {
-        const group = new Adw.PreferencesGroup({ title: _('Next recurring invoices') });
+    private fillRecurring(entries: RecurringDueEntry[]): void {
         const urgent = entries.filter((e) => e.status !== 'upcoming');
         const planned = entries.filter((e) => e.status === 'upcoming');
-        for (const e of urgent) group.add(this.recurringRow(e));
-        if (urgent.length === 0)
-            group.add(new Adw.ActionRow({ title: _('Nothing is due soon'), cssClasses: ['dim-label'] }));
-        if (planned.length) {
-            const expander = new Adw.ExpanderRow({
-                title: _('Later'),
-                // markup-ok: a count and a date only
-                subtitle: fmt(_n('{n} invoice, on {date}', '{n} invoices, the first on {date}', planned.length), {
-                    n: planned.length,
-                    date: deDate(planned[0].dueDate),
-                }),
-            });
-            for (const e of planned) expander.add_row(this.recurringRow(e));
-            group.add(expander);
-        }
-        return group;
+        this.recurring.fill(urgent.map((e) => this.recurringRow(e)));
+        this._nothing_due.set_visible(urgent.length === 0);
+        this.later.fill(planned.map((e) => this.recurringRow(e)));
+        this._later.set_visible(planned.length > 0);
+        if (planned.length === 0) return;
+        // markup-ok: a count and a date only
+        this._later.set_subtitle(
+            fmt(_n('{n} invoice, on {date}', '{n} invoices, the first on {date}', planned.length), {
+                n: planned.length,
+                date: deDate(planned[0].dueDate),
+            }),
+        );
     }
 
-    private recurringRow(e: RecurringDueEntry): Adw.ActionRow {
+    private invoiceRow(inv: OverviewInvoice): Gtk.Widget {
+        const amount = inv.outstanding ?? inv.total;
+        return new BhAmountNextRow({
+            title: [inv.number ?? _('Without a number'), inv.customer].filter(Boolean).join(' · '),
+            subtitle: [dateText(inv), sendText(inv)].filter(Boolean).join('\n'),
+            amount: amount == null ? undefined : eur(amount),
+            accent: inv.payment === 'overdue' ? 'error' : undefined,
+            open: this.wayToInvoice(inv.id),
+        });
+    }
+
+    private draftRow(d: OverviewDraft): Gtk.Widget {
+        return new BhAmountNextRow({
+            title: [_p('invoice status', 'Draft'), d.customer].filter(Boolean).join(' · '),
+            subtitle: d.issueDate ? deDate(d.issueDate) : '',
+            amount: d.total == null ? undefined : eur(d.total),
+            open: this.wayToInvoice(d.id),
+        });
+    }
+
+    /** How to open an invoice; undefined for one the back-end's own list does not have. */
+    private wayToInvoice(id: string): (() => void) | undefined {
+        const summary = this.list.find((i) => i.id === id);
+        const { entity } = this;
+        if (!summary || !entity) return undefined;
+        return () => {
+            const dialog = new BhRechnungDetailDialog();
+            dialog.onChanged = () => this.reload(entity);
+            dialog.openOver(this, entity, summary, loadCapabilities(entity.id));
+        };
+    }
+
+    private recurringRow(e: RecurringDueEntry): Gtk.Widget {
         const due = fmt(_('due {date}'), { date: deDate(e.dueDate) });
-        const row = new Adw.ActionRow({
-            title: markup([e.customer, e.description || e.domains.join(', ')].filter(Boolean).join(' · ')),
-            subtitle: markup(
-                [
-                    e.status === 'overdue' ? `${due} · ${daysOverdue(-e.daysUntilDue)}` : due,
-                    fmt(_('period {from} – {to}'), { from: deDate(e.period.start), to: deDate(e.period.end) }),
-                ].join('\n'),
-            ),
-            subtitleLines: 0,
+        const overdue = e.status === 'overdue';
+        return new BhAmountNextRow({
+            title: [e.customer, e.description || e.domains.join(', ')].filter(Boolean).join(' · '),
+            subtitle: [
+                overdue ? `${due} · ${daysOverdue(-e.daysUntilDue)}` : due,
+                fmt(_('period {from} – {to}'), { from: deDate(e.period.start), to: deDate(e.period.end) }),
+            ].join('\n'),
+            amount: eur(e.totals.gross),
+            accent: overdue ? 'error' : undefined,
+            open: () => navigateTo(this, 'rechnungen', 'rechnungen'),
         });
-        row.add_suffix(amountLabel(eur(e.totals.gross), { accent: e.status === 'overdue' ? 'error' : undefined }));
-        this.leadsTo(row, 'rechnungen', 'rechnungen');
-        return row;
     }
 
-    private toBillGroup(work: UnbilledWork[], drafts: OverviewDraft[]): Gtk.Widget {
-        const group = new Adw.PreferencesGroup({
-            title: _('Still to bill'),
-            description: _('Recorded time that is on no invoice, and drafts that are not issued yet.'),
+    private workRow(w: UnbilledWork): Gtk.Widget {
+        return new BhAmountNextRow({
+            title: [w.customer ?? _p('receivables', 'No customer'), w.project].filter(Boolean).join(' · '),
+            subtitle: [
+                fmt(_n('{n} time entry', '{n} time entries', w.entries), { n: w.entries }),
+                w.from === w.to ? deDate(w.from) : `${deDate(w.from)} – ${deDate(w.to)}`,
+            ].join(' · '),
+            amount: hours(w.seconds),
+            open: () => navigateTo(this, 'zeiten'),
         });
-        if (work.length === 0 && drafts.length === 0)
-            group.add(new Adw.ActionRow({ title: _('Everything is billed'), cssClasses: ['dim-label'] }));
-        for (const w of work) group.add(this.workRow(w));
-        for (const d of drafts) {
-            const row = new Adw.ActionRow({
-                title: markup([_p('invoice status', 'Draft'), d.customer].filter(Boolean).join(' · ')),
-                subtitle: markup(d.issueDate ? deDate(d.issueDate) : ''),
-            });
-            if (d.total != null) row.add_suffix(amountLabel(eur(d.total)));
-            this.opensInvoice(row, d.id);
-            group.add(row);
-        }
-        return group;
     }
 
-    private workRow(w: UnbilledWork): Adw.ActionRow {
-        const row = new Adw.ActionRow({
-            title: markup([w.customer ?? _p('receivables', 'No customer'), w.project].filter(Boolean).join(' · ')),
-            subtitle: markup(
-                [
-                    fmt(_n('{n} time entry', '{n} time entries', w.entries), { n: w.entries }),
-                    w.from === w.to ? deDate(w.from) : `${deDate(w.from)} – ${deDate(w.to)}`,
-                ].join(' · '),
-            ),
-        });
-        row.add_suffix(amountLabel(hours(w.seconds)));
-        this.leadsTo(row, 'zeiten');
-        return row;
+    private _onTryAgain(): void {
+        if (this.entity) this.reload(this.entity);
     }
 }

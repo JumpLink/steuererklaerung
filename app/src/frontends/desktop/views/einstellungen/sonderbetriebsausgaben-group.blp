@@ -1,0 +1,15 @@
+using Gtk 4.0;
+using Adw 1;
+// The expenses of individual partners.
+template $BhSonderbetriebsausgabenGroup: Adw.PreferencesGroup {
+  title: _("Special partner expenses");
+  description: _("Expenses of individual partners (e.g. a home office).");
+
+  header-suffix: $BhGlossaryHelp help {};
+
+  // The entries go here, in front of the row below.
+  Adw.ButtonRow add {
+    title: _("＋ Add special partner expense");
+    activated => $_onAdd();
+  }
+}

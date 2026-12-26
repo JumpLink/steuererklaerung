@@ -1,0 +1,55 @@
+using Gtk 4.0;
+using Adw 1;
+// How the invoices of an entity are written.
+template $BhRechnungsstellungGroup: Adw.PreferencesGroup {
+  title: _("Invoicing");
+  description: _("How this entity’s outgoing invoices are created.");
+
+  $BhAnschreibenRow letter {
+    title: _("Default cover letter");
+  }
+
+  $BhAnschreibenRow letter_formal {
+    title: _("Default cover letter, formal");
+  }
+
+  Adw.ComboRow provider {
+    title: _("Provider");
+
+    model: Gtk.StringList {
+      strings [
+        "Qonto",
+        _("Self"),
+      ]
+    };
+  }
+
+  Adw.EntryRow iban {
+    title: _("IBAN (for incoming payments)");
+  }
+
+  Adw.SpinRow payment_term {
+    title: _("Payment term (days)");
+
+    adjustment: Gtk.Adjustment {
+      lower: 0;
+      upper: 365;
+      step-increment: 1;
+      page-increment: 10;
+    };
+  }
+
+  Adw.EntryRow number_prefix {
+    title: _("Invoice number prefix");
+  }
+
+  Adw.EntryRow closing {
+    title: _("Default sign-off (e.g. “Beste Grüße”)");
+  }
+
+  Adw.EntryRow closing_formal {
+    title: _("Default sign-off, formal (e.g. “Mit freundlichen Grüßen”)");
+  }
+
+  $BhAusstellerRow issuer {}
+}

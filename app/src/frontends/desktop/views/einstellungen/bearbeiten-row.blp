@@ -1,0 +1,13 @@
+using Gtk 4.0;
+using Adw 1;
+// A setting that is edited in a dialog of its own.
+template $BhBearbeitenRow: Adw.ActionRow {
+  activatable-widget: edit;
+
+  [suffix]
+  Gtk.Button edit {
+    label: _("Edit");
+    valign: center;
+    clicked => $_onEdit();
+  }
+}

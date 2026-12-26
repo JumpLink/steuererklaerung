@@ -1,12 +1,13 @@
 /**
  * <BhRechnungFormDialog> — create / edit an outgoing DRAFT invoice (self back-end), the native
  * counterpart to the web <bh-invoice-form>. An Adw.Dialog with a customer picker, header dates and
- * a DYNAMIC list of Adw.ExpanderRow position rows (add/remove at runtime), plus a live
- * Netto/USt/Brutto row. Built programmatically (the item list is fully dynamic). Uses the shared
- * invoices/form.ts helpers so the preview matches what the back-end freezes.
+ * a list of line items (rechnung-position-row.ts, added and removed at run time), plus a live
+ * Netto/USt/Brutto row. Uses the shared invoices/form.ts helpers so the preview matches what the
+ * back-end freezes.
  */
 
 import Adw from '@girs/adw-1';
+import GObject from '@girs/gobject-2.0';
 import Gtk from '@girs/gtk-4.0';
 
 import {
@@ -33,21 +34,9 @@ import { errorDialog } from './dialogs.ts';
 import { showToast } from '../toast.ts';
 import { _, _n, fmt } from '../i18n.ts';
 import { errorText } from '../error-text.ts';
-import { plainActionRow, plainExpanderRow } from './plain-rows.ts';
-
-const VAT_OPTIONS = ['19', '7', '0'];
-const vatIndex = (rate: string): number => Math.max(0, VAT_OPTIONS.indexOf(rate));
-
-/** The widgets backing one position row (kept in a parallel array to avoid stashing on the row). */
-interface ItemWidgets {
-    row: Adw.ExpanderRow;
-    title: Adw.EntryRow;
-    description: Adw.EntryRow;
-    quantity: Adw.EntryRow;
-    unit: Adw.EntryRow;
-    unitPrice: Adw.EntryRow;
-    vatRate: Adw.ComboRow;
-}
+import { BhWahlRow } from './wahl-row.ts';
+import Template from './rechnung-form-dialog.blp?template';
+import { BhRechnungPositionRow, VAT_OPTIONS } from './rechnung-position-row.ts';
 
 function addDays(iso: string, days: number): string {
     const d = new Date(`${iso}T00:00:00Z`);
@@ -65,146 +54,112 @@ function daysBetween(from: string | null, to: string | null): number | null {
     return Math.round((b - a) / 86_400_000);
 }
 
-export class BhRechnungFormDialog {
-    private readonly dialog = new Adw.Dialog();
+export class BhRechnungFormDialog extends Adw.Dialog {
+    static {
+        GObject.registerClass(
+            {
+                GTypeName: 'BhRechnungFormDialog',
+                Template,
+                InternalChildren: [
+                    'customer',
+                    'project',
+                    'time_group',
+                    'time_rate',
+                    'time_vat',
+                    'time_grouping',
+                    'time_insert',
+                    'issue_date',
+                    'term',
+                    'service_from',
+                    'service_until',
+                    'items_group',
+                    'totals',
+                    'save_button',
+                ],
+            },
+            this,
+        );
+    }
+
+    declare private _customer: Adw.ComboRow;
+    declare private _project: Adw.ComboRow;
+    declare private _time_group: Adw.PreferencesGroup;
+    declare private _time_rate: Adw.EntryRow;
+    declare private _time_vat: Adw.ComboRow;
+    declare private _time_grouping: Adw.ComboRow;
+    declare private _time_insert: Adw.ButtonRow;
+    declare private _issue_date: Adw.EntryRow;
+    declare private _term: Adw.EntryRow;
+    declare private _service_from: Adw.EntryRow;
+    declare private _service_until: Adw.EntryRow;
+    declare private _items_group: Adw.PreferencesGroup;
+    declare private _totals: Adw.ActionRow;
+    declare private _save_button: Adw.ButtonRow;
+
     private entity!: AppEntity;
     private customers: Contact[] = [];
     private editId: string | null = null;
     /** The invoice being edited — its non-form fields (header/footer/terms/iban/…) survive a save. */
     private existing: OutgoingInvoiceDetail | null = null;
     private onSaved: (() => void) | null = null;
-
-    private customerRow!: Adw.ComboRow;
-    private issueRow!: Adw.EntryRow;
-    private termRow!: Adw.EntryRow;
-    private perfStartRow!: Adw.EntryRow;
-    private perfEndRow!: Adw.EntryRow;
-    private itemsGroup!: Adw.PreferencesGroup;
-    private totalsRow!: Adw.ActionRow;
-    private saveButton!: Adw.ButtonRow;
-    private readonly items: ItemWidgets[] = [];
+    private readonly items: BhRechnungPositionRow[] = [];
 
     private projects: Project[] = [];
-    private projectRow!: Adw.ComboRow;
     private projectTouched = false;
-    private timeGroup!: Adw.PreferencesGroup;
-    private timeRows: { entryId: string; row: Adw.ActionRow; check: Gtk.CheckButton }[] = [];
-    private timeRateRow!: Adw.EntryRow;
-    private timeVatRow!: Adw.ComboRow;
-    private timeGroupingRow!: Adw.ComboRow;
-    private timeInsertRow!: Adw.ButtonRow;
-    private timeItems: ItemWidgets[] = [];
+    private timeRows: { entryId: string; row: BhWahlRow }[] = [];
+    private timeItems: BhRechnungPositionRow[] = [];
     /** Entries inserted as lines: reserved with the draft, billed only on finalize. */
     private timeEntryIds: string[] | undefined;
 
-    constructor() {
-        this.dialog.set_content_width(640);
-        this.dialog.set_content_height(720);
-    }
-
-    open(parent: Gtk.Widget, entity: AppEntity, existing: OutgoingInvoiceDetail | null, onSaved: () => void): void {
+    openOver(parent: Gtk.Widget, entity: AppEntity, existing: OutgoingInvoiceDetail | null, onSaved: () => void): void {
         this.entity = entity;
         this.editId = existing?.id ?? null;
         this.existing = existing;
         this.onSaved = onSaved;
-        this.customers = loadCustomers(entity.id);
-        this.build(parent, existing);
+        this.set_title(existing ? _('Edit invoice') : _('New invoice'));
+        this.fillCustomers(existing);
+        this.fillProjects(existing);
+        this.fillDetails(existing);
+        this.fillItems(existing);
+        this.refreshTimeGroup();
+        this.present(parent);
     }
 
-    private build(parent: Gtk.Widget, existing: OutgoingInvoiceDetail | null): void {
-        const today = new Date().toISOString().slice(0, 10);
-        const header = new Adw.HeaderBar();
-        header.set_title_widget(
-            new Adw.WindowTitle({ title: existing ? _('Edit invoice') : _('New invoice'), subtitle: '' }),
-        );
-
-        const page = new Adw.PreferencesPage();
-
-        // Empfänger.
-        const recipientGroup = new Adw.PreferencesGroup({ title: _('Recipient') });
-        const names = new Gtk.StringList();
-        for (const c of this.customers) names.append(contactDisplayName(c));
-        this.customerRow = new Adw.ComboRow({ title: _('Customer'), model: names });
-        if (existing?.contactId) {
-            const idx = this.customers.findIndex((c) => c.id === existing.contactId);
-            if (idx >= 0) this.customerRow.set_selected(idx);
-        }
+    private fillCustomers(existing: OutgoingInvoiceDetail | null): void {
+        this.customers = loadCustomers(this.entity.id);
+        this._customer.set_model(Gtk.StringList.new(this.customers.map((c) => contactDisplayName(c))));
+        const current = this.customers.findIndex((c) => c.id === existing?.contactId);
+        if (current >= 0) this._customer.set_selected(current);
         if (this.customers.length === 0)
-            this.customerRow.set_subtitle(_('No customer yet — create one under Contacts first.'));
-        recipientGroup.add(this.customerRow);
-        page.add(recipientGroup);
+            this._customer.set_subtitle(_('No customer yet — create one under Contacts first.'));
+    }
 
-        // Projekt + Zeiten übernehmen.
+    private fillProjects(existing: OutgoingInvoiceDetail | null): void {
         this.projects = listProjects(this.entity.id);
-        const projectGroup = new Adw.PreferencesGroup({ title: _('Project') });
-        const projectNames = new Gtk.StringList();
-        projectNames.append(_('No project'));
-        for (const p of this.projects) projectNames.append(p.name);
-        this.projectRow = new Adw.ComboRow({ title: _('Project'), model: projectNames });
+        this._project.set_model(Gtk.StringList.new([_('No project'), ...this.projects.map((p) => p.name)]));
         const assigned = existing ? getRechnungProjekt(this.entity.id, existing.id) : null;
         const assignedIdx = this.projects.findIndex((p) => p.id === assigned);
-        if (assignedIdx >= 0) this.projectRow.set_selected(assignedIdx + 1);
+        if (assignedIdx >= 0) this._project.set_selected(assignedIdx + 1);
         else if (!existing) this.proposeProject();
-        this.projectRow.connect('notify::selected', () => {
+        this._project.connect('notify::selected', () => {
             this.projectTouched = true;
             this.refreshTimeGroup();
         });
-        this.customerRow.connect('notify::selected', () => {
+        this._customer.connect('notify::selected', () => {
             if (!this.projectTouched && !existing) this.proposeProject();
         });
-        projectGroup.add(this.projectRow);
-        page.add(projectGroup);
+    }
 
-        this.timeGroup = new Adw.PreferencesGroup({
-            title: _('Import time entries'),
-            description: _(
-                'Open time entries of the project become line items. They count as billed only once the invoice is finalized.',
-            ),
-        });
-        page.add(this.timeGroup);
-
-        // Eckdaten.
-        const meta = new Adw.PreferencesGroup({ title: _('Details') });
-        this.issueRow = new Adw.EntryRow({
-            title: _('Issue date (YYYY-MM-DD)'),
-            text: existing?.issueDate ?? today,
-        });
+    private fillDetails(existing: OutgoingInvoiceDetail | null): void {
+        this._issue_date.set_text(existing?.issueDate ?? new Date().toISOString().slice(0, 10));
         // On edit, derive the term from the existing dates so re-saving keeps the same due date.
         const termDays = daysBetween(existing?.issueDate ?? null, existing?.dueDate ?? null) ?? 14;
-        this.termRow = new Adw.EntryRow({ title: _('Payment term (days)'), text: String(termDays) });
-        this.perfStartRow = new Adw.EntryRow({
-            title: _('Service from (optional)'),
-            text: existing?.performanceStart ?? '',
-        });
-        this.perfEndRow = new Adw.EntryRow({
-            title: _('Service until (optional)'),
-            text: existing?.performanceEnd ?? '',
-        });
-        for (const r of [this.issueRow, this.termRow, this.perfStartRow, this.perfEndRow]) meta.add(r);
-        page.add(meta);
+        this._term.set_text(String(termDays));
+        this._service_from.set_text(existing?.performanceStart ?? '');
+        this._service_until.set_text(existing?.performanceEnd ?? '');
+    }
 
-        // Positionen (dynamic).
-        this.itemsGroup = new Adw.PreferencesGroup({ title: _('Line items') });
-        page.add(this.itemsGroup);
-
-        const actionsGroup = new Adw.PreferencesGroup();
-        this.totalsRow = new Adw.ActionRow({ title: _('Total') });
-        actionsGroup.add(this.totalsRow);
-        const addRow = new Adw.ButtonRow({ title: _('＋ Add line item') });
-        addRow.connect('activated', () => this.addItemRow(emptyItem()));
-        actionsGroup.add(addRow);
-        this.saveButton = new Adw.ButtonRow({ title: _('Save draft') });
-        this.saveButton.add_css_class('suggested-action');
-        this.saveButton.connect('activated', () => void this.save());
-        actionsGroup.add(this.saveButton);
-        page.add(actionsGroup);
-
-        const toolbar = new Adw.ToolbarView();
-        toolbar.add_top_bar(header);
-        toolbar.set_content(page);
-        this.dialog.set_child(toolbar);
-
-        // Seed items.
+    private fillItems(existing: OutgoingInvoiceDetail | null): void {
         const seed: InvoiceItemDraft[] = existing?.items.length
             ? existing.items.map((it) => ({
                   title: it.title,
@@ -215,134 +170,110 @@ export class BhRechnungFormDialog {
                   vatRate: String(Math.round(it.vatRate * 100)),
               }))
             : [emptyItem()];
-        for (const it of seed) this.addItemRow(it);
-        this.updateTotals();
-        this.refreshTimeGroup();
-
-        this.dialog.present(parent);
+        for (const it of seed) this.addItem(it);
     }
 
-    /** Append one position expander row and track its widgets. */
-    private addItemRow(item: InvoiceItemDraft): void {
-        const row = plainExpanderRow({ title: item.title || _('New line item'), expanded: true });
-        const w: ItemWidgets = {
-            row,
-            title: new Adw.EntryRow({ title: _('Item name'), text: item.title }),
-            description: new Adw.EntryRow({ title: _('Description (optional)'), text: item.description ?? '' }),
-            quantity: new Adw.EntryRow({ title: _('Quantity'), text: item.quantity }),
-            unit: new Adw.EntryRow({ title: _('Unit (optional)'), text: item.unit ?? '' }),
-            unitPrice: new Adw.EntryRow({ title: _('Net unit price (€)'), text: item.unitPrice }),
-            vatRate: new Adw.ComboRow({ title: _('VAT rate'), model: this.vatModel() }),
-        };
-        w.vatRate.set_selected(vatIndex(item.vatRate));
-        const remove = new Adw.ButtonRow({ title: _('Remove line item') });
-        remove.add_css_class('destructive-action');
-        for (const r of [w.title, w.description, w.quantity, w.unit, w.unitPrice, w.vatRate, remove]) row.add_row(r);
+    private _onAddItem(): void {
+        this.addItem(emptyItem());
+    }
 
-        remove.connect('activated', () => {
-            const i = this.items.indexOf(w);
-            if (i >= 0) this.items.splice(i, 1);
-            this.itemsGroup.remove(row);
-            this.updateTotals();
-        });
-        const recompute = () => {
-            row.set_title(w.title.get_text()?.trim() || _('New line item'));
-            this.updateTotals();
-        };
-        for (const e of [w.title, w.quantity, w.unitPrice]) e.connect('changed', recompute);
-        w.vatRate.connect('notify::selected', () => this.updateTotals());
+    private addItem(item: InvoiceItemDraft): BhRechnungPositionRow {
+        const row = new BhRechnungPositionRow();
+        row.item = item;
+        row.onChanged = () => this.updateTotals();
+        row.onRemove = () => this.removeItem(row);
+        this.items.push(row);
+        this._items_group.add(row);
+        this.updateTotals();
+        return row;
+    }
 
-        this.items.push(w);
-        this.itemsGroup.add(row);
+    private removeItem(row: BhRechnungPositionRow): void {
+        const i = this.items.indexOf(row);
+        if (i < 0) return;
+        this.items.splice(i, 1);
+        this._items_group.remove(row);
         this.updateTotals();
     }
 
     private selectedProject(): Project | null {
-        return this.projects[this.projectRow.get_selected() - 1] ?? null;
+        return this.projects[this._project.get_selected() - 1] ?? null;
     }
 
     /** Preselect the customer's only project — shown in the row for the person to confirm, never applied silently. */
     private proposeProject(): void {
-        const contactId = this.customers[this.customerRow.get_selected()]?.id;
+        const contactId = this.customers[this._customer.get_selected()]?.id;
         const id = vorschlagProjekt(this.projects, contactId);
         const idx = this.projects.findIndex((p) => p.id === id);
-        this.projectRow.set_selected(idx >= 0 ? idx + 1 : 0);
-        this.projectRow.set_subtitle(idx >= 0 ? _('Suggestion: this customer’s only project — please confirm.') : '');
+        this._project.set_selected(idx >= 0 ? idx + 1 : 0);
+        this._project.set_subtitle(idx >= 0 ? _('Suggestion: this customer’s only project — please confirm.') : '');
         this.projectTouched = false;
     }
 
-    /** (Re)build the choice list of open entries for the chosen project. */
+    /** Offer the open entries of the chosen project, above the rate and the grouping they are billed with. */
     private refreshTimeGroup(): void {
-        if (!this.timeGroup) return;
-        for (const r of this.timeRows) this.timeGroup.remove(r.row);
+        const settings = [this._time_rate, this._time_vat, this._time_grouping, this._time_insert];
+        for (const { row } of this.timeRows) this._time_group.remove(row);
         this.timeRows = [];
-        for (const w of [this.timeRateRow, this.timeVatRow, this.timeGroupingRow, this.timeInsertRow]) {
-            if (w) this.timeGroup.remove(w);
-        }
         const project = this.selectedProject();
-        this.timeGroup.set_visible(!!project);
+        this._time_group.set_visible(!!project);
         if (!project) return;
         const open = listOpenTimeForInvoice(this.entity.id, { projectId: project.id }, this.editId ?? undefined);
-        if (open.length === 0) {
-            this.timeGroup.set_description(_('This project has no open time entries.'));
-            return;
+        this._time_group.set_description(
+            open.length === 0
+                ? _('This project has no open time entries.')
+                : _(
+                      'Open time entries of the project become line items. They count as billed only once the invoice is finalized.',
+                  ),
+        );
+        // Out and in again: a group only appends, and the entries belong above.
+        for (const w of settings) {
+            this._time_group.remove(w);
+            w.set_visible(open.length > 0);
         }
+        this._time_rate.set_text('');
+        this._time_vat.set_selected(0);
+        this._time_grouping.set_selected(0);
         for (const e of open) {
-            const row = plainActionRow({
-                title: e.description?.trim() || project.name,
-                subtitle: `${e.startedAt.slice(0, 10)} · ${formatDuration(e.durationSeconds ?? 0)}`,
-            });
-            const check = new Gtk.CheckButton({ active: true, valign: Gtk.Align.CENTER });
-            row.add_prefix(check);
-            row.set_activatable_widget(check);
-            this.timeGroup.add(row);
-            this.timeRows.push({ entryId: e.id, row, check });
+            const row = new BhWahlRow(
+                e.description?.trim() || project.name,
+                `${e.startedAt.slice(0, 10)} · ${formatDuration(e.durationSeconds ?? 0)}`,
+                true,
+            );
+            this._time_group.add(row);
+            this.timeRows.push({ entryId: e.id, row });
         }
-        this.timeRateRow = new Adw.EntryRow({ title: _('Net hourly rate (€)') });
-        this.timeVatRow = new Adw.ComboRow({ title: _('VAT rate for the time entries'), model: this.vatModel() });
-        const grouping = new Gtk.StringList();
-        grouping.append(_('One line item per activity'));
-        grouping.append(_('One line item in total'));
-        this.timeGroupingRow = new Adw.ComboRow({ title: _('Grouping'), model: grouping });
-        this.timeInsertRow = new Adw.ButtonRow({ title: _('Insert time entries as line items') });
-        this.timeInsertRow.connect('activated', () => void this.insertTime(project));
-        for (const w of [this.timeRateRow, this.timeVatRow, this.timeGroupingRow, this.timeInsertRow])
-            this.timeGroup.add(w);
+        for (const w of settings) this._time_group.add(w);
     }
 
-    private async insertTime(project: Project): Promise<void> {
+    private async _onInsertTime(): Promise<void> {
+        const project = this.selectedProject();
+        if (!project) return;
         try {
-            const rate = Number((this.timeRateRow.get_text() ?? '').replace(',', '.'));
-            const grouping: TimeGrouping = this.timeGroupingRow.get_selected() === 1 ? 'gesamt' : 'task';
-            const chosen = this.timeRows.filter((r) => r.check.get_active()).map((r) => r.entryId);
+            const rate = Number((this._time_rate.get_text() ?? '').replace(',', '.'));
+            const grouping: TimeGrouping = this._time_grouping.get_selected() === 1 ? 'gesamt' : 'task';
+            const chosen = this.timeRows.filter((r) => r.row.chosen).map((r) => r.entryId);
             const built = buildProjectTimeDraft(this.entity.id, project, {
                 grouping,
                 hourlyRate: rate,
-                vatRate: Number(VAT_OPTIONS[this.timeVatRow.get_selected()] ?? '19') / 100,
+                vatRate: Number(VAT_OPTIONS[this._time_vat.get_selected()] ?? '19') / 100,
                 entryIds: chosen,
                 exceptInvoiceId: this.editId ?? undefined,
             });
             // Replace earlier time lines, so inserting twice never doubles the hours.
-            for (const w of this.timeItems) {
-                const i = this.items.indexOf(w);
-                if (i >= 0) this.items.splice(i, 1);
-                this.itemsGroup.remove(w.row);
-            }
-            this.timeItems = [];
-            for (const line of built.lines) {
-                const before = this.items.length;
-                this.addItemRow({
+            for (const row of this.timeItems) this.removeItem(row);
+            this.timeItems = built.lines.map((line) =>
+                this.addItem({
                     title: line.title,
                     description: line.description,
                     quantity: String(line.quantity),
                     unit: line.unit,
                     unitPrice: String(line.unitPriceNet),
                     vatRate: String(Math.round(line.vatRate * 100)),
-                });
-                this.timeItems.push(...this.items.slice(before));
-            }
-            if (!this.perfStartRow.get_text()) this.perfStartRow.set_text(built.performanceStart);
-            if (!this.perfEndRow.get_text()) this.perfEndRow.set_text(built.performanceEnd);
+                }),
+            );
+            if (!this._service_from.get_text()) this._service_from.set_text(built.performanceStart);
+            if (!this._service_until.get_text()) this._service_until.set_text(built.performanceEnd);
             this.timeEntryIds = built.entryIds;
             this.updateTotals();
             showToast(
@@ -356,30 +287,13 @@ export class BhRechnungFormDialog {
                 ),
             );
         } catch (err) {
-            await errorDialog(this.dialog, _('Import time entries'), errorText(err));
+            await errorDialog(this, _('Import time entries'), errorText(err));
         }
     }
 
-    private vatModel(): Gtk.StringList {
-        const list = new Gtk.StringList();
-        for (const v of ['19 %', '7 %', '0 %']) list.append(v);
-        return list;
-    }
-
-    private readItems(): InvoiceItemDraft[] {
-        return this.items.map((w) => ({
-            title: w.title.get_text() ?? '',
-            description: w.description.get_text() ?? '',
-            quantity: w.quantity.get_text() ?? '',
-            unit: w.unit.get_text() ?? '',
-            unitPrice: w.unitPrice.get_text() ?? '',
-            vatRate: VAT_OPTIONS[w.vatRate.get_selected()] ?? '19',
-        }));
-    }
-
     private updateTotals(): void {
-        const t = computeFormTotals(this.readItems());
-        this.totalsRow.set_subtitle(
+        const t = computeFormTotals(this.items.map((row) => row.item));
+        this._totals.set_subtitle(
             fmt(_('Net {net} € · VAT {vat} € · Gross {gross} €'), {
                 net: num2(t.net),
                 vat: num2(t.vat),
@@ -388,16 +302,16 @@ export class BhRechnungFormDialog {
         );
     }
 
-    private async save(): Promise<void> {
-        const contactId = this.customers[this.customerRow.get_selected()]?.id ?? '';
-        const issueDate = this.issueRow.get_text() ?? '';
-        const items = this.readItems();
+    private async _onSave(): Promise<void> {
+        const contactId = this.customers[this._customer.get_selected()]?.id ?? '';
+        const issueDate = this._issue_date.get_text() ?? '';
+        const items = this.items.map((row) => row.item);
         const problems = validateFormDraft({ contactId, issueDate, items });
         if (problems.length) {
-            await errorDialog(this.dialog, _('Please check'), problems.join('\n'));
+            await errorDialog(this, _('Please check'), problems.join('\n'));
             return;
         }
-        const termDays = Number(this.termRow.get_text()) || 14;
+        const termDays = Number(this._term.get_text()) || 14;
         const prev = this.existing; // carry the fields the form does not expose (edit must not null them)
         const input: CreateInvoiceInput = {
             contactId,
@@ -407,8 +321,8 @@ export class BhRechnungFormDialog {
             // No IBAN/header/footer/terms/buyerReference fields in the form — preserve the draft's
             // (esp. the §20-UStG footer from the recurring path) instead of nulling them on edit.
             iban: prev?.iban ?? '', // empty → the self back-end resolves it from the entity config
-            performanceStart: this.perfStartRow.get_text() || undefined,
-            performanceEnd: this.perfEndRow.get_text() || undefined,
+            performanceStart: this._service_from.get_text() || undefined,
+            performanceEnd: this._service_until.get_text() || undefined,
             ...(prev?.header ? { header: prev.header } : {}),
             ...(prev?.footer ? { footer: prev.footer } : {}),
             ...(prev?.termsAndConditions ? { termsAndConditions: prev.termsAndConditions } : {}),
@@ -422,8 +336,8 @@ export class BhRechnungFormDialog {
                 vat_rate: it.vatRate,
             })),
         };
-        this.saveButton.set_sensitive(false);
-        this.saveButton.set_title(_('Saving …'));
+        this._save_button.set_sensitive(false);
+        this._save_button.set_title(_('Saving …'));
         try {
             await runAction(
                 'save_outgoing_invoice_draft',
@@ -436,13 +350,13 @@ export class BhRechnungFormDialog {
                 },
                 { origin: 'desktop' },
             );
-            this.dialog.close();
+            this.close();
             showToast(_('Draft saved'));
             this.onSaved?.();
         } catch (err) {
-            this.saveButton.set_sensitive(true);
-            this.saveButton.set_title(_('Save draft'));
-            await errorDialog(this.dialog, _('Saving failed'), errorText(err));
+            this._save_button.set_sensitive(true);
+            this._save_button.set_title(_('Save draft'));
+            await errorDialog(this, _('Saving failed'), errorText(err));
         }
     }
 }

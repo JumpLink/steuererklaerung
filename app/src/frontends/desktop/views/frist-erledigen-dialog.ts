@@ -14,12 +14,12 @@
 
 import Adw from '@girs/adw-1';
 import GObject from '@girs/gobject-2.0';
-import Gtk from '@girs/gtk-4.0';
 
 import { parseGermanInput } from '../../../core/lib/parsing.ts';
 import { saveFiling } from '../data/filings.ts';
+import Template from './frist-erledigen-dialog.blp?template';
 import { markup } from './util.ts';
-import { _, _p, fmt } from '../i18n.ts';
+import { _, fmt } from '../i18n.ts';
 import { errorText } from '../error-text.ts';
 
 /** Which half of the obligation is being recorded. */
@@ -48,102 +48,68 @@ function parseAmount(text: string): number | null | undefined {
 
 export class BhFristErledigenDialog extends Adw.Dialog {
     static {
-        GObject.registerClass({ GTypeName: 'BhFristErledigenDialog' }, this);
+        GObject.registerClass(
+            {
+                GTypeName: 'BhFristErledigenDialog',
+                Template,
+                InternalChildren: ['deadline', 'date', 'amount', 'reference', 'note', 'banner'],
+            },
+            this,
+        );
     }
+
+    declare private _deadline: Adw.PreferencesGroup;
+    declare private _date: Adw.EntryRow;
+    declare private _amount: Adw.EntryRow;
+    declare private _reference: Adw.EntryRow;
+    declare private _note: Adw.EntryRow;
+    declare private _banner: Adw.Banner;
 
     private readonly target: FristTarget;
     private readonly action: FristAction;
     private readonly done: FristResult;
-
-    private readonly date = new Adw.EntryRow({ title: _('Date (YYYY-MM-DD)') });
-    private readonly amount = new Adw.EntryRow({ title: _('Amount') });
-    private readonly reference = new Adw.EntryRow({ title: _('Transfer ticket / receipt') });
-    private readonly note = new Adw.EntryRow({ title: _p('project', 'Note') });
-    private readonly banner = new Adw.Banner({ revealed: false });
 
     constructor(target: FristTarget, action: FristAction, done: FristResult) {
         super();
         this.target = target;
         this.action = action;
         this.done = done;
-
-        this.set_title(action === 'filed' ? _('Record as filed') : _('Record as paid'));
-        this.set_content_width(500);
-        this.set_content_height(480);
-        this.set_child(this.build());
-
-        this.date.set_text(new Date().toISOString().slice(0, 10));
-        if (target.amount != null) this.amount.set_text(target.amount.toFixed(2).replace('.', ','));
+        this.applyWords(action === 'filed');
+        this._deadline.set_title(markup(target.label));
+        this._date.set_text(new Date().toISOString().slice(0, 10));
+        if (target.amount != null) this._amount.set_text(target.amount.toFixed(2).replace('.', ','));
     }
 
-    private build(): Gtk.Widget {
-        const toolbar = new Adw.ToolbarView();
-        toolbar.add_top_bar(new Adw.HeaderBar());
-
-        const box = new Gtk.Box({
-            orientation: Gtk.Orientation.VERTICAL,
-            spacing: 18,
-            marginTop: 12,
-            marginBottom: 12,
-            marginStart: 16,
-            marginEnd: 16,
-        });
-
-        const filed = this.action === 'filed';
-        const group = new Adw.PreferencesGroup({
-            title: markup(this.target.label),
-            description: filed
+    /** The same fields for both halves, each with the words of its half. */
+    private applyWords(filed: boolean): void {
+        this.set_title(filed ? _('Record as filed') : _('Record as paid'));
+        this._deadline.set_description(
+            filed
                 ? _(
                       'The annual forms are filed by hand in Mein ELSTER — this only records that it happened, so the date stops nagging.',
                   )
                 : _('Once the payment is recorded, the item leaves the open tax payments.'),
-        });
-        this.date.set_title(filed ? _('Filed on (YYYY-MM-DD)') : _('Paid on (YYYY-MM-DD)'));
-        group.add(this.date);
-        this.amount.set_title(filed ? _('Declared amount') : _('Amount paid'));
-        group.add(this.amount);
-        this.reference.set_title(filed ? _('Transfer ticket') : _('Payment receipt'));
-        group.add(this.reference);
-        group.add(this.note);
-        box.append(group);
-        box.append(this.banner);
-
-        const scroller = new Gtk.ScrolledWindow({ hexpand: true, vexpand: true });
-        scroller.set_child(box);
-        toolbar.set_content(scroller);
-
-        const bottom = new Gtk.Box({
-            orientation: Gtk.Orientation.HORIZONTAL,
-            halign: Gtk.Align.END,
-            marginTop: 10,
-            marginBottom: 12,
-            marginStart: 12,
-            marginEnd: 12,
-        });
-        const save = new Gtk.Button({ label: _('Record') });
-        save.add_css_class('suggested-action');
-        save.add_css_class('pill');
-        save.connect('clicked', () => void this.onSave());
-        bottom.append(save);
-        toolbar.add_bottom_bar(bottom);
-        return toolbar;
+        );
+        this._date.set_title(filed ? _('Filed on (YYYY-MM-DD)') : _('Paid on (YYYY-MM-DD)'));
+        this._amount.set_title(filed ? _('Declared amount') : _('Amount paid'));
+        this._reference.set_title(filed ? _('Transfer ticket') : _('Payment receipt'));
     }
 
-    private async onSave(): Promise<void> {
-        const date = (this.date.get_text() ?? '').trim();
+    private async _onSave(): Promise<void> {
+        const date = (this._date.get_text() ?? '').trim();
         if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
             this.warn(_('The date must be in the format YYYY-MM-DD.'));
             return;
         }
-        const amount = parseAmount(this.amount.get_text() ?? '');
+        const amount = parseAmount(this._amount.get_text() ?? '');
         if (amount === undefined) {
             this.warn(_('The amount is not a number — please check (comma as the decimal separator).'));
             return;
         }
 
         const filed = this.action === 'filed';
-        const reference = (this.reference.get_text() ?? '').trim();
-        const note = (this.note.get_text() ?? '').trim();
+        const reference = (this._reference.get_text() ?? '').trim();
+        const note = (this._note.get_text() ?? '').trim();
         // The reference belongs in the note rather than in a field of its own: the register has no
         // column for it, and inventing one would be a schema change for a string nobody queries.
         const combined = [
@@ -173,7 +139,7 @@ export class BhFristErledigenDialog extends Adw.Dialog {
     }
 
     private warn(message: string): void {
-        this.banner.set_title(markup(message));
-        this.banner.set_revealed(true);
+        this._banner.set_title(markup(message));
+        this._banner.set_revealed(true);
     }
 }

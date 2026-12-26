@@ -1,0 +1,99 @@
+using Gtk 4.0;
+using Adw 1;
+// One mail template: subject and text, for "du" and maybe another one for "Sie".
+template $BhMailVorlageDialog: Adw.Dialog {
+  title: _("New template");
+  content-width: 560;
+  content-height: 860;
+
+  child: Adw.ToolbarView {
+    [top]
+    Adw.HeaderBar {}
+
+    content: Adw.PreferencesPage {
+      Adw.PreferencesGroup {
+        Adw.EntryRow template_name {
+          title: _("Name (e.g. Hosting)");
+        }
+      }
+
+      Adw.PreferencesGroup {
+        title: _("Du variant");
+
+        Adw.EntryRow du_subject {
+          title: _("Subject (du)");
+        }
+
+        Gtk.Frame {
+          child: Gtk.ScrolledWindow {
+            hscrollbar-policy: never;
+            min-content-height: 140;
+
+            child: Gtk.TextView {
+              wrap-mode: word_char;
+              top-margin: 8;
+              bottom-margin: 8;
+              left-margin: 12;
+              right-margin: 12;
+
+              buffer: Gtk.TextBuffer du_body {};
+
+              Gtk.EventControllerFocus {
+                enter => $_onDuFocus();
+              }
+            };
+          };
+        }
+      }
+
+      Adw.PreferencesGroup {
+        title: _("Sie variant");
+        description: _("Empty = the du variant applies to Sie as well.");
+
+        Adw.EntryRow sie_subject {
+          title: _("Subject (Sie)");
+        }
+
+        Gtk.Frame {
+          child: Gtk.ScrolledWindow {
+            hscrollbar-policy: never;
+            min-content-height: 140;
+
+            child: Gtk.TextView {
+              wrap-mode: word_char;
+              top-margin: 8;
+              bottom-margin: 8;
+              left-margin: 12;
+              right-margin: 12;
+
+              buffer: Gtk.TextBuffer sie_body {};
+
+              Gtk.EventControllerFocus {
+                enter => $_onSieFocus();
+              }
+            };
+          };
+        }
+      }
+
+      Adw.PreferencesGroup {
+        // The placeholders of the core go in here.
+        Adw.ExpanderRow placeholders {
+          title: _("Placeholders");
+          subtitle: _("A click inserts the placeholder in the text field edited last");
+        }
+      }
+
+      Adw.PreferencesGroup {
+        Adw.ButtonRow {
+          title: _("Apply");
+          activated => $_onApply();
+
+          styles [
+            "suggested-action",
+          ]
+        }
+      }
+    };
+  };
+}

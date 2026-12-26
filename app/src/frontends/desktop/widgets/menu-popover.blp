@@ -1,0 +1,13 @@
+using Gtk 4.0;
+// A menu of flat buttons whose entries come from what the view can do (menu-popover.ts).
+template $BhMenuPopover: Gtk.Popover {
+  has-arrow: true;
+
+  styles [
+    "menu",
+  ]
+
+  child: Gtk.Box entries {
+    orientation: vertical;
+  };
+}

@@ -1,0 +1,18 @@
+using Gtk 4.0;
+using Adw 1;
+
+// The payments a refund may belong to (next-row.blp).
+template $BhErstattungAuswahlDialog: Adw.Dialog {
+  title: _("Which payment does the refund belong to?");
+  content-width: 520;
+  content-height: 480;
+
+  child: Adw.ToolbarView {
+    [top]
+    Adw.HeaderBar {}
+
+    content: Adw.PreferencesPage {
+      Adw.PreferencesGroup payments {}
+    };
+  };
+}

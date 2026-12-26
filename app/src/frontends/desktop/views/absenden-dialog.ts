@@ -14,10 +14,15 @@
  */
 
 import { keyringNote } from '../data/elster-secret.ts';
-import { _, _p, fmt } from '../i18n.ts';
+import { _, fmt } from '../i18n.ts';
 import { markup } from './util.ts';
 import Adw from '@girs/adw-1';
+import GObject from '@girs/gobject-2.0';
 import Gtk from '@girs/gtk-4.0';
+
+import { BhAbsendenNotice } from './absenden-notice.ts';
+import Template from './absenden-dialog.blp?template';
+import { BhFreigabeDialog } from './freigabe-dialog.ts';
 
 /** The ELSTER keystore credentials for one transmission (test or live). */
 export interface SendCredentials {
@@ -46,169 +51,148 @@ export interface SendDefaults {
 }
 export type TestSendDefaults = SendDefaults;
 
+/** What makes a test and a binding transmission look different. */
+interface SendWords {
+    title: string;
+    warning: { text: string; icon: string; css: 'warning' | 'error' };
+    summary?: string;
+    sendLabel: string;
+}
+
 /**
- * Shared builder for the two credential-collecting send dialogs (test + live). Explicit Abbrechen /
- * send buttons (window controls hidden ⇒ exactly one cancel and one deliberate send affordance); a
- * prominent warning card; the send button stays insensitive until BOTH the path and the PIN are set.
- * Resolves with the entered {@link SendCredentials} on the send click, or null on cancel/close.
+ * The dialog of the two credential-collecting sends (test + live). The send button stays insensitive
+ * until BOTH the path and the PIN are set (with a main device: the PIN).
  */
-function promptSend(
-    parent: Gtk.Widget,
-    opts: {
-        title: string;
-        warning: { text: string; icon: string; css: 'warning' | 'error' };
-        summary?: string;
-        sendLabel: string;
-        defaults?: SendDefaults;
-    },
-): Promise<SendCredentials | null> {
-    return new Promise((resolve) => {
-        const dialog = new Adw.Dialog();
-        dialog.set_title(opts.title);
-        dialog.set_content_width(520);
+class BhAbsendenDialog extends Adw.Dialog {
+    static {
+        GObject.registerClass(
+            {
+                GTypeName: 'BhAbsendenDialog',
+                Template,
+                InternalChildren: [
+                    'send',
+                    'warning_icon',
+                    'warning',
+                    'notices',
+                    'summary',
+                    'credentials',
+                    'keystore',
+                    'pin',
+                    'save_pin',
+                ],
+            },
+            this,
+        );
+    }
 
-        let settled = false;
-        const finish = (value: SendCredentials | null): void => {
-            if (settled) return;
-            settled = true;
-            resolve(value);
-            dialog.close();
-        };
+    declare private _send: Gtk.Button;
+    declare private _warning_icon: Gtk.Image;
+    declare private _warning: Gtk.Label;
+    declare private _notices: Gtk.Box;
+    declare private _summary: Gtk.Label;
+    declare private _credentials: Adw.PreferencesGroup;
+    declare private _keystore: Adw.EntryRow;
+    declare private _pin: Adw.PasswordEntryRow;
+    declare private _save_pin: Adw.SwitchRow;
 
-        const header = new Adw.HeaderBar();
-        header.set_show_start_title_buttons(false);
-        header.set_show_end_title_buttons(false);
-        const cancel = new Gtk.Button({ label: _('Cancel') });
-        cancel.connect('clicked', () => finish(null));
-        header.pack_start(cancel);
-        const send = new Gtk.Button({ label: opts.sendLabel, cssClasses: ['suggested-action'], sensitive: false });
-        header.pack_end(send);
+    private opener: Gtk.Widget | null = null;
+    /** Takes the answer once; null after that, so a later close cannot answer again. */
+    private answer: ((value: SendCredentials | null) => void) | null = null;
+    /** The main device sends: it has the certificate, only the PIN is asked for. */
+    private readonly remote: boolean;
+    private readonly canSavePin: boolean;
 
-        const content = new Gtk.Box({
-            orientation: Gtk.Orientation.VERTICAL,
-            spacing: 14,
-            marginTop: 14,
-            marginBottom: 14,
-            marginStart: 14,
-            marginEnd: 14,
-        });
-
+    constructor(words: SendWords, defaults?: SendDefaults) {
+        super();
+        this.remote = defaults?.mainDevice !== undefined;
+        this.canSavePin = defaults?.canSavePin ?? false;
+        this.set_title(words.title);
+        this._send.set_label(words.sendLabel);
         // Prominent warning card — test: discarded (Testmerker) · live: verbindlich + irreversibel.
-        const warn = new Gtk.Box({ cssClasses: ['card'] });
-        const warnInner = new Gtk.Box({
-            orientation: Gtk.Orientation.HORIZONTAL,
-            spacing: 10,
-            marginTop: 12,
-            marginBottom: 12,
-            marginStart: 12,
-            marginEnd: 12,
-        });
-        warnInner.append(
-            new Gtk.Image({ iconName: opts.warning.icon, cssClasses: [opts.warning.css], valign: Gtk.Align.START }),
-        );
-        warnInner.append(new Gtk.Label({ label: opts.warning.text, wrap: true, xalign: 0, cssClasses: ['caption'] }));
-        warn.append(warnInner);
-        content.append(warn);
+        this._warning_icon.set_from_icon_name(words.warning.icon);
+        this._warning_icon.add_css_class(words.warning.css);
+        this._warning.set_label(words.warning.text);
+        // Optional final read (e.g. the headline figure) before a binding send.
+        this._summary.set_visible(Boolean(words.summary));
+        this._summary.set_label(words.summary ?? '');
+        this.fill(defaults);
+        this._onChanged(); // pre-fill may already satisfy both fields
+    }
 
-        // The ERiC may be too old for this form: say so, but never stop the send.
-        for (const notice of opts.defaults?.ericNotices ?? []) {
-            const row = new Gtk.Box({ orientation: Gtk.Orientation.HORIZONTAL, spacing: 10 });
-            row.append(
-                new Gtk.Image({
-                    iconName: 'dialog-warning-symbolic',
-                    cssClasses: ['warning'],
-                    valign: Gtk.Align.START,
-                }),
+    private fill(defaults?: SendDefaults): void {
+        const notices = defaults?.ericNotices ?? [];
+        this._notices.set_visible(notices.length > 0);
+        for (const notice of notices) this._notices.append(new BhAbsendenNotice(notice));
+
+        if (this.remote)
+            this._credentials.set_description(
+                markup(
+                    fmt(
+                        _(
+                            '{device} sends it, with the certificate that is set up there. The PIN goes there encrypted, for this one submission, and is stored nowhere.',
+                        ),
+                        { device: defaults?.mainDevice || _('The main device') },
+                    ),
+                ),
             );
-            row.append(new Gtk.Label({ label: notice, wrap: true, xalign: 0, hexpand: true, cssClasses: ['caption'] }));
-            content.append(row);
-        }
-
-        // Optional final-read summary (e.g. the headline figure) before a binding send.
-        if (opts.summary) {
-            content.append(new Gtk.Label({ label: opts.summary, xalign: 0, cssClasses: ['heading'] }));
-        }
-
-        const mainDevice = opts.defaults?.mainDevice;
-        const group = new Adw.PreferencesGroup(
-            mainDevice === undefined
-                ? {}
-                : {
-                      description: markup(
-                          fmt(
-                              _(
-                                  '{device} sends it, with the certificate that is set up there. The PIN goes there encrypted, for this one submission, and is stored nowhere.',
-                              ),
-                              { device: mainDevice || _('The main device') },
-                          ),
-                      ),
-                  },
-        );
-        const pathRow = new Adw.EntryRow({ title: _('Keystore path (.pfx/.p12)') });
-        const browse = new Gtk.Button({
-            iconName: 'document-open-symbolic',
-            cssClasses: ['flat'],
-            valign: Gtk.Align.CENTER,
-            tooltipText: _('Choose a file'),
-        });
-        browse.connect('clicked', () => {
-            const chooser = new Gtk.FileDialog({ title: _('Choose the ELSTER keystore') });
-            chooser.open(parent.get_root() as Gtk.Window | null, null, (_s, res) => {
-                try {
-                    const file = chooser.open_finish(res);
-                    if (file) pathRow.set_text(file.get_path() ?? '');
-                } catch {
-                    /* user cancelled the file chooser */
-                }
-            });
-        });
-        pathRow.add_suffix(browse);
-        const pinRow = new Adw.PasswordEntryRow({ title: _('Keystore PIN') });
-        if (mainDevice === undefined) group.add(pathRow);
-        group.add(pinRow);
-
+        this._keystore.set_visible(!this.remote);
         // Pre-fill from the entity's configured certificate path + any keyring-stored PIN.
-        if (opts.defaults?.keystorePath) pathRow.set_text(opts.defaults.keystorePath);
-        if (opts.defaults?.pin) pinRow.set_text(opts.defaults.pin);
+        if (defaults?.keystorePath) this._keystore.set_text(defaults.keystorePath);
+        if (defaults?.pin) this._pin.set_text(defaults.pin);
 
         // Opt-in to keep the PIN in the OS keyring — only when a keyring is reachable. Default ON when a
         // PIN was pre-filled (keep the stored one), OFF for a freshly typed PIN (deliberate opt-in).
-        let saveRow: Adw.SwitchRow | null = null;
-        if (opts.defaults?.canSavePin) {
-            saveRow = new Adw.SwitchRow({
-                title: _('Keep the PIN in the keyring'),
-                subtitle: keyringNote(),
-                active: !!opts.defaults?.pin,
-            });
-            group.add(saveRow);
-        }
-        content.append(group);
+        this._save_pin.set_visible(this.canSavePin);
+        if (!this.canSavePin) return;
+        this._save_pin.set_subtitle(keyringNote());
+        this._save_pin.set_active(!!defaults?.pin);
+    }
 
-        const syncSensitive = (): void => {
-            const hasPath = mainDevice !== undefined || (pathRow.get_text() ?? '').trim().length > 0;
-            const hasPin = (pinRow.get_text() ?? '').length > 0;
-            send.set_sensitive(hasPath && hasPin);
-        };
-        pathRow.connect('changed', syncSensitive);
-        pinRow.connect('changed', syncSensitive);
-        syncSensitive(); // pre-fill may already satisfy both fields
-
-        send.connect('clicked', () => {
-            const keystorePath = mainDevice === undefined ? (pathRow.get_text() ?? '').trim() : undefined;
-            const pin = pinRow.get_text() ?? '';
-            if (keystorePath === '' || !pin) return; // guarded by sensitivity, but never send with a blank field
-            finish({ keystorePath, pin, savePin: saveRow?.get_active() ?? false });
+    /** Resolves with the credentials on the send click, or null on cancel, Escape or closing. */
+    ask(parent: Gtk.Widget): Promise<SendCredentials | null> {
+        this.opener = parent;
+        return new Promise((resolve) => {
+            this.answer = resolve;
+            this.present(parent);
         });
+    }
 
-        // Esc / tapping outside closes the dialog → treat as cancel (idempotent via the settled guard).
-        dialog.connect('closed', () => finish(null));
+    private finish(value: SendCredentials | null): void {
+        const { answer } = this;
+        if (!answer) return;
+        this.answer = null;
+        answer(value);
+        this.close();
+    }
 
-        const toolbar = new Adw.ToolbarView();
-        toolbar.add_top_bar(header);
-        toolbar.set_content(content);
-        dialog.set_child(toolbar);
-        dialog.present(parent);
-    });
+    private _onCancel(): void {
+        this.finish(null);
+    }
+
+    private _onChanged(): void {
+        const hasPath = this.remote || (this._keystore.get_text() ?? '').trim().length > 0;
+        const hasPin = (this._pin.get_text() ?? '').length > 0;
+        this._send.set_sensitive(hasPath && hasPin);
+    }
+
+    private _onBrowse(): void {
+        const chooser = new Gtk.FileDialog({ title: _('Choose the ELSTER keystore') });
+        chooser.open((this.opener?.get_root() ?? null) as Gtk.Window | null, null, (_s, res) => {
+            try {
+                const file = chooser.open_finish(res);
+                if (file) this._keystore.set_text(file.get_path() ?? '');
+            } catch {
+                /* user cancelled the file chooser */
+            }
+        });
+    }
+
+    private _onSend(): void {
+        const keystorePath = this.remote ? undefined : (this._keystore.get_text() ?? '').trim();
+        const pin = this._pin.get_text() ?? '';
+        if (keystorePath === '' || !pin) return; // guarded by sensitivity, but never send with a blank field
+        this.finish({ keystorePath, pin, savePin: this.canSavePin && this._save_pin.get_active() });
+    }
 }
 
 /**
@@ -221,7 +205,7 @@ export function promptTestSend(
     formTitle: string,
     defaults?: SendDefaults,
 ): Promise<SendCredentials | null> {
-    return promptSend(parent, {
+    const words: SendWords = {
         title: _('Test transmission'),
         warning: {
             icon: 'dialog-warning-symbolic',
@@ -234,8 +218,8 @@ export function promptTestSend(
             ),
         },
         sendLabel: _('Send a test'),
-        defaults,
-    });
+    };
+    return new BhAbsendenDialog(words, defaults).ask(parent);
 }
 
 /**
@@ -251,7 +235,7 @@ export function promptLiveSend(
     defaults?: SendDefaults,
     summary?: string,
 ): Promise<SendCredentials | null> {
-    return promptSend(parent, {
+    const words: SendWords = {
         title: _('Submit bindingly'),
         warning: {
             icon: 'dialog-error-symbolic',
@@ -265,8 +249,8 @@ export function promptLiveSend(
         },
         summary,
         sendLabel: _('Send bindingly now'),
-        defaults,
-    });
+    };
+    return new BhAbsendenDialog(words, defaults).ask(parent);
 }
 
 /**
@@ -274,29 +258,5 @@ export function promptLiveSend(
  * when confirmed, or null on cancel. The note goes on the append-only sign-off record.
  */
 export function promptRelease(parent: Gtk.Widget, formTitle: string): Promise<string | null> {
-    return new Promise((resolve) => {
-        const dlg = new Adw.AlertDialog({
-            heading: _p('button', 'Release'),
-            body: fmt(
-                _(
-                    'Release “{form}” for transmission. The release is bound to the current snapshot and lapses automatically as soon as the underlying data change.',
-                ),
-                { form: formTitle },
-            ),
-        });
-        const group = new Adw.PreferencesGroup();
-        const noteRow = new Adw.EntryRow({ title: _('Note (optional)') });
-        group.add(noteRow);
-        dlg.set_extra_child(group);
-
-        dlg.add_response('cancel', _('Cancel'));
-        dlg.add_response('confirm', _p('button', 'Release'));
-        dlg.set_response_appearance('confirm', Adw.ResponseAppearance.SUGGESTED);
-        dlg.set_close_response('cancel');
-        dlg.set_default_response('confirm');
-        dlg.choose(parent, null, (_s, res) => {
-            const response = dlg.choose_finish(res);
-            resolve(response === 'confirm' ? (noteRow.get_text() ?? '').trim() : null);
-        });
-    });
+    return new BhFreigabeDialog().ask(parent, formTitle);
 }

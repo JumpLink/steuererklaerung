@@ -1,0 +1,48 @@
+using Gtk 4.0;
+using Adw 1;
+// What the app fetches on its own, and how often.
+template $BhAbgleichGroup: Adw.PreferencesGroup {
+  title: C_("sync settings", "Sync");
+  description: _("Fetches new data in the background. Bank fetches with TAN/PIN and ELSTER never run automatically.");
+
+  Adw.SwitchRow automatic {
+    title: _("Sync automatically");
+    subtitle: _("At start-up and then at fixed intervals, without blocking the view");
+  }
+
+  Adw.SpinRow invoices {
+    title: _("Invoices (Qonto)");
+    subtitle: _("Minutes, at least 5; 0 = off");
+
+    adjustment: Gtk.Adjustment {
+      lower: 0;
+      upper: 1440;
+      step-increment: 5;
+      page-increment: 15;
+    };
+  }
+
+  Adw.SpinRow transactions {
+    title: _("Transactions (Qonto)");
+    subtitle: _("Minutes, at least 15 (rate limit); 0 = off");
+
+    adjustment: Gtk.Adjustment {
+      lower: 0;
+      upper: 1440;
+      step-increment: 5;
+      page-increment: 15;
+    };
+  }
+
+  Adw.SpinRow receipts {
+    title: _("Receipts (Paperless)");
+    subtitle: _("Minutes, at least 5; 0 = off");
+
+    adjustment: Gtk.Adjustment {
+      lower: 0;
+      upper: 1440;
+      step-increment: 5;
+      page-increment: 15;
+    };
+  }
+}

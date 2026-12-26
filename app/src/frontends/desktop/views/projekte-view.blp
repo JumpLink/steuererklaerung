@@ -51,10 +51,54 @@ template $BhProjekteView: Adw.Bin {
             orientation: vertical;
             spacing: 18;
 
-            Adw.PreferencesGroup summary_group {}
+            Adw.PreferencesGroup summary_group {
+              title: _("Projects");
+
+              $BhErklaerungRow explanation {
+                text: _("A project bundles a customer, their domains and the contact person for the cover letter. Several recurring invoices can belong to the same project. Projects are optional.");
+              }
+
+              Adw.ActionRow count {}
+            }
 
             Adw.PreferencesGroup list_group {
               title: _("All projects");
+
+              // On a phone it is in the header bar.
+              header-suffix: Gtk.Button add_button {
+                valign: center;
+                clicked => $_onAdd();
+
+                styles [
+                  "suggested-action",
+                ]
+
+                child: Gtk.Label {
+                  label: _("＋ Add a project");
+                  wrap: true;
+                  natural-wrap-mode: none;
+                  justify: center;
+                };
+              };
+
+              $BhLeerHinweis nothing_yet {
+                icon-name: "folder-symbolic";
+                title: _("No projects yet");
+                description: _("A project belongs to a customer and sets who the cover letter addresses.");
+                visible: false;
+
+                Gtk.Button {
+                  label: _("Create a project");
+                  halign: center;
+                  margin-top: 6;
+                  clicked => $_onAdd();
+
+                  styles [
+                    "pill",
+                    "suggested-action",
+                  ]
+                }
+              }
             }
           };
         };

@@ -1,0 +1,112 @@
+using Gtk 4.0;
+using Adw 1;
+
+// A draft of an invoice. rechnung-form-dialog.ts adds the line items (rechnung-position-row.blp) and, above
+// the hourly rate, the open time entries of the chosen project.
+template $BhRechnungFormDialog: Adw.Dialog {
+  content-width: 640;
+  content-height: 720;
+
+  child: Adw.ToolbarView {
+    [top]
+    Adw.HeaderBar {}
+
+    content: Adw.PreferencesPage {
+      Adw.PreferencesGroup {
+        title: _("Recipient");
+
+        Adw.ComboRow customer {
+          title: _("Customer");
+        }
+      }
+
+      Adw.PreferencesGroup {
+        title: _("Project");
+
+        Adw.ComboRow project {
+          title: _("Project");
+        }
+      }
+
+      Adw.PreferencesGroup time_group {
+        title: _("Import time entries");
+
+        Adw.EntryRow time_rate {
+          title: _("Net hourly rate (€)");
+        }
+
+        Adw.ComboRow time_vat {
+          title: _("VAT rate for the time entries");
+
+          model: Gtk.StringList {
+            strings [
+              "19 %",
+              "7 %",
+              "0 %",
+            ]
+          };
+        }
+
+        Adw.ComboRow time_grouping {
+          title: _("Grouping");
+
+          model: Gtk.StringList {
+            strings [
+              _("One line item per activity"),
+              _("One line item in total"),
+            ]
+          };
+        }
+
+        Adw.ButtonRow time_insert {
+          title: _("Insert time entries as line items");
+          activated => $_onInsertTime();
+        }
+      }
+
+      Adw.PreferencesGroup {
+        title: _("Details");
+
+        Adw.EntryRow issue_date {
+          title: _("Issue date (YYYY-MM-DD)");
+        }
+
+        Adw.EntryRow term {
+          title: _("Payment term (days)");
+        }
+
+        Adw.EntryRow service_from {
+          title: _("Service from (optional)");
+        }
+
+        Adw.EntryRow service_until {
+          title: _("Service until (optional)");
+        }
+      }
+
+      Adw.PreferencesGroup items_group {
+        title: _("Line items");
+      }
+
+      Adw.PreferencesGroup {
+        Adw.ActionRow totals {
+          title: _("Total");
+        }
+
+        Adw.ButtonRow {
+          title: _("＋ Add line item");
+          activated => $_onAddItem();
+        }
+
+        Adw.ButtonRow save_button {
+          title: _("Save draft");
+          activated => $_onSave();
+
+          styles [
+            "suggested-action",
+          ]
+        }
+      }
+    };
+  };
+}

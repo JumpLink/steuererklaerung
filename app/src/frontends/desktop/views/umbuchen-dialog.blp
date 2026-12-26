@@ -1,0 +1,132 @@
+using Gtk 4.0;
+using Adw 1;
+
+// Change the category of a transaction, say why, or take the change back.
+template $BhUmbuchenDialog: Adw.Dialog {
+  title: _("Mark as transfer");
+  content-width: 520;
+  content-height: 520;
+
+  child: Adw.ToolbarView {
+    [top]
+    Adw.HeaderBar {}
+
+    content: Gtk.Stack stack {
+      Gtk.StackPage {
+        name: "loading";
+
+        child: Gtk.Box {
+          orientation: vertical;
+          valign: center;
+          halign: center;
+          spacing: 12;
+
+          Adw.Spinner {
+            width-request: 32;
+            height-request: 32;
+          }
+
+          Gtk.Label {
+            label: _("Loading categories …");
+
+            styles [
+              "dim-label",
+            ]
+          }
+        };
+      }
+
+      Gtk.StackPage {
+        name: "content";
+
+        child: Gtk.Box {
+          orientation: vertical;
+
+          Gtk.ScrolledWindow scroller {
+            hexpand: true;
+            vexpand: true;
+
+            child: Gtk.Box {
+              orientation: vertical;
+              spacing: 18;
+              margin-top: 12;
+              margin-bottom: 12;
+              margin-start: 16;
+              margin-end: 16;
+
+              Adw.PreferencesGroup {
+                title: _("Transaction");
+
+                Adw.ActionRow transaction {}
+              }
+
+              Adw.PreferencesGroup {
+                title: _("Category");
+                description: _("A manual classification wins over receipt and rule.");
+
+                Adw.ComboRow category {
+                  title: _("Category");
+                }
+
+                Adw.EntryRow note {
+                  title: _("Reason");
+                }
+              }
+
+              Adw.PreferencesGroup remember_group {
+                title: _("Remember");
+                description: _("So the next transaction from this counterparty lands in the right place by itself.");
+                visible: false;
+
+                Adw.SwitchRow remember {
+                  subtitle: _("Maintained in Settings under Classification.");
+                }
+              }
+
+              Adw.Banner banner {}
+
+              Adw.PreferencesGroup undo_group {
+                title: _("Revert");
+                description: _("Removes the manual decision. The transaction then falls back to what receipt or rule say.");
+                visible: false;
+
+                Adw.ActionRow {
+                  title: _("Revert transfer");
+
+                  [suffix]
+                  Gtk.Button {
+                    label: _("Revert");
+                    valign: center;
+                    clicked => $_onRemove();
+
+                    styles [
+                      "destructive-action",
+                    ]
+                  }
+                }
+              }
+            };
+          }
+
+          Gtk.Box {
+            halign: end;
+            margin-top: 10;
+            margin-bottom: 12;
+            margin-start: 12;
+            margin-end: 12;
+
+            Gtk.Button {
+              label: _("Save");
+              clicked => $_onSave();
+
+              styles [
+                "suggested-action",
+                "pill",
+              ]
+            }
+          }
+        };
+      }
+    };
+  };
+}

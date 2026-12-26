@@ -1,0 +1,22 @@
+using Gtk 4.0;
+using Adw 1;
+// Assistants from outside that connect to this app.
+template $BhMcpGroup: Adw.PreferencesGroup {
+  title: "MCP";
+  description: _("Connect external assistants — changes take effect the next time the MCP server starts.");
+
+  Adw.SwitchRow server {
+    title: _("MCP server for external agents");
+    subtitle: _("Claude, Cursor, VS Code … — your own client, connected to this app");
+  }
+
+  Adw.SwitchRow writing {
+    title: _("Allow writing tools");
+    subtitle: _("Expose mutating MCP tools (default: read-only)");
+  }
+
+  Adw.ButtonRow {
+    title: _("Connect an external agent …");
+    activated => $_onConnect();
+  }
+}

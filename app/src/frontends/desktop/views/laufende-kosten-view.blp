@@ -1,12 +1,11 @@
 using Gtk 4.0;
 using Adw 1;
 
-// „Laufende Kosten" tab of the Buchungen hub — the detected series to confirm, the confirmed ones with
-// their next expected payment, and the decided ones. The groups are filled programmatically (see
-// laufende-kosten-view.ts).
+// The recurring costs tab of the transactions hub: the detected series to confirm, the confirmed ones
+// with their next expected payment, and those decided otherwise.
 template $BhLaufendeKostenView: Adw.Bin {
   // A breakpoint with no setters, because what it switches is not a property: the rows carry a
-  // wrapping action cluster (see rowActions()), and a cluster that CAN shrink is where GTK takes a
+  // wrapping action cluster (see serie-row.blp), and a cluster that CAN shrink is where GTK takes a
   // short allocation from. The old unshrinkable suffix box left the row no choice but to squeeze
   // the title instead, so a desktop row that used to fit on one line now dropped its amount under
   // the buttons. Above 450 px the view pins every cluster to its natural width — same rigidity as
@@ -63,9 +62,31 @@ template $BhLaufendeKostenView: Adw.Bin {
             margin-start: 16;
             margin-end: 16;
 
-            child: Gtk.Box content_box {
+            child: Gtk.Box {
               orientation: vertical;
               spacing: 24;
+
+              Adw.PreferencesGroup open_series {
+                header-suffix: $BhGlossaryHelp help {};
+
+                $BhLeerHinweis nothing_open {
+                  icon-name: "object-select-symbolic";
+                  title: _("Nothing to confirm");
+                }
+              }
+
+              Adw.PreferencesGroup confirmed {
+                title: _("Confirmed");
+                description: _("The next expected payment per series — Free to spend subtracts those of the next 30 days.");
+              }
+
+              Adw.PreferencesGroup declined {
+                title: _("No recurring cost");
+              }
+
+              Adw.PreferencesGroup ended {
+                title: _("Ended");
+              }
             };
           };
         };

@@ -1,0 +1,266 @@
+using Gtk 4.0;
+using Adw 1;
+// Pages from the camera, a scanner or photos in, one PDF with text out (beleg-scan-dialog.ts).
+template $BhBelegScanDialog: Adw.Dialog {
+  title: _("Scan receipt");
+  content-width: 640;
+  content-height: 760;
+  close-attempt => $_onCloseAttempt();
+  closed => $_onClosed();
+
+  child: Adw.ToolbarView {
+    [top]
+    Adw.HeaderBar {
+      [end]
+      Gtk.Button save_button {
+        label: _("Save");
+        visible: false;
+        clicked => $_onSave();
+
+        styles [
+          "suggested-action",
+        ]
+      }
+    }
+
+    content: Gtk.Stack stack {
+      vexpand: true;
+
+      Gtk.StackPage {
+        name: "start";
+
+        child: Adw.StatusPage {
+          icon-name: "camera-photo-symbolic";
+          title: _("Scan receipt");
+          description: _("The app finds the paper in the photo, straightens it and reads its text on this device.");
+
+          child: Gtk.Box {
+            orientation: vertical;
+            spacing: 12;
+            halign: center;
+
+            Gtk.Button camera_button {
+              label: _("Take photo");
+              clicked => $_onCamera();
+
+              styles [
+                "suggested-action",
+                "pill",
+              ]
+            }
+
+            Gtk.Button scanner_button {
+              label: _("Use a scanner");
+              clicked => $_onScanner();
+
+              styles [
+                "pill",
+              ]
+            }
+
+            Gtk.Button {
+              label: _("Choose photos");
+              clicked => $_onPhotos();
+
+              styles [
+                "pill",
+              ]
+            }
+          };
+        };
+      }
+
+      Gtk.StackPage {
+        name: "camera";
+
+        child: $BhScanCameraPage camera_page {};
+      }
+
+      Gtk.StackPage {
+        name: "scanner";
+
+        child: $BhScanScannerPage scanner_page {};
+      }
+
+      Gtk.StackPage {
+        name: "busy";
+
+        child: Gtk.Box {
+          orientation: vertical;
+          valign: center;
+          halign: center;
+          spacing: 12;
+
+          Adw.Spinner {
+            width-request: 32;
+            height-request: 32;
+          }
+
+          Gtk.Label busy_label {
+            wrap: true;
+
+            styles [
+              "dim-label",
+            ]
+          }
+        };
+      }
+
+      Gtk.StackPage {
+        name: "edit";
+
+        child: Gtk.Box {
+          orientation: vertical;
+
+          Adw.Banner not_found {
+            title: _("No paper was found. Drag the corners into place.");
+          }
+
+          Gtk.Stack pictures {
+            vexpand: true;
+
+            Gtk.StackPage {
+              name: "result";
+
+              child: Gtk.Picture result {
+                content-fit: contain;
+                can-shrink: true;
+                vexpand: true;
+                margin-top: 12;
+                margin-bottom: 12;
+                margin-start: 12;
+                margin-end: 12;
+                alternative-text: _("The page as it will be saved");
+              };
+            }
+
+            Gtk.StackPage {
+              name: "corners";
+
+              child: $BhCornerEditor editor {};
+            }
+          }
+        };
+      }
+    };
+
+    [bottom]
+    Gtk.Box tools {
+      orientation: vertical;
+      spacing: 12;
+      margin-top: 6;
+      margin-bottom: 12;
+      margin-start: 12;
+      margin-end: 12;
+      visible: false;
+
+      Gtk.Revealer crop {
+        child: Gtk.Box {
+          spacing: 6;
+          halign: center;
+
+          Gtk.Button automatic {
+            label: _("Automatic");
+            clicked => $_onAutomatic();
+          }
+
+          Gtk.Button {
+            label: _("Whole photo");
+            clicked => $_onWhole();
+          }
+        };
+      }
+
+      Gtk.Box {
+        spacing: 6;
+        halign: center;
+
+        Gtk.ToggleButton corners_toggle {
+          label: _("Corners");
+          tooltip-text: _("Change the crop");
+          toggled => $_onCornersToggled();
+        }
+
+        Gtk.Button {
+          icon-name: "object-rotate-left-symbolic";
+          tooltip-text: _("Rotate left");
+          clicked => $_onRotateLeft();
+        }
+
+        Gtk.Button {
+          icon-name: "object-rotate-right-symbolic";
+          tooltip-text: _("Rotate right");
+          clicked => $_onRotateRight();
+        }
+
+        // In the order of LOOKS (@steuererklaerung/scan).
+        Gtk.DropDown look {
+          tooltip-text: _("Look of the page");
+          notify::selected => $_onLook();
+
+          model: Gtk.StringList {
+            strings [
+              _("Colour"),
+              _("Greyscale"),
+              _("Black and white"),
+              _("As photographed"),
+            ]
+          };
+        }
+
+        Gtk.Button {
+          icon-name: "user-trash-symbolic";
+          tooltip-text: _("Remove page");
+          clicked => $_onRemovePage();
+        }
+      }
+
+      Gtk.ScrolledWindow {
+        vscrollbar-policy: never;
+        propagate-natural-width: true;
+        halign: center;
+
+        child: Gtk.Box {
+          spacing: 6;
+
+          Gtk.Box strip {
+            spacing: 6;
+          }
+
+          Gtk.MenuButton {
+            icon-name: "list-add-symbolic";
+            tooltip-text: _("Add pages");
+
+            popover: Gtk.Popover {
+              styles [
+                "menu",
+              ]
+
+              child: Gtk.Box {
+                orientation: vertical;
+
+                $BhMenuEintrag camera_entry {
+                  text: _("Take photo");
+                  icon: "camera-photo-symbolic";
+                  clicked => $_onCamera();
+                }
+
+                $BhMenuEintrag {
+                  text: _("Use a scanner");
+                  icon: "scanner-symbolic";
+                  clicked => $_onScanner();
+                }
+
+                $BhMenuEintrag {
+                  text: _("Choose photos");
+                  icon: "document-open-symbolic";
+                  clicked => $_onPhotos();
+                }
+              };
+            };
+          }
+        };
+      }
+    }
+  };
+}

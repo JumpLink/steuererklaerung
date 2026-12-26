@@ -1,0 +1,16 @@
+using Gtk 4.0;
+using Adw 1;
+// Whether this device takes over the data of a paired one, and as what. The heading names the device.
+template $BhPairingJoinDialog: Adw.AlertDialog {
+  body: _(
+    "This device then shows a copy of its data. What is here now is backed up first and then replaced.\n\nA server is always on, keeps older copies and passes the data on to your other devices."
+  );
+  default-response: "cancel";
+  close-response: "cancel";
+
+  responses [
+    cancel: _("Cancel"),
+    server: _("As a server"),
+    client: _("Use the data") destructive,
+  ]
+}

@@ -1,41 +1,40 @@
 /**
- * The "E-Rechnung" / "sonstige Rechnung" badge of an incoming invoice, with its one-line reason.
+ * <BhRechnungsartRow> — whether an incoming invoice is an e-invoice or another one, and why.
  *
- * The classification is read from the file itself (core/invoices/e-rechnung), never by AI, so the
- * row can say plainly what it is: a structured data set the app read exactly, or an invoice whose
- * fields still have to come from a person or the AI. Outgoing invoices carry no badge — the
- * distinction is about what the issuer sent US.
+ * That is read from the file itself (core/invoices/e-rechnung), never by an AI, so the row can say it plainly:
+ * a data set the app read exactly, or an invoice whose fields must come from a person or the AI. An invoice the
+ * entity sent itself has no such row.
  */
 
 import Adw from '@girs/adw-1';
-import Gtk from '@girs/gtk-4.0';
+import GObject from '@girs/gobject-2.0';
+import type Gtk from '@girs/gtk-4.0';
 
 import { invoiceKindLabel } from '../../../core/invoices/e-rechnung/index.ts';
 import type { DmsDocument } from '../../../core/presenters/belege.ts';
-import { BhGlossaryHelp, lernmodusOn } from '../widgets/glossary-help.ts';
-import { markup } from './util.ts';
+import '../widgets/glossary-help.ts';
+import type { BhGlossaryHelp } from '../widgets/glossary-help.ts';
+import Template from './rechnungsart-row.blp?template';
 
-/** The badge row for a classified, non-outgoing document; null when there is nothing to say. */
-export function rechnungsartRow(
-    doc: Pick<DmsDocument, 'invoiceKind' | 'invoiceKindReason' | 'direction'>,
-): Adw.ActionRow | null {
-    if (!doc.invoiceKind || doc.direction === 'outgoing') return null;
-    const eRechnung = doc.invoiceKind === 'e-rechnung';
-    const row = new Adw.ActionRow({
-        // markup-ok: numbers / catalogue text only
-        title: invoiceKindLabel(doc.invoiceKind),
-        subtitle: markup(doc.invoiceKindReason ?? ''),
-    });
-    row.set_subtitle_lines(0);
-    row.add_prefix(
-        new Gtk.Image({
-            iconName: eRechnung ? 'object-select-symbolic' : 'text-x-generic-symbolic',
-            cssClasses: eRechnung ? ['success'] : ['dim-label'],
-        }),
-    );
-    const help = new BhGlossaryHelp(doc.invoiceKind, lernmodusOn());
-    if (help.get_visible()) row.add_suffix(help);
-    return row;
+export class BhRechnungsartRow extends Adw.ActionRow {
+    static {
+        GObject.registerClass({ GTypeName: 'BhRechnungsartRow', Template, InternalChildren: ['icon', 'help'] }, this);
+    }
+
+    declare private _icon: Gtk.Image;
+    declare private _help: BhGlossaryHelp;
+
+    fill(doc: Pick<DmsDocument, 'invoiceKind' | 'invoiceKindReason' | 'direction'>): void {
+        const kind = doc.direction === 'outgoing' ? null : doc.invoiceKind;
+        this.set_visible(Boolean(kind));
+        if (!kind) return;
+        const exact = kind === 'e-rechnung';
+        this.set_title(invoiceKindLabel(kind));
+        this.set_subtitle(doc.invoiceKindReason ?? '');
+        this._icon.set_from_icon_name(exact ? 'object-select-symbolic' : 'text-x-generic-symbolic');
+        this._icon.set_css_classes([exact ? 'success' : 'dim-label']);
+        this._help.explain(kind);
+    }
 }
 
 /** Short label for a list row's subtitle, or null. */

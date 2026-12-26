@@ -1,46 +1,228 @@
 using Gtk 4.0;
 using Adw 1;
+// One outgoing invoice: what it says, what became of it, and what can be done with it.
+template $BhRechnungDetailDialog: Adw.Dialog {
+  content-width: 680;
+  content-height: 640;
 
-// Chrome of the invoice detail dialog: header with title/subtitle + a loading/error/content stack.
-// The "content" child is added programmatically once the detail has loaded (see rechnung-detail-dialog.ts).
-// Adw.ToolbarView is a final type since libadwaita 1.9, so the template wraps it in an Adw.Bin.
-template $BhRechnungDetailBody: Adw.Bin {
   child: Adw.ToolbarView {
-      [top]
-      Adw.HeaderBar {
-        title-widget: Adw.WindowTitle window_title {};
+    [top]
+    Adw.HeaderBar {
+      title-widget: Adw.WindowTitle window_title {};
+    }
+
+    content: Gtk.Stack stack {
+      Gtk.StackPage {
+        name: "loading";
+
+        child: Gtk.Box {
+          orientation: vertical;
+          valign: center;
+          halign: center;
+          spacing: 12;
+
+          Adw.Spinner {
+            width-request: 32;
+            height-request: 32;
+          }
+
+          Gtk.Label {
+            label: _("Loading details …");
+
+            styles [
+              "dim-label",
+            ]
+          }
+        };
       }
 
-      content: Gtk.Stack stack {
-        Gtk.StackPage {
-          name: "loading";
+      Gtk.StackPage {
+        name: "content";
 
-          child: Gtk.Box {
-            orientation: vertical;
-            valign: center;
-            halign: center;
-            spacing: 12;
+        child: Gtk.ScrolledWindow scroller {
+          hscrollbar-policy: never;
+          vexpand: true;
 
-            Adw.Spinner {
-              width-request: 32;
-              height-request: 32;
-            }
+          child: Adw.Clamp {
+            maximum-size: 900;
+            margin-top: 18;
+            margin-bottom: 18;
+            margin-start: 12;
+            margin-end: 12;
 
-            Gtk.Label {
-              label: _("Loading details …");
-              styles ["dim-label"]
-            }
+            child: Gtk.Box {
+              orientation: vertical;
+              spacing: 18;
+              // First, so that a warning is not below the fold of a long invoice.
+              $BhDoppelzahlungBox double_payment {}
+
+              // What the list knows, for an invoice whose details cannot be loaded.
+              Adw.PreferencesGroup overview {
+                title: _("Overview");
+                visible: false;
+
+                $BhWertRow overview_date {
+                  title: _("Invoice date");
+                }
+
+                $BhWertRow overview_due {
+                  title: _("Due by");
+                }
+
+                $BhWertRow overview_amount {
+                  title: _("Amount");
+                }
+              }
+
+              Adw.PreferencesGroup items {
+                title: _("Line items");
+                visible: false;
+              }
+
+              Adw.PreferencesGroup amounts {
+                title: _("Amounts");
+                visible: false;
+
+                $BhWertRow net {
+                  title: _("Net amount");
+                }
+
+                // One row per VAT rate goes here.
+                $BhAmountRow gross {
+                  title: _("Gross amount");
+                }
+              }
+
+              Adw.PreferencesGroup dates {
+                title: _("Dates");
+                visible: false;
+
+                $BhWertRow issued {
+                  title: _("Invoice date");
+                }
+
+                $BhWertRow due {
+                  title: _("Due by");
+                }
+
+                $BhWertRow period {
+                  title: _("Service period");
+                }
+
+                $BhWertRow recipient {
+                  title: _("Recipient");
+                }
+              }
+
+              $BhRechnungProjektGroup project {
+                visible: false;
+              }
+
+              Adw.PreferencesGroup settled {
+                visible: false;
+
+                $BhWertRow paid_on {
+                  title: _("Paid on");
+                }
+
+                $BhWertRow paid_by {
+                  title: C_("invoice payment", "Transaction");
+                }
+
+                $BhWertRow cancels {
+                  title: _("Cancels invoice");
+                }
+
+                $BhWertRow cancelled_by {
+                  title: _("Cancelled by");
+                }
+              }
+
+              $BhMailverlaufGroup mails {}
+
+              Adw.PreferencesGroup {
+                title: _("Actions");
+
+                Adw.ButtonRow edit {
+                  title: _("Edit");
+                  visible: false;
+                  activated => $_onEdit();
+
+                  styles [
+                    "suggested-action",
+                  ]
+                }
+
+                Adw.ButtonRow finalize {
+                  title: _("Finalize");
+                  visible: false;
+                  activated => $_onFinalize();
+
+                  styles [
+                    "suggested-action",
+                  ]
+                }
+
+                Adw.ButtonRow delete_draft {
+                  title: _("Delete draft");
+                  visible: false;
+                  activated => $_onDelete();
+
+                  styles [
+                    "destructive-action",
+                  ]
+                }
+
+                Adw.ButtonRow mark_paid {
+                  title: _("Mark as paid");
+                  visible: false;
+                  activated => $_onPaid();
+                }
+
+                Adw.ButtonRow cancel {
+                  title: _("Cancel invoice");
+                  visible: false;
+                  activated => $_onCancel();
+
+                  styles [
+                    "destructive-action",
+                  ]
+                }
+
+                Adw.ButtonRow open_pdf {
+                  title: _("Open PDF");
+                  visible: false;
+                  activated => $_onOpenPdf();
+                }
+
+                Adw.ButtonRow save_pdf {
+                  title: _("Save as …");
+                  visible: false;
+                  activated => $_onSavePdf();
+                }
+
+                Adw.ButtonRow send {
+                  title: _("Send by email …");
+                  visible: false;
+                  activated => $_onSend();
+                }
+
+                Adw.ButtonRow open_hosted {
+                  title: _("Open in Qonto");
+                  visible: false;
+                  activated => $_onOpenHosted();
+                }
+
+                Adw.ButtonRow save_xml {
+                  title: _("Save XRechnung (XML)");
+                  visible: false;
+                  activated => $_onSaveXml();
+                }
+              }
+            };
           };
-        }
-
-        Gtk.StackPage {
-          name: "error";
-
-          child: Adw.StatusPage {
-            icon-name: "dialog-error-symbolic";
-            title: _("Could not load");
-          };
-        }
-      };
+        };
+      }
+    };
   };
 }

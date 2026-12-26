@@ -1,0 +1,154 @@
+using Gtk 4.0;
+using Adw 1;
+
+// One contract with everything that follows from it: cost, notice deadline, what the account data says,
+// its bookings and its documents.
+template $BhVertragDetailDialog: Adw.Dialog {
+  title: _("Contract");
+  content-width: 600;
+  content-height: 720;
+
+  child: Adw.ToolbarView {
+    [top]
+    Adw.HeaderBar {
+      [start]
+      Gtk.Button {
+        label: _("Edit");
+        tooltip-text: _("Change the contract’s term, amount and notice period");
+        clicked => $_onEdit();
+      }
+
+      [end]
+      Gtk.Button {
+        label: _("Archive");
+        tooltip-text: _("Take the contract out of the list — its bookings and documents stay");
+        clicked => $_onArchive();
+
+        styles [
+          "destructive-action",
+        ]
+      }
+    }
+
+    content: Adw.PreferencesPage {
+      Adw.PreferencesGroup overview {
+        title: _("Contract");
+
+        header-suffix: Gtk.Label status {
+          valign: center;
+
+          styles [
+            "caption",
+          ]
+        };
+
+        Adw.ActionRow cost {
+          title: _("Costs");
+          use-markup: false;
+
+          [suffix]
+          Gtk.Label monthly {
+            valign: center;
+
+            styles [
+              "numeric",
+            ]
+          }
+        }
+
+        $BhFactRow provider {
+          title: _("Provider");
+        }
+
+        $BhFactRow number {
+          title: _("Contract number");
+        }
+
+        $BhFactRow category {
+          title: _("Category");
+        }
+
+        $BhFactRow paid_from {
+          title: _("Paid from");
+        }
+
+        $BhFactRow payment_method {
+          title: _("Payment method");
+        }
+
+        $BhFactRow note {
+          title: _("Note");
+        }
+      }
+
+      Adw.PreferencesGroup {
+        title: _("Term and notice period");
+        description: _("Derived from the dates below on every read — never stored.");
+
+        Adw.ActionRow deadline {
+          title: _("Notice deadline");
+          use-markup: false;
+
+          [suffix]
+          Gtk.Label days_left {
+            valign: center;
+          }
+        }
+
+        $BhFactRow start {
+          title: _("Start");
+        }
+
+        $BhFactRow term {
+          title: _("Term");
+        }
+
+        $BhFactRow notice {
+          title: _("Notice period");
+        }
+
+        $BhFactRow ends {
+          title: _("End");
+        }
+      }
+
+      Adw.PreferencesGroup findings {
+        title: _("What the account data says");
+
+        Adw.ActionRow nothing_found {
+          title: _("Nothing stands out");
+          subtitle: _("Every expected debit is there and the amount matches.");
+        }
+      }
+
+      Adw.PreferencesGroup bookings {
+        title: _("Bookings");
+        description: _("Debits that match this contract. Linking one is a decision — the matching itself only suggests.");
+
+        Adw.ActionRow no_bookings {
+          title: _("No matching bookings");
+          subtitle: _("A creditor ID, mandate reference or the provider’s name is what debits are found by.");
+        }
+
+        Adw.ActionRow rejected {
+          subtitle: _("They are left out of the matching and of the findings.");
+        }
+      }
+
+      Adw.PreferencesGroup documents {
+        title: _("Documents");
+        description: _("The contract itself, invoices, a notice of termination — referenced in the document store, e.g. paperless:42.");
+
+        Adw.ComboRow role {
+          title: _("Role of the next document");
+        }
+
+        Adw.EntryRow reference {
+          title: _("Attach document (reference)");
+          show-apply-button: true;
+          apply => $_onAttach();
+        }
+      }
+    };
+  };
+}

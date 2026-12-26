@@ -7,10 +7,13 @@
  */
 
 import Adw from '@girs/adw-1';
+import GObject from '@girs/gobject-2.0';
 import Gtk from '@girs/gtk-4.0';
+
 import type { Project } from '../../../core/config/index.ts';
 import { _ } from '../i18n.ts';
 import { markup } from './util.ts';
+import Template from './zeit-projekt-dialog.blp?template';
 
 export interface ZeitProjektDialogInit {
     /** What the entry says now, for the heading. */
@@ -23,39 +26,29 @@ export interface ZeitProjektDialogInit {
     onConfirm: (projectId: string | null) => void | Promise<void>;
 }
 
-export class BhZeitProjektDialog {
-    private readonly dialog = new Adw.PreferencesDialog();
-    private readonly row: Adw.ComboRow;
+export class BhZeitProjektDialog extends Adw.PreferencesDialog {
+    static {
+        GObject.registerClass(
+            { GTypeName: 'BhZeitProjektDialog', Template, InternalChildren: ['entry', 'project'] },
+            this,
+        );
+    }
+
+    declare private _entry: Adw.PreferencesGroup;
+    declare private _project: Adw.ComboRow;
 
     constructor(private readonly init: ZeitProjektDialogInit) {
-        this.dialog.set_title(_('Assign project'));
-
-        const group = new Adw.PreferencesGroup({ title: markup(init.title) });
-        this.row = new Adw.ComboRow({
-            title: _('Project'),
-            subtitle: init.projects.length ? '' : _('No project for this customer yet (Projects view)'),
-            model: Gtk.StringList.new([_('— no project —'), ...init.projects.map((p) => p.name)]),
-        });
-        this.row.set_selected(Math.max(0, init.projects.findIndex((p) => p.id === init.current) + 1));
-        group.add(this.row);
-
-        const confirm = new Adw.ButtonRow({ title: _('Save') });
-        confirm.add_css_class('suggested-action');
-        confirm.connect('activated', () => this.confirm());
-        group.add(confirm);
-
-        const page = new Adw.PreferencesPage();
-        page.add(group);
-        this.dialog.add(page);
+        super();
+        const { projects, current } = init;
+        this._entry.set_title(markup(init.title));
+        this._project.set_subtitle(projects.length ? '' : _('No project for this customer yet (Projects view)'));
+        this._project.set_model(Gtk.StringList.new([_('— no project —'), ...projects.map((p) => p.name)]));
+        this._project.set_selected(projects.findIndex((p) => p.id === current) + 1);
     }
 
-    present(parent: Gtk.Widget): void {
-        this.dialog.present(parent);
-    }
-
-    private confirm(): void {
-        const picked = this.init.projects[this.row.get_selected() - 1];
-        this.dialog.close();
+    private _onSave(): void {
+        const picked = this.init.projects[this._project.get_selected() - 1];
+        this.close();
         void Promise.resolve(this.init.onConfirm(picked?.id ?? null));
     }
 }

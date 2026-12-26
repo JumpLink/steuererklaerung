@@ -88,13 +88,15 @@ template $BhZuPruefenView: Adw.Bin {
 
               child: Gtk.ListBox list_box {
                 selection-mode: single;
+                row-selected => $_onSelected();
                 styles ["navigation-sidebar"]
               };
             }
 
-            // Mehrfachauswahl: the check boxes in the rows feed this one action.
+            // The marks in the rows are for this one action.
             Gtk.Button regel_button {
               label: _("Rule from selection");
+              clicked => $_onRule();
               sensitive: false;
               margin-top: 8;
               margin-bottom: 12;
@@ -138,10 +140,7 @@ template $BhZuPruefenView: Adw.Bin {
                 margin-start: 16;
                 margin-end: 16;
 
-                child: Gtk.Box detail_box {
-                  orientation: vertical;
-                  spacing: 18;
-                };
+                child: $BhPruefenDetail detail {};
               };
             }
           };

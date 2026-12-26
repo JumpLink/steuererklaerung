@@ -51,7 +51,11 @@ import { getManifestPath, loadManifest, type Manifest } from '../../../core/conf
 import { countryOf, OTHER_COUNTRY, taxModuleOf } from '../../../core/countries/index.ts';
 import { _, fmt } from '../i18n.ts';
 import { errorText } from '../error-text.ts';
-import { phoneDialogScroller, phoneSizeDialog } from '../widgets/responsive.ts';
+import { onNarrow } from '../widgets/narrow.ts';
+import { phoneSizeDialog } from '../widgets/responsive.ts';
+import Template from './setup-assistant.blp?template';
+import { BhTextRow } from './text-row.ts';
+import { BhWahlRow } from './wahl-row.ts';
 import { markup } from './util.ts';
 
 interface KindChoice {
@@ -60,6 +64,7 @@ interface KindChoice {
     hint: string;
 }
 
+/** In the order of the choices in setup-assistant.blp. */
 function kinds(): KindChoice[] {
     return [
         { id: 'privat', label: _('Private'), hint: _('No business: wages, work expenses, household services') },
@@ -72,28 +77,103 @@ function kinds(): KindChoice[] {
     ];
 }
 
-/** Combo choices whose first entry is "Later" — `undefined` in the draft. */
-function laterCombo<T>(title: string, choices: Array<[T, string]>, current: T | undefined): Adw.ComboRow {
-    const row = new Adw.ComboRow({
-        title,
-        model: Gtk.StringList.new([_('Later'), ...choices.map(([, label]) => label)]),
-    });
-    const i = choices.findIndex(([v]) => v === current);
-    row.set_selected(i < 0 ? 0 : i + 1);
-    return row;
-}
+// What the entries of the choices in setup-assistant.blp stand for, in their order. `undefined` is "Later":
+// nothing is written for it.
+const SMALL_BUSINESS = [undefined, false, true];
+const CADENCE = [undefined, 'month', 'quarter', 'none'] as const;
+const EXTENSION = [undefined, false, true];
+const ASSESSMENT = [undefined, 'einzel', 'splitting'] as const;
 
-function laterValue<T>(row: Adw.ComboRow, choices: Array<[T, string]>): T | undefined {
-    const i = row.get_selected();
-    return i === 0 ? undefined : choices[i - 1]?.[0];
-}
+const textOf = (row: Adw.EntryRow | Adw.PasswordEntryRow): string => (row.get_text() ?? '').trim();
 
 export class BhSetupAssistant extends Adw.Dialog {
     static {
-        GObject.registerClass({ GTypeName: 'BhSetupAssistant' }, this);
+        GObject.registerClass(
+            {
+                GTypeName: 'BhSetupAssistant',
+                Template,
+                Properties: {
+                    // The scrolled pages bind to it: a page that expands makes the sheet of a phone full height.
+                    narrow: GObject.ParamSpec.boolean(
+                        'narrow',
+                        'Narrow',
+                        'Whether the window below is phone-sized',
+                        GObject.ParamFlags.READWRITE,
+                        false,
+                    ),
+                },
+                InternalChildren: [
+                    'nav',
+                    'config_row',
+                    'store_row',
+                    'entity_name',
+                    'entity_kind',
+                    'entity_tax_number',
+                    'entity_error',
+                    'kind_privat',
+                    'kind_einzelunternehmen',
+                    'kind_gbr',
+                    'kind_name',
+                    'kind_error',
+                    'country_group',
+                    'country',
+                    'tax_features',
+                    'small_business',
+                    'cadence',
+                    'extension',
+                    'business_tax_number',
+                    'assessment',
+                    'private_tax_number',
+                    'accounts_group',
+                    'no_accounts',
+                    'dms_group',
+                    'dms_choice',
+                    'paperless_group',
+                    'paperless_url',
+                    'paperless_token',
+                    'summary',
+                    'finish_error',
+                    'finish_button',
+                ],
+            },
+            this,
+        );
     }
 
-    private readonly nav = new Adw.NavigationView();
+    declare narrow: boolean;
+
+    declare private _nav: Adw.NavigationView;
+    declare private _config_row: Adw.ActionRow;
+    declare private _store_row: Adw.ActionRow;
+    declare private _entity_name: Adw.EntryRow;
+    declare private _entity_kind: Adw.ComboRow;
+    declare private _entity_tax_number: Adw.EntryRow;
+    declare private _entity_error: Adw.Banner;
+    declare private _kind_privat: Gtk.CheckButton;
+    declare private _kind_einzelunternehmen: Gtk.CheckButton;
+    declare private _kind_gbr: Gtk.CheckButton;
+    declare private _kind_name: Adw.EntryRow;
+    declare private _kind_error: Adw.Banner;
+    declare private _country_group: Adw.PreferencesGroup;
+    declare private _country: Adw.ComboRow;
+    declare private _tax_features: Adw.SwitchRow;
+    declare private _small_business: Adw.ComboRow;
+    declare private _cadence: Adw.ComboRow;
+    declare private _extension: Adw.ComboRow;
+    declare private _business_tax_number: Adw.EntryRow;
+    declare private _assessment: Adw.ComboRow;
+    declare private _private_tax_number: Adw.EntryRow;
+    declare private _accounts_group: Adw.PreferencesGroup;
+    declare private _no_accounts: Adw.ActionRow;
+    declare private _dms_group: Adw.PreferencesGroup;
+    declare private _dms_choice: Adw.ComboRow;
+    declare private _paperless_group: Adw.PreferencesGroup;
+    declare private _paperless_url: Adw.EntryRow;
+    declare private _paperless_token: Adw.PasswordEntryRow;
+    declare private _summary: Adw.PreferencesGroup;
+    declare private _finish_error: Adw.Banner;
+    declare private _finish_button: Gtk.Button;
+
     private readonly mode: EntitySetupMode;
     /** The workspace as it was when the assistant opened — read-only; null on the first run. */
     private readonly manifest: Manifest | null;
@@ -101,23 +181,39 @@ export class BhSetupAssistant extends Adw.Dialog {
     /** Set once setup succeeded, so the caller knows whether to reload rather than guessing. */
     private completed = false;
     private readonly onDone: () => void;
-    private readonly narrowSource: Gtk.Widget;
+    private readonly accounts: Array<{ key: string; row: BhWahlRow }> = [];
+    private summaryRows: Adw.ActionRow[] = [];
 
     constructor(onDone: () => void, narrowSource: Gtk.Widget) {
         super();
         this.onDone = onDone;
-        this.narrowSource = narrowSource;
         this.mode = isFirstRun() ? 'first-run' : 'new-entity';
         this.manifest = this.mode === 'new-entity' ? loadManifest() : null;
         this.draft = newEntitySetupDraft(this.manifest, this.mode === 'new-entity' ? 'privat' : 'einzelunternehmen');
         this.set_title(this.mode === 'first-run' ? _('Setup') : _('New entity'));
-        this.set_content_width(560);
-        this.set_content_height(620);
-        this.set_child(this.nav);
-        phoneSizeDialog(this, 620, this.narrowSource);
+        phoneSizeDialog(this, 620, narrowSource);
+        onNarrow(
+            this,
+            (narrow) => {
+                this.narrow = narrow;
+            },
+            narrowSource,
+        );
+
+        this._country_group.set_title(markup(_('Country & taxes')));
+        // The ACTUAL destination, not the XDG default: with STEUER_WORKSPACE or TRANSACTIONS_DATA_DIR set, or
+        // a manifest already in the working directory, the write goes somewhere else entirely — and a promise
+        // about the wrong path is worse than no promise.
+        this._config_row.set_subtitle(markup(getManifestPath()));
+        this._store_row.set_subtitle(markup(getStoreDir()));
+        this._finish_button.set_label(this.mode === 'first-run' ? _('Finish setup') : _('Add entity'));
+        this.addAccounts();
+
         const hookPage = this.fillHookPlaceholders();
-        this.nav.push(this.build(this.mode === 'first-run' ? 'welcome' : 'kind'));
-        if (hookPage && hookPage !== 'welcome' && hookPage !== 'kind') this.nav.push(this.build(hookPage));
+        const first: EntitySetupPage = this.mode === 'first-run' ? 'welcome' : 'kind';
+        this.fill(first);
+        this._nav.replace_with_tags([first]);
+        if (hookPage && hookPage !== 'welcome' && hookPage !== 'kind') this.openPage(hookPage);
     }
 
     /**
@@ -144,561 +240,156 @@ export class BhSetupAssistant extends Adw.Dialog {
         return this.completed;
     }
 
-    private build(page: EntitySetupPage): Adw.NavigationPage {
-        switch (page) {
-            case 'welcome':
-                return this.pageWelcome();
-            case 'entity':
-                return this.pageEntity();
-            case 'kind':
-                return this.pageKind();
-            case 'business':
-                return this.pageBusiness();
-            case 'private':
-                return this.pagePrivate();
-            case 'accounts':
-                return this.pageAccounts();
-            case 'dms':
-                return this.pageDms();
-            case 'finish':
-                return this.pageFinish();
-        }
-    }
+    // ── From page to page ─────────────────────────────────────────────────────────────────────
 
     /** Push the page that follows `current` for this mode and the kind chosen so far. */
     private advance(current: EntitySetupPage): void {
         const next = nextEntitySetupPage(this.mode, this.draft.kind, current);
-        if (next) this.nav.push(this.build(next));
+        if (next) this.openPage(next);
     }
 
-    // ── Page shell ────────────────────────────────────────────────────────────────────────────
+    private openPage(page: EntitySetupPage): void {
+        this.fill(page);
+        this._nav.push_by_tag(page);
+    }
 
-    /**
-     * One page. `later` adds a second button that skips the page's questions — the run continues
-     * and nothing is written for them.
-     */
-    private wizardPage(
-        tag: string,
-        title: string,
-        body: Gtk.Widget,
-        primary: { label: string; run: () => void },
-        later?: () => void,
-    ): Adw.NavigationPage {
-        const toolbar = new Adw.ToolbarView();
-        toolbar.add_top_bar(new Adw.HeaderBar());
-
-        const scroller = new Gtk.ScrolledWindow({ hexpand: true, vexpand: true });
-        scroller.set_child(body);
-        phoneDialogScroller(scroller, this.narrowSource);
-        toolbar.set_content(scroller);
-
-        const bottom = new Gtk.Box({
-            orientation: Gtk.Orientation.HORIZONTAL,
-            halign: Gtk.Align.END,
-            spacing: 8,
-            marginTop: 10,
-            marginBottom: 12,
-            marginStart: 12,
-            marginEnd: 12,
-        });
-        if (later) {
-            const skip = new Gtk.Button({ label: _('Later') });
-            skip.add_css_class('pill');
-            skip.connect('clicked', later);
-            bottom.append(skip);
+    /** Put into a page what the draft holds: it may have been answered before, or on another page. */
+    private fill(page: EntitySetupPage): void {
+        const d = this.draft;
+        switch (page) {
+            case 'welcome':
+                return;
+            case 'entity':
+                this._entity_name.set_text(d.name);
+                this._entity_kind.set_selected(
+                    Math.max(
+                        0,
+                        kinds().findIndex((k) => k.id === d.kind),
+                    ),
+                );
+                this._onEntityKind();
+                this._entity_tax_number.set_text(d.taxNumber);
+                this._entity_error.set_revealed(false);
+                return;
+            case 'kind':
+                this.kindButton(d.kind).set_active(true);
+                this._kind_name.set_text(d.name);
+                this._kind_error.set_revealed(false);
+                this._country.set_selected(countryOf(d) === 'DE' ? 0 : 1);
+                this._tax_features.set_active(taxModuleOf(d) === 'de');
+                this._tax_features.set_sensitive(countryOf(d) === 'DE');
+                return;
+            case 'business':
+                this._small_business.set_selected(Math.max(0, SMALL_BUSINESS.indexOf(d.kleinunternehmer)));
+                this._cadence.set_selected(Math.max(0, CADENCE.indexOf(d.ustCadence)));
+                this._extension.set_selected(Math.max(0, EXTENSION.indexOf(d.dauerfrist)));
+                this._onSmallBusiness();
+                this._business_tax_number.set_text(d.taxNumber);
+                return;
+            case 'private':
+                this._assessment.set_selected(Math.max(0, ASSESSMENT.indexOf(d.veranlagung)));
+                this._private_tax_number.set_text(d.taxNumber);
+                return;
+            case 'accounts':
+                for (const { key, row } of this.accounts) row.chosen = d.accounts.includes(key);
+                return;
+            case 'dms':
+                this.fillDms();
+                return;
+            case 'finish':
+                this.fillSummary();
+                this._finish_error.set_revealed(false);
         }
-        const button = new Gtk.Button({ label: primary.label });
-        button.add_css_class('suggested-action');
-        button.add_css_class('pill');
-        button.connect('clicked', primary.run);
-        bottom.append(button);
-        toolbar.add_bottom_bar(bottom);
-
-        const page = new Adw.NavigationPage({ title, child: toolbar });
-        page.set_tag(tag);
-        return page;
     }
 
-    // ── First run · Willkommen ────────────────────────────────────────────────────────────────
-
-    private pageWelcome(): Adw.NavigationPage {
-        const box = this.formColumn();
-
-        const status = new Adw.StatusPage({
-            iconName: 'accessories-calculator-symbolic',
-            title: _('Welcome'),
-            description: markup(
-                _(
-                    'This app works out the profit statement, VAT and income tax from your bank ' +
-                        'transactions and receipts. A name is all it takes to start.',
-                ),
-            ),
-        });
-        box.append(status);
-
-        // Say where the data goes BEFORE it goes there. The ACTUAL destination, not the XDG default:
-        // with STEUER_WORKSPACE or TRANSACTIONS_DATA_DIR set, or a manifest already in the working
-        // directory, the write goes somewhere else entirely — and a promise about the wrong path is
-        // worse than no promise.
-        const where = new Adw.PreferencesGroup({ title: _('Where your data will be stored') });
-        where.add(this.readOnlyRow(_('Configuration'), getManifestPath()));
-        where.add(this.readOnlyRow(_('Transactions and receipts'), getStoreDir()));
-        box.append(where);
-
-        // The welcome's notice page can be skipped with „Later", so the setup assistant carries the
-        // same warning: whoever configures here must know the results still need checking.
-        const notice = new Adw.PreferencesGroup({ title: _('Please note') });
-        notice.add(
-            this.readOnlyRow(
-                _('Early version (0.x)'),
-                _('This is an early version: check every return before you send it, since mistakes are possible.'),
-            ),
-        );
-        box.append(notice);
-
-        return this.wizardPage('welcome', _('Welcome'), box, {
-            label: _('Let’s go'),
-            run: () => this.advance('welcome'),
-        });
+    private _onWelcomeNext(): void {
+        this.advance('welcome');
     }
 
     // ── First run · Entität ───────────────────────────────────────────────────────────────────
 
-    private pageEntity(): Adw.NavigationPage {
-        const box = this.formColumn();
+    private _onEntityKind(): void {
+        this._entity_kind.set_subtitle(kinds()[this._entity_kind.get_selected()]?.hint ?? '');
+    }
 
-        const group = new Adw.PreferencesGroup({
-            title: _('Who are we filing for?'),
-            description: _('Name and kind can be changed at any time.'),
-        });
-
-        const name = new Adw.EntryRow({ title: _('Name') });
-        name.set_text(this.draft.name);
-        group.add(name);
-
-        const choices = kinds();
-        const kind = new Adw.ComboRow({ title: _('Kind'), model: Gtk.StringList.new(choices.map((k) => k.label)) });
-        kind.set_selected(
-            Math.max(
-                0,
-                choices.findIndex((k) => k.id === this.draft.kind),
-            ),
-        );
-        kind.set_subtitle(choices[kind.get_selected()]?.hint ?? '');
-        kind.connect('notify::selected', () => {
-            const chosen = choices[kind.get_selected()];
-            if (chosen) {
-                this.draft.kind = chosen.id;
-                kind.set_subtitle(chosen.hint);
-            }
-        });
-        group.add(kind);
-        box.append(group);
-
-        const tax = new Adw.PreferencesGroup({
-            title: _('Tax details'),
-            description: _(
-                'Optional — you can add them later in the settings. The tax office is already part of ' +
-                    'the tax number and is not asked for separately.',
-            ),
-        });
-        const steuernummer = new Adw.EntryRow({ title: _('Tax number') });
-        steuernummer.set_text(this.draft.taxNumber);
-        tax.add(steuernummer);
-        box.append(tax);
-
-        const error = new Adw.Banner({ revealed: false });
-        box.append(error);
-
-        return this.wizardPage('entity', _('Entity'), box, {
-            label: _('Next'),
-            run: () => {
-                this.draft.taxNumber = (steuernummer.get_text() ?? '').trim();
-                if (this.takeName(name, error)) this.advance('entity');
-            },
-        });
+    private _onEntityNext(): void {
+        this.draft.taxNumber = textOf(this._entity_tax_number);
+        this.draft.kind = kinds()[this._entity_kind.get_selected()]?.id ?? this.draft.kind;
+        if (this.takeName(this._entity_name, this._entity_error)) this.advance('entity');
     }
 
     // ── New entity · Art ──────────────────────────────────────────────────────────────────────
 
-    private pageKind(): Adw.NavigationPage {
-        const box = this.formColumn();
-
-        const group = new Adw.PreferencesGroup({
-            title: _('Private or business?'),
-            description: _('This decides which questions follow. Everything can be changed later.'),
-        });
-        let first: Gtk.CheckButton | null = null;
-        for (const k of kinds()) {
-            const check = new Gtk.CheckButton({ valign: Gtk.Align.CENTER });
-            if (first) check.set_group(first);
-            else first = check;
-            check.set_active(k.id === this.draft.kind);
-            check.connect('toggled', () => {
-                if (check.get_active()) this.draft.kind = k.id;
-            });
-            const row = new Adw.ActionRow({
-                title: markup(k.label),
-                subtitle: markup(k.hint),
-                activatableWidget: check,
-            });
-            row.add_prefix(check);
-            group.add(row);
-        }
-        box.append(group);
-
-        const named = new Adw.PreferencesGroup();
-        const name = new Adw.EntryRow({ title: _('Name') });
-        name.set_text(this.draft.name);
-        named.add(name);
-        box.append(named);
-        box.append(this.countryGroup());
-
-        const error = new Adw.Banner({ revealed: false });
-        box.append(error);
-
-        return this.wizardPage('kind', _('Kind'), box, {
-            label: _('Next'),
-            run: () => {
-                if (this.takeName(name, error)) this.advance('kind');
-            },
-        });
+    private kindButton(kind: EntitySetupKind): Gtk.CheckButton {
+        if (kind === 'privat') return this._kind_privat;
+        return kind === 'gbr' ? this._kind_gbr : this._kind_einzelunternehmen;
     }
 
-    /** Country and the German tax features (ADR 0001); the default — Germany, on — writes nothing. */
-    private countryGroup(): Adw.PreferencesGroup {
-        const group = new Adw.PreferencesGroup({ title: markup(_('Country & taxes')) });
-        const country = new Adw.ComboRow({
-            title: _('Country'),
-            model: Gtk.StringList.new([_('Germany'), _('Other (bookkeeping only)')]),
-        });
-        country.set_selected(countryOf(this.draft) === 'DE' ? 0 : 1);
-        const tax = new Adw.SwitchRow({
-            title: _('German tax features'),
-            subtitle: _('ELSTER returns, tax forecast, tax deadlines and the Tax area'),
-        });
-        tax.set_active(taxModuleOf(this.draft) === 'de');
-        tax.set_sensitive(countryOf(this.draft) === 'DE');
-        country.connect('notify::selected', () => {
-            const germany = country.get_selected() === 0;
-            this.draft.country = germany ? 'DE' : OTHER_COUNTRY;
-            this.draft.taxModule = germany ? 'de' : 'none';
-            tax.set_active(germany);
-            tax.set_sensitive(germany);
-        });
-        tax.connect('notify::active', () => {
-            if (countryOf(this.draft) === 'DE') this.draft.taxModule = tax.get_active() ? 'de' : 'none';
-        });
-        group.add(country);
-        group.add(tax);
-        return group;
+    private _onCountry(): void {
+        const germany = this._country.get_selected() === 0;
+        this._tax_features.set_active(germany);
+        this._tax_features.set_sensitive(germany);
+    }
+
+    private _onKindNext(): void {
+        this.draft.kind = kinds().find((k) => this.kindButton(k.id).get_active())?.id ?? this.draft.kind;
+        const germany = this._country.get_selected() === 0;
+        this.draft.country = germany ? 'DE' : OTHER_COUNTRY;
+        this.draft.taxModule = germany && this._tax_features.get_active() ? 'de' : 'none';
+        if (this.takeName(this._kind_name, this._kind_error)) this.advance('kind');
     }
 
     // ── New entity · Betrieb ──────────────────────────────────────────────────────────────────
 
-    private pageBusiness(): Adw.NavigationPage {
-        const box = this.formColumn();
+    /** A small business files no VAT returns, so the period and the extension do not apply. */
+    private _onSmallBusiness(): void {
+        const applies = SMALL_BUSINESS[this._small_business.get_selected()] !== true;
+        this._cadence.set_sensitive(applies);
+        this._extension.set_sensitive(applies);
+    }
 
-        const ust = new Adw.PreferencesGroup({
-            title: _('VAT'),
-            description: _('If you are not sure yet, choose “Later” — nothing is assumed for it.'),
-        });
-        const kleinChoices: Array<[boolean, string]> = [
-            [false, _('No, I charge VAT')],
-            [true, _('Yes, small business (§ 19 UStG)')],
-        ];
-        const klein = laterCombo(_('Small business'), kleinChoices, this.draft.kleinunternehmer);
-        ust.add(klein);
-        const cadenceChoices: Array<['month' | 'quarter' | 'none', string]> = [
-            ['month', _('Monthly')],
-            ['quarter', _('Quarterly')],
-            ['none', _('None, annual return only')],
-        ];
-        const cadence = laterCombo(_('VAT return period'), cadenceChoices, this.draft.ustCadence);
-        cadence.set_subtitle(_('As set by the tax office. “None” only if it released you from VAT returns.'));
-        ust.add(cadence);
-        const dauerChoices: Array<[boolean, string]> = [
-            [false, _('No')],
-            [true, _('Yes, granted')],
-        ];
-        const dauer = laterCombo(_('Permanent deadline extension'), dauerChoices, this.draft.dauerfrist);
-        dauer.set_subtitle(_('Dauerfristverlängerung: every VAT return is due one month later.'));
-        ust.add(dauer);
-        // A small business files no VAT returns, so the period and the extension do not apply.
-        const syncKlein = () => {
-            const isKlein = laterValue(klein, kleinChoices) === true;
-            cadence.set_sensitive(!isKlein);
-            dauer.set_sensitive(!isKlein);
-        };
-        klein.connect('notify::selected', syncKlein);
-        syncKlein();
-        box.append(ust);
+    private _onBusinessNext(): void {
+        const small = SMALL_BUSINESS[this._small_business.get_selected()];
+        this.draft.kleinunternehmer = small;
+        this.draft.ustCadence = small ? undefined : CADENCE[this._cadence.get_selected()];
+        this.draft.dauerfrist = small ? undefined : EXTENSION[this._extension.get_selected()];
+        this.draft.taxNumber = textOf(this._business_tax_number);
+        this.advance('business');
+    }
 
-        const steuernummer = this.taxNumberGroup(box);
-
-        return this.wizardPage(
-            'business',
-            _('Business'),
-            box,
-            {
-                label: _('Next'),
-                run: () => {
-                    this.draft.kleinunternehmer = laterValue(klein, kleinChoices);
-                    const isKlein = this.draft.kleinunternehmer === true;
-                    this.draft.ustCadence = isKlein ? undefined : laterValue(cadence, cadenceChoices);
-                    this.draft.dauerfrist = isKlein ? undefined : laterValue(dauer, dauerChoices);
-                    this.draft.taxNumber = (steuernummer.get_text() ?? '').trim();
-                    this.advance('business');
-                },
-            },
-            () => {
-                this.draft.kleinunternehmer = undefined;
-                this.draft.ustCadence = undefined;
-                this.draft.dauerfrist = undefined;
-                this.draft.taxNumber = '';
-                this.advance('business');
-            },
-        );
+    private _onBusinessLater(): void {
+        this.draft.kleinunternehmer = undefined;
+        this.draft.ustCadence = undefined;
+        this.draft.dauerfrist = undefined;
+        this.draft.taxNumber = '';
+        this.advance('business');
     }
 
     // ── New entity · Privat ───────────────────────────────────────────────────────────────────
 
-    private pagePrivate(): Adw.NavigationPage {
-        const box = this.formColumn();
+    private _onPrivateNext(): void {
+        this.draft.veranlagung = ASSESSMENT[this._assessment.get_selected()];
+        this.draft.taxNumber = textOf(this._private_tax_number);
+        this.advance('private');
+    }
 
-        const est = new Adw.PreferencesGroup({
-            title: _('Income tax'),
-            description: _('Joint assessment is for married couples and civil partners filing together.'),
-        });
-        const veranlagungChoices: Array<['einzel' | 'splitting', string]> = [
-            ['einzel', _('Individual assessment')],
-            ['splitting', _('Joint assessment (splitting)')],
-        ];
-        const veranlagung = laterCombo(_('Assessment'), veranlagungChoices, this.draft.veranlagung);
-        est.add(veranlagung);
-        box.append(est);
-
-        const steuernummer = this.taxNumberGroup(box);
-
-        return this.wizardPage(
-            'private',
-            _('Private'),
-            box,
-            {
-                label: _('Next'),
-                run: () => {
-                    this.draft.veranlagung = laterValue(veranlagung, veranlagungChoices);
-                    this.draft.taxNumber = (steuernummer.get_text() ?? '').trim();
-                    this.advance('private');
-                },
-            },
-            () => {
-                this.draft.veranlagung = undefined;
-                this.draft.taxNumber = '';
-                this.advance('private');
-            },
-        );
+    private _onPrivateLater(): void {
+        this.draft.veranlagung = undefined;
+        this.draft.taxNumber = '';
+        this.advance('private');
     }
 
     // ── New entity · Bankkonten ───────────────────────────────────────────────────────────────
 
-    private pageAccounts(): Adw.NavigationPage {
-        const box = this.formColumn();
-        const group = new Adw.PreferencesGroup({
-            title: _('Which bank accounts belong to it?'),
-            description: _(
-                'A ticked account moves to the new entity. New accounts are added under Accounts → ' +
-                    'Connections & import.',
-            ),
-        });
-
-        const checks: Array<{ key: string; check: Gtk.CheckButton }> = [];
+    private addAccounts(): void {
         for (const key of this.storeAccountKeys()) {
-            const check = new Gtk.CheckButton({ valign: Gtk.Align.CENTER, active: this.draft.accounts.includes(key) });
             const owner = accountOwner(this.manifest, key);
-            const row = new Adw.ActionRow({
-                title: markup(key),
-                subtitle: markup(owner ? fmt(_('Currently: {entity}'), { entity: owner.name }) : _('Not assigned')),
-                activatableWidget: check,
-            });
-            row.add_prefix(check);
-            group.add(row);
-            checks.push({ key, check });
+            const used = owner ? fmt(_('Currently: {entity}'), { entity: owner.name }) : _('Not assigned');
+            const row = new BhWahlRow(key, used, false);
+            this._accounts_group.add(row);
+            this.accounts.push({ key, row });
         }
-        if (checks.length === 0) {
-            group.add(this.readOnlyRow(_('No bank accounts yet'), _('Add one under Accounts once the entity exists.')));
-        }
-        box.append(group);
-
-        return this.wizardPage(
-            'accounts',
-            _('Bank accounts'),
-            box,
-            {
-                label: _('Next'),
-                run: () => {
-                    this.draft.accounts = checks.filter((c) => c.check.get_active()).map((c) => c.key);
-                    this.advance('accounts');
-                },
-            },
-            () => {
-                this.draft.accounts = [];
-                this.advance('accounts');
-            },
-        );
-    }
-
-    // ── Belege ────────────────────────────────────────────────────────────────────────────────
-
-    private pageDms(): Adw.NavigationPage {
-        const box = this.formColumn();
-        const shared = this.draft.dmsFrom !== undefined;
-
-        const group = new Adw.PreferencesGroup({
-            title: _('Where do the receipts come from?'),
-            description: shared
-                ? _('Same as your other entities. You can still choose differently.')
-                : _(
-                      'The built-in document management needs nothing else. Use Paperless-ngx if you ' +
-                          'already keep your receipts there.',
-                  ),
-        });
-
-        const choice = new Adw.ComboRow({
-            title: _('Receipt source'),
-            model: Gtk.StringList.new([_('Built-in document management'), 'Paperless-ngx']),
-        });
-        choice.set_selected(this.draft.dms === 'paperless' ? 1 : 0);
-        group.add(choice);
-        box.append(group);
-
-        const paperless = new Adw.PreferencesGroup({
-            title: 'Paperless-ngx',
-            description: shared
-                ? _('Leave the token empty to use the one your other entities use.')
-                : _('URL and API token. The token is stored in the configuration file only you can read.'),
-        });
-        const url = new Adw.EntryRow({ title: _('URL') });
-        url.set_text(this.draft.paperlessUrl);
-        paperless.add(url);
-        const token = new Adw.PasswordEntryRow({ title: _('API token') });
-        token.set_text(this.draft.paperlessToken);
-        paperless.add(token);
-        paperless.set_visible(choice.get_selected() === 1);
-        choice.connect('notify::selected', () => paperless.set_visible(choice.get_selected() === 1));
-        box.append(paperless);
-
-        const take = () => {
-            this.draft.dms = choice.get_selected() === 1 ? 'paperless' : 'builtin';
-            this.draft.paperlessUrl = (url.get_text() ?? '').trim();
-            this.draft.paperlessToken = (token.get_text() ?? '').trim();
-            this.advance('dms');
-        };
-        // "Later" keeps the default: built-in, or the shared Paperless instance.
-        return this.wizardPage('dms', _('Receipts'), box, { label: _('Next'), run: take }, () => this.advance('dms'));
-    }
-
-    // ── Fertig ────────────────────────────────────────────────────────────────────────────────
-
-    private pageFinish(): Adw.NavigationPage {
-        const box = this.formColumn();
-        const d = this.draft;
-        const later = _('Later');
-        const summary = new Adw.PreferencesGroup({ title: _('Summary') });
-        summary.add(this.readOnlyRow(_('Name'), d.name));
-        summary.add(this.readOnlyRow(_('Kind'), kinds().find((k) => k.id === d.kind)?.label ?? d.kind));
-        summary.add(this.readOnlyRow(_('Tax number'), d.taxNumber || later));
-        if (this.mode === 'new-entity' && d.kind !== 'privat') {
-            const klein = d.kleinunternehmer === undefined ? later : d.kleinunternehmer ? _('Yes') : _('No');
-            summary.add(this.readOnlyRow(_('Small business'), klein));
-            const cadence =
-                d.ustCadence === 'month'
-                    ? _('Monthly')
-                    : d.ustCadence === 'quarter'
-                      ? _('Quarterly')
-                      : d.ustCadence === 'none'
-                        ? _('None, annual return only')
-                        : later;
-            summary.add(this.readOnlyRow(_('VAT return period'), cadence));
-            const dauer = d.dauerfrist === undefined ? later : d.dauerfrist ? _('Yes') : _('No');
-            summary.add(this.readOnlyRow(_('Permanent deadline extension'), dauer));
-        }
-        if (this.mode === 'new-entity' && d.kind === 'privat') {
-            const v =
-                d.veranlagung === 'splitting'
-                    ? _('Joint assessment (splitting)')
-                    : d.veranlagung === 'einzel'
-                      ? _('Individual assessment')
-                      : later;
-            summary.add(this.readOnlyRow(_('Assessment'), v));
-        }
-        if (this.mode === 'new-entity') {
-            const country = countryOf(d) === 'DE' ? _('Germany') : _('Other (bookkeeping only)');
-            const tax = taxModuleOf(d) === 'de' ? _('German tax features on') : _('German tax features off');
-            summary.add(this.readOnlyRow(_('Country'), `${country} · ${tax}`));
-            summary.add(this.readOnlyRow(_('Bank accounts'), d.accounts.length ? d.accounts.join(', ') : later));
-        }
-        summary.add(
-            this.readOnlyRow(
-                _('Receipts'),
-                d.dms === 'paperless' ? 'Paperless-ngx' : _('Built-in document management'),
-            ),
-        );
-        if (this.mode === 'first-run') summary.add(this.readOnlyRow(_('Configuration'), getManifestPath()));
-        box.append(summary);
-
-        const error = new Adw.Banner({ revealed: false });
-        box.append(error);
-
-        return this.wizardPage('finish', _('Done'), box, {
-            label: this.mode === 'first-run' ? _('Finish setup') : _('Add entity'),
-            run: () => {
-                // One validated write: on failure nothing is on disk, so stay open and say why.
-                void runAction('apply_entity_setup', { draft: this.draft }, { origin: 'desktop' }).then(
-                    () => {
-                        this.completed = true;
-                        this.close();
-                        this.onDone();
-                    },
-                    (err: unknown) => {
-                        error.set_title(
-                            markup(
-                                fmt(_('Setup failed: {error}'), {
-                                    error: errorText(err),
-                                }),
-                            ),
-                        );
-                        error.set_revealed(true);
-                    },
-                );
-            },
-        });
-    }
-
-    // ── Small helpers ─────────────────────────────────────────────────────────────────────────
-
-    /** Read the required name; show `error` and return false when it is empty. */
-    private takeName(entry: Adw.EntryRow, error: Adw.Banner): boolean {
-        this.draft.name = (entry.get_text() ?? '').trim();
-        if (!this.draft.name) {
-            error.set_title(markup(_('Please enter a name.')));
-            error.set_revealed(true);
-            return false;
-        }
-        error.set_revealed(false);
-        return true;
-    }
-
-    private taxNumberGroup(box: Gtk.Box): Adw.EntryRow {
-        const tax = new Adw.PreferencesGroup({
-            title: _('Tax number'),
-            description: _('Optional. The tax office is already part of the tax number.'),
-        });
-        const row = new Adw.EntryRow({ title: _('Tax number') });
-        row.set_text(this.draft.taxNumber);
-        tax.add(row);
-        box.append(tax);
-        return row;
+        this._no_accounts.set_visible(this.accounts.length === 0);
     }
 
     /** Every account the store knows. Empty — not an error — when there is no store yet. */
@@ -710,23 +401,127 @@ export class BhSetupAssistant extends Adw.Dialog {
         }
     }
 
-    private formColumn(): Gtk.Box {
-        return new Gtk.Box({
-            orientation: Gtk.Orientation.VERTICAL,
-            spacing: 18,
-            marginTop: 12,
-            marginBottom: 12,
-            marginStart: 16,
-            marginEnd: 16,
+    private _onAccountsNext(): void {
+        this.draft.accounts = this.accounts.filter((a) => a.row.chosen).map((a) => a.key);
+        this.advance('accounts');
+    }
+
+    private _onAccountsLater(): void {
+        this.draft.accounts = [];
+        this.advance('accounts');
+    }
+
+    // ── Belege ────────────────────────────────────────────────────────────────────────────────
+
+    private fillDms(): void {
+        const shared = this.draft.dmsFrom !== undefined;
+        this._dms_group.set_description(
+            shared
+                ? _('Same as your other entities. You can still choose differently.')
+                : _(
+                      'The built-in document management needs nothing else. Use Paperless-ngx if you ' +
+                          'already keep your receipts there.',
+                  ),
+        );
+        this._paperless_group.set_description(
+            shared
+                ? _('Leave the token empty to use the one your other entities use.')
+                : _('URL and API token. The token is stored in the configuration file only you can read.'),
+        );
+        this._dms_choice.set_selected(this.draft.dms === 'paperless' ? 1 : 0);
+        this._onDmsChoice();
+        this._paperless_url.set_text(this.draft.paperlessUrl);
+        this._paperless_token.set_text(this.draft.paperlessToken);
+    }
+
+    private _onDmsChoice(): void {
+        this._paperless_group.set_visible(this._dms_choice.get_selected() === 1);
+    }
+
+    private _onDmsNext(): void {
+        this.draft.dms = this._dms_choice.get_selected() === 1 ? 'paperless' : 'builtin';
+        this.draft.paperlessUrl = textOf(this._paperless_url);
+        this.draft.paperlessToken = textOf(this._paperless_token);
+        this.advance('dms');
+    }
+
+    /** "Later" keeps the default: built-in, or the shared Paperless instance. */
+    private _onDmsLater(): void {
+        this.advance('dms');
+    }
+
+    // ── Fertig ────────────────────────────────────────────────────────────────────────────────
+
+    private fillSummary(): void {
+        for (const row of this.summaryRows) this._summary.remove(row);
+        this.summaryRows = this.summaryLines().map(([title, value]) => {
+            const row = new BhTextRow(title, value);
+            row.add_css_class('property');
+            this._summary.add(row);
+            return row;
         });
     }
 
-    /** A value the user should see but not edit here (a path, a summary line). */
-    private readOnlyRow(title: string, value: string): Adw.ActionRow {
-        // Both halves are Pango markup — a Windows-style path or an `&` in a firm name would
-        // otherwise render the row blank with no error anywhere.
-        const row = new Adw.ActionRow({ title: markup(title), subtitle: markup(value) });
-        row.add_css_class('property');
-        return row;
+    private summaryLines(): Array<[string, string]> {
+        const d = this.draft;
+        const later = _('Later');
+        const yesNo = (value: boolean | undefined) => (value === undefined ? later : value ? _('Yes') : _('No'));
+        const lines: Array<[string, string]> = [
+            [_('Name'), d.name],
+            [_('Kind'), kinds().find((k) => k.id === d.kind)?.label ?? d.kind],
+            [_('Tax number'), d.taxNumber || later],
+        ];
+        if (this.mode === 'new-entity' && d.kind !== 'privat') {
+            const cadence = { month: _('Monthly'), quarter: _('Quarterly'), none: _('None, annual return only') };
+            lines.push(
+                [_('Small business'), yesNo(d.kleinunternehmer)],
+                [_('VAT return period'), d.ustCadence ? cadence[d.ustCadence] : later],
+                [_('Permanent deadline extension'), yesNo(d.dauerfrist)],
+            );
+        }
+        if (this.mode === 'new-entity' && d.kind === 'privat') {
+            const assessment = { einzel: _('Individual assessment'), splitting: _('Joint assessment (splitting)') };
+            lines.push([_('Assessment'), d.veranlagung ? assessment[d.veranlagung] : later]);
+        }
+        if (this.mode === 'new-entity') {
+            const country = countryOf(d) === 'DE' ? _('Germany') : _('Other (bookkeeping only)');
+            const tax = taxModuleOf(d) === 'de' ? _('German tax features on') : _('German tax features off');
+            lines.push(
+                [_('Country'), `${country} · ${tax}`],
+                [_('Bank accounts'), d.accounts.length ? d.accounts.join(', ') : later],
+            );
+        }
+        lines.push([_('Receipts'), d.dms === 'paperless' ? 'Paperless-ngx' : _('Built-in document management')]);
+        if (this.mode === 'first-run') lines.push([_('Configuration'), getManifestPath()]);
+        return lines;
+    }
+
+    private _onFinish(): void {
+        // One validated write: on failure nothing is on disk, so stay open and say why.
+        void runAction('apply_entity_setup', { draft: this.draft }, { origin: 'desktop' }).then(
+            () => {
+                this.completed = true;
+                this.close();
+                this.onDone();
+            },
+            (err: unknown) => {
+                this._finish_error.set_title(markup(fmt(_('Setup failed: {error}'), { error: errorText(err) })));
+                this._finish_error.set_revealed(true);
+            },
+        );
+    }
+
+    // ── Small helpers ─────────────────────────────────────────────────────────────────────────
+
+    /** Read the required name; show `error` and return false when it is empty. */
+    private takeName(entry: Adw.EntryRow, error: Adw.Banner): boolean {
+        this.draft.name = textOf(entry);
+        if (!this.draft.name) {
+            error.set_title(markup(_('Please enter a name.')));
+            error.set_revealed(true);
+            return false;
+        }
+        error.set_revealed(false);
+        return true;
     }
 }

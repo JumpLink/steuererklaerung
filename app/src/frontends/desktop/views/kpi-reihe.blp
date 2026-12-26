@@ -1,0 +1,15 @@
+using Gtk 4.0;
+using Adw 1;
+
+// A row of headline figures. How many stand side by side follows from the width and their number.
+template $BhKpiReihe: Adw.Bin {
+  child: Gtk.FlowBox flow {
+    selection-mode: none;
+    homogeneous: true;
+    min-children-per-line: 1;
+    max-children-per-line: 4;
+    column-spacing: 12;
+    row-spacing: 12;
+    activate-on-single-click: false;
+  };
+}

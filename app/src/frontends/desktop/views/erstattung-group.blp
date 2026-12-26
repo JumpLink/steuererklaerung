@@ -1,0 +1,41 @@
+using Gtk 4.0;
+using Adw 1;
+
+// Ask whether an incoming payment refunds an earlier one. Hidden while there is nothing to ask.
+template $BhErstattungGroup: Adw.PreferencesGroup {
+  title: _("Does this belong to that payment?");
+  description: _("\"Yes\" takes over the payment\'s category and VAT rate and reduces its expense along with the input VAT.");
+  visible: false;
+  header-suffix: $BhGlossaryHelp help {};
+
+  Adw.ActionRow candidate {
+    subtitle-lines: 0;
+
+    [suffix]
+    Gtk.Box {
+      spacing: 6;
+      valign: center;
+
+      Gtk.Button no {
+        label: _("No");
+        valign: center;
+        clicked => $_onNo();
+      }
+
+      Gtk.Button yes {
+        label: _("Yes");
+        valign: center;
+        clicked => $_onYes();
+
+        styles [
+          "suggested-action",
+        ]
+      }
+    }
+  }
+
+  $BhNextRow others {
+    title: _("Pick another payment …");
+    activated => $_onOthers();
+  }
+}

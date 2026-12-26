@@ -1,0 +1,89 @@
+using Gtk 4.0;
+using Adw 1;
+// What can be done with a return. The row has no title: the buttons ask for more room than it has once
+// the assistant is docked, and GTK took that room from the title, down to one letter a line.
+template $BhAbsendenAktionenRow: Adw.ActionRow {
+  [suffix]
+  Adw.WrapBox {
+    child-spacing: 6;
+    line-spacing: 6;
+    valign: center;
+    hexpand: true;
+    halign: start;
+
+    Gtk.Button check_sheet {
+      label: _("Check PDF");
+      tooltip-text: _("Save the check sheet as a PDF (read it through before the release)");
+      valign: center;
+      clicked => $_onCheckSheet();
+
+      styles [
+        "flat",
+      ]
+    }
+
+    Gtk.Button capture {
+      valign: center;
+      clicked => $_onCapture();
+
+      styles [
+        "flat",
+      ]
+    }
+
+    // ERiC looks at the snapshot here; nothing is sent.
+    Gtk.Button validate {
+      label: _("Check locally");
+      valign: center;
+      clicked => $_onValidate();
+
+      styles [
+        "flat",
+      ]
+    }
+
+    Gtk.Button release {
+      label: C_("button", "Release");
+      valign: center;
+      clicked => $_onRelease();
+
+      styles [
+        "flat",
+      ]
+    }
+
+    // ELSTER throws a test away.
+    Gtk.Button send_test {
+      label: _("Send a test");
+      valign: center;
+      clicked => $_onSendTest();
+
+      styles [
+        "flat",
+      ]
+    }
+
+    // The one step nobody can take back.
+    Gtk.Button send_live {
+      label: _("Submit bindingly");
+      valign: center;
+      clicked => $_onSendLive();
+
+      styles [
+        "flat",
+      ]
+    }
+
+    // The way out without ERiC.
+    Gtk.Button save_xml {
+      label: _("Save XML for Mein ELSTER");
+      tooltip-text: _("Save the XML, then upload it in Mein ELSTER — no ERiC or Hersteller-ID needed on your side");
+      valign: center;
+      clicked => $_onSaveXml();
+
+      styles [
+        "suggested-action",
+      ]
+    }
+  }
+}

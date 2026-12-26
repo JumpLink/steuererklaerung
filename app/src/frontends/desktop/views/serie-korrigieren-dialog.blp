@@ -1,0 +1,32 @@
+using Gtk 4.0;
+using Adw 1;
+
+// Correct what was detected about a recurring cost.
+template $BhSerieKorrigierenDialog: Adw.AlertDialog {
+  heading: _("Correct the recurring cost");
+  close-response: "cancel";
+  default-response: "confirm";
+
+  responses [
+    cancel: _("Cancel"),
+    confirm: _("Confirm") suggested,
+  ]
+
+  extra-child: Adw.PreferencesGroup {
+    Adw.ComboRow interval {
+      title: C_("series", "Interval");
+    }
+
+    Adw.SpinRow amount {
+      title: _("Amount (€)");
+      digits: 2;
+
+      adjustment: Gtk.Adjustment {
+        lower: 0.01;
+        upper: 10000000;
+        step-increment: 0.01;
+        page-increment: 10;
+      };
+    }
+  };
+}

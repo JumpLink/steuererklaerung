@@ -1,0 +1,25 @@
+using Gtk 4.0;
+using Adw 1;
+// A hint that the ERiC in use may be too old for what is about to be sent.
+template $BhEricWarningRow: Adw.ActionRow {
+  use-markup: false;
+  subtitle-lines: 0;
+
+  [prefix]
+  Gtk.Image {
+    icon-name: "dialog-warning-symbolic";
+    valign: center;
+
+    styles [
+      "warning",
+    ]
+  }
+
+  // Only for an ERiC the person installed: the one of an official build comes with the app update.
+
+  [suffix]
+  Gtk.LinkButton download {
+    label: "elster.de";
+    valign: center;
+  }
+}

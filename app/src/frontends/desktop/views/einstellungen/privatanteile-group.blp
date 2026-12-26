@@ -1,0 +1,15 @@
+using Gtk 4.0;
+using Adw 1;
+// The private shares.
+template $BhPrivatanteileGroup: Adw.PreferencesGroup {
+  title: _("Private shares");
+  description: _("Gratuitous transfers — recognised as notional business income.");
+
+  header-suffix: $BhGlossaryHelp help {};
+
+  // The entries go here, in front of the row below.
+  Adw.ButtonRow add {
+    title: _("＋ Add private share");
+    activated => $_onAdd();
+  }
+}

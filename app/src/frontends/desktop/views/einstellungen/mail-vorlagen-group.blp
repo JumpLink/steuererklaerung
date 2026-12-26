@@ -1,0 +1,27 @@
+using Gtk 4.0;
+using Adw 1;
+// The mail templates of an entity, and which one applies when nothing else is chosen.
+template $BhMailVorlagenGroup: Adw.PreferencesGroup {
+  title: _("Mail templates");
+  description: _(
+    "Named texts for sending invoices. Without a template the built-in text applies. A contract or project may pick another one."
+  );
+
+  Adw.ComboRow default_template {
+    title: _("Default of the entity");
+    visible: false;
+    notify::selected => $_onDefault();
+
+    model: Gtk.StringList names {
+      strings [
+        _("— Built-in text —"),
+      ]
+    };
+  }
+
+  // The templates go here, in front of the row below.
+  Adw.ButtonRow add {
+    title: _("Add template …");
+    activated => $_onAdd();
+  }
+}

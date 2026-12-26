@@ -1,0 +1,56 @@
+using Gtk 4.0;
+using Adw 1;
+// Takes the code another device shows.
+template $BhPairingEnterDialog: Adw.Dialog {
+  title: _("Enter a pairing code");
+  content-width: 420;
+  content-height: 300;
+
+  child: Adw.ToolbarView {
+    [top]
+    Adw.HeaderBar {}
+
+    content: Gtk.Box {
+      orientation: vertical;
+      spacing: 18;
+      margin-top: 12;
+      margin-bottom: 24;
+      margin-start: 18;
+      margin-end: 18;
+
+      Adw.PreferencesGroup {
+        description: _(
+          "On the other device open Settings → Devices and show a pairing code. On a server run “steuer serve --pair”."
+        );
+
+        Adw.EntryRow code {
+          title: _("Pairing code");
+          changed => $_onChanged();
+          entry-activated => $_onPair();
+        }
+      }
+
+      Gtk.Label problem {
+        wrap: true;
+        xalign: 0;
+        visible: false;
+
+        styles [
+          "error",
+        ]
+      }
+
+      Gtk.Button pair_button {
+        label: _("Pair");
+        halign: center;
+        sensitive: false;
+        clicked => $_onPair();
+
+        styles [
+          "suggested-action",
+          "pill",
+        ]
+      }
+    };
+  };
+}

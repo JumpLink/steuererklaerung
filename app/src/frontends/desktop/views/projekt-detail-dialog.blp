@@ -1,0 +1,72 @@
+using Gtk 4.0;
+using Adw 1;
+
+// What a project earned. projekt-detail-dialog.ts adds the expenses, invoices and rules, one row each.
+template $BhProjektDetailDialog: Adw.Dialog {
+  title: _("Project");
+  content-width: 600;
+  content-height: 720;
+
+  child: Adw.ToolbarView {
+    [top]
+    Adw.HeaderBar {
+      [start]
+      Gtk.Button {
+        label: _("Edit");
+        tooltip-text: _("Change the name, customer, domains and contact person of the project");
+        clicked => $_onEdit();
+      }
+    }
+
+    content: Adw.PreferencesPage page {
+      visible: false;
+
+      Adw.PreferencesGroup result_group {
+        description: _("Internal evaluation, not a tax figure. Net, without VAT.");
+        header-suffix: $BhGlossaryHelp result_help {};
+
+        $BhAmountRow revenue {
+          title: _("Revenue");
+        }
+
+        $BhAmountRow costs {
+          title: _("Costs");
+        }
+
+        $BhAmountRow result {
+          title: _("Result");
+          subtitle: _("Revenue − costs");
+        }
+
+        $BhAmountRow hours {
+          title: _("Hours");
+        }
+      }
+
+      Adw.PreferencesGroup costs_group {
+        title: _("Costs");
+        description: _("Assigned expenses, net. Private and neutral parts do not count.");
+
+        Adw.ActionRow no_costs {
+          title: _("No expenses assigned yet");
+          subtitle: _("In “Bookings”, mark them with “Select” and choose “Assign to project”.");
+        }
+      }
+
+      Adw.PreferencesGroup invoices_group {
+        title: _("Invoices");
+      }
+
+      Adw.PreferencesGroup rules_group {
+        title: _("Project rules");
+        description: _("An expense whose counterparty, purpose or reference contains the pattern belongs to this project. An assignment by hand wins.");
+
+        Adw.EntryRow new_rule {
+          title: _("New rule: pattern");
+          show-apply-button: true;
+          apply => $_onNewRule();
+        }
+      }
+    };
+  };
+}

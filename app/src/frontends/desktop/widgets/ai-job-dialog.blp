@@ -1,0 +1,128 @@
+using Gtk 4.0;
+using Adw 1;
+// A one-shot AI job: at work, failed or done (ai-job-dialog.ts).
+template $BhAiJobDialog: Adw.Dialog {
+  content-width: 420;
+  content-height: 360;
+  closed => $_onClosed();
+
+  child: Adw.ToolbarView {
+    [top]
+    Adw.HeaderBar {}
+
+    content: Gtk.Stack stack {
+      Gtk.StackPage {
+        name: "loading";
+
+        child: Gtk.Box {
+          orientation: vertical;
+          valign: center;
+          halign: center;
+          spacing: 12;
+          margin-start: 24;
+          margin-end: 24;
+
+          Adw.Spinner {
+            width-request: 32;
+            height-request: 32;
+          }
+
+          Gtk.Label {
+            label: _("Running AI task …");
+
+            styles [
+              "heading",
+            ]
+          }
+
+          Gtk.Label description {
+            wrap: true;
+            max-width-chars: 32;
+            justify: center;
+
+            styles [
+              "dim-label",
+            ]
+          }
+
+          Gtk.Label safe_hint {
+            wrap: true;
+            max-width-chars: 32;
+            justify: center;
+
+            styles [
+              "caption",
+              "dim-label",
+            ]
+          }
+
+          Gtk.Button cancel_button {
+            label: _("Cancel");
+            halign: center;
+            clicked => $_onCancel();
+          }
+        };
+      }
+
+      Gtk.StackPage {
+        name: "error";
+
+        child: Adw.StatusPage error_page {
+          icon-name: "dialog-error-symbolic";
+          title: _("The AI task failed");
+        };
+      }
+
+      Gtk.StackPage {
+        name: "result";
+
+        child: Gtk.Box {
+          orientation: vertical;
+          valign: center;
+          halign: center;
+          spacing: 12;
+          margin-start: 24;
+          margin-end: 24;
+
+          Gtk.Image {
+            icon-name: "object-select-symbolic";
+            pixel-size: 48;
+
+            styles [
+              "success-color",
+            ]
+          }
+
+          Gtk.Label {
+            label: _("Done");
+
+            styles [
+              "heading",
+            ]
+          }
+
+          Gtk.Label result {
+            wrap: true;
+            max-width-chars: 36;
+            justify: center;
+
+            styles [
+              "dim-label",
+            ]
+          }
+
+          Gtk.Button {
+            label: _("Close");
+            halign: center;
+            margin-top: 18;
+            clicked => $_onClose();
+
+            styles [
+              "pill",
+            ]
+          }
+        };
+      }
+    };
+  };
+}

@@ -4,6 +4,7 @@ import Gtk from '@girs/gtk-4.0';
 import { pricing, supportPath } from '@gjsify/distribution';
 import { editionBadges } from '../../core/lib/edition-badges.ts';
 import { APP_NAME, APP_VERSION, ISSUES_URL } from './constants.ts';
+import { BhEditionBadge } from './edition-badge.ts';
 import { _ } from './i18n.ts';
 import { APP_ICON } from './icons.ts';
 import { localizedSitePageUrl, localizedSupportUrl } from './views/support-dialog.ts';
@@ -33,24 +34,9 @@ function findByCssClass(widget: Gtk.Widget, cssClass: string): Gtk.Widget | null
     return null;
 }
 
-/** One badge: the name as a pill, the sentence that explains it underneath. */
 function buildBadges(): Gtk.Box {
     const box = new Gtk.Box({ orientation: Gtk.Orientation.VERTICAL, spacing: 12, marginTop: 6 });
-    for (const badge of editionBadges(pricing() === 'paid')) {
-        const group = new Gtk.Box({ orientation: Gtk.Orientation.VERTICAL, spacing: 3 });
-        group.append(new Gtk.Label({ label: badge.title, halign: Gtk.Align.CENTER, cssClasses: ['edition-badge'] }));
-        group.append(
-            new Gtk.Label({
-                label: badge.detail,
-                halign: Gtk.Align.CENTER,
-                justify: Gtk.Justification.CENTER,
-                wrap: true,
-                maxWidthChars: 30,
-                cssClasses: ['caption', 'dim-label'],
-            }),
-        );
-        box.append(group);
-    }
+    for (const badge of editionBadges(pricing() === 'paid')) box.append(new BhEditionBadge(badge));
     return box;
 }
 

@@ -1,0 +1,22 @@
+using Gtk 4.0;
+using Adw 1;
+// Questions in plain words that lead to a deduction. One topic at a time.
+template $BhSteuerAssistentView: Adw.Bin {
+  child: Adw.ToastOverlay toasts {
+    child: Adw.PreferencesPage page {
+      Adw.PreferencesGroup {
+        title: _("Tax assistant");
+        description: _(
+          "Answer a few questions in plain words — the assistant works out the deduction and puts it into your tax return. Pick a topic:"
+        );
+
+        Adw.ComboRow topics {
+          title: _("Topic");
+          notify::selected => $_onTopic();
+
+          model: Gtk.StringList titles {};
+        }
+      }
+    };
+  };
+}

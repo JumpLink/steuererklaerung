@@ -1,0 +1,181 @@
+using Gtk 4.0;
+using Adw 1;
+
+// The fields of a receipt, typed by hand. beleg-metadaten-dialog.ts fills them and adds the invoice type.
+template $BhBelegMetadatenDialog: Adw.Dialog {
+  title: _("Edit receipt");
+  content-width: 540;
+  content-height: 800;
+
+  child: Adw.ToolbarView {
+    [top]
+    Adw.HeaderBar {}
+
+    content: Gtk.ScrolledWindow scroller {
+      hexpand: true;
+      vexpand: true;
+
+      child: Gtk.Box {
+        orientation: vertical;
+        spacing: 18;
+        margin-top: 12;
+        margin-bottom: 12;
+        margin-start: 16;
+        margin-end: 16;
+
+        Adw.PreferencesGroup identity {
+          title: _("Receipt");
+
+          Adw.EntryRow title_row {
+            title: _("Title");
+          }
+
+          Adw.EntryRow correspondent {
+            title: _("Correspondent");
+          }
+
+          Adw.EntryRow invoice_number {
+            title: _("Invoice number");
+          }
+
+          Adw.EntryRow created {
+            title: _("Date (YYYY-MM-DD)");
+          }
+
+          Adw.ComboRow direction {
+            title: _("Direction");
+
+            // The order of DIRECTIONS in the TypeScript.
+            model: Gtk.StringList {
+              strings [
+                "—",
+                _("Incoming (expense)"),
+                _("Outgoing (income)"),
+              ]
+            };
+          }
+
+          Adw.EntryRow document_type {
+            title: _("Document type");
+          }
+
+          Adw.ComboRow category {
+            title: _("Category");
+          }
+
+          Adw.ActionRow also_in {
+            title: _("Also in");
+            visible: false;
+
+            styles [
+              "property",
+            ]
+          }
+        }
+
+        Adw.PreferencesGroup {
+          title: _("Rule");
+          header-suffix: $BhGlossaryHelp rule_help {};
+
+          Adw.ActionRow origin_row {
+            title-lines: 0;
+            visible: false;
+
+            [prefix]
+            Gtk.Image {
+              icon-name: "emblem-system-symbolic";
+
+              styles [
+                "dim-label",
+              ]
+            }
+
+            [suffix]
+            Gtk.Button {
+              label: _("Revert");
+              valign: center;
+              tooltip-text: _("Remove the rule’s values from this receipt");
+              clicked => $_onUndoRule();
+            }
+          }
+
+          Adw.SwitchRow remember {
+            title: _("Remember as rule");
+            subtitle: _("Future receipts from this correspondent get document type, category and direction automatically — without AI.");
+          }
+        }
+
+        Adw.PreferencesGroup {
+          title: _("Invoice type");
+          visible: bind kind.visible;
+
+          $BhRechnungsartRow kind {}
+        }
+
+        Adw.PreferencesGroup {
+          title: _("Amounts");
+          description: _("Two figures are enough — the third is filled in. Comma as decimal separator.");
+
+          // Rate and "Complete" come first: below three entry rows the button would be out of sight at the
+          // heights this dialog opens at.
+          Adw.ComboRow rate {
+            title: _("Tax rate");
+            subtitle: _("Complete fills in the other two from one figure");
+
+            [suffix]
+            Gtk.Button {
+              label: _("Complete");
+              valign: center;
+              clicked => $_onDerive();
+            }
+          }
+
+          Adw.EntryRow net {
+            title: _("Net");
+          }
+
+          Adw.EntryRow vat {
+            title: "USt";
+          }
+
+          Adw.EntryRow gross {
+            title: _("Gross");
+          }
+        }
+
+        Adw.Banner banner {}
+      };
+    };
+
+    [bottom]
+    Gtk.Box {
+      spacing: 8;
+      margin-top: 10;
+      margin-bottom: 12;
+      margin-start: 12;
+      margin-end: 12;
+
+      Gtk.Button {
+        label: _("Delete receipt");
+        hexpand: true;
+        halign: start;
+        clicked => $_onDelete();
+
+        styles [
+          "destructive-action",
+          "pill",
+        ]
+      }
+
+      Gtk.Button {
+        label: _("Save");
+        clicked => $_onSave();
+
+        styles [
+          "suggested-action",
+          "pill",
+        ]
+      }
+    }
+  };
+}

@@ -1,0 +1,65 @@
+using Gtk 4.0;
+
+// What stands below the text of a hint: its term, what the check says, the bookings it is about and
+// the actions. Each part is there only when the hint has it.
+template $BhHinweisDetails: Gtk.Box {
+  orientation: vertical;
+  spacing: 8;
+
+  Gtk.Box term {
+    spacing: 4;
+    halign: start;
+
+    Gtk.Label {
+      label: _("What does this mean?");
+
+      styles [
+        "caption",
+        "dim-label",
+      ]
+    }
+
+    $BhGlossaryHelp term_help {}
+  }
+
+  Gtk.Box result {
+    spacing: 4;
+
+    Gtk.Label result_text {
+      xalign: 0;
+      wrap: true;
+      hexpand: true;
+
+      styles [
+        "caption",
+      ]
+    }
+
+    $BhGlossaryHelp result_help {}
+  }
+
+  Gtk.ListBox affected {
+    selection-mode: none;
+
+    styles [
+      "boxed-list",
+    ]
+  }
+
+  Gtk.Label more {
+    xalign: 0;
+
+    styles [
+      "caption",
+      "dim-label",
+    ]
+  }
+
+  Gtk.FlowBox actions {
+    selection-mode: none;
+    column-spacing: 6;
+    row-spacing: 6;
+    max-children-per-line: 3;
+    halign: start;
+  }
+}

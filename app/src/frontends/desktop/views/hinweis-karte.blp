@@ -1,0 +1,57 @@
+using Gtk 4.0;
+
+// One finding as a card.
+template $BhHinweisKarte: Gtk.Box {
+  valign: start;
+
+  styles [
+    "card",
+  ]
+
+  Gtk.Box {
+    orientation: vertical;
+    spacing: 6;
+    margin-top: 14;
+    margin-bottom: 14;
+    margin-start: 16;
+    margin-end: 16;
+
+    Gtk.Box {
+      spacing: 8;
+
+      Gtk.Image icon {
+        valign: start;
+      }
+
+      Gtk.Label title {
+        xalign: 0;
+        hexpand: true;
+        wrap: true;
+
+        styles [
+          "heading",
+        ]
+      }
+
+      Gtk.Label reference {
+        valign: start;
+
+        styles [
+          "caption",
+          "dim-label",
+        ]
+      }
+    }
+
+    Gtk.Label text {
+      xalign: 0;
+      wrap: true;
+
+      styles [
+        "dim-label",
+      ]
+    }
+
+    $BhHinweisDetails details {}
+  }
+}

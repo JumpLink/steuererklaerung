@@ -1,0 +1,54 @@
+using Gtk 4.0;
+// What the year comes to: the payment or the refund, and the figures behind it.
+template $BhSteuerErgebnisKarte: Gtk.Box {
+  styles [
+    "card",
+  ]
+
+  Gtk.Box {
+    spacing: 16;
+    margin-top: 16;
+    margin-bottom: 16;
+    margin-start: 16;
+    margin-end: 16;
+
+    Gtk.Box {
+      orientation: vertical;
+      spacing: 2;
+      hexpand: true;
+      valign: center;
+
+      Gtk.Label caption {
+        xalign: 0;
+        wrap: true;
+        natural-wrap-mode: none;
+
+        styles [
+          "dim-label",
+          "caption",
+        ]
+      }
+
+      Gtk.Label result {
+        xalign: 0;
+      }
+
+      Gtk.Label explanation {
+        xalign: 0;
+        wrap: true;
+        natural-wrap-mode: none;
+
+        styles [
+          "dim-label",
+          "caption",
+        ]
+      }
+    }
+
+    Gtk.Box figures {
+      orientation: vertical;
+      spacing: 4;
+      valign: center;
+    }
+  }
+}

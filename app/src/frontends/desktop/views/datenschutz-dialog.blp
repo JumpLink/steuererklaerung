@@ -1,0 +1,48 @@
+using Gtk 4.0;
+using Adw 1;
+// The privacy notice before the first transmission. The body is the notice itself.
+template $BhDatenschutzDialog: Adw.AlertDialog {
+  heading: _("Privacy notice for ELSTER transmissions");
+  close-response: "cancel";
+  default-response: "cancel";
+  // Else the log note would open selected.
+  focus-widget: read_check;
+
+  responses [
+    cancel: _("Cancel"),
+    confirm: _("Confirm") suggested disabled,
+  ]
+
+  // The notice is long; the dialog scrolls it, but this part sits below it, so keep it compact.
+  extra-child: Gtk.Box {
+    orientation: vertical;
+    spacing: 12;
+    margin-top: 6;
+
+    Gtk.Label log_note {
+      wrap: true;
+      xalign: 0;
+      selectable: true;
+
+      styles [
+        "dim-label",
+      ]
+    }
+
+    Gtk.Label backup_note {
+      wrap: true;
+      xalign: 0;
+    }
+
+    Gtk.Button open_button {
+      label: _("Open the full privacy letter (PDF)");
+      halign: start;
+      clicked => $_onOpen();
+    }
+
+    Gtk.CheckButton read_check {
+      label: _("I have read the privacy notice and the privacy letter.");
+      toggled => $_onRead();
+    }
+  };
+}

@@ -1,14 +1,12 @@
 /**
- * <BhOffeneBelegeView> — the Offene Belege view.
+ * <BhOffeneBelegeView> — the expenses that claim input VAT but have no invoice, by month.
  *
- * Mirrors the web "Offene Belege" (bh-belege-view): the audit-relevant gap — expenses that claim
- * Vorsteuer but have no linked invoice — grouped by month, with the Vorsteuer at stake highlighted.
- * A reassuring all-clear when there's nothing open. Loaded async off the aggregate + DMS docs
- * (see data/offene-belege.ts).
+ * A row opens the choice of a receipt. "Match automatically" first shows what it found, then links
+ * exactly that; what is ambiguous stays for a choice by hand.
  */
 
 import Adw from '@girs/adw-1';
-import Gtk from '@girs/gtk-4.0';
+import type Gtk from '@girs/gtk-4.0';
 import GObject from '@girs/gobject-2.0';
 
 import Template from './offene-belege-view.blp?template';
@@ -17,7 +15,8 @@ import { appSession } from '../data/session.ts';
 import { runAutoLink, undoAutoLink } from '../data/beleg-review.ts';
 import type { AppEntity } from '../entities.ts';
 import { deDate, eur } from '../../../core/lib/format.ts';
-import { LoadToken, MONTHS, amountLabel, loadIntoStack, markup } from './util.ts';
+import { BhAmountNextRow } from './amount-next-row.ts';
+import { clearChildren, LoadToken, loadIntoStack, MONTHS } from './util.ts';
 import { BhBelegLinkDialog } from './beleg-link-dialog.ts';
 import { confirmDialog, errorDialog } from './dialogs.ts';
 import { showToast, showUndoToast } from '../toast.ts';
@@ -28,6 +27,8 @@ export class BhOffeneBelegeView extends Adw.Bin {
     declare private _stack: Gtk.Stack;
     declare private _error_page: Adw.StatusPage;
     declare private _gap_banner: Adw.Banner;
+    declare private _all_clear: Adw.PreferencesGroup;
+    declare private _all_clear_row: Adw.ActionRow;
     declare private _months_box: Gtk.Box;
 
     static {
@@ -35,7 +36,7 @@ export class BhOffeneBelegeView extends Adw.Bin {
             {
                 GTypeName: 'BhOffeneBelegeView',
                 Template,
-                InternalChildren: ['stack', 'error_page', 'gap_banner', 'months_box'],
+                InternalChildren: ['stack', 'error_page', 'gap_banner', 'all_clear', 'all_clear_row', 'months_box'],
             },
             this,
         );
@@ -49,10 +50,8 @@ export class BhOffeneBelegeView extends Adw.Bin {
     private gapTxIds: string[] = [];
     private autoLinkBusy = false;
 
-    constructor() {
-        super();
-        this._gap_banner.set_button_label(_('Match automatically'));
-        this._gap_banner.connect('button-clicked', () => void this.autoLink());
+    private _onAutoLink(): void {
+        void this.autoLink();
     }
 
     reload(entity: AppEntity, year: number): void {
@@ -69,29 +68,28 @@ export class BhOffeneBelegeView extends Adw.Bin {
     }
 
     private fill(data: OffeneBelegeData, year: number): void {
-        if (data.totalCount > 0) {
+        const { totalCount: n, totalVat, months } = data;
+        this._gap_banner.set_revealed(n > 0);
+        if (n > 0) {
             this._gap_banner.set_title(
                 fmt(
                     _n(
                         '{n} transaction with input VAT but no receipt · {amount} affected',
                         '{n} transactions with input VAT but no receipt · {amount} affected',
-                        data.totalCount,
+                        n,
                     ),
-                    { n: data.totalCount, amount: eur(data.totalVat) },
+                    { n, amount: eur(totalVat) },
                 ),
             );
-            this._gap_banner.set_revealed(true);
-        } else {
-            this._gap_banner.set_revealed(false);
         }
-
-        this.gapTxIds = data.months.flatMap((m) => m.rows.map((r) => r.id));
-        this.clearMonths();
-        if (data.months.length === 0) {
-            this._months_box.append(this.allClearGroup(year));
-        } else {
-            for (const m of data.months) this._months_box.append(this.monthGroup(m, year));
-        }
+        this.gapTxIds = months.flatMap((m) => m.rows.map((r) => r.id));
+        this._all_clear.set_visible(months.length === 0);
+        this._all_clear_row.set_subtitle(
+            fmt(_('Every expense with input VAT in {year} is linked to a receipt.'), { year }),
+        );
+        clearChildren(this._months_box);
+        for (const m of months) this._months_box.append(this.monthGroup(m, year));
+        this._months_box.set_visible(months.length > 0);
         // Counts only — never a euro figure (privacy: no financial figures in logs).
         if (process.env.STEUER_APP_DEBUG) console.error(`[app] Offene Belege ${year} ok: ${data.totalCount} offen`);
         // STEUER_APP_LINK_DIALOG=1 (dev/testing hook): open the picker on the first gap booking, so
@@ -103,17 +101,6 @@ export class BhOffeneBelegeView extends Adw.Bin {
         }
     }
 
-    private allClearGroup(year: number): Adw.PreferencesGroup {
-        const group = new Adw.PreferencesGroup();
-        const row = new Adw.ActionRow({
-            title: _('No missing receipts'),
-            subtitle: fmt(_('Every expense with input VAT in {year} is linked to a receipt.'), { year }),
-        });
-        row.add_prefix(new Gtk.Image({ iconName: 'object-select-symbolic', cssClasses: ['success'] }));
-        group.add(row);
-        return group;
-    }
-
     private monthGroup(m: { month: number; rows: BelegGapRow[]; vat: number }, year: number): Adw.PreferencesGroup {
         const group = new Adw.PreferencesGroup({
             // markup-ok: numbers / catalogue text only
@@ -121,27 +108,22 @@ export class BhOffeneBelegeView extends Adw.Bin {
             // markup-ok: numbers / catalogue text only
             description: fmt(_('{n} open · {amount} input VAT'), { n: m.rows.length, amount: eur(m.vat) }),
         });
-        for (const r of m.rows) group.add(this.buildRow(r));
+        for (const r of m.rows) group.add(this.gapRow(r));
         return group;
     }
 
-    /**
-     * One gap row: counterparty/purpose + date·netto, with the Vorsteuer at stake as suffix.
-     * ACTIVATABLE — tapping it opens the "Verknüpfen" picker to attach the receipt this expense
-     * is missing; on a successful link the worklist reloads and the item leaves "offen".
-     */
-    private buildRow(r: BelegGapRow): Adw.ActionRow {
-        const sub = [deDate(r.bookingDate), fmt(_('net {amount}'), { amount: eur(Math.abs(r.net)) })];
-        if (r.purpose && r.counterparty) sub.push(r.purpose.trim());
-        const row = new Adw.ActionRow({
-            title: markup(r.counterparty?.trim() || r.purpose?.trim() || '—'),
-            subtitle: markup(sub.join('  ·  ')),
+    /** One expense, with the input VAT at stake. */
+    private gapRow(r: BelegGapRow): BhAmountNextRow {
+        const facts = [deDate(r.bookingDate), fmt(_('net {amount}'), { amount: eur(Math.abs(r.net)) })];
+        if (r.purpose && r.counterparty) facts.push(r.purpose.trim());
+        const row = new BhAmountNextRow({
+            title: r.counterparty?.trim() || r.purpose?.trim() || '—',
+            subtitle: facts.join('  ·  '),
+            amount: eur(Math.abs(r.vat)),
+            accent: 'error',
+            open: () => this.openLinkDialog(r),
         });
-        row.add_suffix(amountLabel(eur(Math.abs(r.vat)), { accent: 'error' }));
-        row.set_activatable(true);
         row.set_tooltip_text(_('Link receipt'));
-        row.add_suffix(new Gtk.Image({ iconName: 'go-next-symbolic', cssClasses: ['dim-label'] }));
-        row.connect('activated', () => this.openLinkDialog(r));
         return row;
     }
 
@@ -240,15 +222,6 @@ export class BhOffeneBelegeView extends Adw.Bin {
         const year = this.year;
         const dialog = new BhBelegLinkDialog();
         dialog.onLinked = () => this.reload(entity, year);
-        dialog.open(this, entity, r);
-    }
-
-    private clearMonths(): void {
-        let child = this._months_box.get_first_child();
-        while (child) {
-            const next = child.get_next_sibling();
-            this._months_box.remove(child);
-            child = next;
-        }
+        dialog.openOver(this, entity, r);
     }
 }

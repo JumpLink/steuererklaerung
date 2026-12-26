@@ -1,0 +1,39 @@
+using Gtk 4.0;
+using Adw 1;
+
+// One deadline: what it is, how close it is, what it costs, and the button that ticks it off.
+template $BhFristRow: Adw.ActionRow {
+  use-markup: false;
+
+  [suffix]
+  Gtk.Label urgency {
+    valign: center;
+
+    styles [
+      "caption",
+    ]
+  }
+
+  [suffix]
+  Adw.WrapBox cluster {
+    child-spacing: 6;
+    line-spacing: 6;
+    align: 1;
+    valign: center;
+
+    Gtk.Label amount {
+      valign: center;
+
+      styles [
+        "numeric",
+      ]
+    }
+
+    // Not flat: a flat button with a caption at the end of a row reads as bold text, and that it can be
+    // pressed is the point of the row.
+    Gtk.Button action {
+      valign: center;
+      clicked => $_onAction();
+    }
+  }
+}

@@ -9,6 +9,7 @@
 
 import Adw from '@girs/adw-1';
 import Gdk from '@girs/gdk-4.0';
+import GObject from '@girs/gobject-2.0';
 import Gtk from '@girs/gtk-4.0';
 import { contactDisplayName } from '@steuererklaerung/store';
 
@@ -22,138 +23,88 @@ import { confirmDialog, errorDialog } from './dialogs.ts';
 import { LoadToken, markup, saveFileViaDialog } from './util.ts';
 import { _, fmt } from '../i18n.ts';
 import { errorText } from '../error-text.ts';
+import Template from './mahnung-dialog.blp?template';
 
 const STUFEN: (1 | 2 | 3)[] = [1, 2, 3];
 
-export class BhMahnungDialog {
-    private readonly dialog = new Adw.Dialog({
-        title: _('Draft payment reminder'),
-        contentWidth: 640,
-        contentHeight: 720,
-    });
+export class BhMahnungDialog extends Adw.Dialog {
+    static {
+        GObject.registerClass(
+            {
+                GTypeName: 'BhMahnungDialog',
+                Template,
+                InternalChildren: ['invoice', 'level', 'status', 'subject', 'text', 'draft_actions'],
+            },
+            this,
+        );
+    }
+
+    declare private _invoice: Adw.PreferencesGroup;
+    declare private _level: Adw.ComboRow;
+    declare private _status: Gtk.Label;
+    declare private _subject: Gtk.Label;
+    declare private _text: Gtk.Label;
+    declare private _draft_actions: Gtk.Box;
+
     private readonly token = new LoadToken();
-    private readonly status = new Gtk.Label({ xalign: 0, wrap: true, cssClasses: ['dim-label'] });
-    private readonly betreff = new Gtk.Label({ xalign: 0, wrap: true, selectable: true, cssClasses: ['heading'] });
-    private readonly text = new Gtk.Label({ xalign: 0, yalign: 0, wrap: true, selectable: true });
-    private readonly stufeRow = new Adw.ComboRow({ title: _('Level') });
-    private readonly buttons: Gtk.Button[] = [];
+    private entity!: AppEntity;
+    private posten!: OffenerPosten;
     private entwurf: MahnungEntwurfErgebnis | null = null;
 
     /** Called after a stage was marked as sent, so the list behind can re-read. */
     onChanged: () => void = () => {};
 
-    open(parent: Gtk.Widget, entity: AppEntity, posten: OffenerPosten): void {
-        const model = new Gtk.StringList();
-        for (const s of STUFEN) {
-            const m = mahnstufe(s);
-            model.append(`${s} · ${m.name} (${m.ton})`);
-        }
-        this.stufeRow.set_model(model);
-        this.stufeRow.set_selected(STUFEN.indexOf(posten.naechsteStufe ?? 3));
-
-        const gruppe = new Adw.PreferencesGroup({
-            title: markup(
+    openOver(parent: Gtk.Widget, entity: AppEntity, posten: OffenerPosten): void {
+        this.entity = entity;
+        this.posten = posten;
+        this._invoice.set_title(
+            markup(
                 fmt(_('Invoice {number} · {customer}'), {
                     number: posten.nummer ?? posten.rechnungId,
                     customer: posten.kunde,
                 }),
             ),
-            description: _(
-                'This is a draft. The app sends nothing — you copy the text or open it in your ' +
-                    'mail program. Only once you have sent it yourself do you mark the level as sent.',
-            ),
-        });
-        gruppe.add(this.stufeRow);
-
-        const karte = new Gtk.Box({
-            orientation: Gtk.Orientation.VERTICAL,
-            spacing: 12,
-            cssClasses: ['card'],
-            marginTop: 6,
-        });
-        for (const w of [this.betreff, this.text]) {
-            w.set_margin_start(14);
-            w.set_margin_end(14);
-        }
-        this.betreff.set_margin_top(14);
-        this.text.set_margin_bottom(14);
-        karte.append(this.betreff);
-        karte.append(this.text);
-
-        const aktionen = new Gtk.Box({ spacing: 8, halign: Gtk.Align.START });
-        const knopf = (label: string, run: () => void, css?: string): Gtk.Button => {
-            const b = new Gtk.Button({ label, sensitive: false });
-            if (css) b.add_css_class(css);
-            b.connect('clicked', run);
-            this.buttons.push(b);
-            return b;
-        };
-        aktionen.append(knopf(_('Copy'), () => this.kopieren()));
-        aktionen.append(knopf(_('Save as text file'), () => this.speichern()));
-        aktionen.append(knopf(_('Open mail draft'), () => this.mailEntwurf(entity, posten)));
-
-        const versandt = knopf(_('Mark as sent'), () => void this.alsVersandt(entity, posten), 'suggested-action');
-        versandt.set_halign(Gtk.Align.START);
-
-        const box = new Gtk.Box({
-            orientation: Gtk.Orientation.VERTICAL,
-            spacing: 14,
-            marginTop: 12,
-            marginBottom: 18,
-            marginStart: 18,
-            marginEnd: 18,
-        });
-        box.append(gruppe);
-        box.append(this.status);
-        box.append(karte);
-        box.append(aktionen);
-        box.append(new Gtk.Separator());
-        box.append(versandt);
-
-        const scroller = new Gtk.ScrolledWindow({ hscrollbarPolicy: Gtk.PolicyType.NEVER, vexpand: true });
-        scroller.set_child(box);
-        const toolbar = new Adw.ToolbarView();
-        toolbar.add_top_bar(new Adw.HeaderBar());
-        toolbar.set_content(scroller);
-        this.dialog.set_child(toolbar);
-
-        this.stufeRow.connect('notify::selected', () => void this.laden(entity, posten));
-        this.dialog.present(parent);
-        void this.laden(entity, posten);
+        );
+        this._level.set_model(
+            Gtk.StringList.new(STUFEN.map((s) => `${s} · ${mahnstufe(s).name} (${mahnstufe(s).ton})`)),
+        );
+        this._level.set_selected(STUFEN.indexOf(posten.naechsteStufe ?? 3));
+        this._level.connect('notify::selected', () => void this.laden());
+        this.present(parent);
+        void this.laden();
     }
 
-    private get stufe(): 1 | 2 | 3 {
-        return STUFEN[this.stufeRow.get_selected()] ?? 1;
-    }
-
-    private async laden(entity: AppEntity, posten: OffenerPosten): Promise<void> {
+    private async laden(): Promise<void> {
         const token = this.token.next();
-        const stufe = this.stufe;
-        for (const b of this.buttons) b.set_sensitive(false);
-        this.status.set_label(_('Drafting …'));
+        this._draft_actions.set_sensitive(false);
+        this._status.set_label(_('Drafting …'));
         try {
             const e = (await runAction(
                 'draft_reminder',
-                { entityId: entity.id, invoiceId: posten.rechnungId, stage: stufe },
+                {
+                    entityId: this.entity.id,
+                    invoiceId: this.posten.rechnungId,
+                    stage: STUFEN[this._level.get_selected()] ?? 1,
+                },
                 { origin: 'desktop' },
             )) as MahnungEntwurfErgebnis;
             if (token !== this.token.current) return;
             this.entwurf = e;
-            this.betreff.set_label(fmt(_('Subject: {value}'), { value: e.betreff }));
-            this.text.set_label(e.text);
-            this.status.set_label(
+            this._subject.set_label(fmt(_('Subject: {value}'), { value: e.betreff }));
+            this._text.set_label(e.text);
+            this._status.set_label(
                 fmt(_('Draft level {level} · payment deadline {date} · not sent'), {
                     level: e.stufe,
                     date: deDate(e.zahlungsfrist),
                 }) + (e.schonVersandt ? ` · ${_('this level is already recorded as sent')}` : ''),
             );
-            for (const b of this.buttons) b.set_sensitive(true);
+            this._draft_actions.set_sensitive(true);
         } catch (err) {
             if (token !== this.token.current) return;
             this.entwurf = null;
-            this.betreff.set_label('');
-            this.text.set_label('');
-            this.status.set_label(errorText(err));
+            this._subject.set_label('');
+            this._text.set_label('');
+            this._status.set_label(errorText(err));
         }
     }
 
@@ -161,38 +112,40 @@ export class BhMahnungDialog {
         return this.entwurf ? `Betreff: ${this.entwurf.betreff}\n\n${this.entwurf.text}` : '';
     }
 
-    private kopieren(): void {
+    private _onCopy(): void {
         if (!this.entwurf) return;
-        this.dialog.get_clipboard().set_content(Gdk.ContentProvider.new_for_value(this.volltext()));
+        this.get_clipboard().set_content(Gdk.ContentProvider.new_for_value(this.volltext()));
         showToast(_('Draft copied to the clipboard'));
     }
 
-    private speichern(): void {
+    private _onSaveFile(): void {
         const e = this.entwurf;
         if (!e) return;
         const name = `Mahnung-Stufe-${e.stufe}-${(e.nummer ?? e.rechnungId).replace(/[^A-Za-z0-9._-]/g, '_')}.txt`;
-        saveFileViaDialog(this.dialog, name, new TextEncoder().encode(this.volltext()), _('Draft'));
+        saveFileViaDialog(this, name, new TextEncoder().encode(this.volltext()), _('Draft'));
     }
 
     /** The owner's own mail program, with subject and text filled in — it is theirs to send. */
-    private mailEntwurf(entity: AppEntity, posten: OffenerPosten): void {
+    private _onMailDraft(): void {
         const e = this.entwurf;
         if (!e) return;
         let an = '';
         try {
-            const key = posten.kunde.trim().toLowerCase();
-            an = loadCustomers(entity.id).find((c) => contactDisplayName(c).trim().toLowerCase() === key)?.email ?? '';
+            const key = this.posten.kunde.trim().toLowerCase();
+            an =
+                loadCustomers(this.entity.id).find((c) => contactDisplayName(c).trim().toLowerCase() === key)?.email ??
+                '';
         } catch {
             an = '';
         }
         const uri = `mailto:${encodeURIComponent(an)}?subject=${encodeURIComponent(e.betreff)}&body=${encodeURIComponent(e.text)}`;
-        new Gtk.UriLauncher({ uri }).launch(this.dialog.get_root() as Gtk.Window | null, null, () => {});
+        new Gtk.UriLauncher({ uri }).launch(this.get_root() as Gtk.Window | null, null, () => {});
     }
 
-    private async alsVersandt(entity: AppEntity, posten: OffenerPosten): Promise<void> {
+    private async _onMarkSent(): Promise<void> {
         const e = this.entwurf;
         if (!e) return;
-        const sure = await confirmDialog(this.dialog, {
+        const sure = await confirmDialog(this, {
             heading: fmt(_('Mark level {level} as sent?'), { level: e.stufe }),
             body: fmt(
                 _(
@@ -208,7 +161,7 @@ export class BhMahnungDialog {
         try {
             await runAction(
                 'mark_reminder_sent',
-                { entityId: entity.id, invoiceId: posten.rechnungId, stage: e.stufe },
+                { entityId: this.entity.id, invoiceId: this.posten.rechnungId, stage: e.stufe },
                 { origin: 'desktop' },
             );
             showToast(
@@ -217,10 +170,10 @@ export class BhMahnungDialog {
                     number: e.nummer ?? e.rechnungId,
                 }),
             );
-            this.dialog.close();
+            this.close();
             this.onChanged();
         } catch (err) {
-            await errorDialog(this.dialog, _('Not saved'), errorText(err));
+            await errorDialog(this, _('Not saved'), errorText(err));
         }
     }
 }

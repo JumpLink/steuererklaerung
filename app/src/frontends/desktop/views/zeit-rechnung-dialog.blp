@@ -1,0 +1,58 @@
+using Gtk 4.0;
+using Adw 1;
+
+// The terms for turning tracked time into an invoice draft, and what comes out of them.
+template $BhZeitRechnungDialog: Adw.PreferencesDialog {
+  title: _("Invoice from time entries");
+
+  Adw.PreferencesPage {
+    Adw.PreferencesGroup project {
+      Adw.EntryRow hourly_rate {
+        title: _("Hourly rate net (€)");
+        changed => $_onTerms();
+      }
+
+      Adw.ComboRow vat {
+        title: _("VAT");
+        notify::selected => $_onTerms();
+
+        model: Gtk.StringList {
+          strings [
+            "19 %",
+            "7 %",
+            "0 %",
+          ]
+        };
+      }
+
+      Adw.ComboRow rounding {
+        title: _("Rounding");
+        subtitle: _("per project, not per entry");
+        notify::selected => $_onTerms();
+
+        model: Gtk.StringList {
+          strings [
+            _("exact"),
+            _("to 15 min"),
+            _("to 30 min"),
+            _("to the full hour"),
+          ]
+        };
+      }
+
+      Adw.ActionRow result {
+        title: _("Result");
+        subtitle: _("Enter an hourly rate");
+      }
+
+      Adw.ButtonRow {
+        title: C_("time invoice", "Create draft");
+        activated => $_onConfirm();
+
+        styles [
+          "suggested-action",
+        ]
+      }
+    }
+  }
+}

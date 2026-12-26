@@ -1,0 +1,18 @@
+using Gtk 4.0;
+using Adw 1;
+// An address a device is found at.
+template $BhAdresseRow: Adw.ActionRow {
+  use-markup: false;
+
+  [suffix]
+  Gtk.Button {
+    icon-name: "user-trash-symbolic";
+    tooltip-text: _("Remove address");
+    valign: center;
+    clicked => $_onRemove();
+
+    styles [
+      "flat",
+    ]
+  }
+}

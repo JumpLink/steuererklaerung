@@ -1,0 +1,10 @@
+using Gtk 4.0;
+using Adw 1;
+
+// One fact: what it is, and its value, which can be copied. Hidden until it has a value.
+template $BhFactRow: Adw.ActionRow {
+  use-markup: false;
+  subtitle-selectable: true;
+  subtitle-lines: 0;
+  visible: false;
+}

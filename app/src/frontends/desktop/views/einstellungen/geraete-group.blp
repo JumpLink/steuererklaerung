@@ -1,0 +1,43 @@
+using Gtk 4.0;
+using Adw 1;
+// This device and the others of the person.
+template $BhGeraeteGroup: Adw.PreferencesGroup {
+  title: _("Devices");
+  description: _(
+    "Use the same data on several devices, without a cloud. One of them is the main device; the others hold a copy."
+  );
+
+  Adw.ActionRow error {
+    title: _("The devices could not be read");
+    subtitle-lines: 0;
+    visible: false;
+  }
+
+  Adw.ActionRow role {
+    subtitle-lines: 0;
+    visible: false;
+
+    [prefix]
+    Gtk.Image role_icon {}
+  }
+
+  Adw.ExpanderRow changes {
+    visible: false;
+  }
+
+  // The other devices go here, in front of the rows below.
+  Adw.ButtonRow show_code {
+    title: _("Show a pairing code …");
+    activated => $_onShowCode();
+  }
+
+  Adw.ButtonRow enter_code {
+    title: _("Enter a pairing code …");
+    activated => $_onEnterCode();
+  }
+
+  Adw.ButtonRow become_main {
+    title: _("Make this the main device …");
+    activated => $_onBecomeMain();
+  }
+}

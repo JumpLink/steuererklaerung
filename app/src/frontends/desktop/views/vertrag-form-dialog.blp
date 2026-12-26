@@ -1,0 +1,147 @@
+using Gtk 4.0;
+using Adw 1;
+
+// Every field of a contract. The choices come from the enums of the store, so vertrag-form-dialog.ts fills them.
+template $BhVertragFormDialog: Adw.PreferencesDialog {
+  Adw.PreferencesPage {
+    Adw.PreferencesGroup extract_group {
+      title: _("Take the data from a document");
+      description: _("Reads term, notice period and price off a document in the document store and offers them field by field. Only Save writes anything.");
+
+      Adw.EntryRow extract_ref {
+        title: _("Document (reference)");
+        tooltip-text: _("The reference in the document store, e.g. paperless:42.");
+        show-apply-button: true;
+        apply => $_onExtract();
+      }
+    }
+
+    Adw.PreferencesGroup {
+      title: _("Contract");
+
+      Adw.EntryRow name_row {
+        title: _("Name");
+      }
+
+      Adw.EntryRow counterparty {
+        title: _("Provider");
+        tooltip-text: _("As it appears on bank statements — that is how debits are matched.");
+      }
+
+      Adw.EntryRow contract_number {
+        title: _("Contract number");
+      }
+
+      Adw.EntryRow category {
+        title: _("Category");
+      }
+
+      Adw.ComboRow status {
+        title: _("Status");
+      }
+
+      Adw.EntryRow notes {
+        title: _("Note");
+      }
+    }
+
+    Adw.PreferencesGroup {
+      title: _("Payment");
+      description: _("What it costs and how often. The monthly figure in the list is derived from these two.");
+
+      Adw.EntryRow amount {
+        title: _("Amount (€)");
+      }
+
+      Adw.ComboRow cycle {
+        title: _("Interval");
+      }
+
+      Adw.EntryRow tolerance {
+        title: _("Tolerance (€)");
+        tooltip-text: _("How far a debit may differ from the amount and still count as the expected payment.");
+      }
+
+      Adw.ComboRow account {
+        title: _("Paid from");
+      }
+
+      Adw.ComboRow payment_method {
+        title: _("Payment method");
+      }
+    }
+
+    Adw.PreferencesGroup {
+      title: _("Term and notice period");
+      description: _("The notice deadline is derived from these, never stored — a start date and a notice period are what it takes.");
+
+      Adw.EntryRow start_date {
+        title: _("Start (YYYY-MM-DD)");
+      }
+
+      Adw.EntryRow initial_term {
+        title: _("Initial term (months)");
+      }
+
+      Adw.SwitchRow auto_renewal {
+        title: _("Renews automatically");
+        subtitle: _("Off: the contract ends with its term, with no notice needed.");
+      }
+
+      Adw.EntryRow renewal {
+        title: _("Renewal (months)");
+        tooltip-text: _("Empty: it runs indefinitely and can be cancelled at any time.");
+      }
+
+      Adw.EntryRow notice_value {
+        title: _("Notice period");
+      }
+
+      Adw.ComboRow notice_unit {
+        title: _("Notice period unit");
+      }
+
+      Adw.EntryRow end_date {
+        title: _("End (YYYY-MM-DD)");
+        tooltip-text: _("Set once the end is known — after giving notice or for a fixed term.");
+      }
+    }
+
+    Adw.PreferencesGroup {
+      title: _("Recognising the debits");
+      description: _("Which bookings belong to this contract. A creditor ID or mandate reference is the strongest match and holds even when the debit moves to another account.");
+
+      Adw.EntryRow creditor_id {
+        title: _("SEPA creditor ID");
+      }
+
+      Adw.EntryRow mandate {
+        title: _("Mandate reference");
+      }
+
+      Adw.EntryRow iban {
+        title: _("Provider IBAN");
+      }
+
+      Adw.EntryRow match_text {
+        title: _("Extra text to match");
+      }
+
+      Adw.EntryRow counterparty_ref {
+        title: _("DMS correspondent");
+        tooltip-text: _("The reference of the sender in the document store, e.g. paperless:42.");
+      }
+    }
+
+    Adw.PreferencesGroup {
+      Adw.ButtonRow save_button {
+        title: _("Save");
+        activated => $_onSave();
+
+        styles [
+          "suggested-action",
+        ]
+      }
+    }
+  }
+}

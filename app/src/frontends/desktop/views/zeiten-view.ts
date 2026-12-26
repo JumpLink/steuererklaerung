@@ -17,7 +17,7 @@ import GLib from '@girs/glib-2.0';
 import GObject from '@girs/gobject-2.0';
 import Gtk from '@girs/gtk-4.0';
 
-import Template from './zeiten-view.blp?template';
+import { runAction } from '../../../core/commands/catalog/run.ts';
 import {
     assignTimeProject,
     buildTimeDays,
@@ -30,32 +30,37 @@ import {
     stopTracking,
     type TimeDay,
     type TimeEntry,
-    type TimeListRow,
     timeProjectLabel,
     type TimeViewModel,
     toHours,
 } from '../data/time.ts';
-import type { TimeRowStatus } from '../../../core/presenters/zeiten.ts';
-import { runAction } from '../../../core/commands/catalog/run.ts';
 import type { AppEntity } from '../entities.ts';
-import { _, _n, fmt } from '../i18n.ts';
 import { errorText } from '../error-text.ts';
+import { _, _n, fmt } from '../i18n.ts';
 import { showToast } from '../toast.ts';
-import { confirmDialog, errorDialog } from './dialogs.ts';
-import { amountLabel, GroupRows, LoadToken, loadIntoStack, markup } from './util.ts';
-import { overflowLabel, pinnableCluster, rowActions } from '../widgets/responsive.ts';
 import { onNarrow } from '../widgets/narrow.ts';
 import { TOUCH_TARGET } from '../widgets/phone-rules.ts';
+import { BhAmountRow } from './amount-row.ts';
+import { confirmDialog, errorDialog } from './dialogs.ts';
+import { BhOffeneZeitRow } from './offene-zeit-row.ts';
+import { GroupRows, LoadToken, loadIntoStack } from './util.ts';
 import { BhZeitProjektDialog } from './zeit-projekt-dialog.ts';
 import { BhZeitRechnungDialog } from './zeit-rechnung-dialog.ts';
-import { plainActionRow } from './plain-rows.ts';
+import { BhZeitRow } from './zeit-row.ts';
+import Template from './zeiten-view.blp?template';
 
-/** Status label + colour class per row status — the invoice list's vocabulary (open = amber, done = green). */
-const STATUS_META: Record<TimeRowStatus, { label: () => string; css: string }> = {
-    open: { label: () => _('Open'), css: 'warning' },
-    billed: { label: () => _('Invoiced'), css: 'success' },
-    internal: { label: () => _('Internal'), css: 'dim-label' },
-};
+function dayText({ day, relative }: TimeDay): string {
+    if (relative === 'today') return _('Today');
+    if (relative === 'yesterday') return _('Yesterday');
+    // The only date spelled with words. `undefined` takes the language of the system, so it reads
+    // "Mi., 16. September" for a German.
+    return new Date(`${day}T12:00:00`).toLocaleDateString(undefined, {
+        weekday: 'short',
+        day: '2-digit',
+        month: 'long',
+        year: 'numeric',
+    });
+}
 
 export class BhZeitenView extends Adw.Bin {
     declare private _breakpoint_bin: Adw.BreakpointBin;
@@ -107,29 +112,16 @@ export class BhZeitenView extends Adw.Bin {
     /** GLib source id of the 1 s tick, or 0 when no timer runs. */
     private tickId = 0;
 
-    /** One per visible entry row — the breakpoint flips them all, see entryRow(). */
-    private readonly rowWidthHooks: ((narrow: boolean) => void)[] = [];
+    /** The entries on screen; each has to hear when the view becomes narrow. */
+    private listRows: BhZeitRow[] = [];
 
     constructor() {
         super();
         this.unbilled = new GroupRows(this._unbilled_group);
         this.entries = new GroupRows(this._entries_group);
-        // The rows are rebuilt on every reload, so the switch has to be re-applied rather than
-        // connected once per row: `current-breakpoint` fires only when the width crosses 450 px,
-        // and a row built afterwards would never hear it.
         this._breakpoint_bin.connect('notify::current-breakpoint', () => {
-            for (const hook of this.rowWidthHooks) hook(this.narrow);
+            for (const row of this.listRows) row.setNarrow(this.narrow);
         });
-        this._start_button.connect('clicked', () => void this.onStart());
-        this._stop_button.connect('clicked', () => void this.onStop());
-        // Enter in either field starts the timer — the whole point is that it costs one gesture.
-        this._project_entry.connect('activate', () => void this.onStart());
-        // A listed project replaces the free label; "kein Projekt" brings the label field back.
-        this._project_dropdown.connect('notify::selected', () => {
-            this.syncProjectEntry();
-            if (this.selectedProjectId()) this._description_entry.grab_focus();
-        });
-        this._description_entry.connect('activate', () => void this.onStart());
         // Phone: the play button becomes a 48 px target at the end of the description row — the
         // form's WrapBox already drops it onto or beside that row (see the blueprints' comment).
         onNarrow(this, (narrow) => {
@@ -243,6 +235,20 @@ export class BhZeitenView extends Adw.Bin {
         this._elapsed_label.set_label(formatDuration(secs));
     }
 
+    /** A listed project takes the place of the free label; "no project" brings that field back. */
+    private _onProject(): void {
+        this.syncProjectEntry();
+        if (this.selectedProjectId()) this._description_entry.grab_focus();
+    }
+
+    private _onStart(): void {
+        void this.onStart();
+    }
+
+    private _onStop(): void {
+        void this.onStop();
+    }
+
     private async onStart(): Promise<void> {
         if (!this.entity) return;
         const projectId = this.selectedProjectId();
@@ -295,43 +301,28 @@ export class BhZeitenView extends Adw.Bin {
     // --- Offene Zeiten ----------------------------------------------------------------------
 
     private fillUnbilled(model: TimeViewModel): void {
-        this.unbilled.clear();
-        if (model.unbilled.length === 0) {
-            this._unbilled_group.set_description(_('Everything invoiced.'));
-            return;
-        }
+        this.unbilled.fill(model.unbilled.map((row) => this.unbilledRow(row, model)));
         const total = model.unbilled.reduce((sum, r) => sum + r.seconds, 0);
-        this._unbilled_group.set_description(fmt(_('{hours} h open'), { hours: toHours(total) }));
+        this._unbilled_group.set_description(
+            model.unbilled.length ? fmt(_('{hours} h open'), { hours: toHours(total) }) : _('Everything invoiced.'),
+        );
+    }
 
-        for (const row of model.unbilled) {
-            const who = row.contactId ? (model.names.get(row.contactId) ?? row.contactId) : _('no customer');
-            const action = plainActionRow({
+    private unbilledRow(row: TimeViewModel['unbilled'][number], model: TimeViewModel): BhOffeneZeitRow {
+        const { contactId } = row;
+        const who = contactId ? (model.names.get(contactId) ?? contactId) : _('no customer');
+        return new BhOffeneZeitRow(
+            {
                 title: timeProjectLabel(row, model.projectList),
                 subtitle: [
                     fmt(_('{hours} h'), { hours: toHours(row.seconds) }),
                     fmt(_n('{n} entry', '{n} entries', row.entries), { n: row.entries }),
                     who,
                 ].join(' · '),
-            });
-            action.add_suffix(
-                new Gtk.Label({ label: formatDuration(row.seconds), cssClasses: ['numeric', 'dim-label'] }),
-            );
-            if (row.contactId) {
-                const bill = new Gtk.Button({
-                    label: _('Invoice'),
-                    valign: Gtk.Align.CENTER,
-                    tooltipText: _('Create an invoice draft from this time'),
-                });
-                bill.connect('clicked', () => this.onBill(row.project, row.contactId as string, row.seconds));
-                action.add_suffix(bill);
-            } else {
-                // Without a customer there is nobody to invoice — say so instead of offering a
-                // button that can only fail.
-                const hint = new Gtk.Label({ label: _('Customer missing'), cssClasses: ['dim-label'] });
-                action.add_suffix(hint);
-            }
-            this.unbilled.add(action);
-        }
+                duration: formatDuration(row.seconds),
+            },
+            contactId ? () => this.onBill(row.project, contactId, row.seconds) : null,
+        );
     }
 
     private onBill(project: string, contactId: string, seconds: number): void {
@@ -368,109 +359,29 @@ export class BhZeitenView extends Adw.Bin {
     // --- Tagesliste -------------------------------------------------------------------------
 
     private fillEntries(model: TimeViewModel): void {
-        this.entries.clear();
-        // The rows are gone, so are their hooks — entryRow() registers the new ones.
-        this.rowWidthHooks.length = 0;
         const days = buildTimeDays(model.recent, model.projectList, model.names);
-        if (days.length === 0) {
-            this._entries_group.set_description(_('Nothing tracked yet.'));
-            return;
-        }
-        this._entries_group.set_description(null);
-
-        for (const day of days) {
-            this.entries.add(this.dayHeader(day));
-            for (const row of day.rows) this.entries.add(this.entryRow(row));
-        }
-    }
-
-    /** Date left, the day's total right — the same column the entries' durations sit in. */
-    private dayHeader(day: TimeDay): Adw.ActionRow {
-        const title =
-            day.relative === 'today'
-                ? _('Today')
-                : day.relative === 'yesterday'
-                  ? _('Yesterday')
-                  : // The only date in the UI spelled with words. `undefined` takes the process
-                    // locale, so a German user reads "Mi., 16. September" exactly as before.
-                    new Date(`${day.day}T12:00:00`).toLocaleDateString(undefined, {
-                        weekday: 'short',
-                        day: '2-digit',
-                        month: 'long',
-                        year: 'numeric',
+        this._entries_group.set_description(days.length ? null : _('Nothing tracked yet.'));
+        this.listRows = [];
+        this.entries.fill(
+            days.flatMap((day) => [
+                this.dayRow(day),
+                ...day.rows.map((item) => {
+                    const row = new BhZeitRow(item, {
+                        edit: () => this.onEditProject(item.entry, model),
+                        remove: () => void this.onDelete(item.entry),
                     });
-        const header = new Adw.ActionRow({ title: markup(title), activatable: false, cssClasses: ['heading'] });
-        header.add_suffix(amountLabel(day.total, { heading: true }));
-        return header;
+                    row.setNarrow(this.narrow);
+                    this.listRows.push(row);
+                    return row;
+                }),
+            ]),
+        );
     }
 
-    /**
-     * Fixed columns, every row: start time · title/subtitle · duration · status · edit · delete.
-     * A billed entry keeps its buttons (insensitive) so no column moves between rows.
-     */
-    private entryRow(item: TimeListRow): Adw.ActionRow {
-        const { entry } = item;
-        const subtitle = [item.project, item.customer, item.estimated ? _('estimated') : null].filter(Boolean);
-        const row = new Adw.ActionRow({
-            title: markup(item.title),
-            subtitle: markup(subtitle.join(' · ')),
-            tooltipText: item.title,
-        });
-        row.add_prefix(
-            new Gtk.Label({
-                label: item.time,
-                widthChars: 5,
-                cssClasses: ['numeric', 'dim-label'],
-                valign: Gtk.Align.CENTER,
-            }),
-        );
-        // Duration, status and the two buttons as one wrapping cluster — see rowActions().
-        const actions = rowActions([
-            amountLabel(item.duration),
-            new Gtk.Label({
-                label: STATUS_META[item.status].label(),
-                cssClasses: ['caption', STATUS_META[item.status].css],
-                widthChars: 11,
-                xalign: 0.5,
-                valign: Gtk.Align.CENTER,
-            }),
-        ]);
-        row.add_suffix(actions);
-        // …but only wrap when the view really is narrow, see pinnableCluster().
-        const pin = pinnableCluster(actions);
-        // One line each, ellipsized, is the layout this row has always had on a desktop. It is also
-        // what made a 390 px row read "Ko…" / "Bu…": an ellipsizing label reports a minimum width of
-        // almost nothing, so the row gave everything to the suffixes. Letting both wrap below the
-        // breakpoint gives the text column a real floor — its longest word — which is what pushes
-        // the cluster onto its own line instead of the title into an ellipsis.
-        const applyWidth = (narrow: boolean): void => {
-            row.set_title_lines(narrow ? 0 : 1);
-            row.set_subtitle_lines(narrow ? 0 : 1);
-            pin(narrow);
-        };
-        applyWidth(this.narrow);
-        this.rowWidthHooks.push(applyWidth);
-
-        const edit = new Gtk.Button({
-            iconName: 'document-edit-symbolic',
-            valign: Gtk.Align.CENTER,
-            tooltipText: item.editable ? _('Assign project') : _('Already invoiced'),
-            sensitive: item.editable,
-            cssClasses: ['flat'],
-        });
-        edit.connect('clicked', () => this.onEditProject(entry, this.model as TimeViewModel));
-        // Both tooltips read "Already invoiced" once an entry is locked, which is no help at all
-        // in a phone's overflow menu — so each button says there what it does.
-        actions.append(overflowLabel(edit, _('Assign project')));
-        const del = new Gtk.Button({
-            iconName: 'user-trash-symbolic',
-            valign: Gtk.Align.CENTER,
-            tooltipText: item.editable ? _('Delete entry') : _('Already invoiced'),
-            sensitive: item.editable,
-            cssClasses: ['flat'],
-        });
-        del.connect('clicked', () => void this.onDelete(entry));
-        actions.append(overflowLabel(del, _('Delete entry')));
+    /** The day and what it comes to, in the column of the entries' durations. */
+    private dayRow(day: TimeDay): BhAmountRow {
+        const row = new BhAmountRow().fill({ title: dayText(day) }, day.total, 'heading');
+        row.add_css_class('heading');
         return row;
     }
 
