@@ -26,7 +26,7 @@ import Gio from '@girs/gio-2.0';
 import GObject from '@girs/gobject-2.0';
 import Gtk from '@girs/gtk-4.0';
 
-import { EmbeddedChat, type PermissionQuestion } from '@lotsman/widget';
+import { EmbeddedChat, initWidgetI18n, type PermissionQuestion } from '@lotsman/widget';
 
 import {
     assistantGateAnswer,
@@ -35,11 +35,14 @@ import {
 } from '../../core/actions/assistant/lotsman-embed.ts';
 import { assistantToolWords, wordsForWrite } from '../../core/actions/assistant/tool-words.ts';
 import { errorText } from './error-text.ts';
-import { _, fmt } from './i18n.ts';
+import { _, catalogueDir, fmt } from './i18n.ts';
 import { showToast } from './toast.ts';
 import { presentAssistantPrivacy } from './views/assistant-privacy.ts';
 import { presentConversations } from './views/assistant-conversations.ts';
 import Template from './lotsman-panel.blp';
+
+// The chat speaks the domain `lotsman`; its catalogue lies beside ours.
+initWidgetI18n(catalogueDir());
 
 export class BhLotsmanPanel extends Gtk.Box {
     /** Called by the window to hide the panel (the header toggle owns the state). */
