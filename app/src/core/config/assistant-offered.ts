@@ -14,7 +14,7 @@
 import { _ } from '../lib/i18n.ts';
 
 /** The one place that decides it. Both values are tested (`assistant-offered.test.ts`). */
-const ASSISTANT_OFFERED: boolean = false;
+const ASSISTANT_OFFERED: boolean = true;
 
 let override: boolean | null = null;
 
