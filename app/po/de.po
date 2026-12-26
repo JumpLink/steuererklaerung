@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eu.jumplink.Steuererklaerung\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/steuererklaerung/issues\n"
-"POT-Creation-Date: 2026-12-26 12:41+0100\n"
+"POT-Creation-Date: 2026-12-26 12:42+0100\n"
 "PO-Revision-Date: 2026-10-09 19:00+0200\n"
 "Last-Translator: Steuererklärung contributors\n"
 "Language-Team: German\n"
@@ -195,7 +195,7 @@ msgstr "Foto aufnehmen"
 #: ../app-android/app/ui/scan-view.ts:298
 #: src/frontends/desktop/views/beleg-scan-dialog.blp:62
 #: src/frontends/desktop/views/beleg-scan-dialog.blp:255
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:139
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:140
 msgid "Choose photos"
 msgstr "Fotos wählen"
 
@@ -221,7 +221,7 @@ msgstr "Seite entfernen"
 
 #: ../app-android/app/ui/scan-view.ts:136
 #: ../app-android/app/ui/scan-view.ts:230
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:321
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:322
 #: src/frontends/desktop/views/einstellungen/aenderung-row.blp:10
 #: src/frontends/desktop/views/einstellungen/geraete-group.ts:149
 #: src/frontends/desktop/views/rechnung-versand-dialog.ts:253
@@ -252,7 +252,7 @@ msgid "Save"
 msgstr "Speichern"
 
 #: ../app-android/app/ui/scan-view.ts:164
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:177
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:178
 msgid "Looking for the paper …"
 msgstr "Suche das Papier …"
 
@@ -262,7 +262,7 @@ msgid "The background task was closed."
 msgstr "Die Hintergrundaufgabe wurde beendet."
 
 #: ../app-android/app/ui/scan-view.ts:215
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:304
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:305
 #: src/frontends/desktop/views/kontakt-form-dialog.ts:95
 #: src/frontends/desktop/views/projekt-form-dialog.ts:133
 #: src/frontends/desktop/views/rechnung-form-dialog.ts:340
@@ -271,17 +271,17 @@ msgid "Saving …"
 msgstr "Speichere …"
 
 #: ../app-android/app/ui/scan-view.ts:218
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:306
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:307
 msgid "Scan {date}"
 msgstr "Scan {date}"
 
 #: ../app-android/app/ui/scan-view.ts:228
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:319
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:320
 msgid "Discard this scan?"
 msgstr "Diesen Scan verwerfen?"
 
 #: ../app-android/app/ui/scan-view.ts:228
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:320
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:321
 msgid "The pages have not been saved yet."
 msgstr "Die Seiten sind noch nicht gespeichert."
 
@@ -6514,7 +6514,7 @@ msgstr "Assistent"
 #. TRANSLATORS: Tooltip on the button that hides the assistant panel
 #: src/frontends/desktop/assistent-panel.blp:40
 #: src/frontends/desktop/lotsman-panel.blp:56
-#: src/frontends/desktop/views/beleg-upload.ts:215
+#: src/frontends/desktop/views/beleg-upload.ts:183
 #: src/frontends/desktop/views/verbindungen-geprueft-dialog.blp:6
 #: src/frontends/desktop/widgets/ai-job-dialog.blp:115
 #: src/frontends/desktop/window.blp:295
@@ -8950,81 +8950,81 @@ msgstr "Wie fotografiert"
 msgid "Add pages"
 msgstr "Seiten hinzufügen"
 
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:120
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:121
 msgid "The camera does not work"
 msgstr "Die Kamera funktioniert nicht"
 
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:137
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:138
 msgid "Photos"
 msgstr "Fotos"
 
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:153
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:154
 msgid "Scanning …"
 msgstr "Scanne …"
 
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:157
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:158
 msgid "Scanning … {number} done"
 msgstr "Scanne … {number} fertig"
 
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:162
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:163
 msgid "The scan did not work"
 msgstr "Der Scan hat nicht geklappt"
 
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:187
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:188
 msgid "Not every photo could be added"
 msgstr "Nicht alle Fotos konnten hinzugefügt werden"
 
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:261
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:262
 msgid "Could not show the page"
 msgstr "Die Seite kann nicht angezeigt werden"
 
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:302
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:303
 msgid "Reading the text of page {number} of {count} …"
 msgstr "Lese den Text von Seite {number} von {count} …"
 
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:313
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:314
 msgid "The receipt could not be saved"
 msgstr "Der Beleg konnte nicht gespeichert werden"
 
-#: src/frontends/desktop/views/beleg-upload.ts:136
+#: src/frontends/desktop/views/beleg-upload.ts:137
 msgid "This is not a local file."
 msgstr "Das ist keine lokale Datei."
 
-#: src/frontends/desktop/views/beleg-upload.ts:142
+#: src/frontends/desktop/views/beleg-upload.ts:143
 msgid "Receipts ({formats})"
 msgstr "Belege ({formats})"
 
-#: src/frontends/desktop/views/beleg-upload.ts:144
+#: src/frontends/desktop/views/beleg-upload.ts:145
 msgid "Add receipt(s)"
 msgstr "Beleg(e) hinzufügen"
 
-#: src/frontends/desktop/views/beleg-upload.ts:183
+#: src/frontends/desktop/views/beleg-upload.ts:151
 msgid "{message}. New receipts wait in the Paperless inbox."
 msgstr "{message}. Neue Belege warten im Posteingang von Paperless."
 
-#: src/frontends/desktop/views/beleg-upload.ts:189
+#: src/frontends/desktop/views/beleg-upload.ts:157
 msgid "{message}. Also in: {entities}"
 msgstr "{message}. Auch in: {entities}"
 
-#: src/frontends/desktop/views/beleg-upload.ts:195
+#: src/frontends/desktop/views/beleg-upload.ts:163
 msgid "{n} receipt added"
 msgid_plural "{n} receipts added"
 msgstr[0] "{n} Beleg hinzugefügt"
 msgstr[1] "{n} Belege hinzugefügt"
 
-#: src/frontends/desktop/views/beleg-upload.ts:197
+#: src/frontends/desktop/views/beleg-upload.ts:165
 msgid "No receipt added ({failed} failed)"
 msgstr "Kein Beleg hinzugefügt ({failed} fehlgeschlagen)"
 
-#: src/frontends/desktop/views/beleg-upload.ts:198
+#: src/frontends/desktop/views/beleg-upload.ts:166
 msgid "{stored} added, {failed} failed"
 msgstr "{stored} hinzugefügt, {failed} fehlgeschlagen"
 
-#: src/frontends/desktop/views/beleg-upload.ts:212
+#: src/frontends/desktop/views/beleg-upload.ts:180
 msgid "Not all receipts could be saved"
 msgstr "Nicht alle Belege konnten gespeichert werden"
 
-#: src/frontends/desktop/views/beleg-upload.ts:212
+#: src/frontends/desktop/views/beleg-upload.ts:180
 msgid "Receipt could not be saved"
 msgstr "Beleg konnte nicht gespeichert werden"
 
@@ -10295,7 +10295,7 @@ msgid "Discarded"
 msgstr "Verworfen"
 
 #: src/frontends/desktop/views/einstellungen/geraete-group.ts:184
-#: src/frontends/desktop/views/einstellungen-view.ts:311
+#: src/frontends/desktop/views/einstellungen-view.ts:313
 #: src/frontends/desktop/views/filing-event-dialog.ts:123
 msgid "Saved"
 msgstr "Gespeichert"
@@ -10496,8 +10496,8 @@ msgid "The Kindergeld claim is not a number."
 msgstr "Der Kindergeld-Anspruch ist keine Zahl."
 
 #: src/frontends/desktop/views/einstellungen/kind-dialog.ts:134
-#: src/frontends/desktop/views/einstellungen-view.ts:185
-#: src/frontends/desktop/views/einstellungen-view.ts:314
+#: src/frontends/desktop/views/einstellungen-view.ts:187
+#: src/frontends/desktop/views/einstellungen-view.ts:316
 #: src/frontends/desktop/views/projekt-zuordnen-dialog.ts:157
 #: src/frontends/desktop/views/regel-aus-auswahl-dialog.ts:217
 #: src/frontends/desktop/views/umbuchen-dialog.ts:191
@@ -11197,7 +11197,7 @@ msgstr ""
 "von Hand, siehe Handbuch."
 
 #: src/frontends/desktop/views/einstellungen/sicherung-group.blp:9
-#: src/frontends/desktop/views/einstellungen/sicherung-group.ts:71
+#: src/frontends/desktop/views/einstellungen/sicherung-group.ts:73
 msgid "Back up now"
 msgstr "Jetzt sichern"
 
@@ -11207,7 +11207,7 @@ msgid "Last backup"
 msgstr "Letzte Sicherung"
 
 #: src/frontends/desktop/views/einstellungen/sicherung-group.blp:33
-#: src/frontends/desktop/views/einstellungen/sicherung-group.ts:90
+#: src/frontends/desktop/views/einstellungen/sicherung-group.ts:92
 msgid "Backup folder"
 msgstr "Sicherungsordner"
 
@@ -11224,26 +11224,26 @@ msgstr "Sicherungen behalten"
 msgid "Older ones are deleted after each new backup"
 msgstr "Ältere werden nach jeder neuen Sicherung gelöscht"
 
-#: src/frontends/desktop/views/einstellungen/sicherung-group.ts:62
+#: src/frontends/desktop/views/einstellungen/sicherung-group.ts:64
 msgid "{time} in {path}"
 msgstr "{time} in {path}"
 
 #
-#: src/frontends/desktop/views/einstellungen/sicherung-group.ts:64
+#: src/frontends/desktop/views/einstellungen/sicherung-group.ts:66
 msgid "Never"
 msgstr "Noch nie"
 
-#: src/frontends/desktop/views/einstellungen/sicherung-group.ts:71
+#: src/frontends/desktop/views/einstellungen/sicherung-group.ts:73
 #: src/frontends/desktop/views/pairing-join-dialog.ts:25
 msgid "Backing up …"
 msgstr "Wird gesichert …"
 
-#: src/frontends/desktop/views/einstellungen/sicherung-group.ts:80
+#: src/frontends/desktop/views/einstellungen/sicherung-group.ts:82
 msgid "Backup saved: {path}"
 msgstr "Sicherung gespeichert: {path}"
 
 #
-#: src/frontends/desktop/views/einstellungen/sicherung-group.ts:82
+#: src/frontends/desktop/views/einstellungen/sicherung-group.ts:84
 msgid "Backup failed: {error}"
 msgstr "Sicherung fehlgeschlagen: {error}"
 
@@ -11360,23 +11360,23 @@ msgstr ""
 "Blendet neben Fachbegriffen ein „?\" ein — Übersicht, Auswertungen, USt-VA "
 "und die Stammdaten"
 
-#: src/frontends/desktop/views/einstellungen-view.ts:159
+#: src/frontends/desktop/views/einstellungen-view.ts:161
 msgid "Settings not available: {error}"
 msgstr "Einstellungen nicht verfügbar: {error}"
 
-#: src/frontends/desktop/views/einstellungen-view.ts:216
+#: src/frontends/desktop/views/einstellungen-view.ts:218
 msgid "Could not read connections: {error}"
 msgstr "Anbindungen nicht lesbar: {error}"
 
-#: src/frontends/desktop/views/einstellungen-view.ts:239
+#: src/frontends/desktop/views/einstellungen-view.ts:241
 msgid "Could not read the ELSTER configuration: {error}"
 msgstr "ELSTER-Konfiguration nicht lesbar: {error}"
 
-#: src/frontends/desktop/views/einstellungen-view.ts:263
+#: src/frontends/desktop/views/einstellungen-view.ts:265
 msgid "Could not read the ESt (income tax) configuration: {error}"
 msgstr "ESt-Konfiguration nicht lesbar: {error}"
 
-#: src/frontends/desktop/views/einstellungen-view.ts:294
+#: src/frontends/desktop/views/einstellungen-view.ts:296
 msgid ""
 "The configuration was changed from outside in the meantime (CLI, MCP or a "
 "second window). The view is reloaded — please repeat the input."
@@ -12985,7 +12985,7 @@ msgid "Importing …"
 msgstr "Importiere …"
 
 #: src/frontends/desktop/views/kontakte-view.ts:236
-#: src/frontends/desktop/views/konto-datei-page.ts:84
+#: src/frontends/desktop/views/konto-datei-page.ts:78
 msgid "Import failed: {error}"
 msgstr "Import fehlgeschlagen: {error}"
 
@@ -13218,7 +13218,7 @@ msgstr ""
 #: src/frontends/desktop/views/setup-assistant.blp:546
 #: src/frontends/desktop/views/setup-assistant.blp:627
 #: src/frontends/desktop/views/welcome.blp:88
-#: src/frontends/desktop/views/welcome.ts:105
+#: src/frontends/desktop/views/welcome.ts:112
 msgid "Next"
 msgstr "Weiter"
 
@@ -13230,23 +13230,19 @@ msgstr "Automatisch erkennen"
 msgid "From the file extension"
 msgstr "Aus der Dateiendung"
 
-#: src/frontends/desktop/views/konto-datei-page.ts:54
-msgid "Choose a statement or export"
-msgstr "Kontoauszug oder Export wählen"
-
-#: src/frontends/desktop/views/konto-datei-page.ts:56
+#: src/frontends/desktop/views/konto-datei-page.ts:53
 msgid "All supported"
 msgstr "Alle unterstützten"
 
-#: src/frontends/desktop/views/konto-datei-page.ts:59
-msgid "Qonto export (*.xls, *.xlsx)"
-msgstr "Qonto-Export (*.xls, *.xlsx)"
+#: src/frontends/desktop/views/konto-datei-page.ts:55
+msgid "Choose a statement or export"
+msgstr "Kontoauszug oder Export wählen"
 
-#: src/frontends/desktop/views/konto-datei-page.ts:69
+#: src/frontends/desktop/views/konto-datei-page.ts:63
 msgid "Please choose a file first."
 msgstr "Bitte zuerst eine Datei wählen."
 
-#: src/frontends/desktop/views/konto-datei-page.ts:76
+#: src/frontends/desktop/views/konto-datei-page.ts:70
 msgid "Cannot tell the format of “{file}” — please choose one above."
 msgstr "Format von „{file}“ nicht erkennbar — bitte oben eins auswählen."
 
@@ -17446,17 +17442,17 @@ msgstr "Den Assistenten benutzen"
 msgid "You connect an AI provider when you open it for the first time"
 msgstr "Einen KI-Anbieter verbindest du, wenn du ihn zum ersten Mal öffnest"
 
-#: src/frontends/desktop/views/welcome.ts:99
+#: src/frontends/desktop/views/welcome.ts:103
 msgid ""
 "A fictional business with sample transactions — nothing of yours is touched."
 msgstr ""
 "Ein erfundener Betrieb mit Beispielbuchungen — nichts von dir wird angefasst."
 
-#: src/frontends/desktop/views/welcome.ts:100
+#: src/frontends/desktop/views/welcome.ts:104
 msgid "This installation ships no demo data."
 msgstr "Diese Installation enthält keine Demo-Daten."
 
-#: src/frontends/desktop/views/welcome.ts:108
+#: src/frontends/desktop/views/welcome.ts:115
 msgid ""
 "Ask questions about your bookings and documents in your own words, and let "
 "the assistant enter things for you. It is optional: without it, every "
@@ -17466,16 +17462,16 @@ msgstr ""
 "und lass den Assistenten Dinge für dich eintragen. Er ist freiwillig: Auch "
 "ohne ihn funktioniert die ganze App."
 
-#: src/frontends/desktop/views/welcome.ts:173
+#: src/frontends/desktop/views/welcome.ts:180
 msgid "Start the demo"
 msgstr "Demo starten"
 
-#: src/frontends/desktop/views/welcome.ts:173
+#: src/frontends/desktop/views/welcome.ts:180
 msgid "Set up my data"
 msgstr "Meine Daten einrichten"
 
 #
-#: src/frontends/desktop/views/welcome.ts:194
+#: src/frontends/desktop/views/welcome.ts:201
 msgid "Could not open {dir}"
 msgstr "{dir} konnte nicht geöffnet werden"
 
@@ -18337,6 +18333,9 @@ msgstr "ELSTER"
 #: data/eu.jumplink.Steuererklaerung.metainfo.xml:123
 msgid "EÜR"
 msgstr "EÜR"
+
+#~ msgid "Qonto export (*.xls, *.xlsx)"
+#~ msgstr "Qonto-Export (*.xls, *.xlsx)"
 
 #~ msgid "Connection saved"
 #~ msgstr "Verbindung gespeichert"

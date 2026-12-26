@@ -5,12 +5,12 @@ import { basename } from 'node:path';
 import Adw from '@girs/adw-1';
 import GObject from '@girs/gobject-2.0';
 import Gtk from '@girs/gtk-4.0';
-import { pickFile } from '@gjsify/adwaita-app';
 
 import { detectFormat } from '../../../core/actions/accounts.ts';
 import { errorText } from '../error-text.ts';
 import { _, fmt } from '../i18n.ts';
 import { phoneDialogScroller } from '../widgets/responsive.ts';
+import { pickFile } from './datei-waehlen.ts';
 import Template from './konto-datei-page.blp?template';
 import { type AddAccountHost, ENRICH_ONLY, fileImport, formats } from './konto-quelle.ts';
 import { revealBanner } from './util.ts';
@@ -50,15 +50,9 @@ export class BhKontoDateiPage extends Adw.NavigationPage {
     private async _onChooseFile(): Promise<void> {
         const root = this.get_root() as Gtk.Window | null;
         if (!root) return;
-        const path = await pickFile(root, {
-            title: _('Choose a statement or export'),
-            filters: [
-                { name: _('All supported'), patterns: ['*.xml', '*.csv', '*.xls', '*.xlsx'] },
-                { name: 'CAMT (*.xml)', patterns: ['*.xml'] },
-                { name: 'CSV (*.csv)', patterns: ['*.csv'] },
-                { name: _('Qonto export (*.xls, *.xlsx)'), patterns: ['*.xls', '*.xlsx'] },
-            ],
-        });
+        const filter = new Gtk.FileFilter({ name: _('All supported') });
+        for (const pattern of ['*.xml', '*.csv', '*.xls', '*.xlsx']) filter.add_pattern(pattern);
+        const path = await pickFile(root, _('Choose a statement or export'), filter);
         if (!path) return;
         this.path = path;
         this._file.set_subtitle(basename(path));

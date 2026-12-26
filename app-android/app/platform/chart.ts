@@ -1,5 +1,6 @@
 /** The desktop's `widgets/chart.ts` on a phone: the same chart, painted on a canvas instead of with Cairo. */
 import Adw from "@girs/adw-1";
+import GObject from "@girs/gobject-2.0";
 import { Canvas2DBridge, type NsCanvasRenderingContext2D } from "@gjsify/adwaita-nativescript/canvas2d";
 import {
   CHART_HEIGHTS,
@@ -49,6 +50,10 @@ const foreground = (): Rgba =>
 
 export class BhChart extends Canvas2DBridge {
   private spec?: ChartSpec;
+
+  static {
+    GObject.registerClass({ GTypeName: "BhChart" }, this);
+  }
 
   constructor() {
     super();
