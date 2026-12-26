@@ -3,11 +3,11 @@
 Das Assistenten-Panel (siehe [KI-Assistent und MCP-Server](ki-und-mcp.md#der-ki-assistent))
 nutzt die Pakete `@lotsman/core`, `@lotsman/session` und `@lotsman/widget` aus
 [JumpLink/lotsman](https://github.com/JumpLink/lotsman). Sie sind auf npm veröffentlicht
-(`@lotsman/{acp,session,core,widget}` ab 0.2.0, aktuell 0.9.0).
+(`@lotsman/{acp,session,core,widget}` ab 0.2.0, aktuell 0.9.1).
 
 ## Standard: aus der Registry
 
-`app/package.json` führt die drei Pakete als `^0.9.0`, `gjsify-lock.json` hält die Registry-Einträge
+`app/package.json` führt die drei Pakete als `^0.9.1`, `gjsify-lock.json` hält die Registry-Einträge
 (einschließlich des transitiven `@lotsman/acp`). Es braucht nichts Besonderes:
 
 ```bash
