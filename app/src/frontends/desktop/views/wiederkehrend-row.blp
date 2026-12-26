@@ -1,0 +1,58 @@
+using Gtk 4.0;
+using Adw 1;
+
+// What is billed again and again, with the next date. A parked one has no draft button.
+template $BhWiederkehrendRow: Adw.ActionRow {
+  use-markup: false;
+
+  [suffix]
+  Adw.WrapBox cluster {
+    child-spacing: 6;
+    line-spacing: 6;
+    align: 1;
+    valign: center;
+
+    Gtk.Label amount {
+      valign: center;
+
+      styles [
+        "numeric",
+      ]
+    }
+
+    Gtk.Label status {
+      valign: center;
+
+      styles [
+        "caption",
+      ]
+    }
+
+    Gtk.Button draft {
+      valign: center;
+      clicked => $_onDraft();
+
+      styles [
+        "suggested-action",
+      ]
+
+      child: Gtk.Label draft_label {
+        label: _("Create draft");
+        wrap: true;
+        natural-wrap-mode: none;
+        justify: center;
+      };
+    }
+
+    Gtk.Button {
+      icon-name: "document-edit-symbolic";
+      tooltip-text: _("Edit recurring item");
+      valign: center;
+      clicked => $_onEdit();
+
+      styles [
+        "flat",
+      ]
+    }
+  }
+}

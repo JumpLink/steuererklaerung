@@ -203,7 +203,7 @@ export class BhForderungenView extends Adw.Bin {
             const row = new BhAmountExpanderRow(
                 { title: label, subtitle: anzahl ? invoiceCount(anzahl) : _('none') },
                 eur(summe),
-                key === 'ueber_90' && summe > 0 ? 'error' : undefined,
+                ...(key === 'ueber_90' && summe > 0 ? (['error'] as const) : []),
             );
             row.set_enable_expansion(anzahl > 0);
             for (const { kunde, summen } of alter.kunden)

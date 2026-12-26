@@ -1,0 +1,86 @@
+using Gtk 4.0;
+using Adw 1;
+
+// The asset register: what each asset is worth and what it loses this year, movable ones and buildings apart.
+template $BhAnlagenView: Adw.Bin {
+  child: Gtk.Stack stack {
+    hhomogeneous: false;
+    vhomogeneous: false;
+
+    Gtk.StackPage {
+      name: "content";
+
+      child: Adw.PreferencesPage {
+        Adw.PreferencesGroup summary {
+          description: _("Anlage AVEÜR · straight-line AfA (§7 EStG). A yearly entry that moves no money.");
+
+          // Beside the title and the description a caption on one line claimed 200 of 360 px; wrapped, it
+          // gives that room back.
+          header-suffix: Gtk.Button {
+            tooltip-text: _("Add a depreciable asset to the asset register");
+            valign: center;
+            clicked => $_onErfassen();
+
+            styles [
+              "flat",
+            ]
+
+            child: Gtk.Label {
+              label: _("＋ Record an asset");
+              wrap: true;
+              natural-wrap-mode: none;
+              justify: center;
+            };
+          };
+
+          $BhAmountRow total_afa {
+            title: _("Σ AfA for the year");
+          }
+
+          $BhAmountRow total_value {
+            title: _("Σ Residual book value (31.12.)");
+          }
+        }
+
+        $BhAnlagenKlasse movable {
+          title: _("Movable assets");
+          description: _("Depreciable movable assets — straight-line AfA (§7 (1) EStG).");
+        }
+
+        $BhAnlagenKlasse buildings {
+          title: _("Buildings / fixtures");
+          description: _("Immovable assets — building AfA.");
+        }
+      };
+    }
+
+    Gtk.StackPage {
+      name: "empty";
+
+      child: Adw.StatusPage empty_page {
+        icon-name: "view-list-symbolic";
+        title: _("No assets yet");
+
+        child: Gtk.Button {
+          label: _("＋ Record an asset");
+          halign: center;
+          clicked => $_onErfassen();
+
+          styles [
+            "suggested-action",
+            "pill",
+          ]
+        };
+      };
+    }
+
+    Gtk.StackPage {
+      name: "no-config";
+
+      child: Adw.StatusPage no_config_page {
+        icon-name: "dialog-information-symbolic";
+        title: _("No ELSTER configuration");
+      };
+    }
+  };
+}

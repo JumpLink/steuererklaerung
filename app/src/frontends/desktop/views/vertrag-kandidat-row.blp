@@ -1,0 +1,61 @@
+using Gtk 4.0;
+using Adw 1;
+
+// One booking that may be a payment of the contract, and the decision about it.
+template $BhVertragKandidatRow: Adw.ActionRow {
+  use-markup: false;
+  title-lines: 1;
+
+  [suffix]
+  Gtk.Label amount {
+    valign: center;
+
+    styles [
+      "numeric",
+    ]
+  }
+
+  [suffix]
+  Gtk.Label linked {
+    label: _("linked");
+    valign: center;
+
+    styles [
+      "caption",
+      "success",
+    ]
+  }
+
+  [suffix]
+  Gtk.Button unlink {
+    label: _("Unlink");
+    valign: center;
+    clicked => $_onUnlink();
+
+    styles [
+      "flat",
+    ]
+  }
+
+  [suffix]
+  Gtk.Button link {
+    label: _("Link");
+    valign: center;
+    clicked => $_onLink();
+
+    styles [
+      "flat",
+    ]
+  }
+
+  [suffix]
+  Gtk.Button reject {
+    label: _("Not this one");
+    valign: center;
+    clicked => $_onReject();
+
+    styles [
+      "flat",
+    ]
+  }
+}

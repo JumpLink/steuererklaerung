@@ -308,7 +308,7 @@ export const DESCRIPTION_LINE_CHARS = 40;
  * `shown` stays the group's description; `rest` moves behind an expander row — Deadlines' "Filed,
  * but not yet recorded as paid …" paragraph is four lines above the first deadline at 360 px, and
  * the list is the content, not the explanation of it. On a desktop nothing splits, so the widget
- * half of this ([`cappedDescription`](../views/util.ts)) can do no wrong either.
+ * half of this (`BhFristenGruppe`) can do no wrong either.
  *
  * The cut looks for the last sentence end inside the budget, because a sentence that is ABOUT to
  * finish reads worse than a shorter first bite; with no sentence end there, it falls back to the

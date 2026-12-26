@@ -14,11 +14,11 @@ export class BhAmountExpanderRow extends Adw.ExpanderRow {
 
     declare private _amount: Gtk.Label;
 
-    constructor(words: { title: string; subtitle: string }, amount: string, accent?: AmountAccent) {
+    constructor(words: { title: string; subtitle: string }, amount: string, ...accents: AmountAccent[]) {
         super();
         this.set_title(words.title);
         this.set_subtitle(words.subtitle);
         this._amount.set_label(amount);
-        if (accent) this._amount.add_css_class(accent);
+        this._amount.set_css_classes(['numeric', ...accents]);
     }
 }

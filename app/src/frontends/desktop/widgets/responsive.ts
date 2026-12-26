@@ -17,87 +17,13 @@ import GLib from '@girs/glib-2.0';
 import GObject from '@girs/gobject-2.0';
 import { _ } from '../i18n.ts';
 import { onNarrow } from './narrow.ts';
-import {
-    TOUCH_GAP,
-    TOUCH_TARGET,
-    actionOverflow,
-    chipScrollTarget,
-    dialogContentHeight,
-    undershoot,
-} from './phone-rules.ts';
+import { TOUCH_GAP, TOUCH_TARGET, actionOverflow, dialogContentHeight } from './phone-rules.ts';
 
 /** The direct children of a container, in order — GTK4 offers a sibling chain, not a list. */
 function childrenOf(widget: Gtk.Widget): Gtk.Widget[] {
     const out: Gtk.Widget[] = [];
     for (let child = widget.get_first_child(); child; child = child.get_next_sibling()) out.push(child);
     return out;
-}
-
-/**
- * Put a linked chip group behind a sideways scroller: minimum width ≈ one chip, natural width the
- * whole group. The scrollbar is an overlay, so it reserves no space and changes no desktop layout;
- * on a touch screen the chips are swipeable.
- *
- * Two things the scroller alone does not do, both from the phone shots: the row runs off the right
- * edge with nothing to say more exists, and a chip selected by any route other than tapping it —
- * restoring a view, an empty-state's "show all" button — stays off screen. So the edges fade while
- * there is content behind them ({@link undershoot}), and the active chip is scrolled into view
- * ({@link chipScrollTarget}). Both are free on a desktop, where the row fits and never scrolls.
- */
-export function chipScroller(chips: Gtk.Widget): Gtk.ScrolledWindow {
-    const scroller = new Gtk.ScrolledWindow({
-        child: chips,
-        hscrollbarPolicy: Gtk.PolicyType.AUTOMATIC,
-        vscrollbarPolicy: Gtk.PolicyType.NEVER,
-        // Without this the scroller asks for nothing and the chips collapse on the DESKTOP too.
-        propagateNaturalWidth: true,
-        valign: Gtk.Align.CENTER,
-    });
-
-    const adjustment = scroller.get_hadjustment();
-    const fade = (): void => {
-        const edges = undershoot(adjustment.get_value(), adjustment.get_page_size(), adjustment.get_upper());
-        for (const [cls, on] of [
-            ['undershoot-start', edges.start],
-            ['undershoot-end', edges.end],
-        ] as const) {
-            if (on) scroller.add_css_class(cls);
-            else scroller.remove_css_class(cls);
-        }
-    };
-    // `changed` fires when the content or the viewport is resized, `value-changed` while scrolling.
-    adjustment.connect('changed', fade);
-    adjustment.connect('value-changed', fade);
-
-    const reveal = (chip: Gtk.Widget): void => {
-        const [ok, bounds] = chip.compute_bounds(chips);
-        if (!ok) return; // not allocated yet — the idle pass below comes back for it
-        const target = chipScrollTarget({
-            start: bounds.get_x(),
-            size: bounds.get_width(),
-            value: adjustment.get_value(),
-            page: adjustment.get_page_size(),
-            upper: adjustment.get_upper(),
-        });
-        if (target !== null) adjustment.set_value(target);
-    };
-    // A toggle flips its group partner off in the same turn, so react to the one that went ON.
-    const toggles = childrenOf(chips).filter((c): c is Gtk.ToggleButton => c instanceof Gtk.ToggleButton);
-    for (const toggle of toggles) {
-        toggle.connect('notify::active', () => {
-            if (toggle.get_active()) reveal(toggle);
-        });
-    }
-    // The group's initial selection is made BEFORE the row is handed to us, and nothing is
-    // allocated at that point — so catch up once the first layout has happened.
-    GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
-        fade();
-        const active = toggles.find((t) => t.get_active());
-        if (active) reveal(active);
-        return GLib.SOURCE_REMOVE;
-    });
-
-    return scroller;
 }
 
 /** Gap between the parts of a row's action cluster on a desktop; a phone uses {@link TOUCH_GAP}. */

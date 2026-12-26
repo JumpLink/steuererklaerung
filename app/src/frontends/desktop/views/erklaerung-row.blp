@@ -1,0 +1,27 @@
+using Gtk 4.0;
+using Adw 1;
+
+// A page's explanation as one closed row, for a phone.
+template $BhErklaerungRow: Adw.ExpanderRow {
+  title: _("What is this?");
+
+  Gtk.ListBoxRow {
+    activatable: false;
+    selectable: false;
+
+    child: Gtk.Label {
+      label: bind template.text;
+      wrap: true;
+      natural-wrap-mode: none;
+      xalign: 0;
+      margin-top: 8;
+      margin-bottom: 8;
+      margin-start: 12;
+      margin-end: 12;
+
+      styles [
+        "dim-label",
+      ]
+    };
+  }
+}

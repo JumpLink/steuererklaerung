@@ -1,14 +1,13 @@
 /**
- * <BhDokumenteView> — the Belege / Dokumente view (read-only list).
+ * <BhDokumenteView> — the receipts of the year, from the built-in store or from Paperless.
  *
- * Mirrors the document list of the web "Belege" (bh-documents-view): a searchable card grid in the
- * web, here a boxed list — title, correspondent · date, invoice number, linked-booking count, and
- * the amount. The data comes from the entity's DmsProvider (builtin = local, Paperless = outbound),
- * loaded async (see data/documents.ts). File preview / thumbnails / upload / link come later.
+ * New ones come in from here by scanning, from a file or by dropping them. A receipt of the built-in
+ * store can be edited by hand: without an AI everything past the file name — amounts, date, sender —
+ * is missing, and those are what the EÜR joins on. Paperless has an editor of its own.
  */
 
 import Adw from '@girs/adw-1';
-import Gtk from '@girs/gtk-4.0';
+import type Gtk from '@girs/gtk-4.0';
 import GObject from '@girs/gobject-2.0';
 
 import Template from './dokumente-view.blp';
@@ -27,12 +26,13 @@ import {
 import { confirmDialog } from './dialogs.ts';
 import { humanizeKey } from '../../../core/lib/qonto-categories.ts';
 import type { AppEntity } from '../entities.ts';
-import { deDate, eur } from '../../../core/lib/format.ts';
 import { prefillRecordOf } from '../../../core/invoices/e-rechnung/index.ts';
-import { rechnungsartLabel } from './rechnungsart-row.ts';
-import { GroupRows, LoadToken, amountLabel, emptyState, loadIntoStack, markup } from './util.ts';
+import { BhDokumentRow } from './dokument-row.ts';
+import './leer-hinweis.ts';
+import type { BhLeerHinweis } from './leer-hinweis.ts';
+import { GroupRows, LoadToken, loadIntoStack, markup } from './util.ts';
 import { onNarrow } from '../widgets/narrow.ts';
-import { hideOnPhone, pinnableCluster, rowActions } from '../widgets/responsive.ts';
+import { hideOnPhone, pinnableCluster } from '../widgets/responsive.ts';
 import { _, _n, _p, fmt } from '../i18n.ts';
 import { BhAiJobDialog, type AiJobResult } from '../widgets/ai-job-dialog.ts';
 import { aiJobSummaryLines } from '../widgets/ai-job-summary.ts';
@@ -52,7 +52,12 @@ export class BhDokumenteView extends Adw.Bin {
     declare private _stack: Gtk.Stack;
     declare private _error_page: Adw.StatusPage;
     declare private _summary_group: Adw.PreferencesGroup;
+    declare private _count: Adw.ActionRow;
+    declare private _scan_button: Gtk.Button;
+    declare private _add_button: Gtk.Button;
+    declare private _ai_actions: Adw.WrapBox;
     declare private _list_group: Adw.PreferencesGroup;
+    declare private _nothing_yet: BhLeerHinweis;
     declare private _drop_hint: Gtk.Revealer;
 
     static {
@@ -60,21 +65,32 @@ export class BhDokumenteView extends Adw.Bin {
             {
                 GTypeName: 'BhDokumenteView',
                 Template,
-                InternalChildren: ['stack', 'error_page', 'summary_group', 'list_group', 'drop_hint'],
+                InternalChildren: [
+                    'stack',
+                    'error_page',
+                    'summary_group',
+                    'count',
+                    'scan_button',
+                    'add_button',
+                    'ai_actions',
+                    'list_group',
+                    'nothing_yet',
+                    'drop_hint',
+                ],
             },
             this,
         );
     }
 
     private readonly token = new LoadToken();
-    private readonly summary: GroupRows;
     private readonly list: GroupRows;
     private readonly aiJobDialog = new BhAiJobDialog();
 
     constructor() {
         super();
-        this.summary = new GroupRows(this._summary_group);
         this.list = new GroupRows(this._list_group);
+        for (const button of [this._scan_button, this._add_button]) hideOnPhone(button);
+        onNarrow(this._ai_actions, pinnableCluster(this._ai_actions));
         acceptDroppedReceipts(
             this,
             (hovering) => this._drop_hint.set_reveal_child(hovering),
@@ -100,6 +116,7 @@ export class BhDokumenteView extends Adw.Bin {
         } catch {
             this.paperlessReady = false;
         }
+        this._ai_actions.set_visible(this.paperlessReady);
         headerActionsChanged(this);
         loadIntoStack({
             stack: this._stack,
@@ -120,38 +137,28 @@ export class BhDokumenteView extends Adw.Bin {
     }
 
     private fillSummary(docs: DmsDocument[], kind: 'builtin' | 'paperless', year: number): void {
-        this.summary.clear();
-        this._summary_group.set_title(fmt(_('Receipts {year}'), { year }));
         const linked = docs.filter((d) => d.linkedTxIds.length > 0).length;
-        const row = new Adw.ActionRow({
-            title: fmt(_n('{n} receipt', '{n} receipts', docs.length), { n: docs.length }),
-            subtitle: `${DMS_LABEL[kind] ?? humanizeKey(kind)} · ${fmt(_('{n} linked to a transaction'), { n: linked })}`,
-        });
+        this._summary_group.set_title(fmt(_('Receipts {year}'), { year }));
+        this._count.set_title(fmt(_n('{n} receipt', '{n} receipts', docs.length), { n: docs.length }));
+        this._count.set_subtitle(
+            markup(`${DMS_LABEL[kind] ?? humanizeKey(kind)} · ${fmt(_('{n} linked to a transaction'), { n: linked })}`),
+        );
+    }
 
-        // The way IN. There was no file upload anywhere in the desktop tree, so this list could
-        // only ever review what the web UI or a file manager had put there — in an app whose
-        // central promise is linking receipts to bookings. On a phone both are in the header bar.
-        // The scanner is an icon: two labels do not fit beside the text in a window just above phone size.
-        const scan = new Gtk.Button({ iconName: 'camera-photo-symbolic', valign: Gtk.Align.CENTER });
-        scan.set_tooltip_text(_('Scan receipt'));
-        scan.connect('clicked', () => this.onScan());
-        const add = new Gtk.Button({ label: _('Add receipt'), valign: Gtk.Align.CENTER });
-        add.add_css_class('suggested-action');
-        add.connect('clicked', () => void this.onAddReceipts());
-        for (const button of [scan, add]) row.add_suffix(hideOnPhone(button));
-        if (this.paperlessReady) {
-            const classify = new Gtk.Button({ label: _('Classify'), valign: Gtk.Align.CENTER });
-            classify.set_tooltip_text(_('Classify documents by their content using AI'));
-            classify.connect('clicked', () => this.classifyDocuments());
-            const review = new Gtk.Button({ label: _('Review metadata'), valign: Gtk.Align.CENTER });
-            review.set_tooltip_text(_('Review titles, correspondents and dates with AI'));
-            review.connect('clicked', () => this.reviewMetadata());
-            const cluster = rowActions([classify, review]);
-            const pin = pinnableCluster(cluster);
-            onNarrow(cluster, (narrow) => pin(narrow));
-            row.add_suffix(cluster);
-        }
-        this.summary.add(row);
+    private _onScan(): void {
+        this.onScan();
+    }
+
+    private _onAdd(): void {
+        void this.onAddReceipts();
+    }
+
+    private _onClassify(): void {
+        void this.classifyDocuments();
+    }
+
+    private _onReview(): void {
+        void this.reviewMetadata();
     }
 
     headerActions(): ViewAction[] {
@@ -281,28 +288,17 @@ export class BhDokumenteView extends Adw.Bin {
     }
 
     private fillList(docs: DmsDocument[]): void {
-        this.list.clear();
         const shown = docs.slice(0, MAX_ROWS);
         this._list_group.set_description(
             docs.length > shown.length
                 ? fmt(_('{shown} of {total} shown'), { shown: shown.length, total: docs.length })
                 : fmt(_('{total} total'), { total: docs.length }),
         );
-        if (shown.length === 0) {
-            this.list.add(
-                emptyState({
-                    icon: 'document-open-symbolic',
-                    title: _('No receipts this year'),
-                    description: _(
-                        'Invoices and receipts belong here — they are what input VAT and ' +
-                            'business expenses are read from.',
-                    ),
-                    action: { label: _('Add receipts'), run: () => void this.onAddReceipts() },
-                }),
-            );
-            return;
-        }
-        for (const d of shown) this.list.add(this.buildRow(d));
+        this._nothing_yet.set_visible(shown.length === 0);
+        this.list.fill(
+            shown.map((d) => new BhDokumentRow(d, d.dms === 'builtin' ? () => this.onEditDocument(d) : null)),
+        );
+        if (shown.length === 0) return;
 
         // STEUER_APP_EDIT_DOC=1 (dev/testing hook): open the metadata editor on the first document,
         // so the form can be captured. An Adw.Dialog renders inside the window and shows up in the
@@ -327,37 +323,5 @@ export class BhDokumenteView extends Adw.Bin {
                 run: () => new Promise<AiJobResult>(() => {}),
             });
         }
-    }
-
-    private buildRow(d: DmsDocument): Adw.ActionRow {
-        const linked =
-            d.linkedTxIds.length > 0
-                ? `⇄ ${fmt(_n('{n} transaction', '{n} transactions', d.linkedTxIds.length), { n: d.linkedTxIds.length })}`
-                : _('no transaction');
-        const sub = [
-            d.correspondent,
-            d.created ? deDate(d.created) : null,
-            d.invoiceNumber ? fmt(_('No. {number}'), { number: d.invoiceNumber }) : null,
-            rechnungsartLabel(d),
-            d.ruleOrigin ? fmt(_('via rule {rule}'), { rule: d.ruleOrigin.label }) : null,
-            linked,
-        ].filter(Boolean);
-        const row = new Adw.ActionRow({
-            title: markup(d.title?.trim() || _('(untitled)')),
-            subtitle: markup(sub.join(' · ')),
-        });
-        row.add_prefix(new Gtk.Image({ iconName: 'mail-attachment-symbolic' }));
-        const amount = d.gross ?? d.net;
-        if (amount != null) row.add_suffix(amountLabel(eur(amount)));
-
-        // Editing by hand is the KI-free path: without a model, everything past the filename —
-        // amounts, date, correspondent, invoice number — is simply absent, and the EÜR joins on
-        // exactly those fields. Paperless has its own editor and no setMetadata here.
-        if (d.dms === 'builtin') {
-            row.add_suffix(new Gtk.Image({ iconName: 'go-next-symbolic' }));
-            row.set_activatable(true);
-            row.connect('activated', () => this.onEditDocument(d));
-        }
-        return row;
     }
 }

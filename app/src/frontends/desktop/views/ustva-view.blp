@@ -47,9 +47,24 @@ template $BhUstvaView: Adw.Bin {
           margin-start: 12;
           margin-end: 12;
 
-          child: Gtk.Box quarters_box {
+          child: Gtk.Box {
             orientation: vertical;
             spacing: 18;
+
+            // What to settle before filing.
+            Adw.Bin before_filing {}
+
+            Adw.PreferencesGroup nothing {
+              Adw.ActionRow {
+                title: _("No VAT-relevant receipts in this year");
+              }
+            }
+
+            // One group per quarter that has receipts.
+            Gtk.Box quarters_box {
+              orientation: vertical;
+              spacing: 18;
+            }
           };
         };
       };

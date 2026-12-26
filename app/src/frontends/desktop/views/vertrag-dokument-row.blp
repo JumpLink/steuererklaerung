@@ -1,0 +1,29 @@
+using Gtk 4.0;
+using Adw 1;
+
+// One document of a contract.
+template $BhVertragDokumentRow: Adw.ActionRow {
+  use-markup: false;
+
+  [suffix]
+  Gtk.Button read {
+    label: _("Read out");
+    valign: center;
+    clicked => $_onRead();
+
+    styles [
+      "flat",
+    ]
+  }
+
+  [suffix]
+  Gtk.Button detach {
+    label: _("Detach");
+    valign: center;
+    clicked => $_onDetach();
+
+    styles [
+      "flat",
+    ]
+  }
+}

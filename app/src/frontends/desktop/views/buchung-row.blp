@@ -1,0 +1,44 @@
+using Gtk 4.0;
+using Adw 1;
+
+// One booking. While bookings are being marked, the check box stands before it and the arrow is gone.
+template $BhBuchungRow: Adw.ActionRow {
+  use-markup: false;
+  activatable: true;
+  activated => $_onOpen();
+
+  [prefix]
+  Gtk.CheckButton mark {
+    valign: center;
+    toggled => $_onToggled();
+  }
+
+  [suffix]
+  Gtk.Label no_receipt {
+    label: _("no receipt");
+    valign: center;
+
+    styles [
+      "caption",
+      "warning",
+    ]
+  }
+
+  [suffix]
+  Gtk.Label amount {
+    valign: center;
+
+    styles [
+      "numeric",
+    ]
+  }
+
+  [suffix]
+  Gtk.Image arrow {
+    icon-name: "go-next-symbolic";
+
+    styles [
+      "dim-label",
+    ]
+  }
+}

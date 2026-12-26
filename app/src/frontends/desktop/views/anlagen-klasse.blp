@@ -1,0 +1,28 @@
+using Gtk 4.0;
+using Adw 1;
+
+// The assets of one class.
+template $BhAnlagenKlasse: Adw.PreferencesGroup {
+  Adw.ActionRow subtotal {
+    title: _("Interim total");
+    subtitle: _("AfA for the year · residual book value (31.12.)");
+
+    [suffix]
+    Gtk.Label afa {
+      valign: center;
+
+      styles [
+        "numeric",
+      ]
+    }
+
+    [suffix]
+    Gtk.Label book_value {
+      valign: center;
+
+      styles [
+        "numeric",
+      ]
+    }
+  }
+}

@@ -10,15 +10,13 @@
  * per-row detail. Data + join live in the shared core presenter (presenters/buchungen.ts) — the SAME
  * receipt-join the web year-cache uses (async; shares the session's warm aggregate + document caches).
  *
- * Static chrome lives in transactions-view.blp; the KPI cards, chips and rows are built here.
- *
  * „Auswählen“ (Idee 14) turns the expense rows into check rows; „Projekt zuordnen“ then assigns all marked
  * expenses to one project (optionally remembering the shared text as a project rule). A row shows its
  * project, and the booking detail sets and takes it back.
  */
 
 import Adw from '@girs/adw-1';
-import Gtk from '@girs/gtk-4.0';
+import type Gtk from '@girs/gtk-4.0';
 import GObject from '@girs/gobject-2.0';
 import GLib from '@girs/glib-2.0';
 
@@ -30,14 +28,19 @@ import { reads } from '../read/index.ts';
 import { loadDms } from '../data/settings.ts';
 import { loadEntityProjects } from '../data/projects.ts';
 import type { AppEntity } from '../entities.ts';
-import { deDate, eur } from '../../../core/lib/format.ts';
-import { UNKLASSIFIZIERT } from '../../../core/elster/euer-classify.ts';
+import { eur } from '../../../core/lib/format.ts';
 import { showToast, showUndoToast } from '../toast.ts';
 import { BhProjektZuordnenDialog } from './projekt-zuordnen-dialog.ts';
 import { BhTxDetailDialog } from './tx-detail-dialog.ts';
-import { GroupRows, LoadToken, amountLabel, emptyState, loadIntoStack, markup } from './util.ts';
-import { BhKpiReihe } from './kpi-reihe.ts';
+import { GroupRows, LoadToken, loadIntoStack, markup } from './util.ts';
+import { BhBuchungRow, isOhneBeleg } from './buchung-row.ts';
 import type { Kpi } from './kpi-inhalt.ts';
+import './kpi-reihe.ts';
+import type { BhKpiReihe } from './kpi-reihe.ts';
+import './leer-hinweis.ts';
+import type { BhLeerHinweis } from './leer-hinweis.ts';
+import '../widgets/filter-chips.ts';
+import type { BhFilterChips } from '../widgets/filter-chips.ts';
 import { onNarrow } from '../widgets/narrow.ts';
 import { kpiBlockMode, phoneSubtitleLines, searchVisible } from '../widgets/phone-rules.ts';
 import type { ViewAction } from '../view.ts';
@@ -55,24 +58,29 @@ const MAX_ROWS = 400;
 const ROW_BATCH = 40;
 
 type TxFilter = 'all' | 'income' | 'expense' | 'ohneBeleg';
-const FILTERS: { id: TxFilter; label: string }[] = [
-    { id: 'all', label: _('All') },
-    { id: 'income', label: _('Income') },
-    { id: 'expense', label: _('Expenses') },
-    { id: 'ohneBeleg', label: _('Without receipt') },
+const FILTERS: { key: TxFilter; label: string }[] = [
+    { key: 'all', label: _('All') },
+    { key: 'income', label: _('Income') },
+    { key: 'expense', label: _('Expenses') },
+    { key: 'ohneBeleg', label: _('Without receipt') },
 ];
-
-/** The audit-relevant Beleg gap: a Vorsteuer-bearing expense with no linked receipt. */
-const isOhneBeleg = (r: EnrichedTxRow): boolean => r.kind === 'expense' && Math.abs(r.vat) > 0.005 && !r.receipt;
 
 export class BhTransactionsView extends Adw.Bin {
     declare private _stack: Gtk.Stack;
     declare private _error_page: Adw.StatusPage;
-    declare private _kpi_box: Gtk.Box;
+    declare private _kpis: BhKpiReihe;
+    declare private _figures: Adw.PreferencesGroup;
+    declare private _figures_row: Adw.ExpanderRow;
+    declare private _figures_kpis: BhKpiReihe;
     declare private _search_revealer: Gtk.Revealer;
     declare private _search_entry: Gtk.SearchEntry;
-    declare private _filter_box: Gtk.Box;
+    declare private _filters: BhFilterChips;
     declare private _list_group: Adw.PreferencesGroup;
+    declare private _select_bar: Gtk.Box;
+    declare private _assign: Gtk.Button;
+    declare private _select: Gtk.Button;
+    declare private _nothing_found: BhLeerHinweis;
+    declare private _nothing_yet: BhLeerHinweis;
 
     static {
         GObject.registerClass(
@@ -82,11 +90,19 @@ export class BhTransactionsView extends Adw.Bin {
                 InternalChildren: [
                     'stack',
                     'error_page',
-                    'kpi_box',
+                    'kpis',
+                    'figures',
+                    'figures_row',
+                    'figures_kpis',
                     'search_revealer',
                     'search_entry',
-                    'filter_box',
+                    'filters',
                     'list_group',
+                    'select_bar',
+                    'assign',
+                    'select',
+                    'nothing_found',
+                    'nothing_yet',
                 ],
             },
             this,
@@ -109,7 +125,6 @@ export class BhTransactionsView extends Adw.Bin {
     /** „Auswählen“: the expense rows carry a check box, a click toggles instead of opening the detail. */
     private selecting = false;
     private readonly marked = new Set<string>();
-    private zuordnenButton: Gtk.Button | null = null;
     /** The idle source that builds the remaining rows; replaced or removed by the next render. */
     private rowSource = 0;
     /** Mirrors the window's `narrow`; the KPI block, the search entry and the subtitles follow it. */
@@ -145,16 +160,15 @@ export class BhTransactionsView extends Adw.Bin {
             this.phone = narrow;
             if (!narrow) this.searchRequested = false;
             this.applySearchVisibility();
-            // Both are rebuilt rather than restyled: a rebuilt block is the simplest way to swap
-            // cards for an expander, and the row cap is cheap to re-apply.
-            if (this.kpis.length) this.renderKpi();
+            this.showFigures();
             if (this.rows.length) this.renderList();
         });
-        this._search_entry.connect('search-changed', () => {
-            this.search = (this._search_entry.get_text() ?? '').trim().toLowerCase();
-            this.applySearchVisibility();
-            this.renderList();
-        });
+    }
+
+    private _onSearchChanged(): void {
+        this.search = (this._search_entry.get_text() ?? '').trim().toLowerCase();
+        this.applySearchVisibility();
+        this.renderList();
     }
 
     reload(entity: AppEntity, year: number): void {
@@ -163,7 +177,12 @@ export class BhTransactionsView extends Adw.Bin {
         // A business entity (ELSTER config) gets the classified aggregate (categories + receipts →
         // "ohne Beleg"); a `privat` entity gets the raw cash list (no Vorsteuer/Beleg concept).
         const business = !!entity.elster;
-        this.buildFilterChips(business);
+        this.filter = 'all';
+        // A raw `privat` list knows neither input tax nor receipts.
+        this._filters.fill(business ? FILTERS : FILTERS.filter((f) => f.key !== 'ohneBeleg'), 'all', (key) => {
+            this.filter = key;
+            this.renderList();
+        });
         // STEUER_APP_SEARCH=<text> (dev/testing hook): prefill the search box, so the rig can reach
         // the filtered-to-nothing empty state — the one a screenshot otherwise cannot produce,
         // because there is no way to type into an entry over D-Bus.
@@ -212,59 +231,21 @@ export class BhTransactionsView extends Adw.Bin {
             { label: _('Expenses'), value: eur(-t.expenseNet), accent: 'error', sub: fmt(_('net {year}'), { year }) },
             { label: _('Balance'), value: eur(t.profit), accent: t.profit >= 0 ? 'success' : 'error' },
         ];
-        this.renderKpi();
-    }
-
-    private renderKpi(): void {
-        let child = this._kpi_box.get_first_child();
-        while (child) {
-            const next = child.get_next_sibling();
-            this._kpi_box.remove(child);
-            child = next;
-        }
-        const cards = new BhKpiReihe().fill(this.kpis);
-        if (kpiBlockMode(this.phone, this.kpis.length) === 'cards') {
-            this._kpi_box.append(cards);
-            return;
-        }
-        // A list view's numbers are context, not content: one closed row titled with the balance
-        // keeps them reachable without pushing the first booking below the fold.
+        this._kpis.fill(this.kpis);
+        this._figures_kpis.fill(this.kpis);
         const balance = this.kpis[this.kpis.length - 1];
-        const expander = new Adw.ExpanderRow({
-            title: _('Figures'),
-            subtitle: markup(`${balance.label}: ${balance.value}`),
-        });
-        expander.add_row(new Gtk.ListBoxRow({ child: cards, activatable: false, selectable: false }));
-        const group = new Adw.PreferencesGroup();
-        group.add(expander);
-        this._kpi_box.append(group);
+        this._figures_row.set_subtitle(markup(`${balance.label}: ${balance.value}`));
+        this.showFigures();
     }
 
     /**
-     * (Re)build the linked toggle group. Business: Alle · Einnahmen · Ausgaben · Ohne Beleg; a raw
-     * `privat` list drops "Ohne Beleg" (no Vorsteuer/Beleg concept). Resets the active filter to Alle.
+     * A list view's numbers are context, not content: on a phone they are one closed row that says the
+     * balance, so the first booking does not start below the fold.
      */
-    private buildFilterChips(business: boolean): void {
-        let child = this._filter_box.get_first_child();
-        while (child) {
-            const next = child.get_next_sibling();
-            this._filter_box.remove(child);
-            child = next;
-        }
-        this.filter = 'all';
-        const filters = business ? FILTERS : FILTERS.filter((f) => f.id !== 'ohneBeleg');
-        let group: Gtk.ToggleButton | null = null;
-        for (const f of filters) {
-            const btn = new Gtk.ToggleButton({ label: f.label, active: f.id === this.filter });
-            if (group) btn.set_group(group);
-            else group = btn;
-            btn.connect('toggled', () => {
-                if (!btn.get_active()) return;
-                this.filter = f.id;
-                this.renderList();
-            });
-            this._filter_box.append(btn);
-        }
+    private showFigures(): void {
+        const cards = kpiBlockMode(this.phone, this.kpis.length) === 'cards';
+        this._kpis.set_visible(cards);
+        this._figures.set_visible(!cards);
     }
 
     /** Apply the active chip + the search text, then render the visible rows. */
@@ -288,52 +269,32 @@ export class BhTransactionsView extends Adw.Bin {
         this._search_entry.grab_focus();
     }
 
-    /** Clear search and filter chips, then re-render — the empty state's way out. */
-    private resetFilters(): void {
+    /** The way out of a filter that matched nothing. */
+    private _onResetFilters(): void {
         this.search = '';
         this._search_entry.set_text('');
-        // Activate the first chip so the buttons cannot disagree with the state — but do NOT rely
-        // on its `toggled` signal to re-render: a chip that is ALREADY active emits nothing, which
-        // is exactly the case where only the search box was narrowing the list.
-        const first = this._filter_box.get_first_child();
-        if (first instanceof Gtk.ToggleButton) first.set_active(true);
-        this.filter = 'all';
-        this.renderList();
+        this._filters.select('all');
+    }
+
+    private _onConnectAccount(): void {
+        navigateTo(this, 'konten');
     }
 
     private fillList(rows: EnrichedTxRow[]): void {
         this.cancelRowBuild();
         this.list.clear();
         const shown = rows.slice(0, MAX_ROWS);
-        this._list_group.set_title(_('Transactions'));
         this._list_group.set_description(
             rows.length > shown.length
                 ? fmt(_('{shown} of {total} shown'), { shown: shown.length, total: rows.length })
                 : fmt(_('{total} total'), { total: rows.length }),
         );
-        this.buildSelectBar();
-        if (shown.length === 0) {
-            // Two different kinds of empty, two different answers. Filtered-to-nothing means widen
-            // the filter; nothing at all means there is no account connected yet — and on a fresh
-            // install THAT is what every list in the app says, so it had better say what to do.
-            const filtered = this.search !== '' || this.filter !== 'all';
-            this.list.add(
-                filtered
-                    ? emptyState({
-                          icon: 'edit-find-symbolic',
-                          title: _('Nothing found'),
-                          description: _('No transaction matches the search and filter.'),
-                          action: { label: _('Reset filter'), run: () => this.resetFilters() },
-                      })
-                    : emptyState({
-                          icon: 'view-list-symbolic',
-                          title: _('No transactions yet'),
-                          description: _('Transactions come from a connected account or from an imported file.'),
-                          action: { label: _('Connect account'), run: () => navigateTo(this, 'konten') },
-                      }),
-            );
-            return;
-        }
+        this.showSelectBar();
+        // Two kinds of empty, two answers: a filter that matched nothing wants to be widened, and no
+        // transactions at all means that no account is connected yet.
+        const filtered = this.search !== '' || this.filter !== 'all';
+        this._nothing_found.set_visible(shown.length === 0 && filtered);
+        this._nothing_yet.set_visible(shown.length === 0 && !filtered);
         const first = shown.slice(0, ROW_BATCH);
         for (const r of first) this.list.add(this.buildRow(r));
         this.applyDetailHook(shown);
@@ -358,35 +319,27 @@ export class BhTransactionsView extends Adw.Bin {
         });
     }
 
-    /** The header of the list: „Auswählen“, and while selecting „Projekt zuordnen (N)“ and „Fertig“. Business entities only. */
-    private buildSelectBar(): void {
-        if (!this.classified || !this.entity) {
-            this._list_group.set_header_suffix(null);
-            return;
-        }
-        const bar = new Gtk.Box({ spacing: 6, valign: Gtk.Align.CENTER });
-        if (this.selecting) {
-            this.zuordnenButton = new Gtk.Button({ label: _('Assign to project'), cssClasses: ['suggested-action'] });
-            this.zuordnenButton.set_tooltip_text(_('Assign the marked expenses to a project'));
-            this.zuordnenButton.connect('clicked', () => this.openZuordnen());
-            bar.append(this.zuordnenButton);
-            this.updateZuordnen();
-        }
-        const toggle = new Gtk.Button({ label: this.selecting ? _('Done') : _('Select'), cssClasses: ['flat'] });
-        toggle.set_tooltip_text(this.selecting ? _('End selection') : _('Mark expenses to assign them to a project'));
-        toggle.connect('clicked', () => {
-            this.selecting = !this.selecting;
-            this.marked.clear();
-            this.renderList();
-        });
-        bar.append(toggle);
-        this._list_group.set_header_suffix(bar);
+    /** Only a business entity has projects to assign to. */
+    private showSelectBar(): void {
+        this._select_bar.set_visible(this.classified && this.entity != null);
+        this._select.set_label(this.selecting ? _('Done') : _('Select'));
+        this._select.set_tooltip_text(
+            this.selecting ? _('End selection') : _('Mark expenses to assign them to a project'),
+        );
+        this._assign.set_visible(this.selecting);
+        const n = this.marked.size;
+        this._assign.set_label(n > 0 ? fmt(_('Assign to project ({n})'), { n }) : _('Assign to project'));
+        this._assign.set_sensitive(n > 0);
     }
 
-    private updateZuordnen(): void {
-        const n = this.marked.size;
-        this.zuordnenButton?.set_label(n > 0 ? fmt(_('Assign to project ({n})'), { n }) : _('Assign to project'));
-        this.zuordnenButton?.set_sensitive(n > 0);
+    private _onSelect(): void {
+        this.selecting = !this.selecting;
+        this.marked.clear();
+        this.renderList();
+    }
+
+    private _onAssign(): void {
+        this.openZuordnen();
     }
 
     private openZuordnen(): void {
@@ -415,44 +368,25 @@ export class BhTransactionsView extends Adw.Bin {
         ).present(this);
     }
 
-    /** One booking row: counterparty + date·purpose·category, an "ohne Beleg" badge, the signed amount, → detail. */
-    private buildRow(r: EnrichedTxRow): Adw.ActionRow {
-        const title =
-            r.counterparty?.trim() ||
-            r.purpose?.trim() ||
-            (r.category === UNKLASSIFIZIERT ? _('(unclassified)') : r.category);
-        const sub = [deDate(r.bookingDate)];
-        if (r.purpose && r.counterparty) sub.push(r.purpose.trim());
-        if (r.category && r.category !== UNKLASSIFIZIERT) sub.push(r.category);
-        const projekt = this.projekte?.buchungen[r.id]?.projekte;
-        if (projekt?.length)
-            sub.push(fmt(_('Project {names}'), { names: [...new Set(projekt.map((p) => p.projektName))].join(', ') }));
-        const row = new Adw.ActionRow({ title: markup(title), subtitle: markup(sub.join('  ·  ')), activatable: true });
+    private buildRow(r: EnrichedTxRow): BhBuchungRow {
+        const projekte = this.projekte?.buchungen[r.id]?.projekte.map((p) => p.projektName) ?? [];
+        const row = new BhBuchungRow(r, projekte, {
+            // Only expenses are assigned to a project.
+            mark:
+                this.selecting && r.amount < 0
+                    ? {
+                          marked: this.marked.has(r.id),
+                          toggle: (on) => {
+                              if (on) this.marked.add(r.id);
+                              else this.marked.delete(r.id);
+                              this.showSelectBar();
+                          },
+                      }
+                    : undefined,
+            open: () => this.openDetail(r),
+        });
         // A three-line subtitle makes a 40-row list unscannable at phone width.
         if (this.phone) row.set_subtitle_lines(phoneSubtitleLines(true));
-
-        if (this.selecting && r.amount < 0) {
-            const check = new Gtk.CheckButton({ active: this.marked.has(r.id), valign: Gtk.Align.CENTER });
-            check.set_tooltip_text(fmt(_('Select: {title} · {date}'), { title, date: deDate(r.bookingDate) }));
-            check.connect('toggled', () => {
-                if (check.get_active()) this.marked.add(r.id);
-                else this.marked.delete(r.id);
-                this.updateZuordnen();
-            });
-            row.add_prefix(check);
-            row.set_activatable_widget(check);
-            row.add_suffix(amountLabel(eur(r.amount), { accent: 'error' }));
-            return row;
-        }
-
-        if (isOhneBeleg(r)) {
-            row.add_suffix(
-                new Gtk.Label({ label: _('no receipt'), cssClasses: ['caption', 'warning'], valign: Gtk.Align.CENTER }),
-            );
-        }
-        row.add_suffix(amountLabel(eur(r.amount), { accent: r.amount < 0 ? 'error' : 'success' }));
-        row.add_suffix(new Gtk.Image({ iconName: 'go-next-symbolic', cssClasses: ['dim-label'] }));
-        row.connect('activated', () => this.openDetail(r));
         return row;
     }
 
@@ -467,24 +401,22 @@ export class BhTransactionsView extends Adw.Bin {
     }
 
     private openDetail(r: EnrichedTxRow): void {
-        {
-            const entity = this.entity;
-            if (!entity) return;
-            new BhTxDetailDialog().open(this, r, this.paperlessBase, {
-                entity,
-                year: this.year,
-                projekt: this.classified
-                    ? {
-                          projekte: loadEntityProjects(entity.id).map((p) => ({ id: p.id, name: p.name })),
-                          ansicht: this.projekte?.buchungen[r.id] ?? null,
-                      }
-                    : undefined,
-                onChanged: () => {
-                    // A reclassification changes what the EÜR sums, not just this row's label.
-                    appSession().invalidate(entity.id, this.year);
-                    this.reload(entity, this.year);
-                },
-            });
-        }
+        const entity = this.entity;
+        if (!entity) return;
+        new BhTxDetailDialog().open(this, r, this.paperlessBase, {
+            entity,
+            year: this.year,
+            projekt: this.classified
+                ? {
+                      projekte: loadEntityProjects(entity.id).map((p) => ({ id: p.id, name: p.name })),
+                      ansicht: this.projekte?.buchungen[r.id] ?? null,
+                  }
+                : undefined,
+            onChanged: () => {
+                // A reclassification changes what the EÜR sums, not just this row's label.
+                appSession().invalidate(entity.id, this.year);
+                this.reload(entity, this.year);
+            },
+        });
     }
 }

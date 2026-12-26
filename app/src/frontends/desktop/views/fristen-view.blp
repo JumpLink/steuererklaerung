@@ -1,0 +1,100 @@
+using Gtk 4.0;
+using Adw 1;
+
+// What is due, what is overdue, and what was filed but not paid. A letter comes first: its deadline is
+// set by the tax office and ends a right. Then the money it waits for, which costs more when it is late.
+template $BhFristenView: Adw.Bin {
+  child: Gtk.Stack stack {
+    transition-type: crossfade;
+
+    Gtk.StackPage {
+      name: "loading";
+
+      child: Gtk.Box {
+        orientation: vertical;
+        valign: center;
+        halign: center;
+        spacing: 12;
+
+        Adw.Spinner {
+          width-request: 32;
+          height-request: 32;
+        }
+
+        Gtk.Label {
+          label: _("Loading deadlines …");
+
+          styles [
+            "dim-label",
+          ]
+        }
+      };
+    }
+
+    Gtk.StackPage {
+      name: "error";
+
+      child: Adw.StatusPage error_page {
+        icon-name: "dialog-error-symbolic";
+        title: _("Deadlines could not be loaded");
+      };
+    }
+
+    Gtk.StackPage {
+      name: "content";
+
+      child: Gtk.ScrolledWindow {
+        hscrollbar-policy: never;
+        vexpand: true;
+
+        child: Adw.Clamp {
+          maximum-size: 900;
+          margin-top: 18;
+          margin-bottom: 18;
+          margin-start: 12;
+          margin-end: 12;
+
+          child: Gtk.Box {
+            orientation: vertical;
+            spacing: 18;
+
+            $BhFristenGruppe letters {
+              title: _("From the tax office");
+              explanation: _("Letters and notices about filed returns, and what to do differently in the next one. The end of an objection period is estimated — check the instructions in the notice.");
+              nothing-due: _("Nothing to answer or check");
+
+              header-suffix: Gtk.Button {
+                icon-name: "list-add-symbolic";
+                tooltip-text: _("Add a letter or note");
+                valign: center;
+                clicked => $_onAddLetter();
+
+                styles [
+                  "flat",
+                ]
+              };
+            }
+
+            $BhFristenGruppe payments {
+              title: _("Open tax payments");
+              explanation: _("Filed, but not yet recorded as paid. Amounts and dates are estimated from the rules — check them against the notice and the bank statement.");
+              nothing-due: _("No open tax payments");
+            }
+
+            $BhFristenGruppe dates {
+              title: _("Upcoming tax dates");
+              explanation: _("Standard deadlines from the entities’ master data — not yet recorded as filed.");
+              nothing-due: _("No upcoming tax dates");
+            }
+
+            $BhFristenGruppe open_items {
+              title: _("Open items");
+              explanation: _("Receipts with payment status “open”.");
+              nothing-due: _("No open items");
+            }
+          };
+        };
+      };
+    }
+  };
+}

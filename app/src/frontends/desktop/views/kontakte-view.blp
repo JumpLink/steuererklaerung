@@ -65,24 +65,82 @@ template $BhKontakteView: Adw.Bin {
               orientation: vertical;
               spacing: 18;
 
-              Adw.PreferencesGroup summary_group {}
+              Adw.PreferencesGroup summary_group {
+                title: _("Contacts");
 
-              // Filter chips (Alle · Kunden · Lieferanten) — a linked toggle group, filled in TS.
-              // In a sideways scroller so the group never sets the window's minimum width; the
-              // overlay scrollbar reserves no space, so the desktop looks the same.
-              Gtk.ScrolledWindow {
-                hscrollbar-policy: automatic;
-                vscrollbar-policy: never;
-                propagate-natural-width: true;
+                $BhErklaerungRow explanation {
+                  text: _("The shared master data for customers (invoices → Qonto) and suppliers/correspondents (receipts → Paperless). “Import” pulls existing records from the connected services and links them.");
+                }
 
-                child: Gtk.Box filter_box {
-                  halign: start;
-                  styles ["linked"]
-                };
+                Adw.ActionRow count {}
               }
+
+              $BhFilterChips filters {}
 
               Adw.PreferencesGroup list_group {
                 title: _("All contacts");
+
+                // Both captions may wrap: a header suffix takes its width from the title, and on one line
+                // they squeezed "All contacts" down to "A…". On a phone they are in the header bar.
+                header-suffix: Gtk.Box actions {
+                  spacing: 8;
+                  valign: center;
+
+                  Gtk.Button {
+                    valign: center;
+                    clicked => $_onAdd();
+
+                    styles [
+                      "suggested-action",
+                    ]
+
+                    child: Gtk.Label {
+                      label: _("＋ Add a contact");
+                      wrap: true;
+                      natural-wrap-mode: none;
+                      justify: center;
+                    };
+                  }
+
+                  Gtk.Button import_button {
+                    tooltip-text: _("Import and link customers from Qonto and correspondents from Paperless");
+                    valign: center;
+                    clicked => $_onImport();
+
+                    child: Gtk.Label import_label {
+                      label: _("Import");
+                      wrap: true;
+                      natural-wrap-mode: none;
+                      justify: center;
+                    };
+                  }
+                };
+
+                $BhLeerHinweis nothing_yet {
+                  icon-name: "system-users-symbolic";
+                  title: _("No contacts yet");
+                  description: _("Customers and suppliers live here — they fill in invoices and match receipts.");
+                  visible: false;
+
+                  Gtk.Button {
+                    label: _("Create a contact");
+                    halign: center;
+                    margin-top: 6;
+                    clicked => $_onAdd();
+
+                    styles [
+                      "pill",
+                      "suggested-action",
+                    ]
+                  }
+                }
+
+                $BhLeerHinweis nothing_found {
+                  icon-name: "edit-find-symbolic";
+                  title: _("Nothing found");
+                  description: _("No contact matches the search and the filter.");
+                  visible: false;
+                }
               }
             };
           };

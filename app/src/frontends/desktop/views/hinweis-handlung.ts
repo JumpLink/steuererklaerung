@@ -26,7 +26,7 @@ import { BhUmbuchenDialog } from './umbuchen-dialog.ts';
 import { BhRechnungDetailDialog } from './rechnung-detail-dialog.ts';
 import { BhAddAccountDialog } from './konto-hinzufuegen-dialog.ts';
 import { BhBelegMetadatenDialog } from './beleg-metadaten-dialog.ts';
-import { openAnlagegutErfassen } from './anlagen-view.ts';
+import { BhAnlagegutErfassenDialog } from './anlagegut-erfassen-dialog.ts';
 import { reads } from '../read/index.ts';
 import { prefillRecordOf } from '../../../core/invoices/e-rechnung/index.ts';
 import { errorDialog } from './dialogs.ts';
@@ -190,7 +190,7 @@ async function dispatch(
         }
         case 'anlagegut-erfassen': {
             const done = changed(ctx);
-            openAnlagegutErfassen(parent, ctx.entity, target.vorbelegung, () => done());
+            new BhAnlagegutErfassenDialog(ctx.entity, target.vorbelegung ?? null, done).present(parent);
             return;
         }
     }

@@ -92,65 +92,6 @@ export function amountLabel(value: string, opts: { accent?: 'success' | 'error';
 }
 
 /**
- * A page's explanatory paragraph as one closed `Adw.ExpanderRow` ("What is this?"), for a phone.
- *
- * Four paragraphs above the list eat the top third of a 360 px screen; they are context the second
- * time you open the page, so they sit one tap away instead. The label wraps freely inside the row.
- */
-export function explainerRow(text: string, title: string = _('What is this?')): Adw.ExpanderRow {
-    const row = new Adw.ExpanderRow({ title });
-    const label = wrappingLabel({ label: text, xalign: 0, cssClasses: ['dim-label'] });
-    label.set_margin_top(8);
-    label.set_margin_bottom(8);
-    label.set_margin_start(12);
-    label.set_margin_end(12);
-    row.add_row(new Gtk.ListBoxRow({ child: label, activatable: false, selectable: false }));
-    return row;
-}
-
-/**
- * A group's description under the phone's two-line cap: what {@link descriptionCap} leaves out
- * moves behind a `More about this` expander row, FIRST child of the group, in the
- * {@link explainerRow} mould. On a desktop the full text stays the description, as always.
- *
- * Returns a setter; call it with the group's description on every fill, while the rows are still
- * empty — that keeps the expander the first child (PreferencesGroup only appends) and lets the
- * rows follow it.
- */
-export function cappedDescription(group: Adw.PreferencesGroup): { set(text: string | null): void } {
-    let text: string | null = null;
-    let phone = false;
-    let expander: Adw.ExpanderRow | null = null;
-
-    // Called on every fill, and the subscription comes from within: the narrow change is worth as
-    // much as the data change. The rows live ABOVE this setter's control, so a flip that happens
-    // with rows already filled re-adds the expander BEHIND them — the next fill puts it right.
-    const apply = (): void => {
-        if (expander) {
-            group.remove(expander);
-            expander = null;
-        }
-        const cap = text ? descriptionCap(text, phone) : { shown: null as string | null, rest: null };
-        group.set_description(cap.shown);
-        if (cap.rest) {
-            expander = explainerRow(cap.rest, _('More about this'));
-            group.add(expander);
-        }
-    };
-
-    onNarrow(group, (narrow) => {
-        phone = narrow;
-        apply();
-    });
-    return {
-        set(next: string | null): void {
-            text = next;
-            apply();
-        },
-    };
-}
-
-/**
  * A row whose subtitle reports a FILE PATH, phone-shaped: one line cut through the middle
  * ({@link middleEllipsis}), the full value in the row's tooltip. On a desktop the subtitle keeps
  * the value it always had, wrapped.
@@ -231,64 +172,6 @@ export class GroupRows {
         if (this.group instanceof Adw.ExpanderRow) this.group.add_row(row);
         else this.group.add(row);
     }
-}
-
-/**
- * The "there is nothing here" state — with the thing to do about it.
- *
- * Every list in the app answered emptiness with one grey row: `Keine Buchungen in dieser Ansicht`.
- * That is accurate and useless. It reads the same on the first launch, when the answer is "connect
- * an account", as it does under a filter that matched nothing, when the answer is "widen the
- * filter" — and on a fresh install the app is ALL empty lists, so a stranger meets a wall of grey
- * rows telling them nothing is there and nothing else.
- *
- * Deliberately not an `Adw.StatusPage`: inside a PreferencesGroup that renders as a full-height
- * hero where a list row is expected. This is the compact form — icon, headline, one sentence, at
- * most one button.
- */
-export function emptyState(opts: {
-    icon: string;
-    title: string;
-    description: string;
-    action?: { label: string; run: () => void };
-}): Gtk.Widget {
-    const box = new Gtk.Box({
-        orientation: Gtk.Orientation.VERTICAL,
-        spacing: 8,
-        marginTop: 28,
-        marginBottom: 28,
-        marginStart: 12,
-        marginEnd: 12,
-        halign: Gtk.Align.CENTER,
-    });
-    const image = new Gtk.Image({ iconName: opts.icon, pixelSize: 40 });
-    image.add_css_class('dim-label');
-    box.append(image);
-    box.append(
-        new Gtk.Label({
-            label: opts.title,
-            cssClasses: ['title-4'],
-            wrap: true,
-            justify: Gtk.Justification.CENTER,
-        }),
-    );
-    box.append(
-        new Gtk.Label({
-            label: opts.description,
-            cssClasses: ['dim-label'],
-            wrap: true,
-            justify: Gtk.Justification.CENTER,
-            maxWidthChars: 44,
-        }),
-    );
-    if (opts.action) {
-        const button = new Gtk.Button({ label: opts.action.label, halign: Gtk.Align.CENTER, marginTop: 6 });
-        button.add_css_class('pill');
-        button.add_css_class('suggested-action');
-        button.connect('clicked', opts.action.run);
-        box.append(button);
-    }
-    return box;
 }
 
 /**

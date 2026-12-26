@@ -52,10 +52,75 @@ template $BhDokumenteView: Adw.Bin {
               orientation: vertical;
               spacing: 18;
 
-              Adw.PreferencesGroup summary_group {}
+              Adw.PreferencesGroup summary_group {
+                Adw.ActionRow count {
+                  // On a phone these two are in the header bar. The scanner is an icon, because two
+                  // captions do not fit beside the text in a window just above phone size.
+                  [suffix]
+                  Gtk.Button scan_button {
+                    icon-name: "camera-photo-symbolic";
+                    tooltip-text: _("Scan receipt");
+                    valign: center;
+                    clicked => $_onScan();
+                  }
+
+                  [suffix]
+                  Gtk.Button add_button {
+                    label: _("Add receipt");
+                    valign: center;
+                    clicked => $_onAdd();
+
+                    styles [
+                      "suggested-action",
+                    ]
+                  }
+
+                  // Only with Paperless: the built-in store has nothing to classify.
+                  [suffix]
+                  Adw.WrapBox ai_actions {
+                    child-spacing: 6;
+                    line-spacing: 6;
+                    align: 1;
+                    valign: center;
+
+                    Gtk.Button {
+                      label: _("Classify");
+                      tooltip-text: _("Classify documents by their content using AI");
+                      valign: center;
+                      clicked => $_onClassify();
+                    }
+
+                    Gtk.Button {
+                      label: _("Review metadata");
+                      tooltip-text: _("Review titles, correspondents and dates with AI");
+                      valign: center;
+                      clicked => $_onReview();
+                    }
+                  }
+                }
+              }
 
               Adw.PreferencesGroup list_group {
                 title: _("Receipts");
+
+                $BhLeerHinweis nothing_yet {
+                  icon-name: "document-open-symbolic";
+                  title: _("No receipts this year");
+                  description: _("Invoices and receipts belong here — they are what input VAT and business expenses are read from.");
+                  visible: false;
+
+                  Gtk.Button {
+                    label: _("Add receipts");
+                    halign: center;
+                    margin-top: 6;
+                    clicked => $_onAdd();
+
+                    styles [
+                      "pill",
+                      "suggested-action",
+                    ]
+                  }
+                }
               }
             };
           };

@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eu.jumplink.Steuererklaerung\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/steuererklaerung/issues\n"
-"POT-Creation-Date: 2026-12-26 10:46+0100\n"
+"POT-Creation-Date: 2026-12-26 10:55+0100\n"
 "PO-Revision-Date: 2026-10-09 19:00+0200\n"
 "Last-Translator: Steuererklärung contributors\n"
 "Language-Team: German\n"
@@ -129,8 +129,8 @@ msgstr "Dokument"
 #: ../app-android/app/ui/scan-view.ts:95
 #: src/frontends/desktop/views/beleg-scan-dialog.ts:71
 #: src/frontends/desktop/views/beleg-scan-dialog.ts:147
-#: src/frontends/desktop/views/dokumente-view.ts:136
-#: src/frontends/desktop/views/dokumente-view.ts:160
+#: src/frontends/desktop/views/dokumente-view.blp:62
+#: src/frontends/desktop/views/dokumente-view.ts:169
 msgid "Scan receipt"
 msgstr "Beleg scannen"
 
@@ -246,7 +246,7 @@ msgstr "Verwerfen"
 #: src/frontends/desktop/views/vertrag-form-dialog.blp:138
 #: src/frontends/desktop/views/vertrag-form-dialog.ts:262
 #: src/frontends/desktop/views/wiederkehrend-dialog.blp:181
-#: src/frontends/desktop/views/zeit-projekt-dialog.ts:42
+#: src/frontends/desktop/views/zeit-projekt-dialog.blp:15
 msgid "Save"
 msgstr "Speichern"
 
@@ -736,7 +736,7 @@ msgid "Change an invoice at Qonto"
 msgstr "Eine Rechnung bei Qonto ändern"
 
 #: src/core/actions/assistant/tool-words.ts:123
-#: src/frontends/desktop/views/projekte-view.ts:77
+#: src/frontends/desktop/views/projekte-view.ts:79
 msgid "Add a project"
 msgstr "Projekt hinzufügen"
 
@@ -1917,12 +1917,12 @@ msgstr ""
 "der Zahlung."
 
 #: src/core/actions/elster/explain.ts:263
-#: src/frontends/desktop/views/steuer-view.ts:212
+#: src/frontends/desktop/views/steuer-view.blp:74
 msgid "Business income (net)"
 msgstr "Betriebseinnahmen (netto)"
 
 #: src/core/actions/elster/explain.ts:265
-#: src/frontends/desktop/views/steuer-view.ts:213
+#: src/frontends/desktop/views/steuer-view.blp:89
 msgid "Business expenses (net)"
 msgstr "Betriebsausgaben (netto)"
 
@@ -2458,7 +2458,7 @@ msgstr "Abschlusszahlung"
 #: src/core/actions/elster/wizard.ts:203 src/core/actions/elster/wizard.ts:603
 #: src/frontends/desktop/views/absenden-aktionen.ts:151
 #: src/frontends/desktop/views/erstattung-group.ts:132
-#: src/frontends/desktop/views/steuer-view.ts:313
+#: src/frontends/desktop/views/steuer-view.ts:246
 msgid "Refund"
 msgstr "Erstattung"
 
@@ -2476,7 +2476,7 @@ msgid "Steuermessbetrag"
 msgstr "Steuermessbetrag"
 
 #: src/core/actions/elster/wizard.ts:227
-#: src/frontends/desktop/views/steuer-view.ts:360
+#: src/frontends/desktop/views/steuer-view.blp:229
 msgid "Feststellung (GbR)"
 msgstr "Feststellung (GbR)"
 
@@ -2699,9 +2699,9 @@ msgstr "Einkünfte & Lohnsteuerbescheinigung"
 #: src/core/actions/elster/wizard.ts:500 src/core/actions/elster/wizard.ts:700
 #: src/frontends/desktop/views/home-view.blp:99
 #: src/frontends/desktop/views/home-view.ts:189
-#: src/frontends/desktop/views/steuer-view.blp:61
-#: src/frontends/desktop/views/transactions-view.ts:60
-#: src/frontends/desktop/views/transactions-view.ts:211
+#: src/frontends/desktop/views/steuer-view.blp:135
+#: src/frontends/desktop/views/transactions-view.ts:63
+#: src/frontends/desktop/views/transactions-view.ts:230
 msgid "Income"
 msgstr "Einkünfte"
 
@@ -3844,7 +3844,7 @@ msgstr "Erstattung zu {original}"
 #: src/frontends/desktop/views/beleg-link-dialog.ts:117
 #: src/frontends/desktop/views/beleg-link-dialog.ts:164
 #: src/frontends/desktop/views/buchung-detail-inhalt.ts:159
-#: src/frontends/desktop/views/fristen-view.ts:342
+#: src/frontends/desktop/views/fristen-view.ts:127
 #: src/frontends/desktop/views/herleitung-inhalt.ts:44
 msgid "Receipt #{id}"
 msgstr "Beleg #{id}"
@@ -4029,13 +4029,10 @@ msgstr "nicht berechenbar, weil kein Betrag erfasst ist — nicht abgezogen"
 
 #: src/core/elster/frei-verfuegbar.ts:487 src/core/elster/home.ts:372
 #: src/frontends/desktop/views/forderung-row.ts:59
-#: src/frontends/desktop/views/fristen-view.ts:186
-#: src/frontends/desktop/views/fristen-view.ts:251
-#: src/frontends/desktop/views/fristen-view.ts:298
-#: src/frontends/desktop/views/fristen-view.ts:338
+#: src/frontends/desktop/views/fristen-view.ts:37
 #: src/frontends/desktop/views/invoices-overview-view.ts:69
 #: src/frontends/desktop/views/invoices-overview-view.ts:282
-#: src/frontends/desktop/views/rechnungen-view.ts:690
+#: src/frontends/desktop/views/rechnung-row.ts:58
 msgid "due {date}"
 msgstr "fällig {date}"
 
@@ -4242,8 +4239,7 @@ msgstr ""
 msgid "Mark as fine"
 msgstr "Als in Ordnung markieren"
 
-#: src/core/elster/hinweise.ts:149
-#: src/frontends/desktop/views/anlagen-view.ts:179
+#: src/core/elster/hinweise.ts:149 src/frontends/desktop/views/anlage-row.ts:54
 msgid "no date"
 msgstr "ohne Datum"
 
@@ -4935,8 +4931,8 @@ msgid "To clarify whether the change was agreed."
 msgstr "Zu klären, ob die Änderung vereinbart ist."
 
 #: src/core/elster/lieferant-doppelt-bezahlt.ts:105
-#: src/frontends/desktop/views/kontakte-view.ts:300
 #: src/frontends/desktop/views/kontakt-form-dialog.blp:53
+#: src/frontends/desktop/views/kontakt-row.blp:46
 msgid "Supplier"
 msgstr "Lieferant"
 
@@ -5582,7 +5578,7 @@ msgid "via rule {rule} (catch-all)"
 msgstr "via Regel {rule} (Auffangregel)"
 
 #: src/core/elster/zu-pruefen.ts:114
-#: src/frontends/desktop/views/dokumente-view.ts:342
+#: src/frontends/desktop/views/dokument-row.ts:35
 msgid "via rule {rule}"
 msgstr "via Regel {rule}"
 
@@ -6154,29 +6150,29 @@ msgid "Draft"
 msgstr "Entwurf"
 
 #: src/core/invoices/status.ts:46
-#: src/frontends/desktop/views/rechnungen-view.ts:85
-#: src/frontends/desktop/views/rechnungen-view.ts:516
+#: src/frontends/desktop/views/rechnungen-view.ts:66
+#: src/frontends/desktop/views/rechnungen-view.ts:428
 msgctxt "invoice status"
 msgid "Open"
 msgstr "Offen"
 
 #: src/core/invoices/status.ts:48
-#: src/frontends/desktop/views/rechnungen-view.ts:86
-#: src/frontends/desktop/views/rechnungen-view.ts:521
+#: src/frontends/desktop/views/rechnungen-view.ts:67
+#: src/frontends/desktop/views/rechnungen-view.ts:433
 msgctxt "invoice status"
 msgid "Overdue"
 msgstr "Überfällig"
 
 #: src/core/invoices/status.ts:50
 #: src/frontends/desktop/views/invoices-overview-view.blp:127
-#: src/frontends/desktop/views/rechnungen-view.ts:87
-#: src/frontends/desktop/views/rechnungen-view.ts:527
+#: src/frontends/desktop/views/rechnungen-view.ts:68
+#: src/frontends/desktop/views/rechnungen-view.ts:439
 msgctxt "invoice status"
 msgid "Paid"
 msgstr "Bezahlt"
 
 #: src/core/invoices/status.ts:52
-#: src/frontends/desktop/views/rechnungen-view.ts:88
+#: src/frontends/desktop/views/rechnungen-view.ts:69
 msgctxt "invoice status"
 msgid "Cancelled"
 msgstr "Storniert"
@@ -7207,7 +7203,7 @@ msgid "Check & match receipts"
 msgstr "Belege prüfen & zuordnen"
 
 #: src/frontends/desktop/nav.ts:56
-#: src/frontends/desktop/views/transactions-view.ts:308
+#: src/frontends/desktop/views/transactions-view.blp:88
 msgid "Transactions"
 msgstr "Buchungen"
 
@@ -7235,7 +7231,7 @@ msgstr "Timer & offene Stunden"
 
 #: src/frontends/desktop/nav.ts:59
 #: src/frontends/desktop/views/einstellungen/mcp-werkzeuge-group.ts:23
-#: src/frontends/desktop/views/kontakte-view.ts:179
+#: src/frontends/desktop/views/kontakte-view.blp:69
 msgid "Contacts"
 msgstr "Kontakte"
 
@@ -7269,7 +7265,7 @@ msgid "Return · EÜR · USt-VA · account"
 msgstr "Erklärung · EÜR · USt-VA · Konto"
 
 #: src/frontends/desktop/nav.ts:74
-#: src/frontends/desktop/views/projekte-view.ts:120
+#: src/frontends/desktop/views/projekte-view.blp:55
 msgid "Projects"
 msgstr "Projekte"
 
@@ -7279,7 +7275,7 @@ msgstr "Kunde · Kosten · Ergebnis"
 
 #: src/frontends/desktop/nav.ts:79
 #: src/frontends/desktop/views/einstellungen/mcp-werkzeuge-group.ts:24
-#: src/frontends/desktop/views/vertraege-view.blp:90
+#: src/frontends/desktop/views/vertraege-view.blp:128
 msgid "Contracts"
 msgstr "Verträge"
 
@@ -7332,7 +7328,7 @@ msgid "The photo is no longer open. Add it again."
 msgstr "Das Foto ist nicht mehr geöffnet. Füge es noch einmal hinzu."
 
 #: src/frontends/desktop/shortcuts.ts:51
-#: src/frontends/desktop/views/transactions-view.ts:125
+#: src/frontends/desktop/views/transactions-view.ts:140
 msgid "Search"
 msgstr "Suchen"
 
@@ -7528,7 +7524,7 @@ msgid "{form} XML"
 msgstr "{form}-XML"
 
 #: src/frontends/desktop/views/absenden-aktionen.ts:62
-#: src/frontends/desktop/views/ustva-view.ts:267
+#: src/frontends/desktop/views/ustva-view.ts:130
 msgid "XML not available"
 msgstr "XML nicht verfügbar"
 
@@ -7797,165 +7793,19 @@ msgstr "für diese Architektur gibt es kein ERiC — XML in Mein ELSTER hochlade
 msgid "not available"
 msgstr "nicht verfügbar"
 
-#: src/frontends/desktop/views/anlagen-view.ts:54
-msgid "Movable assets"
-msgstr "Bewegliche Wirtschaftsgüter"
-
-#: src/frontends/desktop/views/anlagen-view.ts:54
-msgid "Buildings / fixtures"
-msgstr "Gebäude / Einbauten"
-
-#: src/frontends/desktop/views/anlagen-view.ts:59
-msgid "Depreciable movable assets — straight-line AfA (§7 (1) EStG)."
-msgstr "Abnutzbare bewegliche Anlagegüter — lineare AfA (§7 Abs. 1 EStG)."
-
-#: src/frontends/desktop/views/anlagen-view.ts:60
-msgid "Immovable assets — building AfA."
-msgstr "Unbewegliche Wirtschaftsgüter — Gebäude-AfA."
-
-#: src/frontends/desktop/views/anlagen-view.ts:129
-msgid "Asset register {year}"
-msgstr "Anlageverzeichnis {year}"
-
-#: src/frontends/desktop/views/anlagen-view.ts:130
-msgid ""
-"Anlage AVEÜR · straight-line AfA (§7 EStG). A yearly entry that moves no "
-"money."
-msgstr ""
-"Anlage AVEÜR · lineare AfA (§7 EStG). Nicht-zahlungswirksame Jahresbuchung."
-
-#: src/frontends/desktop/views/anlagen-view.ts:133
-msgid "Σ AfA for the year"
-msgstr "Σ AfA des Jahres"
-
-#: src/frontends/desktop/views/anlagen-view.ts:135
-msgid "pro rata until business cessation"
-msgstr "zeitanteilig bis Betriebsaufgabe"
-
-#: src/frontends/desktop/views/anlagen-view.ts:138
-msgid "Σ Residual book value (31.12.)"
-msgstr "Σ Restbuchwert (31.12.)"
-
-#: src/frontends/desktop/views/anlagen-view.ts:159
-msgid "Interim total"
-msgstr "Zwischensumme"
-
-#: src/frontends/desktop/views/anlagen-view.ts:160
-msgid "AfA for the year · residual book value (31.12.)"
-msgstr "AfA des Jahres · Restbuchwert (31.12.)"
-
-#: src/frontends/desktop/views/anlagen-view.ts:175
-msgid "(no designation)"
-msgstr "(ohne Bezeichnung)"
-
-#: src/frontends/desktop/views/anlagen-view.ts:177
-msgid "AHK {ahk} · {date} · useful life {years} y."
-msgstr "AHK {ahk} · {date} · ND {years} J."
-
-#: src/frontends/desktop/views/anlagen-view.ts:185
-msgid "Acquisition/production cost (AHK)"
-msgstr "Anschaffungs-/Herstellungskosten (AHK)"
-
-#: src/frontends/desktop/views/anlagen-view.ts:186
-msgid "Acquisition"
-msgstr "Anschaffung"
-
-#: src/frontends/desktop/views/anlagen-view.ts:189
-msgid "Useful life"
-msgstr "Nutzungsdauer"
-
-#: src/frontends/desktop/views/anlagen-view.ts:190
-msgid "{n} year"
-msgid_plural "{n} years"
-msgstr[0] "{n} Jahr"
-msgstr[1] "{n} Jahre"
-
-#: src/frontends/desktop/views/anlagen-view.ts:193
-msgid "Residual book value at 01.01."
-msgstr "Restbuchwert 01.01."
-
-#: src/frontends/desktop/views/anlagen-view.ts:194
-msgid "AfA for the year"
-msgstr "AfA des Jahres"
-
-#: src/frontends/desktop/views/anlagen-view.ts:195
-msgid "pro rata · {months}/12 months"
-msgstr "zeitanteilig · {months}/12 Monate"
-
-#: src/frontends/desktop/views/anlagen-view.ts:198
-msgid "Residual book value at 31.12."
-msgstr "Restbuchwert 31.12."
-
-#: src/frontends/desktop/views/anlagen-view.ts:203
-msgid "Paid with"
-msgstr "Bezahlt mit"
-
-#: src/frontends/desktop/views/anlagen-view.ts:204
-#: src/frontends/desktop/views/steuerkonto-view.ts:119
-#: src/frontends/desktop/views/steuer-view.ts:273
-msgid "{n} booking"
-msgid_plural "{n} bookings"
-msgstr[0] "{n} Buchung"
-msgstr[1] "{n} Buchungen"
-
-#: src/frontends/desktop/views/anlagen-view.ts:228
-#: src/frontends/desktop/views/anlagen-view.ts:259
-msgid "＋ Record an asset"
-msgstr "＋ Wirtschaftsgut erfassen"
-
-#: src/frontends/desktop/views/anlagen-view.ts:231
-msgid "Add a depreciable asset to the asset register"
-msgstr "Ein abschreibbares Wirtschaftsgut ins Anlageverzeichnis aufnehmen"
-
-#: src/frontends/desktop/views/anlagen-view.ts:252
-msgid "No assets yet"
-msgstr "Noch keine Anlagegüter"
-
-#: src/frontends/desktop/views/anlagen-view.ts:254
-msgid "No asset is recorded in the asset register for {year}."
-msgstr "Für {year} ist kein Wirtschaftsgut im Anlageverzeichnis erfasst."
-
-#: src/frontends/desktop/views/anlagen-view.ts:256
-msgid "Record a depreciable asset (AHK, useful life) for the Anlage AVEÜR."
-msgstr ""
-"Erfasse ein abschreibbares Anlagegut (AHK, Nutzungsdauer) für die Anlage "
-"AVEÜR."
-
-#: src/frontends/desktop/views/anlagen-view.ts:272
-msgid "No ELSTER configuration"
-msgstr "Keine ELSTER-Konfiguration"
-
-#: src/frontends/desktop/views/anlagen-view.ts:274
-msgid ""
-"The asset register belongs to the Anlage AVEÜR (EÜR/business entities only)."
-msgstr ""
-"Das Anlageverzeichnis gehört zur Anlage AVEÜR (nur EÜR-/Unternehmens-"
-"Entitäten)."
-
-#: src/frontends/desktop/views/anlagen-view.ts:276
-msgid "No ELSTER configuration is stored for this entity."
-msgstr "Für diese Entität ist keine ELSTER-Konfiguration hinterlegt."
-
-#: src/frontends/desktop/views/anlagen-view.ts:295
+#: src/frontends/desktop/views/anlagegut-erfassen-dialog.blp:6
 msgid "Record an asset"
 msgstr "Wirtschaftsgut erfassen"
 
-#: src/frontends/desktop/views/anlagen-view.ts:299
+#: src/frontends/desktop/views/anlagegut-erfassen-dialog.blp:10
 msgid "Asset"
 msgstr "Wirtschaftsgut"
 
-#: src/frontends/desktop/views/anlagen-view.ts:304
-msgid "Prefilled from {n} booking — check the useful life and the designation."
-msgid_plural ""
-"Prefilled from {n} bookings — check the useful life and the designation."
-msgstr[0] "Vorbelegt aus {n} Buchung — Nutzungsdauer und Bezeichnung prüfen."
-msgstr[1] "Vorbelegt aus {n} Buchungen — Nutzungsdauer und Bezeichnung prüfen."
-
-#: src/frontends/desktop/views/anlagen-view.ts:310
+#: src/frontends/desktop/views/anlagegut-erfassen-dialog.blp:11
 msgid "Depreciable asset for the Anlage AVEÜR (straight-line AfA)."
 msgstr "Abschreibbares Anlagegut für die Anlage AVEÜR (lineare AfA)."
 
-#: src/frontends/desktop/views/anlagen-view.ts:312
+#: src/frontends/desktop/views/anlagegut-erfassen-dialog.blp:14
 #: src/frontends/desktop/views/einstellungen/anlagegut-row.blp:15
 #: src/frontends/desktop/views/einstellungen/privatanteil-row.blp:9
 #: src/frontends/desktop/views/einstellungen/sonderbetriebsausgabe-row.blp:17
@@ -7964,72 +7814,218 @@ msgstr "Abschreibbares Anlagegut für die Anlage AVEÜR (lineare AfA)."
 msgid "Designation"
 msgstr "Bezeichnung"
 
-#: src/frontends/desktop/views/anlagen-view.ts:314
+#: src/frontends/desktop/views/anlagegut-erfassen-dialog.blp:18
 #: src/frontends/desktop/views/einstellungen/anlagegut-row.blp:21
 msgid "Acquisition (YYYY-MM-DD)"
 msgstr "Anschaffung (JJJJ-MM-TT)"
 
-#: src/frontends/desktop/views/anlagen-view.ts:318
+#: src/frontends/desktop/views/anlagegut-erfassen-dialog.blp:22
 #: src/frontends/desktop/views/einstellungen/anlagegut-row.blp:27
 msgid "Acquisition cost AHK (€)"
 msgstr "Anschaffungskosten AHK (€)"
 
-#: src/frontends/desktop/views/anlagen-view.ts:323
+#: src/frontends/desktop/views/anlagegut-erfassen-dialog.blp:34
 #: src/frontends/desktop/views/einstellungen/anlagegut-row.blp:41
 msgid "Useful life (years)"
 msgstr "Nutzungsdauer (Jahre)"
 
-#: src/frontends/desktop/views/anlagen-view.ts:331
+#: src/frontends/desktop/views/anlagegut-erfassen-dialog.blp:46
 #: src/frontends/desktop/views/einstellungen/anlagegut-row.blp:54
 msgid "Residual book value at 01.01. (€)"
 msgstr "Restbuchwert 01.01. (€)"
 
-#: src/frontends/desktop/views/anlagen-view.ts:332
+#: src/frontends/desktop/views/anlagegut-erfassen-dialog.blp:47
 msgid "Book value at the start of the year — in the year of acquisition = AHK"
 msgstr "Buchwert am Jahresanfang — im Anschaffungsjahr = AHK"
 
-#: src/frontends/desktop/views/anlagen-view.ts:341
-#: src/frontends/desktop/views/einstellungen/anlagegut-row.blp:72
-msgid "Movable"
-msgstr "beweglich"
-
-#: src/frontends/desktop/views/anlagen-view.ts:341
-#: src/frontends/desktop/views/einstellungen/anlagegut-row.blp:73
-msgid "Building"
-msgstr "Gebäude"
-
-#: src/frontends/desktop/views/anlagen-view.ts:342
+#: src/frontends/desktop/views/anlagegut-erfassen-dialog.blp:59
 #: src/frontends/desktop/views/einstellungen/anlagegut-row.blp:68
 #: src/frontends/desktop/views/kontakt-form-dialog.blp:31
 #: src/frontends/desktop/views/tx-detail-dialog.blp:93
 msgid "Type"
 msgstr "Art"
 
-#: src/frontends/desktop/views/anlagen-view.ts:347
-#: src/frontends/desktop/views/anlagen-view.ts:395
+#: src/frontends/desktop/views/anlagegut-erfassen-dialog.blp:63
+#: src/frontends/desktop/views/einstellungen/anlagegut-row.blp:72
+msgid "Movable"
+msgstr "beweglich"
+
+#: src/frontends/desktop/views/anlagegut-erfassen-dialog.blp:64
+#: src/frontends/desktop/views/einstellungen/anlagegut-row.blp:73
+msgid "Building"
+msgstr "Gebäude"
+
+#: src/frontends/desktop/views/anlagegut-erfassen-dialog.blp:72
+#: src/frontends/desktop/views/anlagegut-erfassen-dialog.ts:119
 #: src/frontends/desktop/views/frist-erledigen-dialog.blp:50
 msgid "Record"
 msgstr "Erfassen"
 
-#: src/frontends/desktop/views/anlagen-view.ts:379
+#: src/frontends/desktop/views/anlagegut-erfassen-dialog.ts:74
+msgid "Prefilled from {n} booking — check the useful life and the designation."
+msgid_plural ""
+"Prefilled from {n} bookings — check the useful life and the designation."
+msgstr[0] "Vorbelegt aus {n} Buchung — Nutzungsdauer und Bezeichnung prüfen."
+msgstr[1] "Vorbelegt aus {n} Buchungen — Nutzungsdauer und Bezeichnung prüfen."
+
+#: src/frontends/desktop/views/anlagegut-erfassen-dialog.ts:94
 msgid "Designation missing"
 msgstr "Bezeichnung fehlt"
 
-#: src/frontends/desktop/views/anlagen-view.ts:379
+#: src/frontends/desktop/views/anlagegut-erfassen-dialog.ts:94
 msgid "Please give the asset a designation."
 msgstr "Bitte eine Bezeichnung für das Wirtschaftsgut angeben."
 
-#: src/frontends/desktop/views/anlagen-view.ts:385
+#: src/frontends/desktop/views/anlagegut-erfassen-dialog.ts:109
 msgid "Recording …"
 msgstr "Erfasse …"
 
-#: src/frontends/desktop/views/anlagen-view.ts:391
+#: src/frontends/desktop/views/anlagegut-erfassen-dialog.ts:115
 msgid "Asset recorded"
 msgstr "Wirtschaftsgut erfasst"
 
-#: src/frontends/desktop/views/anlagen-view.ts:396
+#: src/frontends/desktop/views/anlagegut-erfassen-dialog.ts:120
 msgid "Recording failed"
 msgstr "Erfassen fehlgeschlagen"
+
+#: src/frontends/desktop/views/anlagen-klasse.blp:7
+msgid "Interim total"
+msgstr "Zwischensumme"
+
+#: src/frontends/desktop/views/anlagen-klasse.blp:8
+msgid "AfA for the year · residual book value (31.12.)"
+msgstr "AfA des Jahres · Restbuchwert (31.12.)"
+
+#: src/frontends/desktop/views/anlagen-view.blp:15
+msgid ""
+"Anlage AVEÜR · straight-line AfA (§7 EStG). A yearly entry that moves no "
+"money."
+msgstr ""
+"Anlage AVEÜR · lineare AfA (§7 EStG). Nicht-zahlungswirksame Jahresbuchung."
+
+#: src/frontends/desktop/views/anlagen-view.blp:20
+msgid "Add a depreciable asset to the asset register"
+msgstr "Ein abschreibbares Wirtschaftsgut ins Anlageverzeichnis aufnehmen"
+
+#: src/frontends/desktop/views/anlagen-view.blp:29
+#: src/frontends/desktop/views/anlagen-view.blp:65
+msgid "＋ Record an asset"
+msgstr "＋ Wirtschaftsgut erfassen"
+
+#: src/frontends/desktop/views/anlagen-view.blp:37
+msgid "Σ AfA for the year"
+msgstr "Σ AfA des Jahres"
+
+#: src/frontends/desktop/views/anlagen-view.blp:41
+msgid "Σ Residual book value (31.12.)"
+msgstr "Σ Restbuchwert (31.12.)"
+
+#: src/frontends/desktop/views/anlagen-view.blp:46
+msgid "Movable assets"
+msgstr "Bewegliche Wirtschaftsgüter"
+
+#: src/frontends/desktop/views/anlagen-view.blp:47
+msgid "Depreciable movable assets — straight-line AfA (§7 (1) EStG)."
+msgstr "Abnutzbare bewegliche Anlagegüter — lineare AfA (§7 Abs. 1 EStG)."
+
+#: src/frontends/desktop/views/anlagen-view.blp:51
+msgid "Buildings / fixtures"
+msgstr "Gebäude / Einbauten"
+
+#: src/frontends/desktop/views/anlagen-view.blp:52
+msgid "Immovable assets — building AfA."
+msgstr "Unbewegliche Wirtschaftsgüter — Gebäude-AfA."
+
+#: src/frontends/desktop/views/anlagen-view.blp:62
+msgid "No assets yet"
+msgstr "Noch keine Anlagegüter"
+
+#: src/frontends/desktop/views/anlagen-view.blp:82
+msgid "No ELSTER configuration"
+msgstr "Keine ELSTER-Konfiguration"
+
+#: src/frontends/desktop/views/anlagen-view.ts:79
+msgid ""
+"The asset register belongs to the Anlage AVEÜR (EÜR/business entities only)."
+msgstr ""
+"Das Anlageverzeichnis gehört zur Anlage AVEÜR (nur EÜR-/Unternehmens-"
+"Entitäten)."
+
+#: src/frontends/desktop/views/anlagen-view.ts:80
+msgid "No ELSTER configuration is stored for this entity."
+msgstr "Für diese Entität ist keine ELSTER-Konfiguration hinterlegt."
+
+#: src/frontends/desktop/views/anlagen-view.ts:106
+msgid "No asset is recorded in the asset register for {year}."
+msgstr "Für {year} ist kein Wirtschaftsgut im Anlageverzeichnis erfasst."
+
+#: src/frontends/desktop/views/anlagen-view.ts:107
+msgid "Record a depreciable asset (AHK, useful life) for the Anlage AVEÜR."
+msgstr ""
+"Erfasse ein abschreibbares Anlagegut (AHK, Nutzungsdauer) für die Anlage "
+"AVEÜR."
+
+#: src/frontends/desktop/views/anlagen-view.ts:110
+msgid "Asset register {year}"
+msgstr "Anlageverzeichnis {year}"
+
+#: src/frontends/desktop/views/anlagen-view.ts:113
+msgid "pro rata until business cessation"
+msgstr "zeitanteilig bis Betriebsaufgabe"
+
+#: src/frontends/desktop/views/anlage-row.blp:18
+msgid "Acquisition/production cost (AHK)"
+msgstr "Anschaffungs-/Herstellungskosten (AHK)"
+
+#: src/frontends/desktop/views/anlage-row.blp:22
+msgid "Acquisition"
+msgstr "Anschaffung"
+
+#: src/frontends/desktop/views/anlage-row.blp:26
+msgid "Useful life"
+msgstr "Nutzungsdauer"
+
+#: src/frontends/desktop/views/anlage-row.blp:30
+msgid "Residual book value at 01.01."
+msgstr "Restbuchwert 01.01."
+
+#: src/frontends/desktop/views/anlage-row.blp:34
+msgid "AfA for the year"
+msgstr "AfA des Jahres"
+
+#: src/frontends/desktop/views/anlage-row.blp:38
+msgid "Residual book value at 31.12."
+msgstr "Restbuchwert 31.12."
+
+#: src/frontends/desktop/views/anlage-row.blp:42
+msgid "Paid with"
+msgstr "Bezahlt mit"
+
+#: src/frontends/desktop/views/anlage-row.ts:50
+msgid "(no designation)"
+msgstr "(ohne Bezeichnung)"
+
+#: src/frontends/desktop/views/anlage-row.ts:52
+msgid "AHK {ahk} · {date} · useful life {years} y."
+msgstr "AHK {ahk} · {date} · ND {years} J."
+
+#: src/frontends/desktop/views/anlage-row.ts:61
+msgid "{n} year"
+msgid_plural "{n} years"
+msgstr[0] "{n} Jahr"
+msgstr[1] "{n} Jahre"
+
+#: src/frontends/desktop/views/anlage-row.ts:63
+msgid "pro rata · {months}/12 months"
+msgstr "zeitanteilig · {months}/12 Monate"
+
+#: src/frontends/desktop/views/anlage-row.ts:66
+#: src/frontends/desktop/views/steuerkonto-view.ts:116
+#: src/frontends/desktop/views/steuer-view.ts:232
+msgid "{n} booking"
+msgid_plural "{n} bookings"
+msgstr[0] "{n} Buchung"
+msgstr[1] "{n} Buchungen"
 
 #: src/frontends/desktop/views/assistant-approvals.ts:64
 msgid "{form} {year} for {entity}"
@@ -8193,12 +8189,12 @@ msgstr ""
 #: src/frontends/desktop/views/einstellungen/mail-vorlagen-group.ts:110
 #: src/frontends/desktop/views/filing-event-dialog.blp:72
 #: src/frontends/desktop/views/filing-event-dialog.ts:161
-#: src/frontends/desktop/views/kontakte-view.ts:303
-#: src/frontends/desktop/views/kontakte-view.ts:330
-#: src/frontends/desktop/views/projekte-view.ts:193
-#: src/frontends/desktop/views/projekte-view.ts:220
+#: src/frontends/desktop/views/kontakte-view.ts:214
+#: src/frontends/desktop/views/kontakt-row.blp:56
+#: src/frontends/desktop/views/projekte-view.ts:166
+#: src/frontends/desktop/views/projekt-row.blp:33
 #: src/frontends/desktop/views/rechnung-detail-dialog.ts:277
-#: src/frontends/desktop/views/zeiten-view.ts:502
+#: src/frontends/desktop/views/zeiten-view.ts:413
 msgid "Delete"
 msgstr "Löschen"
 
@@ -8431,16 +8427,16 @@ msgstr "Berechne Auswertungen …"
 #: src/frontends/desktop/views/laufende-kosten-view.blp:47
 #: src/frontends/desktop/views/offene-belege-view.blp:32
 #: src/frontends/desktop/views/projekte-view.blp:32
-#: src/frontends/desktop/views/rechnungen-view.blp:45
+#: src/frontends/desktop/views/rechnungen-view.blp:44
 #: src/frontends/desktop/views/steuererklaerung-view.blp:35
 #: src/frontends/desktop/views/steuerkonto-view.blp:32
 #: src/frontends/desktop/views/steuer-view.blp:32
 #: src/frontends/desktop/views/transactions-view.blp:32
 #: src/frontends/desktop/views/ustva-view.blp:32
-#: src/frontends/desktop/views/util.ts:501
-#: src/frontends/desktop/views/util.ts:504
+#: src/frontends/desktop/views/util.ts:384
+#: src/frontends/desktop/views/util.ts:387
 #: src/frontends/desktop/views/vertraege-view.blp:54
-#: src/frontends/desktop/views/zeiten-view.blp:47
+#: src/frontends/desktop/views/zeiten-view.blp:42
 #: src/frontends/desktop/views/zu-pruefen-view.blp:33
 msgid "Could not load"
 msgstr "Konnte nicht laden"
@@ -8476,7 +8472,7 @@ msgstr "Rechnungsnr."
 
 #: src/frontends/desktop/views/beleg-angaben-group.blp:18
 #: src/frontends/desktop/views/beleg-metadaten-dialog.blp:134
-#: src/frontends/desktop/views/steuerkonto-view.ts:102
+#: src/frontends/desktop/views/steuerkonto-view.blp:68
 #: src/frontends/desktop/views/tx-detail-dialog.blp:97
 msgid "Net"
 msgstr "Netto"
@@ -8508,7 +8504,7 @@ msgstr "eigenes DMS"
 
 #: src/frontends/desktop/views/beleg-angaben-group.ts:66
 #: src/frontends/desktop/views/beleg-eingang-row.ts:35
-#: src/frontends/desktop/views/dokumente-view.ts:346
+#: src/frontends/desktop/views/dokument-row.ts:28
 msgid "(untitled)"
 msgstr "(ohne Titel)"
 
@@ -8522,10 +8518,10 @@ msgstr "Original konnte nicht geöffnet werden"
 
 #: src/frontends/desktop/views/beleg-eingang-row.ts:27
 #: src/frontends/desktop/views/beleg-link-dialog.ts:168
-#: src/frontends/desktop/views/dokumente-view.ts:340
+#: src/frontends/desktop/views/dokument-row.ts:33
 #: src/frontends/desktop/views/doppelzahlung-box.ts:123
 #: src/frontends/desktop/views/rechnung-detail-dialog.ts:142
-#: src/frontends/desktop/views/rechnungen-view.ts:688
+#: src/frontends/desktop/views/rechnung-row.ts:56
 msgid "No. {number}"
 msgstr "Nr. {number}"
 
@@ -8556,7 +8552,7 @@ msgstr "Buchungs-Kandidaten konnten nicht ermittelt werden"
 
 #: src/frontends/desktop/views/beleg-eingang-view.blp:196
 #: src/frontends/desktop/views/invoices-overview-view.blp:64
-#: src/frontends/desktop/views/util.ts:519
+#: src/frontends/desktop/views/util.ts:402
 msgid "Try again"
 msgstr "Erneut versuchen"
 
@@ -8583,7 +8579,7 @@ msgstr ""
 #: src/frontends/desktop/views/tx-detail-dialog.blp:60
 #: src/frontends/desktop/views/umbuchen-dialog.blp:64
 #: src/frontends/desktop/views/umbuchen-dialog.blp:68
-#: src/frontends/desktop/views/vertrag-detail-dialog.ts:144
+#: src/frontends/desktop/views/vertrag-detail-dialog.blp:68
 #: src/frontends/desktop/views/vertrag-form-dialog.blp:36
 msgid "Category"
 msgstr "Kategorie"
@@ -8599,12 +8595,12 @@ msgstr "Überspringen"
 
 #: src/frontends/desktop/views/beleg-eingang-view.blp:265
 #: src/frontends/desktop/views/beleg-eingang-view.blp:355
-#: src/frontends/desktop/views/zu-pruefen-view.ts:364
+#: src/frontends/desktop/views/pruefen-detail.blp:125
 msgid "Confirm and continue"
 msgstr "Bestätigen und weiter"
 
 #: src/frontends/desktop/views/beleg-eingang-view.blp:274
-#: src/frontends/desktop/views/zu-pruefen-view.ts:374
+#: src/frontends/desktop/views/pruefen-detail.blp:136
 msgid "Tip: ←/→ to browse · Enter confirms"
 msgstr "Tipp: ←/→ blättern · Eingabetaste bestätigt"
 
@@ -8626,7 +8622,7 @@ msgid "Could not load the receipt inbox"
 msgstr "Beleg-Eingang konnte nicht geladen werden"
 
 #: src/frontends/desktop/views/beleg-eingang-view.ts:183
-#: src/frontends/desktop/views/zu-pruefen-view.blp:122
+#: src/frontends/desktop/views/zu-pruefen-view.blp:124
 msgid "Show the queue"
 msgstr "Liste anzeigen"
 
@@ -8684,7 +8680,7 @@ msgid "derived VAT rate: {rate} %"
 msgstr "abgeleiteter USt-Satz: {rate} %"
 
 #: src/frontends/desktop/views/beleg-eingang-view.ts:452
-#: src/frontends/desktop/views/zu-pruefen-view.ts:444
+#: src/frontends/desktop/views/zu-pruefen-view.ts:284
 msgid "Confirming failed"
 msgstr "Bestätigen fehlgeschlagen"
 
@@ -8701,7 +8697,7 @@ msgid "Undo is no longer possible"
 msgstr "Rückgängig nicht mehr möglich"
 
 #: src/frontends/desktop/views/beleg-eingang-view.ts:483
-#: src/frontends/desktop/views/offene-belege-view.ts:220
+#: src/frontends/desktop/views/offene-belege-view.ts:209
 msgid "Undone"
 msgstr "Rückgängig gemacht"
 
@@ -8710,7 +8706,7 @@ msgid "Undo failed"
 msgstr "Rückgängig fehlgeschlagen"
 
 #: src/frontends/desktop/views/beleg-link-dialog.blp:6
-#: src/frontends/desktop/views/offene-belege-view.ts:142
+#: src/frontends/desktop/views/offene-belege-view.ts:133
 msgid "Link receipt"
 msgstr "Beleg verknüpfen"
 
@@ -8773,9 +8769,9 @@ msgid "Could not determine receipt candidates"
 msgstr "Beleg-Kandidaten konnten nicht ermittelt werden"
 
 #: src/frontends/desktop/views/beleg-link-dialog.ts:103
-#: src/frontends/desktop/views/offene-belege-view.ts:134
-#: src/frontends/desktop/views/ustva-view.ts:185
-#: src/frontends/desktop/views/ustva-view.ts:273
+#: src/frontends/desktop/views/offene-belege-view.ts:124
+#: src/frontends/desktop/views/ustva-quartal.ts:123
+#: src/frontends/desktop/views/ustva-quartal.ts:147
 msgid "net {amount}"
 msgstr "netto {amount}"
 
@@ -9120,8 +9116,8 @@ msgid "Counterparty"
 msgstr "Gegenseite"
 
 #: src/frontends/desktop/views/buchung-detail-inhalt.blp:32
+#: src/frontends/desktop/views/pruefen-detail.blp:31
 #: src/frontends/desktop/views/tx-detail-dialog.blp:30
-#: src/frontends/desktop/views/zu-pruefen-view.ts:311
 msgid "Purpose"
 msgstr "Verwendungszweck"
 
@@ -9239,11 +9235,28 @@ msgstr "Notiz: „{note}“"
 msgid "Decision"
 msgstr "Entscheidung"
 
-#: src/frontends/desktop/views/bwa-matrix.ts:61
+#: src/frontends/desktop/views/buchung-row.blp:18
+msgid "no receipt"
+msgstr "ohne Beleg"
+
+#: src/frontends/desktop/views/buchung-row.ts:24
+#: src/frontends/desktop/views/steuer-view.ts:228
+msgid "(unclassified)"
+msgstr "(unklassifiziert)"
+
+#: src/frontends/desktop/views/buchung-row.ts:30
+msgid "Project {names}"
+msgstr "Projekt {names}"
+
+#: src/frontends/desktop/views/buchung-row.ts:65
+msgid "Select: {title} · {date}"
+msgstr "Auswählen: {title} · {date}"
+
+#: src/frontends/desktop/views/bwa-matrix.ts:62
 msgid "Item"
 msgstr "Position"
 
-#: src/frontends/desktop/views/bwa-matrix.ts:69
+#: src/frontends/desktop/views/bwa-matrix.ts:70
 msgid "Σ year"
 msgstr "Σ Jahr"
 
@@ -9278,69 +9291,85 @@ msgstr "OK"
 msgid "Loading receipts …"
 msgstr "Lade Belege …"
 
-#: src/frontends/desktop/views/dokumente-view.blp:58
+#: src/frontends/desktop/views/dokumente-view.blp:69
+#: src/frontends/desktop/views/dokumente-view.ts:174
+msgid "Add receipt"
+msgstr "Beleg hinzufügen"
+
+#: src/frontends/desktop/views/dokumente-view.blp:87
+msgid "Classify"
+msgstr "Klassifizieren"
+
+#: src/frontends/desktop/views/dokumente-view.blp:88
+msgid "Classify documents by their content using AI"
+msgstr "Belege anhand ihres Inhalts per KI klassifizieren"
+
+#: src/frontends/desktop/views/dokumente-view.blp:94
+#: src/frontends/desktop/views/dokumente-view.ts:185
+#: src/frontends/desktop/views/dokumente-view.ts:227
+msgid "Review metadata"
+msgstr "Metadaten prüfen"
+
+#: src/frontends/desktop/views/dokumente-view.blp:95
+msgid "Review titles, correspondents and dates with AI"
+msgstr "Titel, Korrespondenten und Daten per KI prüfen"
+
+#: src/frontends/desktop/views/dokumente-view.blp:104
 #: src/frontends/desktop/views/setup-assistant.blp:560
 #: src/frontends/desktop/views/setup-assistant.ts:499
-#: src/frontends/desktop/views/ustva-view.ts:167
+#: src/frontends/desktop/views/ustva-quartal.blp:81
 msgid "Receipts"
 msgstr "Belege"
 
-#: src/frontends/desktop/views/dokumente-view.blp:73
+#: src/frontends/desktop/views/dokumente-view.blp:108
+msgid "No receipts this year"
+msgstr "Keine Belege in diesem Jahr"
+
+#: src/frontends/desktop/views/dokumente-view.blp:109
+msgid ""
+"Invoices and receipts belong here — they are what input VAT and business "
+"expenses are read from."
+msgstr ""
+"Rechnungen und Quittungen gehören hierher — sie sind es, aus denen Vorsteuer "
+"und Betriebsausgaben gelesen werden."
+
+#: src/frontends/desktop/views/dokumente-view.blp:113
+msgid "Add receipts"
+msgstr "Belege hinzufügen"
+
+#: src/frontends/desktop/views/dokumente-view.blp:138
 msgid "Drop to add receipts"
 msgstr "Loslassen, um Belege hinzuzufügen"
 
-#: src/frontends/desktop/views/dokumente-view.ts:108
+#: src/frontends/desktop/views/dokumente-view.ts:125
 msgid "Could not load the receipts"
 msgstr "Belege konnten nicht geladen werden"
 
-#: src/frontends/desktop/views/dokumente-view.ts:124
+#: src/frontends/desktop/views/dokumente-view.ts:141
 msgid "Receipts {year}"
 msgstr "Belege {year}"
 
-#: src/frontends/desktop/views/dokumente-view.ts:127
+#: src/frontends/desktop/views/dokumente-view.ts:142
 msgid "{n} receipt"
 msgid_plural "{n} receipts"
 msgstr[0] "{n} Beleg"
 msgstr[1] "{n} Belege"
 
-#: src/frontends/desktop/views/dokumente-view.ts:128
+#: src/frontends/desktop/views/dokumente-view.ts:145
 msgid "{n} linked to a transaction"
 msgstr "{n} mit Buchung verknüpft"
 
-#: src/frontends/desktop/views/dokumente-view.ts:138
-#: src/frontends/desktop/views/dokumente-view.ts:165
-msgid "Add receipt"
-msgstr "Beleg hinzufügen"
-
-#: src/frontends/desktop/views/dokumente-view.ts:143
-msgid "Classify"
-msgstr "Klassifizieren"
-
-#: src/frontends/desktop/views/dokumente-view.ts:144
-msgid "Classify documents by their content using AI"
-msgstr "Belege anhand ihres Inhalts per KI klassifizieren"
-
-#: src/frontends/desktop/views/dokumente-view.ts:146
-#: src/frontends/desktop/views/dokumente-view.ts:176
-#: src/frontends/desktop/views/dokumente-view.ts:218
-msgid "Review metadata"
-msgstr "Metadaten prüfen"
-
-#: src/frontends/desktop/views/dokumente-view.ts:147
-msgid "Review titles, correspondents and dates with AI"
-msgstr "Titel, Korrespondenten und Daten per KI prüfen"
-
-#: src/frontends/desktop/views/dokumente-view.ts:171
-#: src/frontends/desktop/views/dokumente-view.ts:193
-#: src/frontends/desktop/views/dokumente-view.ts:324
+#: src/frontends/desktop/views/dokumente-view.ts:180
+#: src/frontends/desktop/views/dokumente-view.ts:202
+#: src/frontends/desktop/views/dokumente-view.ts:322
 msgid "Classify documents"
 msgstr "Belege klassifizieren"
 
-#: src/frontends/desktop/views/dokumente-view.ts:185
+#: src/frontends/desktop/views/dokumente-view.ts:194
 msgid "Classify documents?"
 msgstr "Belege klassifizieren?"
 
-#: src/frontends/desktop/views/dokumente-view.ts:187
+#: src/frontends/desktop/views/dokumente-view.ts:196
 msgid ""
 "The content of the matching documents will be sent to the configured AI "
 "provider, and the document type of matching Paperless documents will be "
@@ -9350,28 +9379,28 @@ msgstr ""
 "gesendet, und der Dokumententyp passender Paperless-Dokumente wird geändert. "
 "Bereits verarbeitete Belege behalten ihre Änderungen, wenn du abbrichst."
 
-#: src/frontends/desktop/views/dokumente-view.ts:189
-#: src/frontends/desktop/views/dokumente-view.ts:214
-#: src/frontends/desktop/views/rechnungen-view.ts:590
+#: src/frontends/desktop/views/dokumente-view.ts:198
+#: src/frontends/desktop/views/dokumente-view.ts:223
+#: src/frontends/desktop/views/rechnungen-view.ts:485
 msgctxt "button"
 msgid "Start"
 msgstr "Starten"
 
-#: src/frontends/desktop/views/dokumente-view.ts:194
-#: src/frontends/desktop/views/dokumente-view.ts:325
+#: src/frontends/desktop/views/dokumente-view.ts:203
+#: src/frontends/desktop/views/dokumente-view.ts:323
 msgid "Reading each document and choosing the best document type …"
 msgstr "Jeden Beleg lesen und den besten Dokumententyp wählen …"
 
-#: src/frontends/desktop/views/dokumente-view.ts:195
+#: src/frontends/desktop/views/dokumente-view.ts:204
 msgid "Document types are only changed when the AI is confident enough."
 msgstr ""
 "Dokumententypen werden nur geändert, wenn die KI ausreichend sicher ist."
 
-#: src/frontends/desktop/views/dokumente-view.ts:210
+#: src/frontends/desktop/views/dokumente-view.ts:219
 msgid "Review metadata?"
 msgstr "Metadaten prüfen?"
 
-#: src/frontends/desktop/views/dokumente-view.ts:212
+#: src/frontends/desktop/views/dokumente-view.ts:221
 msgid ""
 "The content of the matching documents will be sent to the configured AI "
 "provider, and titles, correspondents, dates and tags of matching Paperless "
@@ -9383,52 +9412,25 @@ msgstr ""
 "Paperless-Dokumente werden geändert. Bereits verarbeitete Belege behalten "
 "ihre Änderungen, wenn du abbrichst."
 
-#: src/frontends/desktop/views/dokumente-view.ts:219
+#: src/frontends/desktop/views/dokumente-view.ts:228
 msgid "Reviewing titles, correspondents and dates for each document …"
 msgstr "Titel, Korrespondenten und Daten für jeden Beleg prüfen …"
 
-#: src/frontends/desktop/views/dokumente-view.ts:220
-#: src/frontends/desktop/views/dokumente-view.ts:326
+#: src/frontends/desktop/views/dokumente-view.ts:229
+#: src/frontends/desktop/views/dokumente-view.ts:324
 msgid "Documents already processed keep their changes when you cancel."
 msgstr ""
 "Bereits verarbeitete Belege behalten ihre Änderungen, wenn du abbrichst."
 
-#: src/frontends/desktop/views/dokumente-view.ts:288
-#: src/frontends/desktop/views/transactions-view.ts:311
+#: src/frontends/desktop/views/dokumente-view.ts:296
+#: src/frontends/desktop/views/transactions-view.ts:289
 msgid "{shown} of {total} shown"
 msgstr "{shown} von {total} angezeigt"
 
-#: src/frontends/desktop/views/dokumente-view.ts:289
-#: src/frontends/desktop/views/transactions-view.ts:312
+#: src/frontends/desktop/views/dokumente-view.ts:297
+#: src/frontends/desktop/views/transactions-view.ts:290
 msgid "{total} total"
 msgstr "{total} gesamt"
-
-#: src/frontends/desktop/views/dokumente-view.ts:295
-msgid "No receipts this year"
-msgstr "Keine Belege in diesem Jahr"
-
-#: src/frontends/desktop/views/dokumente-view.ts:297
-msgid ""
-"Invoices and receipts belong here — they are what input VAT and business "
-"expenses are read from."
-msgstr ""
-"Rechnungen und Quittungen gehören hierher — sie sind es, aus denen Vorsteuer "
-"und Betriebsausgaben gelesen werden."
-
-#: src/frontends/desktop/views/dokumente-view.ts:300
-msgid "Add receipts"
-msgstr "Belege hinzufügen"
-
-#: src/frontends/desktop/views/dokumente-view.ts:335
-#: src/frontends/desktop/views/konto-worte.ts:37
-msgid "{n} transaction"
-msgid_plural "{n} transactions"
-msgstr[0] "{n} Buchung"
-msgstr[1] "{n} Buchungen"
-
-#: src/frontends/desktop/views/dokumente-view.ts:336
-msgid "no transaction"
-msgstr "ohne Buchung"
 
 #: src/frontends/desktop/views/dokumentregel-row.ts:45
 msgid "Paperless assignment …"
@@ -9441,6 +9443,17 @@ msgstr "Prüfe, welche Paperless-Regel gegriffen hat"
 #: src/frontends/desktop/views/dokumentregel-row.ts:49
 msgid "Paperless assignment not available"
 msgstr "Paperless-Zuordnung nicht verfügbar"
+
+#: src/frontends/desktop/views/dokument-row.ts:14
+#: src/frontends/desktop/views/konto-worte.ts:37
+msgid "{n} transaction"
+msgid_plural "{n} transactions"
+msgstr[0] "{n} Buchung"
+msgstr[1] "{n} Buchungen"
+
+#: src/frontends/desktop/views/dokument-row.ts:14
+msgid "no transaction"
+msgstr "ohne Buchung"
 
 #: src/frontends/desktop/views/doppelzahlung-box.blp:19
 msgid "Refund outstanding"
@@ -9875,7 +9888,7 @@ msgstr "Rechnungen weisen keine Umsatzsteuer aus und tragen den § 19-Hinweis."
 #: src/frontends/desktop/views/einstellungen/bearbeiten-row.blp:9
 #: src/frontends/desktop/views/projekt-detail-dialog.blp:15
 #: src/frontends/desktop/views/rechnung-detail-dialog.blp:147
-#: src/frontends/desktop/views/vertrag-detail-dialog.ts:71
+#: src/frontends/desktop/views/vertrag-detail-dialog.blp:16
 msgid "Edit"
 msgstr "Bearbeiten"
 
@@ -11201,7 +11214,7 @@ msgid "Default cover letter, formal"
 msgstr "Standard-Anschreiben (Sie)"
 
 #: src/frontends/desktop/views/einstellungen/rechnungsstellung-group.blp:17
-#: src/frontends/desktop/views/vertrag-detail-dialog.ts:142
+#: src/frontends/desktop/views/vertrag-detail-dialog.blp:60
 #: src/frontends/desktop/views/vertrag-form-dialog.blp:27
 #: src/frontends/desktop/views/vertrag-labels.ts:157
 msgid "Provider"
@@ -11343,7 +11356,7 @@ msgstr "Eintrag entfernen — ändert die Einordnung bereits gebuchter Jahre"
 
 #: src/frontends/desktop/views/einstellungen/ust-group.blp:5
 #: src/frontends/desktop/views/setup-assistant.blp:319
-#: src/frontends/desktop/views/zeit-rechnung-dialog.ts:49
+#: src/frontends/desktop/views/zeit-rechnung-dialog.blp:16
 #: data/eu.jumplink.Steuererklaerung.metainfo.xml:124
 msgid "VAT"
 msgstr "Umsatzsteuer"
@@ -11466,7 +11479,7 @@ msgid "Insurance contributions {year}"
 msgstr "Vorsorgeaufwendungen {year}"
 
 #: src/frontends/desktop/views/einstellungen/vorsteuer-ohne-zahlung-group.blp:5
-#: src/frontends/desktop/views/ustva-view.ts:181
+#: src/frontends/desktop/views/ustva-quartal.blp:85
 msgid "Input VAT without payment"
 msgstr "Vorsteuer ohne Zahlung"
 
@@ -11870,6 +11883,10 @@ msgstr "Prüfung noch nicht verfügbar"
 msgid "Check plugin missing"
 msgstr "Prüf-Plugin fehlt"
 
+#: src/frontends/desktop/views/erklaerung-row.blp:6
+msgid "What is this?"
+msgstr "Was ist das?"
+
 #: src/frontends/desktop/views/erstattung-auswahl-dialog.blp:6
 msgid "Which payment does the refund belong to?"
 msgstr "Zu welcher Zahlung gehört die Erstattung?"
@@ -11937,7 +11954,7 @@ msgid "Refund assigned: {category}"
 msgstr "Erstattung zugeordnet: {category}"
 
 #: src/frontends/desktop/views/filing-event-dialog.blp:7
-#: src/frontends/desktop/views/fristen-view.ts:109
+#: src/frontends/desktop/views/fristen-view.blp:68
 msgid "Add a letter or note"
 msgstr "Schreiben oder Notiz erfassen"
 
@@ -12152,10 +12169,8 @@ msgstr "Trend: {trend}"
 #: src/frontends/desktop/views/forderungen-view.ts:65
 #: src/frontends/desktop/views/invoices-overview-view.ts:49
 #: src/frontends/desktop/views/projekt-detail-dialog.ts:138
-#: src/frontends/desktop/views/projekte-view.ts:169
-#: src/frontends/desktop/views/rechnungen-view.ts:518
-#: src/frontends/desktop/views/rechnungen-view.ts:524
-#: src/frontends/desktop/views/rechnungen-view.ts:530
+#: src/frontends/desktop/views/projekte-view.ts:136
+#: src/frontends/desktop/views/rechnungen-view.ts:425
 msgid "{n} invoice"
 msgid_plural "{n} invoices"
 msgstr[0] "{n} Rechnung"
@@ -12171,7 +12186,7 @@ msgstr "Offene Forderungen konnten nicht geladen werden"
 
 #: src/frontends/desktop/views/forderungen-view.ts:163
 #: src/frontends/desktop/views/invoices-overview-view.ts:205
-#: src/frontends/desktop/views/zeiten-view.ts:55
+#: src/frontends/desktop/views/zeit-row.ts:15
 msgid "Open"
 msgstr "Offen"
 
@@ -12256,65 +12271,28 @@ msgstr ""
 "Snapshot gebunden und verfällt automatisch, sobald sich die zugrunde "
 "liegenden Daten ändern."
 
-#: src/frontends/desktop/views/fristen-view.ts:46
-msgid "overdue"
-msgstr "überfällig"
+#: src/frontends/desktop/views/fristen-gruppe.blp:7
+msgid "More about this"
+msgstr "Mehr dazu"
 
-#: src/frontends/desktop/views/fristen-view.ts:46
-msgid "overdue by {n} day"
-msgid_plural "overdue by {n} days"
-msgstr[0] "{n} Tag überfällig"
-msgstr[1] "{n} Tage überfällig"
-
-#: src/frontends/desktop/views/fristen-view.ts:50
-msgid "no deadline"
-msgstr "ohne Frist"
-
-#: src/frontends/desktop/views/fristen-view.ts:51
-msgid "due today"
-msgstr "heute fällig"
-
-#: src/frontends/desktop/views/fristen-view.ts:52
-msgid "due tomorrow"
-msgstr "morgen fällig"
-
-#: src/frontends/desktop/views/fristen-view.ts:55
-#: src/frontends/desktop/views/rechnungen-view.ts:325
-msgid "in {n} day"
-msgid_plural "in {n} days"
-msgstr[0] "in {n} Tag"
-msgstr[1] "in {n} Tagen"
-
-#: src/frontends/desktop/views/fristen-view.ts:68
-#: src/frontends/desktop/views/fristen-view.ts:381
-msgid "Deadlines could not be loaded"
-msgstr "Fristen konnten nicht geladen werden"
-
-#: src/frontends/desktop/views/fristen-view.ts:72
-msgid "From the tax office"
-msgstr "Vom Finanzamt"
-
-#: src/frontends/desktop/views/fristen-view.ts:73
-msgid "Open tax payments"
-msgstr "Offene Steuerzahlungen"
-
-#: src/frontends/desktop/views/fristen-view.ts:74
-msgid "Upcoming tax dates"
-msgstr "Kommende Steuertermine"
-
-#: src/frontends/desktop/views/fristen-view.ts:75
-msgid "Open items"
-msgstr "Offene Posten"
-
-#: src/frontends/desktop/views/fristen-view.ts:100
-msgid "Loading deadlines …"
-msgstr "Lade Fristen …"
-
-#: src/frontends/desktop/views/fristen-view.ts:159
+#: src/frontends/desktop/views/fristen-gruppe.blp:12
 msgid "Could not be loaded"
 msgstr "Konnte nicht geladen werden"
 
-#: src/frontends/desktop/views/fristen-view.ts:171
+#: src/frontends/desktop/views/fristen-view.blp:25
+msgid "Loading deadlines …"
+msgstr "Lade Fristen …"
+
+#: src/frontends/desktop/views/fristen-view.blp:39
+#: src/frontends/desktop/views/fristen-view.ts:69
+msgid "Deadlines could not be loaded"
+msgstr "Fristen konnten nicht geladen werden"
+
+#: src/frontends/desktop/views/fristen-view.blp:62
+msgid "From the tax office"
+msgstr "Vom Finanzamt"
+
+#: src/frontends/desktop/views/fristen-view.blp:63
 msgid ""
 "Letters and notices about filed returns, and what to do differently in the "
 "next one. The end of an objection period is estimated — check the "
@@ -12324,31 +12302,15 @@ msgstr ""
 "anders machen soll. Das Ende der Einspruchsfrist ist geschätzt — bitte mit "
 "der Rechtsbehelfsbelehrung im Bescheid vergleichen."
 
-#: src/frontends/desktop/views/fristen-view.ts:179
+#: src/frontends/desktop/views/fristen-view.blp:64
 msgid "Nothing to answer or check"
 msgstr "Nichts zu beantworten oder zu prüfen"
 
-#: src/frontends/desktop/views/fristen-view.ts:202
-#: src/frontends/desktop/views/setup-assistant.blp:641
-#: src/frontends/desktop/views/transactions-view.ts:375
-#: src/frontends/desktop/widgets/ai-job-dialog.ts:135
-msgid "Done"
-msgstr "Fertig"
+#: src/frontends/desktop/views/fristen-view.blp:79
+msgid "Open tax payments"
+msgstr "Offene Steuerzahlungen"
 
-#: src/frontends/desktop/views/fristen-view.ts:223
-msgid "Marked as done"
-msgstr "Als erledigt markiert"
-
-#: src/frontends/desktop/views/fristen-view.ts:226
-#: src/frontends/desktop/views/herleitung-dialog.ts:142
-#: src/frontends/desktop/views/projekt-detail-dialog.ts:294
-#: src/frontends/desktop/views/util.ts:63
-#: src/frontends/desktop/views/vertrag-detail-dialog.ts:442
-#: src/frontends/desktop/views/vertrag-form-dialog.ts:268
-msgid "Could not save"
-msgstr "Konnte nicht speichern"
-
-#: src/frontends/desktop/views/fristen-view.ts:236
+#: src/frontends/desktop/views/fristen-view.blp:80
 msgid ""
 "Filed, but not yet recorded as paid. Amounts and dates are estimated from "
 "the rules — check them against the notice and the bank statement."
@@ -12356,15 +12318,15 @@ msgstr ""
 "Abgegeben, aber noch nicht als bezahlt erfasst. Beträge und Termine sind aus "
 "den Regeln geschätzt — gegen Bescheid und Kontoauszug prüfen."
 
-#: src/frontends/desktop/views/fristen-view.ts:244
+#: src/frontends/desktop/views/fristen-view.blp:81
 msgid "No open tax payments"
 msgstr "Keine offenen Steuerzahlungen"
 
-#: src/frontends/desktop/views/fristen-view.ts:262
-msgid "Paid"
-msgstr "Bezahlt"
+#: src/frontends/desktop/views/fristen-view.blp:85
+msgid "Upcoming tax dates"
+msgstr "Kommende Steuertermine"
 
-#: src/frontends/desktop/views/fristen-view.ts:284
+#: src/frontends/desktop/views/fristen-view.blp:86
 msgid ""
 "Standard deadlines from the entities’ master data — not yet recorded as "
 "filed."
@@ -12372,21 +12334,49 @@ msgstr ""
 "Regelfristen aus den Stammdaten der Entitäten — noch nicht als abgegeben "
 "erfasst."
 
-#: src/frontends/desktop/views/fristen-view.ts:291
+#: src/frontends/desktop/views/fristen-view.blp:87
 msgid "No upcoming tax dates"
 msgstr "Keine anstehenden Steuertermine"
 
-#: src/frontends/desktop/views/fristen-view.ts:305
-msgid "Filed"
-msgstr "Abgegeben"
+#: src/frontends/desktop/views/fristen-view.blp:91
+msgid "Open items"
+msgstr "Offene Posten"
 
-#: src/frontends/desktop/views/fristen-view.ts:325
+#: src/frontends/desktop/views/fristen-view.blp:92
 msgid "Receipts with payment status “open”."
 msgstr "Belege mit Zahlungsstatus „offen“."
 
-#: src/frontends/desktop/views/fristen-view.ts:331
+#: src/frontends/desktop/views/fristen-view.blp:93
 msgid "No open items"
 msgstr "Keine offenen Posten"
+
+#: src/frontends/desktop/views/fristen-view.ts:99
+#: src/frontends/desktop/views/setup-assistant.blp:641
+#: src/frontends/desktop/views/transactions-view.ts:325
+#: src/frontends/desktop/widgets/ai-job-dialog.ts:135
+msgid "Done"
+msgstr "Fertig"
+
+#: src/frontends/desktop/views/fristen-view.ts:111
+msgid "Paid"
+msgstr "Bezahlt"
+
+#: src/frontends/desktop/views/fristen-view.ts:121
+msgid "Filed"
+msgstr "Abgegeben"
+
+#: src/frontends/desktop/views/fristen-view.ts:149
+msgid "Marked as done"
+msgstr "Als erledigt markiert"
+
+#: src/frontends/desktop/views/fristen-view.ts:152
+#: src/frontends/desktop/views/herleitung-dialog.ts:142
+#: src/frontends/desktop/views/projekt-detail-dialog.ts:294
+#: src/frontends/desktop/views/util.ts:63
+#: src/frontends/desktop/views/vertrag-detail-dialog.ts:303
+#: src/frontends/desktop/views/vertrag-form-dialog.ts:268
+msgid "Could not save"
+msgstr "Konnte nicht speichern"
 
 #: src/frontends/desktop/views/frist-erledigen-dialog.ts:85
 msgid "Record as filed"
@@ -12450,6 +12440,35 @@ msgstr "Als abgegeben erfasst"
 #: src/frontends/desktop/views/frist-erledigen-dialog.ts:134
 msgid "Recorded as paid"
 msgstr "Als bezahlt erfasst"
+
+#: src/frontends/desktop/views/frist-row.ts:21
+msgid "overdue"
+msgstr "überfällig"
+
+#: src/frontends/desktop/views/frist-row.ts:21
+msgid "overdue by {n} day"
+msgid_plural "overdue by {n} days"
+msgstr[0] "{n} Tag überfällig"
+msgstr[1] "{n} Tage überfällig"
+
+#: src/frontends/desktop/views/frist-row.ts:24
+msgid "no deadline"
+msgstr "ohne Frist"
+
+#: src/frontends/desktop/views/frist-row.ts:25
+msgid "due today"
+msgstr "heute fällig"
+
+#: src/frontends/desktop/views/frist-row.ts:26
+msgid "due tomorrow"
+msgstr "morgen fällig"
+
+#: src/frontends/desktop/views/frist-row.ts:29
+#: src/frontends/desktop/views/wiederkehrend-row.ts:30
+msgid "in {n} day"
+msgid_plural "in {n} days"
+msgstr[0] "in {n} Tag"
+msgstr[1] "in {n} Tagen"
 
 #: src/frontends/desktop/views/gegenpruefung-row.ts:29
 msgid "expected {amount} €"
@@ -12538,7 +12557,7 @@ msgid "Composition"
 msgstr "Zusammensetzung"
 
 #: src/frontends/desktop/views/herleitung-inhalt.blp:68
-#: src/frontends/desktop/views/vertrag-detail-dialog.ts:255
+#: src/frontends/desktop/views/vertrag-detail-dialog.blp:125
 msgid "Bookings"
 msgstr "Buchungen"
 
@@ -12603,7 +12622,7 @@ msgid "Not checkable"
 msgstr "Nicht prüfbar"
 
 #: src/frontends/desktop/views/hinweis-details.ts:77
-#: src/frontends/desktop/views/offene-belege-view.ts:178
+#: src/frontends/desktop/views/offene-belege-view.ts:167
 msgid "and {n} more"
 msgid_plural "and {n} more"
 msgstr[0] "und {n} weitere"
@@ -12644,9 +12663,9 @@ msgstr "Einnahmen und Ausgaben"
 
 #: src/frontends/desktop/views/home-view.blp:108
 #: src/frontends/desktop/views/home-view.ts:190
-#: src/frontends/desktop/views/steuer-view.blp:66
-#: src/frontends/desktop/views/transactions-view.ts:61
-#: src/frontends/desktop/views/transactions-view.ts:212
+#: src/frontends/desktop/views/steuer-view.blp:144
+#: src/frontends/desktop/views/transactions-view.ts:64
+#: src/frontends/desktop/views/transactions-view.ts:231
 msgid "Expenses"
 msgstr "Ausgaben"
 
@@ -12663,8 +12682,8 @@ msgid "Liquidity"
 msgstr "Liquidität"
 
 #: src/frontends/desktop/views/home-view.ts:179
-#: src/frontends/desktop/views/transactions-view.ts:211
-#: src/frontends/desktop/views/transactions-view.ts:212
+#: src/frontends/desktop/views/transactions-view.ts:230
+#: src/frontends/desktop/views/transactions-view.ts:231
 msgid "net {year}"
 msgstr "netto {year}"
 
@@ -12723,7 +12742,7 @@ msgid "Could not load the invoice"
 msgstr "Rechnung nicht ladbar"
 
 #: src/frontends/desktop/views/invoices-overview-view.blp:22
-#: src/frontends/desktop/views/rechnungen-view.blp:35
+#: src/frontends/desktop/views/rechnungen-view.blp:34
 msgid "Loading invoices …"
 msgstr "Lade Rechnungen …"
 
@@ -12732,7 +12751,7 @@ msgid "Issued invoices"
 msgstr "Ausgestellte Rechnungen"
 
 #: src/frontends/desktop/views/invoices-overview-view.blp:61
-#: src/frontends/desktop/views/rechnungen-view.ts:428
+#: src/frontends/desktop/views/rechnungen-view.blp:158
 msgid "Invoices not available"
 msgstr "Rechnungen nicht verfügbar"
 
@@ -12786,7 +12805,7 @@ msgid "{n} h"
 msgstr "{n} Std."
 
 #: src/frontends/desktop/views/invoices-overview-view.ts:51
-#: src/frontends/desktop/views/rechnungen-view.ts:320
+#: src/frontends/desktop/views/wiederkehrend-row.ts:29
 msgid "{n} day overdue"
 msgid_plural "{n} days overdue"
 msgstr[0] "seit {n} Tag"
@@ -12809,7 +12828,7 @@ msgid "sent on {date}"
 msgstr "gesendet am {date}"
 
 #: src/frontends/desktop/views/invoices-overview-view.ts:67
-#: src/frontends/desktop/views/rechnungen-view.ts:689
+#: src/frontends/desktop/views/rechnung-row.ts:57
 msgid "issued {date}"
 msgstr "ausgestellt {date}"
 
@@ -12863,51 +12882,7 @@ msgstr[1] "{n} Zeiteinträge"
 msgid "Loading contacts …"
 msgstr "Lade Kontakte …"
 
-#: src/frontends/desktop/views/kontakte-view.blp:85
-msgid "All contacts"
-msgstr "Alle Kontakte"
-
-#: src/frontends/desktop/views/kontakte-view.ts:41
-#: src/frontends/desktop/views/kontakt-form-dialog.blp:35
-msgid "Company"
-msgstr "Firma"
-
-#: src/frontends/desktop/views/kontakte-view.ts:42
-#: src/frontends/desktop/views/kontakt-form-dialog.blp:36
-msgid "Individual"
-msgstr "Person"
-
-#: src/frontends/desktop/views/kontakte-view.ts:43
-#: src/frontends/desktop/views/kontakt-form-dialog.blp:37
-msgid "Freelancer"
-msgstr "Freiberuflich"
-
-#: src/frontends/desktop/views/kontakte-view.ts:44
-#: src/frontends/desktop/views/kontakt-form-dialog.blp:38
-msgid "Organisation"
-msgstr "Organisation"
-
-#: src/frontends/desktop/views/kontakte-view.ts:52
-#: src/frontends/desktop/views/rechnungen-view.ts:83
-#: src/frontends/desktop/views/tab-hub.ts:226
-#: src/frontends/desktop/views/transactions-view.ts:59
-#: src/frontends/desktop/views/vertraege-view.ts:63
-msgid "All"
-msgstr "Alle"
-
-#: src/frontends/desktop/views/kontakte-view.ts:53
-msgid "Customers"
-msgstr "Kunden"
-
-#: src/frontends/desktop/views/kontakte-view.ts:54
-msgid "Suppliers"
-msgstr "Lieferanten"
-
-#: src/frontends/desktop/views/kontakte-view.ts:133
-msgid "Contacts could not be loaded"
-msgstr "Kontakte konnten nicht geladen werden"
-
-#: src/frontends/desktop/views/kontakte-view.ts:181
+#: src/frontends/desktop/views/kontakte-view.blp:72
 msgid ""
 "The shared master data for customers (invoices → Qonto) and suppliers/"
 "correspondents (receipts → Paperless). “Import” pulls existing records from "
@@ -12917,115 +12892,121 @@ msgstr ""
 "Korrespondenten (Belege → Paperless). „Importieren“ holt vorhandene "
 "Datensätze aus den verbundenen Diensten und verknüpft sie."
 
-#: src/frontends/desktop/views/kontakte-view.ts:190
-#: src/frontends/desktop/views/projekte-view.ts:131
-msgid "{n} in total"
-msgstr "{n} gesamt"
+#: src/frontends/desktop/views/kontakte-view.blp:81
+msgid "All contacts"
+msgstr "Alle Kontakte"
 
-#: src/frontends/desktop/views/kontakte-view.ts:191
-msgid "{customers} customers · {suppliers} suppliers"
-msgstr "{customers} Kunden · {suppliers} Lieferanten"
+#: src/frontends/desktop/views/kontakte-view.blp:98
+msgid "＋ Add a contact"
+msgstr "＋ Kontakt hinzufügen"
 
-#: src/frontends/desktop/views/kontakte-view.ts:208
+#: src/frontends/desktop/views/kontakte-view.blp:106
+msgid "Import and link customers from Qonto and correspondents from Paperless"
+msgstr ""
+"Kunden aus Qonto und Korrespondenten aus Paperless importieren und verknüpfen"
+
+#: src/frontends/desktop/views/kontakte-view.blp:111
+#: src/frontends/desktop/views/kontakte-view.ts:187
+#: src/frontends/desktop/views/kontakte-view.ts:239
+msgid "Import"
+msgstr "Importieren"
+
+#: src/frontends/desktop/views/kontakte-view.blp:121
 msgid "No contacts yet"
 msgstr "Noch keine Kontakte"
 
-#: src/frontends/desktop/views/kontakte-view.ts:210
+#: src/frontends/desktop/views/kontakte-view.blp:122
 msgid ""
 "Customers and suppliers live here — they fill in invoices and match receipts."
 msgstr ""
 "Kunden und Lieferanten stehen hier — sie füllen Rechnungen aus und ordnen "
 "Belege zu."
 
-#: src/frontends/desktop/views/kontakte-view.ts:212
+#: src/frontends/desktop/views/kontakte-view.blp:126
 msgid "Create a contact"
 msgstr "Kontakt anlegen"
 
-#: src/frontends/desktop/views/kontakte-view.ts:216
-#: src/frontends/desktop/views/transactions-view.ts:324
+#: src/frontends/desktop/views/kontakte-view.blp:140
+#: src/frontends/desktop/views/transactions-view.blp:115
 msgid "Nothing found"
 msgstr "Nichts gefunden"
 
-#: src/frontends/desktop/views/kontakte-view.ts:217
+#: src/frontends/desktop/views/kontakte-view.blp:141
 msgid "No contact matches the search and the filter."
 msgstr "Kein Kontakt passt auf Suche und Filter."
 
-#: src/frontends/desktop/views/kontakte-view.ts:234
+#: src/frontends/desktop/views/kontakte-view.ts:40
+#: src/frontends/desktop/views/rechnungen-view.ts:64
+#: src/frontends/desktop/views/tab-hub.ts:226
+#: src/frontends/desktop/views/transactions-view.ts:62
+#: src/frontends/desktop/views/vertraege-view.ts:51
+msgid "All"
+msgstr "Alle"
+
+#: src/frontends/desktop/views/kontakte-view.ts:41
+msgid "Customers"
+msgstr "Kunden"
+
+#: src/frontends/desktop/views/kontakte-view.ts:42
+msgid "Suppliers"
+msgstr "Lieferanten"
+
+#: src/frontends/desktop/views/kontakte-view.ts:117
+msgid "Contacts could not be loaded"
+msgstr "Kontakte konnten nicht geladen werden"
+
+#: src/frontends/desktop/views/kontakte-view.ts:174
+#: src/frontends/desktop/views/projekte-view.ts:114
+msgid "{n} in total"
+msgstr "{n} gesamt"
+
+#: src/frontends/desktop/views/kontakte-view.ts:176
+msgid "{customers} customers · {suppliers} suppliers"
+msgstr "{customers} Kunden · {suppliers} Lieferanten"
+
+#: src/frontends/desktop/views/kontakte-view.ts:186
 msgid "Add a contact"
 msgstr "Kontakt hinzufügen"
 
-#: src/frontends/desktop/views/kontakte-view.ts:235
-#: src/frontends/desktop/views/kontakte-view.ts:248
-#: src/frontends/desktop/views/kontakte-view.ts:355
-msgid "Import"
-msgstr "Importieren"
-
-#: src/frontends/desktop/views/kontakte-view.ts:243
-msgid "＋ Add a contact"
-msgstr "＋ Kontakt hinzufügen"
-
-#: src/frontends/desktop/views/kontakte-view.ts:249
-msgid "Import and link customers from Qonto and correspondents from Paperless"
-msgstr ""
-"Kunden aus Qonto und Korrespondenten aus Paperless importieren und verknüpfen"
-
-#: src/frontends/desktop/views/kontakte-view.ts:265
-msgid "VAT ID {number}"
-msgstr "USt-IdNr. {number}"
-
-#: src/frontends/desktop/views/kontakte-view.ts:293
-msgid "{amount} open"
-msgstr "{amount} offen"
-
-#: src/frontends/desktop/views/kontakte-view.ts:299
-#: src/frontends/desktop/views/kontakt-form-dialog.blp:48
-#: src/frontends/desktop/views/projekt-form-dialog.blp:15
-#: src/frontends/desktop/views/rechnung-form-dialog.blp:19
-#: src/frontends/desktop/views/wiederkehrend-dialog.blp:25
-#: src/frontends/desktop/views/wiederkehrend-dialog.blp:28
-#: src/frontends/desktop/views/wiederkehrend-dialog.ts:229
-msgid "Customer"
-msgstr "Kunde"
-
-#: src/frontends/desktop/views/kontakte-view.ts:326
+#: src/frontends/desktop/views/kontakte-view.ts:210
 msgid "Delete contact"
 msgstr "Kontakt löschen"
 
-#: src/frontends/desktop/views/kontakte-view.ts:327
+#: src/frontends/desktop/views/kontakte-view.ts:211
 msgid ""
 "Really delete “{name}”? The links to Qonto/Paperless are lost locally only."
 msgstr ""
 "„{name}“ wirklich löschen? Verknüpfungen zu Qonto/Paperless gehen dabei nur "
 "lokal verloren."
 
-#: src/frontends/desktop/views/kontakte-view.ts:336
+#: src/frontends/desktop/views/kontakte-view.ts:220
 msgid "Contact deleted"
 msgstr "Kontakt gelöscht"
 
-#: src/frontends/desktop/views/kontakte-view.ts:339
-#: src/frontends/desktop/views/projekte-view.ts:229
+#: src/frontends/desktop/views/kontakte-view.ts:223
+#: src/frontends/desktop/views/projekte-view.ts:175
 #: src/frontends/desktop/views/rechnung-detail-dialog.ts:281
 msgid "Deleting failed"
 msgstr "Löschen fehlgeschlagen"
 
-#: src/frontends/desktop/views/kontakte-view.ts:347
+#: src/frontends/desktop/views/kontakte-view.ts:231
 msgid "Importing …"
 msgstr "Importiere …"
 
-#: src/frontends/desktop/views/kontakte-view.ts:356
+#: src/frontends/desktop/views/kontakte-view.ts:236
 #: src/frontends/desktop/views/konto-datei-page.ts:84
 msgid "Import failed: {error}"
 msgstr "Import fehlgeschlagen: {error}"
 
-#: src/frontends/desktop/views/kontakte-view.ts:361
+#: src/frontends/desktop/views/kontakte-view.ts:244
 msgid "No connected services — nothing to import."
 msgstr "Keine verbundenen Dienste — nichts zu importieren."
 
-#: src/frontends/desktop/views/kontakte-view.ts:365
+#: src/frontends/desktop/views/kontakte-view.ts:248
 msgid "{source}: error"
 msgstr "{source}: Fehler"
 
-#: src/frontends/desktop/views/kontakte-view.ts:366
+#: src/frontends/desktop/views/kontakte-view.ts:249
 msgid "{source}: {imported} new · {linked} linked · {matched} known"
 msgstr "{source}: {imported} neu · {linked} verknüpft · {matched} bekannt"
 
@@ -13045,9 +13026,39 @@ msgstr "Nachname"
 msgid "VAT ID"
 msgstr "USt-IdNr."
 
+#: src/frontends/desktop/views/kontakt-form-dialog.blp:35
+#: src/frontends/desktop/views/kontakt-row.ts:18
+msgid "Company"
+msgstr "Firma"
+
+#: src/frontends/desktop/views/kontakt-form-dialog.blp:36
+#: src/frontends/desktop/views/kontakt-row.ts:19
+msgid "Individual"
+msgstr "Person"
+
+#: src/frontends/desktop/views/kontakt-form-dialog.blp:37
+#: src/frontends/desktop/views/kontakt-row.ts:20
+msgid "Freelancer"
+msgstr "Freiberuflich"
+
+#: src/frontends/desktop/views/kontakt-form-dialog.blp:38
+#: src/frontends/desktop/views/kontakt-row.ts:21
+msgid "Organisation"
+msgstr "Organisation"
+
 #: src/frontends/desktop/views/kontakt-form-dialog.blp:45
 msgid "Roles"
 msgstr "Rollen"
+
+#: src/frontends/desktop/views/kontakt-form-dialog.blp:48
+#: src/frontends/desktop/views/kontakt-row.blp:36
+#: src/frontends/desktop/views/projekt-form-dialog.blp:15
+#: src/frontends/desktop/views/rechnung-form-dialog.blp:19
+#: src/frontends/desktop/views/wiederkehrend-dialog.blp:25
+#: src/frontends/desktop/views/wiederkehrend-dialog.blp:28
+#: src/frontends/desktop/views/wiederkehrend-dialog.ts:229
+msgid "Customer"
+msgstr "Kunde"
 
 #: src/frontends/desktop/views/kontakt-form-dialog.blp:49
 msgid "Invoices → Qonto"
@@ -13078,6 +13089,14 @@ msgstr "Kontakt angelegt"
 #: src/frontends/desktop/views/rechnung-form-dialog.ts:361
 msgid "Saving failed"
 msgstr "Speichern fehlgeschlagen"
+
+#: src/frontends/desktop/views/kontakt-row.ts:58
+msgid "VAT ID {number}"
+msgstr "USt-IdNr. {number}"
+
+#: src/frontends/desktop/views/kontakt-row.ts:66
+msgid "{amount} open"
+msgstr "{amount} offen"
 
 #: src/frontends/desktop/views/konten-view.blp:21
 msgid "Loading accounts …"
@@ -13332,7 +13351,7 @@ msgstr "Nur Vorschau — nichts wurde gespeichert."
 
 #. TRANSLATORS: Tooltip on the headerbar button holding a page's secondary actions
 #: src/frontends/desktop/views/konto-karte.blp:88
-#: src/frontends/desktop/widgets/responsive.ts:259
+#: src/frontends/desktop/widgets/responsive.ts:190
 #: src/frontends/desktop/window.blp:235
 msgid "More actions"
 msgstr "Weitere Aktionen"
@@ -13738,7 +13757,7 @@ msgid "to {recipients}"
 msgstr "an {recipients}"
 
 #: src/frontends/desktop/views/mailverlauf-group.ts:29
-#: src/frontends/desktop/views/rechnungen-view.ts:699
+#: src/frontends/desktop/views/rechnung-row.ts:28
 #: src/frontends/desktop/views/rechnung-versand-dialog.ts:194
 msgid "sent"
 msgstr "gesendet"
@@ -13787,76 +13806,92 @@ msgstr ""
 msgid "Looking for missing receipts …"
 msgstr "Suche fehlende Belege …"
 
-#: src/frontends/desktop/views/offene-belege-view.ts:54
-#: src/frontends/desktop/views/offene-belege-view.ts:181
+#: src/frontends/desktop/views/offene-belege-view.blp:56
+#: src/frontends/desktop/views/offene-belege-view.ts:170
 msgid "Match automatically"
 msgstr "Automatisch zuordnen"
 
-#: src/frontends/desktop/views/offene-belege-view.ts:65
+#: src/frontends/desktop/views/offene-belege-view.blp:62
+msgid "No missing receipts"
+msgstr "Keine fehlenden Belege"
+
+#: src/frontends/desktop/views/offene-belege-view.ts:71
 msgid "Could not determine the missing receipts"
 msgstr "Offene Belege konnten nicht ermittelt werden"
 
-#: src/frontends/desktop/views/offene-belege-view.ts:76
+#: src/frontends/desktop/views/offene-belege-view.ts:84
 msgid "{n} transaction with input VAT but no receipt · {amount} affected"
 msgid_plural ""
 "{n} transactions with input VAT but no receipt · {amount} affected"
 msgstr[0] "{n} Buchung mit Vorsteuer ohne Beleg · {amount} betroffen"
 msgstr[1] "{n} Buchungen mit Vorsteuer ohne Beleg · {amount} betroffen"
 
-#: src/frontends/desktop/views/offene-belege-view.ts:109
-msgid "No missing receipts"
-msgstr "Keine fehlenden Belege"
-
-#: src/frontends/desktop/views/offene-belege-view.ts:110
+#: src/frontends/desktop/views/offene-belege-view.ts:95
 msgid "Every expense with input VAT in {year} is linked to a receipt."
 msgstr "Alle Vorsteuer-Ausgaben in {year} sind mit einem Beleg verknüpft."
 
-#: src/frontends/desktop/views/offene-belege-view.ts:122
+#: src/frontends/desktop/views/offene-belege-view.ts:116
 msgid "{n} open · {amount} input VAT"
 msgstr "{n} offen · {amount} Vorsteuer"
 
-#: src/frontends/desktop/views/offene-belege-view.ts:162
+#: src/frontends/desktop/views/offene-belege-view.ts:151
 msgid "Looking for unambiguous matches …"
 msgstr "Suche eindeutige Treffer …"
 
-#: src/frontends/desktop/views/offene-belege-view.ts:165
+#: src/frontends/desktop/views/offene-belege-view.ts:154
 msgid "No unambiguous matches — please match by hand."
 msgstr "Keine eindeutigen Treffer — bitte manuell zuordnen."
 
-#: src/frontends/desktop/views/offene-belege-view.ts:185
+#: src/frontends/desktop/views/offene-belege-view.ts:174
 msgid "{n} unambiguous match will be linked:"
 msgid_plural "{n} unambiguous matches will be linked:"
 msgstr[0] "{n} eindeutiger Treffer wird verknüpft:"
 msgstr[1] "{n} eindeutige Treffer werden verknüpft:"
 
-#: src/frontends/desktop/views/offene-belege-view.ts:195
+#: src/frontends/desktop/views/offene-belege-view.ts:184
 msgid "{n} transaction remains for manual review."
 msgid_plural "{n} transactions remain for manual review."
 msgstr[0] "{n} Buchung bleibt zur Handprüfung."
 msgstr[1] "{n} Buchungen bleiben zur Handprüfung."
 
-#: src/frontends/desktop/views/offene-belege-view.ts:202
-#: src/frontends/desktop/views/vertrag-detail-dialog.ts:311
+#: src/frontends/desktop/views/offene-belege-view.ts:191
+#: src/frontends/desktop/views/vertrag-kandidat-row.blp:42
 msgid "Link"
 msgstr "Zuordnen"
 
-#: src/frontends/desktop/views/offene-belege-view.ts:207
+#: src/frontends/desktop/views/offene-belege-view.ts:196
 msgid "Not every link succeeded"
 msgstr "Nicht alle Verknüpfungen gelangen"
 
-#: src/frontends/desktop/views/offene-belege-view.ts:213
+#: src/frontends/desktop/views/offene-belege-view.ts:202
 msgid "{n} receipt linked"
 msgid_plural "{n} receipts linked"
 msgstr[0] "{n} Beleg verknüpft"
 msgstr[1] "{n} Belege verknüpft"
 
-#: src/frontends/desktop/views/offene-belege-view.ts:218
+#: src/frontends/desktop/views/offene-belege-view.ts:207
 msgid "Undo incomplete"
 msgstr "Rückgängig unvollständig"
 
-#: src/frontends/desktop/views/offene-belege-view.ts:230
+#: src/frontends/desktop/views/offene-belege-view.ts:219
 msgid "Matching failed"
 msgstr "Abgleich fehlgeschlagen"
+
+#: src/frontends/desktop/views/offene-zeit-row.blp:19
+#: src/frontends/desktop/views/rechnung-dateien.ts:26
+#: src/frontends/desktop/views/rechnung-detail-dialog.ts:143
+#: src/frontends/desktop/views/rechnung-row.ts:53
+#: data/eu.jumplink.Steuererklaerung.metainfo.xml:125
+msgid "Invoice"
+msgstr "Rechnung"
+
+#: src/frontends/desktop/views/offene-zeit-row.blp:20
+msgid "Create an invoice draft from this time"
+msgstr "Rechnungsentwurf aus diesen Zeiten erzeugen"
+
+#: src/frontends/desktop/views/offene-zeit-row.blp:27
+msgid "Customer missing"
+msgstr "Kunde fehlt"
 
 #: src/frontends/desktop/views/pairing-dialogs.ts:35
 msgid "Pair a device"
@@ -13957,7 +13992,7 @@ msgstr "Gesichert. Die Daten kommen im Hintergrund an."
 #: src/frontends/desktop/views/rechnung-projekt-group.blp:9
 #: src/frontends/desktop/views/tx-detail-dialog.blp:110
 #: src/frontends/desktop/views/wiederkehrend-dialog.blp:36
-#: src/frontends/desktop/views/zeit-projekt-dialog.ts:35
+#: src/frontends/desktop/views/zeit-projekt-dialog.blp:11
 msgid "Project"
 msgstr "Projekt"
 
@@ -13975,12 +14010,12 @@ msgstr "Umsatz"
 
 #: src/frontends/desktop/views/projekt-detail-dialog.blp:33
 #: src/frontends/desktop/views/projekt-detail-dialog.blp:47
-#: src/frontends/desktop/views/vertrag-detail-dialog.ts:129
+#: src/frontends/desktop/views/vertrag-detail-dialog.blp:46
 msgid "Costs"
 msgstr "Kosten"
 
 #: src/frontends/desktop/views/projekt-detail-dialog.blp:37
-#: src/frontends/desktop/views/zeit-rechnung-dialog.ts:57
+#: src/frontends/desktop/views/zeit-rechnung-dialog.blp:44
 msgid "Result"
 msgstr "Ergebnis"
 
@@ -14103,7 +14138,7 @@ msgid "Remove rule: {pattern}"
 msgstr "Regel entfernen: {pattern}"
 
 #: src/frontends/desktop/views/projekt-detail-dialog.ts:246
-#: src/frontends/desktop/views/transactions-view.ts:409
+#: src/frontends/desktop/views/transactions-view.ts:362
 #: src/frontends/desktop/views/tx-detail-dialog.ts:391
 msgid "Assignment taken back"
 msgstr "Zuordnung zurückgenommen"
@@ -14137,15 +14172,7 @@ msgstr "Diese Regel gab es schon"
 msgid "Loading projects …"
 msgstr "Lade Projekte …"
 
-#: src/frontends/desktop/views/projekte-view.blp:57
-msgid "All projects"
-msgstr "Alle Projekte"
-
-#: src/frontends/desktop/views/projekte-view.ts:91
-msgid "Projects could not be loaded"
-msgstr "Projekte konnten nicht geladen werden"
-
-#: src/frontends/desktop/views/projekte-view.ts:122
+#: src/frontends/desktop/views/projekte-view.blp:58
 msgid ""
 "A project bundles a customer, their domains and the contact person for the "
 "cover letter. Several recurring invoices can belong to the same project. "
@@ -14155,51 +14182,55 @@ msgstr ""
 "Anschreiben. Mehrere wiederkehrende Rechnungen können zum selben Projekt "
 "gehören. Projekte sind freiwillig."
 
-#: src/frontends/desktop/views/projekte-view.ts:132
-msgid "{n} assigned recurring invoices"
-msgstr "{n} zugeordnete wiederkehrende Rechnungen"
+#: src/frontends/desktop/views/projekte-view.blp:65
+msgid "All projects"
+msgstr "Alle Projekte"
 
-#: src/frontends/desktop/views/projekte-view.ts:140
+#: src/frontends/desktop/views/projekte-view.blp:77
 msgid "＋ Add a project"
 msgstr "＋ Projekt hinzufügen"
 
-#: src/frontends/desktop/views/projekte-view.ts:151
+#: src/frontends/desktop/views/projekte-view.blp:86
 msgid "No projects yet"
 msgstr "Noch keine Projekte"
 
-#: src/frontends/desktop/views/projekte-view.ts:152
+#: src/frontends/desktop/views/projekte-view.blp:87
 msgid ""
 "A project belongs to a customer and sets who the cover letter addresses."
 msgstr ""
 "Ein Projekt gehört zu einem Kunden und legt fest, wer im Anschreiben "
 "angesprochen wird."
 
-#: src/frontends/desktop/views/projekte-view.ts:153
+#: src/frontends/desktop/views/projekte-view.blp:91
 msgid "Create a project"
 msgstr "Projekt anlegen"
 
-#: src/frontends/desktop/views/projekte-view.ts:167
+#: src/frontends/desktop/views/projekte-view.ts:93
+msgid "Projects could not be loaded"
+msgstr "Projekte konnten nicht geladen werden"
+
+#: src/frontends/desktop/views/projekte-view.ts:115
+msgid "{n} assigned recurring invoices"
+msgstr "{n} zugeordnete wiederkehrende Rechnungen"
+
+#: src/frontends/desktop/views/projekte-view.ts:133
 msgid "Contact {id} is missing"
 msgstr "Kontakt {id} fehlt"
 
-#: src/frontends/desktop/views/projekte-view.ts:170
+#: src/frontends/desktop/views/projekte-view.ts:138
 msgid "Result {year}: {amount}"
 msgstr "Ergebnis {year}: {amount}"
 
-#: src/frontends/desktop/views/projekte-view.ts:187
-msgid "Salutation: {name}"
-msgstr "Anrede: {name}"
-
-#: src/frontends/desktop/views/projekte-view.ts:218
+#: src/frontends/desktop/views/projekte-view.ts:164
 msgid "Delete project"
 msgstr "Projekt löschen"
 
-#: src/frontends/desktop/views/projekte-view.ts:219
+#: src/frontends/desktop/views/projekte-view.ts:165
 msgid "Really delete “{name}”? Times already recorded keep their name."
 msgstr ""
 "„{name}“ wirklich löschen? Bereits erfasste Zeiten behalten ihren Namen."
 
-#: src/frontends/desktop/views/projekte-view.ts:226
+#: src/frontends/desktop/views/projekte-view.ts:172
 msgid "Project deleted"
 msgstr "Projekt gelöscht"
 
@@ -14273,9 +14304,12 @@ msgstr "Projekt aktualisiert"
 msgid "Project created"
 msgstr "Projekt angelegt"
 
+#: src/frontends/desktop/views/projekt-row.ts:38
+msgid "Salutation: {name}"
+msgstr "Anrede: {name}"
+
 #: src/frontends/desktop/views/projekt-zuordnen-dialog.blp:6
-#: src/frontends/desktop/views/transactions-view.ts:369
-#: src/frontends/desktop/views/transactions-view.ts:388
+#: src/frontends/desktop/views/transactions-view.ts:331
 #: src/frontends/desktop/views/tx-detail-dialog.blp:114
 msgid "Assign to project"
 msgstr "Projekt zuordnen"
@@ -14322,7 +14356,7 @@ msgstr ""
 #: src/frontends/desktop/views/rechnung-form-dialog.ts:139
 #: src/frontends/desktop/views/rechnung-projekt-group.ts:21
 #: src/frontends/desktop/views/tx-detail-dialog.blp:121
-#: src/frontends/desktop/views/zeiten-view.ts:186
+#: src/frontends/desktop/views/zeiten-view.ts:178
 msgid "No project"
 msgstr "Kein Projekt"
 
@@ -14386,6 +14420,65 @@ msgstr "{n} übersprungen"
 msgid "{form} check sheet"
 msgstr "{form}-Prüfblatt"
 
+#: src/frontends/desktop/views/pruefen-detail.blp:11
+msgctxt "reviewed item"
+msgid "Done"
+msgstr "Erledigt"
+
+#: src/frontends/desktop/views/pruefen-detail.blp:37
+msgid "All details"
+msgstr "Alle Details"
+
+#: src/frontends/desktop/views/pruefen-detail.blp:46
+#: src/frontends/desktop/views/tab-hub.ts:227
+msgid "To review"
+msgstr "Zu prüfen"
+
+#: src/frontends/desktop/views/pruefen-detail.blp:68
+msgid "No rule and no receipt"
+msgstr "Keine Regel und kein Beleg"
+
+#: src/frontends/desktop/views/pruefen-detail.blp:69
+msgid ""
+"Neither a receipt nor a rule classifies this transaction — please mark it as "
+"a transfer."
+msgstr ""
+"Weder ein Beleg noch eine Regel ordnet diese Buchung ein — bitte umbuchen."
+
+#: src/frontends/desktop/views/pruefen-detail.blp:104
+msgid "Previous transaction (←)"
+msgstr "Vorherige Buchung (←)"
+
+#: src/frontends/desktop/views/pruefen-detail.blp:110
+msgid "Next transaction (→)"
+msgstr "Nächste Buchung (→)"
+
+#: src/frontends/desktop/views/pruefen-detail.blp:116
+#: src/frontends/desktop/views/tx-detail-dialog.blp:53
+#: src/frontends/desktop/views/umbuchen-dialog.blp:6
+msgid "Mark as transfer"
+msgstr "Umbuchen"
+
+#: src/frontends/desktop/views/pruefen-detail.blp:148
+msgid "All reviewed"
+msgstr "Alles geprüft"
+
+#: src/frontends/desktop/views/pruefen-detail.blp:156
+msgid "All transactions"
+msgstr "Alle Buchungen"
+
+#: src/frontends/desktop/views/pruefen-detail.ts:86
+msgid "{origin} — only a guess, not recognised by the counterparty"
+msgstr "{origin} — nur geraten, nicht über die Gegenseite erkannt"
+
+#: src/frontends/desktop/views/pruefen-detail.ts:90
+msgid "Without a category there is nothing to confirm"
+msgstr "Ohne Kategorie gibt es nichts zu bestätigen"
+
+#: src/frontends/desktop/views/pruefen-row.ts:36
+msgid "Mark for “Rule from selection”: {name} · {date}"
+msgstr "Für „Regel aus Auswahl\" markieren: {name} · {date}"
+
 #: src/frontends/desktop/views/rechnung-bezahlt-dialog.blp:6
 #: src/frontends/desktop/views/rechnung-detail-dialog.blp:177
 msgid "Mark as paid"
@@ -14413,17 +14506,9 @@ msgstr "Rechnung als bezahlt markiert"
 msgid "Failed"
 msgstr "Fehlgeschlagen"
 
-#: src/frontends/desktop/views/rechnung-dateien.ts:26
-#: src/frontends/desktop/views/rechnung-detail-dialog.ts:143
-#: src/frontends/desktop/views/rechnungen-view.ts:686
-#: src/frontends/desktop/views/zeiten-view.ts:321
-#: data/eu.jumplink.Steuererklaerung.metainfo.xml:125
-msgid "Invoice"
-msgstr "Rechnung"
-
 #: src/frontends/desktop/views/rechnung-dateien.ts:29
 #: src/frontends/desktop/views/steuer-formular-row.ts:39
-#: src/frontends/desktop/views/steuer-view.ts:384
+#: src/frontends/desktop/views/steuer-view.ts:299
 msgid "PDF not available"
 msgstr "PDF nicht verfügbar"
 
@@ -14584,64 +14669,19 @@ msgstr "Stornorechnung erstellt"
 msgid "Cancelling failed"
 msgstr "Stornieren fehlgeschlagen"
 
-#: src/frontends/desktop/views/rechnungen-view.blp:53
+#: src/frontends/desktop/views/rechnungen-view.blp:52
 msgid "No Qonto account"
 msgstr "Kein Qonto-Konto"
 
-#: src/frontends/desktop/views/rechnungen-view.blp:80
+#: src/frontends/desktop/views/rechnungen-view.blp:77
 msgid "Recurring invoices"
 msgstr "Wiederkehrende Rechnungen"
 
-#: src/frontends/desktop/views/rechnungen-view.blp:94
-msgid "All invoices"
-msgstr "Alle Rechnungen"
-
-#: src/frontends/desktop/views/rechnungen-view.ts:65
-msgctxt "recurring status"
-msgid "overdue"
-msgstr "überfällig"
-
-#: src/frontends/desktop/views/rechnungen-view.ts:66
-msgctxt "recurring status"
-msgid "due soon"
-msgstr "bald fällig"
-
-#: src/frontends/desktop/views/rechnungen-view.ts:67
-msgctxt "recurring status"
-msgid "planned"
-msgstr "geplant"
-
-#: src/frontends/desktop/views/rechnungen-view.ts:68
-msgctxt "recurring status"
-msgid "paused"
-msgstr "pausiert"
-
-#: src/frontends/desktop/views/rechnungen-view.ts:69
-msgctxt "recurring status"
-msgid "cancelled"
-msgstr "storniert"
-
-#: src/frontends/desktop/views/rechnungen-view.ts:84
-msgid "Drafts"
-msgstr "Entwürfe"
-
-#: src/frontends/desktop/views/rechnungen-view.ts:219
-msgid "Invoices could not be loaded"
-msgstr "Rechnungen konnten nicht geladen werden"
-
-#: src/frontends/desktop/views/rechnungen-view.ts:246
-msgid "{overdue} overdue · {soon} due soon · {total} total"
-msgstr "{overdue} überfällig · {soon} bald fällig · {total} gesamt"
-
-#: src/frontends/desktop/views/rechnungen-view.ts:251
-msgid "none recorded"
-msgstr "keine erfasst"
-
-#: src/frontends/desktop/views/rechnungen-view.ts:257
+#: src/frontends/desktop/views/rechnungen-view.blp:81
 msgid "No recurring invoices"
 msgstr "Keine wiederkehrenden Rechnungen"
 
-#: src/frontends/desktop/views/rechnungen-view.ts:259
+#: src/frontends/desktop/views/rechnungen-view.blp:82
 msgid ""
 "What is billed the same every year or month — hosting, maintenance, rent — "
 "is set up here once and then reminds you by itself."
@@ -14649,89 +14689,110 @@ msgstr ""
 "Was jedes Jahr oder jeden Monat gleich abgerechnet wird — Hosting, Wartung, "
 "Miete — steht hier einmal und erinnert dann von selbst."
 
-#: src/frontends/desktop/views/rechnungen-view.ts:262
+#: src/frontends/desktop/views/rechnungen-view.blp:86
 msgid "Add recurring invoice"
 msgstr "Wiederkehrend anlegen"
 
-#: src/frontends/desktop/views/rechnungen-view.ts:274
-msgid "{n} overdue"
-msgstr "{n} überfällig"
-
-#: src/frontends/desktop/views/rechnungen-view.ts:275
-msgid "{n} due soon"
-msgstr "{n} bald fällig"
-
-#: src/frontends/desktop/views/rechnungen-view.ts:276
-#: src/frontends/desktop/views/rechnungen-view.ts:629
-msgid "{n} total"
-msgstr "{n} gesamt"
-
-#: src/frontends/desktop/views/rechnungen-view.ts:305
-msgid "Recurring item “{id}” not found."
-msgstr "Wiederkehrender Posten „{id}\" nicht gefunden."
-
-#: src/frontends/desktop/views/rechnungen-view.ts:324
-msgid "today"
-msgstr "heute"
-
-#: src/frontends/desktop/views/rechnungen-view.ts:329
-msgid "due {date} ({when})"
-msgstr "fällig {date} ({when})"
-
-#: src/frontends/desktop/views/rechnungen-view.ts:330
-msgid "last {number}"
-msgstr "zuletzt {number}"
-
-#: src/frontends/desktop/views/rechnungen-view.ts:347
-#: src/frontends/desktop/views/rechnungen-view.ts:390
-msgid "Create draft"
-msgstr "Entwurf erstellen"
-
-#: src/frontends/desktop/views/rechnungen-view.ts:358
-msgid "Edit recurring item"
-msgstr "Wiederkehrenden Posten bearbeiten"
-
-#: src/frontends/desktop/views/rechnungen-view.ts:373
-msgid "Creating draft …"
-msgstr "Erstelle Entwurf …"
-
-#: src/frontends/desktop/views/rechnungen-view.ts:382
-msgid "Draft {number} created"
-msgstr "Entwurf {number} erstellt"
-
-#: src/frontends/desktop/views/rechnungen-view.ts:383
-msgid "Draft created"
-msgstr "Entwurf erstellt"
-
-#: src/frontends/desktop/views/rechnungen-view.ts:391
-msgid "Draft failed"
-msgstr "Entwurf fehlgeschlagen"
-
-#: src/frontends/desktop/views/rechnungen-view.ts:397
-msgid "Loading invoices from the back end …"
-msgstr "Lade Rechnungen aus dem Back-End …"
-
-#: src/frontends/desktop/views/rechnungen-view.ts:543
-#: src/frontends/desktop/views/rechnungen-view.ts:561
+#: src/frontends/desktop/views/rechnungen-view.blp:129
+#: src/frontends/desktop/views/rechnungen-view.ts:454
 #: src/frontends/desktop/views/rechnung-form-dialog.ts:119
 msgid "New invoice"
 msgstr "Neue Rechnung"
 
-#: src/frontends/desktop/views/rechnungen-view.ts:547
-#: src/frontends/desktop/views/rechnungen-view.ts:571
-#: src/frontends/desktop/views/rechnungen-view.ts:596
-msgid "Extract invoice fields"
-msgstr "Rechnungsfelder auslesen"
-
-#: src/frontends/desktop/views/rechnungen-view.ts:576
+#: src/frontends/desktop/views/rechnungen-view.blp:138
 msgid "Extract invoice fields from outgoing invoices with AI"
 msgstr "Rechnungsfelder ausgehender Rechnungen per KI auslesen"
 
-#: src/frontends/desktop/views/rechnungen-view.ts:586
+#: src/frontends/desktop/views/rechnungen-view.blp:150
+msgid "All invoices"
+msgstr "Alle Rechnungen"
+
+#: src/frontends/desktop/views/rechnungen-view.blp:153
+msgid "Loading invoices from the back end …"
+msgstr "Lade Rechnungen aus dem Back-End …"
+
+#: src/frontends/desktop/views/rechnungen-view.blp:164
+msgid "Nothing in this status"
+msgstr "Nichts in diesem Status"
+
+#: src/frontends/desktop/views/rechnungen-view.blp:165
+msgid "No invoice has this status — another filter shows more."
+msgstr "Keine Rechnung hat diesen Status — ein anderer Filter zeigt mehr."
+
+#: src/frontends/desktop/views/rechnungen-view.blp:169
+#: src/frontends/desktop/views/vertraege-view.blp:155
+msgid "Show all"
+msgstr "Alle zeigen"
+
+#: src/frontends/desktop/views/rechnungen-view.blp:183
+msgid "No invoices yet"
+msgstr "Noch keine Rechnungen"
+
+#: src/frontends/desktop/views/rechnungen-view.blp:184
+msgid ""
+"Outgoing invoices are created here — as PDF and as e-invoice (XRechnung)."
+msgstr ""
+"Ausgangsrechnungen entstehen hier — als PDF und als E-Rechnung (XRechnung)."
+
+#: src/frontends/desktop/views/rechnungen-view.blp:188
+msgid "Create invoice"
+msgstr "Rechnung anlegen"
+
+#: src/frontends/desktop/views/rechnungen-view.ts:65
+msgid "Drafts"
+msgstr "Entwürfe"
+
+#: src/frontends/desktop/views/rechnungen-view.ts:212
+msgid "Invoices could not be loaded"
+msgstr "Rechnungen konnten nicht geladen werden"
+
+#: src/frontends/desktop/views/rechnungen-view.ts:241
+msgid "{overdue} overdue · {soon} due soon · {total} total"
+msgstr "{overdue} überfällig · {soon} bald fällig · {total} gesamt"
+
+#: src/frontends/desktop/views/rechnungen-view.ts:242
+msgid "none recorded"
+msgstr "keine erfasst"
+
+#: src/frontends/desktop/views/rechnungen-view.ts:245
+msgid "{n} overdue"
+msgstr "{n} überfällig"
+
+#: src/frontends/desktop/views/rechnungen-view.ts:246
+msgid "{n} due soon"
+msgstr "{n} bald fällig"
+
+#: src/frontends/desktop/views/rechnungen-view.ts:247
+#: src/frontends/desktop/views/rechnungen-view.ts:511
+msgid "{n} total"
+msgstr "{n} gesamt"
+
+#: src/frontends/desktop/views/rechnungen-view.ts:273
+msgid "Recurring item “{id}” not found."
+msgstr "Wiederkehrender Posten „{id}\" nicht gefunden."
+
+#: src/frontends/desktop/views/rechnungen-view.ts:310
+msgid "Draft {number} created"
+msgstr "Entwurf {number} erstellt"
+
+#: src/frontends/desktop/views/rechnungen-view.ts:311
+msgid "Draft created"
+msgstr "Entwurf erstellt"
+
+#: src/frontends/desktop/views/rechnungen-view.ts:318
+msgid "Draft failed"
+msgstr "Entwurf fehlgeschlagen"
+
+#: src/frontends/desktop/views/rechnungen-view.ts:458
+#: src/frontends/desktop/views/rechnungen-view.ts:491
+msgid "Extract invoice fields"
+msgstr "Rechnungsfelder auslesen"
+
+#: src/frontends/desktop/views/rechnungen-view.ts:481
 msgid "Extract invoice fields?"
 msgstr "Rechnungsfelder auslesen?"
 
-#: src/frontends/desktop/views/rechnungen-view.ts:588
+#: src/frontends/desktop/views/rechnungen-view.ts:483
 msgid ""
 "The content of the matching outgoing invoices will be sent to the configured "
 "AI provider, and invoice fields of matching Paperless documents will be "
@@ -14742,52 +14803,16 @@ msgstr ""
 "geändert. Bereits verarbeitete Belege behalten ihre Änderungen, wenn du "
 "abbrichst."
 
-#: src/frontends/desktop/views/rechnungen-view.ts:597
+#: src/frontends/desktop/views/rechnungen-view.ts:492
 msgid "Reading invoice numbers, dates and amounts from the outgoing invoices …"
 msgstr ""
 "Rechnungsnummern, Daten und Beträge aus den ausgehenden Rechnungen lesen …"
 
-#: src/frontends/desktop/views/rechnungen-view.ts:598
+#: src/frontends/desktop/views/rechnungen-view.ts:493
 msgid "Existing values are only overwritten when the AI returns a valid value."
 msgstr ""
 "Vorhandene Werte werden nur überschrieben, wenn die KI einen gültigen Wert "
 "liefert."
-
-#: src/frontends/desktop/views/rechnungen-view.ts:636
-msgid "Nothing in this status"
-msgstr "Nichts in diesem Status"
-
-#: src/frontends/desktop/views/rechnungen-view.ts:637
-msgid "No invoice has this status — another filter shows more."
-msgstr "Keine Rechnung hat diesen Status — ein anderer Filter zeigt mehr."
-
-#: src/frontends/desktop/views/rechnungen-view.ts:638
-#: src/frontends/desktop/views/vertraege-view.ts:289
-msgid "Show all"
-msgstr "Alle zeigen"
-
-#: src/frontends/desktop/views/rechnungen-view.ts:642
-msgid "No invoices yet"
-msgstr "Noch keine Rechnungen"
-
-#: src/frontends/desktop/views/rechnungen-view.ts:643
-msgid ""
-"Outgoing invoices are created here — as PDF and as e-invoice (XRechnung)."
-msgstr ""
-"Ausgangsrechnungen entstehen hier — als PDF und als E-Rechnung (XRechnung)."
-
-#: src/frontends/desktop/views/rechnungen-view.ts:644
-msgid "Create invoice"
-msgstr "Rechnung anlegen"
-
-#: src/frontends/desktop/views/rechnungen-view.ts:700
-#: src/frontends/desktop/views/rechnung-versand-dialog.ts:413
-msgid "Sending failed"
-msgstr "Versand fehlgeschlagen"
-
-#: src/frontends/desktop/views/rechnungen-view.ts:702
-msgid "not sent"
-msgstr "nicht gesendet"
 
 #: src/frontends/desktop/views/rechnung-form-dialog.blp:35
 msgid "Net hourly rate (€)"
@@ -14959,6 +14984,15 @@ msgstr "Zuordnung aufgehoben"
 msgid "Could not assign"
 msgstr "Konnte nicht zuordnen"
 
+#: src/frontends/desktop/views/rechnung-row.ts:29
+#: src/frontends/desktop/views/rechnung-versand-dialog.ts:413
+msgid "Sending failed"
+msgstr "Versand fehlgeschlagen"
+
+#: src/frontends/desktop/views/rechnung-row.ts:29
+msgid "not sent"
+msgstr "nicht gesendet"
+
 #: src/frontends/desktop/views/rechnung-versand-dialog.blp:6
 msgid "Invoice by email"
 msgstr "Rechnung per E-Mail"
@@ -14988,7 +15022,7 @@ msgid "Subject"
 msgstr "Betreff"
 
 #: src/frontends/desktop/views/rechnung-versand-dialog.blp:86
-#: src/frontends/desktop/views/vertrag-detail-dialog.ts:147
+#: src/frontends/desktop/views/vertrag-detail-dialog.blp:80
 #: src/frontends/desktop/views/vertrag-form-dialog.blp:44
 msgid "Note"
 msgstr "Hinweis"
@@ -15091,8 +15125,8 @@ msgid "Invoice sent"
 msgstr "Rechnung gesendet"
 
 #: src/frontends/desktop/views/regel-aus-auswahl-dialog.blp:6
-#: src/frontends/desktop/views/zu-pruefen-view.blp:97
-#: src/frontends/desktop/views/zu-pruefen-view.ts:232
+#: src/frontends/desktop/views/zu-pruefen-view.blp:98
+#: src/frontends/desktop/views/zu-pruefen-view.ts:193
 msgid "Rule from selection"
 msgstr "Regel aus Auswahl"
 
@@ -15645,45 +15679,45 @@ msgstr "Prüf-Datenblatt als PDF speichern"
 msgid "Loading tax payments …"
 msgstr "Lade Steuerzahlungen …"
 
-#: src/frontends/desktop/views/steuerkonto-view.blp:61
+#: src/frontends/desktop/views/steuerkonto-view.blp:60
+msgid "paid to the Finanzamt"
+msgstr "an Finanzamt gezahlt"
+
+#: src/frontends/desktop/views/steuerkonto-view.blp:64
+msgid "refunded"
+msgstr "erstattet"
+
+#: src/frontends/desktop/views/steuerkonto-view.blp:73
 msgid "By tax type"
 msgstr "Nach Steuerart"
 
-#: src/frontends/desktop/views/steuerkonto-view.ts:55
+#: src/frontends/desktop/views/steuerkonto-view.blp:76
+msgid "No tax payments found"
+msgstr "Keine Steuerzahlungen gefunden"
+
+#: src/frontends/desktop/views/steuerkonto-view.ts:68
 msgid "Tax payments could not be loaded"
 msgstr "Steuerzahlungen konnten nicht geladen werden"
 
-#: src/frontends/desktop/views/steuerkonto-view.ts:77
+#: src/frontends/desktop/views/steuerkonto-view.ts:90
 msgid "{n} internal transfer to the tax sub-account · {amount}"
 msgid_plural "{n} internal transfers to the tax sub-account · {amount}"
 msgstr[0] "{n} interne Umbuchung auf das Steuer-Unterkonto · {amount}"
 msgstr[1] "{n} interne Umbuchungen auf das Steuer-Unterkonto · {amount}"
 
-#: src/frontends/desktop/views/steuerkonto-view.ts:92
+#: src/frontends/desktop/views/steuerkonto-view.ts:102
 msgid "Tax payments {year}"
 msgstr "Steuer-Zahlungen {year}"
 
-#: src/frontends/desktop/views/steuerkonto-view.ts:100
-msgid "paid to the Finanzamt"
-msgstr "an Finanzamt gezahlt"
-
-#: src/frontends/desktop/views/steuerkonto-view.ts:101
-msgid "refunded"
-msgstr "erstattet"
-
-#: src/frontends/desktop/views/steuerkonto-view.ts:108
-msgid "No tax payments found"
-msgstr "Keine Steuerzahlungen gefunden"
-
-#: src/frontends/desktop/views/steuerkonto-view.ts:120
+#: src/frontends/desktop/views/steuerkonto-view.ts:117
 msgid "paid {amount}"
 msgstr "gezahlt {amount}"
 
-#: src/frontends/desktop/views/steuerkonto-view.ts:121
+#: src/frontends/desktop/views/steuerkonto-view.ts:118
 msgid "refunded {amount}"
 msgstr "erstattet {amount}"
 
-#: src/frontends/desktop/views/steuerkonto-view.ts:132
+#: src/frontends/desktop/views/steuerkonto-view.ts:128
 msgid "reference {year}"
 msgstr "Bezug {year}"
 
@@ -15736,131 +15770,128 @@ msgstr "— (offen)"
 msgid "Calculating the EÜR …"
 msgstr "Berechne EÜR …"
 
-#: src/frontends/desktop/views/steuer-view.blp:62
-msgid "Business income by category"
-msgstr "Betriebseinnahmen nach Kategorie"
-
-#: src/frontends/desktop/views/steuer-view.blp:67
-msgid "Business expenses by category"
-msgstr "Betriebsausgaben nach Kategorie"
-
-#: src/frontends/desktop/views/steuer-view.ts:111
-#: src/frontends/desktop/views/steuer-view.ts:133
-msgid "EÜR check sheet"
-msgstr "EÜR-Prüfblatt"
-
-#: src/frontends/desktop/views/steuer-view.ts:114
-msgid "VAT check sheet"
-msgstr "USt-Prüfblatt"
-
-#: src/frontends/desktop/views/steuer-view.ts:117
-msgid "GewSt check sheet"
-msgstr "GewSt-Prüfblatt"
-
-#: src/frontends/desktop/views/steuer-view.ts:120
-msgid "Feststellung check sheet"
-msgstr "Feststellungs-Prüfblatt"
-
-#: src/frontends/desktop/views/steuer-view.ts:131
-#: src/frontends/desktop/views/steuer-view.ts:142
-msgid "Save the check sheet as a PDF"
-msgstr "Prüf-Datenblatt als PDF speichern"
-
-#: src/frontends/desktop/views/steuer-view.ts:162
-msgid "The EÜR could not be calculated"
-msgstr "EÜR konnte nicht berechnet werden"
-
-#: src/frontends/desktop/views/steuer-view.ts:177
-msgid "Total income (net)"
-msgstr "Summe Einnahmen (netto)"
-
-#: src/frontends/desktop/views/steuer-view.ts:182
-msgid "Total expenses (net)"
-msgstr "Summe Ausgaben (netto)"
-
-#: src/frontends/desktop/views/steuer-view.ts:202
-msgid "Anlage EÜR {year}"
-msgstr "Anlage EÜR {year}"
-
-#: src/frontends/desktop/views/steuer-view.ts:203
+#: src/frontends/desktop/views/steuer-view.blp:60
 msgid "Profit determination under §4 (3) EStG"
 msgstr "Gewinnermittlung nach §4 Abs. 3 EStG"
 
-#: src/frontends/desktop/views/steuer-view.ts:215
+#: src/frontends/desktop/views/steuer-view.blp:64
+#: src/frontends/desktop/views/steuer-view.blp:164
+#: src/frontends/desktop/views/steuer-view.blp:194
+#: src/frontends/desktop/views/steuer-view.blp:233
+#: src/frontends/desktop/views/steuer-view.ts:135
+msgid "Save the check sheet as a PDF"
+msgstr "Prüf-Datenblatt als PDF speichern"
+
+#: src/frontends/desktop/views/steuer-view.blp:104
 msgid "Profit"
 msgstr "Gewinn"
 
-#: src/frontends/desktop/views/steuer-view.ts:219
+#: src/frontends/desktop/views/steuer-view.blp:119
 msgid "VAT payable"
 msgstr "USt-Zahllast"
 
-#: src/frontends/desktop/views/steuer-view.ts:241
+#: src/frontends/desktop/views/steuer-view.blp:136
+msgid "Business income by category"
+msgstr "Betriebseinnahmen nach Kategorie"
+
+#: src/frontends/desktop/views/steuer-view.blp:139
+msgid "Total income (net)"
+msgstr "Summe Einnahmen (netto)"
+
+#: src/frontends/desktop/views/steuer-view.blp:145
+msgid "Business expenses by category"
+msgstr "Betriebsausgaben nach Kategorie"
+
+#: src/frontends/desktop/views/steuer-view.blp:148
+msgid "Total expenses (net)"
+msgstr "Summe Ausgaben (netto)"
+
+#: src/frontends/desktop/views/steuer-view.blp:153
+msgid "Key figures"
+msgstr "Kennzahlen"
+
+#: src/frontends/desktop/views/steuer-view.blp:156
+msgid "Anlage EÜR key figures"
+msgstr "Anlage-EÜR Kennzahlen"
+
+#: src/frontends/desktop/views/steuer-view.blp:157
+msgid "best effort — check against the Anlage EÜR before filing"
+msgstr "best-effort — vor Abgabe gegen die Anlage-EÜR prüfen"
+
+#: src/frontends/desktop/views/steuer-view.blp:174
+msgid "VAT payable (year)"
+msgstr "USt-Zahllast (Jahr)"
+
+#: src/frontends/desktop/views/steuer-view.blp:178
+msgid "− prepayments filed"
+msgstr "− angemeldete Vorauszahlungen"
+
+#: src/frontends/desktop/views/steuer-view.blp:185
+msgid "§13b VAT owed (neutral for the payable)"
+msgstr "§13b geschuldete USt (zahllastneutral)"
+
+#: src/frontends/desktop/views/steuer-view.blp:190
+msgid "Gewerbesteuer (GewSt 1 A)"
+msgstr "Gewerbesteuer (GewSt 1 A)"
+
+#: src/frontends/desktop/views/steuer-view.blp:204
+msgid "Trade income (rounded down)"
+msgstr "Gewerbeertrag (abgerundet)"
+
+#: src/frontends/desktop/views/steuer-view.blp:208
+msgid "Tax base amount"
+msgstr "Steuermessbetrag"
+
+#
+#: src/frontends/desktop/views/steuer-view.blp:213
+msgid "Below the allowance"
+msgstr "Unter dem Freibetrag"
+
+#: src/frontends/desktop/views/steuer-view.blp:214
+msgid "Base amount 0 € — the return is filed anyway"
+msgstr "Messbetrag 0 € — die Erklärung wird dennoch abgegeben"
+
+#: src/frontends/desktop/views/steuer-view.blp:243
+msgid "Income from a trade or business"
+msgstr "Einkünfte aus Gewerbebetrieb"
+
+#: src/frontends/desktop/views/steuer-view.ts:149
+msgid "The EÜR could not be calculated"
+msgstr "EÜR konnte nicht berechnet werden"
+
+#: src/frontends/desktop/views/steuer-view.ts:180
+msgid "Anlage EÜR {year}"
+msgstr "Anlage EÜR {year}"
+
+#: src/frontends/desktop/views/steuer-view.ts:219
 msgid "{n} booking is unclassified — please check"
 msgid_plural "{n} bookings are unclassified — please check"
 msgstr[0] "{n} Buchung unklassifiziert — bitte prüfen"
 msgstr[1] "{n} Buchungen unklassifiziert — bitte prüfen"
 
-#: src/frontends/desktop/views/steuer-view.ts:265
-#: src/frontends/desktop/views/transactions-view.ts:423
-msgid "(unclassified)"
-msgstr "(unklassifiziert)"
-
-#: src/frontends/desktop/views/steuer-view.ts:288
-msgid "Key figures"
-msgstr "Kennzahlen"
-
-#: src/frontends/desktop/views/steuer-view.ts:292
-msgid "Anlage EÜR key figures"
-msgstr "Anlage-EÜR Kennzahlen"
-
-#: src/frontends/desktop/views/steuer-view.ts:293
-msgid "best effort — check against the Anlage EÜR before filing"
-msgstr "best-effort — vor Abgabe gegen die Anlage-EÜR prüfen"
-
-#: src/frontends/desktop/views/steuer-view.ts:307
+#: src/frontends/desktop/views/steuer-view.ts:243
 msgid "Annual VAT return {year}"
 msgstr "USt-Jahreserklärung {year}"
 
-#: src/frontends/desktop/views/steuer-view.ts:310
-msgid "VAT payable (year)"
-msgstr "USt-Zahllast (Jahr)"
-
-#: src/frontends/desktop/views/steuer-view.ts:311
-msgid "− prepayments filed"
-msgstr "− angemeldete Vorauszahlungen"
-
-#: src/frontends/desktop/views/steuer-view.ts:313
+#: src/frontends/desktop/views/steuer-view.ts:247
 msgid "Final payment"
 msgstr "Abschlusszahlung"
 
-#: src/frontends/desktop/views/steuer-view.ts:322
-msgid "§13b VAT owed (neutral for the payable)"
-msgstr "§13b geschuldete USt (zahllastneutral)"
+#: src/frontends/desktop/views/steuer-view.ts:277
+msgid "EÜR check sheet"
+msgstr "EÜR-Prüfblatt"
 
-#: src/frontends/desktop/views/steuer-view.ts:332
-msgid "Gewerbesteuer (GewSt 1 A)"
-msgstr "Gewerbesteuer (GewSt 1 A)"
+#: src/frontends/desktop/views/steuer-view.ts:281
+msgid "VAT check sheet"
+msgstr "USt-Prüfblatt"
 
-#: src/frontends/desktop/views/steuer-view.ts:336
-msgid "Trade income (rounded down)"
-msgstr "Gewerbeertrag (abgerundet)"
+#: src/frontends/desktop/views/steuer-view.ts:285
+msgid "GewSt check sheet"
+msgstr "GewSt-Prüfblatt"
 
-#: src/frontends/desktop/views/steuer-view.ts:337
-msgid "Tax base amount"
-msgstr "Steuermessbetrag"
-
-#
-#: src/frontends/desktop/views/steuer-view.ts:342
-msgid "Below the allowance"
-msgstr "Unter dem Freibetrag"
-
-#: src/frontends/desktop/views/steuer-view.ts:343
-msgid "Base amount 0 € — the return is filed anyway"
-msgstr "Messbetrag 0 € — die Erklärung wird dennoch abgegeben"
-
-#: src/frontends/desktop/views/steuer-view.ts:364
-msgid "Income from a trade or business"
-msgstr "Einkünfte aus Gewerbebetrieb"
+#: src/frontends/desktop/views/steuer-view.ts:289
+msgid "Feststellung check sheet"
+msgstr "Feststellungs-Prüfblatt"
 
 #: src/frontends/desktop/views/support-dialog.ts:30
 msgid "Thank you for using Steuererklärung"
@@ -15901,11 +15932,6 @@ msgstr "Offene Belege"
 msgid "All receipts"
 msgstr "Alle Belege"
 
-#: src/frontends/desktop/views/tab-hub.ts:227
-#: src/frontends/desktop/views/zu-pruefen-view.ts:324
-msgid "To review"
-msgstr "Zu prüfen"
-
 #: src/frontends/desktop/views/tab-hub.ts:235
 msgid "Outstanding invoices"
 msgstr "Offene Forderungen"
@@ -15914,83 +15940,71 @@ msgstr "Offene Forderungen"
 msgid "Loading transactions …"
 msgstr "Lade Transaktionen …"
 
-#: src/frontends/desktop/views/transactions-view.blp:64
-msgid "Search transactions …"
-msgstr "Buchungen durchsuchen …"
-
-#: src/frontends/desktop/views/transactions-view.ts:62
-msgid "Without receipt"
-msgstr "Ohne Beleg"
-
-#: src/frontends/desktop/views/transactions-view.ts:184
-msgid "Could not load the transactions"
-msgstr "Buchungen konnten nicht geladen werden"
-
-#: src/frontends/desktop/views/transactions-view.ts:210
-msgid "Transactions {year}"
-msgstr "Buchungen {year}"
-
-#: src/frontends/desktop/views/transactions-view.ts:213
-msgid "Balance"
-msgstr "Saldo"
-
-#: src/frontends/desktop/views/transactions-view.ts:234
+#: src/frontends/desktop/views/transactions-view.blp:60
 msgid "Figures"
 msgstr "Zahlen"
 
-#: src/frontends/desktop/views/transactions-view.ts:325
+#: src/frontends/desktop/views/transactions-view.blp:77
+msgid "Search transactions …"
+msgstr "Buchungen durchsuchen …"
+
+#: src/frontends/desktop/views/transactions-view.blp:96
+msgid "Assign the marked expenses to a project"
+msgstr "Die markierten Ausgaben einem Projekt zuordnen"
+
+#: src/frontends/desktop/views/transactions-view.blp:116
 msgid "No transaction matches the search and filter."
 msgstr "Keine Buchung passt auf Suche und Filter."
 
-#: src/frontends/desktop/views/transactions-view.ts:326
+#: src/frontends/desktop/views/transactions-view.blp:120
 msgid "Reset filter"
 msgstr "Filter zurücksetzen"
 
-#: src/frontends/desktop/views/transactions-view.ts:330
+#: src/frontends/desktop/views/transactions-view.blp:134
 msgid "No transactions yet"
 msgstr "Noch keine Buchungen"
 
-#: src/frontends/desktop/views/transactions-view.ts:331
+#: src/frontends/desktop/views/transactions-view.blp:135
 msgid "Transactions come from a connected account or from an imported file."
 msgstr ""
 "Buchungen kommen aus einem verbundenen Konto oder aus einer importierten "
 "Datei."
 
-#: src/frontends/desktop/views/transactions-view.ts:332
+#: src/frontends/desktop/views/transactions-view.blp:139
 msgid "Connect account"
 msgstr "Konto verbinden"
 
-#: src/frontends/desktop/views/transactions-view.ts:370
-msgid "Assign the marked expenses to a project"
-msgstr "Die markierten Ausgaben einem Projekt zuordnen"
+#: src/frontends/desktop/views/transactions-view.ts:65
+msgid "Without receipt"
+msgstr "Ohne Beleg"
 
-#: src/frontends/desktop/views/transactions-view.ts:375
+#: src/frontends/desktop/views/transactions-view.ts:203
+msgid "Could not load the transactions"
+msgstr "Buchungen konnten nicht geladen werden"
+
+#: src/frontends/desktop/views/transactions-view.ts:229
+msgid "Transactions {year}"
+msgstr "Buchungen {year}"
+
+#: src/frontends/desktop/views/transactions-view.ts:232
+msgid "Balance"
+msgstr "Saldo"
+
+#: src/frontends/desktop/views/transactions-view.ts:325
 msgid "Select"
 msgstr "Auswählen"
 
-#: src/frontends/desktop/views/transactions-view.ts:376
+#: src/frontends/desktop/views/transactions-view.ts:327
 msgid "End selection"
 msgstr "Auswahl beenden"
 
-#: src/frontends/desktop/views/transactions-view.ts:376
+#: src/frontends/desktop/views/transactions-view.ts:327
 msgid "Mark expenses to assign them to a project"
 msgstr "Ausgaben markieren, um sie einem Projekt zuzuordnen"
 
-#: src/frontends/desktop/views/transactions-view.ts:388
+#: src/frontends/desktop/views/transactions-view.ts:331
 msgid "Assign to project ({n})"
 msgstr "Projekt zuordnen ({n})"
-
-#: src/frontends/desktop/views/transactions-view.ts:429
-msgid "Project {names}"
-msgstr "Projekt {names}"
-
-#: src/frontends/desktop/views/transactions-view.ts:436
-msgid "Select: {title} · {date}"
-msgstr "Auswählen: {title} · {date}"
-
-#: src/frontends/desktop/views/transactions-view.ts:450
-msgid "no receipt"
-msgstr "ohne Beleg"
 
 #: src/frontends/desktop/views/treffer-row.ts:29
 msgid "Include: {line}"
@@ -16008,12 +16022,6 @@ msgstr "Klassifizierung (EÜR)"
 msgid "Split the transaction into parts with their own category and tax rate"
 msgstr ""
 "Die Buchung in Teile mit eigener Kategorie und eigenem Steuersatz zerlegen"
-
-#: src/frontends/desktop/views/tx-detail-dialog.blp:53
-#: src/frontends/desktop/views/umbuchen-dialog.blp:6
-#: src/frontends/desktop/views/zu-pruefen-view.ts:361
-msgid "Mark as transfer"
-msgstr "Umbuchen"
 
 #: src/frontends/desktop/views/tx-detail-dialog.blp:89
 msgid "Form line (Kz)"
@@ -16219,95 +16227,95 @@ msgstr "Umbuchung zurückgenommen"
 msgid "Could not revert: {error}"
 msgstr "Konnte nicht zurücknehmen: {error}"
 
-#: src/frontends/desktop/views/ustva-view.blp:22
-msgid "Calculating the USt-VA …"
-msgstr "Berechne USt-VA …"
-
-#: src/frontends/desktop/views/ustva-view.ts:62
-msgid "The USt-VA could not be calculated"
-msgstr "USt-VA konnte nicht berechnet werden"
-
-#: src/frontends/desktop/views/ustva-view.ts:98
-msgid "No VAT-relevant receipts in this year"
-msgstr "Keine USt-relevanten Belege in diesem Jahr"
-
-#: src/frontends/desktop/views/ustva-view.ts:118
+#: src/frontends/desktop/views/ustva-quartal.blp:6
 msgid "VAT advance return · cash accounting"
 msgstr "Umsatzsteuer-Voranmeldung · Ist-Versteuerung"
 
-#: src/frontends/desktop/views/ustva-view.ts:131
-msgid "Taxable sales 19 % (Kz 81)"
-msgstr "Steuerpfl. Umsätze 19 % (Kz 81)"
-
-#: src/frontends/desktop/views/ustva-view.ts:132
-msgid "Taxable sales 7 % (Kz 86)"
-msgstr "Steuerpfl. Umsätze 7 % (Kz 86)"
-
-#: src/frontends/desktop/views/ustva-view.ts:133
-msgid "VAT charged"
-msgstr "Umsatzsteuer"
-
-#: src/frontends/desktop/views/ustva-view.ts:134
-msgid "Input VAT (Kz 66)"
-msgstr "Vorsteuer (Kz 66)"
-
-#: src/frontends/desktop/views/ustva-view.ts:136
-msgid "VAT payable (Kz 83)"
-msgstr "Zahllast (Kz 83)"
-
-#: src/frontends/desktop/views/ustva-view.ts:145
-msgid "Missing BMF conversion rates"
-msgstr "Fehlende BMF-Umrechnungskurse"
-
-#: src/frontends/desktop/views/ustva-view.ts:152
-msgid "“Load rates” fetches them from the Bundesfinanzministerium."
-msgstr "„Kurse laden“ holt sie vom Bundesfinanzministerium."
-
-#: src/frontends/desktop/views/ustva-view.ts:170
-msgid "{n} outgoing"
-msgstr "{n} Ausgang"
-
-#: src/frontends/desktop/views/ustva-view.ts:171
-msgid "{n} incoming"
-msgstr "{n} Eingang"
-
-#: src/frontends/desktop/views/ustva-view.ts:174
-msgid "Outgoing"
-msgstr "Ausgang"
-
-#: src/frontends/desktop/views/ustva-view.ts:175
-msgid "Incoming"
-msgstr "Eingang"
-
-#: src/frontends/desktop/views/ustva-view.ts:182
-msgid "{n} invoices settled by offset"
-msgstr "{n} Rechnungen durch Verrechnung beglichen"
-
-#: src/frontends/desktop/views/ustva-view.ts:207
+#: src/frontends/desktop/views/ustva-quartal.blp:12
 msgid "For Mein ELSTER (XML)"
 msgstr "Für Mein ELSTER (XML)"
 
-#: src/frontends/desktop/views/ustva-view.ts:208
+#: src/frontends/desktop/views/ustva-quartal.blp:13
 msgid "Save the VAT advance return as XML for the Mein ELSTER upload"
 msgstr "Umsatzsteuer-Voranmeldung als XML für den Mein-ELSTER-Upload speichern"
 
-#: src/frontends/desktop/views/ustva-view.ts:221
-#: src/frontends/desktop/views/ustva-view.ts:255
+#: src/frontends/desktop/views/ustva-quartal.blp:24
+#: src/frontends/desktop/views/ustva-quartal.ts:140
 msgid "Load rates"
 msgstr "Kurse laden"
 
-#: src/frontends/desktop/views/ustva-view.ts:222
+#: src/frontends/desktop/views/ustva-quartal.blp:35
+msgid "Taxable sales 19 % (Kz 81)"
+msgstr "Steuerpfl. Umsätze 19 % (Kz 81)"
+
+#: src/frontends/desktop/views/ustva-quartal.blp:39
+msgid "Taxable sales 7 % (Kz 86)"
+msgstr "Steuerpfl. Umsätze 7 % (Kz 86)"
+
+#: src/frontends/desktop/views/ustva-quartal.blp:44
+msgid "VAT charged"
+msgstr "Umsatzsteuer"
+
+#: src/frontends/desktop/views/ustva-quartal.blp:51
+msgid "Input VAT (Kz 66)"
+msgstr "Vorsteuer (Kz 66)"
+
+#: src/frontends/desktop/views/ustva-quartal.blp:58
+msgid "VAT payable (Kz 83)"
+msgstr "Zahllast (Kz 83)"
+
+#: src/frontends/desktop/views/ustva-quartal.blp:65
+msgid "Missing BMF conversion rates"
+msgstr "Fehlende BMF-Umrechnungskurse"
+
+#: src/frontends/desktop/views/ustva-quartal.ts:100
 msgid ""
 "Load the missing BMF conversion rates ({rates}) from "
 "bundesfinanzministerium.de"
 msgstr ""
 "Fehlende BMF-Umrechnungskurse ({rates}) von bundesfinanzministerium.de laden"
 
-#: src/frontends/desktop/views/ustva-view.ts:235
+#: src/frontends/desktop/views/ustva-quartal.ts:103
+msgid "“Load rates” fetches them from the Bundesfinanzministerium."
+msgstr "„Kurse laden“ holt sie vom Bundesfinanzministerium."
+
+#: src/frontends/desktop/views/ustva-quartal.ts:111
+msgid "{n} outgoing"
+msgstr "{n} Ausgang"
+
+#: src/frontends/desktop/views/ustva-quartal.ts:112
+msgid "{n} incoming"
+msgstr "{n} Eingang"
+
+#: src/frontends/desktop/views/ustva-quartal.ts:115
+msgid "Outgoing"
+msgstr "Ausgang"
+
+#: src/frontends/desktop/views/ustva-quartal.ts:116
+msgid "Incoming"
+msgstr "Eingang"
+
+#: src/frontends/desktop/views/ustva-quartal.ts:121
+msgid "{n} invoices settled by offset"
+msgstr "{n} Rechnungen durch Verrechnung beglichen"
+
+#: src/frontends/desktop/views/ustva-quartal.ts:137
 msgid "Loading …"
 msgstr "Lade …"
 
-#: src/frontends/desktop/views/ustva-view.ts:239
+#: src/frontends/desktop/views/ustva-view.blp:22
+msgid "Calculating the USt-VA …"
+msgstr "Berechne USt-VA …"
+
+#: src/frontends/desktop/views/ustva-view.blp:59
+msgid "No VAT-relevant receipts in this year"
+msgstr "Keine USt-relevanten Belege in diesem Jahr"
+
+#: src/frontends/desktop/views/ustva-view.ts:52
+msgid "The USt-VA could not be calculated"
+msgstr "USt-VA konnte nicht berechnet werden"
+
+#: src/frontends/desktop/views/ustva-view.ts:104
 msgid ""
 "BMF rates {year} loaded: {added} new, {updated} updated ({currencies} "
 "currencies)"
@@ -16315,7 +16323,7 @@ msgstr ""
 "BMF-Kurse {year} geladen: {added} neu, {updated} aktualisiert ({currencies} "
 "Währungen)"
 
-#: src/frontends/desktop/views/ustva-view.ts:256
+#: src/frontends/desktop/views/ustva-view.ts:119
 msgid "The rates could not be loaded"
 msgstr "Kurse konnten nicht geladen werden"
 
@@ -16323,23 +16331,15 @@ msgstr "Kurse konnten nicht geladen werden"
 msgid "{what} saved"
 msgstr "{what} gespeichert"
 
-#: src/frontends/desktop/views/util.ts:100
-msgid "What is this?"
-msgstr "Was ist das?"
-
-#: src/frontends/desktop/views/util.ts:136
-msgid "More about this"
-msgstr "Mehr dazu"
-
-#: src/frontends/desktop/views/util.ts:419
+#: src/frontends/desktop/views/util.ts:302
 msgid "Could not refresh — showing the previous data"
 msgstr "Aktualisieren fehlgeschlagen — die bisherigen Daten werden angezeigt"
 
-#: src/frontends/desktop/views/util.ts:454
+#: src/frontends/desktop/views/util.ts:337
 msgid "Not set up yet"
 msgstr "Noch nicht eingerichtet"
 
-#: src/frontends/desktop/views/util.ts:456
+#: src/frontends/desktop/views/util.ts:339
 msgid ""
 "There is no configuration yet. The assistant creates it — entity, "
 "Steuernummer (tax number) and where the data should live."
@@ -16347,28 +16347,28 @@ msgstr ""
 "Es gibt noch keine Konfiguration. Der Assistent legt sie an — Entität, "
 "Steuernummer und wo die Daten liegen sollen."
 
-#: src/frontends/desktop/views/util.ts:459
+#: src/frontends/desktop/views/util.ts:342
 msgid "Start setup"
 msgstr "Einrichtung starten"
 
-#: src/frontends/desktop/views/util.ts:464
+#: src/frontends/desktop/views/util.ts:347
 msgid "{capability} needs Paperless"
 msgstr "{capability} braucht Paperless"
 
-#: src/frontends/desktop/views/util.ts:465
+#: src/frontends/desktop/views/util.ts:348
 msgid "Receipt management can be switched in the settings."
 msgstr "Die Beleg-Verwaltung lässt sich in den Einstellungen umstellen."
 
-#: src/frontends/desktop/views/util.ts:466
-#: src/frontends/desktop/views/util.ts:476
+#: src/frontends/desktop/views/util.ts:349
+#: src/frontends/desktop/views/util.ts:359
 msgid "Go to settings"
 msgstr "Zu den Einstellungen"
 
-#: src/frontends/desktop/views/util.ts:471
+#: src/frontends/desktop/views/util.ts:354
 msgid "Paperless is not set up yet"
 msgstr "Paperless ist noch nicht eingerichtet"
 
-#: src/frontends/desktop/views/util.ts:473
+#: src/frontends/desktop/views/util.ts:356
 msgid ""
 "Paperless lacks the document types and custom fields the figures are read "
 "from. They can be created in the settings."
@@ -16390,88 +16390,27 @@ msgstr "Nicht alle Anbindungen erreichbar"
 msgid "Loading contracts …"
 msgstr "Lade Verträge …"
 
-#: src/frontends/desktop/views/vertraege-view.ts:64
-msgctxt "contract filter"
-msgid "Active"
-msgstr "Aktiv"
+#: src/frontends/desktop/views/vertraege-view.blp:97
+msgid "Save the upcoming notice deadlines as a calendar file (.ics)"
+msgstr "Die nächsten Kündigungsfristen als Kalenderdatei (.ics) speichern"
 
-#: src/frontends/desktop/views/vertraege-view.ts:65
-msgctxt "contract filter"
-msgid "Deadline near"
-msgstr "Frist nah"
+#: src/frontends/desktop/views/vertraege-view.blp:102
+#: src/frontends/desktop/views/vertraege-view.ts:179
+msgid "Export deadlines"
+msgstr "Fristen exportieren"
 
-#: src/frontends/desktop/views/vertraege-view.ts:66
-msgctxt "contract filter"
-msgid "Archived"
-msgstr "Archiviert"
-
-#: src/frontends/desktop/views/vertraege-view.ts:130
-msgid "Contracts could not be loaded"
-msgstr "Verträge konnten nicht geladen werden"
-
-#: src/frontends/desktop/views/vertraege-view.ts:153
-msgid "Per month"
-msgstr "Pro Monat"
-
-#: src/frontends/desktop/views/vertraege-view.ts:155
-msgid "{n} active contract"
-msgid_plural "{n} active contracts"
-msgstr[0] "{n} aktiver Vertrag"
-msgstr[1] "{n} aktive Verträge"
-
-#: src/frontends/desktop/views/vertraege-view.ts:158
-msgid "Per year"
-msgstr "Pro Jahr"
-
-#: src/frontends/desktop/views/vertraege-view.ts:160
-msgid "derived from the intervals"
-msgstr "aus den Zahlungsintervallen"
-
-#: src/frontends/desktop/views/vertraege-view.ts:163
-msgid "Deadline near"
-msgstr "Frist nah"
-
-#: src/frontends/desktop/views/vertraege-view.ts:166
-msgid "{n} of them urgent"
-msgid_plural "{n} of them urgent"
-msgstr[0] "{n} davon dringend"
-msgstr[1] "{n} davon dringend"
-
-#: src/frontends/desktop/views/vertraege-view.ts:169
-msgid "Needs a look"
-msgstr "Zu prüfen"
-
-#: src/frontends/desktop/views/vertraege-view.ts:172
-msgid "missing, returned or changed debits"
-msgstr "fehlende, zurückgebuchte oder geänderte Abbuchungen"
-
-#: src/frontends/desktop/views/vertraege-view.ts:186
-#: src/frontends/desktop/views/vertraege-view.ts:206
-#: src/frontends/desktop/views/vertraege-view.ts:277
+#: src/frontends/desktop/views/vertraege-view.blp:118
+#: src/frontends/desktop/views/vertraege-view.blp:137
+#: src/frontends/desktop/views/vertraege-view.ts:177
 #: src/frontends/desktop/views/vertrag-form-dialog.ts:122
 msgid "New contract"
 msgstr "Neuer Vertrag"
 
-#: src/frontends/desktop/views/vertraege-view.ts:188
-#: src/frontends/desktop/views/vertraege-view.ts:201
-msgid "Export deadlines"
-msgstr "Fristen exportieren"
-
-#: src/frontends/desktop/views/vertraege-view.ts:202
-msgid "Save the upcoming notice deadlines as a calendar file (.ics)"
-msgstr "Die nächsten Kündigungsfristen als Kalenderdatei (.ics) speichern"
-
-#: src/frontends/desktop/views/vertraege-view.ts:261
-msgid "{n} contract"
-msgid_plural "{n} contracts"
-msgstr[0] "{n} Vertrag"
-msgstr[1] "{n} Verträge"
-
-#: src/frontends/desktop/views/vertraege-view.ts:272
+#: src/frontends/desktop/views/vertraege-view.blp:132
 msgid "No contracts yet"
 msgstr "Noch keine Verträge"
 
-#: src/frontends/desktop/views/vertraege-view.ts:274
+#: src/frontends/desktop/views/vertraege-view.blp:133
 msgid ""
 "Hosting, insurance, a phone tariff — recorded once with its term and notice "
 "period, the app works out by itself when the last day to cancel is."
@@ -16480,184 +16419,172 @@ msgstr ""
 "Kündigungsfrist erfasst, rechnet die App selbst aus, wann der letzte Tag zum "
 "Kündigen ist."
 
-#: src/frontends/desktop/views/vertraege-view.ts:284
+#: src/frontends/desktop/views/vertraege-view.blp:151
 msgid "Nothing under this filter"
 msgstr "Nichts unter diesem Filter"
 
-#: src/frontends/desktop/views/vertraege-view.ts:287
+#: src/frontends/desktop/views/vertraege-view.ts:52
+msgctxt "contract filter"
+msgid "Active"
+msgstr "Aktiv"
+
+#: src/frontends/desktop/views/vertraege-view.ts:53
+msgctxt "contract filter"
+msgid "Deadline near"
+msgstr "Frist nah"
+
+#: src/frontends/desktop/views/vertraege-view.ts:54
+msgctxt "contract filter"
+msgid "Archived"
+msgstr "Archiviert"
+
+#: src/frontends/desktop/views/vertraege-view.ts:126
+msgid "Contracts could not be loaded"
+msgstr "Verträge konnten nicht geladen werden"
+
+#: src/frontends/desktop/views/vertraege-view.ts:146
+msgid "Per month"
+msgstr "Pro Monat"
+
+#: src/frontends/desktop/views/vertraege-view.ts:148
+msgid "{n} active contract"
+msgid_plural "{n} active contracts"
+msgstr[0] "{n} aktiver Vertrag"
+msgstr[1] "{n} aktive Verträge"
+
+#: src/frontends/desktop/views/vertraege-view.ts:151
+msgid "Per year"
+msgstr "Pro Jahr"
+
+#: src/frontends/desktop/views/vertraege-view.ts:153
+msgid "derived from the intervals"
+msgstr "aus den Zahlungsintervallen"
+
+#: src/frontends/desktop/views/vertraege-view.ts:156
+msgid "Deadline near"
+msgstr "Frist nah"
+
+#: src/frontends/desktop/views/vertraege-view.ts:159
+msgid "{n} of them urgent"
+msgid_plural "{n} of them urgent"
+msgstr[0] "{n} davon dringend"
+msgstr[1] "{n} davon dringend"
+
+#: src/frontends/desktop/views/vertraege-view.ts:162
+msgid "Needs a look"
+msgstr "Zu prüfen"
+
+#: src/frontends/desktop/views/vertraege-view.ts:165
+msgid "missing, returned or changed debits"
+msgstr "fehlende, zurückgebuchte oder geänderte Abbuchungen"
+
+#: src/frontends/desktop/views/vertraege-view.ts:190
+msgid "{n} contract"
+msgid_plural "{n} contracts"
+msgstr[0] "{n} Vertrag"
+msgstr[1] "{n} Verträge"
+
+#: src/frontends/desktop/views/vertraege-view.ts:202
 msgid "No contract has been archived yet."
 msgstr "Es ist noch kein Vertrag archiviert."
 
-#: src/frontends/desktop/views/vertraege-view.ts:288
+#: src/frontends/desktop/views/vertraege-view.ts:203
 msgid "No contract is in this state — another filter shows more."
 msgstr "Kein Vertrag ist in diesem Zustand — ein anderer Filter zeigt mehr."
 
-#: src/frontends/desktop/views/vertraege-view.ts:297
-#: src/frontends/desktop/views/vertrag-detail-dialog.ts:132
-msgid "{amount} {cycle}"
-msgstr "{amount} {cycle}"
-
-#: src/frontends/desktop/views/vertraege-view.ts:309
-#: src/frontends/desktop/views/vertrag-detail-dialog.ts:137
-msgid "{amount} / month"
-msgstr "{amount} / Monat"
-
-#: src/frontends/desktop/views/vertraege-view.ts:311
-msgid "Derived from {amount} {cycle}"
-msgstr "Abgeleitet aus {amount} {cycle}"
-
-#: src/frontends/desktop/views/vertraege-view.ts:324
-msgid "Give notice by {date} at the latest"
-msgstr "Spätestens am {date} kündigen"
-
-#: src/frontends/desktop/views/vertraege-view.ts:325
-msgid "Cancellable at any time"
-msgstr "Jederzeit kündbar"
-
-#: src/frontends/desktop/views/vertraege-view.ts:377
+#: src/frontends/desktop/views/vertraege-view.ts:249
 msgid "Deadlines saved"
 msgstr "Fristen gespeichert"
 
-#: src/frontends/desktop/views/vertraege-view.ts:380
+#: src/frontends/desktop/views/vertraege-view.ts:252
 msgid "Export failed"
 msgstr "Export fehlgeschlagen"
 
-#: src/frontends/desktop/views/vertraege-view.ts:383
+#: src/frontends/desktop/views/vertraege-view.ts:255
 msgid "Deadlines exported"
 msgstr "Fristen exportiert"
 
-#: src/frontends/desktop/views/vertrag-detail-dialog.ts:66
-#: src/frontends/desktop/views/vertrag-detail-dialog.ts:125
+#: src/frontends/desktop/views/vertrag-detail-dialog.blp:7
+#: src/frontends/desktop/views/vertrag-detail-dialog.blp:35
 #: src/frontends/desktop/views/vertrag-form-dialog.blp:20
 msgid "Contract"
 msgstr "Vertrag"
 
-#: src/frontends/desktop/views/vertrag-detail-dialog.ts:72
+#: src/frontends/desktop/views/vertrag-detail-dialog.blp:17
 msgid "Change the contract’s term, amount and notice period"
 msgstr "Laufzeit, Betrag und Kündigungsfrist des Vertrags ändern"
 
-#: src/frontends/desktop/views/vertrag-detail-dialog.ts:78
-#: src/frontends/desktop/views/vertrag-detail-dialog.ts:472
+#: src/frontends/desktop/views/vertrag-detail-dialog.blp:23
+#: src/frontends/desktop/views/vertrag-detail-dialog.ts:325
 msgid "Archive"
 msgstr "Archivieren"
 
-#: src/frontends/desktop/views/vertrag-detail-dialog.ts:79
+#: src/frontends/desktop/views/vertrag-detail-dialog.blp:24
 msgid "Take the contract out of the list — its bookings and documents stay"
 msgstr "Den Vertrag aus der Liste nehmen — Buchungen und Dokumente bleiben"
 
-#: src/frontends/desktop/views/vertrag-detail-dialog.ts:100
-msgid "Contract could not be loaded"
-msgstr "Vertrag konnte nicht geladen werden"
-
-#: src/frontends/desktop/views/vertrag-detail-dialog.ts:133
-msgid "no amount recorded"
-msgstr "kein Betrag erfasst"
-
-#: src/frontends/desktop/views/vertrag-detail-dialog.ts:143
+#: src/frontends/desktop/views/vertrag-detail-dialog.blp:64
 #: src/frontends/desktop/views/vertrag-form-dialog.blp:32
 #: src/frontends/desktop/views/vertrag-labels.ts:158
 msgid "Contract number"
 msgstr "Vertragsnummer"
 
-#: src/frontends/desktop/views/vertrag-detail-dialog.ts:145
+#: src/frontends/desktop/views/vertrag-detail-dialog.blp:72
 #: src/frontends/desktop/views/vertrag-form-dialog.blp:66
 msgid "Paid from"
 msgstr "Bezahlt von"
 
-#: src/frontends/desktop/views/vertrag-detail-dialog.ts:146
+#: src/frontends/desktop/views/vertrag-detail-dialog.blp:76
 #: src/frontends/desktop/views/vertrag-form-dialog.blp:70
 msgid "Payment method"
 msgstr "Zahlungsweise"
 
-#: src/frontends/desktop/views/vertrag-detail-dialog.ts:162
-msgid "{n} payments · {first} to {last}"
-msgstr "{n} Zahlungen · {first} bis {last}"
-
-#: src/frontends/desktop/views/vertrag-detail-dialog.ts:178
+#: src/frontends/desktop/views/vertrag-detail-dialog.blp:85
 #: src/frontends/desktop/views/vertrag-form-dialog.blp:75
 msgid "Term and notice period"
 msgstr "Laufzeit und Kündigungsfrist"
 
-#: src/frontends/desktop/views/vertrag-detail-dialog.ts:179
+#: src/frontends/desktop/views/vertrag-detail-dialog.blp:86
 msgid "Derived from the dates below on every read — never stored."
 msgstr ""
 "Wird bei jedem Lesen aus den Angaben unten abgeleitet — nie gespeichert."
 
-#: src/frontends/desktop/views/vertrag-detail-dialog.ts:181
+#: src/frontends/desktop/views/vertrag-detail-dialog.blp:89
 msgid "Notice deadline"
 msgstr "Kündigungsfrist"
 
-#: src/frontends/desktop/views/vertrag-detail-dialog.ts:185
-#: src/frontends/desktop/views/vertrag-labels.ts:108
-msgid "{n} day left"
-msgid_plural "{n} days left"
-msgstr[0] "noch {n} Tag"
-msgstr[1] "noch {n} Tage"
-
-#: src/frontends/desktop/views/vertrag-detail-dialog.ts:194
-msgid "{n} month initial term"
-msgid_plural "{n} months initial term"
-msgstr[0] "{n} Monat Erstlaufzeit"
-msgstr[1] "{n} Monate Erstlaufzeit"
-
-#: src/frontends/desktop/views/vertrag-detail-dialog.ts:199
-msgid "renews by {n} month"
-msgid_plural "renews by {n} months"
-msgstr[0] "verlängert sich um {n} Monat"
-msgstr[1] "verlängert sich um {n} Monate"
-
-#: src/frontends/desktop/views/vertrag-detail-dialog.ts:201
-msgid "runs indefinitely"
-msgstr "läuft unbefristet"
-
-#: src/frontends/desktop/views/vertrag-detail-dialog.ts:203
-msgid "does not renew automatically"
-msgstr "verlängert sich nicht automatisch"
-
-#: src/frontends/desktop/views/vertrag-detail-dialog.ts:206
+#: src/frontends/desktop/views/vertrag-detail-dialog.blp:99
 msgid "Start"
 msgstr "Beginn"
 
-#: src/frontends/desktop/views/vertrag-detail-dialog.ts:207
+#: src/frontends/desktop/views/vertrag-detail-dialog.blp:103
 msgid "Term"
 msgstr "Laufzeit"
 
-#: src/frontends/desktop/views/vertrag-detail-dialog.ts:209
+#: src/frontends/desktop/views/vertrag-detail-dialog.blp:107
 #: src/frontends/desktop/views/vertrag-form-dialog.blp:97
 #: src/frontends/desktop/views/vertrag-form-dialog.ts:279
 #: src/frontends/desktop/views/vertrag-labels.ts:164
 msgid "Notice period"
 msgstr "Kündigungsfrist"
 
-#: src/frontends/desktop/views/vertrag-detail-dialog.ts:211
-msgid "{value} {unit}"
-msgstr "{value} {unit}"
-
-#: src/frontends/desktop/views/vertrag-detail-dialog.ts:214
+#: src/frontends/desktop/views/vertrag-detail-dialog.blp:111
 msgid "End"
 msgstr "Ende"
 
-#: src/frontends/desktop/views/vertrag-detail-dialog.ts:226
+#: src/frontends/desktop/views/vertrag-detail-dialog.blp:116
 msgid "What the account data says"
 msgstr "Was die Kontodaten sagen"
 
-#: src/frontends/desktop/views/vertrag-detail-dialog.ts:229
-msgid "Bookings up to {date}."
-msgstr "Buchungen bis {date}."
-
-#: src/frontends/desktop/views/vertrag-detail-dialog.ts:230
-msgid "No bookings imported for this entity yet."
-msgstr "Für diese Entität sind noch keine Buchungen importiert."
-
-#: src/frontends/desktop/views/vertrag-detail-dialog.ts:236
+#: src/frontends/desktop/views/vertrag-detail-dialog.blp:119
 msgid "Nothing stands out"
 msgstr "Nichts fällt auf"
 
-#: src/frontends/desktop/views/vertrag-detail-dialog.ts:237
+#: src/frontends/desktop/views/vertrag-detail-dialog.blp:120
 msgid "Every expected debit is there and the amount matches."
 msgstr "Jede erwartete Abbuchung ist da und der Betrag stimmt."
 
-#: src/frontends/desktop/views/vertrag-detail-dialog.ts:257
+#: src/frontends/desktop/views/vertrag-detail-dialog.blp:126
 msgid ""
 "Debits that match this contract. Linking one is a decision — the matching "
 "itself only suggests."
@@ -16665,80 +16592,26 @@ msgstr ""
 "Abbuchungen, die zu diesem Vertrag passen. Zuordnen ist eine Entscheidung — "
 "der Abgleich schlägt nur vor."
 
-#: src/frontends/desktop/views/vertrag-detail-dialog.ts:263
+#: src/frontends/desktop/views/vertrag-detail-dialog.blp:129
 msgid "No matching bookings"
 msgstr "Keine passenden Buchungen"
 
-#: src/frontends/desktop/views/vertrag-detail-dialog.ts:265
+#: src/frontends/desktop/views/vertrag-detail-dialog.blp:130
 msgid ""
 "A creditor ID, mandate reference or the provider’s name is what debits are "
 "found by."
 msgstr ""
 "Gefunden wird über Creditor-ID, Mandatsreferenz oder den Namen des Anbieters."
 
-#: src/frontends/desktop/views/vertrag-detail-dialog.ts:276
-msgid "{n} booking marked as not belonging"
-msgid_plural "{n} bookings marked as not belonging"
-msgstr[0] "{n} Buchung als nicht zugehörig markiert"
-msgstr[1] "{n} Buchungen als nicht zugehörig markiert"
-
-#: src/frontends/desktop/views/vertrag-detail-dialog.ts:284
+#: src/frontends/desktop/views/vertrag-detail-dialog.blp:134
 msgid "They are left out of the matching and of the findings."
 msgstr "Sie bleiben beim Abgleich und bei den Befunden außen vor."
 
-#: src/frontends/desktop/views/vertrag-detail-dialog.ts:294
-msgid "via {key}"
-msgstr "über {key}"
-
-#: src/frontends/desktop/views/vertrag-detail-dialog.ts:295
-msgid "amount differs"
-msgstr "Betrag abweichend"
-
-#: src/frontends/desktop/views/vertrag-detail-dialog.ts:305
-msgid "linked"
-msgstr "zugeordnet"
-
-#: src/frontends/desktop/views/vertrag-detail-dialog.ts:307
-msgid "Unlink"
-msgstr "Zuordnung lösen"
-
-#: src/frontends/desktop/views/vertrag-detail-dialog.ts:307
-msgid "Drop the decision — the booking stays a candidate"
-msgstr "Entscheidung zurücknehmen — die Buchung bleibt ein Kandidat"
-
-#: src/frontends/desktop/views/vertrag-detail-dialog.ts:311
-msgid "Record this booking as a payment of the contract"
-msgstr "Diese Buchung als Zahlung des Vertrags festhalten"
-
-#: src/frontends/desktop/views/vertrag-detail-dialog.ts:317
-msgid "Not this one"
-msgstr "Gehört nicht dazu"
-
-#: src/frontends/desktop/views/vertrag-detail-dialog.ts:318
-msgid "Leave this booking out of the contract for good"
-msgstr "Diese Buchung dauerhaft aus dem Vertrag lassen"
-
-#: src/frontends/desktop/views/vertrag-detail-dialog.ts:348
-msgid "Booking linked"
-msgstr "Buchung zugeordnet"
-
-#: src/frontends/desktop/views/vertrag-detail-dialog.ts:350
-msgid "Booking left out"
-msgstr "Buchung ausgenommen"
-
-#: src/frontends/desktop/views/vertrag-detail-dialog.ts:351
-msgid "Link removed"
-msgstr "Zuordnung gelöst"
-
-#: src/frontends/desktop/views/vertrag-detail-dialog.ts:356
-msgid "Could not change the booking"
-msgstr "Buchung konnte nicht geändert werden"
-
-#: src/frontends/desktop/views/vertrag-detail-dialog.ts:365
+#: src/frontends/desktop/views/vertrag-detail-dialog.blp:139
 msgid "Documents"
 msgstr "Dokumente"
 
-#: src/frontends/desktop/views/vertrag-detail-dialog.ts:368
+#: src/frontends/desktop/views/vertrag-detail-dialog.blp:140
 msgid ""
 "The contract itself, invoices, a notice of termination — referenced in the "
 "document store, e.g. paperless:42."
@@ -16746,55 +16619,118 @@ msgstr ""
 "Der Vertrag selbst, Rechnungen, eine Kündigung — als Referenz im "
 "Dokumentenspeicher, z. B. paperless:42."
 
-#: src/frontends/desktop/views/vertrag-detail-dialog.ts:376
-msgid "{role} · attached {date}"
-msgstr "{role} · verknüpft am {date}"
-
-#: src/frontends/desktop/views/vertrag-detail-dialog.ts:386
-msgid "Read out"
-msgstr "Auslesen"
-
-#: src/frontends/desktop/views/vertrag-detail-dialog.ts:391
-msgid "Read term and price from {ref} — you confirm each field afterwards"
-msgstr "Laufzeit und Preis aus {ref} lesen — du bestätigst danach jedes Feld"
-
-#: src/frontends/desktop/views/vertrag-detail-dialog.ts:398
-msgid "Detach"
-msgstr "Lösen"
-
-#: src/frontends/desktop/views/vertrag-detail-dialog.ts:399
-msgid "Detach document {ref} from the contract"
-msgstr "Dokument {ref} vom Vertrag lösen"
-
-#: src/frontends/desktop/views/vertrag-detail-dialog.ts:406
+#: src/frontends/desktop/views/vertrag-detail-dialog.blp:143
 msgid "Role of the next document"
 msgstr "Rolle des nächsten Dokuments"
 
-#: src/frontends/desktop/views/vertrag-detail-dialog.ts:415
+#: src/frontends/desktop/views/vertrag-detail-dialog.blp:147
 msgid "Attach document (reference)"
 msgstr "Dokument verknüpfen (Referenz)"
 
-#: src/frontends/desktop/views/vertrag-detail-dialog.ts:438
+#: src/frontends/desktop/views/vertrag-detail-dialog.ts:58
+msgid "{n} month initial term"
+msgid_plural "{n} months initial term"
+msgstr[0] "{n} Monat Erstlaufzeit"
+msgstr[1] "{n} Monate Erstlaufzeit"
+
+#: src/frontends/desktop/views/vertrag-detail-dialog.ts:63
+msgid "renews by {n} month"
+msgid_plural "renews by {n} months"
+msgstr[0] "verlängert sich um {n} Monat"
+msgstr[1] "verlängert sich um {n} Monate"
+
+#: src/frontends/desktop/views/vertrag-detail-dialog.ts:65
+msgid "runs indefinitely"
+msgstr "läuft unbefristet"
+
+#: src/frontends/desktop/views/vertrag-detail-dialog.ts:67
+msgid "does not renew automatically"
+msgstr "verlängert sich nicht automatisch"
+
+#: src/frontends/desktop/views/vertrag-detail-dialog.ts:74
+msgid "Booking linked"
+msgstr "Buchung zugeordnet"
+
+#: src/frontends/desktop/views/vertrag-detail-dialog.ts:75
+msgid "Booking left out"
+msgstr "Buchung ausgenommen"
+
+#: src/frontends/desktop/views/vertrag-detail-dialog.ts:75
+msgid "Link removed"
+msgstr "Zuordnung gelöst"
+
+#: src/frontends/desktop/views/vertrag-detail-dialog.ts:174
+msgid "Contract could not be loaded"
+msgstr "Vertrag konnte nicht geladen werden"
+
+#: src/frontends/desktop/views/vertrag-detail-dialog.ts:192
+msgid "{n} payments · {first} to {last}"
+msgstr "{n} Zahlungen · {first} bis {last}"
+
+#: src/frontends/desktop/views/vertrag-detail-dialog.ts:204
+msgid "Bookings up to {date}."
+msgstr "Buchungen bis {date}."
+
+#: src/frontends/desktop/views/vertrag-detail-dialog.ts:205
+msgid "No bookings imported for this entity yet."
+msgstr "Für diese Entität sind noch keine Buchungen importiert."
+
+#: src/frontends/desktop/views/vertrag-detail-dialog.ts:216
+msgid "{n} booking marked as not belonging"
+msgid_plural "{n} bookings marked as not belonging"
+msgstr[0] "{n} Buchung als nicht zugehörig markiert"
+msgstr[1] "{n} Buchungen als nicht zugehörig markiert"
+
+#: src/frontends/desktop/views/vertrag-detail-dialog.ts:237
+#: src/frontends/desktop/views/vertrag-row.ts:52
+msgid "{amount} {cycle}"
+msgstr "{amount} {cycle}"
+
+#: src/frontends/desktop/views/vertrag-detail-dialog.ts:238
+msgid "no amount recorded"
+msgstr "kein Betrag erfasst"
+
+#: src/frontends/desktop/views/vertrag-detail-dialog.ts:241
+#: src/frontends/desktop/views/vertrag-row.ts:59
+msgid "{amount} / month"
+msgstr "{amount} / Monat"
+
+#: src/frontends/desktop/views/vertrag-detail-dialog.ts:256
+#: src/frontends/desktop/views/vertrag-labels.ts:108
+msgid "{n} day left"
+msgid_plural "{n} days left"
+msgstr[0] "noch {n} Tag"
+msgstr[1] "noch {n} Tage"
+
+#: src/frontends/desktop/views/vertrag-detail-dialog.ts:263
+msgid "{value} {unit}"
+msgstr "{value} {unit}"
+
+#: src/frontends/desktop/views/vertrag-detail-dialog.ts:289
+msgid "Could not change the booking"
+msgstr "Buchung konnte nicht geändert werden"
+
+#: src/frontends/desktop/views/vertrag-detail-dialog.ts:303
 msgid "Contract updated from the document"
 msgstr "Vertrag aus dem Dokument aktualisiert"
 
-#: src/frontends/desktop/views/vertrag-detail-dialog.ts:457
+#: src/frontends/desktop/views/vertrag-detail-dialog.ts:312
 msgid "Document attached"
 msgstr "Dokument verknüpft"
 
-#: src/frontends/desktop/views/vertrag-detail-dialog.ts:457
+#: src/frontends/desktop/views/vertrag-detail-dialog.ts:312
 msgid "Document detached"
 msgstr "Dokument gelöst"
 
-#: src/frontends/desktop/views/vertrag-detail-dialog.ts:461
+#: src/frontends/desktop/views/vertrag-detail-dialog.ts:314
 msgid "Could not change the documents"
 msgstr "Dokumente konnten nicht geändert werden"
 
-#: src/frontends/desktop/views/vertrag-detail-dialog.ts:468
+#: src/frontends/desktop/views/vertrag-detail-dialog.ts:321
 msgid "Archive contract?"
 msgstr "Vertrag archivieren?"
 
-#: src/frontends/desktop/views/vertrag-detail-dialog.ts:470
+#: src/frontends/desktop/views/vertrag-detail-dialog.ts:323
 msgid ""
 "It leaves the list but stays readable under the “Archived” filter, with its "
 "bookings and documents."
@@ -16802,13 +16738,33 @@ msgstr ""
 "Er verschwindet aus der Liste, bleibt aber unter dem Filter „Archiviert“ "
 "lesbar — mit Buchungen und Dokumenten."
 
-#: src/frontends/desktop/views/vertrag-detail-dialog.ts:478
+#: src/frontends/desktop/views/vertrag-detail-dialog.ts:330
 msgid "Contract archived"
 msgstr "Vertrag archiviert"
 
-#: src/frontends/desktop/views/vertrag-detail-dialog.ts:482
+#: src/frontends/desktop/views/vertrag-detail-dialog.ts:330
 msgid "Could not archive"
 msgstr "Konnte nicht archivieren"
+
+#: src/frontends/desktop/views/vertrag-dokument-row.blp:10
+msgid "Read out"
+msgstr "Auslesen"
+
+#: src/frontends/desktop/views/vertrag-dokument-row.blp:21
+msgid "Detach"
+msgstr "Lösen"
+
+#: src/frontends/desktop/views/vertrag-dokument-row.ts:32
+msgid "{role} · attached {date}"
+msgstr "{role} · verknüpft am {date}"
+
+#: src/frontends/desktop/views/vertrag-dokument-row.ts:41
+msgid "Read term and price from {ref} — you confirm each field afterwards"
+msgstr "Laufzeit und Preis aus {ref} lesen — du bestätigst danach jedes Feld"
+
+#: src/frontends/desktop/views/vertrag-dokument-row.ts:43
+msgid "Detach document {ref} from the contract"
+msgstr "Dokument {ref} vom Vertrag lösen"
 
 #: src/frontends/desktop/views/vertrag-form-dialog.blp:8
 msgid "Take the data from a document"
@@ -16996,6 +16952,38 @@ msgstr "Vertrag angelegt"
 #: src/frontends/desktop/views/vertrag-form-dialog.ts:287
 msgid "(not stated)"
 msgstr "(nicht angegeben)"
+
+#: src/frontends/desktop/views/vertrag-kandidat-row.blp:20
+msgid "linked"
+msgstr "zugeordnet"
+
+#: src/frontends/desktop/views/vertrag-kandidat-row.blp:31
+msgid "Unlink"
+msgstr "Zuordnung lösen"
+
+#: src/frontends/desktop/views/vertrag-kandidat-row.blp:53
+msgid "Not this one"
+msgstr "Gehört nicht dazu"
+
+#: src/frontends/desktop/views/vertrag-kandidat-row.ts:43
+msgid "via {key}"
+msgstr "über {key}"
+
+#: src/frontends/desktop/views/vertrag-kandidat-row.ts:44
+msgid "amount differs"
+msgstr "Betrag abweichend"
+
+#: src/frontends/desktop/views/vertrag-kandidat-row.ts:58
+msgid "Drop the decision — the booking stays a candidate"
+msgstr "Entscheidung zurücknehmen — die Buchung bleibt ein Kandidat"
+
+#: src/frontends/desktop/views/vertrag-kandidat-row.ts:59
+msgid "Record this booking as a payment of the contract"
+msgstr "Diese Buchung als Zahlung des Vertrags festhalten"
+
+#: src/frontends/desktop/views/vertrag-kandidat-row.ts:60
+msgid "Leave this booking out of the contract for good"
+msgstr "Diese Buchung dauerhaft aus dem Vertrag lassen"
 
 #: src/frontends/desktop/views/vertrag-labels.ts:28
 msgctxt "payment interval"
@@ -17189,6 +17177,18 @@ msgid "{n} month"
 msgid_plural "{n} months"
 msgstr[0] "{n} Monat"
 msgstr[1] "{n} Monate"
+
+#: src/frontends/desktop/views/vertrag-row.ts:60
+msgid "Derived from {amount} {cycle}"
+msgstr "Abgeleitet aus {amount} {cycle}"
+
+#: src/frontends/desktop/views/vertrag-row.ts:87
+msgid "Give notice by {date} at the latest"
+msgstr "Spätestens am {date} kündigen"
+
+#: src/frontends/desktop/views/vertrag-row.ts:88
+msgid "Cancellable at any time"
+msgstr "Jederzeit kündbar"
 
 #: src/frontends/desktop/views/vertrag-vorschlag-dialog.blp:6
 msgid "Read from document"
@@ -17663,6 +17663,56 @@ msgstr "„{name}“ gespeichert"
 msgid "“{name}” created"
 msgstr "„{name}“ angelegt"
 
+#: src/frontends/desktop/views/wiederkehrend-row.blp:40
+#: src/frontends/desktop/views/wiederkehrend-row.ts:83
+msgid "Create draft"
+msgstr "Entwurf erstellen"
+
+#: src/frontends/desktop/views/wiederkehrend-row.blp:49
+msgid "Edit recurring item"
+msgstr "Wiederkehrenden Posten bearbeiten"
+
+#: src/frontends/desktop/views/wiederkehrend-row.ts:21
+msgctxt "recurring status"
+msgid "overdue"
+msgstr "überfällig"
+
+#: src/frontends/desktop/views/wiederkehrend-row.ts:22
+msgctxt "recurring status"
+msgid "due soon"
+msgstr "bald fällig"
+
+#: src/frontends/desktop/views/wiederkehrend-row.ts:23
+msgctxt "recurring status"
+msgid "planned"
+msgstr "geplant"
+
+#: src/frontends/desktop/views/wiederkehrend-row.ts:24
+msgctxt "recurring status"
+msgid "paused"
+msgstr "pausiert"
+
+#: src/frontends/desktop/views/wiederkehrend-row.ts:25
+msgctxt "recurring status"
+msgid "cancelled"
+msgstr "storniert"
+
+#: src/frontends/desktop/views/wiederkehrend-row.ts:30
+msgid "today"
+msgstr "heute"
+
+#: src/frontends/desktop/views/wiederkehrend-row.ts:58
+msgid "due {date} ({when})"
+msgstr "fällig {date} ({when})"
+
+#: src/frontends/desktop/views/wiederkehrend-row.ts:59
+msgid "last {number}"
+msgstr "zuletzt {number}"
+
+#: src/frontends/desktop/views/wiederkehrend-row.ts:83
+msgid "Creating draft …"
+msgstr "Erstelle Entwurf …"
+
 #: src/frontends/desktop/views/zahlung-klaeren-row.blp:19
 msgid "Is a double payment"
 msgstr "Ist eine Doppelzahlung"
@@ -17675,32 +17725,32 @@ msgstr "Gehört zu einer anderen Rechnung …"
 msgid "Is fine"
 msgstr "Ist in Ordnung"
 
-#: src/frontends/desktop/views/zeiten-view.blp:37
+#: src/frontends/desktop/views/zeiten-view.blp:32
 msgid "Loading time entries …"
 msgstr "Lade Zeiten …"
 
-#: src/frontends/desktop/views/zeiten-view.blp:81
-#: src/frontends/desktop/views/zeiten-view.ts:212
+#: src/frontends/desktop/views/zeiten-view.blp:76
+#: src/frontends/desktop/views/zeiten-view.ts:204
 msgid "No timer running"
 msgstr "Kein Timer aktiv"
 
-#: src/frontends/desktop/views/zeiten-view.blp:97
+#: src/frontends/desktop/views/zeiten-view.blp:92
 msgid "Pick a project from the project list"
 msgstr "Projekt aus der Projektliste wählen"
 
-#: src/frontends/desktop/views/zeiten-view.blp:103
+#: src/frontends/desktop/views/zeiten-view.blp:99
 msgid "Project / label"
 msgstr "Projekt / Label"
 
-#: src/frontends/desktop/views/zeiten-view.blp:109
+#: src/frontends/desktop/views/zeiten-view.blp:106
 msgid "What are you working on?"
 msgstr "Woran arbeitest du?"
 
-#: src/frontends/desktop/views/zeiten-view.blp:116
+#: src/frontends/desktop/views/zeiten-view.blp:114
 msgid "Start the timer"
 msgstr "Timer starten"
 
-#: src/frontends/desktop/views/zeiten-view.blp:123
+#: src/frontends/desktop/views/zeiten-view.blp:122
 msgid "Stop the timer"
 msgstr "Timer beenden"
 
@@ -17712,259 +17762,205 @@ msgstr "Noch nicht abgerechnet"
 msgid "Tracked time"
 msgstr "Erfasste Zeiten"
 
-#: src/frontends/desktop/views/zeiten-view.ts:56
-msgid "Invoiced"
-msgstr "Abgerechnet"
+#: src/frontends/desktop/views/zeiten-view.ts:53
+msgid "Today"
+msgstr "Heute"
 
-#: src/frontends/desktop/views/zeiten-view.ts:57
-msgid "Internal"
-msgstr "Intern"
+#: src/frontends/desktop/views/zeiten-view.ts:54
+msgid "Yesterday"
+msgstr "Gestern"
 
-#: src/frontends/desktop/views/zeiten-view.ts:155
+#: src/frontends/desktop/views/zeiten-view.ts:147
 msgid "Time entries could not be loaded"
 msgstr "Zeiten konnten nicht geladen werden"
 
-#: src/frontends/desktop/views/zeiten-view.ts:205
+#: src/frontends/desktop/views/zeiten-view.ts:197
 msgid "Running"
 msgstr "Läuft"
 
-#: src/frontends/desktop/views/zeiten-view.ts:205
+#: src/frontends/desktop/views/zeiten-view.ts:197
 msgid "Time tracking"
 msgstr "Zeiterfassung"
 
-#: src/frontends/desktop/views/zeiten-view.ts:213
+#: src/frontends/desktop/views/zeiten-view.ts:205
 msgid "Type a project and start. Enter is enough."
 msgstr "Projekt eintragen und starten. Enter genügt."
 
-#: src/frontends/desktop/views/zeiten-view.ts:217
-#: src/frontends/desktop/views/zeiten-view.ts:307
+#: src/frontends/desktop/views/zeiten-view.ts:209
+#: src/frontends/desktop/views/zeiten-view.ts:313
 msgid "no customer"
 msgstr "ohne Kunde"
 
-#: src/frontends/desktop/views/zeiten-view.ts:272
+#: src/frontends/desktop/views/zeiten-view.ts:278
 msgid "Timer running: {project}"
 msgstr "Timer läuft: {project}"
 
-#: src/frontends/desktop/views/zeiten-view.ts:275
+#: src/frontends/desktop/views/zeiten-view.ts:281
 msgid "The timer could not be started"
 msgstr "Timer konnte nicht gestartet werden"
 
-#: src/frontends/desktop/views/zeiten-view.ts:284
+#: src/frontends/desktop/views/zeiten-view.ts:290
 msgid "Stopped: {project} · {duration}"
 msgstr "Gestoppt: {project} · {duration}"
 
-#: src/frontends/desktop/views/zeiten-view.ts:291
+#: src/frontends/desktop/views/zeiten-view.ts:297
 msgid "The timer could not be stopped"
 msgstr "Timer konnte nicht beendet werden"
 
-#: src/frontends/desktop/views/zeiten-view.ts:300
-msgid "Everything invoiced."
-msgstr "Alles abgerechnet."
-
-#: src/frontends/desktop/views/zeiten-view.ts:304
+#: src/frontends/desktop/views/zeiten-view.ts:307
 msgid "{hours} h open"
 msgstr "{hours} h offen"
 
-#: src/frontends/desktop/views/zeiten-view.ts:311
+#: src/frontends/desktop/views/zeiten-view.ts:307
+msgid "Everything invoiced."
+msgstr "Alles abgerechnet."
+
+#: src/frontends/desktop/views/zeiten-view.ts:318
 msgid "{hours} h"
 msgstr "{hours} h"
 
-#: src/frontends/desktop/views/zeiten-view.ts:312
+#: src/frontends/desktop/views/zeiten-view.ts:319
 msgid "{n} entry"
 msgid_plural "{n} entries"
 msgstr[0] "{n} Eintrag"
 msgstr[1] "{n} Einträge"
 
-#: src/frontends/desktop/views/zeiten-view.ts:323
-msgid "Create an invoice draft from this time"
-msgstr "Rechnungsentwurf aus diesen Zeiten erzeugen"
-
-#: src/frontends/desktop/views/zeiten-view.ts:330
-msgid "Customer missing"
-msgstr "Kunde fehlt"
-
-#: src/frontends/desktop/views/zeiten-view.ts:358
+#: src/frontends/desktop/views/zeiten-view.ts:349
 msgid "Draft created: {amount} € gross"
 msgstr "Entwurf angelegt: {amount} € brutto"
 
-#: src/frontends/desktop/views/zeiten-view.ts:361
+#: src/frontends/desktop/views/zeiten-view.ts:352
 msgid "The invoice could not be created"
 msgstr "Rechnung konnte nicht erzeugt werden"
 
-#: src/frontends/desktop/views/zeiten-view.ts:376
+#: src/frontends/desktop/views/zeiten-view.ts:363
 msgid "Nothing tracked yet."
 msgstr "Noch nichts erfasst."
 
-#: src/frontends/desktop/views/zeiten-view.ts:391
-msgid "Today"
-msgstr "Heute"
-
-#: src/frontends/desktop/views/zeiten-view.ts:393
-msgid "Yesterday"
-msgstr "Gestern"
-
-#: src/frontends/desktop/views/zeiten-view.ts:413
-msgid "estimated"
-msgstr "geschätzt"
-
-#: src/frontends/desktop/views/zeiten-view.ts:457
-#: src/frontends/desktop/views/zeiten-view.ts:464
-#: src/frontends/desktop/views/zeit-projekt-dialog.ts:31
-msgid "Assign project"
-msgstr "Projekt zuordnen"
-
-#: src/frontends/desktop/views/zeiten-view.ts:457
-#: src/frontends/desktop/views/zeiten-view.ts:468
-msgid "Already invoiced"
-msgstr "Bereits abgerechnet"
-
-#: src/frontends/desktop/views/zeiten-view.ts:468
-#: src/frontends/desktop/views/zeiten-view.ts:473
-msgid "Delete entry"
-msgstr "Eintrag löschen"
-
-#: src/frontends/desktop/views/zeiten-view.ts:488
+#: src/frontends/desktop/views/zeiten-view.ts:399
 msgid "Project assigned"
 msgstr "Projekt zugeordnet"
 
-#: src/frontends/desktop/views/zeiten-view.ts:488
+#: src/frontends/desktop/views/zeiten-view.ts:399
 msgid "Project removed"
 msgstr "Projekt entfernt"
 
-#: src/frontends/desktop/views/zeiten-view.ts:491
+#: src/frontends/desktop/views/zeiten-view.ts:402
 msgid "The project could not be assigned"
 msgstr "Projekt konnte nicht zugeordnet werden"
 
-#: src/frontends/desktop/views/zeiten-view.ts:500
+#: src/frontends/desktop/views/zeiten-view.ts:411
 msgid "Delete entry?"
 msgstr "Eintrag löschen?"
 
-#: src/frontends/desktop/views/zeiten-view.ts:507
+#: src/frontends/desktop/views/zeiten-view.ts:418
 msgid "Entry deleted"
 msgstr "Eintrag gelöscht"
 
-#: src/frontends/desktop/views/zeit-projekt-dialog.ts:36
+#: src/frontends/desktop/views/zeit-projekt-dialog.blp:6
+#: src/frontends/desktop/views/zeit-row.blp:47
+msgid "Assign project"
+msgstr "Projekt zuordnen"
+
+#: src/frontends/desktop/views/zeit-projekt-dialog.ts:44
 msgid "No project for this customer yet (Projects view)"
 msgstr "Noch kein Projekt für diesen Kunden (Ansicht Projekte)"
 
-#: src/frontends/desktop/views/zeit-projekt-dialog.ts:37
+#: src/frontends/desktop/views/zeit-projekt-dialog.ts:45
 msgid "— no project —"
 msgstr "— kein Projekt —"
 
-#: src/frontends/desktop/views/zeit-rechnung-dialog.ts:38
-msgid "exact"
-msgstr "exakt"
-
-#: src/frontends/desktop/views/zeit-rechnung-dialog.ts:38
-msgid "to 15 min"
-msgstr "auf 15 min"
-
-#: src/frontends/desktop/views/zeit-rechnung-dialog.ts:38
-msgid "to 30 min"
-msgstr "auf 30 min"
-
-#: src/frontends/desktop/views/zeit-rechnung-dialog.ts:38
-msgid "to the full hour"
-msgstr "auf volle Stunde"
-
-#: src/frontends/desktop/views/zeit-rechnung-dialog.ts:47
-msgid "Hourly rate net (€)"
-msgstr "Stundensatz netto (€)"
-
-#: src/frontends/desktop/views/zeit-rechnung-dialog.ts:53
-msgid "Rounding"
-msgstr "Runden"
-
-#: src/frontends/desktop/views/zeit-rechnung-dialog.ts:54
-msgid "per project, not per entry"
-msgstr "je Projekt, nicht je Eintrag"
-
-#: src/frontends/desktop/views/zeit-rechnung-dialog.ts:60
+#: src/frontends/desktop/views/zeit-rechnung-dialog.blp:6
 msgid "Invoice from time entries"
 msgstr "Rechnung aus Zeiten"
 
-#: src/frontends/desktop/views/zeit-rechnung-dialog.ts:65
-msgid "{hours} h for {customer}"
-msgstr "{hours} h für {customer}"
+#: src/frontends/desktop/views/zeit-rechnung-dialog.blp:11
+msgid "Hourly rate net (€)"
+msgstr "Stundensatz netto (€)"
 
-#: src/frontends/desktop/views/zeit-rechnung-dialog.ts:78
+#: src/frontends/desktop/views/zeit-rechnung-dialog.blp:29
+msgid "Rounding"
+msgstr "Runden"
+
+#: src/frontends/desktop/views/zeit-rechnung-dialog.blp:30
+msgid "per project, not per entry"
+msgstr "je Projekt, nicht je Eintrag"
+
+#: src/frontends/desktop/views/zeit-rechnung-dialog.blp:35
+msgid "exact"
+msgstr "exakt"
+
+#: src/frontends/desktop/views/zeit-rechnung-dialog.blp:36
+msgid "to 15 min"
+msgstr "auf 15 min"
+
+#: src/frontends/desktop/views/zeit-rechnung-dialog.blp:37
+msgid "to 30 min"
+msgstr "auf 30 min"
+
+#: src/frontends/desktop/views/zeit-rechnung-dialog.blp:38
+msgid "to the full hour"
+msgstr "auf volle Stunde"
+
+#: src/frontends/desktop/views/zeit-rechnung-dialog.blp:45
+#: src/frontends/desktop/views/zeit-rechnung-dialog.ts:81
+msgid "Enter an hourly rate"
+msgstr "Stundensatz eingeben"
+
+#: src/frontends/desktop/views/zeit-rechnung-dialog.blp:49
 msgctxt "time invoice"
 msgid "Create draft"
 msgstr "Entwurf erzeugen"
 
-#: src/frontends/desktop/views/zeit-rechnung-dialog.ts:109
-msgid "Enter an hourly rate"
-msgstr "Stundensatz eingeben"
+#: src/frontends/desktop/views/zeit-rechnung-dialog.ts:62
+msgid "{hours} h for {customer}"
+msgstr "{hours} h für {customer}"
 
-#: src/frontends/desktop/views/zeit-rechnung-dialog.ts:117
+#: src/frontends/desktop/views/zeit-rechnung-dialog.ts:89
 msgid "{hours} h × {rate} € = {net} € net · {gross} € gross"
 msgstr "{hours} h × {rate} € = {net} € netto · {gross} € brutto"
+
+#: src/frontends/desktop/views/zeit-row.blp:58
+msgid "Delete entry"
+msgstr "Eintrag löschen"
+
+#: src/frontends/desktop/views/zeit-row.ts:16
+msgid "Invoiced"
+msgstr "Abgerechnet"
+
+#: src/frontends/desktop/views/zeit-row.ts:17
+msgid "Internal"
+msgstr "Intern"
+
+#: src/frontends/desktop/views/zeit-row.ts:52
+msgid "estimated"
+msgstr "geschätzt"
+
+#: src/frontends/desktop/views/zeit-row.ts:63
+msgid "Already invoiced"
+msgstr "Bereits abgerechnet"
 
 #: src/frontends/desktop/views/zu-pruefen-view.blp:23
 msgid "Loading transactions to review …"
 msgstr "Lade Buchungen zu prüfen …"
 
-#: src/frontends/desktop/views/zu-pruefen-view.blp:103
+#: src/frontends/desktop/views/zu-pruefen-view.blp:105
 msgid "Suggest the common pattern of the marked transactions as a rule"
 msgstr "Gemeinsames Muster der markierten Buchungen als Regel vorschlagen"
 
-#: src/frontends/desktop/views/zu-pruefen-view.ts:112
+#: src/frontends/desktop/views/zu-pruefen-view.ts:109
 msgid "Transactions to review could not be loaded"
 msgstr "Buchungen zu prüfen konnten nicht geladen werden"
 
-#: src/frontends/desktop/views/zu-pruefen-view.ts:153
+#: src/frontends/desktop/views/zu-pruefen-view.ts:150
 msgid "Reload failed"
 msgstr "Neu laden fehlgeschlagen"
 
-#: src/frontends/desktop/views/zu-pruefen-view.ts:172
-msgid "Mark for “Rule from selection”: {name} · {date}"
-msgstr "Für „Regel aus Auswahl\" markieren: {name} · {date}"
-
-#: src/frontends/desktop/views/zu-pruefen-view.ts:232
+#: src/frontends/desktop/views/zu-pruefen-view.ts:193
 msgid "Rule from selection ({n})"
 msgstr "Regel aus Auswahl ({n})"
 
-#: src/frontends/desktop/views/zu-pruefen-view.ts:315
-msgid "All details"
-msgstr "Alle Details"
-
-#: src/frontends/desktop/views/zu-pruefen-view.ts:329
-msgid "No rule and no receipt"
-msgstr "Keine Regel und kein Beleg"
-
-#: src/frontends/desktop/views/zu-pruefen-view.ts:331
-msgid ""
-"Neither a receipt nor a rule classifies this transaction — please mark it as "
-"a transfer."
-msgstr ""
-"Weder ein Beleg noch eine Regel ordnet diese Buchung ein — bitte umbuchen."
-
-#: src/frontends/desktop/views/zu-pruefen-view.ts:333
-msgid "{origin} — only a guess, not recognised by the counterparty"
-msgstr "{origin} — nur geraten, nicht über die Gegenseite erkannt"
-
-#: src/frontends/desktop/views/zu-pruefen-view.ts:352
-msgid "Previous transaction (←)"
-msgstr "Vorherige Buchung (←)"
-
-#: src/frontends/desktop/views/zu-pruefen-view.ts:354
-msgid "Next transaction (→)"
-msgstr "Nächste Buchung (→)"
-
-#: src/frontends/desktop/views/zu-pruefen-view.ts:367
-msgid "Without a category there is nothing to confirm"
-msgstr "Ohne Kategorie gibt es nichts zu bestätigen"
-
-#: src/frontends/desktop/views/zu-pruefen-view.ts:385
-msgctxt "reviewed item"
-msgid "Done"
-msgstr "Erledigt"
-
-#: src/frontends/desktop/views/zu-pruefen-view.ts:398
-msgid "All reviewed"
-msgstr "Alles geprüft"
-
-#: src/frontends/desktop/views/zu-pruefen-view.ts:401
+#: src/frontends/desktop/views/zu-pruefen-view.ts:236
 msgid ""
 "Every transaction in {year} is classified by a receipt, an own rule or by "
 "hand."
@@ -17972,7 +17968,7 @@ msgstr ""
 "Jede Buchung in {year} ist über einen Beleg, eine eigene Regel oder von Hand "
 "eingeordnet."
 
-#: src/frontends/desktop/views/zu-pruefen-view.ts:405
+#: src/frontends/desktop/views/zu-pruefen-view.ts:240
 msgid ""
 "All transactions in this list are confirmed or reclassified. New "
 "transactions that are only classified by a guess show up here."
@@ -17980,27 +17976,23 @@ msgstr ""
 "Alle Buchungen dieser Liste sind bestätigt oder umgebucht. Neue Buchungen, "
 "die nur geraten eingeordnet werden, erscheinen hier."
 
-#: src/frontends/desktop/views/zu-pruefen-view.ts:411
-msgid "All transactions"
-msgstr "Alle Buchungen"
-
-#: src/frontends/desktop/views/zu-pruefen-view.ts:433
+#: src/frontends/desktop/views/zu-pruefen-view.ts:271
 msgid "confirmed: {category}"
 msgstr "bestätigt: {category}"
 
-#: src/frontends/desktop/views/zu-pruefen-view.ts:436
+#: src/frontends/desktop/views/zu-pruefen-view.ts:276
 msgid "Confirmed: {category}"
 msgstr "Bestätigt: {category}"
 
-#: src/frontends/desktop/views/zu-pruefen-view.ts:466
+#: src/frontends/desktop/views/zu-pruefen-view.ts:308
 msgid "reclassified"
 msgstr "umgebucht"
 
-#: src/frontends/desktop/views/zu-pruefen-view.ts:483
+#: src/frontends/desktop/views/zu-pruefen-view.ts:326
 msgid "changed"
 msgstr "geändert"
 
-#: src/frontends/desktop/views/zu-pruefen-view.ts:492
+#: src/frontends/desktop/views/zu-pruefen-view.ts:335
 msgid "by rule"
 msgstr "per Regel"
 

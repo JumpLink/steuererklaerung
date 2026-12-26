@@ -9,9 +9,10 @@ import Pango from '@girs/pango-1.0';
 import { eur, pct } from '../../../core/lib/format.ts';
 import type { BwaLine, BwaResult } from '../data/auswertungen.ts';
 import { _ } from '../i18n.ts';
+import '../widgets/filter-chips.ts';
+import type { BhFilterChips } from '../widgets/filter-chips.ts';
 import { onNarrow } from '../widgets/narrow.ts';
 import { bwaDefaultMonth, bwaMonthColumnStart, bwaMonthScrollTarget } from '../widgets/phone-rules.ts';
-import { chipScroller } from '../widgets/responsive.ts';
 import Template from './bwa-matrix.blp';
 import { MONTHS } from './util.ts';
 
@@ -79,7 +80,7 @@ export class BhBwaMatrix extends Adw.Bin {
             {
                 GTypeName: 'BhBwaMatrix',
                 Template,
-                InternalChildren: ['wide', 'table', 'phone', 'items', 'scroller', 'months'],
+                InternalChildren: ['wide', 'table', 'phone', 'chips', 'items', 'scroller', 'months'],
             },
             this,
         );
@@ -88,19 +89,18 @@ export class BhBwaMatrix extends Adw.Bin {
     declare private _wide: Gtk.ScrolledWindow;
     declare private _table: Gtk.Grid;
     declare private _phone: Gtk.Box;
+    declare private _chips: BhFilterChips;
     declare private _items: Gtk.Grid;
     declare private _scroller: Gtk.ScrolledWindow;
     declare private _months: Gtk.Grid;
 
     private narrow: boolean;
     private bwa: BwaResult | null;
-    private chips: Gtk.Widget | null;
 
     constructor() {
         super();
         this.narrow = false;
         this.bwa = null;
-        this.chips = null;
         onNarrow(this, (narrow) => {
             this._wide.set_visible(!narrow);
             this._phone.set_visible(narrow);
@@ -120,27 +120,11 @@ export class BhBwaMatrix extends Adw.Bin {
         }
         writeNames(this._items, bwa.lines, true);
         writeValues(this._months, bwa, 0);
-        if (this.chips) this._phone.remove(this.chips);
-        this.chips = chipScroller(this.monthChips(bwa.months));
-        this._phone.prepend(this.chips);
+        const current = bwaDefaultMonth(bwa.months);
+        const chips = bwa.months.map((m) => ({ key: m, label: monthName(m) }));
+        this._chips.fill(chips, current, (m) => this.scrollTo(m));
         // The table opens on the current month instead of January.
-        this.scrollOnceShown(bwaDefaultMonth(bwa.months));
-    }
-
-    private monthChips(months: number[]): Gtk.Box {
-        const box = new Gtk.Box({ spacing: 6 });
-        const current = bwaDefaultMonth(months);
-        let group: Gtk.ToggleButton | null = null;
-        for (const m of months) {
-            const chip = new Gtk.ToggleButton({ label: monthName(m), active: m === current });
-            if (group) chip.set_group(group);
-            else group = chip;
-            chip.connect('toggled', () => {
-                if (chip.get_active()) this.scrollTo(m);
-            });
-            box.append(chip);
-        }
-        return box;
+        this.scrollOnceShown(current);
     }
 
     /**
