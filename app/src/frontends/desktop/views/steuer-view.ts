@@ -31,7 +31,8 @@ import { BhAmountRow } from './amount-row.ts';
 import { errorDialog } from './dialogs.ts';
 import { BhHerleitungDialog } from './herleitung-dialog.ts';
 import Template from './steuer-view.blp?template';
-import { GroupRows, LoadToken, loadIntoStack, saveFileViaDialog } from './util.ts';
+import { saveFileViaDialog } from './datei-oeffnen.ts';
+import { GroupRows, LoadToken, loadIntoStack } from './util.ts';
 
 export class BhSteuerView extends Adw.Bin {
     declare private _stack: Gtk.Stack;

@@ -5,9 +5,6 @@
  * same as one added there.
  */
 
-import { readFileSync } from 'node:fs';
-import { basename } from 'node:path';
-
 import type Gtk from '@girs/gtk-4.0';
 
 import {
@@ -17,8 +14,10 @@ import {
 } from '../../../core/accounts/connections.ts';
 import type { ImportResult } from '../../../core/actions/accounts.ts';
 import { runAction } from '../../../core/commands/catalog/run.ts';
+import { toBase64 } from '../../../core/lib/base64.ts';
 import { errorText } from '../error-text.ts';
 import { _, fmt } from '../i18n.ts';
+import type { ChosenFile } from './chosen-file.ts';
 
 /** What the last page writes. */
 export interface PendingAccount {
@@ -56,14 +55,14 @@ export function formats(): Array<{ id: ImportFormat; label: string; hint: string
 /** Formats that only add to bookings already there: no new account, nothing to assign. */
 export const ENRICH_ONLY: ReadonlySet<ImportFormat> = new Set(['qonto-xls', 'amazon']);
 
-export function fileImport(path: string, format: ImportFormat, full: boolean): PendingAccount {
-    const file = basename(path);
+export function fileImport(chosen: ChosenFile, format: ImportFormat, full: boolean): PendingAccount {
+    const file = chosen.filename;
     return {
         label: file,
         commit: async () => {
             const result = (await runAction(
                 'import_account_file',
-                { format, filename: file, bytesBase64: readFileSync(path).toString('base64'), full },
+                { format, filename: file, bytesBase64: toBase64(await chosen.read()), full },
                 { origin: 'desktop' },
             )) as ImportResult;
             const added = (result.reports ?? []).reduce((n, r) => n + (r.added ?? 0), 0);

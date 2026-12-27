@@ -22,6 +22,7 @@ import {
 import { keyringAvailable, lookupElsterPin, storeElsterPin } from '../data/elster-secret.ts';
 import type { AppEntity } from '../entities.ts';
 import { errorText } from '../error-text.ts';
+import { currentOperator } from '../operator.ts';
 import { _, _n, fmt } from '../i18n.ts';
 import { reads } from '../read/index.ts';
 import { showToast } from '../toast.ts';
@@ -32,7 +33,7 @@ import { errorDialog } from './dialogs.ts';
 import { ericWarningMessage } from './eric-warning-row.ts';
 import { savePruefblatt } from './pruefblatt.ts';
 import { showSupportPrompt } from './support-dialog.ts';
-import { currentOperator, saveFileViaDialog } from './util.ts';
+import { saveFileViaDialog } from './datei-oeffnen.ts';
 
 export class AbsendenAktionen {
     constructor(

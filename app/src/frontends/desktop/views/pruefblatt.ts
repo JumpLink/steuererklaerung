@@ -9,7 +9,7 @@ import { _, fmt } from '../i18n.ts';
 import { reads } from '../read/index.ts';
 import type { PruefblattForm } from '../read/models.ts';
 import { errorDialog } from './dialogs.ts';
-import { saveFileViaDialog } from './util.ts';
+import { saveFileViaDialog } from './datei-oeffnen.ts';
 
 const FORMS: readonly string[] = ['est', 'euer', 'uste', 'gewst', 'feststellung'] satisfies PruefblattForm[];
 

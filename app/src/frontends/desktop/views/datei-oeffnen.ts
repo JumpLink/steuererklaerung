@@ -1,8 +1,13 @@
-/** Hand a file to the program the person has for it. */
+/** Hand a file to the person: open it in the program they have for it, or save it where they choose. */
 
 import Gio from '@girs/gio-2.0';
 import GLib from '@girs/glib-2.0';
 import Gtk from '@girs/gtk-4.0';
+
+import { errorText } from '../error-text.ts';
+import { _, fmt } from '../i18n.ts';
+import { showToast } from '../toast.ts';
+import { errorDialog } from './dialogs.ts';
 
 export function windowOf(widget: Gtk.Widget): Gtk.Window | null {
     const root = widget.get_root();
@@ -27,4 +32,33 @@ export function openFolderOf(parent: Gtk.Widget, path: string): void {
         return;
     }
     new Gtk.FileLauncher({ file: Gio.File.new_for_path(dir) }).launch(windowOf(parent), null, () => {});
+}
+
+/**
+ * Save already-rendered bytes (a PDF, an XML) where the person chooses. The content goes to the chosen file
+ * directly and not as a copy of a local one: on a phone the destination is a document without a path.
+ */
+export function saveFileViaDialog(widget: Gtk.Widget, filename: string, bytes: Uint8Array, what: string): void {
+    const dialog = new Gtk.FileDialog({ initialName: filename });
+    const failed = (err: unknown): void => {
+        if (err instanceof GLib.Error && err.matches(Gtk.DialogError, Gtk.DialogError.DISMISSED)) return;
+        void errorDialog(widget, _('Could not save'), errorText(err));
+    };
+    dialog.save(widget.get_root() as Gtk.Window | null, null, (_dialog, chosen) => {
+        try {
+            const file = dialog.save_finish(chosen);
+            if (!file) return;
+            const flags = Gio.FileCreateFlags.REPLACE_DESTINATION;
+            file.replace_contents_bytes_async(new GLib.Bytes(bytes), null, false, flags, null, (_file, written) => {
+                try {
+                    file.replace_contents_finish(written);
+                    showToast(fmt(_('{what} saved'), { what }));
+                } catch (err) {
+                    failed(err);
+                }
+            });
+        } catch (err) {
+            failed(err);
+        }
+    });
 }

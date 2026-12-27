@@ -28,6 +28,7 @@ import '../widgets/menu-eintrag.ts';
 import { WorkerClient } from '../worker/client.ts';
 import Template from './beleg-scan-dialog.blp?template';
 import { storeReceipts, type UploadOutcome } from './beleg-upload.ts';
+import type { ChosenFile } from './chosen-file.ts';
 import { pickFiles } from './datei-waehlen.ts';
 import { confirmDialog, errorDialog } from './dialogs.ts';
 import type { BhScanCameraPage } from './scan-camera-page.ts';
@@ -135,9 +136,8 @@ export class BhBelegScanDialog extends Adw.Dialog {
     // ── Pages ───────────────────────────────────────────────────────────────────────────────────
 
     private async _onPhotos(): Promise<void> {
-        const filter = new Gtk.FileFilter({ name: _('Photos') });
-        filter.add_pixbuf_formats();
-        await this.addPhotos(await pickFiles(this.window, _('Choose photos'), filter));
+        const kind = { name: _('Photos'), mimeType: 'image/*' };
+        await this.addPhotos(await pickFiles(this.window, _('Choose photos'), kind));
     }
 
     private _onCamera(): void {
@@ -170,14 +170,15 @@ export class BhBelegScanDialog extends Adw.Dialog {
     }
 
     /** Add photos as pages. One that cannot be read does not stop the others. */
-    async addPhotos(files: readonly (string | Uint8Array)[], { whole = false } = {}): Promise<void> {
-        if (files.length === 0) return;
+    async addPhotos(photos: readonly (ChosenFile | Uint8Array)[], { whole = false } = {}): Promise<void> {
+        if (photos.length === 0) return;
         const failed: string[] = [];
         let added: DraftPage | null = null;
-        for (const file of files) {
+        for (const photo of photos) {
             this.showBusy(_('Looking for the paper …'));
             try {
-                const page = await this.draft.add(file, { whole });
+                const bytes = photo instanceof Uint8Array ? photo : await photo.read();
+                const page = await this.draft.add(bytes, { whole });
                 added ??= page;
             } catch (err) {
                 failed.push(errorText(err));
@@ -305,7 +306,7 @@ export class BhBelegScanDialog extends Adw.Dialog {
             this.showBusy(_('Saving …'));
             const now = GLib.DateTime.new_now_local();
             const filename = fmt(_('Scan {date}'), { date: now.format('%Y-%m-%d %H-%M-%S') ?? '' });
-            const file = { filename: `${filename}.pdf`, read: () => pdf, text };
+            const file = { filename: `${filename}.pdf`, read: async () => pdf, text };
             const outcome = await storeReceipts([file], this.entity, this.year);
             if (outcome.stored === 0) throw new Error(outcome.failed[0].reason);
             this.force_close();

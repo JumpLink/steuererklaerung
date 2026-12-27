@@ -25,8 +25,8 @@ export interface OpenedPhoto {
 export type FinishedPage = Picture & PageText;
 
 export interface ScanApi {
-    /** Take in a photo: the path of a file, or its bytes. */
-    open(id: string, file: string | Uint8Array): Promise<Reply<OpenedPhoto>>;
+    /** Take in a photo. */
+    open(id: string, file: Uint8Array): Promise<Reply<OpenedPhoto>>;
     /** The page with the corrections, small enough for the screen. */
     preview(id: string, edit: PageEdit): Promise<Reply<Picture>>;
     /** The page in full size, with its text. */
