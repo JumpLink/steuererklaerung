@@ -15,16 +15,15 @@
  */
 import { describe, expect, it } from '@gjsify/unit';
 
+import { storeReceipt, updateReceiptMetadata } from '../../../src/core/actions/documents.ts';
 import {
     deriveAmounts,
     effectiveReceiptType,
     MAX_RECEIPT_BYTES,
     RECEIPT_PATTERNS,
-    storeReceipt,
-    updateReceiptMetadata,
     uploadDate,
     validateReceiptMetadata,
-} from '../../../src/core/actions/documents.ts';
+} from '../../../src/core/lib/receipts.ts';
 import type { DmsDocument, DmsIngestInput, DmsProvider } from '@steuererklaerung/dms';
 
 /** A built-in-shaped provider that records what it was asked to do. */

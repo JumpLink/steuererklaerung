@@ -14,7 +14,7 @@
  * direction — `prefillFromLastInvoice`); an e-invoice arrives with its fields already filled and
  * shows its classification here. Both are suggestions: every value stays editable.
  *
- * The arithmetic lives in the kernel (`core/actions/documents.ts`), not here — the CLI and the web
+ * The arithmetic lives in the kernel (`core/lib/receipts.ts`), not here — the CLI and the web
  * UI need the same "net + VAT must equal gross" rule, and a second copy in a dialog is how the two
  * surfaces end up disagreeing about the same receipt.
  */
@@ -28,12 +28,12 @@ import {
     type ReceiptMetadataInput,
     VAT_RATES,
     validateReceiptMetadata,
-} from '../../../core/actions/documents.ts';
-import { entityNames } from '../../../core/actions/steuerzahlungen.ts';
+} from '../../../core/lib/receipts.ts';
 import { runAction } from '../../../core/commands/catalog/run.ts';
 import { confirmDialog } from './dialogs.ts';
 import type { DmsDocument } from '../../../core/presenters/belege.ts';
 import type { AppEntity } from '../entities.ts';
+import { reads } from '../read/index.ts';
 import {
     prefillFromLastInvoice,
     prefillReason,
@@ -73,6 +73,11 @@ function parseAmount(text: string): number | null | undefined {
 /** Money for an entry field: German decimal comma, no thousands separator. */
 function formatAmount(value: number | null): string {
     return value == null ? '' : value.toFixed(2).replace('.', ',');
+}
+
+/** The entities in a sentence; by their ids when the names cannot be read, which must not hide the fact. */
+function namesOf(ids: string[]): Promise<string> {
+    return reads.entityNames(ids).catch(() => ids.join(', '));
 }
 
 export class BhBelegMetadatenDialog extends Adw.Dialog {
@@ -163,8 +168,10 @@ export class BhBelegMetadatenDialog extends Adw.Dialog {
     private describe(doc: DmsDocument): void {
         this._identity.set_description(markup(doc.title ?? _('Untitled')));
         if (doc.alsoIn?.length) {
-            this._also_in.set_subtitle(markup(entityNames(doc.alsoIn)));
-            this._also_in.set_visible(true);
+            void namesOf(doc.alsoIn).then((names) => {
+                this._also_in.set_subtitle(markup(names));
+                this._also_in.set_visible(true);
+            });
         }
         this._rule_help.explain('dokumentregel');
         // Dokumentregeln (Idee 11): where the fields came from, if a rule set them.
@@ -309,7 +316,7 @@ export class BhBelegMetadatenDialog extends Adw.Dialog {
                           _(
                               '“{title}” is removed from {entity}, with the details entered here. The file stays with: {others}.',
                           ),
-                          { title, entity: this.entity.name, others: entityNames(keptBy) },
+                          { title, entity: this.entity.name, others: await namesOf(keptBy) },
                       ),
                       confirmLabel: _('Remove'),
                       destructive: true,

@@ -953,7 +953,7 @@ define(
         name: 'apply_proposal',
         group: 'dms',
         description:
-            "Apply the assistant's intake proposal to an entity's private income-tax (ESt) config — the answers the person gave to the questions. Returns the updated ESt config.",
+            "Apply the assistant's intake proposal to an entity's private income-tax (ESt) config — the answers the person gave to the questions. Returns what was entered, as a sentence, and hints on what to check.",
         schemaVersion: 1,
         input: s.applyProposalInput,
         effects: 'local',

@@ -9,9 +9,9 @@ import Adw from '@girs/adw-1';
 import GObject from '@girs/gobject-2.0';
 import Gtk from '@girs/gtk-4.0';
 
-import type { IntakeContext, IntakeTopic } from '../../../core/actions/elster/est-intake-topics.ts';
-import { aktiveFragen, type IntakeQuestion } from '../../../core/actions/elster/est-intake.ts';
-import type { EstKind } from '../../../core/config/schema/est.ts';
+import type { IntakeContext, IntakeTopic } from '../../../core/elster/est-intake-topics.ts';
+import { aktiveFragen, type IntakeQuestion } from '../../../core/elster/est-intake.ts';
+import type { EstConfig, EstKind } from '../../../core/config/schema/est.ts';
 import { errorText } from '../error-text.ts';
 import { _, _p } from '../i18n.ts';
 import { Formular } from './einstellungen/formular.ts';
@@ -58,6 +58,7 @@ export class BhSteuerThemaGroup extends Adw.PreferencesGroup {
     private readonly answers: Answers = {};
     private kindIdnr: string | undefined;
     private questions: Gtk.Widget[] = [];
+    private readonly kinder: readonly EstKind[];
 
     /** The answers are kept here until they are applied, so a change writes nothing but {@link answers}. */
     private readonly form = new Formular(
@@ -68,24 +69,24 @@ export class BhSteuerThemaGroup extends Adw.PreferencesGroup {
     constructor(
         private readonly topic: IntakeTopic,
         private readonly year: number,
-        private readonly entityId: string,
-        private readonly kinder: readonly EstKind[],
+        private readonly est: EstConfig | undefined,
         private readonly apply: (answers: Answers, context: IntakeContext) => void,
     ) {
         super();
         this.set_title(markup(topic.titel));
         this.set_description(markup(topic.beschreibung));
         this._child.set_visible(topic.proKind);
-        this._children.splice(1, 0, kinder.map(nameOf));
+        this.kinder = est?.kinder ?? [];
+        this._children.splice(1, 0, this.kinder.map(nameOf));
         this.form.choice(this._child, 0, (i) => {
-            this.kindIdnr = kinder[i - 1]?.idnr;
+            this.kindIdnr = this.kinder[i - 1]?.idnr;
             this.showPreview();
         });
         this.showQuestions();
     }
 
     private context(): IntakeContext {
-        return { entityId: this.entityId, year: this.year, kindIdnr: this.kindIdnr };
+        return { year: this.year, kindIdnr: this.kindIdnr, est: this.est };
     }
 
     /** The questions the answers so far lead to. */

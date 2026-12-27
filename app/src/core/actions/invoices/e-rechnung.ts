@@ -6,7 +6,7 @@
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { basename } from 'node:path';
 import { extractPdfText } from '@steuererklaerung/dms';
-import { MAX_RECEIPT_BYTES } from '../documents.ts';
+import { MAX_RECEIPT_BYTES } from '../../lib/receipts.ts';
 import { readEInvoice, type EInvoiceReading } from '../../invoices/e-rechnung/index.ts';
 
 export interface EInvoiceFileReading extends EInvoiceReading {

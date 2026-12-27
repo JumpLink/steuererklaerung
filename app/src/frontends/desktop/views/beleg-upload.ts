@@ -8,7 +8,7 @@
  * the middle of it.
  *
  * The rules — which types, how large, what date — are NOT here. They live in the shared
- * `core/actions/documents.ts` alongside the web route's, so the two surfaces cannot drift into
+ * `core/lib/receipts.ts` and `core/actions/documents.ts` alongside the web route's, so the two surfaces cannot drift into
  * accepting different files.
  */
 
@@ -19,20 +19,19 @@ import Gtk from '@girs/gtk-4.0';
 import { readFileSync } from 'node:fs';
 import { basename } from 'node:path';
 
-import { RECEIPT_FORMATS_LABEL, RECEIPT_PATTERNS } from '../../../core/actions/documents.ts';
-import { entityNames } from '../../../core/actions/steuerzahlungen.ts';
+import { RECEIPT_FORMATS_LABEL, RECEIPT_PATTERNS } from '../../../core/lib/receipts.ts';
 import { runAction } from '../../../core/commands/catalog/run.ts';
 import type { DmsDocument } from '../../../core/presenters/belege.ts';
 import type { AppEntity } from '../entities.ts';
-import { markup } from './util.ts';
+import { reads } from '../read/index.ts';
 import { _, _n, fmt } from '../i18n.ts';
 import { errorText } from '../error-text.ts';
 
 export interface UploadOutcome {
     stored: number;
     failed: Array<{ filename: string; reason: string }>;
-    /** Entities that have one of the stored files too. */
-    alsoIn: string[];
+    /** The names of the entities that have one of the stored files too; empty when there is none. */
+    alsoIn: string;
     /** Paperless took the files: they wait in its inbox and are not in the list yet. */
     inInbox: boolean;
 }
@@ -73,7 +72,8 @@ export async function storeReceipts(
     year: number,
     opts: { linkTxId?: string } = {},
 ): Promise<UploadOutcome> {
-    const outcome: UploadOutcome = { stored: 0, failed: [], alsoIn: [], inInbox: false };
+    const outcome: UploadOutcome = { stored: 0, failed: [], alsoIn: '', inInbox: false };
+    const others = new Set<string>();
     for (const { filename, read, text } of files) {
         try {
             const doc = (await runAction(
@@ -90,11 +90,13 @@ export async function storeReceipts(
             )) as DmsDocument;
             outcome.stored++;
             outcome.inInbox ||= doc.dms === 'paperless';
-            outcome.alsoIn = [...new Set([...outcome.alsoIn, ...(doc.alsoIn ?? [])])];
+            for (const id of doc.alsoIn ?? []) others.add(id);
         } catch (err) {
             outcome.failed.push({ filename, reason: errorText(err) });
         }
     }
+    // The receipts are stored: names that cannot be read must not turn that into a failure.
+    if (others.size > 0) outcome.alsoIn = await reads.entityNames([...others]).catch(() => [...others].join(', '));
     return outcome;
 }
 
@@ -185,11 +187,11 @@ export function summarizeUpload(outcome: UploadOutcome): string {
             message: summarizeUpload({ ...outcome, inInbox: false }),
         });
     }
-    if (outcome.alsoIn.length > 0) {
+    if (outcome.alsoIn) {
         // Worth a word: the same receipt must not be deducted twice.
         return fmt(_('{message}. Also in: {entities}'), {
-            message: summarizeUpload({ ...outcome, alsoIn: [] }),
-            entities: entityNames(outcome.alsoIn),
+            message: summarizeUpload({ ...outcome, alsoIn: '' }),
+            entities: outcome.alsoIn,
         });
     }
     if (outcome.failed.length === 0) {

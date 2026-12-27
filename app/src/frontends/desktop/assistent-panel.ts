@@ -24,7 +24,7 @@ import { askAssistant } from './data/assistent.ts';
 import type { ChatTurn } from '../../core/actions/assistant/chat.ts';
 import { appSession } from './data/session.ts';
 import { showToast } from './toast.ts';
-import { buildProposal, type EstIntakeProposal } from '../../core/actions/elster/est-intake-topics.ts';
+import { buildProposal, type EstIntakeProposal } from '../../core/elster/est-intake-topics.ts';
 import { runAction } from '../../core/commands/catalog/run.ts';
 import { assistantExampleIds, type AssistantExampleId } from '../../core/actions/assistant/examples.ts';
 import { BhAssistentBeispiel } from './assistent-beispiel.ts';
@@ -200,7 +200,7 @@ export class BhAssistentPanel extends Gtk.Box {
         const p = buildProposal(
             'entlastung',
             { alleinstehendMitKind: true, von: `${this.year}-11`, kindIdnr: '00000000000' },
-            { entityId: this.entity?.id ?? 'privat', year: this.year },
+            { year: this.year, est: this.entity?.est },
         );
         if (p) this.appendProposal(p);
     }

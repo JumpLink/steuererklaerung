@@ -21,7 +21,8 @@ import { z } from 'zod';
 import { buildChatContext, type AssistantEntity, type AssistantAnswer, type ChatTurn } from './chat.ts';
 import { DEFAULT_CLAUDE_MODEL } from '../../clients/llm/claude-agent-provider.ts';
 import { isDemoMode } from '../../config/demo.ts';
-import { buildProposal, describeIntakeTopics, type EstIntakeProposal } from '../elster/est-intake-topics.ts';
+import { resolveEntityEst } from '../../config/accessors.ts';
+import { buildProposal, describeIntakeTopics, type EstIntakeProposal } from '../../elster/est-intake-topics.ts';
 import { config as paperlessConfig, listDocuments, getDocument, type Document } from '@steuererklaerung/paperless';
 import type { YearCache } from '../../presenters/year-snapshot.ts';
 
@@ -221,7 +222,7 @@ export async function answerAgentic(
     // Intake-PREVIEW tool (only for entities with an ESt config): the assistant gathers the plain-
     // language answers and shows the computed effect + Hinweise via the topic's PURE `vorschau()`.
     // It NEVER writes — consistent with "write tools are never given to the auto-assistant". The
-    // actual write (`anwenden`) is a separate, user-triggered approval, not an assistant tool.
+    // actual write (`apply_proposal`) is a separate, user-triggered approval, not an assistant tool.
     const intakeTools = entity.hasEst
         ? [
               tool(
@@ -236,9 +237,9 @@ export async function answerAgentic(
                   },
                   async (a) => {
                       const p = buildProposal(a.topicId, a.answers, {
-                          entityId: entity.id,
                           year,
                           kindIdnr: a.kindIdnr,
+                          est: resolveEntityEst(entity.id),
                       });
                       if (!p) return text({ error: `Unbekanntes Thema ${a.topicId}` });
                       // Keep the LAST preview per topic+kind so the UI shows one actionable card each.

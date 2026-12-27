@@ -9,12 +9,15 @@ import Adw from '@girs/adw-1';
 import GObject from '@girs/gobject-2.0';
 import type Gtk from '@girs/gtk-4.0';
 
-import { intakeTopics, type IntakeContext, type IntakeTopic } from '../../../core/actions/elster/est-intake-topics.ts';
+import { runAction } from '../../../core/commands/catalog/run.ts';
+import { intakeTopics, type IntakeTopic, type IntakeVorschau } from '../../../core/elster/est-intake-topics.ts';
 import { appSession } from '../data/session.ts';
 import type { AppEntity } from '../entities.ts';
 import { errorText } from '../error-text.ts';
 import { _ } from '../i18n.ts';
+import { reads } from '../read/index.ts';
 import Template from './steuer-assistent-view.blp';
+import { errorDialog } from './dialogs.ts';
 import { BhSteuerThemaGroup } from './steuer-thema-group.ts';
 
 export class BhSteuerAssistentView extends Adw.Bin {
@@ -57,23 +60,34 @@ export class BhSteuerAssistentView extends Adw.Bin {
         const topic = intakeTopics()[this._topics.get_selected()];
         if (!entity || !topic) return;
         if (this.questions) this._page.remove(this.questions);
-        this.questions = new BhSteuerThemaGroup(topic, this.year, entity.id, entity.est?.kinder ?? [], (...answers) =>
-            this.applyAnswers(topic, ...answers),
-        );
+        this.questions = new BhSteuerThemaGroup(topic, this.year, entity.est, (answers, { kindIdnr }) => {
+            void this.applyAnswers(entity, topic, answers, kindIdnr);
+        });
         this._page.add(this.questions);
     }
 
-    private applyAnswers(topic: IntakeTopic, answers: Record<string, unknown>, context: IntakeContext): void {
-        if (topic.proKind && !context.kindIdnr) {
+    private async applyAnswers(
+        entity: AppEntity,
+        topic: IntakeTopic,
+        answers: Record<string, unknown>,
+        kindIdnr: string | undefined,
+    ): Promise<void> {
+        if (topic.proKind && !kindIdnr) {
             this.say(_('Please pick a child first.'));
             return;
         }
         try {
-            const { ergebnis } = topic.anwenden(answers, context);
-            appSession().invalidate(context.entityId);
+            const proposal = { topicId: topic.id, answers, kindIdnr };
+            const input = { entityId: entity.id, year: this.year, proposal };
+            const { ergebnis } = (await runAction('apply_proposal', input, { origin: 'desktop' })) as IntakeVorschau;
+            // The tax pages compute from the entity the window keeps. The answers are stored by now, so
+            // not being able to read them back is no reason to report a failure.
+            const stored = await reads.storedEntityConfig(entity.id).catch(() => null);
+            if (stored) entity.est = stored.est;
+            appSession().invalidate(entity.id);
             this.say(`✓ ${topic.titel}: ${ergebnis}`);
         } catch (err) {
-            this.say(errorText(err));
+            await errorDialog(this, _('Could not save'), errorText(err));
         }
     }
 

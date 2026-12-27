@@ -10,14 +10,9 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import {
-    claimSupportPrompt,
-    shouldPromptSupport,
-    sitePageUrl,
-    supportLang,
-    supportUrl,
-} from '../../../src/core/config/support-prompt.ts';
+import { claimSupportPrompt, shouldPromptSupport } from '../../../src/core/config/support-prompt.ts';
 import { loadUserSettings } from '../../../src/core/config/user-settings.ts';
+import { sitePageUrl, supportLang, supportUrl } from '../../../src/core/lib/site-urls.ts';
 
 export default async () => {
     await describe('support prompt — channel gating', async () => {

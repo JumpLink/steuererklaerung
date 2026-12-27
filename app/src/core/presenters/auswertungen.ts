@@ -9,13 +9,10 @@
  * a reduced input and silently dropped the USt / GewSt / Beleg-Lücke / Betriebsaufgabe / Frist hints.)
  */
 
-import { computeBwa, type BwaResult } from '../../../core/elster/bwa.ts';
-import { loadHinweise, type YearHinweis } from '../../../core/presenters/hinweise.ts';
-import type { PresenterSession } from '../../../core/presenters/session.ts';
-import type { AppEntity } from '../entities.ts';
-
-export type { BwaLine, BwaResult } from '../../../core/elster/bwa.ts';
-export type { YearHinweis as Hinweis } from '../../../core/presenters/hinweise.ts';
+import { computeBwa, type BwaResult } from '../elster/bwa.ts';
+import { loadHinweise, type YearHinweis } from './hinweise.ts';
+import type { PresenterSession } from './session.ts';
+import type { EntityModel } from './workspace.ts';
 
 export interface AuswertungenData {
     bwa: BwaResult;
@@ -25,7 +22,7 @@ export interface AuswertungenData {
 /** Load + compute the BWA matrix and the advisory Hinweise for one entity-year (async; may fetch Paperless). */
 export async function loadAuswertungen(
     session: PresenterSession,
-    entity: AppEntity,
+    entity: EntityModel,
     year: number,
 ): Promise<AuswertungenData> {
     // The BWA needs the aggregate detail; the Hinweise need the aggregate AND the period's documents

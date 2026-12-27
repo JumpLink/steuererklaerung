@@ -184,6 +184,16 @@ export function loadPaperlessConfig(options?: LoadSyncConfigOptions, path = getM
     return result.data as SyncConfig;
 }
 
+/** Whether Paperless is set up completely, so that its documents can be classified and read out. */
+export function paperlessReady(): boolean {
+    try {
+        loadPaperlessConfig();
+        return true;
+    } catch {
+        return false;
+    }
+}
+
 /**
  * The global FinTS config from the manifest's `fints` section. FAIL-LOUD when absent (mirrors the
  * former loadFinTSConfig). Bank accounts here, the PIN in the environment (FINTS_PIN_<name>).

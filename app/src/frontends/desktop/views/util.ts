@@ -15,7 +15,7 @@ import { isDmsUnsupported, isManifestMissing, isPaperlessSetupRequired } from '.
 import { navigateTo } from '../nav.ts';
 import { stopwatch, timed } from '@steuererklaerung/shared';
 import { onNarrow } from '../widgets/narrow.ts';
-import { descriptionCap, middleEllipsis } from '../widgets/phone-rules.ts';
+import { middleEllipsis } from '../widgets/phone-rules.ts';
 import { _, _p, fmt } from '../i18n.ts';
 import { errorText } from '../error-text.ts';
 

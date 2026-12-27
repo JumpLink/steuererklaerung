@@ -406,7 +406,7 @@ export class BhTxDetailDialog extends Adw.Dialog {
                     { entityId: edit.entity.id, transactionId: row.id },
                     { origin: 'desktop', context: { extra: { session: appSession() } } },
                 );
-            else await removeDecision(edit.entity, row.id);
+            else await removeDecision(row.id);
             appSession().invalidate(edit.entity.id, edit.year);
             showToast(erstattung ? _('Unlinked') : _('Transfer taken back'));
             this.closeChanged();

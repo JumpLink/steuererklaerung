@@ -12,18 +12,11 @@ import GObject from '@girs/gobject-2.0';
 import type Gtk from '@girs/gtk-4.0';
 
 import type { FigureRef, FigureRow } from '../../../core/actions/elster/explain.ts';
+import type { ClassificationDecisionInput } from '../../../core/actions/classifications.ts';
 import { runAction } from '../../../core/commands/catalog/run.ts';
 import type { FreiErgebnis, FreiTerm } from '../../../core/elster/frei-verfuegbar.ts';
 import { istAufteilung, istErstattung } from '../../../core/elster/zu-pruefen.ts';
-import {
-    loadDecision,
-    loadDecisionLog,
-    loadDocMeta,
-    loadEuerCategories,
-    removeDecision,
-    saveDecision,
-    type ClassificationDecisionInput,
-} from '../data/decisions.ts';
+import { removeDecision, saveDecision } from '../data/decisions.ts';
 import { appSession } from '../data/session.ts';
 import type { AppEntity } from '../entities.ts';
 import { errorText } from '../error-text.ts';
@@ -32,7 +25,7 @@ import { reads } from '../read/index.ts';
 import { showToast } from '../toast.ts';
 import { phoneSizeDialog } from '../widgets/responsive.ts';
 import { aufteilungAufheben } from './aufteilen-dialog.ts';
-import { BhBuchungDetailInhalt, type BuchungDetail } from './buchung-detail-inhalt.ts';
+import { BhBuchungDetailInhalt } from './buchung-detail-inhalt.ts';
 import { errorDialog } from './dialogs.ts';
 import Template from './herleitung-dialog.blp';
 import { BhHerleitungInhalt } from './herleitung-inhalt.ts';
@@ -110,7 +103,7 @@ export class BhHerleitungDialog extends Adw.Dialog {
         const page = newPage(_('Booking detail'));
         page.load(
             { loading: _('Loading booking …'), failed: _('Could not load the booking detail') },
-            () => this.loadBooking(row),
+            () => reads.bookingDecision(this.entity, this.year, row.transactionId, row.provenance.documentId ?? null),
             (detail) =>
                 new BhBuchungDetailInhalt(this.narrowSource, row, detail, {
                     decide: (input) => void this.decide(input, back),
@@ -118,19 +111,6 @@ export class BhHerleitungDialog extends Adw.Dialog {
                 }),
         );
         this._pages.push(page);
-    }
-
-    private async loadBooking({ transactionId, provenance }: FigureRow): Promise<BuchungDetail> {
-        const [categories, docMeta] = await Promise.all([
-            loadEuerCategories(this.entity, this.year),
-            provenance.documentId == null ? null : loadDocMeta(this.entity, provenance.documentId),
-        ]);
-        return {
-            categories,
-            docMeta,
-            decision: loadDecision(this.entity, transactionId),
-            log: loadDecisionLog(this.entity, transactionId),
-        };
     }
 
     private async decide(input: ClassificationDecisionInput, done: () => void): Promise<void> {
@@ -152,7 +132,7 @@ export class BhHerleitungDialog extends Adw.Dialog {
         try {
             // A linked refund is undone by lifting the link; there is no decision about a category to remove.
             if (refund) await this.unlinkRefund(transactionId);
-            else await removeDecision(this.entity, transactionId);
+            else await removeDecision(transactionId);
             appSession().invalidate(this.entity.id);
             showToast(refund ? _('Unlinked') : _('Transfer taken back'));
             done();

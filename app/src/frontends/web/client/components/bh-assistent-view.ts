@@ -6,7 +6,7 @@ import { api } from '../lib/api.ts';
 import { esc } from '../lib/format.ts';
 import { assistantExampleIds, type AssistantExampleId } from '../../../../core/actions/assistant/examples.ts';
 import type { Capabilities } from '../../../../core/countries/types.ts';
-import type { EstIntakeProposal } from '../../../../core/actions/elster/est-intake-topics.ts';
+import type { EstIntakeProposal } from '../../../../core/elster/est-intake-topics.ts';
 
 /** The web chat is German-only; the core picks which of these an entity gets. */
 function exampleText(id: AssistantExampleId, year: number): string {

@@ -457,7 +457,7 @@ export class MainWindow extends Adw.ApplicationWindow {
             this.restoreInitialView();
         };
         if (action === 'rename') presentRenameEntity(this, entity, done);
-        else presentRemoveEntity(this, entity, done);
+        else void presentRemoveEntity(this, entity, done);
     }
 
     /** `win.setup` — reachable from the menu too, for adding a further entity later. */

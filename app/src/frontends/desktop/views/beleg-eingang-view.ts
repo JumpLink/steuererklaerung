@@ -13,14 +13,12 @@ import Gdk from '@girs/gdk-4.0';
 import GObject from '@girs/gobject-2.0';
 import Gtk from '@girs/gtk-4.0';
 
-import { neueBelegeAusMailZaehlen } from '../../../core/actions/mail-eingang.ts';
 import { impliedRate } from '../../../core/elster/euer-transactions.ts';
 import { isConfidentPair } from '../../../core/lib/transactions/auto-link.ts';
-import { neueBelegeSatz } from '../../../core/mail-eingang/herkunft.ts';
+import { neueBelegeAusMailZaehlen, neueBelegeSatz } from '../../../core/mail-eingang/herkunft.ts';
 import { nextOpenId, reviewProgressLabel, stepOpenId, type DmsDocument } from '../../../core/presenters/belege.ts';
 import { confirmBeleg, undoConfirmBeleg, type BelegConfirmUndo } from '../data/beleg-review.ts';
-import { loadEuerCategories } from '../data/decisions.ts';
-import { loadLinkCandidates, type LinkCandidate } from '../data/link-candidates.ts';
+import type { LinkCandidate } from '../../../core/lib/transactions/link-candidates.ts';
 import { reads } from '../read/index.ts';
 import type { AppEntity } from '../entities.ts';
 import { errorText } from '../error-text.ts';
@@ -151,7 +149,7 @@ export class BhBelegEingangView extends Adw.Bin {
             load: async () => ({
                 data: await reads.belegEingang(entity, year),
                 // Without categories a receipt can still be confirmed as the AI suggests.
-                categories: await loadEuerCategories(entity, year).catch(() => []),
+                categories: await reads.euerCategories(entity, year).catch(() => []),
             }),
             fill: ({ data, categories }) => {
                 this.docs = data.docs;
@@ -310,7 +308,7 @@ export class BhBelegEingangView extends Adw.Bin {
     private async search(doc: DmsDocument): Promise<void> {
         if (!this.entity) return;
         const token = this.detailToken.current;
-        const search = await loadLinkCandidates(this.entity, { documentId: doc.id }).then(
+        const search = await reads.linkCandidates(this.entity.id, { documentId: doc.id }).then(
             (found): Search => ({ found }),
             (err: unknown): Search => ({ error: errorText(err) }),
         );

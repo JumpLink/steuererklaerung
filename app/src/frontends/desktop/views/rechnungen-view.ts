@@ -51,8 +51,7 @@ import type { ViewAction } from '../view.ts';
 import { _, _n, _p, fmt } from '../i18n.ts';
 import { errorText } from '../error-text.ts';
 import { confirmDialog } from './dialogs.ts';
-import { extractInvoiceFields } from '../../../core/actions/paperless/extract-invoice.ts';
-import { loadPaperlessConfig } from '../../../core/config/index.ts';
+import type { ExtractInvoiceFieldsResult } from '../../../core/actions/paperless/extract-invoice.ts';
 
 /** Filter chips over the issued-invoice list. */
 const FILTERS: { key: 'all' | DisplayInvoiceStatus; label: string }[] = [
@@ -459,16 +458,19 @@ export class BhRechnungenView extends Adw.Bin {
             confirmLabel: _p('button', 'Start'),
         });
         if (!confirmed) return;
-        const config = loadPaperlessConfig();
-        const documentTypeId = config.document_type_ids.outgoing_invoice;
         this.aiJobDialog.open(this, {
             title: _('Extract invoice fields'),
             loadingDescription: _('Reading invoice numbers, dates and amounts from the outgoing invoices …'),
             safeHint: _('Existing values are only overwritten when the AI returns a valid value.'),
-            run: (signal) =>
-                extractInvoiceFields(config, documentTypeId, { signal }).then((result) => ({
-                    summary: aiJobSummaryLines(result),
-                })),
+            run: async (signal) => ({
+                summary: aiJobSummaryLines(
+                    (await runAction(
+                        'extract_outgoing_invoice_fields',
+                        { force: true },
+                        { origin: 'desktop', context: { signal } },
+                    )) as ExtractInvoiceFieldsResult,
+                ),
+            }),
         });
     }
 
