@@ -70,7 +70,8 @@ import {
     withheldToolNames,
 } from '../../../src/frontends/mcp/catalog-registry.ts';
 import type { McpServer as SdkMcpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { MCP_SERVER_NAME, resolveMcpLaunch, type McpInstallation } from '../../../src/core/actions/mcp-clients.ts';
+import { MCP_SERVER_NAME } from '../../../src/core/config/mcp-server-name.ts';
+import { resolveMcpLaunch, type McpInstallation } from '../../../src/core/actions/mcp-clients.ts';
 import { MCP_READONLY_ENV, readOnlyRequested, restrictMcpToReadOnly } from '../../../src/core/config/mcp-readonly.ts';
 import {
     ASSISTANT_AUTONOMY_LEVELS,

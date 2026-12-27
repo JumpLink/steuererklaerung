@@ -9,7 +9,14 @@ import { fileURLToPath } from 'node:url';
 
 import GLib from '@girs/glib-2.0';
 
-import { packageLauncher, type McpInstallation, type McpPlatform } from '../../core/actions/mcp-clients.ts';
+import {
+    mcpClientSnippets,
+    packageLauncher,
+    resolveMcpLaunch,
+    type McpClientSnippet,
+    type McpInstallation,
+    type McpPlatform,
+} from '../../core/actions/mcp-clients.ts';
 import { isDemoMode } from '../../core/config/demo.ts';
 import { getManifestPath } from '../../core/config/manifest.ts';
 
@@ -88,4 +95,12 @@ export function currentMcpInstallation(): McpInstallation {
         manifestPath: getManifestPath(),
         demo: isDemoMode(),
     };
+}
+
+/**
+ * What each MCP client wants in its settings to reach THIS installation. Without `readOnly`: the person registers
+ * the client themselves, so `mcp.allowWrite` is their decision about it (core/config/mcp-readonly.ts).
+ */
+export function agentClientSnippets(): McpClientSnippet[] {
+    return mcpClientSnippets(resolveMcpLaunch(currentMcpInstallation()), currentMcpPlatform());
 }

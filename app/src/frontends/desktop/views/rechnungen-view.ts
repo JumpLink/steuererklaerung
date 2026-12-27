@@ -325,7 +325,7 @@ export class BhRechnungenView extends Adw.Bin {
                 if (process.env.STEUER_APP_MAIL_DIALOG === '1' && first) {
                     const versand = new BhRechnungVersandDialog();
                     versand.onSent = () => this.loadInvoices(entity);
-                    versand.open(this, entity, first, null);
+                    void versand.open(this, entity, first, null);
                 }
                 // STEUER_APP_INVOICE_DETAIL=<Rechnungsnummer> (dev/testing hook): open that invoice's
                 // detail dialog once, e.g. to capture the Doppelzahlung warning.

@@ -11,22 +11,7 @@ import Adw from '@girs/adw-1';
 import GObject from '@girs/gobject-2.0';
 import Gtk from '@girs/gtk-4.0';
 
-import {
-    draftInvoiceMail,
-    invoiceMailContext,
-    type InvoiceMailFacts,
-    loadInvoiceMailSetup,
-    sendInvoiceEmail,
-    type InvoiceMailRequest,
-    type InvoiceMailSetup,
-    type MailAttempt,
-    type SentLog,
-} from '../../../core/actions/send-invoice-email.ts';
-import { runAction } from '../../../core/commands/catalog/run.ts';
-import { getOutgoingInvoicePdfBytes } from '../../../core/actions/outgoing-invoices.ts';
 import type { OutgoingInvoiceDetail, OutgoingInvoiceSummary } from '../../../core/presenters/rechnungen.ts';
-import { smtpAccountFor, type OutgoingMessage } from '../../../core/mail/mail-sender.ts';
-import { appendSentCopy } from '../../../core/mail/sent-copy.ts';
 import {
     BUILTIN_TEMPLATE_ID,
     BUILTIN_TEMPLATE_NAME,
@@ -34,12 +19,17 @@ import {
     unknownMailPlaceholders,
     type MailPlaceholder,
 } from '../../../core/mail/invoice-mail.ts';
-import { gioMailConnector } from '../../../core/clients/imap/index.ts';
+import {
+    draftInvoiceMail,
+    invoiceMailContext,
+    type InvoiceMailFacts,
+    type InvoiceMailSetup,
+} from '../../../core/mail/invoice-mail-setup.ts';
 import { deDateTime } from '../../../core/lib/format.ts';
 import type { AppEntity } from '../entities.ts';
 import { navigateTo } from '../nav.ts';
-import { lookupMailPassword } from '../data/mail-secret.ts';
-import { desktopMailSender } from '../data/mail-sender.ts';
+import { reads } from '../read/index.ts';
+import { mailInvoice, mailPasswordStored, type InvoiceMail } from '../data/invoice-mail.ts';
 import { showToast } from '../toast.ts';
 import { confirmDialog, errorDialog } from './dialogs.ts';
 import { _, fmt } from '../i18n.ts';
@@ -97,24 +87,24 @@ export class BhRechnungVersandDialog extends Adw.Dialog {
     private setup!: InvoiceMailSetup;
     private entity!: AppEntity;
     private summary!: OutgoingInvoiceSummary;
-    private storedPassword: string | null = null;
+    private passwordStored = false;
     private opener!: Gtk.Widget;
     private busy = false;
     /** Called after a send attempt reached the ledger — success or failure — so lists can reload. */
     onSent: (() => void) | null = null;
 
     /** Open the dialog for one invoice on a parent widget. */
-    open(
+    async open(
         parent: Gtk.Widget,
         entity: AppEntity,
         summary: OutgoingInvoiceSummary,
         detail: OutgoingInvoiceDetail | null,
-    ): void {
+    ): Promise<void> {
         this.opener = parent;
         this.entity = entity;
         this.summary = summary;
         try {
-            this.setup = loadInvoiceMailSetup(
+            this.setup = await reads.invoiceMailSetup(
                 entity.id,
                 { invoiceId: summary.id, invoiceNumber: summary.number },
                 detail?.recipient?.email ?? null,
@@ -124,7 +114,7 @@ export class BhRechnungVersandDialog extends Adw.Dialog {
             void errorDialog(parent, _('Cannot send'), errorText(err));
             return;
         }
-        this.storedPassword = lookupMailPassword(entity.id);
+        this.passwordStored = mailPasswordStored(entity.id);
         this.fillAccount();
         this.fillMessage();
         this.fillPlaceholders();
@@ -213,7 +203,7 @@ export class BhRechnungVersandDialog extends Adw.Dialog {
 
     /** The account is saved and its password is in the keyring. */
     private ready(): boolean {
-        return !!this.setup.account && !!this.storedPassword;
+        return !!this.setup.account && this.passwordStored;
     }
 
     private invoiceFacts(): InvoiceMailFacts {
@@ -298,15 +288,11 @@ export class BhRechnungVersandDialog extends Adw.Dialog {
         }
     }
 
-    private request(): InvoiceMailRequest {
-        const mail = this.setup.account;
-        if (!mail || !this.storedPassword) throw new Error(_('The sending account is not set up.'));
-        const account = smtpAccountFor(mail, this.storedPassword);
+    private mail(): InvoiceMail {
         return {
             entityId: this.entity.id,
             invoiceId: this.summary.id,
             invoiceNumber: this.summary.number,
-            from: mail.from,
             to: this._recipient
                 .get_text()
                 .split(/[,;]/)
@@ -315,7 +301,6 @@ export class BhRechnungVersandDialog extends Adw.Dialog {
             subject: this._subject.get_text(),
             text: this.currentText(),
             context: invoiceMailContext(this.setup, this.invoiceFacts()),
-            account,
         };
     }
 
@@ -325,51 +310,9 @@ export class BhRechnungVersandDialog extends Adw.Dialog {
         this.busy = true;
         let attempted = false;
         try {
-            const req = this.request();
-            const mail = this.setup.account!;
-            const password = this.storedPassword!;
-            // The SMTP sender stays in the frontend — the core never loads the mail stack. The two
-            // WRITES the send produces (the note on the invoice, the history row) go through the
-            // command layer, so they are journalled like every other write.
-            const deps = {
-                sender: desktopMailSender,
-                loadPdf: () => getOutgoingInvoicePdfBytes(req.entityId, req.invoiceId),
-                recordSent: async (log: SentLog): Promise<void> => {
-                    await runAction(
-                        'record_invoice_sent',
-                        {
-                            entityId: req.entityId,
-                            invoiceId: req.invoiceId,
-                            invoiceNumber: req.invoiceNumber,
-                            sentAt: log.sentAt,
-                            sentTo: log.sentTo,
-                            messageId: log.messageId,
-                        },
-                        { origin: 'desktop' },
-                    );
-                },
-                recordAttempt: async (attempt: MailAttempt): Promise<void> => {
-                    await runAction(
-                        'record_invoice_mail_attempt',
-                        {
-                            entityId: req.entityId,
-                            invoiceId: req.invoiceId,
-                            invoiceNumber: req.invoiceNumber,
-                            ...attempt,
-                        },
-                        { origin: 'desktop' },
-                    );
-                },
-                appendSentCopy: (message: OutgoingMessage & { messageId: string }) =>
-                    appendSentCopy({
-                        connector: gioMailConnector,
-                        account: mail,
-                        password,
-                        message,
-                    }),
-            };
-            const result = await sendInvoiceEmail(req, { confirm: false }, deps);
-            const p = result.preview;
+            const mail = this.mail();
+            const { account } = this.setup;
+            const { preview: p } = await mailInvoice(mail, account, { confirm: false });
             const ok = await confirmDialog(this, {
                 heading: _('Send invoice now?'),
                 body: [
@@ -387,7 +330,7 @@ export class BhRechnungVersandDialog extends Adw.Dialog {
             });
             if (!ok) return;
             attempted = true;
-            const sent = await sendInvoiceEmail(req, { confirm: true }, deps);
+            const sent = await mailInvoice(mail, account, { confirm: true });
             if (sent.status !== 'sent') return;
             if (sent.logError || sent.sentCopyWarning) {
                 const parts: string[] = [];

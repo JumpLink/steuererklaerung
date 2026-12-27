@@ -3,9 +3,9 @@
 // `runAction`. Then the same views also run where the core is not in their process, as in a browser.
 //
 // A file of the desktop may import a core module only if that module, with everything it imports, needs no
-// computer under it: no node:, no gi:, no database; and never the store itself. What still breaks the rule is listed in
-// dev/core-access.json; the list may only get shorter. `--write` writes it anew.
-import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+// computer under it: no node:, no gi:, no database; and never the store itself. dev/core-access.json names the modules
+// that may do more, and why: what they do needs this computer, and a browser puts something of its own in their place.
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 
 const ROOT = new URL('..', import.meta.url).pathname;
@@ -96,25 +96,23 @@ for (const file of sources(DESKTOP)) {
     if (direct.size) now[name] = [...direct].sort();
 }
 
-const sorted = Object.fromEntries(Object.entries(now).sort(([a], [b]) => (a < b ? -1 : 1)));
-const count = Object.values(now).flat().length;
-if (process.argv.includes('--write')) {
-    writeFileSync(LIST, `${JSON.stringify(sorted, null, 4)}\n`);
-    console.log(`core access: ${count} direct imports in ${Object.keys(now).length} files written down`);
-    process.exit(0);
+const native = JSON.parse(readFileSync(LIST, 'utf8'));
+let failed = false;
+const fail = (...lines) => {
+    failed = true;
+    console.error(lines.join('\n  '));
+};
+for (const [name, modules] of Object.entries(now)) {
+    if (name in native) continue;
+    for (const module of modules)
+        fail(
+            `src/${name}: imports ${module}, which needs ${reasons.get(module)}. Read it through`,
+            '`reads` (frontends/desktop/read/queries.ts), write it through runAction, or move the pure part out.',
+        );
 }
-
-const listed = JSON.parse(readFileSync(LIST, 'utf8'));
-const has = (list, name, module) => list[name]?.includes(module) ?? false;
-const added = Object.entries(now).flatMap(([n, ms]) => ms.filter((m) => !has(listed, n, m)).map((m) => [n, m]));
-const gone = Object.entries(listed).flatMap(([n, ms]) => ms.filter((m) => !has(now, n, m)).map((m) => [n, m]));
-for (const [name, module] of added) {
-    console.error(`src/${name}: imports ${module}, which needs ${reasons.get(module)}. Read it through`);
-    console.error(
-        '  `reads` (frontends/desktop/read/queries.ts), write it through runAction, or move the pure part out.',
-    );
+for (const [name, reason] of Object.entries(native)) {
+    if (!now[name]) fail(`dev/core-access.json: src/${name} needs no computer any more. Take the entry out.`);
+    if (!reason.trim()) fail(`dev/core-access.json: src/${name} has no reason.`);
 }
-for (const [name, module] of gone)
-    console.error(`dev/core-access.json: src/${name} no longer imports ${module}. Take the entry out (--write).`);
-if (added.length || gone.length) process.exit(1);
-console.log(`core access: ok, ${count} direct imports in ${Object.keys(now).length} files still to go`);
+if (failed) process.exit(1);
+console.log(`core access: ok, ${Object.keys(native).length} modules of the desktop need this computer`);

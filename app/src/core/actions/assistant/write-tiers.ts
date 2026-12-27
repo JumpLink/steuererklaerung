@@ -14,7 +14,7 @@
  */
 
 import type { AssistantAutonomy } from '../../config/schema/app-settings.ts';
-import { MCP_SERVER_NAME } from '../mcp-clients.ts';
+import { MCP_SERVER_NAME } from '../../config/mcp-server-name.ts';
 
 export type WriteTier = 'autonomous' | 'approval' | 'withheld';
 

@@ -18,6 +18,7 @@ import { mayChangeBooks } from '../../core/vault/state.ts';
 import { appSession } from './data/session.ts';
 import { clearYearCache } from './data/assistent.ts';
 import type { AppEntity } from './entities.ts';
+import { relativeTime } from './relative-time.ts';
 import { showToast } from './toast.ts';
 import { _, fmt } from './i18n.ts';
 
@@ -29,14 +30,6 @@ function schedule(): SyncSchedule {
     } catch {
         return DEFAULT_SYNC_SCHEDULE;
     }
-}
-
-export function relativeTime(then: number, now = Date.now()): string {
-    const mins = Math.max(0, Math.round((now - then) / 60_000));
-    if (mins < 1) return _('just now');
-    if (mins < 60) return fmt(_('{n} min ago'), { n: mins });
-    const hours = Math.round(mins / 60);
-    return hours < 24 ? fmt(_('{n} h ago'), { n: hours }) : fmt(_('{n} d ago'), { n: Math.round(hours / 24) });
 }
 
 /** The desktop's own names for the sync sources — the core's `SYNC_SOURCE_LABEL` stays German for CLI/MCP. */

@@ -15,7 +15,7 @@ import {
     type NoticeUnit,
 } from '@steuererklaerung/store';
 
-import type { ContractProposalField, ContractProposalValue } from '../../../core/actions/contracts-extract.ts';
+import type { ContractProposalField, ContractProposalValue } from '../../../core/contracts/proposal.ts';
 import type { ContractFinding, MatchVia, NoticeDeadline } from '../../../core/contracts/contracts.ts';
 
 import type { DeadlineUrgency } from '../../../core/contracts/contract-list.ts';

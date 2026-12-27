@@ -4,8 +4,8 @@ import Adw from '@girs/adw-1';
 import GObject from '@girs/gobject-2.0';
 import type Gtk from '@girs/gtk-4.0';
 
-import { engineConnection, probeEngine } from '../../../../core/actions/assistant/engine-status.ts';
 import type { AssistantAutonomy } from '../../../../core/config/schema/app-settings.ts';
+import { engineConnection, probeEngine } from '../../data/assistent.ts';
 import type { AppSettings } from '../../data/settings.ts';
 import { _ } from '../../i18n.ts';
 import Template from './assistent-group.blp';

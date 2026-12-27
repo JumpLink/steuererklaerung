@@ -13,11 +13,9 @@
 import { posix, win32 } from 'node:path';
 
 import { MCP_READONLY_ENV } from '../config/mcp-readonly.ts';
+import { MCP_SERVER_NAME } from '../config/mcp-server-name.ts';
 import type { AssistantAutonomy } from '../config/schema/app-settings.ts';
 import { ASSISTANT_AUTONOMY_ENV, ASSISTANT_ENV } from './assistant/change-log.ts';
-
-/** Name the server is registered under in every client. */
-export const MCP_SERVER_NAME = 'steuererklaerung';
 
 /** What a client runs: one program, its arguments, extra environment. */
 export interface McpLaunch {

@@ -10,8 +10,12 @@
 import { createAppContext } from '../../../core/context.ts';
 import { buildYearCache, type YearCache } from '../../../core/presenters/year-snapshot.ts';
 import { answer, type AssistantAnswer, type ChatTurn } from '../../../core/actions/assistant/chat.ts';
+import { engineConnection, probeEngine } from '../../../core/actions/assistant/engine-status.ts';
 import { dmsProviderFor } from './dms.ts';
 import type { AppEntity } from '../entities.ts';
+
+/** Whether the engine could answer, and a trial question. */
+export { engineConnection, probeEngine };
 
 // One YearCache per entity-year, built lazily and reused (dropped on failure so a retry rebuilds).
 const cacheByKey = new Map<string, Promise<YearCache>>();
