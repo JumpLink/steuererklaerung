@@ -70,11 +70,11 @@ export interface PresenterSession {
 
 /**
  * Build the presenter session: create the AppContext, resolve the workspace model, and set up the
- * empty memo maps. `years` mirrors the web server's `--years` override (forwarded to the probe).
+ * empty memo maps.
  */
-export function createPresenterSession(opts: { years?: number[] } = {}): PresenterSession {
+export function createPresenterSession(): PresenterSession {
     const ctx = createAppContext();
-    const workspace = loadWorkspaceModel({ years: opts.years });
+    const workspace = loadWorkspaceModel();
 
     // Per-entity caches. `undefined` is a valid cached config value (config absent/broken → view
     // hidden), so `.has()` distinguishes "not yet loaded" from "loaded as undefined".

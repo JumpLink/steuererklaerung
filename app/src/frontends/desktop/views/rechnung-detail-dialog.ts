@@ -8,6 +8,7 @@ import Adw from '@girs/adw-1';
 import GObject from '@girs/gobject-2.0';
 import type Gtk from '@girs/gtk-4.0';
 
+import { mayRun } from '../../../core/config/abilities.ts';
 import { displayInvoiceStatus, invoiceStatusLabel, normalizeInvoiceStatus } from '../../../core/invoices/status.ts';
 import { deDate, eur, pct } from '../../../core/lib/format.ts';
 import type {
@@ -226,7 +227,7 @@ export class BhRechnungDetailDialog extends Adw.Dialog {
         this._cancel.set_visible(caps.cancelStorno && (state === 'open' || (state === 'paid' && caps.cancelPaid)));
         this._open_pdf.set_visible(!draft && caps.pdf === 'local');
         this._save_pdf.set_visible(!draft && caps.pdf === 'local');
-        this._send.set_visible(!draft && caps.pdf != null);
+        this._send.set_visible(!draft && caps.pdf != null && mayRun('record_invoice_sent'));
         this._open_hosted.set_visible(caps.pdf === 'hosted' && Boolean(this.invoice.url));
         this._save_xml.set_visible(!draft && caps.xml);
     }

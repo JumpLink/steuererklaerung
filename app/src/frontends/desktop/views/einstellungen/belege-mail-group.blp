@@ -49,7 +49,7 @@ template $BhBelegeMailGroup: Adw.PreferencesGroup {
     subtitle: _("Otherwise only on „Jetzt abrufen“.");
   }
 
-  Adw.ButtonRow {
+  Adw.ButtonRow save {
     title: _("Save mailbox");
     activated => $_onSave();
 
@@ -69,7 +69,7 @@ template $BhBelegeMailGroup: Adw.PreferencesGroup {
     subtitle-lines: 0;
   }
 
-  Adw.ButtonRow {
+  Adw.ButtonRow forget {
     title: _("Delete the saved password");
     activated => $_onForget();
 

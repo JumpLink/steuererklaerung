@@ -7,7 +7,7 @@ this file is the steuererklaerung layer. Command reference: [`app/README.md`](ap
 A TypeScript CLI that **runs on GJS** (gjsify toolchain, not Node) for Qonto · Paperless-NGX ·
 FinTS · **ELSTER** (USt-VA, Anlage EÜR, USt-Jahres, GewSt 1 A, gesonderte+einheitliche
 Feststellung). The same actions back three frontends: the CLI, an **MCP server**
-(`app/src/index.ts mcp`), and a read-only **Hono-on-GJS web review UI** (`steuer web`).
+(`app/src/index.ts mcp`), and the desktop's window in a browser, served by Hono on GJS (`steuer web`).
 
 ## Repo topology & commits
 
@@ -105,7 +105,7 @@ with its own `LICENSE` + `COPYING`. A package never depends on `app/`. No SPDX h
 | Config (Zod, one v1 manifest) | `app/src/core/config/` = `schema/*` + `manifest.ts` + `accessors.ts` + `entities.ts` + `migrate.ts` |
 | CLI commands (yargs) | `app/src/frontends/cli/**` |
 | MCP tools | `app/src/frontends/mcp/tools/**` |
-| Web review UI (Hono + Adwaita-web) | `app/src/frontends/web/**` |
+| Web: the server and the browser's version of the window | `app/src/frontends/web/**` |
 | Native GNOME/Adwaita app | `app/src/frontends/desktop/**` |
 | ERiC wrapper (Vala + koffi) | `packages/eric/` |
 

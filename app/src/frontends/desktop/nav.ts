@@ -6,11 +6,8 @@ import { _ } from './i18n.ts';
 /**
  * Sidebar navigation model for the native app.
  *
- * The same v2 information architecture as the web review UI
- * (src/frontends/web/client/components/bh-app.ts → NAV_ITEMS): 9 top-level entries, where Steuer,
- * Auswertungen and Beleg-Eingang are tab hubs (see tab-hub.ts) that consolidate the former
- * standalone views. Native GTK uses the full system Adwaita symbolic icon set (the web fell back to
- * emoji). All icon names below are standard system Adwaita symbolics.
+ * Steuer, Auswertungen and Beleg-Eingang are tab hubs (see tab-hub.ts) that consolidate the former
+ * standalone views. All icon names below are standard system Adwaita symbolics.
  */
 
 /**

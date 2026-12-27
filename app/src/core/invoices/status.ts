@@ -1,7 +1,6 @@
 /**
- * Shared outgoing-invoice status vocabulary. DEPENDENCY-FREE on purpose: this module is imported
- * by the Vite web client, the Hono server AND the native GJS app, so it must not pull in node:/GJS/
- * Qonto code. It normalises the two back-ends' raw statuses (self: draft|open|paid|cancelled;
+ * Shared outgoing-invoice status vocabulary. DEPENDENCY-FREE on purpose: this module runs in
+ * the window, also in a browser and on a phone, so it must not pull in node:/GJS/Qonto code. It normalises the two back-ends' raw statuses (self: draft|open|paid|cancelled;
  * Qonto: draft|unpaid|paid|canceled) and derives `overdue`, with a label + a tone per state.
  */
 

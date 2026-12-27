@@ -46,7 +46,7 @@ web UI and the MCP server are thin adapters on top.
   time tracking, contacts, reports, tax, accounts, settings.
 - **CLI** (`steuer`): 23 command groups, most read commands print JSON. Everything works
   here first, including filing.
-- **Web UI** (`steuer web`, local only, 127.0.0.1): the same views in a browser. It opens only with the address the terminal prints.
+- **Web UI** (`steuer web`, local only, 127.0.0.1): the window of the app in a browser. Submitting to ELSTER, credentials and approvals stay in the app itself. It opens only with the address the terminal prints.
 - **MCP server** (`steuer mcp`): lets an AI assistant search and tag receipts. Read-only by
   default; write tools are an opt-in setting.
 

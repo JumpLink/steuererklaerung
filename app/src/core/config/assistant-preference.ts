@@ -1,5 +1,5 @@
 /**
- * Whether the AI assistant is on — the ONE answer the desktop panel, the web nav, `/api/chat` and every
+ * Whether the AI assistant is on — the ONE answer the panel of the window and every
  * AI job ask.
  *
  * The switch is per user (`settings.json` → `aiAssistant`), not manifest data: it is this person's

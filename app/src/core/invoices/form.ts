@@ -1,6 +1,6 @@
 /**
- * Shared invoice-form helpers for the create/edit dialogs. DEPENDENCY-FREE (imported by the Vite
- * web client AND the native GJS app), so no node:/GJS/Qonto imports — `lib/i18n.ts` imports nothing
+ * Shared invoice-form helpers for the create/edit dialogs. DEPENDENCY-FREE (the
+ * window runs in a browser and on a phone too), so no node:/GJS/Qonto imports — `lib/i18n.ts` imports nothing
  * itself and stays within that rule. Works on RAW string inputs from the form fields (German
  * decimals allowed) and mirrors the store's totals math so the live preview matches what the
  * back-end will freeze.

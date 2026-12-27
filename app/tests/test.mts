@@ -138,7 +138,7 @@ import receiptDelete from './unit/actions/receipt-delete.test.ts';
 import webGuard from './unit/web/guard.test.ts';
 import webSessionToken from './unit/web/session-token.test.ts';
 import webWindow from './unit/web/window.test.ts';
-import webWrites from './unit/web/writes.test.ts';
+import webCatalogue from './unit/web/catalogue.test.ts';
 import writesThroughCommands from './unit/frontends/writes-through-commands.test.ts';
 import qontoMapping from './unit/invoices/qonto-mapping.test.ts';
 import reconcileInvoices from './unit/invoices/reconcile.test.ts';
@@ -440,7 +440,7 @@ const suites = {
     webGuard,
     webSessionToken,
     webWindow,
-    webWrites,
+    webCatalogue,
     writesThroughCommands,
     reconcileInvoices,
     recurringSchedules,

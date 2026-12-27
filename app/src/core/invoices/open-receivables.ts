@@ -2,8 +2,8 @@
  * Per-contact open receivables — the sum of OPEN (unpaid / overdue) outgoing-invoice totals grouped
  * by the customer contact they belong to. Drives the "N € offen" badge on the Kontakte list.
  *
- * DEPENDENCY-FREE on purpose (like {@link ./status.ts}): imported by the Vite web client AND the
- * native GJS app, so it must not pull in node:/GJS/store/Qonto code. It's a PURE join — the caller
+ * DEPENDENCY-FREE on purpose (like {@link ./status.ts}): the window runs in a browser
+ * and on a phone too, so it must not pull in node:/GJS/store/Qonto code. It's a PURE join — the caller
  * loads the invoices (outbound) + contacts (store) and passes lightweight refs in.
  */
 

@@ -4,7 +4,8 @@
  */
 import Gettext from 'gettext';
 
-export const TEXT_DOMAIN = 'eu.jumplink.Steuererklaerung';
+import { TEXT_DOMAIN } from './text-domain.ts';
+export { TEXT_DOMAIN };
 
 /** Translate one string. */
 export function _(msgid: string): string {

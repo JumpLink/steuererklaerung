@@ -11,6 +11,7 @@ import GObject from '@girs/gobject-2.0';
 import type Gtk from '@girs/gtk-4.0';
 
 import { runAction } from '../../../../core/commands/catalog/run.ts';
+import { mayRun } from '../../../../core/config/abilities.ts';
 import { assistantOffered } from '../../../../core/config/assistant-offered.ts';
 import type { GeneralSettings } from '../../../../core/presenters/einstellungen.ts';
 import { errorText } from '../../error-text.ts';
@@ -22,13 +23,18 @@ import Template from './allgemein-group.blp?template';
 export class BhAllgemeinGroup extends Adw.PreferencesGroup {
     static {
         GObject.registerClass(
-            { GTypeName: 'BhAllgemeinGroup', Template, InternalChildren: ['data', 'switch_mode', 'assistant'] },
+            {
+                GTypeName: 'BhAllgemeinGroup',
+                Template,
+                InternalChildren: ['data', 'switch_mode', 'welcome', 'assistant'],
+            },
             this,
         );
     }
 
     declare private _data: Adw.ActionRow;
     declare private _switch_mode: Gtk.Button;
+    declare private _welcome: Adw.ButtonRow;
     declare private _assistant: Adw.SwitchRow;
 
     /** The assistant was switched on or off, and that is stored. */
@@ -39,6 +45,7 @@ export class BhAllgemeinGroup extends Adw.PreferencesGroup {
 
     constructor() {
         super();
+        for (const part of [this._switch_mode, this._welcome]) part.set_visible(mayRun('patch_user_settings'));
         // A build without the assistant offers no switch for it: an off switch is still an offer.
         this._assistant.set_visible(assistantOffered());
         this._assistant.set_subtitle(assistantPrivacyShort());

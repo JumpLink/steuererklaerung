@@ -12,6 +12,7 @@ import type Gtk from '@girs/gtk-4.0';
 import GObject from '@girs/gobject-2.0';
 
 import Template from './dokumente-view.blp?template';
+import { can } from '../../../core/config/abilities.ts';
 import type { DmsDocument } from '../../../core/presenters/belege.ts';
 import { appSession } from '../data/session.ts';
 import { reads } from '../read/index.ts';
@@ -91,6 +92,8 @@ export class BhDokumenteView extends Adw.Bin {
     constructor() {
         super();
         this.list = new GroupRows(this._list_group);
+        // Taken out, not hidden: the change to the width of a phone and back would show it.
+        if (!can('scanning')) this._count.remove(this._scan_button);
         for (const button of [this._scan_button, this._add_button]) hideOnPhone(button);
         onNarrow(this._ai_actions, pinnableCluster(this._ai_actions));
         acceptDroppedReceipts(
@@ -161,13 +164,14 @@ export class BhDokumenteView extends Adw.Bin {
     }
 
     headerActions(): ViewAction[] {
+        const scan: ViewAction = {
+            label: _('Scan receipt'),
+            iconName: 'camera-photo-symbolic',
+            primary: true,
+            run: () => this.onScan(),
+        };
         const add: ViewAction[] = [
-            {
-                label: _('Scan receipt'),
-                iconName: 'camera-photo-symbolic',
-                primary: true,
-                run: () => this.onScan(),
-            },
+            ...(can('scanning') ? [scan] : []),
             { label: _('Add receipt'), iconName: 'list-add-symbolic', run: () => void this.onAddReceipts() },
         ];
         if (!this.paperlessReady) return add;

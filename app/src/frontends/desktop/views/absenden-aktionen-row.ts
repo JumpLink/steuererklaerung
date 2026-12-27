@@ -8,6 +8,7 @@ import Adw from '@girs/adw-1';
 import GObject from '@girs/gobject-2.0';
 import type Gtk from '@girs/gtk-4.0';
 
+import { mayRun } from '../../../core/config/abilities.ts';
 import type { FormSubmissionState } from '../data/submission.ts';
 import { _ } from '../i18n.ts';
 import Template from './absenden-aktionen-row.blp?template';
@@ -83,6 +84,12 @@ export class BhAbsendenAktionenRow extends Adw.ActionRow {
         // Both freeze the figures, so a person does them where the books are.
         if (actions.sender)
             for (const button of [this._capture, this._release]) this.offer(button, _('Only on the main device'));
+        for (const [button, action] of [
+            [this._release, 'sign_off_filing'],
+            [this._send_test, 'submit_filing'],
+            [this._send_live, 'submit_filing'],
+        ] as const)
+            if (!mayRun(action)) this.offer(button, _('Only in the app itself, not in a browser'));
         this._save_xml.set_visible(!ericAvailable && form.form === 'ustva');
     }
 

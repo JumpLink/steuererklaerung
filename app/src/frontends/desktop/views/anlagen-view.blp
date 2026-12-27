@@ -16,7 +16,7 @@ template $BhAnlagenView: Adw.Bin {
 
           // Beside the title and the description a caption on one line claimed 200 of 360 px; wrapped, it
           // gives that room back.
-          header-suffix: Gtk.Button {
+          header-suffix: Gtk.Button record {
             tooltip-text: _("Add a depreciable asset to the asset register");
             valign: center;
             clicked => $_onErfassen();
@@ -61,7 +61,7 @@ template $BhAnlagenView: Adw.Bin {
         icon-name: "view-list-symbolic";
         title: _("No assets yet");
 
-        child: Gtk.Button {
+        child: Gtk.Button record_first {
           label: _("＋ Record an asset");
           halign: center;
           clicked => $_onErfassen();
