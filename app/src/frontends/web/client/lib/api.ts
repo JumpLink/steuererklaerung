@@ -18,7 +18,7 @@ import type { TaxReturnPlan } from '../../../../core/actions/elster/wizard.ts';
 import type { CrossCheckResult } from '../../../../core/actions/elster/cross-checks.ts';
 import type { CrossCheckSummary } from '../../../../core/elster/cross-check-summary.ts';
 import type { SteuerkontoReport } from '../../../../core/actions/elster/steuerkonto.ts';
-import type { EstIntakeProposal } from '../../../../core/actions/elster/est-intake-topics.ts';
+import type { EstIntakeProposal } from '../../../../core/elster/est-intake-topics.ts';
 import { type StoreReconciliationStatus, type DmsDocument, type AnalyzeResult } from '@steuererklaerung/dms';
 import type { TxViewExtras } from '../../../../core/lib/tx-view.ts';
 import type { MetaInfo, EntityMeta, McpGroupTools, McpToolInfo } from '../../routes.ts';

@@ -38,7 +38,7 @@ import {
     type RechnungProjektAnsicht,
 } from '../actions/rechnung-projekt.ts';
 import { loadEntityMailStatus, loadInvoiceMailHistory, withLegacySent } from '../actions/send-invoice-email.ts';
-import { loadPaperlessConfig, loadRecurringInvoices, type Project } from '../config/index.ts';
+import { paperlessReady, loadRecurringInvoices, type Project } from '../config/index.ts';
 import type { Contact, InvoiceMailRecord } from '@steuererklaerung/store';
 import { invoicingBlock } from '../invoices/backend-gate.ts';
 import { normalizeInvoiceStatus } from '../invoices/status.ts';
@@ -183,7 +183,7 @@ export function loadInvoicesPage(entityId: string): InvoicesPage {
         block,
         capabilities: orNull(() => loadCapabilities(entityId)),
         recurring: loadRecurring(entityId),
-        paperlessReady: orNull(() => loadPaperlessConfig()) !== null,
+        paperlessReady: paperlessReady(),
     };
 }
 

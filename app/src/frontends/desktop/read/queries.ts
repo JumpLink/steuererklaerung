@@ -16,7 +16,7 @@ import { loadFreiVerfuegbar } from '../../../core/presenters/frei-verfuegbar.ts'
 import type { PresenterSession } from '../../../core/presenters/session.ts';
 import type { EntityModel } from '../../../core/presenters/workspace.ts';
 import type { FreiVerfuegbarModel } from '../../../core/elster/frei-verfuegbar.ts';
-import { loadAuswertungen, type AuswertungenData } from '../data/auswertungen.ts';
+import { loadAuswertungen, type AuswertungenData } from '../../../core/presenters/auswertungen.ts';
 import { loadEnrichedTransactions, loadRawTransactions } from '../../../core/presenters/buchungen.ts';
 import { loadProjektAnsicht, projektDanach, projektRegelVorschau } from '../../../core/presenters/projekt.ts';
 import { aufteilungAnsicht } from '../../../core/presenters/aufteilung.ts';
@@ -53,7 +53,7 @@ import { buildSubmissionOverview } from '../../../core/actions/elster/submission
 import { filingChoices, listFilingEvents } from '../../../core/actions/filing-events.ts';
 import { listOpenItems } from '../../../core/actions/fristen.ts';
 import { listSteuertermine } from '../../../core/actions/steuertermine.ts';
-import { listOffeneSteuerzahlungen } from '../../../core/actions/steuerzahlungen.ts';
+import { entityNames, listOffeneSteuerzahlungen } from '../../../core/actions/steuerzahlungen.ts';
 import type { SubmissionTarget } from '../../../core/elster/submission-targets.ts';
 import { sendingDevice } from '../../../core/presenters/absenden.ts';
 import { loadEricCard, loadPrivacyNotice } from '../../../core/presenters/eric.ts';
@@ -65,7 +65,11 @@ import {
     loadMailboxSettings,
     loadStoredEntityConfig,
 } from '../../../core/presenters/einstellungen.ts';
-import { loadAppSettings, loadEntityDms, manifestRevision } from '../../../core/config/index.ts';
+import { loadAppSettings, loadEntityDms, manifestRevision, paperlessReady } from '../../../core/config/index.ts';
+import { loadBookingDecision, loadEuerCategories } from '../../../core/presenters/buchungsentscheidung.ts';
+import { lockedYearsFor } from '../../../core/actions/entities.ts';
+import { searchLinkableDocuments, suggestLinkCandidates } from '../../../core/actions/link-candidates.ts';
+import { paperlessZuordnungForEntity } from '../../../core/actions/paperless/zuordnung.ts';
 import { loadUstvaYear, ustvaQuarterXml } from '../../../core/presenters/ustva.ts';
 import { doppelzahlungHinweisCounts } from '../../../core/actions/invoices/doppelzahlung.ts';
 import { loadVorAbgabeHinweise } from '../../../core/presenters/hinweise.ts';
@@ -243,17 +247,6 @@ export function figureExplanationQuery(
     return loadFigureExplanation(session, entity, year, ref);
 }
 
-/** The distinct EÜR category labels of the year (income + expense), sorted — the Umbuchen options. */
-export async function euerCategoriesQuery(
-    session: PresenterSession,
-    entity: EntityModel,
-    year: number,
-): Promise<string[]> {
-    const agg = await session.aggregate(entity, year);
-    const labels = [...agg.income, ...agg.expenses].map((c) => c.category);
-    return [...new Set(labels)].sort((a, b) => a.localeCompare(b, 'de'));
-}
-
 export function enrichedTransactionsQuery(
     session: PresenterSession,
     entity: EntityModel,
@@ -298,6 +291,7 @@ export const queries = {
     auswertungen: auswertungenQuery,
     backupSettings: local(loadBackupSettings),
     belegEingang: loadBelegEingang,
+    bookingDecision: loadBookingDecision,
     claims: local(loadClaimsPage),
     connections: local(loadConnections),
     contacts: local(loadContacts),
@@ -305,11 +299,13 @@ export const queries = {
     contractAccounts: local(contractAccountKeys),
     contractDeadlinesIcs: local((entityId: string) => contractDeadlinesIcs({ entityId })),
     contracts: local((entityId: string) => loadContractOverview({ entityId })),
+    documentFile: (session: PresenterSession, entity: EntityModel, id: string) => session.dms(entity).getFile(id),
     documents: documentsQuery,
+    entityNames: local(entityNames),
     enrichedTransactions: enrichedTransactionsQuery,
     ericCard: local(loadEricCard),
     erstattungFrage,
-    euerCategories: euerCategoriesQuery,
+    euerCategories: loadEuerCategories,
     figureExplanation: figureExplanationQuery,
     filingChoices: local(filingChoices),
     freiVerfuegbar: freiVerfuegbarQuery,
@@ -327,6 +323,13 @@ export const queries = {
     invoicesOverview: local(loadInvoicesOverviewPage),
     invoicesPage: local(loadInvoicesPage),
     laufendeKosten: (session: PresenterSession, entity: EntityModel) => loadLaufendeKosten(session, entity),
+    linkCandidates: local((entityId: string, which: { transactionId?: string; documentId?: string }) =>
+        suggestLinkCandidates(entityId, which),
+    ),
+    linkableDocuments: local((entityId: string, query: string) =>
+        searchLinkableDocuments(entityId, query, { limit: 40 }),
+    ),
+    lockedYears: local(lockedYearsFor),
     mailbox: local(loadMailboxSettings),
     manifestRevision: local(() => manifestRevision()),
     offeneBelege: loadOffeneBelege,
@@ -335,7 +338,9 @@ export const queries = {
         listOpenTimeForInvoice(entityId, { projectId }, exceptInvoiceId),
     ),
     openReceivables: local(loadOpenReceivables),
+    paperlessReady: local(paperlessReady),
     paperlessUrl: local((entityId: string) => loadEntityDms(entityId).paperlessUrl),
+    paperlessZuordnung: local(paperlessZuordnungForEntity),
     paymentCandidates: local(loadPaymentCandidates),
     privacyNotice: local(loadPrivacyNotice),
     projectTimeDraft: local(buildProjectTimeDraft),

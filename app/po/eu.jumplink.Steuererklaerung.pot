@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eu.jumplink.Steuererklaerung\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/steuererklaerung/issues\n"
-"POT-Creation-Date: 2026-12-27 00:33+0100\n"
+"POT-Creation-Date: 2026-12-27 00:53+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -130,7 +130,7 @@ msgstr ""
 #: src/frontends/desktop/views/beleg-scan-dialog.blp:5
 #: src/frontends/desktop/views/beleg-scan-dialog.blp:34
 #: src/frontends/desktop/views/dokumente-view.blp:62
-#: src/frontends/desktop/views/dokumente-view.ts:168
+#: src/frontends/desktop/views/dokumente-view.ts:164
 msgid "Scan receipt"
 msgstr ""
 
@@ -288,7 +288,7 @@ msgstr ""
 #: src/frontends/desktop/views/absenden-dialog.blp:18
 #: src/frontends/desktop/views/datenschutz-dialog.blp:12
 #: src/frontends/desktop/views/dialogs.ts:24
-#: src/frontends/desktop/views/entity-dialogs.ts:78
+#: src/frontends/desktop/views/entity-dialogs.ts:84
 #: src/frontends/desktop/views/entity-umbenennen-dialog.blp:10
 #: src/frontends/desktop/views/eric-pin-dialog.blp:10
 #: src/frontends/desktop/views/freigabe-dialog.blp:11
@@ -1339,371 +1339,24 @@ msgstr ""
 msgid "user installation"
 msgstr ""
 
-#: src/core/actions/elster/est-intake-topics.ts:70
-msgid "{n} month → {amount} €"
-msgid_plural "{n} months → {amount} €"
-msgstr[0] ""
-msgstr[1] ""
-
-#: src/core/actions/elster/est-intake-topics.ts:77
-msgid "your share {share} € → 80 % = {amount} € deductible"
-msgstr ""
-
-#: src/core/actions/elster/est-intake-topics.ts:81
-msgid "no deduction on your side"
-msgstr ""
-
-#: src/core/actions/elster/est-intake-topics.ts:85
-msgid "§24b: {n} month as a single parent"
-msgid_plural "§24b: {n} months as a single parent"
-msgstr[0] ""
-msgstr[1] ""
-
-#: src/core/actions/elster/est-intake-topics.ts:90
-msgid "net {amount} €"
-msgstr ""
-
-#: src/core/actions/elster/est-intake-topics.ts:102
-msgid "Entlastungsbetrag für Alleinerziehende (§24b)"
-msgstr ""
-
-#: src/core/actions/elster/est-intake-topics.ts:103
-msgid ""
-"Single with at least one child in the household — pro rata per full month."
-msgstr ""
-
-#: src/core/actions/elster/est-intake-topics.ts:117
-msgid "Kinderbetreuungskosten (§10 Nr. 5)"
-msgstr ""
-
-#: src/core/actions/elster/est-intake-topics.ts:119
-msgid ""
-"Nursery/after-school club/childminder — including the split between "
-"separated parents (double-deduction guard)."
-msgstr ""
-
-#: src/core/actions/elster/est-intake-topics.ts:139
-msgid "Household/separation timeline"
-msgstr ""
-
-#: src/core/actions/elster/est-intake-topics.ts:141
-msgid ""
-"When you lived apart and who the child lived with — feeds the §24b months "
-"and the Anlage Kind household block."
-msgstr ""
-
-#: src/core/actions/elster/est-intake-topics.ts:156
-msgid "Lohnersatzleistungen (§32b)"
-msgstr ""
-
-#: src/core/actions/elster/est-intake-topics.ts:158
-msgid ""
-"Elterngeld, Arbeitslosengeld, Krankengeld, Mutterschaftsgeld … including "
-"repayments (Abflussprinzip)."
-msgstr ""
-
-#: src/core/actions/elster/est-intake-topics.ts:210
+#: src/core/actions/elster/est-intake-topics.ts:34
 msgid "Unknown tax topic “{id}”."
 msgstr ""
 
-#: src/core/actions/elster/est-intake.ts:86
+#: src/core/actions/elster/est-intake.ts:29
 msgid ""
-"Were you a single parent during the year (at least for a while) — unmarried, "
-"no other adult in the household, with at least one child living with you?"
+"There is no entry for {year} yet. Enter the Lohnsteuerbescheinigung of "
+"{year} in the settings first."
 msgstr ""
 
-#: src/core/actions/elster/est-intake.ts:94
-msgid "From which month did that apply?"
-msgstr ""
-
-#: src/core/actions/elster/est-intake.ts:95
-msgid ""
-"For example from the month the other parent moved out. Empty = from January."
-msgstr ""
-
-#: src/core/actions/elster/est-intake.ts:102
-msgid "Until which month?"
-msgstr ""
-
-#: src/core/actions/elster/est-intake.ts:103
-msgid "Empty = through December."
-msgstr ""
-
-#: src/core/actions/elster/est-intake.ts:110
-msgid "Which child lives in your household (for the basic amount)?"
-msgstr ""
-
-#: src/core/actions/elster/est-intake.ts:117
-msgid "How many FURTHER children live in your household as well?"
-msgstr ""
-
-#: src/core/actions/elster/est-intake.ts:118
-msgid "Each further child raises the Entlastungsbetrag by 240 €."
-msgstr ""
-
-#: src/core/actions/elster/est-intake.ts:125
-msgid ""
-"Does another adult live in the household (a new partner, parents, flatmates)?"
-msgstr ""
-
-#: src/core/actions/elster/est-intake.ts:127
-msgid ""
-"If so, the Entlastungsbetrag does not apply for that time — you then do not "
-"count as “alleinstehend” for tax purposes."
-msgstr ""
-
-#: src/core/actions/elster/est-intake.ts:141
-msgid "“{value}” is not a month (YYYY-MM)."
-msgstr ""
-
-#: src/core/actions/elster/est-intake.ts:162
-msgid "Not a single parent → no Entlastungsbetrag (§24b)."
-msgstr ""
-
-#: src/core/actions/elster/est-intake.ts:168
-msgid ""
-"Another adult in the household → not “alleinstehend” for tax purposes → §24b "
-"does not apply for that time."
-msgstr ""
-
-#: src/core/actions/elster/est-intake.ts:177
-msgid ""
-"No child assigned — §24b requires at least one child with a Kindergeld "
-"entitlement in the household."
-msgstr ""
-
-#: src/core/actions/elster/est-intake.ts:181
-msgid ""
-"All year → the full Entlastungsbetrag (4,260 € + 240 € per further child)."
-msgstr ""
-
-#: src/core/actions/elster/est-intake.ts:184
-msgid "{n} month as a single parent → {n}/12 of the amount."
-msgid_plural "{n} months as a single parent → {n}/12 of the amount."
-msgstr[0] ""
-msgstr[1] ""
-
-#: src/core/actions/elster/est-intake.ts:266
-msgid ""
-"Did you have childcare costs for this child (nursery, after-school club, "
-"childminder) with an invoice and a non-cash payment?"
-msgstr ""
-
-#: src/core/actions/elster/est-intake.ts:275
-msgid "What were the total childcare costs for the year (€)?"
-msgstr ""
-
-#: src/core/actions/elster/est-intake.ts:276
-msgid ""
-"The full amount both parents paid together — only the care portion itself "
-"(without meals)."
-msgstr ""
-
-#: src/core/actions/elster/est-intake.ts:283
-msgid "Did the child belong to your household during that period?"
-msgstr ""
-
-#: src/core/actions/elster/est-intake.ts:290
-msgid "Who deducts the costs?"
-msgstr ""
-
-#: src/core/actions/elster/est-intake.ts:292
-msgid "Only me"
-msgstr ""
-
-#: src/core/actions/elster/est-intake.ts:293
-msgid "Only the other parent"
-msgstr ""
-
-#: src/core/actions/elster/est-intake.ts:294
-msgid "Half each"
-msgstr ""
-
-#: src/core/actions/elster/est-intake.ts:297
-msgid ""
-"Childcare costs are deductible only ONCE per child across both parents — the "
-"Finanzamt cross-checks both returns."
-msgstr ""
-
-#: src/core/actions/elster/est-intake.ts:312
-msgid "No deductible childcare costs entered."
-msgstr ""
-
-#: src/core/actions/elster/est-intake.ts:318
-msgid ""
-"The child did not belong to your household during that period → you cannot "
-"deduct the costs (§10 Nr. 5)."
-msgstr ""
-
-#: src/core/actions/elster/est-intake.ts:326
-msgid ""
-"The other parent deducts the costs in full → 0 € on your side (a double "
-"deduction is ruled out)."
-msgstr ""
-
-#: src/core/actions/elster/est-intake.ts:332
-msgid ""
-"Split in half — the other parent deducts the other half; together never more "
-"than the total."
-msgstr ""
-
-#: src/core/actions/elster/est-intake.ts:338
-msgid ""
-"You deduct the costs in full → the other parent must NOT also deduct them "
-"(the Finanzamt cross-checks both returns)."
-msgstr ""
-
-#: src/core/actions/elster/est-intake.ts:370
+#: src/core/actions/elster/est-intake.ts:69
 msgid "No child with IdNr “{idnr}” in the est config."
 msgstr ""
 
-#: src/core/actions/elster/est-intake.ts:382
+#: src/core/actions/elster/est-intake.ts:81
 msgid ""
 "The child with IdNr “{idnr}” has no entry for {year} yet. Enter the yearly "
 "Kindergeld claim for {year} first (Settings → Children)."
-msgstr ""
-
-#: src/core/actions/elster/est-intake.ts:455
-msgid ""
-"Did you (the child’s parents) live apart during the year — at least for a "
-"while, no longer sharing a household?"
-msgstr ""
-
-#: src/core/actions/elster/est-intake.ts:463
-msgid "From which month did you live apart?"
-msgstr ""
-
-#: src/core/actions/elster/est-intake.ts:464
-msgid "For example the month the other parent moved out. Empty = from January."
-msgstr ""
-
-#: src/core/actions/elster/est-intake.ts:471
-msgid "Until which month did the separation last?"
-msgstr ""
-
-#: src/core/actions/elster/est-intake.ts:473
-msgid ""
-"Empty = through the end of the year. Only fill this in if you shared a "
-"household again in the same year."
-msgstr ""
-
-#: src/core/actions/elster/est-intake.ts:481
-msgid "Who did the child live with during the separation?"
-msgstr ""
-
-#: src/core/actions/elster/est-intake.ts:483
-msgid "With me"
-msgstr ""
-
-#: src/core/actions/elster/est-intake.ts:484
-msgid "With the other parent"
-msgstr ""
-
-#: src/core/actions/elster/est-intake.ts:486
-msgid ""
-"The §24b months only count for the parent whose household the child belonged "
-"to."
-msgstr ""
-
-#: src/core/actions/elster/est-intake.ts:491
-msgid "Did the child belong to your household while you shared one?"
-msgstr ""
-
-#: src/core/actions/elster/est-intake.ts:492
-msgid ""
-"Before/after the separation — or the whole year if you lived together. "
-"Almost always yes."
-msgstr ""
-
-#: src/core/actions/elster/est-intake.ts:521
-msgid ""
-"No separation during the year → a shared household throughout; §24b (single "
-"parents) does not apply."
-msgstr ""
-
-#: src/core/actions/elster/est-intake.ts:533
-msgid ""
-"The separation ends before it starts — the months were swapped; please check."
-msgstr ""
-
-#: src/core/actions/elster/est-intake.ts:547
-msgid ""
-"A shared household again after the separation (from month {month}) — the KBK "
-"block can only carry ONE “shared” period; please add the second one in the "
-"settings."
-msgstr ""
-
-#: src/core/actions/elster/est-intake.ts:563
-msgid ""
-"The child was with the other parent during the separation → no §24b months "
-"on your side."
-msgstr ""
-
-#: src/core/actions/elster/est-intake.ts:572
-msgid ""
-"The child was with you during the separation → {n} month as a single parent "
-"(§24b: {n}/12)."
-msgid_plural ""
-"The child was with you during the separation → {n} months as a single parent "
-"(§24b: {n}/12)."
-msgstr[0] ""
-msgstr[1] ""
-
-#: src/core/actions/elster/est-intake.ts:631
-msgid ""
-"Did you receive or repay tax-free Lohnersatzleistungen during the year "
-"(Elterngeld, Arbeitslosengeld, Krankengeld, Mutterschaftsgeld …)?"
-msgstr ""
-
-#: src/core/actions/elster/est-intake.ts:634
-msgid ""
-"These benefits are tax-free but raise the tax rate on your remaining income "
-"(Progressionsvorbehalt §32b)."
-msgstr ""
-
-#: src/core/actions/elster/est-intake.ts:643
-msgid "How much did you receive this year (€)?"
-msgstr ""
-
-#: src/core/actions/elster/est-intake.ts:644
-msgid ""
-"The amount received in the calendar year. 0 if you only repaid this year."
-msgstr ""
-
-#: src/core/actions/elster/est-intake.ts:652
-msgid "How much did you repay this year (€)?"
-msgstr ""
-
-#: src/core/actions/elster/est-intake.ts:654
-msgid ""
-"For example Elterngeld from last year that you repay in instalments or in "
-"full. 0 if there was no repayment."
-msgstr ""
-
-#: src/core/actions/elster/est-intake.ts:668
-msgid "No Lohnersatzleistungen → no Progressionsvorbehalt (§32b)."
-msgstr ""
-
-#: src/core/actions/elster/est-intake.ts:680
-msgid ""
-"The repayment is larger (net {amount} €) → a negative Progressionsvorbehalt "
-"lowers the tax rate."
-msgstr ""
-
-#: src/core/actions/elster/est-intake.ts:688
-msgid ""
-"net {amount} € tax-free, but they raise the tax rate on your remaining "
-"income."
-msgstr ""
-
-#: src/core/actions/elster/est-intake.ts:692
-msgid "received and repaid cancel each other out → no effect on the tax rate."
-msgstr ""
-
-#: src/core/actions/elster/est-intake.ts:693
-msgid ""
-"What counts is the year of receipt/payment (§11) — repayments count in the "
-"year they are paid."
 msgstr ""
 
 #: src/core/actions/elster/explain.ts:263
@@ -2676,65 +2329,65 @@ msgstr ""
 msgid "Pass transactionId or documentId."
 msgstr ""
 
-#: src/core/actions/mail-eingang.ts:127
+#: src/core/actions/mail-eingang.ts:128
 msgid "Folder renumbered, no messages"
 msgstr ""
 
-#: src/core/actions/mail-eingang.ts:127
+#: src/core/actions/mail-eingang.ts:128
 msgid "No new messages"
 msgstr ""
 
-#: src/core/actions/mail-eingang.ts:129
+#: src/core/actions/mail-eingang.ts:130
 msgid "{count} message checked"
 msgid_plural "{count} messages checked"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/core/actions/mail-eingang.ts:131
+#: src/core/actions/mail-eingang.ts:132
 msgid "{count} new receipt would be imported"
 msgid_plural "{count} new receipts would be imported"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/core/actions/mail-eingang.ts:134
+#: src/core/actions/mail-eingang.ts:135
 msgid "{count} new receipt"
 msgid_plural "{count} new receipts"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/core/actions/mail-eingang.ts:136
+#: src/core/actions/mail-eingang.ts:137
 msgid "{count} already there"
 msgstr ""
 
-#: src/core/actions/mail-eingang.ts:137
+#: src/core/actions/mail-eingang.ts:138
 msgid "{count} more waiting"
 msgstr ""
 
-#: src/core/actions/mail-eingang.ts:138
+#: src/core/actions/mail-eingang.ts:139
 msgid "Folder renumbered, everything checked again"
 msgstr ""
 
-#: src/core/actions/mail-eingang.ts:151
+#: src/core/actions/mail-eingang.ts:152
 msgid "No mailbox set up (Settings → Receipts from mail)."
 msgstr ""
 
-#: src/core/actions/mail-eingang.ts:158
+#: src/core/actions/mail-eingang.ts:159
 msgid ""
 "No password for the mailbox in the keyring (Settings → Receipts from mail → "
 "Save mailbox)."
 msgstr ""
 
-#: src/core/actions/mail-eingang.ts:206
+#: src/core/actions/mail-eingang.ts:207
 msgid "„{file}“ is too large."
 msgstr ""
 
-#: src/core/actions/mail-eingang.ts:258
+#: src/core/actions/mail-eingang.ts:259
 msgid "{count} error"
 msgid_plural "{count} errors"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/core/actions/mail-eingang.ts:279
+#: src/core/actions/mail-eingang.ts:280
 msgid "Error: {message}"
 msgstr ""
 
@@ -3385,14 +3038,367 @@ msgid_plural "Assign {n} refunds"
 msgstr[0] ""
 msgstr[1] ""
 
+#: src/core/elster/est-intake-topics.ts:62
+msgid "{n} month → {amount} €"
+msgid_plural "{n} months → {amount} €"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/core/elster/est-intake-topics.ts:69
+msgid "your share {share} € → 80 % = {amount} € deductible"
+msgstr ""
+
+#: src/core/elster/est-intake-topics.ts:73
+msgid "no deduction on your side"
+msgstr ""
+
+#: src/core/elster/est-intake-topics.ts:77
+msgid "§24b: {n} month as a single parent"
+msgid_plural "§24b: {n} months as a single parent"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/core/elster/est-intake-topics.ts:82
+msgid "net {amount} €"
+msgstr ""
+
+#: src/core/elster/est-intake-topics.ts:94
+msgid "Entlastungsbetrag für Alleinerziehende (§24b)"
+msgstr ""
+
+#: src/core/elster/est-intake-topics.ts:95
+msgid ""
+"Single with at least one child in the household — pro rata per full month."
+msgstr ""
+
+#: src/core/elster/est-intake-topics.ts:105
+msgid "Kinderbetreuungskosten (§10 Nr. 5)"
+msgstr ""
+
+#: src/core/elster/est-intake-topics.ts:107
+msgid ""
+"Nursery/after-school club/childminder — including the split between "
+"separated parents (double-deduction guard)."
+msgstr ""
+
+#: src/core/elster/est-intake-topics.ts:118
+msgid "Household/separation timeline"
+msgstr ""
+
+#: src/core/elster/est-intake-topics.ts:120
+msgid ""
+"When you lived apart and who the child lived with — feeds the §24b months "
+"and the Anlage Kind household block."
+msgstr ""
+
+#: src/core/elster/est-intake-topics.ts:131
+msgid "Lohnersatzleistungen (§32b)"
+msgstr ""
+
+#: src/core/elster/est-intake-topics.ts:133
+msgid ""
+"Elterngeld, Arbeitslosengeld, Krankengeld, Mutterschaftsgeld … including "
+"repayments (Abflussprinzip)."
+msgstr ""
+
+#: src/core/elster/est-intake.ts:85
+msgid ""
+"Were you a single parent during the year (at least for a while) — unmarried, "
+"no other adult in the household, with at least one child living with you?"
+msgstr ""
+
+#: src/core/elster/est-intake.ts:93
+msgid "From which month did that apply?"
+msgstr ""
+
+#: src/core/elster/est-intake.ts:94
+msgid ""
+"For example from the month the other parent moved out. Empty = from January."
+msgstr ""
+
+#: src/core/elster/est-intake.ts:101
+msgid "Until which month?"
+msgstr ""
+
+#: src/core/elster/est-intake.ts:102
+msgid "Empty = through December."
+msgstr ""
+
+#: src/core/elster/est-intake.ts:109
+msgid "Which child lives in your household (for the basic amount)?"
+msgstr ""
+
+#: src/core/elster/est-intake.ts:116
+msgid "How many FURTHER children live in your household as well?"
+msgstr ""
+
+#: src/core/elster/est-intake.ts:117
+msgid "Each further child raises the Entlastungsbetrag by 240 €."
+msgstr ""
+
+#: src/core/elster/est-intake.ts:124
+msgid ""
+"Does another adult live in the household (a new partner, parents, flatmates)?"
+msgstr ""
+
+#: src/core/elster/est-intake.ts:126
+msgid ""
+"If so, the Entlastungsbetrag does not apply for that time — you then do not "
+"count as “alleinstehend” for tax purposes."
+msgstr ""
+
+#: src/core/elster/est-intake.ts:140
+msgid "“{value}” is not a month (YYYY-MM)."
+msgstr ""
+
+#: src/core/elster/est-intake.ts:161
+msgid "Not a single parent → no Entlastungsbetrag (§24b)."
+msgstr ""
+
+#: src/core/elster/est-intake.ts:167
+msgid ""
+"Another adult in the household → not “alleinstehend” for tax purposes → §24b "
+"does not apply for that time."
+msgstr ""
+
+#: src/core/elster/est-intake.ts:176
+msgid ""
+"No child assigned — §24b requires at least one child with a Kindergeld "
+"entitlement in the household."
+msgstr ""
+
+#: src/core/elster/est-intake.ts:180
+msgid ""
+"All year → the full Entlastungsbetrag (4,260 € + 240 € per further child)."
+msgstr ""
+
+#: src/core/elster/est-intake.ts:183
+msgid "{n} month as a single parent → {n}/12 of the amount."
+msgid_plural "{n} months as a single parent → {n}/12 of the amount."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/core/elster/est-intake.ts:248
+msgid ""
+"Did you have childcare costs for this child (nursery, after-school club, "
+"childminder) with an invoice and a non-cash payment?"
+msgstr ""
+
+#: src/core/elster/est-intake.ts:257
+msgid "What were the total childcare costs for the year (€)?"
+msgstr ""
+
+#: src/core/elster/est-intake.ts:258
+msgid ""
+"The full amount both parents paid together — only the care portion itself "
+"(without meals)."
+msgstr ""
+
+#: src/core/elster/est-intake.ts:265
+msgid "Did the child belong to your household during that period?"
+msgstr ""
+
+#: src/core/elster/est-intake.ts:272
+msgid "Who deducts the costs?"
+msgstr ""
+
+#: src/core/elster/est-intake.ts:274
+msgid "Only me"
+msgstr ""
+
+#: src/core/elster/est-intake.ts:275
+msgid "Only the other parent"
+msgstr ""
+
+#: src/core/elster/est-intake.ts:276
+msgid "Half each"
+msgstr ""
+
+#: src/core/elster/est-intake.ts:279
+msgid ""
+"Childcare costs are deductible only ONCE per child across both parents — the "
+"Finanzamt cross-checks both returns."
+msgstr ""
+
+#: src/core/elster/est-intake.ts:294
+msgid "No deductible childcare costs entered."
+msgstr ""
+
+#: src/core/elster/est-intake.ts:300
+msgid ""
+"The child did not belong to your household during that period → you cannot "
+"deduct the costs (§10 Nr. 5)."
+msgstr ""
+
+#: src/core/elster/est-intake.ts:308
+msgid ""
+"The other parent deducts the costs in full → 0 € on your side (a double "
+"deduction is ruled out)."
+msgstr ""
+
+#: src/core/elster/est-intake.ts:314
+msgid ""
+"Split in half — the other parent deducts the other half; together never more "
+"than the total."
+msgstr ""
+
+#: src/core/elster/est-intake.ts:320
+msgid ""
+"You deduct the costs in full → the other parent must NOT also deduct them "
+"(the Finanzamt cross-checks both returns)."
+msgstr ""
+
+#: src/core/elster/est-intake.ts:386
+msgid ""
+"Did you (the child’s parents) live apart during the year — at least for a "
+"while, no longer sharing a household?"
+msgstr ""
+
+#: src/core/elster/est-intake.ts:394
+msgid "From which month did you live apart?"
+msgstr ""
+
+#: src/core/elster/est-intake.ts:395
+msgid "For example the month the other parent moved out. Empty = from January."
+msgstr ""
+
+#: src/core/elster/est-intake.ts:402
+msgid "Until which month did the separation last?"
+msgstr ""
+
+#: src/core/elster/est-intake.ts:404
+msgid ""
+"Empty = through the end of the year. Only fill this in if you shared a "
+"household again in the same year."
+msgstr ""
+
+#: src/core/elster/est-intake.ts:412
+msgid "Who did the child live with during the separation?"
+msgstr ""
+
+#: src/core/elster/est-intake.ts:414
+msgid "With me"
+msgstr ""
+
+#: src/core/elster/est-intake.ts:415
+msgid "With the other parent"
+msgstr ""
+
+#: src/core/elster/est-intake.ts:417
+msgid ""
+"The §24b months only count for the parent whose household the child belonged "
+"to."
+msgstr ""
+
+#: src/core/elster/est-intake.ts:422
+msgid "Did the child belong to your household while you shared one?"
+msgstr ""
+
+#: src/core/elster/est-intake.ts:423
+msgid ""
+"Before/after the separation — or the whole year if you lived together. "
+"Almost always yes."
+msgstr ""
+
+#: src/core/elster/est-intake.ts:452
+msgid ""
+"No separation during the year → a shared household throughout; §24b (single "
+"parents) does not apply."
+msgstr ""
+
+#: src/core/elster/est-intake.ts:464
+msgid ""
+"The separation ends before it starts — the months were swapped; please check."
+msgstr ""
+
+#: src/core/elster/est-intake.ts:478
+msgid ""
+"A shared household again after the separation (from month {month}) — the KBK "
+"block can only carry ONE “shared” period; please add the second one in the "
+"settings."
+msgstr ""
+
+#: src/core/elster/est-intake.ts:494
+msgid ""
+"The child was with the other parent during the separation → no §24b months "
+"on your side."
+msgstr ""
+
+#: src/core/elster/est-intake.ts:503
+msgid ""
+"The child was with you during the separation → {n} month as a single parent "
+"(§24b: {n}/12)."
+msgid_plural ""
+"The child was with you during the separation → {n} months as a single parent "
+"(§24b: {n}/12)."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/core/elster/est-intake.ts:548
+msgid ""
+"Did you receive or repay tax-free Lohnersatzleistungen during the year "
+"(Elterngeld, Arbeitslosengeld, Krankengeld, Mutterschaftsgeld …)?"
+msgstr ""
+
+#: src/core/elster/est-intake.ts:551
+msgid ""
+"These benefits are tax-free but raise the tax rate on your remaining income "
+"(Progressionsvorbehalt §32b)."
+msgstr ""
+
+#: src/core/elster/est-intake.ts:560
+msgid "How much did you receive this year (€)?"
+msgstr ""
+
+#: src/core/elster/est-intake.ts:561
+msgid ""
+"The amount received in the calendar year. 0 if you only repaid this year."
+msgstr ""
+
+#: src/core/elster/est-intake.ts:569
+msgid "How much did you repay this year (€)?"
+msgstr ""
+
+#: src/core/elster/est-intake.ts:571
+msgid ""
+"For example Elterngeld from last year that you repay in instalments or in "
+"full. 0 if there was no repayment."
+msgstr ""
+
+#: src/core/elster/est-intake.ts:585
+msgid "No Lohnersatzleistungen → no Progressionsvorbehalt (§32b)."
+msgstr ""
+
+#: src/core/elster/est-intake.ts:597
+msgid ""
+"The repayment is larger (net {amount} €) → a negative Progressionsvorbehalt "
+"lowers the tax rate."
+msgstr ""
+
+#: src/core/elster/est-intake.ts:605
+msgid ""
+"net {amount} € tax-free, but they raise the tax rate on your remaining "
+"income."
+msgstr ""
+
+#: src/core/elster/est-intake.ts:609
+msgid "received and repaid cancel each other out → no effect on the tax rate."
+msgstr ""
+
+#: src/core/elster/est-intake.ts:610
+msgid ""
+"What counts is the year of receipt/payment (§11) — repayments count in the "
+"year they are paid."
+msgstr ""
+
 #: src/core/elster/euer-transactions.ts:247
 msgid "refund for {original}"
 msgstr ""
 
 #: src/core/elster/euer-transactions.ts:260
-#: src/frontends/desktop/views/beleg-link-dialog.ts:117
-#: src/frontends/desktop/views/beleg-link-dialog.ts:164
-#: src/frontends/desktop/views/buchung-detail-inhalt.ts:159
+#: src/frontends/desktop/views/beleg-link-dialog.ts:119
+#: src/frontends/desktop/views/beleg-link-dialog.ts:167
+#: src/frontends/desktop/views/buchung-detail-inhalt.ts:148
 #: src/frontends/desktop/views/fristen-view.ts:118
 #: src/frontends/desktop/views/herleitung-inhalt.ts:44
 msgid "Receipt #{id}"
@@ -3400,7 +3406,7 @@ msgstr ""
 
 #: src/core/elster/euer-transactions.ts:260
 #: src/frontends/desktop/views/beleg-angaben-group.blp:5
-#: src/frontends/desktop/views/beleg-eingang-view.ts:454
+#: src/frontends/desktop/views/beleg-eingang-view.ts:452
 #: src/frontends/desktop/views/beleg-metadaten-dialog.blp:27
 #: src/frontends/desktop/views/buchung-detail-inhalt.blp:70
 #: src/frontends/desktop/views/tx-detail-dialog.ts:46
@@ -4637,7 +4643,7 @@ msgid "Assign a document"
 msgstr ""
 
 #: src/core/elster/splitbuchung.ts:84
-#: src/frontends/desktop/views/aufteilen-dialog.ts:257
+#: src/frontends/desktop/views/aufteilen-dialog.ts:258
 msgid "Split into {n} part"
 msgid_plural "Split into {n} parts"
 msgstr[0] ""
@@ -5508,29 +5514,29 @@ msgid "Draft"
 msgstr ""
 
 #: src/core/invoices/status.ts:46
-#: src/frontends/desktop/views/rechnungen-view.ts:61
-#: src/frontends/desktop/views/rechnungen-view.ts:402
+#: src/frontends/desktop/views/rechnungen-view.ts:60
+#: src/frontends/desktop/views/rechnungen-view.ts:401
 msgctxt "invoice status"
 msgid "Open"
 msgstr ""
 
 #: src/core/invoices/status.ts:48
-#: src/frontends/desktop/views/rechnungen-view.ts:62
-#: src/frontends/desktop/views/rechnungen-view.ts:407
+#: src/frontends/desktop/views/rechnungen-view.ts:61
+#: src/frontends/desktop/views/rechnungen-view.ts:406
 msgctxt "invoice status"
 msgid "Overdue"
 msgstr ""
 
 #: src/core/invoices/status.ts:50
 #: src/frontends/desktop/views/invoices-overview-view.blp:127
-#: src/frontends/desktop/views/rechnungen-view.ts:63
-#: src/frontends/desktop/views/rechnungen-view.ts:413
+#: src/frontends/desktop/views/rechnungen-view.ts:62
+#: src/frontends/desktop/views/rechnungen-view.ts:412
 msgctxt "invoice status"
 msgid "Paid"
 msgstr ""
 
 #: src/core/invoices/status.ts:52
-#: src/frontends/desktop/views/rechnungen-view.ts:64
+#: src/frontends/desktop/views/rechnungen-view.ts:63
 msgctxt "invoice status"
 msgid "Cancelled"
 msgstr ""
@@ -5844,7 +5850,7 @@ msgstr ""
 #. TRANSLATORS: Tooltip on the button that hides the assistant panel
 #: src/frontends/desktop/assistent-panel.blp:40
 #: src/frontends/desktop/lotsman-panel.blp:56
-#: src/frontends/desktop/views/beleg-upload.ts:216
+#: src/frontends/desktop/views/beleg-upload.ts:218
 #: src/frontends/desktop/views/verbindungen-geprueft-dialog.blp:6
 #: src/frontends/desktop/widgets/ai-job-dialog.blp:115
 #: src/frontends/desktop/window.blp:295
@@ -7480,7 +7486,7 @@ msgid "Amount"
 msgstr ""
 
 #: src/frontends/desktop/views/aufteilen-dialog.blp:58
-#: src/frontends/desktop/views/aufteilen-dialog.ts:41
+#: src/frontends/desktop/views/aufteilen-dialog.ts:42
 msgid "Period already filed"
 msgstr ""
 
@@ -7506,47 +7512,47 @@ msgstr ""
 msgid "Add part"
 msgstr ""
 
-#: src/frontends/desktop/views/aufteilen-dialog.ts:61
+#: src/frontends/desktop/views/aufteilen-dialog.ts:62
 msgid "Remove split?"
 msgstr ""
 
-#: src/frontends/desktop/views/aufteilen-dialog.ts:62
+#: src/frontends/desktop/views/aufteilen-dialog.ts:63
 msgid "The parts are deleted, the transaction counts as a whole again."
 msgstr ""
 
-#: src/frontends/desktop/views/aufteilen-dialog.ts:63
-#: src/frontends/desktop/views/buchung-detail-inhalt.ts:182
+#: src/frontends/desktop/views/aufteilen-dialog.ts:64
+#: src/frontends/desktop/views/buchung-detail-inhalt.ts:171
 #: src/frontends/desktop/views/tx-detail-dialog.ts:259
 msgid "Remove split"
 msgstr ""
 
-#: src/frontends/desktop/views/aufteilen-dialog.ts:75
+#: src/frontends/desktop/views/aufteilen-dialog.ts:76
 msgid "Remove anyway"
 msgstr ""
 
-#: src/frontends/desktop/views/aufteilen-dialog.ts:83
+#: src/frontends/desktop/views/aufteilen-dialog.ts:84
 msgid "Split removed"
 msgstr ""
 
-#: src/frontends/desktop/views/aufteilen-dialog.ts:86
+#: src/frontends/desktop/views/aufteilen-dialog.ts:87
 msgid "Could not remove"
 msgstr ""
 
-#: src/frontends/desktop/views/aufteilen-dialog.ts:147
+#: src/frontends/desktop/views/aufteilen-dialog.ts:148
 #: src/frontends/desktop/views/buchung-detail-inhalt.blp:64
 #: src/frontends/desktop/views/tx-detail-dialog.blp:47
 msgid "Split"
 msgstr ""
 
-#: src/frontends/desktop/views/aufteilen-dialog.ts:158
+#: src/frontends/desktop/views/aufteilen-dialog.ts:159
 msgid "{periods} — saving asks once more."
 msgstr ""
 
-#: src/frontends/desktop/views/aufteilen-dialog.ts:248
+#: src/frontends/desktop/views/aufteilen-dialog.ts:249
 msgid "Split anyway"
 msgstr ""
 
-#: src/frontends/desktop/views/aufteilen-dialog.ts:261
+#: src/frontends/desktop/views/aufteilen-dialog.ts:262
 msgid "Could not split"
 msgstr ""
 
@@ -7555,7 +7561,7 @@ msgid "Part {n} · Remainder"
 msgstr ""
 
 #: src/frontends/desktop/views/aufteilen-teil-row.ts:58
-#: src/frontends/desktop/views/buchung-detail-inhalt.ts:139
+#: src/frontends/desktop/views/buchung-detail-inhalt.ts:128
 #: src/frontends/desktop/views/projekt-detail-dialog.ts:164
 #: src/frontends/desktop/views/tx-detail-dialog.ts:242
 #: src/frontends/desktop/views/tx-detail-dialog.ts:284
@@ -7609,11 +7615,11 @@ msgstr ""
 msgid "Hints from your own numbers — not tax advice"
 msgstr ""
 
-#: src/frontends/desktop/views/auswertungen-view.ts:84
+#: src/frontends/desktop/views/auswertungen-view.ts:86
 msgid "The reports could not be calculated"
 msgstr ""
 
-#: src/frontends/desktop/views/auswertungen-view.ts:100
+#: src/frontends/desktop/views/auswertungen-view.ts:102
 msgid "No hints for {year}"
 msgstr ""
 
@@ -7654,7 +7660,7 @@ msgid "Show the receipt file"
 msgstr ""
 
 #: src/frontends/desktop/views/beleg-angaben-group.ts:25
-#: src/frontends/desktop/views/dokumente-view.ts:50
+#: src/frontends/desktop/views/dokumente-view.ts:49
 msgid "built-in DMS"
 msgstr ""
 
@@ -7673,7 +7679,7 @@ msgid "Could not open the original"
 msgstr ""
 
 #: src/frontends/desktop/views/beleg-eingang-row.ts:27
-#: src/frontends/desktop/views/beleg-link-dialog.ts:168
+#: src/frontends/desktop/views/beleg-link-dialog.ts:171
 #: src/frontends/desktop/views/dokument-row.ts:33
 #: src/frontends/desktop/views/doppelzahlung-box.ts:121
 #: src/frontends/desktop/views/rechnung-detail-dialog.ts:142
@@ -7766,91 +7772,91 @@ msgstr ""
 msgid "Go to transactions"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-eingang-view.ts:136
+#: src/frontends/desktop/views/beleg-eingang-view.ts:134
 msgid "Check & confirm"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-eingang-view.ts:150
+#: src/frontends/desktop/views/beleg-eingang-view.ts:148
 msgid "Could not load the receipt inbox"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-eingang-view.ts:177
+#: src/frontends/desktop/views/beleg-eingang-view.ts:175
 #: src/frontends/desktop/views/zu-pruefen-view.blp:124
 msgid "Show the queue"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-eingang-view.ts:280
+#: src/frontends/desktop/views/beleg-eingang-view.ts:278
 #: src/frontends/desktop/views/buchung-detail-inhalt.blp:86
 msgid "AI note"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-eingang-view.ts:280
+#: src/frontends/desktop/views/beleg-eingang-view.ts:278
 msgid "Not matched to a transaction yet"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-eingang-view.ts:281
+#: src/frontends/desktop/views/beleg-eingang-view.ts:279
 msgid "Choose the matching transaction, then confirm."
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-eingang-view.ts:291
+#: src/frontends/desktop/views/beleg-eingang-view.ts:289
 msgid "All matched"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-eingang-view.ts:291
+#: src/frontends/desktop/views/beleg-eingang-view.ts:289
 msgid "All checked"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-eingang-view.ts:294
+#: src/frontends/desktop/views/beleg-eingang-view.ts:292
 msgid ""
 "Every receipt in {year} is matched to a transaction. New receipts appear "
 "here."
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-eingang-view.ts:298
+#: src/frontends/desktop/views/beleg-eingang-view.ts:296
 msgid ""
 "Every receipt in the inbox is confirmed and booked. New receipts from "
 "Paperless and the mail import appear here automatically."
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-eingang-view.ts:343
+#: src/frontends/desktop/views/beleg-eingang-view.ts:341
 msgid "The receipt is linked to the chosen transaction."
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-eingang-view.ts:364
+#: src/frontends/desktop/views/beleg-eingang-view.ts:362
 msgid "— unchanged (accept AI suggestion) —"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-eingang-view.ts:381
+#: src/frontends/desktop/views/beleg-eingang-view.ts:379
 msgid "The VAT rate is derived from the category"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-eingang-view.ts:385
+#: src/frontends/desktop/views/beleg-eingang-view.ts:383
 msgid "derived VAT rate: {rate} %"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-eingang-view.ts:446
+#: src/frontends/desktop/views/beleg-eingang-view.ts:444
 #: src/frontends/desktop/views/zu-pruefen-view.ts:285
 msgid "Confirming failed"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-eingang-view.ts:456
+#: src/frontends/desktop/views/beleg-eingang-view.ts:454
 msgid "Receipt “{vendor}” booked — marking it in Paperless failed"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-eingang-view.ts:457
+#: src/frontends/desktop/views/beleg-eingang-view.ts:455
 msgid "Receipt “{vendor}” booked"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-eingang-view.ts:470
+#: src/frontends/desktop/views/beleg-eingang-view.ts:468
 msgid "Undo is no longer possible"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-eingang-view.ts:477
+#: src/frontends/desktop/views/beleg-eingang-view.ts:475
 #: src/frontends/desktop/views/offene-belege-view.ts:202
 msgid "Undone"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-eingang-view.ts:482
+#: src/frontends/desktop/views/beleg-eingang-view.ts:480
 msgid "Undo failed"
 msgstr ""
 
@@ -7910,22 +7916,22 @@ msgstr ""
 msgid "Search failed"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-link-dialog.ts:95
+#: src/frontends/desktop/views/beleg-link-dialog.ts:97
 msgid "Could not determine receipt candidates"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-link-dialog.ts:103
+#: src/frontends/desktop/views/beleg-link-dialog.ts:105
 #: src/frontends/desktop/views/offene-belege-view.ts:117
 #: src/frontends/desktop/views/ustva-quartal.ts:121
 #: src/frontends/desktop/views/ustva-quartal.ts:145
 msgid "net {amount}"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-link-dialog.ts:190
+#: src/frontends/desktop/views/beleg-link-dialog.ts:193
 msgid "Receipt linked"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-link-dialog.ts:194
+#: src/frontends/desktop/views/beleg-link-dialog.ts:197
 msgid "Linking failed"
 msgstr ""
 
@@ -8025,101 +8031,101 @@ msgstr ""
 msgid "Delete receipt"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:164
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:301
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:169
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:308
 msgid "Untitled"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:204
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:211
 msgid "tax rate {rate} %"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:209
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:216
 msgid "incoming"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:209
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:216
 msgid "outgoing"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:235
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:260
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:242
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:267
 msgid "Amount is not a number — please check (comma as decimal separator)."
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:266
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:273
 msgid "Not enough information — enter at least one amount."
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:292
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:299
 msgid "Receipt saved"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:296
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:303
 msgid "Saving failed: {error}"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:307
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:314
 msgid "Remove receipt from this entity?"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:310
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:317
 msgid ""
 "“{title}” is removed from {entity}, with the details entered here. The file "
 "stays with: {others}."
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:314
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:321
 #: src/frontends/desktop/views/einstellungen/gemeiner-wert-row.blp:61
-#: src/frontends/desktop/views/entity-dialogs.ts:79
+#: src/frontends/desktop/views/entity-dialogs.ts:85
 #: src/frontends/desktop/views/eric-bereich.blp:151
 #: src/frontends/desktop/views/projekt-detail-dialog.ts:172
 msgid "Remove"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:318
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:325
 msgid "Delete receipt?"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:321
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:328
 msgid ""
 "“{title}” is deleted for good. Delete only files that do not belong here, "
 "such as a duplicate or a wrong upload. Business receipts have to be kept."
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:325
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:332
 msgid "Delete for good"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:336
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:343
 msgid "Receipt removed from this entity"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:336
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:343
 msgid "Receipt deleted"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:352
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:359
 msgid "Receipt saved — a rule needs a correspondent"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:359
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:366
 msgid "Receipt saved · rule for “{pattern}” remembered"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:361
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:368
 msgid "Receipt saved · rule for “{pattern}” updated"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:362
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:369
 msgid "Receipt saved · rule for “{pattern}” already existed"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:364
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:371
 msgid "Receipt saved — rule not remembered: {error}"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:381
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:388
 msgid "Reverting failed: {error}"
 msgstr ""
 
@@ -8202,45 +8208,45 @@ msgstr ""
 msgid "The receipt could not be saved"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-upload.ts:137
+#: src/frontends/desktop/views/beleg-upload.ts:139
 msgid "This is not a local file."
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-upload.ts:143
+#: src/frontends/desktop/views/beleg-upload.ts:145
 msgid "Receipts ({formats})"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-upload.ts:145
+#: src/frontends/desktop/views/beleg-upload.ts:147
 msgid "Add receipt(s)"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-upload.ts:184
+#: src/frontends/desktop/views/beleg-upload.ts:186
 msgid "{message}. New receipts wait in the Paperless inbox."
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-upload.ts:190
+#: src/frontends/desktop/views/beleg-upload.ts:192
 msgid "{message}. Also in: {entities}"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-upload.ts:196
+#: src/frontends/desktop/views/beleg-upload.ts:198
 msgid "{n} receipt added"
 msgid_plural "{n} receipts added"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/frontends/desktop/views/beleg-upload.ts:198
+#: src/frontends/desktop/views/beleg-upload.ts:200
 msgid "No receipt added ({failed} failed)"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-upload.ts:199
+#: src/frontends/desktop/views/beleg-upload.ts:201
 msgid "{stored} added, {failed} failed"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-upload.ts:213
+#: src/frontends/desktop/views/beleg-upload.ts:215
 msgid "Not all receipts could be saved"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-upload.ts:213
+#: src/frontends/desktop/views/beleg-upload.ts:215
 msgid "Receipt could not be saved"
 msgstr ""
 
@@ -8297,28 +8303,28 @@ msgstr ""
 msgid "No decision yet"
 msgstr ""
 
-#: src/frontends/desktop/views/buchung-detail-inhalt.ts:140
+#: src/frontends/desktop/views/buchung-detail-inhalt.ts:129
 msgid "remainder"
 msgstr ""
 
-#: src/frontends/desktop/views/buchung-detail-inhalt.ts:141
+#: src/frontends/desktop/views/buchung-detail-inhalt.ts:130
 msgid "this figure"
 msgstr ""
 
-#: src/frontends/desktop/views/buchung-detail-inhalt.ts:145
+#: src/frontends/desktop/views/buchung-detail-inhalt.ts:134
 msgid "{rate} %"
 msgstr ""
 
-#: src/frontends/desktop/views/buchung-detail-inhalt.ts:146
+#: src/frontends/desktop/views/buchung-detail-inhalt.ts:135
 msgid "private, no input tax"
 msgstr ""
 
-#: src/frontends/desktop/views/buchung-detail-inhalt.ts:181
+#: src/frontends/desktop/views/buchung-detail-inhalt.ts:170
 #: src/frontends/desktop/views/tx-detail-dialog.ts:265
 msgid "Take back transfer"
 msgstr ""
 
-#: src/frontends/desktop/views/buchung-detail-inhalt.ts:181
+#: src/frontends/desktop/views/buchung-detail-inhalt.ts:170
 #: src/frontends/desktop/views/projekt-detail-dialog.ts:172
 #: src/frontends/desktop/views/serie-row.blp:16
 #: src/frontends/desktop/views/serie-row.blp:17
@@ -8327,45 +8333,45 @@ msgstr ""
 msgid "Take back"
 msgstr ""
 
-#: src/frontends/desktop/views/buchung-detail-inhalt.ts:182
+#: src/frontends/desktop/views/buchung-detail-inhalt.ts:171
 #: src/frontends/desktop/views/tx-detail-dialog.ts:260
 msgctxt "split"
 msgid "Remove"
 msgstr ""
 
-#: src/frontends/desktop/views/buchung-detail-inhalt.ts:183
+#: src/frontends/desktop/views/buchung-detail-inhalt.ts:172
 #: src/frontends/desktop/views/tx-detail-dialog.ts:265
 msgctxt "refund"
 msgid "Unlink"
 msgstr ""
 
-#: src/frontends/desktop/views/buchung-detail-inhalt.ts:183
+#: src/frontends/desktop/views/buchung-detail-inhalt.ts:172
 #: src/frontends/desktop/views/tx-detail-dialog.ts:267
 msgctxt "button"
 msgid "Unlink"
 msgstr ""
 
-#: src/frontends/desktop/views/buchung-detail-inhalt.ts:215
+#: src/frontends/desktop/views/buchung-detail-inhalt.ts:204
 msgid "Transfer «{category}» taken back"
 msgstr ""
 
-#: src/frontends/desktop/views/buchung-detail-inhalt.ts:216
+#: src/frontends/desktop/views/buchung-detail-inhalt.ts:205
 msgid "Reset"
 msgstr ""
 
-#: src/frontends/desktop/views/buchung-detail-inhalt.ts:222
+#: src/frontends/desktop/views/buchung-detail-inhalt.ts:211
 msgid "Category «{category}»"
 msgstr ""
 
-#: src/frontends/desktop/views/buchung-detail-inhalt.ts:223
+#: src/frontends/desktop/views/buchung-detail-inhalt.ts:212
 msgid "AI note applied"
 msgstr ""
 
-#: src/frontends/desktop/views/buchung-detail-inhalt.ts:224
+#: src/frontends/desktop/views/buchung-detail-inhalt.ts:213
 msgid "Note: “{note}”"
 msgstr ""
 
-#: src/frontends/desktop/views/buchung-detail-inhalt.ts:226
+#: src/frontends/desktop/views/buchung-detail-inhalt.ts:215
 msgid "Decision"
 msgstr ""
 
@@ -8426,7 +8432,7 @@ msgid "Loading receipts …"
 msgstr ""
 
 #: src/frontends/desktop/views/dokumente-view.blp:69
-#: src/frontends/desktop/views/dokumente-view.ts:173
+#: src/frontends/desktop/views/dokumente-view.ts:169
 msgid "Add receipt"
 msgstr ""
 
@@ -8439,8 +8445,8 @@ msgid "Classify documents by their content using AI"
 msgstr ""
 
 #: src/frontends/desktop/views/dokumente-view.blp:94
-#: src/frontends/desktop/views/dokumente-view.ts:184
-#: src/frontends/desktop/views/dokumente-view.ts:226
+#: src/frontends/desktop/views/dokumente-view.ts:180
+#: src/frontends/desktop/views/dokumente-view.ts:222
 msgid "Review metadata"
 msgstr ""
 
@@ -8473,62 +8479,62 @@ msgstr ""
 msgid "Drop to add receipts"
 msgstr ""
 
-#: src/frontends/desktop/views/dokumente-view.ts:126
+#: src/frontends/desktop/views/dokumente-view.ts:117
 msgid "Could not load the receipts"
 msgstr ""
 
-#: src/frontends/desktop/views/dokumente-view.ts:142
+#: src/frontends/desktop/views/dokumente-view.ts:138
 msgid "Receipts {year}"
 msgstr ""
 
-#: src/frontends/desktop/views/dokumente-view.ts:143
+#: src/frontends/desktop/views/dokumente-view.ts:139
 msgid "{n} receipt"
 msgid_plural "{n} receipts"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/frontends/desktop/views/dokumente-view.ts:145
+#: src/frontends/desktop/views/dokumente-view.ts:141
 msgid "{n} linked to a transaction"
 msgstr ""
 
-#: src/frontends/desktop/views/dokumente-view.ts:179
-#: src/frontends/desktop/views/dokumente-view.ts:201
-#: src/frontends/desktop/views/dokumente-view.ts:321
+#: src/frontends/desktop/views/dokumente-view.ts:175
+#: src/frontends/desktop/views/dokumente-view.ts:197
+#: src/frontends/desktop/views/dokumente-view.ts:317
 msgid "Classify documents"
 msgstr ""
 
-#: src/frontends/desktop/views/dokumente-view.ts:193
+#: src/frontends/desktop/views/dokumente-view.ts:189
 msgid "Classify documents?"
 msgstr ""
 
-#: src/frontends/desktop/views/dokumente-view.ts:195
+#: src/frontends/desktop/views/dokumente-view.ts:191
 msgid ""
 "The content of the matching documents will be sent to the configured AI "
 "provider, and the document type of matching Paperless documents will be "
 "changed. Documents already processed keep their changes if you cancel."
 msgstr ""
 
-#: src/frontends/desktop/views/dokumente-view.ts:197
-#: src/frontends/desktop/views/dokumente-view.ts:222
-#: src/frontends/desktop/views/rechnungen-view.ts:459
+#: src/frontends/desktop/views/dokumente-view.ts:193
+#: src/frontends/desktop/views/dokumente-view.ts:218
+#: src/frontends/desktop/views/rechnungen-view.ts:458
 msgctxt "button"
 msgid "Start"
 msgstr ""
 
-#: src/frontends/desktop/views/dokumente-view.ts:202
-#: src/frontends/desktop/views/dokumente-view.ts:322
+#: src/frontends/desktop/views/dokumente-view.ts:198
+#: src/frontends/desktop/views/dokumente-view.ts:318
 msgid "Reading each document and choosing the best document type …"
 msgstr ""
 
-#: src/frontends/desktop/views/dokumente-view.ts:203
+#: src/frontends/desktop/views/dokumente-view.ts:199
 msgid "Document types are only changed when the AI is confident enough."
 msgstr ""
 
-#: src/frontends/desktop/views/dokumente-view.ts:218
+#: src/frontends/desktop/views/dokumente-view.ts:214
 msgid "Review metadata?"
 msgstr ""
 
-#: src/frontends/desktop/views/dokumente-view.ts:220
+#: src/frontends/desktop/views/dokumente-view.ts:216
 msgid ""
 "The content of the matching documents will be sent to the configured AI "
 "provider, and titles, correspondents, dates and tags of matching Paperless "
@@ -8536,21 +8542,21 @@ msgid ""
 "you cancel."
 msgstr ""
 
-#: src/frontends/desktop/views/dokumente-view.ts:227
+#: src/frontends/desktop/views/dokumente-view.ts:223
 msgid "Reviewing titles, correspondents and dates for each document …"
 msgstr ""
 
-#: src/frontends/desktop/views/dokumente-view.ts:228
-#: src/frontends/desktop/views/dokumente-view.ts:323
+#: src/frontends/desktop/views/dokumente-view.ts:224
+#: src/frontends/desktop/views/dokumente-view.ts:319
 msgid "Documents already processed keep their changes when you cancel."
 msgstr ""
 
-#: src/frontends/desktop/views/dokumente-view.ts:295
+#: src/frontends/desktop/views/dokumente-view.ts:291
 #: src/frontends/desktop/views/transactions-view.ts:290
 msgid "{shown} of {total} shown"
 msgstr ""
 
-#: src/frontends/desktop/views/dokumente-view.ts:296
+#: src/frontends/desktop/views/dokumente-view.ts:292
 #: src/frontends/desktop/views/transactions-view.ts:291
 msgid "{total} total"
 msgstr ""
@@ -9649,7 +9655,7 @@ msgstr ""
 #: src/frontends/desktop/views/einstellungen/kind-dialog.ts:134
 #: src/frontends/desktop/views/einstellungen-view.ts:356
 #: src/frontends/desktop/views/projekt-zuordnen-dialog.ts:158
-#: src/frontends/desktop/views/regel-aus-auswahl-dialog.ts:218
+#: src/frontends/desktop/views/regel-aus-auswahl-dialog.ts:217
 #: src/frontends/desktop/views/umbuchen-dialog.ts:191
 #: src/frontends/desktop/views/wiederkehrend-dialog.ts:433
 msgid "Could not save: {error}"
@@ -10595,31 +10601,31 @@ msgstr ""
 msgid "Rename failed: {error}"
 msgstr ""
 
-#: src/frontends/desktop/views/entity-dialogs.ts:57
+#: src/frontends/desktop/views/entity-dialogs.ts:63
 msgid "Removal blocked"
 msgstr ""
 
-#: src/frontends/desktop/views/entity-dialogs.ts:60
+#: src/frontends/desktop/views/entity-dialogs.ts:66
 msgid ""
 "“{name}” has locked years ({years}). Locked books must stay with the entity "
 "under which they were filed (GoBD)."
 msgstr ""
 
-#: src/frontends/desktop/views/entity-dialogs.ts:66
+#: src/frontends/desktop/views/entity-dialogs.ts:72
 msgid "Got it"
 msgstr ""
 
-#: src/frontends/desktop/views/entity-dialogs.ts:72
+#: src/frontends/desktop/views/entity-dialogs.ts:78
 msgid "Remove “{name}”?"
 msgstr ""
 
-#: src/frontends/desktop/views/entity-dialogs.ts:74
+#: src/frontends/desktop/views/entity-dialogs.ts:80
 msgid ""
 "The entity disappears from the list. Transactions, receipts, invoices and "
 "filings are kept — only the entry is removed, not the data."
 msgstr ""
 
-#: src/frontends/desktop/views/entity-dialogs.ts:88
+#: src/frontends/desktop/views/entity-dialogs.ts:94
 msgid "Entity removed: {name}"
 msgstr ""
 
@@ -11147,7 +11153,7 @@ msgstr ""
 #: src/frontends/desktop/views/invoices-overview-view.ts:42
 #: src/frontends/desktop/views/projekt-detail-dialog.ts:140
 #: src/frontends/desktop/views/projekte-view.ts:136
-#: src/frontends/desktop/views/rechnungen-view.ts:399
+#: src/frontends/desktop/views/rechnungen-view.ts:398
 msgid "{n} invoice"
 msgid_plural "{n} invoices"
 msgstr[0] ""
@@ -11338,8 +11344,9 @@ msgid "Marked as done"
 msgstr ""
 
 #: src/frontends/desktop/views/fristen-view.ts:147
-#: src/frontends/desktop/views/herleitung-dialog.ts:142
+#: src/frontends/desktop/views/herleitung-dialog.ts:122
 #: src/frontends/desktop/views/projekt-detail-dialog.ts:289
+#: src/frontends/desktop/views/steuer-assistent-view.ts:90
 #: src/frontends/desktop/views/util.ts:63
 #: src/frontends/desktop/views/vertrag-detail-dialog.ts:307
 #: src/frontends/desktop/views/vertrag-form-dialog.ts:274
@@ -11499,48 +11506,48 @@ msgid "via rule"
 msgstr ""
 
 #: src/frontends/desktop/views/herleitung-dialog.blp:5
-#: src/frontends/desktop/views/herleitung-dialog.ts:81
+#: src/frontends/desktop/views/herleitung-dialog.ts:74
 #: src/frontends/desktop/views/herleitung-inhalt.ts:128
 #: src/frontends/desktop/views/herleitung-page.blp:5
 msgid "Derivation"
 msgstr ""
 
-#: src/frontends/desktop/views/herleitung-dialog.ts:83
+#: src/frontends/desktop/views/herleitung-dialog.ts:76
 #: src/frontends/desktop/views/herleitung-page.blp:27
 msgid "Calculating derivation …"
 msgstr ""
 
-#: src/frontends/desktop/views/herleitung-dialog.ts:84
+#: src/frontends/desktop/views/herleitung-dialog.ts:77
 msgid "Could not calculate the derivation"
 msgstr ""
 
-#: src/frontends/desktop/views/herleitung-dialog.ts:110
+#: src/frontends/desktop/views/herleitung-dialog.ts:103
 msgid "Booking detail"
 msgstr ""
 
-#: src/frontends/desktop/views/herleitung-dialog.ts:112
+#: src/frontends/desktop/views/herleitung-dialog.ts:105
 msgid "Loading booking …"
 msgstr ""
 
-#: src/frontends/desktop/views/herleitung-dialog.ts:112
+#: src/frontends/desktop/views/herleitung-dialog.ts:105
 msgid "Could not load the booking detail"
 msgstr ""
 
-#: src/frontends/desktop/views/herleitung-dialog.ts:139
+#: src/frontends/desktop/views/herleitung-dialog.ts:119
 msgid "Booking updated"
 msgstr ""
 
-#: src/frontends/desktop/views/herleitung-dialog.ts:157
+#: src/frontends/desktop/views/herleitung-dialog.ts:137
 #: src/frontends/desktop/views/tx-detail-dialog.ts:411
 msgid "Unlinked"
 msgstr ""
 
-#: src/frontends/desktop/views/herleitung-dialog.ts:157
+#: src/frontends/desktop/views/herleitung-dialog.ts:137
 #: src/frontends/desktop/views/tx-detail-dialog.ts:411
 msgid "Transfer taken back"
 msgstr ""
 
-#: src/frontends/desktop/views/herleitung-dialog.ts:160
+#: src/frontends/desktop/views/herleitung-dialog.ts:140
 #: src/frontends/desktop/views/transactions-view.ts:366
 #: src/frontends/desktop/views/tx-detail-dialog.ts:389
 #: src/frontends/desktop/views/tx-detail-dialog.ts:414
@@ -11935,7 +11942,7 @@ msgid "No contact matches the search and the filter."
 msgstr ""
 
 #: src/frontends/desktop/views/kontakte-view.ts:34
-#: src/frontends/desktop/views/rechnungen-view.ts:59
+#: src/frontends/desktop/views/rechnungen-view.ts:58
 #: src/frontends/desktop/views/tab-hub.ts:226
 #: src/frontends/desktop/views/transactions-view.ts:64
 #: src/frontends/desktop/views/vertraege-view.ts:49
@@ -13609,7 +13616,7 @@ msgid "Add recurring invoice"
 msgstr ""
 
 #: src/frontends/desktop/views/rechnungen-view.blp:129
-#: src/frontends/desktop/views/rechnungen-view.ts:428
+#: src/frontends/desktop/views/rechnungen-view.ts:427
 #: src/frontends/desktop/views/rechnung-form-dialog.ts:122
 msgid "New invoice"
 msgstr ""
@@ -13652,76 +13659,76 @@ msgstr ""
 msgid "Create invoice"
 msgstr ""
 
-#: src/frontends/desktop/views/rechnungen-view.ts:60
+#: src/frontends/desktop/views/rechnungen-view.ts:59
 msgid "Drafts"
 msgstr ""
 
-#: src/frontends/desktop/views/rechnungen-view.ts:189
+#: src/frontends/desktop/views/rechnungen-view.ts:188
 msgid "Invoices could not be loaded"
 msgstr ""
 
-#: src/frontends/desktop/views/rechnungen-view.ts:231
+#: src/frontends/desktop/views/rechnungen-view.ts:230
 msgid "{overdue} overdue · {soon} due soon · {total} total"
 msgstr ""
 
-#: src/frontends/desktop/views/rechnungen-view.ts:232
+#: src/frontends/desktop/views/rechnungen-view.ts:231
 msgid "none recorded"
 msgstr ""
 
-#: src/frontends/desktop/views/rechnungen-view.ts:235
+#: src/frontends/desktop/views/rechnungen-view.ts:234
 msgid "{n} overdue"
 msgstr ""
 
-#: src/frontends/desktop/views/rechnungen-view.ts:236
+#: src/frontends/desktop/views/rechnungen-view.ts:235
 msgid "{n} due soon"
 msgstr ""
 
-#: src/frontends/desktop/views/rechnungen-view.ts:237
-#: src/frontends/desktop/views/rechnungen-view.ts:485
+#: src/frontends/desktop/views/rechnungen-view.ts:236
+#: src/frontends/desktop/views/rechnungen-view.ts:487
 msgid "{n} total"
 msgstr ""
 
-#: src/frontends/desktop/views/rechnungen-view.ts:261
+#: src/frontends/desktop/views/rechnungen-view.ts:260
 msgid "Recurring item “{id}” not found."
 msgstr ""
 
-#: src/frontends/desktop/views/rechnungen-view.ts:268
+#: src/frontends/desktop/views/rechnungen-view.ts:267
 msgid "The recurring schedule could not be loaded"
 msgstr ""
 
-#: src/frontends/desktop/views/rechnungen-view.ts:299
+#: src/frontends/desktop/views/rechnungen-view.ts:298
 msgid "Draft {number} created"
 msgstr ""
 
-#: src/frontends/desktop/views/rechnungen-view.ts:300
+#: src/frontends/desktop/views/rechnungen-view.ts:299
 msgid "Draft created"
 msgstr ""
 
-#: src/frontends/desktop/views/rechnungen-view.ts:306
+#: src/frontends/desktop/views/rechnungen-view.ts:305
 msgid "Draft failed"
 msgstr ""
 
-#: src/frontends/desktop/views/rechnungen-view.ts:432
-#: src/frontends/desktop/views/rechnungen-view.ts:465
+#: src/frontends/desktop/views/rechnungen-view.ts:431
+#: src/frontends/desktop/views/rechnungen-view.ts:462
 msgid "Extract invoice fields"
 msgstr ""
 
-#: src/frontends/desktop/views/rechnungen-view.ts:455
+#: src/frontends/desktop/views/rechnungen-view.ts:454
 msgid "Extract invoice fields?"
 msgstr ""
 
-#: src/frontends/desktop/views/rechnungen-view.ts:457
+#: src/frontends/desktop/views/rechnungen-view.ts:456
 msgid ""
 "The content of the matching outgoing invoices will be sent to the configured "
 "AI provider, and invoice fields of matching Paperless documents will be "
 "changed. Documents already processed keep their changes if you cancel."
 msgstr ""
 
-#: src/frontends/desktop/views/rechnungen-view.ts:466
+#: src/frontends/desktop/views/rechnungen-view.ts:463
 msgid "Reading invoice numbers, dates and amounts from the outgoing invoices …"
 msgstr ""
 
-#: src/frontends/desktop/views/rechnungen-view.ts:467
+#: src/frontends/desktop/views/rechnungen-view.ts:464
 msgid "Existing values are only overwritten when the AI returns a valid value."
 msgstr ""
 
@@ -14053,11 +14060,11 @@ msgstr ""
 msgid "Save rule"
 msgstr ""
 
-#: src/frontends/desktop/views/regel-aus-auswahl-dialog.ts:26
+#: src/frontends/desktop/views/regel-aus-auswahl-dialog.ts:25
 msgid "— Choose category —"
 msgstr ""
 
-#: src/frontends/desktop/views/regel-aus-auswahl-dialog.ts:86
+#: src/frontends/desktop/views/regel-aus-auswahl-dialog.ts:85
 msgid ""
 "From {n} marked transaction. The pattern is searched as text in the booking "
 "text (counterparty, purpose, reference), ignoring case."
@@ -14067,47 +14074,47 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/frontends/desktop/views/regel-aus-auswahl-dialog.ts:124
+#: src/frontends/desktop/views/regel-aus-auswahl-dialog.ts:123
 msgid ""
 "{n} of the marked transactions are incoming — own rules book as expense. "
 "Better add customers under Settings → Classification."
 msgstr ""
 
-#: src/frontends/desktop/views/regel-aus-auswahl-dialog.ts:139
+#: src/frontends/desktop/views/regel-aus-auswahl-dialog.ts:138
 msgid "Matches {n} transaction"
 msgid_plural "Matches {n} transactions"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/frontends/desktop/views/regel-aus-auswahl-dialog.ts:142
+#: src/frontends/desktop/views/regel-aus-auswahl-dialog.ts:141
 msgid ""
 "Deselected transactions become exceptions to the rule and stay as they are."
 msgstr ""
 
-#: src/frontends/desktop/views/regel-aus-auswahl-dialog.ts:143
+#: src/frontends/desktop/views/regel-aus-auswahl-dialog.ts:142
 msgid ""
 "With this pattern and this category the rule matches no existing transaction."
 msgstr ""
 
-#: src/frontends/desktop/views/regel-aus-auswahl-dialog.ts:146
+#: src/frontends/desktop/views/regel-aus-auswahl-dialog.ts:145
 msgid "now: {category} · {origin}"
 msgstr ""
 
-#: src/frontends/desktop/views/regel-aus-auswahl-dialog.ts:147
+#: src/frontends/desktop/views/regel-aus-auswahl-dialog.ts:146
 msgid " · marked"
 msgstr ""
 
-#: src/frontends/desktop/views/regel-aus-auswahl-dialog.ts:201
+#: src/frontends/desktop/views/regel-aus-auswahl-dialog.ts:200
 msgid " · {n} exception"
 msgid_plural " · {n} exceptions"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/frontends/desktop/views/regel-aus-auswahl-dialog.ts:208
+#: src/frontends/desktop/views/regel-aus-auswahl-dialog.ts:207
 msgid "Rule saved: “{pattern}” → {category}"
 msgstr ""
 
-#: src/frontends/desktop/views/regel-aus-auswahl-dialog.ts:209
+#: src/frontends/desktop/views/regel-aus-auswahl-dialog.ts:208
 msgid "Rule already existed: “{pattern}” → {category}"
 msgstr ""
 
@@ -14488,7 +14495,7 @@ msgstr ""
 msgid "Topic"
 msgstr ""
 
-#: src/frontends/desktop/views/steuer-assistent-view.ts:68
+#: src/frontends/desktop/views/steuer-assistent-view.ts:76
 msgid "Please pick a child first."
 msgstr ""
 
@@ -14629,7 +14636,7 @@ msgstr ""
 msgid "Preview"
 msgstr ""
 
-#: src/frontends/desktop/views/steuer-thema-group.ts:142
+#: src/frontends/desktop/views/steuer-thema-group.ts:143
 msgid "— (open)"
 msgstr ""
 

@@ -24,3 +24,10 @@ export function belegeAusMail<T extends { origin?: DmsOrigin | null }>(docs: rea
 export function neueBelegeSatz(count: number): string {
     return count === 1 ? '1 neuer Beleg aus Mail' : `${count} neue Belege aus Mail`;
 }
+
+/** Receipts of an entity that arrived by mail and are still without a booking — the Beleg-Eingang's count. */
+export function neueBelegeAusMailZaehlen(
+    docs: ReadonlyArray<{ origin?: DmsOrigin | null; linkedTxIds: string[] }>,
+): number {
+    return docs.filter((d) => d.origin?.kind === 'mail' && d.linkedTxIds.length === 0).length;
+}

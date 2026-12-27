@@ -12,7 +12,8 @@ import Adw from '@girs/adw-1';
 import type Gtk from '@girs/gtk-4.0';
 import GObject from '@girs/gobject-2.0';
 
-import { bewirtungsTeile, restBetrag, type AufteilungAnsicht } from '../../../core/presenters/aufteilung.ts';
+import { bewirtungsTeile, restBetrag } from '../../../core/elster/splitbuchung.ts';
+import type { AufteilungAnsicht } from '../../../core/presenters/aufteilung.ts';
 import { runAction } from '../../../core/commands/catalog/run.ts';
 import {
     berechneTeile,

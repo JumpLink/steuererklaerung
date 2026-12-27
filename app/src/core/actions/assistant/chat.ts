@@ -10,7 +10,7 @@
 import type { YearCache } from '../../presenters/year-snapshot.ts';
 import { fmtDe as fmt } from '../../lib/money.ts';
 import type { Hinweis } from '../../elster/hinweise.ts';
-import type { EstIntakeProposal } from '../elster/est-intake-topics.ts';
+import type { EstIntakeProposal } from '../../elster/est-intake-topics.ts';
 
 interface EuerCacheShape {
     aggregate: { totals: { incomeNet: number; expenseNet: number; profit: number; vatPayable: number } };

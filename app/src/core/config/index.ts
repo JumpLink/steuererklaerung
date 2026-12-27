@@ -47,6 +47,7 @@ export {
     readPaperless,
     readFints,
     loadPaperlessConfig,
+    paperlessReady,
     loadFinTSConfig,
     upsertFinTSAccount,
     resolveDefaultElster,

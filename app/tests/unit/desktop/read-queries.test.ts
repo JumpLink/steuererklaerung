@@ -8,6 +8,9 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { UnifiedTransaction } from '@steuererklaerung/store';
+import { recordClassificationDecision } from '../../../src/core/actions/classifications.ts';
+import { storeReceipt } from '../../../src/core/actions/documents.ts';
+import { resolveEntityDms } from '../../../src/core/actions/link-candidates.ts';
 import { saveContact } from '../../../src/core/actions/contacts.ts';
 import { saveContractRecord } from '../../../src/core/actions/contracts.ts';
 import { recordFilingEvent } from '../../../src/core/actions/filing-events.ts';
@@ -265,6 +268,43 @@ export default async () => {
                 { grouping: 'gesamt', hourlyRate: null, vatRate: 0.19 },
             );
             expect(none.ok).toBe(false);
+        });
+
+        await it('linkableDocuments and documentFile: a receipt by its name, and its file', async () => {
+            const { provider } = resolveEntityDms('firma');
+            const bytes = new TextEncoder().encode('%PDF-1.4 kein echtes PDF');
+            const { id } = await storeReceipt(provider, { bytes, filename: 'hafenlicht.pdf', today: '2026-03-01' });
+            expect((await read(api.linkableDocuments('firma', 'hafenlicht'))).map((d) => d.id)).toStrictEqual([id]);
+            expect((await read(api.linkableDocuments('firma', 'strom'))).length).toBe(0);
+            const firma = { id: 'firma', name: 'Firma', dmsType: 'builtin' } as EntityModel;
+            expect([...(await read(api.documentFile(firma, id)))!.bytes]).toStrictEqual([...bytes]);
+            expect(await read(api.linkCandidates('firma', { documentId: id }))).toStrictEqual([]);
+            // Neither side named is a mistake of the caller, not an empty answer.
+            expect((await api.linkCandidates('firma', {})).ok).toBe(false);
+        });
+
+        await it('bookingDecision: what was decided, and a receipt that cannot be read leaves the rest', async () => {
+            const session = {
+                ...okSession,
+                dms: () => ({ kind: 'builtin', get: () => Promise.reject(new Error('Speicher weg')) }),
+            } as unknown as PresenterSession;
+            recordClassificationDecision({ transactionId: 'q1', category: '4930 Bürobedarf', note: 'Papier' });
+            const [first, untouched] = await Promise.all([
+                queries.bookingDecision(session, business, 2026, 'q1', 7),
+                queries.bookingDecision(session, business, 2026, 'q2', null),
+            ]);
+            expect(first.decision?.note).toBe('Papier');
+            expect(first.log.length).toBe(1);
+            expect(first.receipt).toStrictEqual({ documentId: 7, title: null, correspondent: null, aiNote: null });
+            expect(first.categories.length > 0).toBe(true);
+            expect(untouched.decision).toBe(null);
+            expect(untouched.receipt).toBe(null);
+        });
+
+        await it('entityNames, lockedYears and paperlessReady: what the manifest and the ledger say', async () => {
+            expect(await read(api.entityNames(['gibt-es-nicht']))).toBe('gibt-es-nicht');
+            expect(await read(api.lockedYears('firma'))).toStrictEqual([]);
+            expect(await read(api.paperlessReady())).toBe(false);
         });
 
         await it('contracts: the list, one contract, and null for an unknown id', async () => {

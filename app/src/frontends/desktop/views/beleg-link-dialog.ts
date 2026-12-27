@@ -2,7 +2,7 @@
  * <BhBelegLinkDialog> — attach a receipt to an unlinked expense from the "Offene Belege" worklist.
  *
  * Given one gap booking (a Vorsteuer expense with no linked invoice) it presents the heuristically
- * ranked candidate documents (core scorer → data/link-candidates), each row showing amount · date ·
+ * ranked candidate documents (core scorer → reads.linkCandidates), each row showing amount · date ·
  * correspondent, the German match reasons and a confidence badge. Tapping a candidate writes the link
  * through the entity's DMS provider (the field the reconciliation reads), toasts, closes, and asks the
  * caller to reload so the booking leaves "offen". Errors surface in an errorDialog; nothing crashes.
@@ -14,7 +14,9 @@ import Adw from '@girs/adw-1';
 import GObject from '@girs/gobject-2.0';
 import type Gtk from '@girs/gtk-4.0';
 
-import { loadLinkCandidates, linkDocument, searchDocuments, type LinkCandidate } from '../data/link-candidates.ts';
+import type { LinkCandidate } from '../../../core/lib/transactions/link-candidates.ts';
+import { linkDocument } from '../data/link-candidates.ts';
+import { reads } from '../read/index.ts';
 import type { DmsDocument } from '../../../core/presenters/belege.ts';
 import type { BelegGapRow } from '../../../core/presenters/belege.ts';
 import type { AppEntity } from '../entities.ts';
@@ -93,7 +95,7 @@ export class BhBelegLinkDialog extends Adw.Dialog {
             errorPage: this._error_page,
             token: this.token,
             errorContext: _('Could not determine receipt candidates'),
-            load: () => loadLinkCandidates(this.entity, { transactionId: this.row.id }),
+            load: () => reads.linkCandidates(this.entity.id, { transactionId: this.row.id }),
             fill: (cands) => this.showCandidates(cands),
         });
     }
@@ -138,7 +140,8 @@ export class BhBelegLinkDialog extends Adw.Dialog {
         const token = ++this.searchToken;
         this.clearHits();
         if (query.length < 2) return; // one character matches nearly everything
-        void searchDocuments(this.entity, query)
+        void reads
+            .linkableDocuments(this.entity.id, query)
             .then((docs) => {
                 if (token === this.searchToken) this.showHits(docs); // else a newer query already ran
             })

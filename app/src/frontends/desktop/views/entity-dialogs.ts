@@ -15,11 +15,11 @@
 import Adw from '@girs/adw-1';
 import type Gtk from '@girs/gtk-4.0';
 
-import { lockedYearsFor } from '../../../core/actions/entities.ts';
 import { runAction } from '../../../core/commands/catalog/run.ts';
 import { BhEntityUmbenennenDialog } from './entity-umbenennen-dialog.ts';
 import { _, fmt } from '../i18n.ts';
 import { errorText } from '../error-text.ts';
+import { reads } from '../read/index.ts';
 
 /** Report the outcome to the caller (which toasts it and reloads). */
 export type EntityDialogResult = (message: string, changed: boolean) => void;
@@ -44,14 +44,20 @@ export async function presentRenameEntity(
 }
 
 /** Take an entity out of the registry. Its data is kept. */
-export function presentRemoveEntity(
+export async function presentRemoveEntity(
     parent: Gtk.Widget,
     entity: { id: string; name: string },
     done: EntityDialogResult,
-): void {
+): Promise<void> {
     // Ask the ledger BEFORE offering the action, so a locked entity gets an explanation instead of
     // a refusal after the user has already committed to the decision.
-    const locked = lockedYearsFor(entity.id);
+    let locked: number[];
+    try {
+        locked = await reads.lockedYears(entity.id);
+    } catch (err) {
+        done(errorText(err), false);
+        return;
+    }
     if (locked.length > 0) {
         const blocked = new Adw.AlertDialog({
             heading: _('Removal blocked'),
