@@ -4,7 +4,7 @@
  *
  * Both surfaces that show Einblicke funnel through here so they CANNOT diverge: the web review cache
  * (presenters/year-snapshot.ts → `/api/hinweise`) and the native app's Auswertungen view
- * (frontends/desktop/data/auswertungen.ts). Before this existed the desktop copy hand-built a REDUCED
+ * (core/presenters/auswertungen.ts). Before this existed the desktop copy hand-built a REDUCED
  * input (only umsatz/outputVat/unclassified/nachtraeglichNet/afa), silently dropping the USt-, GewSt-,
  * Beleg-Lücke-, Betriebsaufgabe-, Doppelzahlung- and Frist-Hinweise the web showed — the bug this
  * function fixes.

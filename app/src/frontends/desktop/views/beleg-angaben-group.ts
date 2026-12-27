@@ -6,10 +6,10 @@ import GObject from '@girs/gobject-2.0';
 import { deDate, eur } from '../../../core/lib/format.ts';
 import { herkunftSatz } from '../../../core/mail-eingang/herkunft.ts';
 import type { DmsDocument } from '../../../core/presenters/belege.ts';
-import { dmsProviderFor } from '../data/dms.ts';
 import type { AppEntity } from '../entities.ts';
 import { errorText } from '../error-text.ts';
 import { _ } from '../i18n.ts';
+import { reads } from '../read/index.ts';
 import './amount-row.ts';
 import type { BhAmountRow } from './amount-row.ts';
 import Template from './beleg-angaben-group.blp?template';
@@ -84,7 +84,7 @@ export class BhBelegAngabenGroup extends Adw.PreferencesGroup {
         const { entity, doc } = this;
         if (!entity || !doc) return;
         try {
-            const file = await dmsProviderFor(entity).getFile(doc.id);
+            const file = await reads.documentFile(entity, doc.id);
             if (!file) throw new Error(_('The receipt file is not available.'));
             const name = `beleg-${doc.id.replace(/[^A-Za-z0-9_-]/g, '_')}.${EXTENSION[file.mimeType] ?? 'bin'}`;
             openCopy(this, 'belege', name, file.bytes);

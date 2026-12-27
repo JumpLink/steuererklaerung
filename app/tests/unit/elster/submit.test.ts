@@ -9,7 +9,7 @@ import {
     type SubmitReadinessInputs,
 } from '../../../src/core/actions/elster/submit.ts';
 import { snapshotCoversPeriod, snapshotPeriod } from '../../../src/core/actions/elster/snapshots.ts';
-import { snapshotFormsFromPlan } from '../../../src/core/actions/elster/submission-overview.ts';
+import { snapshotFormsFromPlan } from '../../../src/core/elster/submission-targets.ts';
 import type { FilingSnapshot, FilingSnapshotStatus } from '@steuererklaerung/store';
 import type { SubmissionGate } from '../../../src/core/actions/elster/signoffs.ts';
 

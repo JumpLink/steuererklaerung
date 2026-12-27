@@ -60,7 +60,8 @@ import {
 } from '../../actions/classifications.ts';
 import { yearAggregate } from '../../actions/elster/form-build.ts';
 import { buildEstPlan, buildTaxReturnPlan } from '../../actions/elster/wizard.ts';
-import { listProjects, matchProjectByName, suggestProjects } from '../../actions/projects.ts';
+import { listProjects, suggestProjects } from '../../actions/projects.ts';
+import { matchProjectByName } from '../../projects/labels.ts';
 import { listSchedules } from '../../actions/recurring-schedules.ts';
 import { periodRange, reconcileStoreBatch } from '../../actions/reconcile-store.ts';
 import { customerContacts, importTimeRows, matchProjectToContact, parseLegacyTimeCsv } from '../../actions/time.ts';

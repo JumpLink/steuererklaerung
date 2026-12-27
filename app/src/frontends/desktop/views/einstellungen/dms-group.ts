@@ -5,7 +5,7 @@ import GObject from '@girs/gobject-2.0';
 import type Gtk from '@girs/gtk-4.0';
 
 import { runAction } from '../../../../core/commands/catalog/run.ts';
-import { loadDms, saveDms } from '../../data/settings.ts';
+import { saveDms, type EntityDmsView } from '../../data/settings.ts';
 import type { AppEntity } from '../../entities.ts';
 import { errorText } from '../../error-text.ts';
 import { _, _n, fmt } from '../../i18n.ts';
@@ -36,9 +36,9 @@ export class BhDmsGroup extends Adw.PreferencesGroup {
     constructor(
         private readonly settings: SettingsHost,
         private readonly entity: AppEntity,
+        dms: EntityDmsView,
     ) {
         super();
-        const dms = loadDms(entity);
         const form = new Formular(settings, false);
         const save = () => this.write();
         form.choice(this._kind, dms.type === 'paperless' ? PAPERLESS : 0, save);

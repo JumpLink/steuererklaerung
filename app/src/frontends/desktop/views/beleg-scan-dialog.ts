@@ -13,7 +13,7 @@ import GObject from '@girs/gobject-2.0';
 import Gtk from '@girs/gtk-4.0';
 import { isWhole, LOOKS, turnedBy, WHOLE } from '@steuererklaerung/scan';
 
-import { scanPages } from '../../../core/clients/escl/index.ts';
+import { scanPages } from '../data/scanner.ts';
 import type { AppEntity } from '../entities.ts';
 import { errorText } from '../error-text.ts';
 import { _, fmt } from '../i18n.ts';

@@ -13,7 +13,6 @@
 import Gio from '@girs/gio-2.0';
 
 import { APP_ID_NOW } from '../../core/build-profile.ts';
-import { loadUserSettings } from '../../core/config/user-settings.ts';
 import { runAction } from '../../core/commands/catalog/run.ts';
 import type { NavViewId } from './nav.ts';
 
@@ -29,7 +28,6 @@ export const SCHEMA_ID = APP_ID_NOW;
 const KEY = 'last-sections';
 /** Unit separator: entity id and view id must never contain this character. */
 const SEP = '\x1f';
-const USER_KEY = 'lastSections' as const;
 
 /** Encode one entity/view pair for the GSettings string array. */
 export function encodeLastSection(entityId: string, view: NavViewId): string {
@@ -90,18 +88,17 @@ export function gioSettingsStore(): LastSectionStore | null {
     };
 }
 
-/** JSON user-settings fallback for development or when GSettings is unavailable. */
-export function userSettingsStore(): LastSectionStore {
+/** JSON user-settings fallback for development or when GSettings is unavailable; `stored` is what they hold. */
+export function userSettingsStore(stored: Readonly<Record<string, string>>): LastSectionStore {
+    const sections = new Map(Object.entries(stored));
     return {
-        getLastSection(entityId) {
-            const sections = loadUserSettings()[USER_KEY] as Record<string, NavViewId> | undefined;
-            return sections?.[entityId];
-        },
+        getLastSection: (entityId) => sections.get(entityId) as NavViewId | undefined,
         setLastSection(entityId, view) {
-            const sections = (loadUserSettings()[USER_KEY] ?? {}) as Record<string, NavViewId>;
+            sections.set(entityId, view);
+            // Merged into what is stored for the other entities.
             void runAction(
                 'patch_user_settings',
-                { patch: { [USER_KEY]: { ...sections, [entityId]: view } } },
+                { patch: { lastSections: { [entityId]: view } } },
                 { origin: 'desktop' },
             );
         },
@@ -109,8 +106,8 @@ export function userSettingsStore(): LastSectionStore {
 }
 
 /** Best-effort store: GSettings if compiled, otherwise the JSON user-settings fallback. */
-export function lastSectionStore(): LastSectionStore {
-    return gioSettingsStore() ?? userSettingsStore();
+export function lastSectionStore(stored: Readonly<Record<string, string>>): LastSectionStore {
+    return gioSettingsStore() ?? userSettingsStore(stored);
 }
 
 /**

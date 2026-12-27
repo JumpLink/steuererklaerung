@@ -7,6 +7,7 @@
  * engine is built. No `@lotsman/*` here, so that asking costs nothing.
  */
 
+import { isAssistantEnabled } from './assistant-preference.ts';
 import { loadUserSettings, type UserSettings } from './user-settings.ts';
 
 /** Dev hook: pick the engine without touching the person's settings. */
@@ -28,4 +29,24 @@ export function resolveAiEngine(
     const raw = env[AI_ENGINE_ENV]?.trim().toLowerCase();
     if (raw === 'builtin' || raw === 'lotsman') return raw;
     return settings.aiEngine ?? DEFAULT_AI_ENGINE;
+}
+
+/** LLM_PROVIDER values that mean "no AI on purpose". */
+export const AI_OFF_NAMES: ReadonlySet<string> = new Set(['none', 'off', 'aus']);
+
+/**
+ * The provider's name: `LLM_PROVIDER` where it is set, else what belongs to the engine the person has. With
+ * lotsman, the default, that is the assistant's own agent: one login for the chat and for every job.
+ */
+export function llmProviderName(): string {
+    const configured = process.env.LLM_PROVIDER?.trim().toLowerCase();
+    return configured || (resolveAiEngine() === 'lotsman' ? 'opencode' : 'claude');
+}
+
+/**
+ * Whether the assistant may read a document for the person: they said yes, and `LLM_PROVIDER` does not switch the
+ * AI off. A frontend asks before it offers such a job, so without an AI the button is not there.
+ */
+export function aiJobsOffered(): boolean {
+    return isAssistantEnabled() && !AI_OFF_NAMES.has(llmProviderName());
 }

@@ -33,11 +33,8 @@ import { listOffeneSteuerzahlungen } from '../../core/actions/steuerzahlungen.ts
 import { aggregateUstvaYear, type UstvaYearQuarter } from '../../core/elster/ustva-aggregate.ts';
 import { vorsteuerKorrekturenDesJahres } from '../../core/actions/erstattungen.ts';
 import { buildUstvaPortalUpload } from '../../core/elster/ustva-xml.ts';
-import {
-    evaluateCrossChecks,
-    summarizeCrossChecks,
-    type CrossCheckInputs,
-} from '../../core/actions/elster/cross-checks.ts';
+import { evaluateCrossChecks, type CrossCheckInputs } from '../../core/actions/elster/cross-checks.ts';
+import { summarizeCrossChecks } from '../../core/elster/cross-check-summary.ts';
 import { describeMcpTools, type McpGroupTools } from '../mcp/server.ts';
 import { registerApiRoutes, type EntityMeta, type MetaInfo } from './routes.ts';
 import { registerAccountRoutes } from './account-routes.ts';
@@ -48,6 +45,7 @@ import { openAddress, sessionOnly, sessionToken } from './session-token.ts';
 import { registerInvoiceRoutes } from './invoice-routes.ts';
 import { registerContactsRoutes } from './contacts-routes.ts';
 import { registerReportPdfRoutes } from './report-pdf-routes.ts';
+import { registerWindowRoutes } from './window/server.ts';
 import type { DmsProvider } from '@steuererklaerung/dms';
 
 export interface StartWebServerOptions {
@@ -309,6 +307,7 @@ export async function startWebServer(options: StartWebServerOptions = {}): Promi
     registerInvoiceRoutes(app, { meta });
     registerContactsRoutes(app, { meta });
     registerReportPdfRoutes(app, { cache, meta, cacheReady, elsterByEntity });
+    registerWindowRoutes(app);
     app.use('/*', serveStatic({ root: './dist/web' }));
 
     serve({ fetch: app.fetch, port, hostname: host }, (info) => {

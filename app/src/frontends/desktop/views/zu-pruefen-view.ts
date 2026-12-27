@@ -14,10 +14,11 @@ import GObject from '@girs/gobject-2.0';
 
 import Template from './zu-pruefen-view.blp?template';
 import { nextOpenId, reviewProgressLabel, stepOpenId } from '../../../core/presenters/belege.ts';
-import { loadZuPruefen, type ZuPruefenRow } from '../../../core/presenters/zu-pruefen.ts';
+import type { ZuPruefenRow } from '../../../core/presenters/zu-pruefen.ts';
 import { runAction } from '../../../core/commands/catalog/run.ts';
 import { appSession } from '../data/session.ts';
-import { loadDms } from '../data/settings.ts';
+import { reads } from '../read/index.ts';
+import { paperlessBaseOf } from '../data/dms.ts';
 import type { AppEntity } from '../entities.ts';
 import { LoadToken, loadIntoStack, markup } from './util.ts';
 import { showToast } from '../toast.ts';
@@ -81,7 +82,7 @@ export class BhZuPruefenView extends Adw.Bin {
             step: (dir) => this.step(dir),
             reclassify: () => this.openUmbuchen(),
             confirm: () => void this.confirm(),
-            details: () => this.openDetail(),
+            details: () => void this.openDetail(),
             allTransactions: () => navigateTo(this, 'transactions', 'buchungen'),
         });
         const key = new Gtk.EventControllerKey();
@@ -107,7 +108,7 @@ export class BhZuPruefenView extends Adw.Bin {
             errorPage: this._error_page,
             token: this.token,
             errorContext: _('Transactions to review could not be loaded'),
-            load: () => loadZuPruefen(appSession(), entity, year),
+            load: () => reads.zuPruefen(entity, year),
             fill: (data) => {
                 this.items = data.rows;
                 this.done.clear();
@@ -131,7 +132,7 @@ export class BhZuPruefenView extends Adw.Bin {
         if (!entity) return;
         appSession().invalidate(entity.id, this.year);
         try {
-            const { rows } = await loadZuPruefen(appSession(), entity, this.year);
+            const { rows } = await reads.zuPruefen(entity, this.year);
             const now = new Map(rows.map((r) => [r.id, r]));
             for (const item of this.items) {
                 if (!now.has(item.id) && !this.done.has(item.id)) this.done.set(item.id, why);
@@ -310,17 +311,11 @@ export class BhZuPruefenView extends Adw.Bin {
         ).present(this);
     }
 
-    private openDetail(): void {
+    private async openDetail(): Promise<void> {
         const item = this.current();
         const entity = this.entity;
         if (!item || !entity) return;
-        let paperlessBase: string | null = null;
-        try {
-            paperlessBase = loadDms(entity).paperlessUrl ?? null;
-        } catch {
-            paperlessBase = null;
-        }
-        new BhTxDetailDialog().openOver(this, item, paperlessBase, {
+        new BhTxDetailDialog().openOver(this, item, await paperlessBaseOf(entity), {
             entity,
             year: this.year,
             onChanged: () => void this.refresh(_('changed')),

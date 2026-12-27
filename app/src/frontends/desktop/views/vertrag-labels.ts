@@ -15,11 +15,10 @@ import {
     type NoticeUnit,
 } from '@steuererklaerung/store';
 
-import type { ContractProposalField, ContractProposalValue } from '../../../core/actions/contracts-extract.ts';
-import type { MatchVia } from '../../../core/contracts/contracts.ts';
+import type { ContractProposalField, ContractProposalValue } from '../../../core/contracts/proposal.ts';
+import type { ContractFinding, MatchVia, NoticeDeadline } from '../../../core/contracts/contracts.ts';
 
-import type { ContractFinding, NoticeDeadline } from '../../../core/presenters/contracts.ts';
-import type { DeadlineUrgency } from '../../../core/presenters/contracts.ts';
+import type { DeadlineUrgency } from '../../../core/contracts/contract-list.ts';
 import { deDate } from '../../../core/lib/format.ts';
 import { fmtDe } from '../../../core/lib/money.ts';
 import { _, _n, _p, fmt } from '../i18n.ts';

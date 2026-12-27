@@ -8,19 +8,16 @@ import GObject from '@girs/gobject-2.0';
 import type Gtk from '@girs/gtk-4.0';
 
 import { logTiming } from '@steuererklaerung/shared';
-import { checkApiConnections } from '../../../core/actions/check-apis.ts';
+import { accountSyncScope } from '../../../core/accounts/connections.ts';
+import type { ApiCheckReport } from '../../../core/actions/check-apis.ts';
 import { runAction } from '../../../core/commands/catalog/run.ts';
-import {
-    type AccountSyncReport,
-    type ConnectionInfo,
-    accountSyncScope,
-    loadConnections,
-} from '../../../core/presenters/konten.ts';
+import type { AccountSyncReport, ConnectionInfo } from '../../../core/presenters/konten.ts';
 import { clearYearCache } from '../data/assistent.ts';
 import { appSession } from '../data/session.ts';
 import type { AppEntity } from '../entities.ts';
 import { errorText } from '../error-text.ts';
 import { _, _n, fmt } from '../i18n.ts';
+import { reads } from '../read/index.ts';
 import { showToast } from '../toast.ts';
 import type { ViewAction } from '../view.ts';
 import { hideOnPhone } from '../widgets/responsive.ts';
@@ -95,9 +92,9 @@ export class BhKontenView extends Adw.Bin {
             errorPage: this._error_page,
             token: this.token,
             errorContext: _('Accounts could not be loaded'),
-            load: () => loadConnections(),
+            load: () => reads.connections(),
             fill: (accounts) => {
-                logTiming('konten-view.loadConnections', performance.now() - start);
+                logTiming('konten-view.connections', performance.now() - start);
                 this.fillConnections(accounts);
                 // The look for ERiC must not hold up the accounts.
                 void this._eric.load(entity).then(() => applyScrollHook(this._scroller));
@@ -128,9 +125,11 @@ export class BhKontenView extends Adw.Bin {
     }
 
     /** Only the cards, after a write: the page stays where it is and ERiC is not looked for again. */
-    private reloadConnections(): void {
+    private async reloadConnections(): Promise<void> {
+        const token = this.token.next();
         try {
-            this.fillConnections(loadConnections());
+            const accounts = await reads.connections();
+            if (token === this.token.current) this.fillConnections(accounts);
         } catch (err) {
             showToast(fmt(_('Accounts could not be reloaded: {error}'), { error: errorText(err) }));
         }
@@ -153,7 +152,8 @@ export class BhKontenView extends Adw.Bin {
     private async _onCheckConnections(): Promise<void> {
         this._probe.set_sensitive(false);
         try {
-            new BhVerbindungenGeprueftDialog(await checkApiConnections()).present(this);
+            const report = (await runAction('check_apis', {}, { origin: 'desktop' })) as ApiCheckReport;
+            new BhVerbindungenGeprueftDialog(report).present(this);
         } catch (err) {
             showToast(fmt(_('Check failed: {error}'), { error: errorText(err) }));
         } finally {
@@ -166,7 +166,7 @@ export class BhKontenView extends Adw.Bin {
             showToast(message);
             if (!changed) return;
             this.figuresChanged();
-            this.reloadConnections();
+            void this.reloadConnections();
             this.activate_action('win.setup-changed', null);
         }, this);
         dialog.present(this);
@@ -188,7 +188,7 @@ export class BhKontenView extends Adw.Bin {
             )) as { accounts: AccountSyncReport[] };
             this.figuresChanged();
             showToast(syncSummary(account, accounts), 5);
-            this.reloadConnections();
+            void this.reloadConnections();
         } catch (err) {
             card.syncing = false;
             showToast(fmt(_('Sync failed: {error}'), { error: errorText(err) }), 5);
@@ -217,7 +217,7 @@ export class BhKontenView extends Adw.Bin {
                       )
                     : _('Sync stopped — data kept'),
             );
-            this.reloadConnections();
+            void this.reloadConnections();
         } catch (err) {
             await errorDialog(this, _('Disconnect failed'), errorText(err));
         }

@@ -10,9 +10,9 @@ import Adw from '@girs/adw-1';
 import GObject from '@girs/gobject-2.0';
 
 import type { AnlagegutVorbelegung } from '../../../core/elster/hinweise.ts';
-import { appendAnlagegut, newAnlage } from '../data/anlagen.ts';
+import { newAnlage } from '../data/anlagen.ts';
 import { appSession } from '../data/session.ts';
-import type { ElsterAnlagegut, ElsterConfig } from '../data/settings.ts';
+import { appendAnlagegut, type ElsterAnlagegut, type ElsterConfig } from '../data/settings.ts';
 import type { AppEntity } from '../entities.ts';
 import { errorText } from '../error-text.ts';
 import { _, _n, fmt } from '../i18n.ts';

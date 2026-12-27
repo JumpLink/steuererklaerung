@@ -8,17 +8,20 @@
 
 import { z } from 'zod';
 
-import { entlastungBetrag } from '../../actions/elster/est-intake-topics.ts';
+import { entlastungBetrag } from '../../elster/entlastungsbetrag.ts';
+import { resolveEntityEst } from '../../config/index.ts';
 import {
-    applyEntlastungAlleinerziehende,
-    applyHaushalt,
-    applyKinderbetreuung,
-    applyLohnersatz,
     deriveHaushalt,
     deriveKinderbetreuung,
     deriveLohnersatz,
     planEntlastungAlleinerziehende,
     type EntlastungDerived,
+} from '../../elster/est-intake.ts';
+import {
+    applyEntlastungAlleinerziehende,
+    applyHaushalt,
+    applyKinderbetreuung,
+    applyLohnersatz,
 } from '../../actions/elster/est-intake.ts';
 import { defineCatalogAction } from './group.ts';
 import { estOf, privateEntitySchema, reportEntity, taxYearSchema } from './report-scope.ts';
@@ -84,7 +87,7 @@ const EST_INTAKE_ACTIONS = {
         run: ({ entityId, year, dryRun, ...answers }) => {
             const id = estEntityId(entityId);
             const derived = dryRun
-                ? planEntlastungAlleinerziehende(id, year, answers)
+                ? planEntlastungAlleinerziehende(resolveEntityEst(id), year, answers)
                 : applyEntlastungAlleinerziehende(id, year, answers);
             return {
                 entityId: id,
@@ -139,7 +142,7 @@ const EST_INTAKE_ACTIONS = {
             };
             const entlastung = setEntlastung
                 ? dryRun
-                    ? planEntlastungAlleinerziehende(id, year, relief)
+                    ? planEntlastungAlleinerziehende(resolveEntityEst(id), year, relief)
                     : applyEntlastungAlleinerziehende(id, year, relief)
                 : null;
             return {

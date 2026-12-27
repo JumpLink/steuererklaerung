@@ -17,9 +17,9 @@
 import '../i18n-init.ts';
 
 import * as Comlink from 'comlink';
-
 import { guardStore } from '../../../core/vault/state.ts';
 import { createReadApi } from './api.ts';
 
 guardStore();
+
 Comlink.expose(createReadApi());

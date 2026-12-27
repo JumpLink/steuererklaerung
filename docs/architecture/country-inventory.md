@@ -29,13 +29,13 @@ Counts: ~34 files are DE-tax-specific (own the whole file), ~12 contain a DE-tax
 | Tab hub Steuer: Tax return / Assistant / EÜR / Annexes / USt-VA / Tax account | `views/tab-hub.ts:120-128` (`estOnly`, `businessOnly` flags) | per-tab flags |
 | EÜR view | `views/steuer-view.ts` (74 hits), `.blp` | businessOnly |
 | Anlagen (Anlage EÜR/AVEÜR/…) | `views/anlagen-view.ts` | businessOnly |
-| USt-VA view | `views/ustva-view.ts`, `data/ustva.ts` | businessOnly |
+| USt-VA view | `views/ustva-view.ts`, `core/presenters/ustva.ts` | businessOnly |
 | Steuerkonto | `views/steuerkonto-view.ts`, `.blp` | businessOnly |
 | Steuererklärung (Return, Kz lines, Vordruck) | `views/steuererklaerung-view.ts`, `.blp` | always in hub |
 | ESt Assistent | `views/steuer-assistent-view.ts`, `assistent-panel.ts` (EST_EXAMPLES) | estOnly |
-| Absenden (submit to ELSTER) | `views/absenden-section.ts`, `absenden-dialog.ts`, `data/submission.ts` | – |
+| Absenden (submit to ELSTER) | `views/absenden-section.ts`, `absenden-dialog.ts`, `data/submission.ts`, `core/presenters/absenden.ts` | – |
 | Vor-Abgabe checklist, Herleitung drill-down, Frist-erledigen | `views/vor-abgabe-group.ts`, `views/herleitung-dialog.ts`, `views/frist-erledigen-dialog.ts` | – |
-| Fristen view (tax deadlines + open items) | `views/fristen-view.ts`, `data/fristen.ts` | **explicitly not entity-scoped** (nav.ts:67 comment). Mixed: open items are country-neutral, Steuertermine are DE |
+| Fristen view (tax deadlines + open items) | `views/fristen-view.ts`, `read/queries.ts` (`fristenQuery`) | **explicitly not entity-scoped** (nav.ts:67 comment). Mixed: open items are country-neutral, Steuertermine are DE |
 
 ### 1b. Settings rows (`views/einstellungen-view.ts:310-380`, `views/einstellungen/*`)
 
@@ -109,7 +109,7 @@ Totals: ~23 P, ~8 E, ~22 N (of 53).
 
 | Area | Path | Class | Detail |
 |---|---|---|---|
-| VAT rates `[0, 0.07, 0.19]` | `core/actions/documents.ts:257` (`VAT_RATES`); `core/invoices/e-rechnung/prefill.ts:58` (`KNOWN_RATES`); `core/lib/select-field-constants.ts:16` (`TAX_RATE_OPTIONS` incl. COVID 5/16 %); `core/invoices/form.ts:47`, `recurring.ts:20`, `self-provider.ts:150`; `core/actions/umsatz-aufstellung.ts:81-124,210-214` (`rate19/rate7`); `core/actions/elster/cross-checks.ts:283` (hardcoded 0.19/0.07) | **E** | Rates must become per-country data (AT: 20/13/10/4.9, `docs/research/austria.md` §2). |
+| VAT rates `[0, 0.07, 0.19]` | `core/lib/receipts.ts` (`VAT_RATES`); `core/invoices/e-rechnung/prefill.ts:58` (`KNOWN_RATES`); `core/lib/select-field-constants.ts:16` (`TAX_RATE_OPTIONS` incl. COVID 5/16 %); `core/invoices/form.ts:47`, `recurring.ts:20`, `self-provider.ts:150`; `core/actions/umsatz-aufstellung.ts:81-124,210-214` (`rate19/rate7`); `core/actions/elster/cross-checks.ts:283` (hardcoded 0.19/0.07) | **E** | Rates must become per-country data (AT: 20/13/10/4.9, `docs/research/austria.md` §2). |
 | Invoice legal text | `core/invoices/cii-xml.ts:65` ("Steuerbefreiung für Kleinunternehmer gemäß § 19 UStG"), `:185,209` (`'DE'` default), issuer §14 check `core/config/schema/entity.ts:42-62`, `core/invoices/issuer.ts`, `self-provider.ts:72-76,420`, PDF text in `core/invoices/` | **E** | Invoicing must keep working; legal sentence + mandatory-fields check should come from the country module (tax number OR vatId, § note). `kleinunternehmer` flag is on the issuer (`entity.ts:62`) AND relevant for ELSTER Ust section. |
 | E-Rechnung | `core/invoices/e-rechnung/*` (XRechnung/ZUGFeRD read, §14 classification), `cii-xml.ts` | **E** | EN 16931 is EU-neutral; §14 UStG classification text and rules are DE. |
 | SKR03 categories | `core/lib/select-field-constants.ts:32-79` (`ACCOUNTING_CATEGORY_OPTIONS`, `NO_RECEIPT_CATEGORIES`), `core/lib/prompts.ts:28-44` (AI prompt names SKR03 + 19 %/7 %/§13b + "German VAT rate"), `core/lib/qonto-categories.ts` (German labels) | **E** | Chart of accounts is the data model of bookkeeping. Treat as `chartOfAccounts` provided by a country (DE = SKR03; neutral default minimal). Prompts then need templating. |
@@ -126,7 +126,7 @@ Totals: ~23 P, ~8 E, ~22 N (of 53).
 
 1. **`core/elster/euer-transactions.ts` + `euer-classify.ts`** — the transaction classification engine is *the* bookkeeping ledger, named and typed as EÜR, produces SKR03 category + `vatRate` per booking, and is imported by 24 files across presenters, actions, CLI, desktop and web. Also seeds `core/lib/ledger/seed.ts`. Must be split into neutral `books/classify` (category, vat, source) and DE `eur` (Kz aggregation).
 2. **The `elster` manifest section** (`core/config/schema/elster.ts`) — holds DE tax data *and* bookkeeping inputs: `klassifizierung` (rules), `adjustments` (AfA, Privatanteile), `taxation_basis` (ist/soll), `betrieb`, `ust`, `deadline_extension_months`, `eric_home`. `hasElster = !!entity.elster` is also the gate for Settings/Home/Hinweise, so "tax off" currently implies "classification off".
-3. **Invoicing legal layer** — `core/invoices/{cii-xml,issuer,self-provider,form,recurring}.ts`, `core/actions/documents.ts:257`, `umsatz-aufstellung.ts`: VAT rates 19/7/0, §14/§19 sentences, `'DE'` defaults, Steuernummer-or-USt-Id check. Invoices are neutral bookkeeping that must keep working with the module off.
+3. **Invoicing legal layer** — `core/invoices/{cii-xml,issuer,self-provider,form,recurring}.ts`, `core/lib/receipts.ts`, `umsatz-aufstellung.ts`: VAT rates 19/7/0, §14/§19 sentences, `'DE'` defaults, Steuernummer-or-USt-Id check. Invoices are neutral bookkeeping that must keep working with the module off.
 
 (Runner-up: `core/elster/hinweise.ts` mixes neutral and DE hints; `core/lib/prompts.ts` + `select-field-constants.ts` bake SKR03 and German VAT into the AI contract.)
 

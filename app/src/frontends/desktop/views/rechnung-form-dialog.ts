@@ -10,32 +10,29 @@ import Adw from '@girs/adw-1';
 import GObject from '@girs/gobject-2.0';
 import Gtk from '@girs/gtk-4.0';
 
-import {
-    type Contact,
-    type CreateInvoiceInput,
-    loadCustomers,
-    type OutgoingInvoiceDetail,
+import type {
+    Contact,
+    CreateInvoiceInput,
+    InvoiceForm,
+    OutgoingInvoiceDetail,
 } from '../../../core/presenters/rechnungen.ts';
 import { runAction } from '../../../core/commands/catalog/run.ts';
-import { listProjects } from '../../../core/actions/projects.ts';
-import { getRechnungProjekt, vorschlagProjekt } from '../../../core/actions/rechnung-projekt.ts';
-import {
-    buildProjectTimeDraft,
-    listOpenTimeForInvoice,
-    type TimeGrouping,
-} from '../../../core/actions/time-invoice.ts';
-import { formatDuration } from '../../../core/actions/time.ts';
+import { vorschlagProjekt } from '../../../core/projects/labels.ts';
+import type { TimeGrouping } from '../../../core/actions/time-invoice.ts';
+import { formatDuration } from '../../../core/time/duration.ts';
 import type { Project } from '../../../core/config/index.ts';
 import type { AppEntity } from '../entities.ts';
-import { contactDisplayName } from '@steuererklaerung/store';
+import { contactDisplayName } from '@steuererklaerung/store/model';
 import { computeFormTotals, emptyItem, type InvoiceItemDraft, validateFormDraft } from '../../../core/invoices/form.ts';
 import { num2 } from '../../../core/lib/format.ts';
 import { errorDialog } from './dialogs.ts';
+import { reads } from '../read/index.ts';
 import { showToast } from '../toast.ts';
 import { _, _n, fmt } from '../i18n.ts';
 import { errorText } from '../error-text.ts';
 import { BhWahlRow } from './wahl-row.ts';
 import Template from './rechnung-form-dialog.blp?template';
+import { LoadToken } from './util.ts';
 import { BhRechnungPositionRow, VAT_OPTIONS } from './rechnung-position-row.ts';
 
 function addDays(iso: string, days: number): string {
@@ -106,27 +103,38 @@ export class BhRechnungFormDialog extends Adw.Dialog {
 
     private projects: Project[] = [];
     private projectTouched = false;
+    private readonly timeToken = new LoadToken();
     private timeRows: { entryId: string; row: BhWahlRow }[] = [];
     private timeItems: BhRechnungPositionRow[] = [];
     /** Entries inserted as lines: reserved with the draft, billed only on finalize. */
     private timeEntryIds: string[] | undefined;
 
-    openOver(parent: Gtk.Widget, entity: AppEntity, existing: OutgoingInvoiceDetail | null, onSaved: () => void): void {
+    async openOver(
+        parent: Gtk.Widget,
+        entity: AppEntity,
+        existing: OutgoingInvoiceDetail | null,
+        onSaved: () => void,
+    ): Promise<void> {
         this.entity = entity;
         this.editId = existing?.id ?? null;
         this.existing = existing;
         this.onSaved = onSaved;
         this.set_title(existing ? _('Edit invoice') : _('New invoice'));
-        this.fillCustomers(existing);
-        this.fillProjects(existing);
-        this.fillDetails(existing);
-        this.fillItems(existing);
-        this.refreshTimeGroup();
-        this.present(parent);
+        try {
+            const form = await reads.invoiceForm(entity.id, this.editId);
+            this.fillCustomers(form, existing);
+            this.fillProjects(form, existing);
+            this.fillDetails(existing);
+            this.fillItems(existing);
+            await this.refreshTimeGroup();
+            this.present(parent);
+        } catch (err) {
+            await errorDialog(parent, _('The invoice form could not be loaded'), errorText(err));
+        }
     }
 
-    private fillCustomers(existing: OutgoingInvoiceDetail | null): void {
-        this.customers = loadCustomers(this.entity.id);
+    private fillCustomers({ customers }: InvoiceForm, existing: OutgoingInvoiceDetail | null): void {
+        this.customers = customers;
         this._customer.set_model(Gtk.StringList.new(this.customers.map((c) => contactDisplayName(c))));
         const current = this.customers.findIndex((c) => c.id === existing?.contactId);
         if (current >= 0) this._customer.set_selected(current);
@@ -134,16 +142,17 @@ export class BhRechnungFormDialog extends Adw.Dialog {
             this._customer.set_subtitle(_('No customer yet — create one under Contacts first.'));
     }
 
-    private fillProjects(existing: OutgoingInvoiceDetail | null): void {
-        this.projects = listProjects(this.entity.id);
+    private fillProjects({ projects, projectId }: InvoiceForm, existing: OutgoingInvoiceDetail | null): void {
+        this.projects = projects;
         this._project.set_model(Gtk.StringList.new([_('No project'), ...this.projects.map((p) => p.name)]));
-        const assigned = existing ? getRechnungProjekt(this.entity.id, existing.id) : null;
-        const assignedIdx = this.projects.findIndex((p) => p.id === assigned);
+        const assignedIdx = this.projects.findIndex((p) => p.id === projectId);
         if (assignedIdx >= 0) this._project.set_selected(assignedIdx + 1);
         else if (!existing) this.proposeProject();
         this._project.connect('notify::selected', () => {
             this.projectTouched = true;
-            this.refreshTimeGroup();
+            this.refreshTimeGroup().catch((err: unknown) =>
+                errorDialog(this, _('Import time entries'), errorText(err)),
+            );
         });
         this._customer.connect('notify::selected', () => {
             if (!this.projectTouched && !existing) this.proposeProject();
@@ -211,14 +220,16 @@ export class BhRechnungFormDialog extends Adw.Dialog {
     }
 
     /** Offer the open entries of the chosen project, above the rate and the grouping they are billed with. */
-    private refreshTimeGroup(): void {
+    private async refreshTimeGroup(): Promise<void> {
+        const token = this.timeToken.next();
         const settings = [this._time_rate, this._time_vat, this._time_grouping, this._time_insert];
         for (const { row } of this.timeRows) this._time_group.remove(row);
         this.timeRows = [];
         const project = this.selectedProject();
         this._time_group.set_visible(!!project);
         if (!project) return;
-        const open = listOpenTimeForInvoice(this.entity.id, { projectId: project.id }, this.editId ?? undefined);
+        const open = await reads.openProjectTime(this.entity.id, project.id, this.editId ?? undefined);
+        if (token !== this.timeToken.current) return; // another project was chosen meanwhile
         this._time_group.set_description(
             open.length === 0
                 ? _('This project has no open time entries.')
@@ -253,7 +264,8 @@ export class BhRechnungFormDialog extends Adw.Dialog {
             const rate = Number((this._time_rate.get_text() ?? '').replace(',', '.'));
             const grouping: TimeGrouping = this._time_grouping.get_selected() === 1 ? 'gesamt' : 'task';
             const chosen = this.timeRows.filter((r) => r.row.chosen).map((r) => r.entryId);
-            const built = buildProjectTimeDraft(this.entity.id, project, {
+            const wanted = { id: project.id, name: project.name };
+            const built = await reads.projectTimeDraft(this.entity.id, wanted, {
                 grouping,
                 hourlyRate: rate,
                 vatRate: Number(VAT_OPTIONS[this._time_vat.get_selected()] ?? '19') / 100,

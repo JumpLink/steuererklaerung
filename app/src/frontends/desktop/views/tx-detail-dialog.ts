@@ -23,6 +23,7 @@ import { showToast } from '../toast.ts';
 import { phoneRowActions, phoneSizeDialog } from '../widgets/responsive.ts';
 import { BhUmbuchenDialog } from './umbuchen-dialog.ts';
 import { removeDecision } from '../data/decisions.ts';
+import { takeProjectBack } from '../data/projects.ts';
 import { appSession } from '../data/session.ts';
 import { herkunftText, istAufteilung, istErstattung, wasGiltDanach } from '../../../core/elster/zu-pruefen.ts';
 import { BhAufteilenDialog, aufteilungAufheben } from './aufteilen-dialog.ts';
@@ -382,12 +383,7 @@ export class BhTxDetailDialog extends Adw.Dialog {
         const { edit, booking: row } = this;
         if (!edit) return;
         try {
-            const taken = (await runAction(
-                'unassign_project',
-                { entityId: edit.entity.id, year: edit.year, transactionIds: [row.id] },
-                { origin: 'desktop', context: { extra: { session: appSession() } } },
-            )) as { zurueckgenommen?: Array<{ danach: string }> };
-            showToast(taken.zurueckgenommen?.[0]?.danach ?? _('Assignment taken back'));
+            showToast(await takeProjectBack(edit.entity, edit.year, [row.id]));
             this.closeChanged();
         } catch (err) {
             void errorDialog(this, _('Could not take back'), errorText(err));
@@ -410,7 +406,7 @@ export class BhTxDetailDialog extends Adw.Dialog {
                     { entityId: edit.entity.id, transactionId: row.id },
                     { origin: 'desktop', context: { extra: { session: appSession() } } },
                 );
-            else await removeDecision(edit.entity, row.id);
+            else await removeDecision(row.id);
             appSession().invalidate(edit.entity.id, edit.year);
             showToast(erstattung ? _('Unlinked') : _('Transfer taken back'));
             this.closeChanged();

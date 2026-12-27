@@ -19,6 +19,7 @@ import {
 import { ledgerImportFromStore, ledgerRemoveAccount } from './ledger.ts';
 import { getStoreDir, readCursors, removeAccountData, updateCursor, withImportBatch } from '@steuererklaerung/store';
 import { newImportBatchId } from './imports.ts';
+import type { ImportFormat } from '../accounts/connections.ts';
 import { type FinTSAccountConfig, loadFinTSConfig, upsertFinTSAccount } from '../config/index.ts';
 
 /** A stored account plus its entity + sync state, for the connections list. */
@@ -81,16 +82,6 @@ export function listConnections(entities: EntityAccounts[]): AccountsResponse {
         accounts,
         connectors: { qonto: { configured: qontoConfigured, env: qontoEnv }, fints: { accounts: fintsAccounts } },
     };
-}
-
-export const IMPORT_FORMATS = ['camt', 'paypal', 'qonto-xls', 'amazon'] as const;
-export type ImportFormat = (typeof IMPORT_FORMATS)[number];
-const EXT_FORMAT: Record<string, ImportFormat> = { xml: 'camt', xls: 'qonto-xls', xlsx: 'qonto-xls' };
-
-/** Best-effort format guess from the filename (CSV stays ambiguous → user picks). */
-export function detectFormat(filename: string): ImportFormat | null {
-    const ext = filename.toLowerCase().split('.').pop() ?? '';
-    return EXT_FORMAT[ext] ?? null;
 }
 
 export interface ImportResult {
@@ -204,20 +195,6 @@ export function upsertEnv(updates: Record<string, string>): void {
         else lines.push(`${k}=${v}`);
     }
     writeFileSync(p, `${lines.join('\n').replace(/\n+$/, '')}\n`);
-}
-
-/**
- * The account-key pattern a new live connection will produce, so it can be routed to an entity
- * before its first sync has created a single key. Mirrors the keys `syncTransactions` writes:
- * `qonto:<bankAccountId>` and `fints:<configName>:<accountNumber>`.
- */
-export function connectionAccountPattern(source: 'qonto' | 'fints', fintsName = ''): string {
-    return source === 'qonto' ? 'qonto:*' : `fints:${fintsName.trim()}:*`;
-}
-
-/** The account keys an import created, for routing them to an entity. Enrich formats create none. */
-export function importedAccountKeys(result: ImportResult): string[] {
-    return [...new Set((result.reports ?? []).map((r) => r.accountKey).filter(Boolean))];
 }
 
 export interface QontoConnect {

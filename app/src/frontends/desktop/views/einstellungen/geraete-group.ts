@@ -11,12 +11,14 @@ import GObject from '@girs/gobject-2.0';
 import type Gtk from '@girs/gtk-4.0';
 
 import { runAction } from '../../../../core/commands/catalog/run.ts';
-import { DeviceFiles, listDevices, type DeviceOverview, type DeviceView } from '../../../../core/devices/index.ts';
-import { pendingChanges, syncStatus, type PendingChange, type SyncStatus } from '../../../../core/vault/index.ts';
+import type { DeviceView } from '../../../../core/devices/index.ts';
+import type { DevicesPage } from '../../../../core/presenters/devices.ts';
+import type { PendingChange, SyncStatus } from '../../../../core/vault/index.ts';
 import { changeTitle, deviceText, roleText } from '../../device-text.ts';
 import { errorText } from '../../error-text.ts';
 import { _, _n, fmt } from '../../i18n.ts';
-import { relativeTime } from '../../sync-controller.ts';
+import { reads } from '../../read/index.ts';
+import { relativeTime } from '../../relative-time.ts';
 import { showToast } from '../../toast.ts';
 import { confirmDialog, errorDialog } from '../dialogs.ts';
 import { BhPairingCodeDialog } from '../pairing-code-dialog.ts';
@@ -28,18 +30,7 @@ import { BhAenderungRow } from './aenderung-row.ts';
 import { BhGeraetRow } from './geraet-row.ts';
 import Template from './geraete-group.blp?template';
 
-interface Seen {
-    overview: DeviceOverview;
-    status: SyncStatus;
-    changes: PendingChange[];
-}
-
 const when = (iso: string): string => relativeTime(Date.parse(iso));
-
-function readSeen(): Seen {
-    const files = new DeviceFiles();
-    return { overview: listDevices(files), status: syncStatus(files), changes: pendingChanges(files) };
-}
 
 export class BhGeraeteGroup extends Adw.PreferencesGroup {
     static {
@@ -69,19 +60,26 @@ export class BhGeraeteGroup extends Adw.PreferencesGroup {
     /** The devices that are open, so a new row for one of them opens again. */
     private readonly open = new Set<string>();
 
+    /** Counts what was asked: the answer to an older question does not replace a newer one. */
+    private asked = 0;
+
     constructor() {
         super();
-        this.refresh();
+        void this.refresh();
     }
 
     /** Read the files again. The rows with fields are built anew only when a device changed: that drops typed text. */
-    refresh(): void {
-        let seen: Seen | null = null;
+    async refresh(): Promise<void> {
+        const mine = ++this.asked;
+        let seen: DevicesPage | null = null;
+        let error = '';
         try {
-            seen = readSeen();
+            seen = await reads.devices();
         } catch (err) {
-            this._error.set_subtitle(markup(errorText(err)));
+            error = errorText(err);
         }
+        if (mine !== this.asked) return;
+        this._error.set_subtitle(markup(error));
         this.status = seen?.status ?? null;
         this._error.set_visible(!seen);
         this._show_code.set_visible(Boolean(seen));
@@ -94,7 +92,7 @@ export class BhGeraeteGroup extends Adw.PreferencesGroup {
 
     // ── This device ────────────────────────────────────────────────────────────────────────────
 
-    private showRole(seen: Seen | null): void {
+    private showRole(seen: DevicesPage | null): void {
         const alone = seen?.overview.devices.length === 0 && seen.status.role === 'main' && !seen.status.supersededBy;
         this._role.set_visible(Boolean(seen) && !alone);
         if (!seen) return;
@@ -125,7 +123,7 @@ export class BhGeraeteGroup extends Adw.PreferencesGroup {
 
     // ── Changes on their way ───────────────────────────────────────────────────────────────────
 
-    private showChanges(seen: Seen | null): void {
+    private showChanges(seen: DevicesPage | null): void {
         const changes = seen?.changes ?? [];
         this._changes.set_visible(changes.length > 0);
         const said = JSON.stringify(changes.map((change) => [change.id, change.state]));
@@ -154,7 +152,7 @@ export class BhGeraeteGroup extends Adw.PreferencesGroup {
 
     // ── The other devices ──────────────────────────────────────────────────────────────────────
 
-    private showDevices(seen: Seen | null): void {
+    private showDevices(seen: DevicesPage | null): void {
         const devices = seen?.overview.devices ?? [];
         const main = seen?.status.supersededBy ? null : seen?.status.mainDevice?.id;
         const said = JSON.stringify([main, devices.map((d) => [d.id, d.name, d.revoked, d.addresses])]);
@@ -182,7 +180,7 @@ export class BhGeraeteGroup extends Adw.PreferencesGroup {
     private deviceRow(device: DeviceView, canJoin: boolean): BhGeraetRow {
         const row = new BhGeraetRow(device, canJoin, {
             update: (change) => void this.run('update_device', { device: device.id, ...change }, _('Saved')),
-            join: () => new BhPairingJoinDialog().open(this, device, () => this.refresh()),
+            join: () => new BhPairingJoinDialog().open(this, device, () => void this.refresh()),
             revoke: () => void this.revoke(device),
         });
         row.set_expanded(this.open.has(device.id));
@@ -204,11 +202,11 @@ export class BhGeraeteGroup extends Adw.PreferencesGroup {
     }
 
     private _onShowCode(): void {
-        new BhPairingCodeDialog().openOver(this, () => this.refresh());
+        new BhPairingCodeDialog().openOver(this, () => void this.refresh());
     }
 
     private _onEnterCode(): void {
-        new BhPairingEnterDialog(() => this.refresh()).present(this);
+        new BhPairingEnterDialog(() => void this.refresh()).present(this);
     }
 
     private async run(action: string, input: Record<string, unknown>, done: string): Promise<void> {
@@ -218,6 +216,6 @@ export class BhGeraeteGroup extends Adw.PreferencesGroup {
         } catch (err) {
             await errorDialog(this, _('That did not work'), errorText(err));
         }
-        this.refresh();
+        await this.refresh();
     }
 }

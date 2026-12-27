@@ -40,8 +40,10 @@ import type { MailConnector, MailSource } from '../clients/imap/client.ts';
 import { selectAttachments } from '../mail-eingang/anhaenge.ts';
 import { pruefeMailEingang, planeAbruf } from '../mail-eingang/abruf-plan.ts';
 import { parseMail } from '../mail-eingang/mime.ts';
+import { paperlessMailHint } from '../mail-eingang/paperless-hinweis.ts';
 import { lookupMailEingangPassword } from '../mail/mail-eingang-secret.ts';
-import { MAX_RECEIPT_BYTES, storeReceipt } from './documents.ts';
+import { MAX_RECEIPT_BYTES } from '../lib/receipts.ts';
+import { storeReceipt } from './documents.ts';
 import type { DokumentRegel } from './dokumentregeln.ts';
 import { withLedger } from './ledger-scope.ts';
 
@@ -52,14 +54,6 @@ export const MAX_MESSAGE_BYTES = MAX_RECEIPT_BYTES * 2;
 
 /** At most this many messages per run, so the first fetch of a big folder cannot run for minutes. */
 export const MAX_MESSAGES_PER_RUN = 100;
-
-/** How the Beleg-Eingang and the CLI tell where Paperless users find the same function. */
-/** A function, not a constant: a module-level literal would be translated before the locale is known. */
-export function paperlessMailHint(): string {
-    return _(
-        'With Paperless-ngx, Paperless fetches the receipts from the mailbox itself: in Paperless under „Mail“ add an account and a rule (action „Dokument verarbeiten“). There is nothing to set up here.',
-    );
-}
 
 export interface MailEingangDeps {
     connector: MailConnector;
@@ -358,11 +352,4 @@ export function belegeAusMailAbrufenFuer(
     options: AbrufOptions = {},
 ): Promise<AbrufErgebnis> {
     return belegeAusMailAbrufen(defaultMailEingangDeps(entityId, connector), options);
-}
-
-/** Receipts of an entity that arrived by mail and are still without a booking — the Beleg-Eingang's count. */
-export function neueBelegeAusMailZaehlen(
-    docs: ReadonlyArray<{ origin?: DmsOrigin | null; linkedTxIds: string[] }>,
-): number {
-    return docs.filter((d) => d.origin?.kind === 'mail' && d.linkedTxIds.length === 0).length;
 }

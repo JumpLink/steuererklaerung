@@ -5,8 +5,8 @@ import GObject from '@girs/gobject-2.0';
 import type Gtk from '@girs/gtk-4.0';
 
 import { deDate } from '../../../core/lib/format.ts';
-import type { ContractDetailView } from '../../../core/presenters/contracts.ts';
-import { contractExtractionAvailable } from '../data/contract-extract.ts';
+import type { ContractDetailView } from '../../../core/contracts/contract-list.ts';
+import { appStateIfRead } from '../data/app-state.ts';
 import { _, fmt } from '../i18n.ts';
 import { DOCUMENT_ROLE_LABEL } from './vertrag-labels.ts';
 import Template from './vertrag-dokument-row.blp?template';
@@ -36,7 +36,7 @@ export class BhVertragDokumentRow extends Adw.ActionRow {
         );
         // Only with the AI on: the action is there or it is not, rather than explaining itself after
         // being pressed. Without it the same fields are typed in the form.
-        this._read.set_visible(contractExtractionAvailable());
+        this._read.set_visible(appStateIfRead()?.assistant.jobs ?? false);
         this._read.set_tooltip_text(
             fmt(_('Read term and price from {ref} — you confirm each field afterwards'), { ref }),
         );

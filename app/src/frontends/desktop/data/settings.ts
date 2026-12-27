@@ -1,33 +1,18 @@
 /**
  * Einstellungen data — the thin data-module seam the native Einstellungen view calls instead of the
- * core config writers directly. It binds each save/load to the ACTIVE entity's id, so the view stays
- * about widgets and never repeats the entity threading. Every read/write goes through the consolidated
- * steuererklaerung.json manifest (per-entity inline `elster`/`est`), synchronous.
+ * core config writers directly. It binds each save to the ACTIVE entity's id, so the view stays about
+ * widgets and never repeats the entity threading. What the page shows comes from `reads.settings`.
  */
 
-import { loadAppSettings, loadEntityDms, loadEntityInvoicing, manifestRevision } from '../../../core/config/index.ts';
-import type {
-    AppSettings,
-    EntityDmsView,
-    EntityInvoicingView,
-    IssuerConfig,
-    MailAccountConfig,
-    MailTemplate,
-} from '../../../core/config/index.ts';
-import { resolveEntityEst, estJahr, type EstConfig, type EstJahr } from '../../../core/config/index.ts';
-import { type ElsterBetrieb, type ElsterConfig } from '../../../core/config/index.ts';
-import { readEntitySection as coreReadEntitySection } from '../../../core/config/accessors.ts';
+import type { AppSettings, IssuerConfig, MailAccountConfig, MailTemplate } from '../../../core/config/index.ts';
+import type { ElsterAnlagegut, ElsterBetrieb, ElsterConfig, EstConfig, EstJahr } from '../../../core/config/index.ts';
+import { estJahr } from '../../../core/config/schema/est.ts';
 import { runAction } from '../../../core/commands/catalog/run.ts';
 import type { AppEntity } from '../entities.ts';
+import { refreshAppState } from './app-state.ts';
 import { _, fmt } from '../i18n.ts';
 
-export { MCP_GROUPS } from '../../../core/config/index.ts';
-/**
- * The manifest's current on-disk state, for the Einstellungen staleness guard. The view fills its
- * widgets once and later writes whole blocks back from them, so it must be able to notice that the
- * CLI, the resident MCP server or a second window moved the file underneath it.
- */
-export { manifestRevision };
+export { MCP_GROUPS } from '../../../core/config/schema/app-settings.ts';
 export type {
     AppSettings,
     McpGroup,
@@ -46,14 +31,11 @@ export type {
 
 // ── App settings (global — assistant + MCP), persisted to steuererklaerung.json ────────────────────────
 
-/** Read the current settings (assistant + MCP) from the manifest, or defaults if absent. */
-export function loadSettings(): AppSettings {
-    return loadAppSettings();
-}
-
 /** Persist the settings into steuererklaerung.json (throws if no manifest exists). */
 export async function saveSettings(settings: AppSettings): Promise<void> {
     await runAction('save_app_settings', { settings }, { origin: 'desktop' });
+    // The settings are saved either way; the pages would only explain their terms as before.
+    await refreshAppState().catch((err: unknown) => console.error(`[app] state after saving: ${err}`));
 }
 
 // ── Per-entity ELSTER config (business entities) ──────────────────────────────────────────────────
@@ -64,7 +46,6 @@ export function loadElster(entity: AppEntity): ElsterConfig {
     return entity.elster;
 }
 
-/** Persist the whole Betrieb (Stammdaten) block into the entity's ELSTER config. */
 /** Persist the entity's Steuernummer — the field every filing is keyed by. */
 export async function saveTaxNumber(entity: AppEntity, taxNumber: string): Promise<ElsterConfig> {
     return (await runAction(
@@ -74,6 +55,7 @@ export async function saveTaxNumber(entity: AppEntity, taxNumber: string): Promi
     )) as ElsterConfig;
 }
 
+/** Persist the whole Betrieb (Stammdaten) block into the entity's ELSTER config. */
 export async function saveBetrieb(entity: AppEntity, betrieb: ElsterBetrieb): Promise<ElsterConfig> {
     return (await runAction(
         'save_elster_betrieb',
@@ -106,16 +88,6 @@ export async function saveFlags(
 }
 
 /**
- * Read one entity's raw manifest section, as data.
- *
- * A caller that MERGES (append to a list) needs the current value before it writes. The core reads
- * it from the manifest file, so the merge sees what is on disk and not a possibly-stale snapshot.
- */
-export function readEntitySection(entityId: string, section: 'elster' | 'est'): Record<string, unknown> {
-    return coreReadEntitySection(entityId, section);
-}
-
-/**
  * Apply a JSON merge patch to the entity's raw ELSTER section.
  *
  * The desktop used to hand a CALLBACK to the core here (`mutateElsterConfig`). A command's input is
@@ -131,18 +103,17 @@ export async function mutateElster(entity: AppEntity, patch: Record<string, unkn
     )) as ElsterConfig;
 }
 
+/** Add one asset to the Anlageverzeichnis; the core reads and writes the list in one step. */
+export async function appendAnlagegut(entity: AppEntity, item: ElsterAnlagegut): Promise<ElsterConfig> {
+    return (await runAction('append_anlagegut', { entityId: entity.id, item }, { origin: 'desktop' })) as ElsterConfig;
+}
+
 // ── Per-entity private-ESt config (privat entity) ─────────────────────────────────────────────────
 
 /** Load the active entity's inline private-ESt config (from the workspace model). */
 export function loadEst(entity: AppEntity): EstConfig {
     if (!entity.est) throw new Error(fmt(_('Entity “{id}” has no ESt config.'), { id: entity.id }));
     return entity.est;
-}
-
-/** Re-read the entity's ESt config FRESH from the manifest — to refresh the UI's stale `entity.est`
- *  after an intake write (approve-to-apply), so the ESt views reflect it without a restart. */
-export function reloadEst(entity: AppEntity): EstConfig | undefined {
-    return resolveEntityEst(entity.id);
 }
 
 /** Persist a shallow patch to the ESt `person` block into the entity's ESt config. */
@@ -168,12 +139,28 @@ export async function mutateEst(entity: AppEntity, patch: Record<string, unknown
     )) as EstConfig;
 }
 
-// ── Per-entity infra: document management + invoicing (every entity) ──────────────────────────────
+export type EstJahrBlock =
+    | 'vorsorge'
+    | 'werbungskosten'
+    | 'par35a_manuell'
+    | 'lohnersatz'
+    | 'entlastung_alleinerziehende';
 
-/** Read one entity's DMS config (token replaced by a `hasToken` flag). */
-export function loadDms(entity: AppEntity): EntityDmsView {
-    return loadEntityDms(entity.id);
+/** Change one block of one year of the private return; `null` clears a field, what stands beside it stays. */
+export async function mergeEstJahr(
+    entity: AppEntity,
+    jahr: number,
+    block: EstJahrBlock,
+    patch: Record<string, unknown>,
+): Promise<EstConfig> {
+    return (await runAction(
+        'patch_entity_section',
+        { entityId: entity.id, section: 'est', jahr, patch: { [block]: patch } },
+        { origin: 'desktop' },
+    )) as EstConfig;
 }
+
+// ── Per-entity infra: document management + invoicing (every entity) ──────────────────────────────
 
 /** Persist one entity's DMS config (token write-only — blank keeps the stored one). */
 export async function saveDms(
@@ -183,25 +170,16 @@ export async function saveDms(
     await runAction('save_entity_dms', { entityId: entity.id, update }, { origin: 'desktop' });
 }
 
-/** Read one entity's outgoing-invoicing config. */
-export function loadInvoicing(entity: AppEntity): EntityInvoicingView {
-    return loadEntityInvoicing(entity.id);
-}
-
 /** Persist (or, with null, remove) the entity's mail account; the password lives in the keyring. */
 export async function saveMailAccount(entity: AppEntity, mail: MailAccountConfig | null): Promise<void> {
-    await runAction(
-        'save_entity_invoicing',
-        { entityId: entity.id, update: { type: loadEntityInvoicing(entity.id).type, mail } },
-        { origin: 'desktop' },
-    );
+    await runAction('save_entity_invoicing', { entityId: entity.id, update: { mail } }, { origin: 'desktop' });
 }
 
 /** Persist one entity's outgoing-invoicing config (merge-preserving the §14 issuer/prefix it omits). */
 export async function saveInvoicing(
     entity: AppEntity,
     update: {
-        type: 'qonto' | 'self';
+        type?: 'qonto' | 'self';
         iban?: string;
         paymentTermsDays?: number;
         defaultHeader?: string;

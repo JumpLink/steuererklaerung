@@ -9,12 +9,12 @@
 import Adw from '@girs/adw-1';
 import GObject from '@girs/gobject-2.0';
 import type Gtk from '@girs/gtk-4.0';
-import { contactDisplayName } from '@steuererklaerung/store';
+import { contactDisplayName } from '@steuererklaerung/store/model';
 
 import { eur } from '../../../core/lib/format.ts';
-import { loadProjektAnsicht, type ProjektAnsicht } from '../../../core/presenters/projekt.ts';
-import { loadProjectsData, type Project, type ProjectsData, removeProject } from '../data/projects.ts';
-import { appSession } from '../data/session.ts';
+import type { ProjektAnsicht } from '../../../core/presenters/projekt.ts';
+import { type Project, type ProjectsData, removeProject } from '../data/projects.ts';
+import { reads } from '../read/index.ts';
 import type { AppEntity } from '../entities.ts';
 import { errorText } from '../error-text.ts';
 import { _, _n, fmt } from '../i18n.ts';
@@ -92,9 +92,9 @@ export class BhProjekteView extends Adw.Bin {
             token: this.token,
             errorContext: _('Projects could not be loaded'),
             load: async () => ({
-                data: loadProjectsData(entity.id),
+                data: await reads.projects(entity.id),
                 // The result needs the year's EÜR; a project list must not fail with it.
-                ansicht: await loadProjektAnsicht(appSession(), entity, this.year).catch((err: unknown) => {
+                ansicht: await reads.projektAnsicht(entity, this.year).catch((err: unknown) => {
                     console.error(`[app] Projektergebnis: ${err instanceof Error ? err.message : err}`);
                     return null;
                 }),
@@ -155,7 +155,7 @@ export class BhProjekteView extends Adw.Bin {
     /** Open the create/edit form; refresh the list on save. */
     private openForm(p: Project | null): void {
         if (!this.entity || !this.data) return;
-        new BhProjektFormDialog().openOver(this, this.entity, this.data.contacts, p, () => this.refresh());
+        new BhProjektFormDialog().openOver(this, this.entity, this.data, p, () => this.refresh());
     }
 
     private async askDelete(p: Project): Promise<void> {

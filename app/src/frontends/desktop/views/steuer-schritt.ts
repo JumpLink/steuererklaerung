@@ -4,7 +4,8 @@ import Adw from '@girs/adw-1';
 import GObject from '@girs/gobject-2.0';
 import Gtk from '@girs/gtk-4.0';
 
-import type { CrossCheckResult, CrossCheckSummary } from '../../../core/actions/elster/cross-checks.ts';
+import type { CrossCheckResult } from '../../../core/actions/elster/cross-checks.ts';
+import type { CrossCheckSummary } from '../../../core/elster/cross-check-summary.ts';
 import type { WizardFormPreview, WizardStep } from '../../../core/actions/elster/wizard.ts';
 import type { AppEntity } from '../entities.ts';
 import { _, fmt } from '../i18n.ts';

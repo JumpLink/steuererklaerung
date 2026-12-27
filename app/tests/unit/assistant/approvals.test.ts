@@ -9,7 +9,6 @@ import { join } from 'node:path';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 
 import {
-    approvalArgsText,
     claimApprovalRequest,
     decideApprovalRequest,
     getApprovalRequest,
@@ -17,6 +16,7 @@ import {
     APPROVAL_TTL_MS,
     type ApprovalStoreOptions,
 } from '../../../src/core/actions/assistant/approvals.ts';
+import { approvalArgsText } from '../../../src/core/actions/assistant/tool-words.ts';
 import { assistantAutonomy, needsApproval, writesExposed } from '../../../src/core/actions/assistant/autonomy.ts';
 import { CATALOG, listCatalogActions } from '../../../src/core/commands/catalog/index.ts';
 import { requestSubmission } from '../../../src/core/actions/assistant/submission-request.ts';

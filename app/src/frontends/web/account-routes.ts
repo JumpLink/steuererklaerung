@@ -11,13 +11,12 @@ import type { AccountSyncReport } from '../../core/actions/transactions.ts';
 import {
     type EntityAccounts,
     type FintsConnect,
-    type ImportFormat,
     type ImportResult,
     type QontoConnect,
     type RemoveMode,
-    detectFormat,
     listConnections,
 } from '../../core/actions/accounts.ts';
+import { detectFormat, type ImportFormat } from '../../core/accounts/connections.ts';
 import { runWebAction, webErrorText } from './commands.ts';
 
 export interface AccountRouteDeps {

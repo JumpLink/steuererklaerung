@@ -14,9 +14,8 @@ import type Gtk from '@girs/gtk-4.0';
 import type { HinweisAnsicht, HinweisBetroffen, HinweisHandlung } from '../../../core/elster/hinweise.ts';
 import { runAction } from '../../../core/commands/catalog/run.ts';
 import type { EnrichedTxRow } from '../../../core/presenters/buchungen.ts';
-import { loadCapabilities, loadOutgoingInvoices } from '../../../core/presenters/rechnungen.ts';
 import { appSession } from '../data/session.ts';
-import { loadDms } from '../data/settings.ts';
+import { paperlessBaseOf } from '../data/dms.ts';
 import { navigateTo, type NavViewId } from '../nav.ts';
 import { showToast } from '../toast.ts';
 import type { AppEntity } from '../entities.ts';
@@ -28,7 +27,7 @@ import { BhAddAccountDialog } from './konto-hinzufuegen-dialog.ts';
 import { BhBelegMetadatenDialog } from './beleg-metadaten-dialog.ts';
 import { BhAnlagegutErfassenDialog } from './anlagegut-erfassen-dialog.ts';
 import { reads } from '../read/index.ts';
-import { prefillRecordOf } from '../../../core/invoices/e-rechnung/index.ts';
+import { prefillRecordOf } from '../../../core/invoices/e-rechnung/prefill.ts';
 import { errorDialog } from './dialogs.ts';
 import { _ } from '../i18n.ts';
 import { errorText } from '../error-text.ts';
@@ -67,13 +66,7 @@ function changed(ctx: HinweisKontext): () => void {
 
 async function openTx(parent: Gtk.Widget, ctx: HinweisKontext, id: string): Promise<void> {
     const row = await findTx(ctx, id);
-    let paperlessBase: string | null = null;
-    try {
-        paperlessBase = loadDms(ctx.entity).paperlessUrl ?? null;
-    } catch {
-        paperlessBase = null;
-    }
-    new BhTxDetailDialog().openOver(parent, row, paperlessBase, {
+    new BhTxDetailDialog().openOver(parent, row, await paperlessBaseOf(ctx.entity), {
         entity: ctx.entity,
         year: ctx.year,
         onChanged: changed(ctx),
@@ -81,11 +74,11 @@ async function openTx(parent: Gtk.Widget, ctx: HinweisKontext, id: string): Prom
 }
 
 async function openInvoice(parent: Gtk.Widget, ctx: HinweisKontext, id: string): Promise<void> {
-    const invoice = (await loadOutgoingInvoices(ctx.entity.id)).find((i) => i.id === id);
-    if (!invoice) throw new Error(_('The invoice was not found.'));
+    const found = await reads.invoice(ctx.entity.id, id);
+    if (!found) throw new Error(_('The invoice was not found.'));
     const dialog = new BhRechnungDetailDialog();
     dialog.onChanged = changed(ctx);
-    dialog.openOver(parent, ctx.entity, invoice, loadCapabilities(ctx.entity.id));
+    dialog.openOver(parent, ctx.entity, found.invoice, found.capabilities);
 }
 
 /** One document of the entity-year in its metadata editor — the Beleg's own detail in the app. */

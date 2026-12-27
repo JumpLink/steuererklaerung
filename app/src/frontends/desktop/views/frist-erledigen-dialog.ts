@@ -14,9 +14,10 @@
 
 import Adw from '@girs/adw-1';
 import GObject from '@girs/gobject-2.0';
+import type { FilingInput } from '@steuererklaerung/store/model';
 
+import { runAction } from '../../../core/commands/catalog/run.ts';
 import { parseGermanInput } from '../../../core/lib/parsing.ts';
-import { saveFiling } from '../data/filings.ts';
 import Template from './frist-erledigen-dialog.blp?template';
 import { markup } from './util.ts';
 import { _, fmt } from '../i18n.ts';
@@ -122,7 +123,7 @@ export class BhFristErledigenDialog extends Adw.Dialog {
             .join(' · ');
 
         try {
-            await saveFiling({
+            const filing: FilingInput = {
                 entityId: this.target.entityId,
                 kind: this.target.kind,
                 period: this.target.period,
@@ -130,7 +131,8 @@ export class BhFristErledigenDialog extends Adw.Dialog {
                 // it later are two writes to one entry, and neither erases the other.
                 ...(filed ? { filedAt: date, declaredAmount: amount } : { paidAt: date, amount }),
                 ...(combined ? { note: combined } : {}),
-            });
+            };
+            await runAction('record_filing', filing, { origin: 'desktop' });
             this.done(filed ? _('Recorded as filed') : _('Recorded as paid'), true);
             this.close();
         } catch (err) {

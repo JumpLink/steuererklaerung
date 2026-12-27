@@ -24,41 +24,7 @@ import {
 import { ConfigError } from '../lib/errors.ts';
 import { _, fmt } from '../lib/i18n.ts';
 import { listEntityContacts } from './contacts.ts';
-import { uniqueScheduleId } from './recurring-schedules.ts';
-
-/** Lower-case, letters and digits only (umlauts kept), blanks collapsed — the form labels are compared in. */
-export function normalizeLabel(s: string): string {
-    return s
-        .toLowerCase()
-        .replace(/[^a-z0-9äöüß]+/g, ' ')
-        .trim();
-}
-
-/**
- * Match a free-text label (a time entry's `project`) to one project by name.
- *
- * Deliberately conservative, like `matchProjectToContact`: a normalised name that is EQUAL wins;
- * otherwise a substring match in either direction counts, but only when exactly ONE project
- * matches. An ambiguous label stays unmatched rather than putting hours on the wrong project.
- * `contactId` narrows the candidates to one customer's projects.
- */
-export function matchProjectByName(
-    label: string,
-    projects: readonly Project[],
-    contactId?: string | null,
-): Project | null {
-    const wanted = normalizeLabel(label);
-    if (!wanted) return null;
-    const candidates = contactId ? projects.filter((p) => p.contactId === contactId) : projects;
-    const exact = candidates.filter((p) => normalizeLabel(p.name) === wanted);
-    if (exact.length === 1) return exact[0];
-    if (exact.length > 1) return null;
-    const hits = candidates.filter((p) => {
-        const name = normalizeLabel(p.name);
-        return name !== '' && (name.includes(wanted) || wanted.includes(name));
-    });
-    return hits.length === 1 ? hits[0] : null;
-}
+import { uniqueScheduleId } from '../invoices/schedule-form.ts';
 
 /**
  * The project a schedule belongs to, `undefined` when it has none. Throws a readable error when the

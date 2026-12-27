@@ -9,8 +9,8 @@ import GObject from '@girs/gobject-2.0';
 import type Gtk from '@girs/gtk-4.0';
 
 import { deDate, eur } from '../../../core/lib/format.ts';
-import { loadSteuerkonto, type SteuerkontoReport } from '../../../core/presenters/steuer.ts';
-import { appSession } from '../data/session.ts';
+import type { SteuerkontoReport } from '../../../core/presenters/steuer.ts';
+import { reads } from '../read/index.ts';
 import type { AppEntity } from '../entities.ts';
 import { _, _n, fmt } from '../i18n.ts';
 import { BhAmountExpanderRow } from './amount-expander-row.ts';
@@ -66,7 +66,7 @@ export class BhSteuerkontoView extends Adw.Bin {
             errorPage: this._error_page,
             token: this.token,
             errorContext: _('Tax payments could not be loaded'),
-            load: () => loadSteuerkonto(appSession(), entity, year),
+            load: () => reads.steuerkonto(entity, year),
             fill: (report) => this.fill(report),
         });
     }

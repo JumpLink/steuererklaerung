@@ -22,6 +22,7 @@ import desktopCommandWrites from './unit/frontends/desktop/command-writes.test.t
 import desktopReadClient from './unit/desktop/read-client.test.ts';
 import desktopScanDraft from './unit/desktop/scan-draft.test.ts';
 import scanSteps from './unit/scan/scan.test.ts';
+import desktopAppState from './unit/desktop/app-state.test.ts';
 import desktopReadQueries from './unit/desktop/read-queries.test.ts';
 import cliInterrupt from './unit/frontends/cli/interrupt.test.ts';
 import withheldActions from './unit/frontends/withheld-actions.test.ts';
@@ -135,6 +136,7 @@ import filingEvents from './unit/actions/filing-events.test.ts';
 import receiptDelete from './unit/actions/receipt-delete.test.ts';
 import webGuard from './unit/web/guard.test.ts';
 import webSessionToken from './unit/web/session-token.test.ts';
+import webWindow from './unit/web/window.test.ts';
 import webWrites from './unit/web/writes.test.ts';
 import writesThroughCommands from './unit/frontends/writes-through-commands.test.ts';
 import qontoMapping from './unit/invoices/qonto-mapping.test.ts';
@@ -436,6 +438,7 @@ const suites = {
     filingEvents,
     webGuard,
     webSessionToken,
+    webWindow,
     webWrites,
     writesThroughCommands,
     reconcileInvoices,
@@ -635,6 +638,7 @@ const suites = {
     desktopReadClient,
     desktopScanDraft,
     scanSteps,
+    desktopAppState,
     desktopReadQueries,
     cliInterrupt,
     withheldActions,

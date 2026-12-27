@@ -5,7 +5,7 @@ import GObject from '@girs/gobject-2.0';
 import type Gtk from '@girs/gtk-4.0';
 
 import { deDate, eur } from '../../../core/lib/format.ts';
-import { type ContractSummary, deadlineUrgency, type latestFinding } from '../../../core/presenters/contracts.ts';
+import { type ContractSummary, deadlineUrgency, type latestFinding } from '../../../core/contracts/contract-list.ts';
 import { _, fmt } from '../i18n.ts';
 import { pinnableCluster } from '../widgets/responsive.ts';
 import {

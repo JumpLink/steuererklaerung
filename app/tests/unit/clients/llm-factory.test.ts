@@ -1,12 +1,8 @@
 import { describe, it, expect, beforeEach, afterEach } from '@gjsify/unit';
 import { setAssistantOfferedOverride } from '../../../src/core/config/assistant-offered.ts';
 import { setAssistantEnabledOverride } from '../../../src/core/config/assistant-preference.ts';
-import {
-    ClaudeAgentProvider,
-    getLLMProvider,
-    llmProviderName,
-    OpencodeProvider,
-} from '../../../src/core/clients/llm/index.ts';
+import { ClaudeAgentProvider, getLLMProvider, OpencodeProvider } from '../../../src/core/clients/llm/index.ts';
+import { aiJobsOffered, llmProviderName } from '../../../src/core/config/ai-engine.ts';
 
 export default async () => {
     await describe('getLLMProvider', async () => {
@@ -29,6 +25,22 @@ export default async () => {
                 expect(getLLMProvider()).toBeInstanceOf(OpencodeProvider);
                 process.env.LLM_PROVIDER = ' Scaleway ';
                 expect(llmProviderName()).toBe('scaleway');
+            } finally {
+                if (before === undefined) delete process.env.LLM_PROVIDER;
+                else process.env.LLM_PROVIDER = before;
+            }
+        });
+
+        await it('offers to read a document only with the person’s yes and an AI', async () => {
+            const { LLM_PROVIDER: before } = process.env;
+            delete process.env.LLM_PROVIDER;
+            try {
+                expect(aiJobsOffered()).toBe(true);
+                process.env.LLM_PROVIDER = 'Aus';
+                expect(aiJobsOffered()).toBe(false);
+                delete process.env.LLM_PROVIDER;
+                setAssistantEnabledOverride(false);
+                expect(aiJobsOffered()).toBe(false);
             } finally {
                 if (before === undefined) delete process.env.LLM_PROVIDER;
                 else process.env.LLM_PROVIDER = before;

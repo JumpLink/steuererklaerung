@@ -4,6 +4,7 @@ import Adw from '@girs/adw-1';
 import GObject from '@girs/gobject-2.0';
 import type Gtk from '@girs/gtk-4.0';
 
+import { errorText } from '../error-text.ts';
 import { _ } from '../i18n.ts';
 import { phoneDialogScroller } from '../widgets/responsive.ts';
 import Template from './konto-qonto-page.blp?template';
@@ -42,6 +43,8 @@ export class BhKontoQontoPage extends Adw.NavigationPage {
         const secretKey = this._secret.get_text().trim();
         if (!login || !secretKey) return revealBanner(this._banner, _('Login and secret key are required.'));
         const env = this._environment.get_selected() === 1 ? 'staging' : 'production';
-        this.host.next(qontoConnection({ login, secretKey, env }));
+        void this.host
+            .next(qontoConnection({ login, secretKey, env }))
+            .catch((err: unknown) => revealBanner(this._banner, errorText(err)));
     }
 }

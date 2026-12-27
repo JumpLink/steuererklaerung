@@ -1,4 +1,8 @@
 import { describe, it, expect } from '@gjsify/unit';
+import { rmSync } from 'node:fs';
+import { applyProposal } from '../../../src/core/actions/elster/est-intake-topics.ts';
+import { resolveEntityEst } from '../../../src/core/config/index.ts';
+import { EstConfigRawSchema } from '../../../src/core/config/schema/est.ts';
 import {
     deriveEntlastungAlleinerziehende,
     entlastungFragen,
@@ -7,13 +11,14 @@ import {
     deriveLohnersatz,
     frageAktiv,
     aktiveFragen,
-} from '../../../src/core/actions/elster/est-intake.ts';
+} from '../../../src/core/elster/est-intake.ts';
 import {
     intakeTopics,
     intakeTopic,
     describeIntakeTopics,
     buildProposal,
-} from '../../../src/core/actions/elster/est-intake-topics.ts';
+} from '../../../src/core/elster/est-intake-topics.ts';
+import { writeManifestFixture } from '../../helpers/manifest-fixture.ts';
 
 // The deterministic heart of the Steuer-Wizard: plain-language answers → §24b config (monate/weitere
 // Kinder) with the eligibility branching. Pure — the GUI/AI adapters render entlastungFragen() and call this.
@@ -236,7 +241,7 @@ export default async () => {
         });
 
         await it('jede vorschau() liefert eine Ergebnis-Zeile + Hinweise (reine Ableitung, kein Write)', async () => {
-            const ctx = { entityId: 'privat', year: 2025 };
+            const ctx = { year: 2025, est: undefined };
             const v = intakeTopic('lohnersatz')!.vorschau({ hatLohnersatz: true, zurueckgezahlt: 538.53 }, ctx);
             expect(v.ergebnis).toBe('net -538.53 €');
             expect(v.hinweise.length).toBeGreaterThan(0);
@@ -245,7 +250,7 @@ export default async () => {
         await it('vorschau der Haushalts-Zeitachse nutzt das Jahr aus dem Kontext', async () => {
             const v = intakeTopic('haushalt')!.vorschau(
                 { getrenntGelebt: true, getrenntAb: '2025-11', kindBeiWem: 'ich' },
-                { entityId: 'privat', year: 2025, kindIdnr: '11122233344' },
+                { year: 2025, kindIdnr: '11122233344', est: undefined },
             );
             expect(v.ergebnis).toBe('§24b: 2 months as a single parent');
         });
@@ -253,9 +258,53 @@ export default async () => {
         await it('§24b-vorschau rechnet den Entlastungsbetrag (2/12 von 4.260 €)', async () => {
             const v = intakeTopic('entlastung')!.vorschau(
                 { alleinstehendMitKind: true, von: '2025-11', kindIdnr: '11122233344' },
-                { entityId: 'privat', year: 2025 },
+                { year: 2025, est: undefined },
             );
             expect(v.ergebnis).toBe('2 months → 710 €');
+        });
+
+        await it('§24b-vorschau behält die weiteren Kinder, die schon eingetragen sind', async () => {
+            const est = EstConfigRawSchema.parse({
+                person: { name: 'Max Mustermann' },
+                jahre: [
+                    {
+                        jahr: 2025,
+                        bruttoarbeitslohn: 0,
+                        entlastung_alleinerziehende: { monate: 12, weitere_kinder: 2 },
+                    },
+                ],
+            });
+            const answers = { alleinstehendMitKind: true, von: '2025-01', kindIdnr: '11122233344' };
+            const v = intakeTopic('entlastung')!.vorschau(answers, { year: 2025, est });
+            expect(v.ergebnis).toBe('12 months → 4740 €');
+        });
+
+        await it('apply_proposal: ein Jahr ohne Eintrag wird abgelehnt, statt mit 0 € Lohn angelegt', async () => {
+            const { dir, path } = writeManifestFixture({
+                entities: [
+                    {
+                        id: 'privat',
+                        kind: 'privat',
+                        est: { person: { name: 'Max' }, jahre: [{ jahr: 2025, bruttoarbeitslohn: 100 }] },
+                    },
+                ],
+            });
+            const before = process.env.STEUER_WORKSPACE;
+            process.env.STEUER_WORKSPACE = path;
+            try {
+                const answers = { hatLohnersatz: true, erhalten: 640, zurueckgezahlt: 0 };
+                const proposal = { topicId: 'lohnersatz', answers };
+                expect(() => applyProposal(proposal, { entityId: 'privat', year: 2026 })).toThrow('2026');
+                expect(applyProposal(proposal, { entityId: 'privat', year: 2025 }).ergebnis).toBe('net 640 €');
+                const { jahre } = resolveEntityEst('privat')!;
+                expect(jahre.map((j) => [j.jahr, j.bruttoarbeitslohn, j.lohnersatz?.erhalten])).toStrictEqual([
+                    [2025, 100, 640],
+                ]);
+            } finally {
+                if (before === undefined) delete process.env.STEUER_WORKSPACE;
+                else process.env.STEUER_WORKSPACE = before;
+                rmSync(dir, { recursive: true, force: true });
+            }
         });
 
         await it('describeIntakeTopics nennt Themen + Frage-ids (für den KI-Assistenten)', async () => {
@@ -270,11 +319,11 @@ export default async () => {
             const p = buildProposal(
                 'lohnersatz',
                 { hatLohnersatz: true, zurueckgezahlt: 538.53 },
-                { entityId: 'privat', year: 2025 },
+                { year: 2025, est: undefined },
             );
             expect(p?.topicId).toBe('lohnersatz');
             expect(p?.vorschau.ergebnis).toBe('net -538.53 €');
-            expect(buildProposal('unbekannt', {}, { entityId: 'privat', year: 2025 })).toBe(null);
+            expect(buildProposal('unbekannt', {}, { year: 2025, est: undefined })).toBe(null);
         });
     });
 };

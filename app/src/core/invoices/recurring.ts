@@ -9,7 +9,7 @@ import { shiftDate } from '@steuererklaerung/shared';
 import { _n, _p, fmt } from '../lib/i18n.ts';
 import { round2 } from '../lib/money.ts';
 import { deDate } from '../lib/format.ts';
-import { dueDateOf, type LastInvoice, type RecurringInvoice, type RecurringItem } from '../config/index.ts';
+import { dueDateOf, type LastInvoice, type RecurringInvoice, type RecurringItem } from '../config/schema/recurring.ts';
 
 /** Parse a decimal that may be a number or a German/period string ("108", "108,00", "1.5"). */
 function toNum(v: string | number): number {

@@ -17,7 +17,7 @@ import { z } from 'zod';
 
 import { FILING_EVENT_TYPES } from '@steuererklaerung/store';
 
-import { IMPORT_FORMATS } from '../../actions/accounts.ts';
+import { IMPORT_FORMATS } from '../../accounts/connections.ts';
 import { FILING_FORMS } from '../../actions/elster/filing-keys.ts';
 import { EstKindSchema } from '../../config/schema/est.ts';
 import { monthSchema, quarterSchema } from './report-scope.ts';
@@ -868,7 +868,19 @@ export const entitySectionPatchInput = z.object({
     section: z
         .enum(['elster', 'est'])
         .describe("Which manifest section to patch: 'elster' (the tax return) or 'est' (the private income tax)."),
+    jahr: z
+        .number()
+        .int()
+        .optional()
+        .describe("Only for 'est': patch the entry of this year instead of the section. A missing year is added."),
     patch: z.record(z.string(), z.unknown()).describe('The fields to change. Fields you leave out are preserved.'),
+    path: manifestPathSchema.describe("The manifest file to write to. Omit for the app's own manifest."),
+});
+
+/** One asset for the Anlageverzeichnis; the manifest's own schema checks its fields when it is written. */
+export const anlagegutInput = z.object({
+    entityId: entityIdSchema.describe('The entity (workspace) this write belongs to, by its id in the manifest.'),
+    item: z.record(z.string(), z.unknown()).describe('The asset: designation, purchase date and cost, useful life.'),
     path: manifestPathSchema.describe("The manifest file to write to. Omit for the app's own manifest."),
 });
 
@@ -898,7 +910,7 @@ export const entityInvoicingInput = z.object({
     entityId: entityIdSchema.describe('The entity (workspace) this write belongs to, by its id in the manifest.'),
     update: z
         .object({
-            type: z.enum(['qonto', 'self']).describe('Which provider to use.'),
+            type: z.enum(['qonto', 'self']).optional().describe('Which provider to use. Omit to keep the stored one.'),
             iban: z.string().optional().describe('The IBAN the outgoing invoices use.'),
             paymentTermsDays: z.number().optional().describe('The payment term in days.'),
             defaultHeader: z.string().optional().describe("The letter's default opening."),

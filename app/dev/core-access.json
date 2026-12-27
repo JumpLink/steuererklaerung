@@ -1,0 +1,16 @@
+{
+    "frontends/desktop/background-backup.ts": "Makes the backup in a process of its own, beside the window.",
+    "frontends/desktop/blocking-backup.ts": "The backup on quitting, when no process can be waited for any more.",
+    "frontends/desktop/data/approvals.ts": "The queue of the assistant that runs beside the window; keystore PIN and bank TAN are used here.",
+    "frontends/desktop/data/assistent.ts": "The assistant that runs in the process of the window.",
+    "frontends/desktop/data/elster-secret.ts": "The PIN in the keyring of this computer.",
+    "frontends/desktop/data/invoice-mail.ts": "Sends an invoice with the password from the keyring of this computer.",
+    "frontends/desktop/data/mail-secret.ts": "The mail password in the keyring of this computer.",
+    "frontends/desktop/data/scanner.ts": "Asks the local network for scanners and reads from them.",
+    "frontends/desktop/device-service.ts": "Runs the device node beside the window.",
+    "frontends/desktop/device-watch.ts": "Watches the files of the device node.",
+    "frontends/desktop/icons.ts": "Reads the symbols from the files of the installation.",
+    "frontends/desktop/lotsman-panel.ts": "The assistant that runs beside the window as a program of its own.",
+    "frontends/desktop/self-launch.ts": "How this installation starts itself again.",
+    "frontends/desktop/sync-controller.ts": "Asks the banks and the document store on a timer; for a browser the server does that."
+}

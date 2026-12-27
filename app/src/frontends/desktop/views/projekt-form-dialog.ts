@@ -12,10 +12,10 @@ import Adw from '@girs/adw-1';
 import GObject from '@girs/gobject-2.0';
 import Gtk from '@girs/gtk-4.0';
 
-import { contactDisplayName } from '@steuererklaerung/store';
+import { contactDisplayName } from '@steuererklaerung/store/model';
 import type { MailTemplate } from '../../../core/config/index.ts';
-import { addProject, type Contact, type Project, updateProject } from '../data/projects.ts';
-import { loadInvoicing } from '../data/settings.ts';
+import { customerChoices } from '../data/contacts.ts';
+import { addProject, type Contact, type Project, type ProjectsData, updateProject } from '../data/projects.ts';
 import type { AppEntity } from '../entities.ts';
 import { showToast } from '../toast.ts';
 import { errorDialog } from './dialogs.ts';
@@ -68,7 +68,7 @@ export class BhProjektFormDialog extends Adw.PreferencesDialog {
     openOver(
         parent: Gtk.Widget,
         entity: AppEntity,
-        contacts: Contact[],
+        { contacts, mailTemplates }: Pick<ProjectsData, 'contacts' | 'mailTemplates'>,
         existing: Project | null,
         onSaved: () => void,
     ): void {
@@ -77,10 +77,8 @@ export class BhProjektFormDialog extends Adw.PreferencesDialog {
         this.onSaved = onSaved;
         // Customers, plus the project's current contact even when it is no longer flagged as one —
         // otherwise opening the form would silently re-point the project at the first customer.
-        this.customers = contacts
-            .filter((c) => c.isCustomer || c.id === existing?.contactId)
-            .sort((a, b) => contactDisplayName(a).localeCompare(contactDisplayName(b), 'de'));
-        this.templates = loadInvoicing(entity).mailTemplates;
+        this.customers = customerChoices(contacts, existing?.contactId);
+        this.templates = mailTemplates;
         this.set_title(existing ? _('Edit project') : _('New project'));
         this.fill(existing);
         this.present(parent);

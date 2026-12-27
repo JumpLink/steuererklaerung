@@ -8,15 +8,12 @@ import Adw from '@girs/adw-1';
 import GObject from '@girs/gobject-2.0';
 import type Gtk from '@girs/gtk-4.0';
 
+import type { DecisionLogEntry } from '@steuererklaerung/store/model';
+import type { ClassificationDecisionInput } from '../../../core/actions/classifications.ts';
 import type { FigureProvenance, FigureRow } from '../../../core/actions/elster/explain.ts';
 import { herkunftText, istAufteilung, istErstattung, wasGiltDanach } from '../../../core/elster/zu-pruefen.ts';
 import { deDate, deDateTime, eur } from '../../../core/lib/format.ts';
-import type {
-    ClassificationDecisionInput,
-    ClassificationRecord,
-    DecisionLogEntry,
-    DocMeta,
-} from '../data/decisions.ts';
+import type { BookingDecision } from '../../../core/presenters/buchungsentscheidung.ts';
 import { _, _p, fmt } from '../i18n.ts';
 import { phoneDialogScroller } from '../widgets/responsive.ts';
 import { BhAmountRow } from './amount-row.ts';
@@ -27,14 +24,6 @@ import { BhTextRow } from './text-row.ts';
 import { currentOperator } from './util.ts';
 import './wert-row.ts';
 import type { BhWertRow } from './wert-row.ts';
-
-/** What the page shows beside the booking itself. */
-export interface BuchungDetail {
-    categories: string[];
-    decision: ClassificationRecord | null;
-    log: DecisionLogEntry[];
-    docMeta: DocMeta | null;
-}
 
 export interface BuchungDetailAktionen {
     decide(input: ClassificationDecisionInput): void;
@@ -101,7 +90,7 @@ export class BhBuchungDetailInhalt extends Adw.Bin {
     constructor(
         narrowSource: Gtk.Widget,
         private readonly booking: FigureRow,
-        private readonly detail: BuchungDetail,
+        private readonly detail: BookingDecision,
         private readonly actions: BuchungDetailAktionen,
     ) {
         super();
@@ -152,14 +141,14 @@ export class BhBuchungDetailInhalt extends Adw.Bin {
 
     private showReceipt(): void {
         const { documentId } = this.booking.provenance;
-        const { docMeta } = this.detail;
+        const { receipt } = this.detail;
         if (documentId == null) return;
         this._no_receipt.set_visible(false);
         this._receipt.set_visible(true);
-        this._receipt.set_title(docMeta?.correspondent || fmt(_('Receipt #{id}'), { id: documentId }));
-        this._receipt.set_subtitle(docMeta?.title || `#${documentId}`);
-        this._ai_note.set_visible(Boolean(docMeta?.aiNote));
-        this._ai_note.set_subtitle(docMeta?.aiNote ?? '');
+        this._receipt.set_title(receipt?.correspondent || fmt(_('Receipt #{id}'), { id: documentId }));
+        this._receipt.set_subtitle(receipt?.title || `#${documentId}`);
+        this._ai_note.set_visible(Boolean(receipt?.aiNote));
+        this._ai_note.set_subtitle(receipt?.aiNote ?? '');
     }
 
     private showCategories(): void {
@@ -193,7 +182,7 @@ export class BhBuchungDetailInhalt extends Adw.Bin {
 
     private _onAcceptNote(): void {
         const { documentId } = this.booking.provenance;
-        const aiNote = this.detail.docMeta?.aiNote;
+        const aiNote = this.detail.receipt?.aiNote;
         if (documentId == null || !aiNote) return;
         this.decide({ aiNoteAccepted: true, aiNote, documentId, decidedBy: currentOperator() });
     }

@@ -5,11 +5,12 @@
  * main thread only awaits the plain result.
  */
 
-import type { SubmissionTarget } from '../../../core/actions/elster/submission-overview.ts';
-import type { FigureRef } from '../../../core/actions/elster/explain.ts';
-import type { EntityModel } from '../../../core/presenters/workspace.ts';
+import type { Reply } from '../worker/reply.ts';
 import { ReadClient } from './client.ts';
 import { workerChannel } from './channel.ts';
+import type { Reads } from './protocol.ts';
+
+type Ask = (...args: unknown[]) => Promise<Reply<unknown>>;
 
 let client: ReadClient | undefined;
 
@@ -23,20 +24,10 @@ export function readClientIfStarted(): ReadClient | undefined {
     return client;
 }
 
-export const reads = {
-    home: (entity: EntityModel, year: number) => readClient().call((api) => api.home(entity, year)),
-    freiVerfuegbar: (entity: EntityModel, year: number) => readClient().call((api) => api.freiVerfuegbar(entity, year)),
-    auswertungen: (entity: EntityModel, year: number) => readClient().call((api) => api.auswertungen(entity, year)),
-    transaktionen: (entity: EntityModel, year: number) => readClient().call((api) => api.transaktionen(entity, year)),
-    steuer: (entity: EntityModel, year: number) => readClient().call((api) => api.steuer(entity, year)),
-    steuererklaerung: (entity: EntityModel, year: number) =>
-        readClient().call((api) => api.steuererklaerung(entity, year)),
-    absenden: (entity: EntityModel, year: number, targets: SubmissionTarget[]) =>
-        readClient().call((api) => api.absenden(entity, year, targets)),
-    figureExplanation: (entity: EntityModel, year: number, ref: FigureRef | string) =>
-        readClient().call((api) => api.figureExplanation(entity, year, ref)),
-    euerCategories: (entity: EntityModel, year: number) => readClient().call((api) => api.euerCategories(entity, year)),
-    enrichedTransactions: (entity: EntityModel, year: number) =>
-        readClient().call((api) => api.enrichedTransactions(entity, year)),
-    documents: (entity: EntityModel, year: number) => readClient().call((api) => api.documents(entity, year)),
-};
+/** Every read of queries.ts under its name. */
+export const reads = new Proxy({} as Reads, {
+    get:
+        (_target, name) =>
+        (...args: unknown[]) =>
+            readClient().call((api) => (api as unknown as Record<PropertyKey, Ask>)[name]!(...args)),
+});

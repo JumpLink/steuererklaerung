@@ -4,9 +4,8 @@ import Adw from '@girs/adw-1';
 import GObject from '@girs/gobject-2.0';
 import type Gtk from '@girs/gtk-4.0';
 
-import { entlastungBetrag } from '../../../../core/actions/elster/est-intake-topics.ts';
-import { mergeEstJahr } from '../../data/est-jahr.ts';
-import { estJahr, type EstConfig } from '../../data/settings.ts';
+import { entlastungBetrag } from '../../../../core/elster/entlastungsbetrag.ts';
+import { estJahr, mergeEstJahr, type EstConfig } from '../../data/settings.ts';
 import type { AppEntity } from '../../entities.ts';
 import { _, fmt } from '../../i18n.ts';
 import { markup } from '../util.ts';
@@ -45,7 +44,7 @@ export class BhEntlastungGroup extends Adw.PreferencesGroup {
         form.number(this._months, stored?.monate, (v) => write({ monate: Math.round(v) }));
         form.number(this._further_children, stored?.weitere_kinder, (v) => write({ weitere_kinder: Math.round(v) }));
         const kind = stored?.kind_idnr ? kinder.findIndex((k) => k.idnr === stored.kind_idnr) + 1 : 0;
-        form.choice(this._child, kind, (i) => write({ kind_idnr: i > 0 ? kinder[i - 1]?.idnr : undefined }));
+        form.choice(this._child, kind, (i) => write({ kind_idnr: i > 0 ? (kinder[i - 1]?.idnr ?? null) : null }));
         this._onExpected();
     }
 

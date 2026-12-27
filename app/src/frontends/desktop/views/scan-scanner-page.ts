@@ -3,19 +3,10 @@
 import Adw from '@girs/adw-1';
 import GObject from '@girs/gobject-2.0';
 
-import { findScanners, scannerUrl, type FoundScanner } from '../../../core/clients/escl/index.ts';
-import { getLogger } from '../../../core/lib/logger.ts';
+import { scannerUrl, searchScanners, type FoundScanner } from '../data/scanner.ts';
 import { BhNextRow } from './next-row.ts';
 import Template from './scan-scanner-page.blp?template';
 import { GroupRows } from './util.ts';
-
-const log = getLogger('scanner');
-
-/** `STEUER_APP_SCANNER=<address>` (dev/testing hook): this scanner answers, and nothing is asked in the network. */
-function search(): Promise<FoundScanner[]> {
-    const test = scannerUrl(process.env.STEUER_APP_SCANNER ?? '');
-    return test ? Promise.resolve([{ name: 'Test', url: test }]) : findScanners();
-}
 
 export interface ScannerPageEvents {
     onScanner(url: string): void;
@@ -52,10 +43,7 @@ export class BhScanScannerPage extends Adw.Bin {
         this.found.clear();
         this._nothing.set_visible(false);
         this._searching.set_visible(true);
-        const found = await search().catch((err: Error) => {
-            log.warn(`the search for scanners failed: ${err.message}`);
-            return [];
-        });
+        const found = await searchScanners();
         this._searching.set_visible(false);
         this._nothing.set_visible(found.length === 0);
         this.found.fill(found.map((scanner) => this.scannerRow(scanner)));

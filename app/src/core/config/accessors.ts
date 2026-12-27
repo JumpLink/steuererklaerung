@@ -11,7 +11,7 @@ import { ConfigError } from '../lib/errors.ts';
 import { getManifestPath, loadManifest, mutateManifest } from './manifest.ts';
 import { defaultEntityFor, findEntity, requireEntity, resolveEntityAccounts } from './entities.ts';
 import type { Manifest, ManifestEntity } from './schema/manifest.ts';
-import { type ElsterBetrieb, type ElsterConfig, normalizeElsterConfig } from './schema/elster.ts';
+import { type ElsterBetrieb, type ElsterAnlagegut, type ElsterConfig, normalizeElsterConfig } from './schema/elster.ts';
 import { type EstConfig, type EstJahr } from './schema/est.ts';
 import type { FinanzierungConfig } from './schema/finanzierung.ts';
 import { DEFAULT_SYNC_CONFIG, type SyncConfig, SyncConfigStrictSchema } from './schema/paperless.ts';
@@ -182,6 +182,16 @@ export function loadPaperlessConfig(options?: LoadSyncConfigOptions, path = getM
         });
     }
     return result.data as SyncConfig;
+}
+
+/** Whether Paperless is set up completely, so that its documents can be classified and read out. */
+export function paperlessReady(): boolean {
+    try {
+        loadPaperlessConfig();
+        return true;
+    } catch {
+        return false;
+    }
 }
 
 /**
@@ -439,6 +449,32 @@ export function patchEntitySection(
                 { code: 'entity-section-missing', params: { id: target.id, section } },
             );
         applyJsonPatch(sec, patch);
+    });
+}
+
+/**
+ * Apply a JSON patch to ONE year of an entity's private return, as DATA: the year's entry in `jahre` is
+ * patched like a section ({@link patchEntitySection}), every other year and block stays. The list is read
+ * and written in one step, so two changes made at once both stay. A year without an entry gets one.
+ */
+export function patchEstJahr(entityId: string, jahr: number, patch: Record<string, unknown>, path?: string): EstConfig {
+    return mutateEntityEst(entityId, path, (raw) => {
+        const jahre = Array.isArray(raw.jahre) ? (raw.jahre as Array<Record<string, unknown>>) : [];
+        raw.jahre = jahre;
+        let entry = jahre.find((j) => j.jahr === jahr);
+        if (!entry) {
+            // Required by the schema; the year of somebody without wages has none.
+            entry = { bruttoarbeitslohn: 0 };
+            jahre.push(entry);
+        }
+        applyJsonPatch(entry, { ...patch, jahr });
+    });
+}
+
+/** Add one asset to the Anlageverzeichnis. The list is read and written in one step. */
+export function appendAnlagegut(entityId: string, item: ElsterAnlagegut, path?: string): ElsterConfig {
+    return mutateEntityElster(entityId, path, (raw) => {
+        rawAdjustmentList(raw, 'anlageverzeichnis').push({ ...item });
     });
 }
 
@@ -886,7 +922,8 @@ export function loadEntityInvoicing(entityId: string, path = getManifestPath()):
 export function saveEntityInvoicing(
     entityId: string,
     update: {
-        type: 'qonto' | 'self';
+        /** Left out, the stored choice stays; without one the type keeps following the accounts. */
+        type?: 'qonto' | 'self';
         iban?: string;
         paymentTermsDays?: number;
         defaultHeader?: string;
@@ -906,7 +943,7 @@ export function saveEntityInvoicing(
 ): void {
     writeManifestEntity(path, entityId, (entity) => {
         const prev = (entity.invoicing as Record<string, unknown> | undefined) ?? {};
-        const invoicing: Record<string, unknown> = { ...prev, type: update.type };
+        const invoicing: Record<string, unknown> = { ...prev, ...(update.type ? { type: update.type } : {}) };
         if (update.iban !== undefined) {
             const iban = update.iban.replace(/\s+/g, '');
             if (iban) invoicing.iban = iban;

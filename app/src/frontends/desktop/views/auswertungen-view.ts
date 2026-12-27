@@ -1,6 +1,6 @@
 /**
  * <BhAuswertungenView> — the Auswertungen view: the figures of the year, the monthly BWA and the hints,
- * on one screen. BWA and hints come from the SAME EÜR aggregate, loaded once (see data/auswertungen.ts).
+ * on one screen. BWA and hints come from the SAME EÜR aggregate, loaded once (see core/presenters/auswertungen.ts).
  */
 
 import Adw from '@girs/adw-1';
@@ -8,7 +8,9 @@ import type Gtk from '@girs/gtk-4.0';
 import GObject from '@girs/gobject-2.0';
 
 import Template from './auswertungen-view.blp?template';
-import { type AuswertungenData, type BwaResult, type Hinweis } from '../data/auswertungen.ts';
+import type { BwaResult } from '../../../core/elster/bwa.ts';
+import type { AuswertungenData } from '../../../core/presenters/auswertungen.ts';
+import type { YearHinweis } from '../../../core/presenters/hinweise.ts';
 import { reads } from '../read/index.ts';
 import type { AppEntity } from '../entities.ts';
 import { eur } from '../../../core/lib/format.ts';
@@ -22,7 +24,7 @@ import type { BhKpiReihe } from './kpi-reihe.ts';
 import { _, fmt } from '../i18n.ts';
 
 /** The most urgent hints stand first. */
-const ORDER: Record<Hinweis['level'], number> = { warnung: 0, tipp: 1, info: 2 };
+const ORDER: Record<YearHinweis['level'], number> = { warnung: 0, tipp: 1, info: 2 };
 
 /** German in both languages, like the rows of the BWA right below: these are its own names (core/elster/bwa.ts). */
 function figures({ year, totals }: BwaResult): Kpi[] {

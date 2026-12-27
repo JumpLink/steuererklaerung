@@ -8,14 +8,14 @@
 import Adw from '@girs/adw-1';
 import GObject from '@girs/gobject-2.0';
 
-import { mailEingangStatus, type AbrufErgebnis } from '../../../../core/actions/mail-eingang.ts';
+import type { AbrufErgebnis } from '../../../../core/actions/mail-eingang.ts';
 import { runAction } from '../../../../core/commands/catalog/run.ts';
-import { loadMailEingang } from '../../../../core/config/index.ts';
-import { hasStoredMailEingangPassword, lookupMailEingangPassword } from '../../../../core/mail/mail-eingang-secret.ts';
+import type { MailboxSettings } from '../../../../core/presenters/einstellungen.ts';
 import { appSession } from '../../data/session.ts';
 import type { AppEntity } from '../../entities.ts';
 import { errorText } from '../../error-text.ts';
 import { _ } from '../../i18n.ts';
+import { reads } from '../../read/index.ts';
 import { showToast } from '../../toast.ts';
 import '../../widgets/glossary-help.ts';
 import type { BhGlossaryHelp } from '../../widgets/glossary-help.ts';
@@ -69,10 +69,10 @@ export class BhBelegeMailGroup extends Adw.PreferencesGroup {
     constructor(
         private readonly settings: SettingsHost,
         private readonly entity: AppEntity,
+        { account, passwordStored, lastFetch }: MailboxSettings,
     ) {
         super();
         this._help.explain('belege-aus-mail');
-        const account = loadMailEingang(entity.id);
         const encryption = Math.max(0, ENCRYPTION.indexOf(account?.security ?? 'tls'));
         this._server.set_text(account?.host ?? '');
         this._encryption.set_selected(encryption);
@@ -82,9 +82,9 @@ export class BhBelegeMailGroup extends Adw.PreferencesGroup {
         this._sender.set_text(account?.sender ?? '');
         this._at_start.set_active(account?.onStart === true);
         followUsualPort(this._encryption, this._port, USUAL_PORT);
-        this.stored = hasStoredMailEingangPassword(entity.id);
+        this.stored = passwordStored;
         showPasswordStored(this._password, this.stored);
-        this.showLastFetch();
+        this.showLastFetch(lastFetch);
     }
 
     private mailbox() {
@@ -142,7 +142,8 @@ export class BhBelegeMailGroup extends Adw.PreferencesGroup {
         } finally {
             appSession().invalidate(this.entity.id);
             this._fetch.set_sensitive(true);
-            this.showLastFetch();
+            const mailbox = await reads.mailbox(this.entity.id).catch(() => null);
+            if (mailbox) this.showLastFetch(mailbox.lastFetch);
         }
     }
 
@@ -162,12 +163,9 @@ export class BhBelegeMailGroup extends Adw.PreferencesGroup {
         }
     }
 
-    private showLastFetch(): void {
-        const { letzterAbruf } = mailEingangStatus(this.entity.id, lookupMailEingangPassword(this.entity.id) != null);
+    private showLastFetch(last: MailboxSettings['lastFetch']): void {
         this._last.set_subtitle(
-            letzterAbruf?.at
-                ? `${letzterAbruf.at.slice(0, 16).replace('T', ' ')} · ${letzterAbruf.ergebnis ?? '—'}`
-                : _('Never fetched yet.'),
+            last?.at ? `${last.at.slice(0, 16).replace('T', ' ')} · ${last.ergebnis ?? '—'}` : _('Never fetched yet.'),
         );
     }
 }

@@ -19,9 +19,9 @@ import Adw from '@girs/adw-1';
 import GObject from '@girs/gobject-2.0';
 import Gtk from '@girs/gtk-4.0';
 
-import { suggestPattern } from '../../../core/actions/classification-rules.ts';
+import { suggestPattern } from '../../../core/elster/regel-aus-beispielen.ts';
 import { runAction } from '../../../core/commands/catalog/run.ts';
-import { loadEuerCategories } from '../data/decisions.ts';
+import { reads } from '../read/index.ts';
 import { appSession } from '../data/session.ts';
 import type { AppEntity } from '../entities.ts';
 import { markup } from './util.ts';
@@ -131,7 +131,7 @@ export class BhUmbuchenDialog extends Adw.Dialog {
     private async load(): Promise<void> {
         let known: string[];
         try {
-            known = await loadEuerCategories(this.entity, this.year);
+            known = await reads.euerCategories(this.entity, this.year);
         } catch {
             // A missing category list is not a reason to refuse the edit: the current category is
             // always offered, so a booking can still be given a Begründung.

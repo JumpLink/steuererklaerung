@@ -12,11 +12,8 @@ import {
     type FilingSnapshotFigures,
 } from '../elster/snapshots.ts';
 import { signOffFiling } from '../elster/signoffs.ts';
-import {
-    buildSubmissionOverview,
-    type SubmissionOverview,
-    type SubmissionTarget,
-} from '../elster/submission-overview.ts';
+import { buildSubmissionOverview, type SubmissionOverview } from '../elster/submission-overview.ts';
+import type { SubmissionTarget } from '../../elster/submission-targets.ts';
 import { submitFiling, validateFilingSnapshot, type SubmitFilingResult, type SubmitMode } from '../elster/submit.ts';
 import { ericWarningText } from '../elster/eric-warnings.ts';
 import {

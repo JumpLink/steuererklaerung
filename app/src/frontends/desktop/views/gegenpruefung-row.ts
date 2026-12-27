@@ -4,7 +4,8 @@ import Adw from '@girs/adw-1';
 import GObject from '@girs/gobject-2.0';
 import type Gtk from '@girs/gtk-4.0';
 
-import type { CrossCheckResult, CrossCheckStatus } from '../../../core/actions/elster/cross-checks.ts';
+import type { CrossCheckResult } from '../../../core/actions/elster/cross-checks.ts';
+import type { CrossCheckStatus } from '../../../core/elster/cross-check-summary.ts';
 import { fmtDe } from '../../../core/lib/money.ts';
 import { _, fmt } from '../i18n.ts';
 import Template from './gegenpruefung-row.blp?template';

@@ -3,26 +3,16 @@
 import Adw from '@girs/adw-1';
 import GObject from '@girs/gobject-2.0';
 
-import { loadInvoiceMailHistory, withLegacySent } from '../../../core/actions/send-invoice-email.ts';
-import { loadRecurringInvoices } from '../../../core/config/index.ts';
 import { deDateTime } from '../../../core/lib/format.ts';
 import type { OutgoingInvoiceSummary } from '../../../core/presenters/rechnungen.ts';
+import type { InvoiceMailRecord } from '@steuererklaerung/store';
 import { _, fmt } from '../i18n.ts';
+import { reads } from '../read/index.ts';
 import Template from './mailverlauf-group.blp?template';
 import { BhTextRow } from './text-row.ts';
 import { GroupRows, markup } from './util.ts';
 
-type Attempt = ReturnType<typeof loadInvoiceMailHistory>[number];
-
-function attemptsOf(entityId: string, invoice: OutgoingInvoiceSummary): Attempt[] {
-    const attempts = loadInvoiceMailHistory(entityId, invoice.id);
-    if (attempts.length) return attempts;
-    // Sent before there was a history: only the schedule that wrote the invoice remembers it.
-    const sent = withLegacySent(new Map(), loadRecurringInvoices(), entityId, [invoice]).get(invoice.id);
-    return sent ? [sent] : [];
-}
-
-function attemptRow({ at, result, to, subject, error }: Attempt): BhTextRow {
+function attemptRow({ at, result, to, subject, error }: InvoiceMailRecord): BhTextRow {
     const sent = result === 'sent';
     const recipients = fmt(_('to {recipients}'), { recipients: to.join(', ') });
     return new BhTextRow(
@@ -39,14 +29,14 @@ export class BhMailverlaufGroup extends Adw.PreferencesGroup {
     private readonly rows = new GroupRows(this);
 
     /** `incomplete` says why the back-end's own sending is not listed here. */
-    load(entityId: string, invoice: OutgoingInvoiceSummary, incomplete: string | undefined): void {
-        let attempts: Attempt[];
-        try {
-            attempts = attemptsOf(entityId, invoice);
-        } catch {
-            this.set_visible(false); // the history never stands in the way of the invoice
-            return;
-        }
+    async load(
+        entityId: string,
+        { id, number }: OutgoingInvoiceSummary,
+        incomplete: string | undefined,
+    ): Promise<void> {
+        const attempts = await reads.invoiceMails(entityId, { id, number }).catch(() => null);
+        // The history never stands in the way of the invoice.
+        if (!attempts) return this.set_visible(false);
         this.set_visible(true);
         this.set_description(markup(incomplete ?? (attempts.length ? '' : _('Not sent by email yet.'))));
         this.rows.clear();

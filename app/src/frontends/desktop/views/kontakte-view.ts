@@ -8,18 +8,12 @@
 import Adw from '@girs/adw-1';
 import GObject from '@girs/gobject-2.0';
 import type Gtk from '@girs/gtk-4.0';
-import { contactDisplayName } from '@steuererklaerung/store';
+import { contactDisplayName } from '@steuererklaerung/store/model';
 
-import {
-    type Contact,
-    type ImportContactsResult,
-    importContacts,
-    loadContacts,
-    loadOpenReceivables,
-    removeContact,
-} from '../data/contacts.ts';
+import { type Contact, type ImportContactsResult, importContacts, removeContact } from '../data/contacts.ts';
 import type { AppEntity } from '../entities.ts';
 import { errorText } from '../error-text.ts';
+import { reads } from '../read/index.ts';
 import { _, fmt } from '../i18n.ts';
 import { showToast } from '../toast.ts';
 import type { ViewAction } from '../view.ts';
@@ -115,7 +109,7 @@ export class BhKontakteView extends Adw.Bin {
             errorPage: this._error_page,
             token: this.token,
             errorContext: _('Contacts could not be loaded'),
-            load: () => loadContacts(entity.id),
+            load: () => reads.contacts(entity.id),
             fill: (contacts) => this.fill(contacts),
         });
     }
@@ -164,7 +158,7 @@ export class BhKontakteView extends Adw.Bin {
         if (!this.contacts.some((c) => c.isCustomer)) return;
         const entity = this.entity;
         const token = ++this.receivablesToken;
-        const open = await loadOpenReceivables(entity, this.contacts);
+        const open = await reads.openReceivables(entity.id).catch(() => new Map<string, number>());
         if (token !== this.receivablesToken || open.size === 0) return;
         this.openByContact = open;
         this.renderList();

@@ -6,41 +6,25 @@
 import { createPresenterSession, type PresenterSession } from '../../../core/presenters/session.ts';
 import { guard } from '../worker/reply.ts';
 import type { ReadApi } from './protocol.ts';
-import {
-    absendenQuery,
-    auswertungenQuery,
-    documentsQuery,
-    enrichedTransactionsQuery,
-    euerCategoriesQuery,
-    figureExplanationQuery,
-    freiVerfuegbarQuery,
-    homeQuery,
-    steuerQuery,
-    steuererklaerungQuery,
-    transaktionenQuery,
-} from './queries.ts';
+import { needsSession, queries } from './queries.ts';
 
-/** Everything the pages may ask for, answered from one presenter session of its own. */
-export function createReadApi(): ReadApi {
+type Query = (session: PresenterSession | undefined, ...args: unknown[]) => unknown;
+
+/** Everything the pages may ask for, answered from one presenter session: `make` is called for the first read that needs it. */
+export function createReadApi(make: () => PresenterSession = createPresenterSession): ReadApi {
     let session: PresenterSession | undefined;
-    const sess = (): PresenterSession => (session ??= createPresenterSession());
+    const sess = (): PresenterSession => (session ??= make());
+    const answers = Object.entries(queries).map(([name, query]) => [
+        name,
+        (...args: unknown[]) => guard(async () => (query as Query)(needsSession(query) ? sess() : undefined, ...args)),
+    ]);
 
     return {
-        home: (entity, year) => guard(() => homeQuery(sess(), entity, year)),
-        freiVerfuegbar: (entity, year) => guard(() => freiVerfuegbarQuery(sess(), entity, year)),
-        auswertungen: (entity, year) => guard(() => auswertungenQuery(sess(), entity, year)),
-        transaktionen: (entity, year) => guard(() => transaktionenQuery(sess(), entity, year)),
-        steuer: (entity, year) => guard(() => steuerQuery(sess(), entity, year)),
-        steuererklaerung: (entity, year) => guard(() => steuererklaerungQuery(sess(), entity, year)),
-        absenden: (entity, year, targets) => guard(() => absendenQuery(sess(), entity, year, targets)),
-        figureExplanation: (entity, year, ref) => guard(() => figureExplanationQuery(sess(), entity, year, ref)),
-        euerCategories: (entity, year) => guard(() => euerCategoriesQuery(sess(), entity, year)),
-        enrichedTransactions: (entity, year) => guard(() => enrichedTransactionsQuery(sess(), entity, year)),
-        documents: (entity, year) => guard(() => documentsQuery(sess(), entity, year)),
-        invalidate: async (entityId, year) => {
+        ...Object.fromEntries(answers),
+        invalidate: async (entityId?: string, year?: number) => {
             session?.invalidate(entityId, year);
         },
-        reloadDms: async (entityId) => {
+        reloadDms: async (entityId: string) => {
             session?.reloadDms(entityId);
         },
         ping: async () => 'pong',

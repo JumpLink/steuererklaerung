@@ -136,8 +136,15 @@
         "rechnungsversand-schreibt-der-core": {
             "reason": "providerId und messageId vergeben das Backend (Qonto) und der Mailserver beim Anlegen bzw. Versenden einer Rechnung; nextDueDate setzt der Core beim Weiterschalten eines Vertrags (core/invoices/recurring.ts), sonst gilt der Beginn von nextPeriod, den der Vertragsdialog pflegt. Keins davon ist eine Eingabe.",
             "fields": [
+                "recurring.ts:messageId",
                 "recurring.ts:providerId",
                 "recurring.ts:nextDueDate"
+            ]
+        },
+        "kunde-kommt-aus-den-kontakten": {
+            "reason": "qontoClientId ist der alte, von Hand eingetragene Verweis auf den Qonto-Kunden. Der Vertragsdialog wählt stattdessen den Kontakt (contactId), und der Core löst die Qonto-Nummer über dessen Verknüpfung auf oder legt den Kunden dort an (core/actions/recurring-invoices.ts). Eine Zeile für eine nackte ID wäre keine Oberfläche; vorhandene Werte gelten weiter.",
+            "fields": [
+                "recurring.ts:qontoClientId"
             ]
         },
         "hinweis-in-ordnung": {

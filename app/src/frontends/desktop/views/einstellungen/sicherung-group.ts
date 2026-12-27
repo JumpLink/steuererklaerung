@@ -9,13 +9,13 @@ import type Gio from '@girs/gio-2.0';
 import GObject from '@girs/gobject-2.0';
 import Gtk from '@girs/gtk-4.0';
 
-import { configuredBackupRoot } from '../../../../core/actions/backup.ts';
 import { runAction } from '../../../../core/commands/catalog/run.ts';
 import { can } from '../../../../core/config/abilities.ts';
-import { loadUserSettings } from '../../../../core/config/user-settings.ts';
+import type { BackupSettings } from '../../../../core/presenters/einstellungen.ts';
 import { isBackupRunning, runBackupInBackground } from '../../background-backup.ts';
 import { errorText } from '../../error-text.ts';
 import { _, fmt } from '../../i18n.ts';
+import { reads } from '../../read/index.ts';
 import { showToast } from '../../toast.ts';
 import { pathSubtitle } from '../util.ts';
 import Template from './sicherung-group.blp?template';
@@ -43,29 +43,44 @@ export class BhSicherungGroup extends Adw.PreferencesGroup {
     /** A path is cut in the middle on a phone, where the whole one would fill four lines. */
     private readonly lastText: PathText;
     private readonly folderText: PathText;
+    private filling = false;
 
     constructor() {
         super();
         this.lastText = pathSubtitle(this._last);
         this.folderText = pathSubtitle(this._folder);
         this._folder.set_visible(can('folders'));
-        this._keep.set_value(loadUserSettings().backup.keep);
-        this._keep.connect('notify::value', () => void this.save({ keep: Math.round(this._keep.get_value()) }));
-        this.showStored();
+        this._keep.connect('notify::value', () => {
+            if (!this.filling) void this.save({ keep: Math.round(this._keep.get_value()) });
+        });
         // Opened while one runs: pick that one up instead of offering a second.
         if (isBackupRunning()) this._onNow();
     }
 
-    private showStored(): void {
-        const settings = loadUserSettings();
-        const { lastAt, lastPath } = settings.backup;
+    fill(backup: BackupSettings): void {
+        this.filling = true;
+        this._keep.set_value(backup.keep);
+        this.filling = false;
+        this.showStored(backup);
+    }
+
+    /** The number is left alone: somebody may be changing it while the answer is on its way. */
+    private async showStoredAnew(): Promise<void> {
+        try {
+            this.showStored(await reads.backupSettings());
+        } catch (err) {
+            showToast(errorText(err), 6);
+        }
+    }
+
+    private showStored({ folder, lastAt, lastPath }: BackupSettings): void {
         if (lastAt) {
             const time = new Date(lastAt).toLocaleString();
             this.lastText.set(fmt(_('{time} in {path}'), { time, path: lastPath ?? '' }), lastPath);
         } else {
             this.lastText.set(_('Never'));
         }
-        this.folderText.set(configuredBackupRoot(settings));
+        this.folderText.set(folder);
     }
 
     private showRunning(running: boolean): void {
@@ -84,7 +99,7 @@ export class BhSicherungGroup extends Adw.PreferencesGroup {
             showToast(fmt(_('Backup failed: {error}'), { error: errorText(err) }));
         } finally {
             this.showRunning(false);
-            this.showStored();
+            await this.showStoredAnew();
         }
     }
 
@@ -109,6 +124,6 @@ export class BhSicherungGroup extends Adw.PreferencesGroup {
         } catch (err) {
             showToast(errorText(err), 6);
         }
-        this.showStored();
+        await this.showStoredAnew();
     }
 }

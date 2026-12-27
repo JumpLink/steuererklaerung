@@ -7,7 +7,7 @@ import Gtk from '@girs/gtk-4.0';
 import Pango from '@girs/pango-1.0';
 
 import { eur, pct } from '../../../core/lib/format.ts';
-import type { BwaLine, BwaResult } from '../data/auswertungen.ts';
+import type { BwaLine, BwaResult } from '../../../core/elster/bwa.ts';
 import { _ } from '../i18n.ts';
 import '../widgets/filter-chips.ts';
 import type { BhFilterChips } from '../widgets/filter-chips.ts';

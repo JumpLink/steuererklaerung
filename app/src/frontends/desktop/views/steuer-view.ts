@@ -18,19 +18,12 @@ import type { EuerCategoryTotal } from '../../../core/elster/euer-aggregate.ts';
 import { UNKLASSIFIZIERT } from '../../../core/elster/euer-classify.ts';
 import type { UsteAggregate } from '../../../core/elster/uste-aggregate.ts';
 import { eur, pct } from '../../../core/lib/format.ts';
-import {
-    type EuerData,
-    loadEuerPdf,
-    loadFeststellungPdf,
-    loadGewstPdf,
-    loadUstePdf,
-} from '../../../core/presenters/steuer.ts';
-import { appSession } from '../data/session.ts';
+import type { EuerData } from '../../../core/presenters/steuer.ts';
 import type { AppEntity } from '../entities.ts';
 import { errorText } from '../error-text.ts';
 import { _, _n, fmt } from '../i18n.ts';
 import { reads } from '../read/index.ts';
-import type { SteuerData } from '../read/protocol.ts';
+import type { PruefblattForm, SteuerData } from '../read/models.ts';
 import type { ViewAction } from '../view.ts';
 import { hideOnPhone } from '../widgets/responsive.ts';
 import { BhAmountNextRow } from './amount-next-row.ts';
@@ -39,13 +32,6 @@ import { errorDialog } from './dialogs.ts';
 import { BhHerleitungDialog } from './herleitung-dialog.ts';
 import Template from './steuer-view.blp?template';
 import { GroupRows, LoadToken, loadIntoStack, saveFileViaDialog } from './util.ts';
-
-/** Reads one report as a PDF. */
-type PdfLoader = (
-    session: ReturnType<typeof appSession>,
-    entity: AppEntity,
-    year: number,
-) => Promise<{ filename: string; bytes: Uint8Array }>;
 
 export class BhSteuerView extends Adw.Bin {
     declare private _stack: Gtk.Stack;
@@ -273,26 +259,26 @@ export class BhSteuerView extends Adw.Bin {
     }
 
     private _onEuerPdf(): void {
-        void this.exportPdf(loadEuerPdf, _('EÜR check sheet'));
+        void this.exportPdf('euer', _('EÜR check sheet'));
     }
 
     private _onUstePdf(): void {
-        void this.exportPdf(loadUstePdf, _('VAT check sheet'));
+        void this.exportPdf('uste', _('VAT check sheet'));
     }
 
     private _onGewstPdf(): void {
-        void this.exportPdf(loadGewstPdf, _('GewSt check sheet'));
+        void this.exportPdf('gewst', _('GewSt check sheet'));
     }
 
     private _onFestPdf(): void {
-        void this.exportPdf(loadFeststellungPdf, _('Feststellung check sheet'));
+        void this.exportPdf('feststellung', _('Feststellung check sheet'));
     }
 
-    private async exportPdf(loadPdf: PdfLoader, title: string): Promise<void> {
+    private async exportPdf(form: PruefblattForm, title: string): Promise<void> {
         const entity = this.currentEntity;
         if (!entity) return;
         try {
-            const { filename, bytes } = await loadPdf(appSession(), entity, this.currentYear);
+            const { filename, bytes } = await reads.pruefblatt(entity, this.currentYear, form);
             saveFileViaDialog(this, filename, bytes, title);
         } catch (err) {
             await errorDialog(this, _('PDF not available'), errorText(err));

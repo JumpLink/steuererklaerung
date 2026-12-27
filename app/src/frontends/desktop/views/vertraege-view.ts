@@ -6,8 +6,7 @@
  * the one finding that matters most (a missing debit, a returned one, a raised price), so the list
  * alone says which contract needs looking at; the detail dialog has the rest.
  *
- * Reads go through `presenters/contracts.ts` and are synchronous (the local ledger), so the whole
- * list is rendered in one pass. Suggesting contracts from recurring debits is step 5 of the ADR and
+ * Suggesting contracts from recurring debits is step 5 of the ADR and
  * deliberately absent — it belongs to a background job, not to a view.
  */
 
@@ -20,16 +19,15 @@ import {
     type ContractFilter,
     type ContractOverview,
     type ContractSummary,
-    contractDeadlinesIcs,
     deadlineUrgency,
     filterContracts,
     latestFinding,
-    loadContractOverview,
     monthlyTotal,
-} from '../../../core/presenters/contracts.ts';
+} from '../../../core/contracts/contract-list.ts';
 import type { AppEntity } from '../entities.ts';
 import { _, _n, _p, fmt } from '../i18n.ts';
 import { errorText } from '../error-text.ts';
+import { reads } from '../read/index.ts';
 import { showToast } from '../toast.ts';
 import '../widgets/filter-chips.ts';
 import type { BhFilterChips } from '../widgets/filter-chips.ts';
@@ -124,7 +122,7 @@ export class BhVertraegeView extends Adw.Bin {
             errorPage: this._error_page,
             token: this.token,
             errorContext: _('Contracts could not be loaded'),
-            load: () => loadContractOverview({ entityId: entity.id }), // synchronous: the local ledger
+            load: () => reads.contracts(entity.id),
             fill: (overview) => {
                 this.overview = overview;
                 this.fillKpis(overview);
@@ -174,11 +172,11 @@ export class BhVertraegeView extends Adw.Bin {
      */
     headerActions(): ViewAction[] {
         return [
-            { label: _('New contract'), primary: true, run: () => this.edit(null) },
+            { label: _('New contract'), primary: true, run: () => void this.edit(null) },
             {
                 label: _('Export deadlines'),
                 iconName: 'x-office-calendar-symbolic',
-                run: () => this.exportDeadlines(),
+                run: () => void this.exportDeadlines(),
             },
         ];
     }
@@ -208,11 +206,11 @@ export class BhVertraegeView extends Adw.Bin {
     }
 
     private _onExport(): void {
-        this.exportDeadlines();
+        void this.exportDeadlines();
     }
 
     private _onNew(): void {
-        this.edit(null);
+        void this.edit(null);
     }
 
     private openDetail(c: ContractSummary): void {
@@ -220,28 +218,32 @@ export class BhVertraegeView extends Adw.Bin {
         if (!entity) return;
         const dialog = new BhVertragDetailDialog();
         dialog.openOver(this, entity, c.id, {
-            onEdit: () => this.edit(c),
+            onEdit: () => void this.edit(c),
             onChanged: () => this.reload(entity, this.year),
         });
     }
 
     /** Open the form; `null` creates a contract. Re-reads the list on save. */
-    private edit(c: ContractSummary | null): void {
+    private async edit(c: ContractSummary | null): Promise<void> {
         const entity = this.entity;
         if (!entity) return;
-        const form = new BhVertragFormDialog();
-        form.openOver(this, entity, c, () => this.reload(entity, this.year));
+        try {
+            const accounts = await reads.contractAccounts(entity.id);
+            new BhVertragFormDialog().openOver(this, entity, c, accounts, () => this.reload(entity, this.year));
+        } catch (err) {
+            await errorDialog(this, _('Accounts could not be loaded'), errorText(err));
+        }
     }
 
     /**
      * The upcoming notice deadlines as an .ics file — the point being that the deadline then also
      * exists where someone actually looks, which is their calendar, not this app.
      */
-    private exportDeadlines(): void {
+    private async exportDeadlines(): Promise<void> {
         const entity = this.entity;
         if (!entity) return;
         try {
-            const ics = contractDeadlinesIcs({ entityId: entity.id });
+            const ics = await reads.contractDeadlinesIcs(entity.id);
             saveFileViaDialog(
                 this,
                 `kuendigungsfristen-${entity.id}.ics`,

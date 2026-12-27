@@ -4,8 +4,7 @@ import Adw from '@girs/adw-1';
 import GObject from '@girs/gobject-2.0';
 import type Gtk from '@girs/gtk-4.0';
 
-import type { TimeRowStatus } from '../../../core/presenters/zeiten.ts';
-import type { TimeListRow } from '../data/time.ts';
+import type { TimeListRow, TimeRowStatus } from '../../../core/time/days.ts';
 import { _ } from '../i18n.ts';
 import { boundRowText, overflowLabel, pinnableCluster } from '../widgets/responsive.ts';
 import Template from './zeit-row.blp?template';

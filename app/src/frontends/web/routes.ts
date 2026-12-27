@@ -13,7 +13,7 @@ import {
     loadAppSettings,
     parseAppSettings,
 } from '../../core/config/index.ts';
-import type { EstIntakeProposal } from '../../core/actions/elster/est-intake-topics.ts';
+import type { EstIntakeProposal } from '../../core/elster/est-intake-topics.ts';
 import { runWebAction, webErrorText } from './commands.ts';
 import type { McpGroupTools } from '../mcp/server.ts';
 import { TaxModuleOffError, capabilities, type Capabilities, type Capability } from '../../core/countries/index.ts';

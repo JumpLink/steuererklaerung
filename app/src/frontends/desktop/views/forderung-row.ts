@@ -5,7 +5,8 @@ import GObject from '@girs/gobject-2.0';
 import type Gtk from '@girs/gtk-4.0';
 
 import { deDate, eur } from '../../../core/lib/format.ts';
-import { mahnstufeLabel, type OffenerPosten } from '../../../core/presenters/forderungen.ts';
+import type { OffenerPosten } from '../../../core/invoices/forderungen.ts';
+import { mahnstufeLabel } from '../../../core/invoices/mahnung-text.ts';
 import { _, _n, fmt } from '../i18n.ts';
 import Template from './forderung-row.blp?template';
 

@@ -6,7 +6,7 @@ import type Gtk from '@girs/gtk-4.0';
 
 import type { PendingChange } from '../../../../core/vault/index.ts';
 import { canDiscard, changeText, changeTitle } from '../../device-text.ts';
-import { relativeTime } from '../../sync-controller.ts';
+import { relativeTime } from '../../relative-time.ts';
 import Template from './aenderung-row.blp?template';
 
 export class BhAenderungRow extends Adw.ActionRow {

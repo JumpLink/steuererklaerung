@@ -14,10 +14,9 @@ import Adw from '@girs/adw-1';
 import GObject from '@girs/gobject-2.0';
 import type Gtk from '@girs/gtk-4.0';
 
-import { kindKey, listKinder, type EstKind } from '../../../../core/actions/est-kinder.ts';
 import { runAction } from '../../../../core/commands/catalog/run.ts';
+import { kindKey, type EstKind } from '../../../../core/config/schema/est.ts';
 import type { AppEntity } from '../../entities.ts';
-import { errorText } from '../../error-text.ts';
 import { _, fmt } from '../../i18n.ts';
 import { BhEintragRow } from './eintrag-row.ts';
 import { BhKindDialog } from './kind-dialog.ts';
@@ -36,15 +35,12 @@ export class BhKinderGroup extends Adw.PreferencesGroup {
         private readonly entity: AppEntity,
         private readonly year: number,
         private readonly opener: Gtk.Widget,
+        children: readonly EstKind[],
     ) {
         super();
         this.remove(this._add);
-        try {
-            for (const kind of listKinder(entity.id)) this.add(this.kindRow(kind));
-            this.add(this._add);
-        } catch (err) {
-            settings.banner(fmt(_('Children not readable: {error}'), { error: errorText(err) }));
-        }
+        for (const kind of children) this.add(this.kindRow(kind));
+        this.add(this._add);
     }
 
     private kindRow(kind: EstKind): BhEintragRow {

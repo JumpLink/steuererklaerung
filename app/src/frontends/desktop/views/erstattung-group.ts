@@ -11,14 +11,10 @@ import Adw from '@girs/adw-1';
 import GObject from '@girs/gobject-2.0';
 import type Gtk from '@girs/gtk-4.0';
 
-import {
-    erstattungFrage,
-    lehneErstattungAb,
-    verknuepfeErstattung,
-    type ErstattungKandidatView,
-} from '../../../core/presenters/erstattungen.ts';
+import type { ErstattungKandidatView } from '../../../core/presenters/erstattungen.ts';
 import { fmtDe } from '../../../core/lib/money.ts';
-import { appSession } from '../data/session.ts';
+import { linkRefund, rejectRefundCandidate, type RefundPair } from '../data/refunds.ts';
+import { reads } from '../read/index.ts';
 import type { AppEntity } from '../entities.ts';
 import { showToast } from '../toast.ts';
 import { errorDialog } from './dialogs.ts';
@@ -76,7 +72,8 @@ export class BhErstattungGroup extends Adw.PreferencesGroup {
         this.txId = txId;
         this.onChanged = onChanged;
         this._help.explain('erstattung');
-        erstattungFrage(appSession(), entity, year, txId)
+        reads
+            .erstattungFrage(entity, year, txId)
             .then((frage) => this.fill(frage.kandidaten))
             .catch((err: unknown) => {
                 console.error(`[app] Erstattung ${txId}: ${err instanceof Error ? err.message : err}`);
@@ -105,7 +102,7 @@ export class BhErstattungGroup extends Adw.PreferencesGroup {
 
     private _onNo(): void {
         const { id } = this.kandidaten[0];
-        this.run(_('Not assigned'), () => lehneErstattungAb(appSession(), this.entity, this.year, this.txId, id));
+        this.run(_('Not assigned'), () => rejectRefundCandidate(this.pair(id)));
     }
 
     private _onOthers(): void {
@@ -114,11 +111,13 @@ export class BhErstattungGroup extends Adw.PreferencesGroup {
         ).present(this.opener);
     }
 
+    private pair(originalId: string): RefundPair {
+        return { entity: this.entity, year: this.year, txId: this.txId, originalId };
+    }
+
     /** The refund belongs to this payment. */
     private link(k: ErstattungKandidatView): void {
-        this.run(fmt(_('Refund assigned: {category}'), { category: k.category }), () =>
-            verknuepfeErstattung(appSession(), this.entity, this.year, this.txId, k.id),
-        );
+        this.run(fmt(_('Refund assigned: {category}'), { category: k.category }), () => linkRefund(this.pair(k.id)));
     }
 
     private run(what: string, write: () => Promise<unknown>): void {

@@ -10,8 +10,9 @@
 
 import type { AgentCommand, LoginSession } from '@lotsman/core';
 
+import { llmProviderName } from '../../config/ai-engine.ts';
 import { isAssistantEnabled } from '../../config/assistant-preference.ts';
-import { getLLMProvider, llmProviderName } from '../../clients/llm/index.ts';
+import { getLLMProvider } from '../../clients/llm/index.ts';
 import { _, fmt } from '../../lib/i18n.ts';
 
 export interface EngineStatus {

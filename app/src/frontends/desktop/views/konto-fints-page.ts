@@ -4,6 +4,7 @@ import Adw from '@girs/adw-1';
 import GObject from '@girs/gobject-2.0';
 import type Gtk from '@girs/gtk-4.0';
 
+import { errorText } from '../error-text.ts';
 import { _, fmt } from '../i18n.ts';
 import { phoneDialogScroller } from '../widgets/responsive.ts';
 import Template from './konto-fints-page.blp?template';
@@ -47,6 +48,8 @@ export class BhKontoFintsPage extends Adw.NavigationPage {
         const empty = rows.filter((row) => !row.get_text().trim()).map((row) => row.get_title());
         if (empty.length > 0)
             return revealBanner(this._banner, fmt(_('Still empty: {fields}'), { fields: empty.join(', ') }));
-        this.host.next(fintsConnection({ name, url, blz, userId, productId, pin }));
+        void this.host
+            .next(fintsConnection({ name, url, blz, userId, productId, pin }))
+            .catch((err: unknown) => revealBanner(this._banner, errorText(err)));
     }
 }

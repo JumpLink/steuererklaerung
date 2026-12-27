@@ -14,17 +14,17 @@
 
 import Adw from '@girs/adw-1';
 import GObject from '@girs/gobject-2.0';
-import Gtk from '@girs/gtk-4.0';
+import type Gtk from '@girs/gtk-4.0';
 
-import type { ContractInput } from '@steuererklaerung/store';
+import type { ContractInput } from '@steuererklaerung/store/model';
 
+import { runAction } from '../../../core/commands/catalog/run.ts';
 import {
     type ContractFieldSuggestion,
     type ContractProposal,
     type ContractProposalField,
     contractInputFromProposal,
-    loadContractProposal,
-} from '../data/contract-extract.ts';
+} from '../../../core/contracts/proposal.ts';
 import type { AppEntity } from '../entities.ts';
 import { _, fmt } from '../i18n.ts';
 import { scoreBadge } from './score-badge.ts';
@@ -107,12 +107,16 @@ export class BhVertragVorschlagDialog extends Adw.Dialog {
             errorPage: this._error_page,
             token: this.token,
             errorContext: _('Could not read the contract data from the document'),
-            load: () =>
-                loadContractProposal(this.hooks.entity, {
-                    documentRef: this.hooks.documentRef,
-                    ...(this.hooks.contractId ? { contractId: this.hooks.contractId } : {}),
-                    signal: controller.signal,
-                }),
+            load: async () =>
+                (await runAction(
+                    'suggest_contract_from_document',
+                    {
+                        documentRef: this.hooks.documentRef,
+                        entityId: this.hooks.entity.id,
+                        ...(this.hooks.contractId ? { id: this.hooks.contractId } : {}),
+                    },
+                    { origin: 'desktop', context: { signal: controller.signal } },
+                )) as ContractProposal,
             fill: (proposal) => this.fill(proposal),
         });
     }

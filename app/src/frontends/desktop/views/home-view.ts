@@ -9,7 +9,6 @@ import Adw from '@girs/adw-1';
 import Template from './home-view.blp?template';
 
 import { reads } from '../read/index.ts';
-import { loadCapabilities, loadOutgoingInvoices } from '../../../core/presenters/rechnungen.ts';
 import '../widgets/chart.ts';
 import type { BhChart } from '../widgets/chart.ts';
 import { clearChildren, GroupRows, loadIntoStack, LoadToken } from './util.ts';
@@ -285,11 +284,11 @@ export class BhHomeView extends Adw.Bin {
         const entity = this.entity;
         if (!entity) return;
         try {
-            const invoice = (await loadOutgoingInvoices(entity.id)).find((i) => i.id === invoiceId);
-            if (!invoice) throw new Error(_('The invoice was not found.'));
+            const found = await reads.invoice(entity.id, invoiceId);
+            if (!found) throw new Error(_('The invoice was not found.'));
             const dialog = new BhRechnungDetailDialog();
             dialog.onChanged = () => this.reload(entity, this.year);
-            dialog.openOver(this, entity, invoice, loadCapabilities(entity.id));
+            dialog.openOver(this, entity, found.invoice, found.capabilities);
         } catch (err) {
             await errorDialog(this, _('Could not load the invoice'), errorText(err));
         }

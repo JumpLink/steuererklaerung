@@ -10,9 +10,8 @@ import Adw from '@girs/adw-1';
 import GObject from '@girs/gobject-2.0';
 import type Gtk from '@girs/gtk-4.0';
 
-import type { UstvaDocumentDetail } from '../../../core/elster/ustva-aggregate.ts';
+import type { UstvaDocumentDetail, UstvaYearQuarter as UstvaQuarter } from '../../../core/elster/ustva-aggregate.ts';
 import { deDate, eur } from '../../../core/lib/format.ts';
-import type { UstvaQuarter } from '../data/ustva.ts';
 import { _, fmt } from '../i18n.ts';
 import '../widgets/glossary-help.ts';
 import type { BhGlossaryHelp } from '../widgets/glossary-help.ts';

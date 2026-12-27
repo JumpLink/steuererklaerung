@@ -11,8 +11,9 @@ import type Gtk from '@girs/gtk-4.0';
 import GObject from '@girs/gobject-2.0';
 
 import Template from './dokumente-view.blp?template';
-import { loadDocuments, type DmsDocument } from '../../../core/presenters/belege.ts';
+import type { DmsDocument } from '../../../core/presenters/belege.ts';
 import { appSession } from '../data/session.ts';
+import { reads } from '../read/index.ts';
 import { showToast } from '../toast.ts';
 import { BhBelegMetadatenDialog } from './beleg-metadaten-dialog.ts';
 import { BhBelegScanDialog } from './beleg-scan-dialog.ts';
@@ -26,7 +27,7 @@ import {
 import { confirmDialog } from './dialogs.ts';
 import { humanizeKey } from '../../../core/lib/qonto-categories.ts';
 import type { AppEntity } from '../entities.ts';
-import { prefillRecordOf } from '../../../core/invoices/e-rechnung/index.ts';
+import { prefillRecordOf } from '../../../core/invoices/e-rechnung/prefill.ts';
 import { BhDokumentRow } from './dokument-row.ts';
 import './leer-hinweis.ts';
 import type { BhLeerHinweis } from './leer-hinweis.ts';
@@ -39,7 +40,6 @@ import { aiJobSummaryLines } from '../widgets/ai-job-summary.ts';
 import type { ClassifyDocumentsResult } from '../../../core/actions/paperless/classify-documents.ts';
 import type { ReviewMetadataResult } from '../../../core/actions/paperless/review-metadata.ts';
 import { runAction } from '../../../core/commands/catalog/run.ts';
-import { loadPaperlessConfig } from '../../../core/config/index.ts';
 import type { ViewAction } from '../view.ts';
 import { headerActionsChanged } from '../widgets/header-actions.ts';
 
@@ -110,21 +110,18 @@ export class BhDokumenteView extends Adw.Bin {
     reload(entity: AppEntity, year: number): void {
         this.entity = entity;
         this.year = year;
-        try {
-            loadPaperlessConfig();
-            this.paperlessReady = true;
-        } catch {
-            this.paperlessReady = false;
-        }
-        this._ai_actions.set_visible(this.paperlessReady);
-        headerActionsChanged(this);
         loadIntoStack({
             stack: this._stack,
             errorPage: this._error_page,
             token: this.token,
             errorContext: _('Could not load the receipts'),
-            load: () => loadDocuments(appSession(), entity, year),
-            fill: ({ docs, kind }) => this.fill(docs, kind, year),
+            load: () => Promise.all([reads.documents(entity, year), reads.paperlessReady().catch(() => false)]),
+            fill: ([{ docs, kind }, paperlessReady]) => {
+                this.paperlessReady = paperlessReady;
+                this._ai_actions.set_visible(paperlessReady);
+                headerActionsChanged(this);
+                this.fill(docs, kind, year);
+            },
         });
     }
 

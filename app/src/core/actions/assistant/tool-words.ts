@@ -11,7 +11,7 @@
  */
 
 import { _ } from '../../lib/i18n.ts';
-import { MCP_SERVER_NAME } from '../mcp-clients.ts';
+import { MCP_SERVER_NAME } from '../../config/mcp-server-name.ts';
 
 /** The sentences, looked up when they are shown: at module level the catalogue is not bound yet. */
 function writeWords(): Readonly<Record<string, string>> {
@@ -251,3 +251,18 @@ export function assistantToolWords(call: ToolCallWords): { title: string } | nul
 /** How a tool that only reads starts or ends; the names are the server's own, so this is a wording rule, no guard. */
 const READ_NAME =
     /^(get|list|read|show|search|find|check|compute|calculate|query|match|plan|suggest|explain|preview|propose|summarize|validate|generate|build|financing|current|camt|qonto_export|ledger_status|tax_return_plan|open_tools$)|_report$/;
+
+/** Characters that show nothing or reorder the text around them. The line breaks are the layout's own. */
+const HIDDEN_CHARACTERS = /(?!\n)[\p{Default_Ignorable_Code_Point}\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu;
+
+/**
+ * The arguments of a request as the person reads them before deciding: complete, and with every
+ * hidden character spelled out. Never shorten it. An approval covers what runs, so a cut text would
+ * let an agent place what it wants to hide behind the cut.
+ */
+export function approvalArgsText(args: unknown): string {
+    return JSON.stringify(args ?? {}, null, 2).replace(
+        HIDDEN_CHARACTERS,
+        (c) => `\\u{${c.codePointAt(0)!.toString(16)}}`,
+    );
+}

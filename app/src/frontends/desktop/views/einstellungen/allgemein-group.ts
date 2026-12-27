@@ -12,8 +12,7 @@ import type Gtk from '@girs/gtk-4.0';
 
 import { runAction } from '../../../../core/commands/catalog/run.ts';
 import { assistantOffered } from '../../../../core/config/assistant-offered.ts';
-import { isAssistantEnabled } from '../../../../core/config/assistant-preference.ts';
-import { demoAvailable, isDemoMode } from '../../../../core/config/demo.ts';
+import type { GeneralSettings } from '../../../../core/presenters/einstellungen.ts';
 import { errorText } from '../../error-text.ts';
 import { _ } from '../../i18n.ts';
 import { showToast } from '../../toast.ts';
@@ -33,22 +32,31 @@ export class BhAllgemeinGroup extends Adw.PreferencesGroup {
     declare private _assistant: Adw.SwitchRow;
 
     /** The assistant was switched on or off, and that is stored. */
-    onAssistantChanged: (() => void) | null = null;
+    onAssistantChanged: ((on: boolean) => void) | null = null;
 
-    private readonly demo = isDemoMode();
+    private demo = false;
+    private filling = false;
 
     constructor() {
         super();
-        this.showMode();
         // A build without the assistant offers no switch for it: an off switch is still an offer.
         this._assistant.set_visible(assistantOffered());
         this._assistant.set_subtitle(assistantPrivacyShort());
-        this._assistant.set_active(isAssistantEnabled());
-        this._assistant.connect('notify::active', () => void this.saveAssistant(this._assistant.get_active()));
+        this._assistant.connect('notify::active', () => {
+            if (!this.filling) void this.saveAssistant(this._assistant.get_active());
+        });
     }
 
-    private showMode(): void {
-        const noDemo = !this.demo && !demoAvailable();
+    fill({ demo, demoAvailable, assistantEnabled }: GeneralSettings): void {
+        this.demo = demo;
+        this.showMode(demoAvailable);
+        this.filling = true;
+        this._assistant.set_active(assistantEnabled);
+        this.filling = false;
+    }
+
+    private showMode(demoAvailable: boolean): void {
+        const noDemo = !this.demo && !demoAvailable;
         this._switch_mode.set_label(this.demo ? _('Use my own data') : _('Try the demo'));
         this._switch_mode.set_sensitive(!noDemo);
         if (this.demo) this._data.set_subtitle(_('Demo data — fictional examples'));
@@ -69,7 +77,7 @@ export class BhAllgemeinGroup extends Adw.PreferencesGroup {
         try {
             await runAction('patch_user_settings', { patch: { aiAssistant: on } }, { origin: 'desktop' });
             this.activate_action('win.assistant-preference', null);
-            this.onAssistantChanged?.();
+            this.onAssistantChanged?.(on);
         } catch (err) {
             showToast(errorText(err), 6);
         }

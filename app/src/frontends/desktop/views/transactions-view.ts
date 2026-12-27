@@ -22,11 +22,13 @@ import GLib from '@girs/glib-2.0';
 
 import Template from './transactions-view.blp?template';
 import type { EnrichedTxData, EnrichedTxRow } from '../../../core/presenters/buchungen.ts';
-import { nimmProjektZuordnungZurueck, type ProjektAnsicht } from '../../../core/presenters/projekt.ts';
+import type { ProjektAnsicht } from '../../../core/presenters/projekt.ts';
 import { appSession } from '../data/session.ts';
 import { reads } from '../read/index.ts';
-import { loadDms } from '../data/settings.ts';
-import { loadEntityProjects } from '../data/projects.ts';
+import { paperlessBaseOf } from '../data/dms.ts';
+import { takeProjectBack } from '../data/projects.ts';
+import { errorText } from '../error-text.ts';
+import { errorDialog } from './dialogs.ts';
 import type { AppEntity } from '../entities.ts';
 import { eur } from '../../../core/lib/format.ts';
 import { showToast, showUndoToast } from '../toast.ts';
@@ -122,6 +124,8 @@ export class BhTransactionsView extends Adw.Bin {
     private classified = true;
     /** The projects of the year (Idee 14); null for a privat entity or when they could not be read. */
     private projekte: ProjektAnsicht | null = null;
+    /** The projects a booking may be assigned to. */
+    private projektAuswahl: { id: string; name: string }[] = [];
     /** „Auswählen“: the expense rows carry a check box, a click toggles instead of opening the detail. */
     private selecting = false;
     private readonly marked = new Set<string>();
@@ -191,20 +195,17 @@ export class BhTransactionsView extends Adw.Bin {
             this.search = preset.trim().toLowerCase();
             this._search_entry.set_text(preset);
         }
-        try {
-            this.paperlessBase = business ? (loadDms(entity).paperlessUrl ?? null) : null;
-        } catch {
-            this.paperlessBase = null;
-        }
         loadIntoStack({
             stack: this._stack,
             errorPage: this._error_page,
             token: this.token,
             errorContext: _('Could not load the transactions'),
-            load: () => reads.transaktionen(entity, year),
-            fill: ({ data, projekte, projekteFehler }) => {
+            load: () => Promise.all([reads.transaktionen(entity, year), paperlessBaseOf(entity)]),
+            fill: ([{ data, projekte, projektAuswahl, projekteFehler }, paperlessBase]) => {
+                this.paperlessBase = paperlessBase;
                 if (projekteFehler) console.error(`[app] Projekte: ${projekteFehler}`);
                 this.projekte = projekte;
+                this.projektAuswahl = projektAuswahl;
                 this.fill(data, year);
             },
         });
@@ -345,23 +346,24 @@ export class BhTransactionsView extends Adw.Bin {
     private openZuordnen(): void {
         const entity = this.entity;
         if (!entity || this.marked.size === 0) return;
-        const projekte = loadEntityProjects(entity.id).map((p) => ({ id: p.id, name: p.name }));
         const ids = [...this.marked];
         new BhProjektZuordnenDialog(
             entity,
             this.year,
             ids,
-            projekte,
+            this.projektAuswahl,
             true,
             (message, geaendert) => {
                 appSession().invalidate(entity.id, this.year);
                 this.reload(entity, this.year);
                 if (geaendert.length === 0) return showToast(message);
                 showUndoToast(message, () => {
-                    void nimmProjektZuordnungZurueck(appSession(), entity, this.year, geaendert).then((r) => {
-                        showToast(r.zurueckgenommen[0]?.danach ?? _('Assignment taken back'));
-                        this.reload(entity, this.year);
-                    });
+                    takeProjectBack(entity, this.year, geaendert)
+                        .then((danach) => {
+                            showToast(danach);
+                            this.reload(entity, this.year);
+                        })
+                        .catch((err: unknown) => errorDialog(this, _('Could not take back'), errorText(err)));
                 });
             },
             this,
@@ -408,7 +410,7 @@ export class BhTransactionsView extends Adw.Bin {
             year: this.year,
             projekt: this.classified
                 ? {
-                      projekte: loadEntityProjects(entity.id).map((p) => ({ id: p.id, name: p.name })),
+                      projekte: this.projektAuswahl,
                       ansicht: this.projekte?.buchungen[r.id] ?? null,
                   }
                 : undefined,

@@ -39,8 +39,9 @@ widgets/         reusable custom widgets (BhToggleTabs, BhEntitySwitcher, BhYear
                  each ships a *.story.ts; `gjsify run storybook` opens the component browser
 nav.ts           NAV_ITEMS + visibleNavItems() — same information architecture as the web UI
                  (src/frontends/web/client/components/bh-app.ts), with real Adwaita symbolic icons
-entities.ts      thin re-export of the shared probe (src/core/presenters/workspace.ts):
-                 AppEntity/AppWorkspace/loadAppWorkspace = EntityModel/WorkspaceModel/loadWorkspaceModel
+entities.ts      AppEntity/AppWorkspace = EntityModel/WorkspaceModel of src/core/presenters/workspace.ts
+data/app-state.ts  what the window knows about the installation whichever entity is open (first run, demo,
+                 assistant, this device); main.ts reads it before the window, a write refreshes it
 data/session.ts  the one long-lived PresenterSession (workspace + per-entity config/DMS + memos)
 view.ts          PortedView contract — a widget that reload(entity, year)s itself
 views/registry.ts  view id → factory; views not listed fall back to a placeholder StatusPage
@@ -59,9 +60,25 @@ already run the same `resolveWorkspace` + year-probe the server runs at startup.
 (EÜR, transactions, documents, …) gets wired the same way, one view at a time; outbound fetches
 (Paperless/Qonto) follow the server's deferral discipline (see `data.ts`).
 
+
+### One way to the core
+
+A view reads through `reads` (`read/`) and writes through `runAction`. It never calls a presenter or an
+action of the core itself, so the same view also runs where the core is not in its process.
+
+- **A new read** goes into the list at the end of `read/queries.ts`. `reads` then has it under that name,
+  typed, without the session. Arguments and results are plain data: they leave the thread.
+- **A new write** is an action of the catalogue. Only then it is in the journal and reaches another device.
+- **Pure functions** (formats, texts, sums) may be called directly, as long as their module needs no files
+  and no database.
+
+`gjsify run check:core-access` keeps new direct calls out. `dev/core-access.json` names the
+modules that need this computer (keyring, scanner, backup, the programs beside the window), each with its reason: a
+browser puts something of its own in their place. A view is never one of them.
+
 ## Porting a view
 
-1. Add `data/<view>.ts` — call the backend action(s) directly, return a plain shape.
+1. Add its read to `read/queries.ts` — one for the whole page, a plain shape.
 2. Add `views/<view>-view.blp` (static chrome) + `views/<view>-view.ts` (a `BhXView extends
    Adw.Bin` with `reload(entity, year)` that fills the data-driven parts).
 3. Register it in `views/registry.ts`. Done — the window now shows it instead of the placeholder.

@@ -10,7 +10,7 @@
 import Adw from '@girs/adw-1';
 import GLib from '@girs/glib-2.0';
 import Gtk from '@girs/gtk-4.0';
-import { sitePageUrl, supportLang, supportUrl } from '../../../core/config/support-prompt.ts';
+import { sitePageUrl, supportLang, supportUrl } from '../../../core/lib/site-urls.ts';
 import { _ } from '../i18n.ts';
 
 /** The support page in the language of the running session. */

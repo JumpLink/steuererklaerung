@@ -12,12 +12,8 @@ import Adw from '@girs/adw-1';
 import type Gtk from '@girs/gtk-4.0';
 import GObject from '@girs/gobject-2.0';
 
-import {
-    aufteilungAnsicht,
-    bewirtungsTeile,
-    restBetrag,
-    type AufteilungAnsicht,
-} from '../../../core/presenters/aufteilung.ts';
+import { bewirtungsTeile, restBetrag } from '../../../core/elster/splitbuchung.ts';
+import type { AufteilungAnsicht } from '../../../core/presenters/aufteilung.ts';
 import { runAction } from '../../../core/commands/catalog/run.ts';
 import {
     berechneTeile,
@@ -27,6 +23,7 @@ import {
 } from '../../../core/elster/splitbuchung.ts';
 import { fmtDe, round2 } from '../../../core/lib/money.ts';
 import { appSession } from '../data/session.ts';
+import { reads } from '../read/index.ts';
 import type { AppEntity } from '../entities.ts';
 import { showToast } from '../toast.ts';
 import { confirmDialog, errorDialog } from './dialogs.ts';
@@ -140,7 +137,8 @@ export class BhAufteilenDialog extends Adw.Dialog {
         phoneSizeDialog(this, 600, narrowSource ?? this);
         phoneRowActions(this._part_actions, () => {}, narrowSource ?? this);
 
-        aufteilungAnsicht(appSession(), entity, year, txId)
+        reads
+            .aufteilung(entity, year, txId)
             .then((a) => {
                 this.ansicht = a;
                 this.fill(a);

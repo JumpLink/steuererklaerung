@@ -10,10 +10,10 @@ import Adw from '@girs/adw-1';
 import GObject from '@girs/gobject-2.0';
 import Gtk from '@girs/gtk-4.0';
 
-import { regelAusAuswahl, type RegelAusAuswahl } from '../../../core/presenters/zu-pruefen.ts';
+import type { RegelAusAuswahl } from '../../../core/presenters/zu-pruefen.ts';
 import { runAction } from '../../../core/commands/catalog/run.ts';
 import { appSession } from '../data/session.ts';
-import { loadEuerCategories } from '../data/decisions.ts';
+import { reads } from '../read/index.ts';
 import type { AppEntity } from '../entities.ts';
 import { markup } from './util.ts';
 import { _, _n, fmt } from '../i18n.ts';
@@ -95,9 +95,9 @@ export class BhRegelAusAuswahlDialog extends Adw.Dialog {
     private async load(opts: { muster?: string; kategorie?: string } = {}): Promise<void> {
         try {
             if (this.categories.length === 0) {
-                this.categories = await loadEuerCategories(this.entity, this.year).catch(() => []);
+                this.categories = await reads.euerCategories(this.entity, this.year).catch(() => []);
             }
-            this.vorschau = await regelAusAuswahl(appSession(), this.entity, this.year, this.ids, opts);
+            this.vorschau = await reads.regelAusAuswahl(this.entity, this.year, this.ids, opts);
             this.abgewaehlt.clear();
             this.filling = true;
             this.fill(this.vorschau);

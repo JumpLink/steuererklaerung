@@ -10,16 +10,16 @@ import type Gtk from '@girs/gtk-4.0';
 
 import { displayInvoiceStatus, invoiceStatusLabel, normalizeInvoiceStatus } from '../../../core/invoices/status.ts';
 import { deDate, eur, pct } from '../../../core/lib/format.ts';
-import {
-    loadInvoiceDetail,
-    type InvoiceCapabilities,
-    type OutgoingInvoiceDetail,
-    type OutgoingInvoiceSummary,
+import type {
+    InvoiceCapabilities,
+    OutgoingInvoiceDetail,
+    OutgoingInvoiceSummary,
 } from '../../../core/presenters/rechnungen.ts';
 import { cancelInvoice, deleteInvoiceDraft, finalizeInvoice } from '../data/outgoing-invoices.ts';
 import type { AppEntity } from '../entities.ts';
 import { errorText } from '../error-text.ts';
 import { _, fmt } from '../i18n.ts';
+import { reads } from '../read/index.ts';
 import { showToast } from '../toast.ts';
 import { phoneDialogScroller, phoneSizeDialog } from '../widgets/responsive.ts';
 import { BhAmountRow } from './amount-row.ts';
@@ -146,16 +146,15 @@ export class BhRechnungDetailDialog extends Adw.Dialog {
 
     private async loadDetail(): Promise<void> {
         // Offline or a failed request: what the list already knows is better than an error page.
-        this.detail = await loadInvoiceDetail(this.entity.id, this.invoice.id).catch(() => null);
+        this.detail = await reads.invoiceDetail(this.entity.id, this.invoice.id).catch(() => null);
         if (this.detail) this.showDetail(this.detail);
         else this.showSummary();
         const changed = (): void => this.onChanged?.();
         this._double_payment.load(this.entity.id, this.invoice.id, this.view, changed);
         if (this.detail && this.detail.kind !== 'storno') {
-            this._project.set_visible(true);
-            this._project.load(this.entity.id, this.detail.id, this.view, changed);
+            await this._project.load(this.entity.id, this.detail.id, this.view, changed);
         }
-        this.showMails();
+        await this.showMails();
         this.showActions(this.detail?.status ?? this.invoice.status);
         this._stack.set_visible_child_name('content');
     }
@@ -210,8 +209,8 @@ export class BhRechnungDetailDialog extends Adw.Dialog {
         this._gross.fill({}, eur(gross), 'heading');
     }
 
-    private showMails(): void {
-        this._mails.load(this.entity.id, this.invoice, this.caps.notes.sendLog);
+    private async showMails(): Promise<void> {
+        await this._mails.load(this.entity.id, this.invoice, this.caps.notes.sendLog);
     }
 
     // ── What can be done with it ──────────────────────────────────────────────────────────────────
@@ -238,7 +237,7 @@ export class BhRechnungDetailDialog extends Adw.Dialog {
     };
 
     private _onEdit(): void {
-        if (this.detail) new BhRechnungFormDialog().openOver(this.view, this.entity, this.detail, this.finished);
+        if (this.detail) void new BhRechnungFormDialog().openOver(this.view, this.entity, this.detail, this.finished);
     }
 
     private _onPaid(): void {
@@ -249,10 +248,10 @@ export class BhRechnungDetailDialog extends Adw.Dialog {
     private _onSend(): void {
         const dialog = new BhRechnungVersandDialog();
         dialog.onSent = () => {
-            this.showMails();
+            void this.showMails();
             this.onChanged?.();
         };
-        dialog.openOver(this.view, this.entity, this.invoice, this.detail);
+        void dialog.openOver(this.view, this.entity, this.invoice, this.detail);
     }
 
     private _onFinalize(): void {

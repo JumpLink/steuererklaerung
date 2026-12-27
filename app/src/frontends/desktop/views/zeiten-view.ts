@@ -8,8 +8,8 @@
  * The elapsed clock ticks from a GLib timeout that only runs while a timer is actually running —
  * a permanently ticking source would keep the app awake for nothing.
  *
- * Store-only reads/writes (see data/time.ts); entity-scoped, not year-scoped: "is a timer
- * running" and "what is still unbilled" are not questions about a tax year.
+ * Entity-scoped, not year-scoped: "is a timer running" and "what is still unbilled" are not
+ * questions about a tax year.
  */
 
 import Adw from '@girs/adw-1';
@@ -18,24 +18,15 @@ import GObject from '@girs/gobject-2.0';
 import Gtk from '@girs/gtk-4.0';
 
 import { runAction } from '../../../core/commands/catalog/run.ts';
-import {
-    assignTimeProject,
-    buildTimeDays,
-    formatDuration,
-    loadTimeView,
-    projectsForContact,
-    removeTimeEntry,
-    resolveTimeProject,
-    startTracking,
-    stopTracking,
-    type TimeDay,
-    type TimeEntry,
-    timeProjectLabel,
-    type TimeViewModel,
-    toHours,
-} from '../data/time.ts';
+import type { TimeViewModel } from '../../../core/presenters/zeiten.ts';
+import { projectsForContact, projectTarget, timeProjectLabel } from '../../../core/projects/labels.ts';
+import { buildTimeDays, type TimeDay } from '../../../core/time/days.ts';
+import { formatDuration, toHours } from '../../../core/time/duration.ts';
+import type { TimeEntry } from '@steuererklaerung/store/model';
+import { assignTimeProject, removeTimeEntry, startTracking, stopTracking } from '../data/time.ts';
 import type { AppEntity } from '../entities.ts';
 import { errorText } from '../error-text.ts';
+import { reads } from '../read/index.ts';
 import { _, _n, fmt } from '../i18n.ts';
 import { showToast } from '../toast.ts';
 import { onNarrow } from '../widgets/narrow.ts';
@@ -145,7 +136,7 @@ export class BhZeitenView extends Adw.Bin {
             errorPage: this._error_page,
             token: this.token,
             errorContext: _('Time entries could not be loaded'),
-            load: () => loadTimeView(entity.id),
+            load: () => reads.time(entity.id),
             fill: (model) => this.fill(model),
         });
     }
@@ -261,7 +252,7 @@ export class BhZeitenView extends Adw.Bin {
         try {
             // Same resolution as `start_tracking`: a project fills in its name and customer,
             // a free label that names one project exactly is linked too.
-            const target = resolveTimeProject(this.entity.id, label, null, this.model?.projectList);
+            const target = projectTarget(label, this.model?.projectList ?? []);
             // A label already worked for keeps its customer — otherwise every new entry would have
             // to be assigned by hand although the answer is in the previous entry.
             const contactId =

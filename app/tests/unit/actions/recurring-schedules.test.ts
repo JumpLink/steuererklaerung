@@ -1,10 +1,6 @@
 import { describe, it, expect } from '@gjsify/unit';
-import {
-    addMonths,
-    nextPeriod,
-    slugForSchedule,
-    uniqueScheduleId,
-} from '../../../src/core/actions/recurring-schedules.ts';
+import { addMonths } from '../../../src/core/invoices/recurring.ts';
+import { nextPeriod, slugForSchedule, uniqueScheduleId } from '../../../src/core/invoices/schedule-form.ts';
 
 export default async () => {
     await describe('recurring schedule maths', async () => {

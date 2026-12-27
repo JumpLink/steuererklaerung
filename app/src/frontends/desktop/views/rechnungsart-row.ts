@@ -10,7 +10,7 @@ import Adw from '@girs/adw-1';
 import GObject from '@girs/gobject-2.0';
 import type Gtk from '@girs/gtk-4.0';
 
-import { invoiceKindLabel } from '../../../core/invoices/e-rechnung/index.ts';
+import { invoiceKindLabel } from '../../../core/invoices/e-rechnung/classify.ts';
 import type { DmsDocument } from '../../../core/presenters/belege.ts';
 import '../widgets/glossary-help.ts';
 import type { BhGlossaryHelp } from '../widgets/glossary-help.ts';

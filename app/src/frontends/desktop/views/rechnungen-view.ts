@@ -2,7 +2,7 @@
  * <BhRechnungenView> — the Rechnungen view.
  *
  * The recurring-invoice reminders (overdue · due-soon · upcoming) and the full list of issued invoices
- * from the entity's back-end. The recurring part is a synchronous local read (rendered at once); the
+ * from the entity's back-end. The recurring part is local and there at once; the
  * issued list is an outbound fetch (Qonto), loaded into its own group with its own loading and error row.
  */
 
@@ -11,26 +11,21 @@ import type Gtk from '@girs/gtk-4.0';
 import GObject from '@girs/gobject-2.0';
 
 import Template from './rechnungen-view.blp?template';
-import {
-    type InvoiceCapabilities,
-    loadCapabilities,
-    loadInvoicingBlock,
-    loadOutgoingInvoices,
-    loadRecurring,
-    type OutgoingInvoiceSummary,
-    type RecurringDueEntry,
-    selectInvoicesForYear,
+import type {
+    InvoiceCapabilities,
+    InvoiceList,
+    InvoicesPage,
+    OutgoingInvoiceSummary,
+    RecurringDueEntry,
 } from '../../../core/presenters/rechnungen.ts';
+import { selectInvoicesForYear } from '../../../core/invoices/year.ts';
 import type { AppEntity } from '../entities.ts';
+import { reads } from '../read/index.ts';
 import { eur } from '../../../core/lib/format.ts';
-import { loadRecurringInvoices } from '../../../core/config/index.ts';
-import { loadEntityMailStatus, withLegacySent } from '../../../core/actions/send-invoice-email.ts';
 import type { InvoiceMailRecord } from '@steuererklaerung/store';
 import { type DisplayInvoiceStatus, displayInvoiceStatus } from '../../../core/invoices/status.ts';
 import { runAction } from '../../../core/commands/catalog/run.ts';
 import type { CreateRecurringResult } from '../../../core/actions/recurring-invoices.ts';
-import { listSchedules } from '../../../core/actions/recurring-schedules.ts';
-import type { RecurringInvoice } from '../../../core/config/schema/recurring.ts';
 import { BhWiederkehrendDialog } from './wiederkehrend-dialog.ts';
 import { GroupRows, LoadToken, loadIntoStack, markup } from './util.ts';
 import './kpi-reihe.ts';
@@ -56,8 +51,7 @@ import type { ViewAction } from '../view.ts';
 import { _, _n, _p, fmt } from '../i18n.ts';
 import { errorText } from '../error-text.ts';
 import { confirmDialog } from './dialogs.ts';
-import { extractInvoiceFields } from '../../../core/actions/paperless/extract-invoice.ts';
-import { loadPaperlessConfig } from '../../../core/config/index.ts';
+import type { ExtractInvoiceFieldsResult } from '../../../core/actions/paperless/extract-invoice.ts';
 
 /** Filter chips over the issued-invoice list. */
 const FILTERS: { key: 'all' | DisplayInvoiceStatus; label: string }[] = [
@@ -179,44 +173,39 @@ export class BhRechnungenView extends Adw.Bin {
     }
 
     reload(entity: AppEntity, year: number): void {
-        this.entity = entity;
-        if (year > 0) this.year = year;
-        // The Qonto credentials are global, so an entity without its own Qonto account must not show
-        // (or create) another entity's invoices — say so instead of loading anything.
-        const block = loadInvoicingBlock(entity.id);
-        if (block) {
-            this.token.next(); // drop any load still in flight for the previous entity
-            this.invoicesToken.next();
-            this._notice_page.set_description(block);
-            this._stack.set_visible_child_name('notice');
-            return;
-        }
-        try {
-            this.capabilities = loadCapabilities(entity.id);
-        } catch {
+        if (this.entity?.id !== entity.id) {
+            // What another entity can do says nothing about this one.
             this.capabilities = null;
-        }
-        try {
-            loadPaperlessConfig();
-            this.paperlessReady = true;
-        } catch {
             this.paperlessReady = false;
         }
-        // Whether this entity can create a draft at all is what headerActions() answers, and the
-        // window asked before this line ran.
-        headerActionsChanged(this);
+        this.entity = entity;
+        if (year > 0) this.year = year;
+        this.invoicesToken.next(); // drop a list still on its way for the previous entity
         loadIntoStack({
             stack: this._stack,
             errorPage: this._error_page,
             token: this.token,
             errorContext: _('Invoices could not be loaded'),
-            load: () => loadRecurring(entity.id), // synchronous
-            fill: (entries) => {
-                this.fillRecurring(entries);
-                if (process.env.STEUER_APP_DEBUG) console.error(`[app] Rechnungen ok: ${entries.length} wiederkehrend`);
-                this.loadInvoices(entity); // the outbound listing fills its group async
-            },
+            load: () => reads.invoicesPage(entity.id),
+            fill: (page) => this.fillPage(entity, page),
         });
+    }
+
+    private fillPage(entity: AppEntity, page: InvoicesPage): string | void {
+        this.capabilities = page.capabilities;
+        this.paperlessReady = page.paperlessReady;
+        // Whether this entity can create a draft at all is what headerActions() answers, and the
+        // window asked before this was known.
+        headerActionsChanged(this);
+        // The Qonto credentials are global, so an entity without its own Qonto account must not show
+        // (or create) another entity's invoices — say so instead of loading anything.
+        if (page.block) {
+            this._notice_page.set_description(page.block);
+            return 'notice';
+        }
+        this.fillRecurring(page.recurring);
+        if (process.env.STEUER_APP_DEBUG) console.error(`[app] Rechnungen ok: ${page.recurring.length} wiederkehrend`);
+        this.loadInvoices(entity); // the outbound listing fills its group async
     }
 
     /** The display status of an invoice (normalized + overdue-derived). */
@@ -254,37 +243,35 @@ export class BhRechnungenView extends Adw.Bin {
     }
 
     private _onNewSchedule(): void {
-        this.editSchedule(null);
+        void this.editSchedule(null);
     }
 
     /**
      * Open the schedule editor. `null` creates one.
      *
-     * The dashboard entry carries only what a REMINDER needs, so an edit re-reads the schedule from
-     * the manifest by id — editing a projection would write back whatever the projection dropped.
+     * The dashboard entry carries only what a REMINDER needs, so an edit reads the schedule again by
+     * its id — editing a projection would write back whatever the projection dropped.
      */
-    private editSchedule(id: string | null): void {
+    private async editSchedule(id: string | null): Promise<void> {
         const entity = this.entity;
         if (!entity) return;
-        let existing: RecurringInvoice | null = null;
-        if (id) {
-            existing = listSchedules(entity.id).find((s) => s.id === id) ?? null;
-            if (!existing) {
-                showToast(fmt(_('Recurring item “{id}” not found.'), { id }));
-                return;
-            }
+        try {
+            const form = await reads.scheduleForm(entity.id, id);
+            if (id && !form.schedule) return showToast(fmt(_('Recurring item “{id}” not found.'), { id }));
+            const dialog = new BhWiederkehrendDialog(entity, form, (message, changed) => {
+                showToast(message);
+                if (changed) this.reload(entity, this.year);
+            });
+            dialog.present(this);
+        } catch (err) {
+            await errorDialog(this, _('The recurring schedule could not be loaded'), errorText(err));
         }
-        const dialog = new BhWiederkehrendDialog(entity, existing, (message, changed) => {
-            showToast(message);
-            if (changed) this.reload(entity, this.year);
-        });
-        dialog.present(this);
     }
 
     private recurringRow(e: RecurringDueEntry): BhWiederkehrendRow {
         const row = new BhWiederkehrendRow(e, {
             draft: () => void this.createDraftFromRecurring(e, row),
-            edit: () => this.editSchedule(e.id),
+            edit: () => void this.editSchedule(e.id),
         });
         row.setNarrow(this.narrow);
         return row;
@@ -297,7 +284,8 @@ export class BhRechnungenView extends Adw.Bin {
      * assigned one) and refresh both the reminders (rolled-forward due date) and the issued list.
      */
     private async createDraftFromRecurring(e: RecurringDueEntry, row: BhWiederkehrendRow): Promise<void> {
-        if (!this.entity) return;
+        const { entity } = this;
+        if (!entity) return;
         row.setDrafting(true);
         try {
             const result = (await runAction(
@@ -310,9 +298,8 @@ export class BhRechnungenView extends Adw.Bin {
                     ? fmt(_('Draft {number} created'), { number: result.draft.number })
                     : _('Draft created'),
             );
-            // fillRecurring rebuilds the rows (this one included); safe — nothing touches it after.
-            this.fillRecurring(loadRecurring(this.entity.id));
-            this.loadInvoices(this.entity);
+            // Rebuilds the rows, this one included. A read that fails must not say that the draft did.
+            this.reload(entity, this.year);
         } catch (err) {
             row.setDrafting(false);
             await errorDialog(this, _('Draft failed'), errorText(err));
@@ -323,12 +310,14 @@ export class BhRechnungenView extends Adw.Bin {
         this.showInvoices([]);
         this._invoices_loading.set_visible(true);
         const token = this.invoicesToken.next();
-        loadOutgoingInvoices(entity.id)
-            .then((list) => {
+        reads
+            .invoices(entity.id)
+            .then((loaded) => {
                 if (token !== this.invoicesToken.current) return;
+                const list = loaded.invoices;
                 if (process.env.STEUER_APP_DEBUG)
                     console.error(`[app] Rechnungen-Liste ok: ${list.length} ausgestellt`);
-                this.fillInvoices(list);
+                this.fillInvoices(loaded);
                 this.reconcileSchedules(entity, list);
                 // STEUER_APP_MAIL_DIALOG=1 (dev/testing hook): open the mail dialog on the first
                 // invoice that has a number, so the Versandkonto state can be captured.
@@ -336,7 +325,7 @@ export class BhRechnungenView extends Adw.Bin {
                 if (process.env.STEUER_APP_MAIL_DIALOG === '1' && first) {
                     const versand = new BhRechnungVersandDialog();
                     versand.onSent = () => this.loadInvoices(entity);
-                    versand.openOver(this, entity, first, null);
+                    void versand.openOver(this, entity, first, null);
                 }
                 // STEUER_APP_INVOICE_DETAIL=<Rechnungsnummer> (dev/testing hook): open that invoice's
                 // detail dialog once, e.g. to capture the Doppelzahlung warning.
@@ -372,34 +361,18 @@ export class BhRechnungenView extends Adw.Bin {
                     { origin: 'desktop' },
                 )) as { rewritten?: boolean };
                 if (!res.rewritten || this.entity?.id !== entity.id) return;
-                this.fillRecurring(loadRecurring(entity.id));
+                const entries = await reads.recurring(entity.id);
+                if (this.entity?.id === entity.id) this.fillRecurring(entries);
             } catch (err) {
                 if (process.env.STEUER_APP_DEBUG) console.error(`[app] Vertrags-Abgleich fehlgeschlagen: ${err}`);
             }
         })();
     }
 
-    /** Ledger history plus the pre-history `lastInvoice` marks; a read failure is logged, not shown. */
-    private loadMailStatus(list: OutgoingInvoiceSummary[]): Map<string, InvoiceMailRecord> {
-        if (!this.entity) return new Map();
-        let status = new Map<string, InvoiceMailRecord>();
-        try {
-            status = loadEntityMailStatus(this.entity.id);
-        } catch (err) {
-            console.error(`[app] Versandstatus nicht lesbar: ${err}`);
-        }
-        try {
-            return withLegacySent(status, loadRecurringInvoices(), this.entity.id, list);
-        } catch (err) {
-            console.error(`[app] Versandvermerke der Verträge nicht lesbar: ${err}`);
-            return status;
-        }
-    }
-
-    private fillInvoices(list: OutgoingInvoiceSummary[]): void {
+    private fillInvoices({ invoices, mails }: InvoiceList): void {
         // Paid/cancelled invoices of the selected year, plus everything still unpaid of any year.
-        this.allInvoices = selectInvoicesForYear(list, this.year, this.today);
-        this.mailStatus = this.loadMailStatus(list);
+        this.allInvoices = selectInvoicesForYear(invoices, this.year, this.today);
+        this.mailStatus = mails;
         this.fillKpis();
         this._create.set_visible(Boolean(this.capabilities?.createForm));
         this._extract.set_visible(this.paperlessReady);
@@ -485,16 +458,19 @@ export class BhRechnungenView extends Adw.Bin {
             confirmLabel: _p('button', 'Start'),
         });
         if (!confirmed) return;
-        const config = loadPaperlessConfig();
-        const documentTypeId = config.document_type_ids.outgoing_invoice;
         this.aiJobDialog.openOver(this, {
             title: _('Extract invoice fields'),
             loadingDescription: _('Reading invoice numbers, dates and amounts from the outgoing invoices …'),
             safeHint: _('Existing values are only overwritten when the AI returns a valid value.'),
-            run: (signal) =>
-                extractInvoiceFields(config, documentTypeId, { signal }).then((result) => ({
-                    summary: aiJobSummaryLines(result),
-                })),
+            run: async (signal) => ({
+                summary: aiJobSummaryLines(
+                    (await runAction(
+                        'extract_outgoing_invoice_fields',
+                        { force: true },
+                        { origin: 'desktop', context: { signal } },
+                    )) as ExtractInvoiceFieldsResult,
+                ),
+            }),
         });
     }
 
@@ -502,7 +478,7 @@ export class BhRechnungenView extends Adw.Bin {
     private newInvoice(): void {
         if (!this.entity) return;
         const form = new BhRechnungFormDialog();
-        form.openOver(this, this.entity, null, () => this.entity && this.loadInvoices(this.entity));
+        void form.openOver(this, this.entity, null, () => this.entity && this.loadInvoices(this.entity));
     }
 
     /** Render the invoice rows for the active filter. */
