@@ -9,15 +9,19 @@
  * argument the desktop entry did not special-case fell through to `runAdwaitaApp()`:
  * `steuererklaerung --help` printed nothing and hung on the GLib loop (issue #133).
  *
- * Await it. On GJS it stays pending until a command calls `process.exit()`, and GJS runs its main loop
- * for a pending top-level await. It must not run a loop of its own: a module that any import makes
- * asynchronous (Lotsman's widget does since 0.9) is evaluated in a promise job, and a main loop
- * entered from there does not flush the promise-job queue. Every command of the packaged app hung.
+ * The entry that calls it must end afterwards. On GJS `holdMainLoop()` then keeps the process until a
+ * command calls `process.exit()`. The two other ways to wait both failed:
+ * - `await` a promise that never settles: GJS asks for work in a circle while a top-level await is
+ *   pending, so `steuer web`, `serve` and `mcp` kept one processor core busy without doing anything.
+ * - `loop.run()` here: a module that any import makes asynchronous (Lotsman's widget does since 0.9)
+ *   is evaluated in a promise job, and a loop entered from there does not flush the promise-job
+ *   queue. Every command of the packaged app hung.
  */
 
 import 'dotenv/config';
 import yargs from 'yargs';
 import { hideBin } from 'yargs/helpers';
+import { holdMainLoop } from '@gjsify/utils/main-loop';
 
 import type { CommandModule } from 'yargs';
 
@@ -79,11 +83,11 @@ const parseArgs = () =>
         .parseAsync();
 
 /**
- * Run the CLI for this process' `process.argv`. On Node it resolves as soon as parsing is under way and
- * the pending work keeps the event loop alive; on GJS it stays pending until a command calls
+ * Run the CLI for this process' `process.argv`. Returns as soon as parsing is under way: on Node the
+ * pending work keeps the process alive, on GJS the held main loop does until a command calls
  * `process.exit()`.
  */
-export function runCli(): Promise<void> {
+export function runCli(): void {
     // Demo mode (STEUER_DEMO=1 / --demo): redirect config + store paths to app/demo BEFORE anything
     // reads them, so the fictional demo data stays fully isolated from real data. No-op in normal
     // use, and safe to repeat — the packaged entry has already called these for its own startup.
@@ -117,12 +121,12 @@ export function runCli(): Promise<void> {
 
     if (!isGjs) {
         parsed.catch(reportError);
-        return Promise.resolve();
+        return;
     }
 
-    // On GJS the pending promise below keeps the main loop going, which pumps the I/O of async command
-    // handlers (and of the long-lived MCP stdio server).
-    //
+    // Pumps the I/O of async command handlers (and of the long-lived servers) and sleeps in between.
+    holdMainLoop();
+
     // Most commands kick off async work and call process.exit() themselves when it finishes, relying
     // on Node keeping its event loop alive in the meantime. So this waits until that happens — it must
     // NOT end merely because parseAsync settled: a synchronous, fire-and-forget handler settles it long
@@ -144,5 +148,4 @@ export function runCli(): Promise<void> {
             process.exit(typeof process.exitCode === 'number' ? process.exitCode : 1);
         },
     );
-    return new Promise<never>(() => {});
 }
