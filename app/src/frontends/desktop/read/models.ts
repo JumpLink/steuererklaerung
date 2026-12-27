@@ -22,7 +22,15 @@ import type {
     MailboxSettings,
 } from '../../../core/presenters/einstellungen.ts';
 import type { AppSettings } from '../../../core/config/schema/app-settings.ts';
+import type { AppFacts } from '../../../core/presenters/app-state.ts';
+import type { SyncStatus } from '../../../core/vault/manage.ts';
 import type { Reply } from '../worker/reply.ts';
+
+/** What the window knows whichever entity is open. */
+export interface AppState extends AppFacts {
+    /** This device among the paired ones, or why its role cannot be read. */
+    device: Reply<SyncStatus>;
+}
 
 /** The Transaktionen page: the bookings plus, for a business entity, the project of each. */
 export interface TransaktionenData {

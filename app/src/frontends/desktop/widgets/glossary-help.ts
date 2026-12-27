@@ -20,7 +20,7 @@ import Gtk from '@girs/gtk-4.0';
 import GObject from '@girs/gobject-2.0';
 
 import { glossaryFor } from '../../../core/lib/glossary.ts';
-import { loadAppSettings } from '../../../core/config/index.ts';
+import { appStateIfRead } from '../data/app-state.ts';
 import { _, uiLanguage } from '../i18n.ts';
 
 import Template from './glossary-help.blp';
@@ -76,12 +76,7 @@ export class BhGlossaryHelp extends Gtk.MenuButton {
  */
 export function lernmodusOn(): boolean {
     if (process.env.STEUER_APP_LERNMODUS) return true;
-    try {
-        return loadAppSettings().lernmodus;
-    } catch {
-        // No settings file yet (first run) is not Lernmodus — and not an error either.
-        return false;
-    }
+    return appStateIfRead()?.lernmodus ?? false;
 }
 
 /**

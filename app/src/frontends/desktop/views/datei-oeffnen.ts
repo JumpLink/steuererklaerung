@@ -18,3 +18,13 @@ export function openCopy(parent: Gtk.Widget, folder: string, filename: string, b
     // Closing the question which program to use is no error.
     new Gtk.FileLauncher({ file: Gio.File.new_for_path(path) }).launch(windowOf(parent), null, () => {});
 }
+
+/** Show the folder `path` belongs in. A new one: on a fresh system it is not there yet. */
+export function openFolderOf(parent: Gtk.Widget, path: string): void {
+    const dir = GLib.path_get_dirname(path);
+    if (GLib.mkdir_with_parents(dir, 0o700) !== 0) {
+        console.error(`[app] cannot create ${dir}`);
+        return;
+    }
+    new Gtk.FileLauncher({ file: Gio.File.new_for_path(dir) }).launch(windowOf(parent), null, () => {});
+}

@@ -66,6 +66,9 @@ import {
     loadStoredEntityConfig,
 } from '../../../core/presenters/einstellungen.ts';
 import { loadAppSettings, loadEntityDms, manifestRevision, paperlessReady } from '../../../core/config/index.ts';
+import { loadAppFacts, loadWorkspace } from '../../../core/presenters/app-state.ts';
+import { loadEntitySetupForm } from '../../../core/presenters/entity-setup.ts';
+import { syncStatus } from '../../../core/vault/manage.ts';
 import { loadBookingDecision, loadEuerCategories } from '../../../core/presenters/buchungsentscheidung.ts';
 import { lockedYearsFor } from '../../../core/actions/entities.ts';
 import { searchLinkableDocuments, suggestLinkCandidates } from '../../../core/actions/link-candidates.ts';
@@ -103,6 +106,7 @@ import { abgabeWarnungen } from '../../../core/invoices/doppelzahlung-text.ts';
 import { guard } from '../worker/reply.ts';
 import type {
     AbsendenData,
+    AppState,
     FristenData,
     PruefblattForm,
     SettingsData,
@@ -277,16 +281,27 @@ export function pruefblattQuery(
     return PRUEFBLATT[form](session, entity, year);
 }
 
+export async function appStateQuery(): Promise<AppState> {
+    return { ...loadAppFacts(), device: await guard(async () => syncStatus()) };
+}
+
+const withoutSession = new WeakSet<object>();
+
 /** A read of the ledger or the manifest: it has no use for the session. */
-const local =
-    <Args extends unknown[], Result>(read: (...args: Args) => Result) =>
-    (_session: PresenterSession, ...args: Args): Result =>
-        read(...args);
+function local<Args extends unknown[], Result>(read: (...args: Args) => Result) {
+    const query = (_session: PresenterSession, ...args: Args): Result => read(...args);
+    withoutSession.add(query);
+    return query;
+}
+
+/** Without a manifest there is no session, and only the reads that need one may fail then. */
+export const needsSession = (query: object): boolean => !withoutSession.has(query);
 
 /** The reads by name. Arguments and results are plain data: they leave the thread, or the machine. */
 export const queries = {
     absenden: absendenQuery,
     accountTargets: local(loadAccountTargets),
+    appState: local(appStateQuery),
     aufteilung: aufteilungAnsicht,
     auswertungen: auswertungenQuery,
     backupSettings: local(loadBackupSettings),
@@ -302,6 +317,7 @@ export const queries = {
     documentFile: (session: PresenterSession, entity: EntityModel, id: string) => session.dms(entity).getFile(id),
     documents: documentsQuery,
     entityNames: local(entityNames),
+    entitySetupForm: local(loadEntitySetupForm),
     enrichedTransactions: enrichedTransactionsQuery,
     ericCard: local(loadEricCard),
     erstattungFrage,
@@ -309,7 +325,7 @@ export const queries = {
     figureExplanation: figureExplanationQuery,
     filingChoices: local(filingChoices),
     freiVerfuegbar: freiVerfuegbarQuery,
-    fristen: fristenQuery,
+    fristen: local(fristenQuery),
     home: homeQuery,
     invoice: local(findInvoice),
     invoiceDetail: local(loadInvoiceDetail),
@@ -364,5 +380,6 @@ export const queries = {
     ustvaPortalXml: local(buildUstvaPortalXml),
     ustvaQuarterXml: local(ustvaQuarterXml),
     vorAbgabeHinweise: loadVorAbgabeHinweise,
+    workspace: local(loadWorkspace),
     zuPruefen: loadZuPruefen,
 };

@@ -39,8 +39,9 @@ widgets/         reusable custom widgets (BhToggleTabs, BhEntitySwitcher, BhYear
                  each ships a *.story.ts; `gjsify run storybook` opens the component browser
 nav.ts           NAV_ITEMS + visibleNavItems() — same information architecture as the web UI
                  (src/frontends/web/client/components/bh-app.ts), with real Adwaita symbolic icons
-entities.ts      thin re-export of the shared probe (src/core/presenters/workspace.ts):
-                 AppEntity/AppWorkspace/loadAppWorkspace = EntityModel/WorkspaceModel/loadWorkspaceModel
+entities.ts      AppEntity/AppWorkspace = EntityModel/WorkspaceModel of src/core/presenters/workspace.ts
+data/app-state.ts  what the window knows about the installation whichever entity is open (first run, demo,
+                 assistant, this device); main.ts reads it before the window, a write refreshes it
 data/session.ts  the one long-lived PresenterSession (workspace + per-entity config/DMS + memos)
 view.ts          PortedView contract — a widget that reload(entity, year)s itself
 views/registry.ts  view id → factory; views not listed fall back to a placeholder StatusPage

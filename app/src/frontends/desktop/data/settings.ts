@@ -9,6 +9,7 @@ import type { ElsterAnlagegut, ElsterBetrieb, ElsterConfig, EstConfig, EstJahr }
 import { estJahr } from '../../../core/config/schema/est.ts';
 import { runAction } from '../../../core/commands/catalog/run.ts';
 import type { AppEntity } from '../entities.ts';
+import { refreshAppState } from './app-state.ts';
 import { _, fmt } from '../i18n.ts';
 
 export { MCP_GROUPS } from '../../../core/config/schema/app-settings.ts';
@@ -33,6 +34,8 @@ export type {
 /** Persist the settings into steuererklaerung.json (throws if no manifest exists). */
 export async function saveSettings(settings: AppSettings): Promise<void> {
     await runAction('save_app_settings', { settings }, { origin: 'desktop' });
+    // The settings are saved either way; the pages would only explain their terms as before.
+    await refreshAppState().catch((err: unknown) => console.error(`[app] state after saving: ${err}`));
 }
 
 // ── Per-entity ELSTER config (business entities) ──────────────────────────────────────────────────

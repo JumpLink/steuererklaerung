@@ -22,6 +22,7 @@ import desktopCommandWrites from './unit/frontends/desktop/command-writes.test.t
 import desktopReadClient from './unit/desktop/read-client.test.ts';
 import desktopScanDraft from './unit/desktop/scan-draft.test.ts';
 import scanSteps from './unit/scan/scan.test.ts';
+import desktopAppState from './unit/desktop/app-state.test.ts';
 import desktopReadQueries from './unit/desktop/read-queries.test.ts';
 import cliInterrupt from './unit/frontends/cli/interrupt.test.ts';
 import withheldActions from './unit/frontends/withheld-actions.test.ts';
@@ -631,6 +632,7 @@ const suites = {
     desktopReadClient,
     desktopScanDraft,
     scanSteps,
+    desktopAppState,
     desktopReadQueries,
     cliInterrupt,
     withheldActions,

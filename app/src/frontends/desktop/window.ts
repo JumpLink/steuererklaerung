@@ -27,12 +27,13 @@ import { NAV_ITEMS, isTabHost, visibleNavItems, type NavItem, type NavViewId } f
 import { BhHomeView } from './views/home-view.ts';
 import { reads } from './read/index.ts';
 import type { HomeCounts } from '../../core/elster/home.ts';
-import { isFirstRun } from '../../core/actions/entities.ts';
 import type { AbrufErgebnis } from '../../core/actions/mail-eingang.ts';
 import { runAction } from '../../core/commands/catalog/run.ts';
-import { isAssistantEnabled, loadMailEingang, loadManifest, manifestRevision } from '../../core/config/index.ts';
 import { capabilities } from '../../core/countries/index.ts';
-import { loadAppWorkspace, type AppEntity, type AppWorkspace } from './entities.ts';
+import type { LoadedWorkspace } from '../../core/presenters/app-state.ts';
+import type { AppEntity, AppWorkspace } from './entities.ts';
+import { appState, refreshAppState } from './data/app-state.ts';
+import { guard, rehydrateError, type Reply } from './worker/reply.ts';
 import { showToast } from './toast.ts';
 import { ensurePrivacyAck } from './views/datenschutz-dialog.ts';
 import { showSupportPrompt } from './views/support-dialog.ts';
@@ -42,15 +43,7 @@ import { AssistantApprovals } from './views/assistant-approvals.ts';
 import { BhPairingEnterDialog } from './views/pairing-enter-dialog.ts';
 import { BhPairingJoinDialog } from './views/pairing-join-dialog.ts';
 import { BhWelcome, type WelcomeChoice } from './views/welcome.ts';
-import { isDemoMode } from '../../core/config/demo.ts';
-import { loadUserSettings, shouldShowWelcome } from '../../core/config/user-settings.ts';
-import {
-    setupGapFingerprint,
-    setupGaps,
-    shouldShowSetupBanner,
-    type SetupGap,
-    type SetupGapEntity,
-} from '../../core/actions/setup-gaps.ts';
+import { setupGapFingerprint } from '../../core/actions/setup-gaps.ts';
 import { canRestart, rememberMode, restartInMode } from './restart.ts';
 import { appSession } from './data/session.ts';
 import { clearYearCache } from './data/assistent.ts';
@@ -67,12 +60,7 @@ import { BhNavRow } from './widgets/nav-row.ts';
 import { badgeLabel, contextTitle, demoBannerVariant, navBadgeCounts } from './widgets/phone-rules.ts';
 import { lastSectionStore, resolveLastSection } from './last-section.ts';
 import { BhAssistentPanel } from './assistent-panel.ts';
-import { BhLotsmanPanel } from './lotsman-panel.ts';
-import { lotsmanEmbedPlan } from '../../core/actions/assistant/lotsman-embed.ts';
-import { syncStatus } from '../../core/vault/manage.ts';
-import { mayChangeBooks } from '../../core/vault/state.ts';
-import { registerCatalogToolTiersForAllGroups } from '../mcp/catalog-registry.ts';
-import { currentMcpInstallation } from './self-launch.ts';
+import { openLotsmanPanel, type BhLotsmanPanel } from './lotsman-panel.ts';
 
 import Template from './window.blp';
 import type { PortedView } from './view.ts';
@@ -163,11 +151,11 @@ export class MainWindow extends Adw.ApplicationWindow {
     private approvals: AssistantApprovals | null = null;
     private deviceService: DeviceService | null = null;
     private readonly deviceWatch = new DeviceWatch({
-        booksChanged: () => this.reloadChangedBooks(),
+        booksChanged: () => void this.reloadChangedBooks(),
         devicesChanged: () => {
             this.deviceService?.check();
             this.ported.get('settings')?.devicesChanged?.();
-            this.refreshBanner();
+            void this.refreshState();
         },
     });
     /** The manifest the pages were built from. */
@@ -215,7 +203,7 @@ export class MainWindow extends Adw.ApplicationWindow {
     private narrowState = false;
 
     /** Stores the last open section per entity. */
-    private readonly lastSection = lastSectionStore();
+    private readonly lastSection = lastSectionStore(appState().lastSections);
 
     /** Whether row selection should write to {@link lastSection}; disabled during programmatic restore. */
     private saveLastSectionOnSelect = true;
@@ -234,7 +222,8 @@ export class MainWindow extends Adw.ApplicationWindow {
         return this.narrowState;
     }
 
-    constructor(application: Adw.Application) {
+    /** `workspace` is what `reads.workspace` answers; {@link useAppState} was called before. */
+    constructor(application: Adw.Application, workspace: Reply<LoadedWorkspace>) {
         super({
             application,
             title: APP_NAME,
@@ -269,17 +258,19 @@ export class MainWindow extends Adw.ApplicationWindow {
         this.installWorkspaceChangedAction();
         this.installWelcomeActions();
         this.installShortcutActions();
-        this.loadData();
+        this.adopt(workspace);
+        this.showEntity();
         // A new person gets the welcome; it ends in the setup assistant when they choose their own
         // data. Someone who already finished it — or skipped it with a manifest already on disk —
         // still gets the assistant when there is no manifest: the pseudo-entity below fails every
         // save with "Kein Manifest … zum Speichern vorhanden", and its only remedy is a terminal.
         // Someone who put the welcome off gets the setup banner instead of an assistant on every launch.
-        if (!isDemoMode() && shouldShowWelcome()) this.presentWelcome();
+        const { welcome, firstRun, changesBooks } = appState();
+        if (welcome.due) this.presentWelcome();
         // A copy that is still empty waits for the main device; there is nothing to set up on it.
-        else if (isFirstRun() && !loadUserSettings().welcomeDeferred && mayChangeBooks()) this.presentSetup();
+        else if (firstRun && !welcome.deferred && changesBooks) void this.presentSetup();
         // Dev/testing hook: STEUER_APP_SETUP_PAGE also opens the new-entity assistant on a workspace.
-        else if (process.env.STEUER_APP_SETUP_PAGE) this.presentSetup();
+        else if (process.env.STEUER_APP_SETUP_PAGE) void this.presentSetup();
     }
 
     /** `win.welcome` (menu) and `win.use-own-data` (demo banner). */
@@ -300,11 +291,11 @@ export class MainWindow extends Adw.ApplicationWindow {
 
         // A view changed what the setup banner reads (an account was assigned): re-ask it.
         const setupChanged = new Gio.SimpleAction({ name: 'setup-changed' });
-        setupChanged.connect('activate', () => this.refreshSetupBanner());
+        setupChanged.connect('activate', () => void this.refreshState());
         this.add_action(setupChanged);
 
         const assistant = new Gio.SimpleAction({ name: 'assistant-preference' });
-        assistant.connect('activate', () => this.applyAssistantPreference());
+        assistant.connect('activate', () => void this.assistantPreferenceChanged());
         this.add_action(assistant);
 
         // Rows of the settings lead to the assistant's own dialogs. Without the person's yes there is no pane.
@@ -314,7 +305,7 @@ export class MainWindow extends Adw.ApplicationWindow {
         ] as const) {
             const action = new Gio.SimpleAction({ name });
             action.connect('activate', () => {
-                if (!isAssistantEnabled()) return;
+                if (!appState().assistant.enabled) return;
                 this._assistant_split.set_show_sidebar(true);
                 if (this.lotsman) show(this.lotsman);
             });
@@ -324,26 +315,26 @@ export class MainWindow extends Adw.ApplicationWindow {
 
     private presentWelcome(): void {
         new BhWelcome(
-            (choice) => this.onWelcomeFinished(choice),
-            () => this.refreshBanner(),
+            (choice) => void this.onWelcomeFinished(choice),
+            () => void this.refreshState(),
             this,
         ).present(this);
     }
 
-    private onWelcomeFinished(choice: WelcomeChoice): void {
-        this.applyAssistantPreference();
+    private async onWelcomeFinished(choice: WelcomeChoice): Promise<void> {
+        await this.assistantPreferenceChanged();
         const wantsDemo = choice === 'demo';
         // Already in the mode that was picked: nothing to restart. Own data without a manifest
         // goes on to the setup assistant, the one place a configuration is written.
-        if (choice !== 'existing' && wantsDemo === isDemoMode()) {
+        if (choice !== 'existing' && wantsDemo === appState().demo) {
             if (choice === 'device') {
                 this.showDevices();
                 new BhPairingEnterDialog((device) =>
-                    new BhPairingJoinDialog().open(this, device, () => this.refreshBanner()),
+                    new BhPairingJoinDialog().open(this, device, () => void this.refreshState()),
                 ).present(this);
                 return;
             }
-            if (!wantsDemo && isFirstRun()) this.presentSetup();
+            if (!wantsDemo && appState().firstRun) await this.presentSetup();
             return;
         }
         this.restartInto(wantsDemo ? 'demo' : 'own');
@@ -382,23 +373,33 @@ export class MainWindow extends Adw.ApplicationWindow {
         restartInMode(app, mode);
     }
 
+    /** The person answered the question about the assistant, or changed the answer. */
+    private async assistantPreferenceChanged(): Promise<void> {
+        // An answer that cannot be read is no yes.
+        if (await this.refreshState()) this.applyAssistantPreference();
+        else this.closeAssistant();
+    }
+
     /**
-     * The assistant switched on or off ({@link isAssistantEnabled}), at the start and whenever the person changes
-     * it. Off hides the toggle and ends the agent at once; a build that does not offer the assistant is always
+     * The assistant switched on or off, at the start and whenever the person changes it. Off hides the toggle and ends the agent at once; a build that does not offer the assistant is always
      * off, so the star never appears there.
      */
     private applyAssistantPreference(): void {
-        const enabled = isAssistantEnabled();
-        this._assistant_toggle.set_visible(enabled);
-        if (enabled) {
-            if (!this.approvals) {
-                // The assistant's requests for approval (ADR 0008): the MCP child signals, this reacts.
-                this.approvals = new AssistantApprovals(this);
-                this.approvals.start();
-            }
-            if (this._assistant_split.get_show_sidebar()) this.buildLotsmanPane();
+        if (!appState().assistant.enabled) {
+            this.closeAssistant();
             return;
         }
+        this._assistant_toggle.set_visible(true);
+        if (!this.approvals) {
+            // The assistant's requests for approval (ADR 0008): the MCP child signals, this reacts.
+            this.approvals = new AssistantApprovals(this);
+            this.approvals.start();
+        }
+        if (this._assistant_split.get_show_sidebar()) this.buildLotsmanPane();
+    }
+
+    private closeAssistant(): void {
+        this._assistant_toggle.set_visible(false);
         this._assistant_split.set_show_sidebar(false);
         this.approvals?.stop();
         this.approvals = null;
@@ -410,8 +411,7 @@ export class MainWindow extends Adw.ApplicationWindow {
     }
 
     /**
-     * Build the assistant's pane when it is first shown, and only if {@link lotsmanEmbedPlan} hands over a plan:
-     * the person said yes, and did not choose the old engine.
+     * Build the assistant's pane when it is first shown, and only if {@link openLotsmanPanel} has one.
      *
      * Building it looks for agents on this computer and may start one to ask what it offers, so it does not
      * happen at the start of the app for somebody who only wants to enter a receipt. The pane is added to the
@@ -419,19 +419,9 @@ export class MainWindow extends Adw.ApplicationWindow {
      */
     private buildLotsmanPane(): void {
         if (this.lotsman) return;
-        // The chat asks by tier, and the tiers come from the catalog's own flags.
-        registerCatalogToolTiersForAllGroups();
-        const plan = lotsmanEmbedPlan({ installation: currentMcpInstallation() });
-        if (!plan) return;
-        const panel = new BhLotsmanPanel();
+        const panel = openLotsmanPanel();
+        if (!panel) return;
         panel.onClose = () => this._assistant_split.set_show_sidebar(false);
-        try {
-            panel.build(plan);
-        } catch (err) {
-            // A pane that cannot be built must not take the window with it: the app's actual job is the tax return.
-            console.error(`[app] assistant: ${err}`);
-            panel.showProblem(err);
-        }
         this._assistant_stack.add_named(panel, 'lotsman');
         this._assistant_stack.set_visible_child_name('lotsman');
         this.lotsman = panel;
@@ -444,17 +434,14 @@ export class MainWindow extends Adw.ApplicationWindow {
      */
     private onEntityManage(action: 'create' | 'rename' | 'remove', id: string): void {
         if (action === 'create') {
-            this.presentSetup();
+            void this.presentSetup();
             return;
         }
         const entity = this.workspace?.entities.find((e) => e.id === id);
         if (!entity) return;
         const done = (message: string, changed: boolean) => {
             showToast(message);
-            if (!changed) return;
-            this.loadData();
-            this.renderNav();
-            this.restoreInitialView();
+            if (changed) void this.reload();
         };
         if (action === 'rename') presentRenameEntity(this, entity, done);
         else void presentRemoveEntity(this, entity, done);
@@ -463,43 +450,34 @@ export class MainWindow extends Adw.ApplicationWindow {
     /** `win.setup` — reachable from the menu too, for adding a further entity later. */
     private installSetupAction(): void {
         const action = new Gio.SimpleAction({ name: 'setup' });
-        action.connect('activate', () => this.presentSetup());
+        action.connect('activate', () => void this.presentSetup());
         this.add_action(action);
     }
 
     /**
      * `win.workspace-changed` — a view rewrote something the nav is built from (the tax switch, ADR
-     * 0001). Unlike loadData() this keeps the active entity, year and view, so the person stays on
-     * the page where they flipped the switch. Deferred to idle: renderNav destroys the very view
-     * whose handler fired the action.
+     * 0001). Unlike reload() this keeps the active entity, year and view, so the person stays on
+     * the page where they flipped the switch.
      */
     private installWorkspaceChangedAction(): void {
         const action = new Gio.SimpleAction({ name: 'workspace-changed' });
-        action.connect('activate', () => {
-            GLib.idle_add(GLib.PRIORITY_DEFAULT, () => {
-                this.reloadWorkspaceInPlace();
-                return GLib.SOURCE_REMOVE;
-            });
-        });
+        action.connect('activate', () => void this.reloadInPlace());
         this.add_action(action);
     }
 
-    private reloadWorkspaceInPlace(): void {
+    private async reloadInPlace(): Promise<void> {
+        const [workspace] = await Promise.all([guard(() => reads.workspace()), this.refreshState()]);
         const entityId = this.currentEntity?.id;
         const view = this._stack.get_visible_child_name();
-        try {
-            this.manifestSeen = manifestRevision();
-            this.workspace = loadAppWorkspace();
-            this.loadError = null;
-        } catch (err) {
-            this.loadError = errorText(err);
+        this.adopt(workspace);
+        if (!workspace.ok) {
             this.refreshBanner();
             return;
         }
         appSession().invalidate(entityId);
-        const entity = this.workspace.entities.find((e) => e.id === entityId);
+        const entity = this.workspace?.entities.find((e) => e.id === entityId);
         if (!entity) {
-            this.loadData();
+            this.showEntity();
             return;
         }
         this.currentEntity = entity;
@@ -517,27 +495,49 @@ export class MainWindow extends Adw.ApplicationWindow {
      * Another device changed the books, or a new state replaced this copy. The pages are built anew
      * only when the configuration changed too: that would drop what is typed on the visible one.
      */
-    private reloadChangedBooks(): void {
-        const manifest = manifestRevision();
+    private async reloadChangedBooks(): Promise<void> {
+        await this.refreshState();
+        const { revision } = appState();
         // A new device whose copy has not arrived yet: there is nothing to show.
-        if (manifest === null) return;
+        if (revision === null) return;
         appSession().invalidate();
         clearYearCache();
-        if (manifest !== this.manifestSeen) this.reloadWorkspaceInPlace();
+        if (revision !== this.manifestSeen) await this.reloadInPlace();
         else if (this._stack.get_visible_child_name() !== 'settings') this.reloadVisibleView();
     }
 
-    /**
-     * Show the first-run assistant. On success the whole workspace is re-read and the nav rebuilt,
-     * because the entity list, the year list and every view's data source all changed at once.
-     */
-    private presentSetup(): void {
-        const assistant = new BhSetupAssistant(() => {
-            this.loadData();
-            this.renderNav();
-            this.restoreInitialView();
-        }, this);
-        assistant.present(this);
+    /** Ask anew what {@link appState} says, and show it. False when it could not be read. */
+    private async refreshState(): Promise<boolean> {
+        try {
+            await refreshAppState();
+        } catch (err) {
+            showToast(errorText(err), 6);
+            return false;
+        }
+        this.refreshBanner();
+        return true;
+    }
+
+    /** The entities themselves changed: everything is read and shown from the start. */
+    private async reload(): Promise<void> {
+        const [workspace] = await Promise.all([guard(() => reads.workspace()), this.refreshState()]);
+        this.adopt(workspace);
+        this.showEntity();
+    }
+
+    /** Show the setup: for the first entity, or for one more. */
+    private async presentSetup(): Promise<void> {
+        // A second click while the first one still reads must not open a second one.
+        if (this.setupOpening) return;
+        this.setupOpening = true;
+        try {
+            const form = await reads.entitySetupForm();
+            new BhSetupAssistant(form, () => void this.reload(), this).present(this);
+        } catch (err) {
+            showToast(errorText(err), 6);
+        } finally {
+            this.setupOpening = false;
+        }
     }
 
     /**
@@ -719,32 +719,33 @@ export class MainWindow extends Adw.ApplicationWindow {
         this._assistant_panel.onApplied = () => void this.refreshEstAfterApply();
         // Dev/testing hook: open the panel on launch (pairs with STEUER_APP_ASSIST_DEMO's seeded
         // chat). Not even for a screenshot in a build that does not offer the assistant.
-        if (process.env.STEUER_APP_ASSIST_DEMO && isAssistantEnabled()) this._assistant_split.set_show_sidebar(true);
+        if (process.env.STEUER_APP_ASSIST_DEMO && appState().assistant.enabled)
+            this._assistant_split.set_show_sidebar(true);
         // The wide-window breakpoint un-collapses the split view, and an un-collapsed one with
         // `pin-sidebar` off opens the sidebar by itself — a one-off `set_show_sidebar(false)` in
         // applyAssistantPreference() does not survive that. So the preference is enforced on every
         // change, not applied once.
         this._assistant_split.connect('notify::show-sidebar', () => {
             if (!this._assistant_split.get_show_sidebar()) return;
-            if (isAssistantEnabled()) this.buildLotsmanPane();
+            if (appState().assistant.enabled) this.buildLotsmanPane();
             else this._assistant_split.set_show_sidebar(false);
         });
         this.applyAssistantPreference();
         this._banner.connect('button-clicked', () => this.bannerAction());
         this._setup_finish.connect('clicked', () => this.finishSetup());
-        this._setup_close.connect('clicked', () => this.dismissSetupBanner());
+        this._setup_close.connect('clicked', () => void this.dismissSetupBanner());
     }
 
-    /** Load entities/years from the backend, populate the switchers, then render the nav. */
-    private loadData(): void {
-        try {
-            this.manifestSeen = manifestRevision();
-            this.workspace = loadAppWorkspace();
-            this.loadError = null;
-        } catch (err) {
-            this.loadError = errorText(err);
-        }
+    /** Take over what was read; a workspace that could not be read leaves the one before. */
+    private adopt(read: Reply<LoadedWorkspace>): void {
+        this.loadError = read.ok ? null : errorText(rehydrateError(read.error));
+        if (!read.ok) return;
+        this.manifestSeen = read.value.revision;
+        this.workspace = read.value.workspace;
+    }
 
+    /** Open the workspace on its default entity: the switchers, the nav and the first page. */
+    private showEntity(): void {
         if (!this.workspace || this.workspace.entities.length === 0) {
             // Keep the app usable even if the store/manifest can't be read.
             this.workspace = {
@@ -765,7 +766,7 @@ export class MainWindow extends Adw.ApplicationWindow {
                     },
                 ],
                 defaultEntity: 'default',
-                assistant: isAssistantEnabled(),
+                assistant: appState().assistant.enabled,
             };
         }
 
@@ -815,6 +816,8 @@ export class MainWindow extends Adw.ApplicationWindow {
         });
     }
 
+    private setupOpening = false;
+
     private mailFetchedOnStart = false;
 
     /**
@@ -822,15 +825,10 @@ export class MainWindow extends Adw.ApplicationWindow {
      * is only the one result line in the settings (the fetch records it); nothing interrupts the person.
      */
     private fetchMailOnStart(): void {
-        if (this.mailFetchedOnStart || !this.workspace || !mayChangeBooks()) return;
+        const { mailOnStart, changesBooks } = appState();
+        if (this.mailFetchedOnStart || !this.workspace || !changesBooks) return;
         this.mailFetchedOnStart = true;
-        const wanted = this.workspace.entities.filter((e) => {
-            try {
-                return loadMailEingang(e.id)?.onStart === true;
-            } catch {
-                return false;
-            }
-        });
+        const wanted = this.workspace.entities.filter((e) => mailOnStart.includes(e.id));
         if (wanted.length === 0) return;
         void (async () => {
             for (const e of wanted) {
@@ -861,7 +859,7 @@ export class MainWindow extends Adw.ApplicationWindow {
         // On a first run the missing manifest is not an error, it is the state the setup assistant
         // exists for — and it is already on screen saying so. A banner behind it that reads "Kein
         // Manifest gefunden" only tells the user something is broken while they are fixing it.
-        if (this.loadError && !isFirstRun()) {
+        if (this.loadError && !appState().firstRun) {
             // Banner title is Pango markup — escape the (raw exception) error text.
             this._banner.set_title(
                 markup(fmt(_('Data could not be loaded completely: {error}'), { error: this.loadError })),
@@ -898,21 +896,9 @@ export class MainWindow extends Adw.ApplicationWindow {
     }
 
     private deviceBanner(): string | null {
-        try {
-            return deviceBanner(syncStatus());
-        } catch (err) {
-            return errorText(err); // an unreadable role: nothing can be saved until it is repaired
-        }
-    }
-
-    /** The manifest's entities for {@link setupGaps}; `null` when there is no manifest (or it is unreadable). */
-    private setupGapEntities(): SetupGapEntity[] | null {
-        if (isDemoMode() || isFirstRun()) return isDemoMode() ? [] : null;
-        try {
-            return loadManifest().entities;
-        } catch {
-            return null;
-        }
+        const { device } = appState();
+        // An unreadable role: nothing can be saved until it is repaired.
+        return device.ok ? deviceBanner(device.value) : errorText(rehydrateError(device.error));
     }
 
     /**
@@ -920,10 +906,8 @@ export class MainWindow extends Adw.ApplicationWindow {
      * Independent of the Adw.Banner above — a load error and a missing account can both be true.
      */
     private refreshSetupBanner(): void {
-        const gaps = setupGaps(this.setupGapEntities());
-        this.setupGapsShown = gaps;
-        const show = !isDemoMode() && shouldShowSetupBanner(loadUserSettings(), gaps);
-        if (show) {
+        const { gaps, banner } = appState().setup;
+        if (banner) {
             const first = gaps[0];
             this._setup_label.set_label(
                 first.kind === 'no-entity'
@@ -933,16 +917,14 @@ export class MainWindow extends Adw.ApplicationWindow {
                       }),
             );
         }
-        this._setup_bar.set_revealed(show);
+        this._setup_bar.set_revealed(banner);
     }
-
-    private setupGapsShown: SetupGap[] = [];
 
     /** „Finish setup": the assistant for a missing entity, the accounts view for a missing account. */
     private finishSetup(): void {
-        const first = this.setupGapsShown[0];
+        const first = appState().setup.gaps[0];
         if (!first || first.kind === 'no-entity') {
-            this.presentSetup();
+            void this.presentSetup();
             return;
         }
         if (this.currentEntity?.id !== first.entityId) this.onEntityChanged(first.entityId);
@@ -950,10 +932,15 @@ export class MainWindow extends Adw.ApplicationWindow {
     }
 
     /** Close: remember today's gaps, so only a new one brings the banner back. */
-    private dismissSetupBanner(): void {
-        const fingerprint = setupGapFingerprint(this.setupGapsShown);
-        void runAction('patch_user_settings', { patch: { setupBannerDismissed: fingerprint } }, { origin: 'desktop' });
+    private async dismissSetupBanner(): Promise<void> {
         this._setup_bar.set_revealed(false);
+        const setupBannerDismissed = setupGapFingerprint(appState().setup.gaps);
+        try {
+            await runAction('patch_user_settings', { patch: { setupBannerDismissed } }, { origin: 'desktop' });
+        } catch (err) {
+            showToast(errorText(err), 6);
+        }
+        await this.refreshState();
     }
 
     /** Fill the sidebar entity card from the workspace and show the active entity. */
