@@ -10,7 +10,6 @@
  */
 
 import * as Comlink from 'comlink';
-import { readFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -43,9 +42,8 @@ function photoOf(id: string): Photo {
 }
 
 const api: ScanApi = {
-    open: (id, source) =>
+    open: (id, file) =>
         guard(async () => {
-            const file = typeof source === 'string' ? readFileSync(source) : source;
             const small = decode(file, SCREEN);
             photos.set(id, { file, small });
             return { photo: encode(small), corners: await findPaper(small, paperWeights(HERE)) };

@@ -24,7 +24,6 @@ import './i18n-init.ts';
 import 'dotenv/config';
 import Gtk from '@girs/gtk-4.0';
 import { AdwaitaApp, runApplication } from '@gjsify/adwaita-app';
-import { supportPath } from '@gjsify/distribution';
 import { useAppState } from './data/app-state.ts';
 import { readClient } from './read/index.ts';
 import { appStateQuery } from './read/queries.ts';

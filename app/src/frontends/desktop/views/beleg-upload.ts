@@ -14,18 +14,16 @@
 
 import Adw from '@girs/adw-1';
 import Gdk from '@girs/gdk-4.0';
-import Gio from '@girs/gio-2.0';
 import Gtk from '@girs/gtk-4.0';
-import { readFileSync } from 'node:fs';
-import { basename } from 'node:path';
 
-import { RECEIPT_FORMATS_LABEL, RECEIPT_PATTERNS } from '../../../core/lib/receipts.ts';
+import { RECEIPT_FORMATS_LABEL, RECEIPT_SUFFIXES } from '../../../core/lib/receipts.ts';
 import { runAction } from '../../../core/commands/catalog/run.ts';
 import type { DmsDocument } from '../../../core/presenters/belege.ts';
 import type { AppEntity } from '../entities.ts';
 import { reads } from '../read/index.ts';
 import { _, _n, fmt } from '../i18n.ts';
 import { errorText } from '../error-text.ts';
+import { type ChosenFile, chosenFile } from './chosen-file.ts';
 import { pickFiles } from './datei-waehlen.ts';
 
 export interface UploadOutcome {
@@ -38,14 +36,10 @@ export interface UploadOutcome {
 }
 
 /** A file on its way into the DMS. */
-export interface ReceiptFile {
-    filename: string;
-    read(): Uint8Array;
+export interface ReceiptFile extends ChosenFile {
     /** Its text, when it was read already. */
     text?: string;
 }
-
-const fromDisk = (path: string): ReceiptFile => ({ filename: basename(path), read: () => readFileSync(path) });
 
 /**
  * Pick one or more receipts and store them.
@@ -63,8 +57,11 @@ export async function pickAndStoreReceipts(
     year: number,
     opts: { linkTxId?: string } = {},
 ): Promise<UploadOutcome | null> {
-    const paths = await pickReceiptFiles(parent);
-    return paths.length === 0 ? null : storeReceipts(paths.map(fromDisk), entity, year, opts); // none = cancelled
+    const files = await pickFiles(parent, _('Add receipt(s)'), {
+        name: fmt(_('Receipts ({formats})'), { formats: RECEIPT_FORMATS_LABEL }),
+        suffixes: RECEIPT_SUFFIXES,
+    });
+    return files.length === 0 ? null : storeReceipts(files, entity, year, opts); // none = cancelled
 }
 
 export async function storeReceipts(
@@ -81,7 +78,7 @@ export async function storeReceipts(
                 'store_receipt',
                 {
                     entityId: entity.id,
-                    bytes: read(),
+                    bytes: await read(),
                     filename,
                     viewYear: year,
                     linkTxId: opts.linkTxId,
@@ -118,34 +115,13 @@ export function acceptDroppedReceipts(
     target.connect('leave', () => onHover(false));
     target.connect('drop', (_target, value) => {
         onHover(false);
-        const files = droppedFiles((value as unknown as Gdk.FileList).get_files());
-        if (files.paths.length + files.failed.length === 0) return false;
-        onDrop(async (entity, year) => {
-            const outcome = await storeReceipts(files.paths.map(fromDisk), entity, year);
-            return { ...outcome, failed: [...files.failed, ...outcome.failed] };
-        });
+        const files = (value as unknown as Gdk.FileList).get_files().map(chosenFile);
+        if (files.length === 0) return false;
+        onDrop((entity, year) => storeReceipts(files, entity, year));
         return true;
     });
     widget.add_controller(target);
     return target;
-}
-
-/** The local paths behind dropped files. One that is only reachable over the network has none. */
-function droppedFiles(files: readonly Gio.File[]): { paths: string[]; failed: UploadOutcome['failed'] } {
-    const paths: string[] = [];
-    const failed: UploadOutcome['failed'] = [];
-    for (const file of files) {
-        const path = file.get_path();
-        if (path) paths.push(path);
-        else failed.push({ filename: file.get_basename() ?? file.get_uri(), reason: _('This is not a local file.') });
-    }
-    return { paths, failed };
-}
-
-async function pickReceiptFiles(parent: Gtk.Window): Promise<string[]> {
-    const filter = new Gtk.FileFilter({ name: fmt(_('Receipts ({formats})'), { formats: RECEIPT_FORMATS_LABEL }) });
-    for (const pattern of RECEIPT_PATTERNS) filter.add_pattern(pattern);
-    return pickFiles(parent, _('Add receipt(s)'), filter);
 }
 
 /** One line summarising an upload, for a toast. */

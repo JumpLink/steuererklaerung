@@ -21,7 +21,7 @@ import Template from './buchung-detail-inhalt.blp?template';
 import { showNote } from './herleitung-row.ts';
 import { herkunftNote } from './herkunft-note.ts';
 import { BhTextRow } from './text-row.ts';
-import { currentOperator } from './util.ts';
+import { currentOperator } from '../operator.ts';
 import './wert-row.ts';
 import type { BhWertRow } from './wert-row.ts';
 

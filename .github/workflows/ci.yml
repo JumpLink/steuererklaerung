@@ -508,11 +508,6 @@ jobs:
           gjsify install --os darwin --cpu arm64 --immutable
           cd app && dev/with-koffi.sh darwin arm64 gjsify ship darwin --arch arm64 --skip-build --target macos-app-zip
 
-      - name: Ship macOS (x64)
-        run: |
-          gjsify install --os darwin --cpu x64 --immutable
-          cd app && dev/with-koffi.sh darwin x64 gjsify ship darwin --arch x64 --skip-build --target macos-app-zip
-
       - name: Ship Windows (x64)
         run: |
           gjsify install --os win32 --cpu x64 --immutable
@@ -527,7 +522,6 @@ jobs:
           version=$(node -p "require('$GITHUB_WORKSPACE/app/package.json').version")
           for f in \
             "steuererklaerung-${version}-1.macos.arm64.zip" \
-            "steuererklaerung-${version}-1.macos.x86_64.zip" \
             "steuererklaerung-${version}-1.windows.x64.zip" \
             "steuererklaerung-${version}-1.x64.msi"; do
             [ -s "$f" ] || { echo "::error::missing or empty artifact: $f"; exit 1; }
@@ -550,7 +544,6 @@ jobs:
           }
           check "steuererklaerung-${version}-1.windows.x64.zip" koffi-win32-x64
           check "steuererklaerung-${version}-1.macos.arm64.zip" koffi-darwin-arm64
-          check "steuererklaerung-${version}-1.macos.x86_64.zip" koffi-darwin-x64
 
       # `gjsify ship` writes the package even when it could not fetch the GTK closure. Up to 0.1.6
       # every macOS and Windows package shipped without one and started only where Homebrew had GTK
@@ -562,8 +555,7 @@ jobs:
           version=$(node -p "require('$GITHUB_WORKSPACE/app/package.json').version")
           for zip in \
             "steuererklaerung-${version}-1.windows.x64.zip" \
-            "steuererklaerung-${version}-1.macos.arm64.zip" \
-            "steuererklaerung-${version}-1.macos.x86_64.zip"; do
+            "steuererklaerung-${version}-1.macos.arm64.zip"; do
             unzip -Z1 "$zip" | grep -qE '/gtk/(lib|bin)/(lib)?gtk-4[^/]*\.(dylib|dll)$' \
               || { echo "::error::$zip carries no GTK closure"; exit 1; }
             unzip -Z1 "$zip" | grep -q '/gtk/share/icons/Adwaita/index.theme' \

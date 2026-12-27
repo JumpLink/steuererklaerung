@@ -25,26 +25,6 @@ on the phone and is tested there in CI, and the app opens the desktop's window w
 The goal: `steuer web` serves the desktop's window, built for the browser from the same Blueprint templates
 and the same TypeScript, with as little code of its own as possible. Today `frontends/web/client` has its
 own views (about 8500 lines). GTK and Adwaita come from `@gjsify/adwaita-web`; what is missing there is added
-in gjsify, not here.
-
-Measured on 2026-12-26: all 33 templates build for the browser. The window does not yet, for two reasons:
-gjsify lacks some members (`Gtk.Align`, `Pango`), and many views call the core directly, which needs files
-and SQLite. The core stays on the server.
-
-1. **One way to the core.** Every view reads through `read/` and writes through `runAction`. Pure functions
-   (formats, texts, sums) may still be called directly. This is the desktop's own code, so desktop and
-   Android get it too. A test keeps new direct calls out.
-2. **The browser's transport.** The same reads and actions over the server's address and session token.
-   Only the listed reads and the catalogue's actions can be reached, never a function by its name.
-3. **The window in the browser.** Files for what a browser cannot do (camera on GStreamer, helper
-   processes, restart) are replaced as on Android.
-4. **The old client goes**, once every view of it has its counterpart, in the same pull request.
-
-## The web version on the shared code
-
-The goal: `steuer web` serves the desktop's window, built for the browser from the same Blueprint templates
-and the same TypeScript, with as little code of its own as possible. Today `frontends/web/client` has its
-own views (about 8500 lines). GTK and Adwaita come from `@gjsify/adwaita-web`; what is missing there is added
 in gjsify, not here. The core stays on the server: no view needs it in its process any more, and
 `frontends/web/window` carries the reads and actions of the window over HTTP.
 
@@ -53,7 +33,7 @@ in gjsify, not here. The core stays on the server: no view needs it in its proce
    have no way from a browser yet; which of them get one is the owner's decision.
 2. **The old client goes**, once every view of it has its counterpart, in the same pull request.
 
-## 2. Sync between instances (#293)
+## 3. Sync between instances (#293)
 
 The roles, joining, writing from a copy and the desktop app are done; the ADR describes them.
 

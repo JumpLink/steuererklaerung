@@ -106,7 +106,7 @@ template $BhKontoKarte: Gtk.Box {
 
             Gtk.Button {
               height-request: 48;
-              sensitive: bind sync.sensitive;
+              sensitive: bind sync_button.sensitive;
               clicked => $_onSync();
 
               styles [
@@ -159,7 +159,7 @@ template $BhKontoKarte: Gtk.Box {
     Gtk.Box actions {
       spacing: 8;
 
-      Gtk.Button sync {
+      Gtk.Button sync_button {
         label: _("Sync");
         hexpand: true;
         valign: center;

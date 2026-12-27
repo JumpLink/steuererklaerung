@@ -122,7 +122,7 @@ export class BhBwaMatrix extends Adw.Bin {
         writeValues(this._months, bwa, 0);
         const current = bwaDefaultMonth(bwa.months);
         const chips = bwa.months.map((m) => ({ key: m, label: monthName(m) }));
-        this._chips.fill(chips, current, (m) => this.scrollTo(m));
+        this._chips.fill(chips, current, (m) => this.scrollToMonth(m));
         // The table opens on the current month instead of January.
         this.scrollOnceShown(current);
     }
@@ -138,7 +138,7 @@ export class BhBwaMatrix extends Adw.Bin {
                 if (this.bwa !== bwa || !this.narrow) return GLib.SOURCE_REMOVE;
                 const adjustment = this._scroller.get_hadjustment();
                 if (adjustment.get_page_size() <= 0 || this._months.get_width() <= 0) return GLib.SOURCE_CONTINUE;
-                this.scrollTo(month);
+                this.scrollToMonth(month);
                 return GLib.SOURCE_REMOVE;
             });
         };
@@ -149,7 +149,7 @@ export class BhBwaMatrix extends Adw.Bin {
         });
     }
 
-    private scrollTo(month: number): void {
+    private scrollToMonth(month: number): void {
         const months = this.bwa?.months ?? [];
         const index = months.indexOf(month);
         if (index < 0) return;

@@ -34,7 +34,7 @@ import { TOUCH_TARGET } from '../widgets/phone-rules.ts';
 import { BhAmountRow } from './amount-row.ts';
 import { confirmDialog, errorDialog } from './dialogs.ts';
 import { BhOffeneZeitRow } from './offene-zeit-row.ts';
-import { GroupRows, LoadToken, loadIntoStack } from './util.ts';
+import { onGone, GroupRows, LoadToken, loadIntoStack } from './util.ts';
 import { BhZeitProjektDialog } from './zeit-projekt-dialog.ts';
 import { BhZeitRechnungDialog } from './zeit-rechnung-dialog.ts';
 import { BhZeitRow } from './zeit-row.ts';
@@ -118,7 +118,7 @@ export class BhZeitenView extends Adw.Bin {
         onNarrow(this, (narrow) => {
             this._start_button.set_size_request(narrow ? TOUCH_TARGET : -1, narrow ? TOUCH_TARGET : -1);
         });
-        this.connect('destroy', () => this.stopTick());
+        onGone(this, () => this.stopTick());
     }
 
     private get narrow(): boolean {

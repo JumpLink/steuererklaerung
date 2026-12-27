@@ -8,7 +8,6 @@
 
 import Adw from '@girs/adw-1';
 import Gtk from '@girs/gtk-4.0';
-import Gio from '@girs/gio-2.0';
 import GLib from '@girs/glib-2.0';
 import { showToast } from '../toast.ts';
 import { isDmsUnsupported, isManifestMissing, isPaperlessSetupRequired } from '../../../core/lib/errors.ts';
@@ -19,51 +18,9 @@ import { middleEllipsis } from '../widgets/phone-rules.ts';
 import { _, _p, fmt } from '../i18n.ts';
 import { errorText } from '../error-text.ts';
 
-import { errorDialog } from './dialogs.ts';
 import { markup } from './markup.ts';
 import { BhAbhilfeKnopf } from './abhilfe-knopf.ts';
 export { markup };
-
-/**
- * Who is operating this app — recorded as the author of a decision that the store keeps forever
- * (a sign-off's `signedBy`, a manual reclassification's `decidedBy`).
- *
- * A desktop app has exactly one person in front of it, so the desktop session IS the answer; the
- * CLI asks for it explicitly (`--by`) because a script has no such person. It used to be a
- * compiled-in first name, which stamped one developer's name onto every user's audit trail.
- */
-export function currentOperator(): string {
-    return GLib.get_real_name() || GLib.get_user_name() || 'unbekannt';
-}
-
-/**
- * Save already-rendered bytes (a PDF, an XML) where the person chooses. The content goes to the chosen file
- * directly and not as a copy of a local one: on a phone the destination is a document without a path.
- */
-export function saveFileViaDialog(widget: Gtk.Widget, filename: string, bytes: Uint8Array, what: string): void {
-    const dialog = new Gtk.FileDialog({ initialName: filename });
-    const failed = (err: unknown): void => {
-        if (err instanceof GLib.Error && err.matches(Gtk.DialogError, Gtk.DialogError.DISMISSED)) return;
-        void errorDialog(widget, _('Could not save'), errorText(err));
-    };
-    dialog.save(widget.get_root() as Gtk.Window | null, null, (_dialog, chosen) => {
-        try {
-            const file = dialog.save_finish(chosen);
-            if (!file) return;
-            const flags = Gio.FileCreateFlags.REPLACE_DESTINATION;
-            file.replace_contents_bytes_async(new GLib.Bytes(bytes), null, false, flags, null, (_file, written) => {
-                try {
-                    file.replace_contents_finish(written);
-                    showToast(fmt(_('{what} saved'), { what }));
-                } catch (err) {
-                    failed(err);
-                }
-            });
-        } catch (err) {
-            failed(err);
-        }
-    });
-}
 
 /** Month abbreviations, 1-based (index 0 unused) so `MONTHS[isoMonth]` reads directly — translated, unlike
  * the kernel's German list in `core/lib/format.ts`, which CLI and MCP output keep using. */
@@ -387,4 +344,11 @@ export function applyRemedy(page: Adw.StatusPage, err: unknown, retry?: () => vo
         ? { label: action.label, run: () => action.run(page) }
         : retry && { label: _('Try again'), run: retry };
     page.set_child(way ? new BhAbhilfeKnopf(way.label, way.run) : null);
+}
+
+/** Call `stop` when `widget` is taken out of its window, for what would otherwise run on without it. */
+export function onGone(widget: Gtk.Widget, stop: () => void): void {
+    widget.connect('notify::root', () => {
+        if (!widget.get_root()) stop();
+    });
 }
