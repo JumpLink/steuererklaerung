@@ -25,14 +25,8 @@
         "core/devices/index.ts",
         "core/vault/index.ts"
     ],
-    "frontends/desktop/entities.ts": [
-        "core/presenters/workspace.ts"
-    ],
     "frontends/desktop/icons.ts": [
         "core/lib/icons-dir.ts"
-    ],
-    "frontends/desktop/last-section.ts": [
-        "core/config/user-settings.ts"
     ],
     "frontends/desktop/lotsman-panel.ts": [
         "core/actions/assistant/lotsman-embed.ts",
@@ -80,30 +74,5 @@
     "frontends/desktop/views/scan-scanner-page.ts": [
         "core/clients/escl/index.ts",
         "core/lib/logger.ts"
-    ],
-    "frontends/desktop/views/setup-assistant.ts": [
-        "@steuererklaerung/store",
-        "core/actions/entities.ts",
-        "core/actions/entity-setup.ts",
-        "core/actions/transactions.ts",
-        "core/config/index.ts"
-    ],
-    "frontends/desktop/views/welcome.ts": [
-        "core/config/demo.ts",
-        "core/config/index.ts",
-        "core/config/user-settings.ts",
-        "core/paths.ts"
-    ],
-    "frontends/desktop/widgets/glossary-help.ts": [
-        "core/config/index.ts"
-    ],
-    "frontends/desktop/window.ts": [
-        "core/actions/assistant/lotsman-embed.ts",
-        "core/actions/entities.ts",
-        "core/config/demo.ts",
-        "core/config/index.ts",
-        "core/config/user-settings.ts",
-        "core/vault/manage.ts",
-        "core/vault/state.ts"
     ]
 }

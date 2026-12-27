@@ -19,24 +19,21 @@
  * is still missing instead, and the menu reopens the welcome at any time.
  */
 
-import { mkdirSync } from 'node:fs';
-import { dirname } from 'node:path';
-
 import Adw from '@girs/adw-1';
-import Gio from '@girs/gio-2.0';
 import GObject from '@girs/gobject-2.0';
 import Gtk from '@girs/gtk-4.0';
 
-import { demoAvailable, isDemoMode } from '../../../core/config/demo.ts';
-import { assistantOffered, getManifestPath } from '../../../core/config/index.ts';
-import { loadUserSettings } from '../../../core/config/user-settings.ts';
+import { assistantOffered } from '../../../core/config/assistant-offered.ts';
 import { runAction } from '../../../core/commands/catalog/run.ts';
-import { defaultManifestPath } from '../../../core/paths.ts';
 import { ISSUES_URL } from '../constants.ts';
+import { appState } from '../data/app-state.ts';
+import { errorText } from '../error-text.ts';
+import { showToast } from '../toast.ts';
 import { assistantPrivacyShort } from './assistant-privacy.ts';
 import { BhAssistentDatenschutzDialog } from './assistent-datenschutz-dialog.ts';
-import { _, fmt } from '../i18n.ts';
+import { _ } from '../i18n.ts';
 import { onNarrow } from '../widgets/narrow.ts';
+import { openFolderOf, windowOf } from './datei-oeffnen.ts';
 import { markup } from './util.ts';
 import Template from './welcome.blp';
 
@@ -74,8 +71,6 @@ export class BhWelcome extends Adw.Dialog {
     declare private _finish_button: Gtk.Button;
 
     private choice: WelcomeChoice = 'own';
-    /** Where an existing configuration belongs — the one path the app reads in own-data mode. */
-    private readonly manifestPath: string;
     private readonly onFinish: (choice: WelcomeChoice) => void;
     private readonly onLater?: () => void;
 
@@ -87,12 +82,9 @@ export class BhWelcome extends Adw.Dialog {
         super();
         this.onFinish = onFinish;
         this.onLater = onLater;
-        // In demo mode getManifestPath() names the demo workspace, which is not where a person's
-        // own file goes.
-        this.manifestPath = isDemoMode() ? defaultManifestPath() : getManifestPath();
-        this._location_row.set_subtitle(markup(this.manifestPath));
+        const { ownManifestPath, demoAvailable: hasDemo, assistant } = appState();
+        this._location_row.set_subtitle(markup(ownManifestPath));
 
-        const hasDemo = demoAvailable();
         this._demo_row.set_sensitive(hasDemo);
         this._demo_row.set_subtitle(
             hasDemo
@@ -110,7 +102,7 @@ export class BhWelcome extends Adw.Dialog {
             )}\n\n${assistantPrivacyShort()}`,
         );
         // Opt-in: an answer given before counts, otherwise the switch starts off.
-        this._ai_row.set_active(loadUserSettings().aiAssistant ?? false);
+        this._ai_row.set_active(assistant.answer);
 
         // The whole sheet on a phone, not the height of the content: the page about the AI assistant asks for a
         // consent, and what it says about the data has to be readable beside the switch.
@@ -176,7 +168,7 @@ export class BhWelcome extends Adw.Dialog {
     // ── What the buttons do ───────────────────────────────────────────────────────────────────
 
     private _onReport(): void {
-        new Gtk.UriLauncher({ uri: ISSUES_URL }).launch(this.window(), null, () => {});
+        new Gtk.UriLauncher({ uri: ISSUES_URL }).launch(windowOf(this), null, () => {});
     }
 
     private _onPrivacy(): void {
@@ -184,47 +176,46 @@ export class BhWelcome extends Adw.Dialog {
     }
 
     private _onOpenFolder(): void {
-        const dir = dirname(this.manifestPath);
-        try {
-            // The XDG config folder does not exist on a fresh system; an empty one is harmless and
-            // gives the file manager something to show.
-            mkdirSync(dir, { recursive: true, mode: 0o700 });
-            new Gtk.FileLauncher({ file: Gio.File.new_for_path(dir) }).launch(this.window(), null, () => {});
-        } catch (err) {
-            console.error(`[welcome] ${fmt(_('Could not open {dir}'), { dir })}: ${String(err)}`);
-        }
+        openFolderOf(this, appState().ownManifestPath);
     }
 
     private _onFinish(): void {
-        void runAction(
-            'patch_user_settings',
-            {
-                patch: {
-                    welcomeCompleted: true,
-                    // Never written when the build does not offer the assistant: an existing `true` stays
-                    // as the person left it and takes effect again the day it is offered.
-                    // Nor when the person took a way that does not pass the AI page.
-                    ...(assistantOffered() && this.choice !== 'existing' && this.choice !== 'device'
-                        ? { aiAssistant: this._ai_row.get_active() }
-                        : {}),
-                },
-            },
-            { origin: 'desktop' },
-        );
+        void this.finish();
+    }
+
+    /** The window reads the settings next, so it hears of the choice when they are written. */
+    private async finish(): Promise<void> {
+        this.set_sensitive(false);
+        await this.remember({
+            welcomeCompleted: true,
+            // Never written when the build does not offer the assistant: an existing `true` stays
+            // as the person left it and takes effect again the day it is offered.
+            // Nor when the person took a way that does not pass the AI page.
+            ...(assistantOffered() && this.choice !== 'existing' && this.choice !== 'device'
+                ? { aiAssistant: this._ai_row.get_active() }
+                : {}),
+        });
         this.close();
         this.onFinish(this.choice);
     }
 
     private _onLater(): void {
-        if (!loadUserSettings().welcomeCompleted) {
-            void runAction('patch_user_settings', { patch: { welcomeDeferred: true } }, { origin: 'desktop' });
-        }
+        void this.putOff();
+    }
+
+    private async putOff(): Promise<void> {
+        this.set_sensitive(false);
+        if (!appState().welcome.completed) await this.remember({ welcomeDeferred: true });
         this.close();
         this.onLater?.();
     }
 
-    private window(): Gtk.Window | null {
-        const root = this.get_root();
-        return root instanceof Gtk.Window ? root : null;
+    /** Settings that cannot be written must not keep the person in here. */
+    private async remember(patch: Record<string, unknown>): Promise<void> {
+        try {
+            await runAction('patch_user_settings', { patch }, { origin: 'desktop' });
+        } catch (err) {
+            showToast(errorText(err), 6);
+        }
     }
 }

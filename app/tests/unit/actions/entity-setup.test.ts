@@ -20,12 +20,11 @@ import { assignAccount } from '../../../src/core/actions/entities.ts';
 import {
     accountOwner,
     applyEntitySetup,
-    entitySetupPages,
     entitySetupSections,
     freeEntityId,
-    newEntitySetupDraft,
-    nextEntitySetupPage,
+    sharedPaperless,
 } from '../../../src/core/actions/entity-setup.ts';
+import { entitySetupPages, newEntitySetupDraft, nextEntitySetupPage } from '../../../src/core/lib/entity-setup.ts';
 import { runAction } from '../../../src/core/commands/catalog/run.ts';
 import { loadManifest } from '../../../src/core/config/index.ts';
 import { writeManifestFixture } from '../../helpers/manifest-fixture.ts';
@@ -99,7 +98,7 @@ export default async () => {
         });
 
         await it('preselects the Paperless instance the other entities use', async () => {
-            const draft = newEntitySetupDraft(loadManifest(path));
+            const draft = newEntitySetupDraft(sharedPaperless(loadManifest(path)));
             expect(draft.dms).toBe('paperless');
             expect(draft.paperlessUrl).toBe('https://paperless.example');
             expect(draft.dmsFrom).toBe('muster');
@@ -133,7 +132,7 @@ export default async () => {
         await it('maps every answer onto an existing field', async () => {
             const manifest = loadManifest(path);
             const business = {
-                ...newEntitySetupDraft(manifest, 'einzelunternehmen'),
+                ...newEntitySetupDraft(sharedPaperless(manifest), 'einzelunternehmen'),
                 name: 'Muster',
                 taxNumber: ' 11/222/33333 ',
                 kleinunternehmer: true,
@@ -185,7 +184,11 @@ export default async () => {
         await it('leaves the manifest byte-identical when the run is cancelled', async () => {
             const before = readFileSync(path);
             const manifest = loadManifest(path);
-            const draft = { ...newEntitySetupDraft(manifest, 'gbr'), name: 'Abgebrochen', taxNumber: '11/222/33333' };
+            const draft = {
+                ...newEntitySetupDraft(sharedPaperless(manifest), 'gbr'),
+                name: 'Abgebrochen',
+                taxNumber: '11/222/33333',
+            };
             draft.accounts = ['camt:DE89370400440532013000'];
             entitySetupSections(draft, freeEntityId(draft.name, manifest), manifest);
             accountOwner(manifest, 'camt:DE89370400440532013000');
@@ -195,7 +198,7 @@ export default async () => {
 
         await it('adds the entity in one write and moves exact account keys', async () => {
             const draft = {
-                ...newEntitySetupDraft(loadManifest(path), 'privat'),
+                ...newEntitySetupDraft(sharedPaperless(loadManifest(path)), 'privat'),
                 name: 'Privat',
                 veranlagung: 'einzel' as const,
                 accounts: ['camt:DE89370400440532013000', 'qonto:123'],

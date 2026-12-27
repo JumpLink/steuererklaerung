@@ -5,7 +5,7 @@
  * the widget's, the same as in Lotsman's own window. This file adds what belongs to this app: which tools an
  * agent has and in whose words they are asked about, the conversations dialog, and the end of the process.
  *
- * **Nothing happens until {@link BhLotsmanPanel.build} is called, and it takes a plan.** Every decision (is the
+ * **Nothing happens until {@link openLotsmanPanel} is called, and it needs a plan.** Every decision (is the
  * assistant on, where may it write, which server does it get, what does the gate refuse) is in
  * `core/actions/assistant/lotsman-embed.ts` and testable without a display.
  *
@@ -31,11 +31,14 @@ import { EmbeddedChat, initWidgetI18n, type PermissionQuestion } from '@lotsman/
 import {
     assistantGateAnswer,
     ensureLotsmanDataRoot,
+    lotsmanEmbedPlan,
     type LotsmanEmbedPlan,
 } from '../../core/actions/assistant/lotsman-embed.ts';
 import { assistantToolWords, wordsForWrite } from '../../core/actions/assistant/tool-words.ts';
+import { registerCatalogToolTiersForAllGroups } from '../mcp/catalog-registry.ts';
 import { errorText } from './error-text.ts';
 import { _, catalogueDir, fmt } from './i18n.ts';
+import { currentMcpInstallation } from './self-launch.ts';
 import { showToast } from './toast.ts';
 import { BhAssistentDatenschutzDialog } from './views/assistent-datenschutz-dialog.ts';
 import { BhGespraecheDialog } from './views/gespraeche-dialog.ts';
@@ -43,6 +46,23 @@ import Template from './lotsman-panel.blp';
 
 // The chat speaks the domain `lotsman`; its catalogue lies beside ours.
 initWidgetI18n(catalogueDir());
+
+/** The pane, if the person said yes to the assistant and did not choose the old engine; otherwise null. */
+export function openLotsmanPanel(): BhLotsmanPanel | null {
+    // The chat asks by tier, and the tiers come from the catalog's own flags.
+    registerCatalogToolTiersForAllGroups();
+    const plan = lotsmanEmbedPlan({ installation: currentMcpInstallation() });
+    if (!plan) return null;
+    const panel = new BhLotsmanPanel();
+    try {
+        panel.build(plan);
+    } catch (err) {
+        // A pane that cannot be built must not take the window with it: the app's actual job is the tax return.
+        console.error(`[app] assistant: ${err}`);
+        panel.showProblem(err);
+    }
+    return panel;
+}
 
 export class BhLotsmanPanel extends Gtk.Box {
     /** Called by the window to hide the panel (the header toggle owns the state). */

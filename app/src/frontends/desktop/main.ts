@@ -25,7 +25,10 @@ import 'dotenv/config';
 import Gtk from '@girs/gtk-4.0';
 import { AdwaitaApp, runApplication } from '@gjsify/adwaita-app';
 import { supportPath } from '@gjsify/distribution';
+import { useAppState } from './data/app-state.ts';
 import { readClient } from './read/index.ts';
+import { appStateQuery } from './read/queries.ts';
+import { guard } from './worker/reply.ts';
 import { installMigrationBackup } from '../../core/actions/backup.ts';
 import { runConfiguredBackup } from '../../core/actions/backup-encrypted.ts';
 import { blockingEncryptedBackup } from './blocking-backup.ts';
@@ -36,6 +39,7 @@ import { applyPathEnv } from '../../core/paths.ts';
 import { installJoinBackup } from '../../core/vault/manage.ts';
 import { guardStore } from '../../core/vault/state.ts';
 import { ensureDemoSeeded } from '../../core/actions/demo-seed.ts';
+import { loadWorkspace } from '../../core/presenters/app-state.ts';
 import { runCli } from '../cli/main.ts';
 import { runInstanceChild } from '../instance-child.ts';
 import { BACKUP_RESULT_PREFIX, runBackupInBackground } from './background-backup.ts';
@@ -123,6 +127,9 @@ if (mode === 'cli') {
     // Populate the demo workspace (invoices/contacts/Belege) on first run so the app
     // isn't empty out of the box. No-op outside demo mode and when already seeded.
     await ensureDemoSeeded();
+    // The two things the window needs before it can show anything. Read here, while nobody waits for a page.
+    useAppState(await appStateQuery());
+    const workspace = await guard(async () => loadWorkspace());
 
     const about = {
         applicationName: APP_NAME,
@@ -163,7 +170,7 @@ if (mode === 'cli') {
             readClient()
                 .call(async (api) => ({ ok: true, value: await api.ping() }))
                 .catch(() => undefined); // a dead worker surfaces on the first real page load
-            return new MainWindow(app);
+            return new MainWindow(app, workspace);
         },
     });
     // runApplication, not runAdwaitaApp: that convenience wrapper hands the raw command line to

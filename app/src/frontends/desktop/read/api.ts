@@ -6,9 +6,9 @@
 import { createPresenterSession, type PresenterSession } from '../../../core/presenters/session.ts';
 import { guard } from '../worker/reply.ts';
 import type { ReadApi } from './protocol.ts';
-import { queries } from './queries.ts';
+import { needsSession, queries } from './queries.ts';
 
-type Query = (session: PresenterSession, ...args: unknown[]) => unknown;
+type Query = (session: PresenterSession | undefined, ...args: unknown[]) => unknown;
 
 /** Everything the pages may ask for, answered from one presenter session of its own. */
 export function createReadApi(): ReadApi {
@@ -16,7 +16,7 @@ export function createReadApi(): ReadApi {
     const sess = (): PresenterSession => (session ??= createPresenterSession());
     const answers = Object.entries(queries).map(([name, query]) => [
         name,
-        (...args: unknown[]) => guard(async () => (query as Query)(sess(), ...args)),
+        (...args: unknown[]) => guard(async () => (query as Query)(needsSession(query) ? sess() : undefined, ...args)),
     ]);
 
     return {

@@ -1,9 +1,5 @@
 /**
- * The setup assistant's model — which pages a run shows, what it collected, and the one write.
- *
- * Two modes share the same pages. The FIRST RUN still says where the files will land and asks for a
- * name; a NEW ENTITY added to an existing workspace skips that, starts at the choice between private
- * and business, and then asks only what fits the choice.
+ * What the setup assistant collected (`core/lib/entity-setup.ts`) as an entity, and the one write.
  *
  * Every question maps onto a field the manifest already has — nothing here invents one:
  *
@@ -16,8 +12,8 @@
  *   · Bankkonten          → `accounts`, as exact account keys
  *   · Belege              → `dms`
  *
- * The page logic is pure so it can be tested without a display, and {@link applyEntitySetup} is the
- * only function that writes — a run that is cancelled never reaches it, so the disk stays as it was.
+ * {@link applyEntitySetup} is the only function that writes — a run that is cancelled never reaches it,
+ * so the disk stays as it was.
  */
 
 import { entityIdAliases } from '@steuererklaerung/store';
@@ -30,97 +26,19 @@ import {
     manifestExists,
     matchAccount,
     slugFromName,
-    type TaxModuleId,
 } from '../config/index.ts';
+import { type EntitySetupDraft, isBusinessKind, type SharedPaperless } from '../lib/entity-setup.ts';
 import { addEntity, assertAccountsMovable, initWorkspace } from './entities.ts';
-
-export type EntitySetupMode = 'first-run' | 'new-entity';
-export type EntitySetupKind = 'einzelunternehmen' | 'gbr' | 'privat';
-
-/** The pages, in order. `welcome` and `entity` are first-run only; `kind` onward is the new-entity path. */
-export type EntitySetupPage = 'welcome' | 'entity' | 'kind' | 'business' | 'private' | 'accounts' | 'dms' | 'finish';
-
-/** What a run collected. `undefined` on an optional question means "later": nothing is written for it. */
-export interface EntitySetupDraft {
-    name: string;
-    /** Unset = derived from the name; the app never asks for it. */
-    id?: string;
-    kind: EntitySetupKind;
-    taxNumber: string;
-    /** Business only. */
-    kleinunternehmer?: boolean;
-    /** Business only. `none` = the Finanzamt released it from Voranmeldungen (§18 Abs. 2 S. 3 UStG). */
-    ustCadence?: 'month' | 'quarter' | 'none';
-    /** Business only: a granted Dauerfristverlängerung (§§46–48 UStDV). */
-    dauerfrist?: boolean;
-    /** Private only. */
-    veranlagung?: 'einzel' | 'splitting';
-    /** Exact account keys to route to the new entity. */
-    accounts: string[];
-    dms: 'builtin' | 'paperless';
-    paperlessUrl: string;
-    /** Blank keeps the token of {@link EntitySetupDraft.dmsFrom}, if any. */
-    paperlessToken: string;
-    /** The entity whose Paperless setup was preselected; its token is reused when none is typed. */
-    dmsFrom?: string;
-    /** ISO country; unset = Germany (ADR 0001). */
-    country?: string;
-    /** The German tax features; unset = the country's own module. */
-    taxModule?: TaxModuleId;
-}
-
-/** Whether a kind is a business (ELSTER section, USt questions) rather than a private household. */
-export function isBusinessKind(kind: EntitySetupKind): boolean {
-    return kind !== 'privat';
-}
-
-/**
- * The pages a run shows. The first-run path is unchanged; the new-entity path depends on the kind,
- * which is why the UI asks this again after the kind page.
- */
-export function entitySetupPages(mode: EntitySetupMode, kind: EntitySetupKind): EntitySetupPage[] {
-    if (mode === 'first-run') return ['welcome', 'entity', 'dms', 'finish'];
-    return ['kind', isBusinessKind(kind) ? 'business' : 'private', 'accounts', 'dms', 'finish'];
-}
-
-/** The page after `current`, or null on the last one. */
-export function nextEntitySetupPage(
-    mode: EntitySetupMode,
-    kind: EntitySetupKind,
-    current: EntitySetupPage,
-): EntitySetupPage | null {
-    const pages = entitySetupPages(mode, kind);
-    const i = pages.indexOf(current);
-    return i >= 0 && i < pages.length - 1 ? pages[i + 1] : null;
-}
 
 /**
  * The Paperless instance the workspace already uses, so a further entity starts with it preselected.
  * The first entity with a Paperless URL wins; the token never leaves this module.
  */
-export function sharedPaperless(manifest: Manifest | null): { entityId: string; url: string } | null {
+export function sharedPaperless(manifest: Manifest | null): SharedPaperless | null {
     for (const e of manifest?.entities ?? []) {
         if (e.dms?.type === 'paperless' && e.dms.paperless?.url) return { entityId: e.id, url: e.dms.paperless.url };
     }
     return null;
-}
-
-/** A fresh draft. A workspace that already uses Paperless preselects it. */
-export function newEntitySetupDraft(
-    manifest: Manifest | null,
-    kind: EntitySetupKind = 'einzelunternehmen',
-): EntitySetupDraft {
-    const shared = sharedPaperless(manifest);
-    return {
-        name: '',
-        kind,
-        taxNumber: '',
-        accounts: [],
-        dms: shared ? 'paperless' : 'builtin',
-        paperlessUrl: shared?.url ?? '',
-        paperlessToken: '',
-        dmsFrom: shared?.entityId,
-    };
 }
 
 /**

@@ -3,13 +3,13 @@
  * terminal.
  *
  * Launched from the application menu with no configuration, the app used to invent a pseudo-entity
- * called "Steuererklärung" (`window.ts` → `loadData`) and show every view against it. Nothing about
+ * called "Steuererklärung" (`window.ts` → `showEntity`) and show every view against it. Nothing about
  * that entity exists in a manifest, so every single save failed: the Einstellungen banner said
  * "Kein Manifest … zum Speichern vorhanden", and the only real instruction — run `steuer config
  * migrate` — was a command in a terminal the user was specifically avoiding.
  *
  * The assistant has two modes over the same pages; which pages a mode shows is decided by
- * `entitySetupPages` in `core/actions/entity-setup.ts`, where it is tested without a display.
+ * `entitySetupPages` in `core/lib/entity-setup.ts`, where it is tested without a display.
  *
  *   FIRST RUN — Willkommen (what happens next, and WHERE the files will land: a stranger installing a
  *   tax application deserves to be told where their tax data is going before it goes there) →
@@ -34,21 +34,16 @@ import Adw from '@girs/adw-1';
 import GObject from '@girs/gobject-2.0';
 import Gtk from '@girs/gtk-4.0';
 
-import { getStoreDir } from '@steuererklaerung/store';
 import {
-    accountOwner,
     type EntitySetupDraft,
     type EntitySetupKind,
-    type EntitySetupMode,
     type EntitySetupPage,
     newEntitySetupDraft,
     nextEntitySetupPage,
-} from '../../../core/actions/entity-setup.ts';
+} from '../../../core/lib/entity-setup.ts';
 import { runAction } from '../../../core/commands/catalog/run.ts';
-import { isFirstRun } from '../../../core/actions/entities.ts';
-import { transactionsSummary } from '../../../core/actions/transactions.ts';
-import { getManifestPath, loadManifest, type Manifest } from '../../../core/config/index.ts';
 import { countryOf, OTHER_COUNTRY, taxModuleOf } from '../../../core/countries/index.ts';
+import type { EntitySetupForm } from '../../../core/presenters/entity-setup.ts';
 import { _, fmt } from '../i18n.ts';
 import { errorText } from '../error-text.ts';
 import { onNarrow } from '../widgets/narrow.ts';
@@ -174,9 +169,8 @@ export class BhSetupAssistant extends Adw.Dialog {
     declare private _finish_error: Adw.Banner;
     declare private _finish_button: Gtk.Button;
 
-    private readonly mode: EntitySetupMode;
-    /** The workspace as it was when the assistant opened — read-only; null on the first run. */
-    private readonly manifest: Manifest | null;
+    /** The workspace as it was when the assistant opened. */
+    private readonly form: EntitySetupForm;
     private readonly draft: EntitySetupDraft;
     /** Set once setup succeeded, so the caller knows whether to reload rather than guessing. */
     private completed = false;
@@ -184,12 +178,11 @@ export class BhSetupAssistant extends Adw.Dialog {
     private readonly accounts: Array<{ key: string; row: BhWahlRow }> = [];
     private summaryRows: Adw.ActionRow[] = [];
 
-    constructor(onDone: () => void, narrowSource: Gtk.Widget) {
+    constructor(form: EntitySetupForm, onDone: () => void, narrowSource: Gtk.Widget) {
         super();
+        this.form = form;
         this.onDone = onDone;
-        this.mode = isFirstRun() ? 'first-run' : 'new-entity';
-        this.manifest = this.mode === 'new-entity' ? loadManifest() : null;
-        this.draft = newEntitySetupDraft(this.manifest, this.mode === 'new-entity' ? 'privat' : 'einzelunternehmen');
+        this.draft = newEntitySetupDraft(form.paperless, this.mode === 'new-entity' ? 'privat' : 'einzelunternehmen');
         this.set_title(this.mode === 'first-run' ? _('Setup') : _('New entity'));
         phoneSizeDialog(this, 620, narrowSource);
         onNarrow(
@@ -201,11 +194,8 @@ export class BhSetupAssistant extends Adw.Dialog {
         );
 
         this._country_group.set_title(markup(_('Country & taxes')));
-        // The ACTUAL destination, not the XDG default: with STEUER_WORKSPACE or TRANSACTIONS_DATA_DIR set, or
-        // a manifest already in the working directory, the write goes somewhere else entirely — and a promise
-        // about the wrong path is worse than no promise.
-        this._config_row.set_subtitle(markup(getManifestPath()));
-        this._store_row.set_subtitle(markup(getStoreDir()));
+        this._config_row.set_subtitle(markup(form.manifestPath));
+        this._store_row.set_subtitle(markup(form.storeDir));
         this._finish_button.set_label(this.mode === 'first-run' ? _('Finish setup') : _('Add entity'));
         this.addAccounts();
 
@@ -233,6 +223,10 @@ export class BhSetupAssistant extends Adw.Dialog {
             this.draft.taxNumber = '11/222/33333';
         }
         return page;
+    }
+
+    private get mode(): EntitySetupForm['mode'] {
+        return this.form.mode;
     }
 
     /** True when the assistant actually wrote a configuration. */
@@ -382,23 +376,13 @@ export class BhSetupAssistant extends Adw.Dialog {
     // ── New entity · Bankkonten ───────────────────────────────────────────────────────────────
 
     private addAccounts(): void {
-        for (const key of this.storeAccountKeys()) {
-            const owner = accountOwner(this.manifest, key);
-            const used = owner ? fmt(_('Currently: {entity}'), { entity: owner.name }) : _('Not assigned');
+        for (const { key, owner } of this.form.accounts) {
+            const used = owner ? fmt(_('Currently: {entity}'), { entity: owner }) : _('Not assigned');
             const row = new BhWahlRow(key, used, false);
             this._accounts_group.add(row);
             this.accounts.push({ key, row });
         }
         this._no_accounts.set_visible(this.accounts.length === 0);
-    }
-
-    /** Every account the store knows. Empty — not an error — when there is no store yet. */
-    private storeAccountKeys(): string[] {
-        try {
-            return transactionsSummary().accounts.map((a) => a.accountKey);
-        } catch {
-            return [];
-        }
     }
 
     private _onAccountsNext(): void {
@@ -492,7 +476,7 @@ export class BhSetupAssistant extends Adw.Dialog {
             );
         }
         lines.push([_('Receipts'), d.dms === 'paperless' ? 'Paperless-ngx' : _('Built-in document management')]);
-        if (this.mode === 'first-run') lines.push([_('Configuration'), getManifestPath()]);
+        if (this.mode === 'first-run') lines.push([_('Configuration'), this.form.manifestPath]);
         return lines;
     }
 
