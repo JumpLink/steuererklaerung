@@ -125,9 +125,9 @@ jobs:
       - name: Build GJS bundle
         run: cd app && gjsify run build:gjs
 
-      # The web client is a separate Vite build; a missing dependency there (@gjsify/app-settings,
-      # stubbed as an optional peer) only surfaced when someone ran the full `build`.
-      - name: Build web client
+      # The window of the app, built for a browser. A module that needs GJS or Node and got into it by an import
+      # shows here.
+      - name: Build the web window
         run: cd app && gjsify run build:web
 
       - name: Assert koffi stays out of the GJS bundle

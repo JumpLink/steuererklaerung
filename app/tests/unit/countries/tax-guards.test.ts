@@ -9,9 +9,8 @@ import { afterEach, beforeEach, describe, expect, it } from '@gjsify/unit';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { TaxModuleOffError, capabilities } from '../../../src/core/countries/index.ts';
+import { TaxModuleOffError } from '../../../src/core/countries/index.ts';
 import { refuseTaxOnlyCall } from '../../../src/frontends/mcp/tax-guard.ts';
-import { taxOffError, type EntityMeta } from '../../../src/frontends/web/routes.ts';
 
 function manifest(gbrTax?: 'none', privatTax?: 'none'): string {
     return JSON.stringify({
@@ -43,21 +42,6 @@ function throwsTaxOff(fn: () => void): boolean {
         return err instanceof TaxModuleOffError;
     }
     return false;
-}
-
-function meta(taxModule: 'de' | 'none'): EntityMeta {
-    return {
-        id: 'gbr',
-        name: 'Muster & Partner GbR',
-        kind: 'gbr',
-        hasElster: taxModule === 'de',
-        hasEst: false,
-        taxModule,
-        capabilities: capabilities({ taxModule }),
-        years: [2025],
-        defaultYear: 2025,
-        accountCount: 0,
-    };
 }
 
 export default async () => {
@@ -123,14 +107,6 @@ export default async () => {
         await it('MCP: an unknown entity id is left to the tool', async () => {
             write('none');
             expect(throwsTaxOff(() => refuseTaxOnlyCall('uste_report', { entityId: 'nope' }))).toBe(false);
-        });
-
-        await it('web: tax routes refuse a tax-off entity, bookkeeping routes do not', async () => {
-            expect(taxOffError(meta('none'), 'uste')).toContain('ausgeschaltet');
-            expect(taxOffError(meta('none'), 'steuerkonto')).toContain('ausgeschaltet');
-            expect(taxOffError(meta('none'), 'euer')).toBe(null);
-            expect(taxOffError(meta('none'), 'transactions')).toBe(null);
-            expect(taxOffError(meta('de'), 'uste')).toBe(null);
         });
     });
 };

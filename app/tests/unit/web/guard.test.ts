@@ -2,7 +2,6 @@ import { describe, it, expect } from '@gjsify/unit';
 import { Hono } from 'hono';
 
 import { ownPagesOnly, refusal } from '../../../src/frontends/web/guard.ts';
-import { JobBoard } from '../../../src/frontends/web/jobs.ts';
 
 const facts = (over: Partial<Parameters<typeof refusal>[0]> = {}) => ({
     method: 'POST',
@@ -63,32 +62,6 @@ export default async () => {
             expect(ran).toBe(0);
             expect((await send('http://127.0.0.1:8787')).status).toBe(200);
             expect(ran).toBe(1);
-        });
-    });
-
-    await describe('JobBoard', async () => {
-        const finished = async (board: JobBoard, id: string) => {
-            for (;;) {
-                const job = board.take(id);
-                if (job?.status !== 'running') return job;
-                await new Promise((res) => setTimeout(res, 1));
-            }
-        };
-
-        await it('hands out the result once', async () => {
-            const board = new JobBoard();
-            const { jobId } = board.start(async () => ({ n: 1 }));
-            expect(board.take(jobId)).toStrictEqual({ status: 'running' });
-            expect(await finished(board, jobId)).toStrictEqual({ status: 'done', result: { n: 1 } });
-            expect(board.take(jobId)).toBe(null);
-        });
-
-        await it('hands out the message of a failure', async () => {
-            const board = new JobBoard();
-            const { jobId } = board.start(async () => {
-                throw new Error('Nicht offen');
-            });
-            expect(await finished(board, jobId)).toStrictEqual({ status: 'error', error: 'Nicht offen' });
         });
     });
 };

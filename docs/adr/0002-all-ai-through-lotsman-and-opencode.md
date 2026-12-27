@@ -138,6 +138,6 @@ shows its no-agent page and a job fails with `no-agent`.
 - **Lotsman is the default engine** (`DEFAULT_AI_ENGINE`), and `LLM_PROVIDER` defaults to `opencode` with it, so the
   chat and the jobs share one login. A choice somebody made before stays.
 - **Conversations are part of the backups**, as decided under "History". The login is not.
-- **Left of step 7:** the old pane (`assistent-panel`), the web chat with `chat.ts` and `chat-agent.ts`, the
+- **Left of step 7:** the old pane (`assistent-panel`) with `chat.ts` and `chat-agent.ts` (the web chat is gone), the
   providers `claude` and `scaleway`, the setting `aiEngine` and the dependency `@anthropic-ai/claude-agent-sdk`.
-  They can go once the web chat has a replacement and nobody needs `LLM_PROVIDER=claude` or `scaleway`.
+  They can go once nobody needs `LLM_PROVIDER=claude` or `scaleway`.

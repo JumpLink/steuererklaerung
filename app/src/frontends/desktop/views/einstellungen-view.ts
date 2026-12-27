@@ -11,7 +11,7 @@ import GLib from '@girs/glib-2.0';
 import GObject from '@girs/gobject-2.0';
 import Gtk from '@girs/gtk-4.0';
 
-import { can } from '../../../core/config/abilities.ts';
+import { can, mayRun } from '../../../core/config/abilities.ts';
 import { isManifestMissing } from '../../../core/lib/errors.ts';
 import type { EntitySettings, MailboxSettings } from '../../../core/presenters/einstellungen.ts';
 import { appSession } from '../data/session.ts';
@@ -128,6 +128,8 @@ export class BhEinstellungenView extends Adw.Bin {
 
     constructor(params?: Partial<Adw.Bin.ConstructorProps>) {
         super(params);
+        // It copies into a folder of the computer the data is on.
+        this._backup.set_visible(mayRun('patch_user_settings'));
         this._general.onAssistantChanged = (on) => this._assistant.showEnabled(on);
     }
 
@@ -198,7 +200,7 @@ export class BhEinstellungenView extends Adw.Bin {
         this._assistant.fill(form, settings, general.assistantEnabled);
         this._mcp.fill(form, settings);
         this._mcp_tools.fill(form, settings);
-        this._app_groups.set_visible(true);
+        this._app_groups.set_visible(mayRun('save_app_settings'));
     }
 
     private saveAppSettings(settings: AppSettings, change: () => unknown): void {
@@ -250,11 +252,9 @@ export class BhEinstellungenView extends Adw.Bin {
             this.banner(fmt(_('Could not read connections: {error}'), { error }));
         }
         this.addGroups(new BhRechnungsstellungGroup(host, entity, invoicing));
-        if (entity.kind !== 'privat')
-            this.addGroups(
-                new BhMailVersandGroup(host, entity, invoicing.mail),
-                new BhMailVorlagenGroup(host, entity, this, invoicing),
-            );
+        if (entity.kind === 'privat') return;
+        if (can('credentials')) this.addGroups(new BhMailVersandGroup(host, entity, invoicing.mail));
+        this.addGroups(new BhMailVorlagenGroup(host, entity, this, invoicing));
     }
 
     private addBusiness(entity: AppEntity, elster: ElsterConfig, stored: EntitySettings): void {

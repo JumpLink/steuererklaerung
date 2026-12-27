@@ -12,6 +12,7 @@
 import type Gtk from '@girs/gtk-4.0';
 
 import type { HinweisAnsicht, HinweisBetroffen, HinweisHandlung } from '../../../core/elster/hinweise.ts';
+import { mayRun } from '../../../core/config/abilities.ts';
 import { runAction } from '../../../core/commands/catalog/run.ts';
 import type { EnrichedTxRow } from '../../../core/presenters/buchungen.ts';
 import { appSession } from '../data/session.ts';
@@ -182,6 +183,10 @@ async function dispatch(
             return;
         }
         case 'anlagegut-erfassen': {
+            if (!mayRun('append_anlagegut')) {
+                showToast(_('Only in the app itself, not in a browser'));
+                return;
+            }
             const done = changed(ctx);
             new BhAnlagegutErfassenDialog(ctx.entity, target.vorbelegung ?? null, done).present(parent);
             return;

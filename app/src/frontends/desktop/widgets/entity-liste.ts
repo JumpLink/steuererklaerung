@@ -1,8 +1,10 @@
 /** <BhEntityListe> — what the entity card opens: the entities, and what can be done with them. */
 
+import type Adw from '@girs/adw-1';
 import GObject from '@girs/gobject-2.0';
 import Gtk from '@girs/gtk-4.0';
 
+import { mayRun } from '../../../core/config/abilities.ts';
 import { BhEntityRow } from './entity-row.ts';
 import Template from './entity-liste.blp?template';
 
@@ -25,7 +27,7 @@ export interface EntityChoices {
 export class BhEntityListe extends Gtk.Box {
     static {
         GObject.registerClass(
-            { GTypeName: 'BhEntityListe', Template, InternalChildren: ['entities', 'separator', 'actions'] },
+            { GTypeName: 'BhEntityListe', Template, InternalChildren: ['entities', 'separator', 'actions', 'create'] },
             this,
         );
     }
@@ -33,6 +35,7 @@ export class BhEntityListe extends Gtk.Box {
     declare private _entities: Gtk.ListBox;
     declare private _separator: Gtk.Separator;
     declare private _actions: Gtk.ListBox;
+    declare private _create: Adw.ActionRow;
 
     constructor(
         items: readonly EntitySwitcherItem[],
@@ -47,6 +50,7 @@ export class BhEntityListe extends Gtk.Box {
         }
         this._separator.set_visible(choices.onManage !== null);
         this._actions.set_visible(choices.onManage !== null);
+        this._create.set_visible(mayRun('apply_entity_setup'));
     }
 
     private _onCreate(): void {

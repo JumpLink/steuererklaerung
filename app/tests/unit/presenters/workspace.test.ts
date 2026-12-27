@@ -90,13 +90,6 @@ export default async () => {
             expect(ws.assistant).toBe(false);
         });
 
-        await it('honours an explicit years override (like the web --years)', async () => {
-            const ws = loadWorkspaceModel({ years: [2025] });
-            const test = ws.entities.find((e) => e.id === 'test');
-            expect(test?.years).toStrictEqual([2025]);
-            expect(test?.defaultYear).toBe(2025);
-        });
-
         await it('is tolerant: a broken/absent ELSTER or ESt config → hasElster/hasEst false, no throw', async () => {
             const ws = loadWorkspaceModel();
             const broken = ws.entities.find((e) => e.id === 'broken');

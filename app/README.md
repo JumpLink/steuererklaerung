@@ -493,48 +493,43 @@ Bei Zeiten trägt der Eintrag bei einem eindeutigen Treffer die Projekt-Id und d
 
 ### web
 
-**Review-UI** (Hono auf GJS + Adwaita-Web-Components, an `127.0.0.1` gebunden):
-Transaktionen + Belege, Steuer-Übersicht (EÜR · USt · GewSt · Feststellung), **Auswertungen
-(monatliche BWA)** und geleistete Steuerzahlungen — gespiegelt aus denselben Actions wie
-CLI/MCP. Multi-Entity über `steuererklaerung.json`: `gjsify run start web`, dann die Adresse öffnen,
-die das Terminal ausgibt. Sie enthält ein Token, das nur bis zum nächsten Start gilt; ohne das Token
+Das Fenster der App im Browser: dieselben Vorlagen (`.blp`), derselbe Code, gezeichnet mit
+`@gjsify/adwaita-web`. Gerechnet und gespeichert wird nur auf dem Server (Hono auf GJS, an `127.0.0.1`
+gebunden), das Fenster fragt ihn. `gjsify run build:web`, dann `gjsify run start web` und die Adresse
+öffnen, die das Terminal ausgibt. Sie enthält ein Token, das nur bis zum nächsten Start gilt; ohne das Token
 antwortet der Server nicht. Ein Dienst setzt es selbst mit `STEUER_WEB_TOKEN` (mindestens 24 Zeichen),
-ein Skript schickt es als `Authorization: Bearer …`. Wer mit `vite` entwickelt, startet beide mit
-demselben `STEUER_WEB_TOKEN`. Alles, was die Oberfläche ändert, läuft wie überall durch die
+ein Skript schickt es als `Authorization: Bearer …`. Was das Fenster ändert, läuft wie überall durch die
 Befehlsschicht und steht im Journal (`steuer list_command_journal`, Herkunft `web`).
 
-**Native GNOME-App (parallel zur Web-UI):** dieselbe Informationsarchitektur, aber mit nativen
-GTK-4/libadwaita-Widgets statt Adwaita-Web-Components — der erste Schritt zur vollständig nativen
-GJS/Adwaita-Portierung. `gjsify run build:app && gjsify run start:app` (braucht eine Desktop-Session;
-gjsify bringt die Toolchain mit, kein Node nötig). Beide Front-Ends teilen sich ein Backend; Details
-+ Roadmap in [`src/frontends/desktop/README.md`](src/frontends/desktop/README.md).
+Nur in der App selbst, nicht im Browser: an ELSTER senden, Zugangsdaten und Bankverbindungen anlegen,
+Freigaben entscheiden, Anlagegüter erfassen, Geräte koppeln, Belege scannen, der KI-Assistent. Von den
+Einstellungen speichert der Browser Steuer-Stammdaten, Belegablage und Rechnungsstellung, aber kein Mailkonto,
+keinen Paperless-Zugang und nichts, was die ganze App oder die Rechte von Agenten betrifft. Warum,
+steht in [`src/frontends/web/README.md`](src/frontends/web/README.md).
 
-Der Tab **Konten** (`src/core/actions/accounts.ts` + `account-routes.ts`) verwaltet die
+**GNOME-App:** `gjsify run build:app && gjsify run start:app` (braucht eine Desktop-Session; gjsify bringt die
+Toolchain mit, kein Node nötig). Details in [`src/frontends/desktop/README.md`](src/frontends/desktop/README.md).
+
+Der Tab **Konten** (`src/core/actions/accounts.ts`) verwaltet die
 Kontoanbindungen: er listet jedes Konto im Store (Qonto · FinTS · CAMT-Datei · PayPal) mit
 Entität, Buchungszahl, Zeitraum, Saldo; **importiert Exporte** (CAMT-XML, PayPal/Amazon-CSV,
 Qonto-XLS → Store + Ledger); **trennt** Konten (alles löschen = NDJSON + Cursor + Ledger-Zeilen,
 oder nur den Sync-Cursor stoppen); und legt **Live-Anbindungen** an (Qonto-Key bzw.
-FinTS-Zugang → `.env` + den `fints`-Abschnitt von `steuererklaerung.json`) samt **„Jetzt synchronisieren"**. List/Import/Trennen
-sind reines Dateisystem/SQLite → sicher im Handler; der Live-Sync (Netz) und der
-Cache-Neuaufbau danach laufen im `setTimeout(0)`-Job (außerhalb des Handlers → deadlock-sicher),
-den der Client pollt. Schreib-Tools/Credentials bleiben localhost-only; `.env` wird nie
-committet. (Fragt die Bank nach einer TAN, fragt das Terminal, in dem `steuer web` läuft. FinTS-Erstanmeldung inkl. TAN weiterhin im Terminal: `request_bank_fetch --operation sync`.)
+FinTS-Zugang → `.env` + den `fints`-Abschnitt von `steuererklaerung.json`) samt **„Jetzt synchronisieren"**.
+`.env` wird nie committet. (FinTS-Erstanmeldung inkl. TAN auch im Terminal: `request_bank_fetch --operation sync`.)
 
-Die **BWA** (`/api/bwa`, `src/core/elster/bwa.ts`) ist eine monatliche betriebswirtschaftliche
+Die **BWA** (`src/core/elster/bwa.ts`) ist eine monatliche betriebswirtschaftliche
 Auswertung aus den klassifizierten Buchungen (Umsatz → Wareneinsatz → Rohertrag →
 Betriebskosten → Betriebsergebnis je Monat + Σ Jahr). Neutrale Posten zählen nicht ins
 Ergebnis; das Jahres-Betriebsergebnis entspricht exakt dem EÜR-Gewinn. Für Privat-Entitäten
 ausgeblendet.
 
-**Verständlichkeit:** ein **🎓 Lernmodus** im Header (umschaltbar, in localStorage) blendet je
-Ansicht eine Erklärzeile ein; unabhängig davon öffnen kleine **„?"-Symbole** (`<bh-help>`,
-Glossar in `src/frontends/web/client/lib/glossary.ts`) Klartext-Popovers zu Fachbegriffen (EÜR,
-USt-Zahllast, §24, Rohertrag, Messbetrag, Kleinunternehmer …) — clean by default, Hilfe auf Abruf.
+**Verständlichkeit:** ein **Lernmodus** (Einstellungen) blendet je Ansicht eine Erklärzeile ein; unabhängig davon
+öffnen kleine „?"-Knöpfe Erklärungen zu Fachbegriffen aus dem Glossar (`src/core/lib/glossary.ts`).
 
-Der Tab **Einstellungen** (`/api/settings`) steuert zwei unabhängige Dinge
+Der Tab **Einstellungen** steuert zwei unabhängige Dinge
 ([docs/app/ki-und-mcp.md](../docs/app/ki-und-mcp.md)): (1) den **KI-Assistenten** an/aus,
-eine persönliche Einstellung in der `settings.json` des Benutzers (aus ⇒ Tab ausgeblendet,
-`/api/chat` gesperrt), und (2), in `steuererklaerung.json`, welche **MCP-Tool-Gruppen nach außen offen** sind — der
+eine persönliche Einstellung in der `settings.json` des Benutzers (aus ⇒ nirgends sichtbar), und (2), in `steuererklaerung.json`, welche **MCP-Tool-Gruppen nach außen offen** sind — der
 MCP-Server (`steuer mcp`, stdio oder HTTP) exponiert nur die aktivierten Gruppen
 (Paperless · Qonto · Transactions · Reconciliation · Dokument-Workflow · Cross-System
 · ELSTER · Rechnungen · Kontakte), und die **mutierenden** Tools nur, wenn `mcp.allowWrite` gesetzt ist
@@ -544,36 +539,13 @@ angebunden werden. Die Qonto-Gruppe enthält z. B. das schreibende Tool
 Back-end, niemals Versand) — nur sichtbar, wenn `allowWrite` gesetzt ist. MCP-Änderungen wirken
 beim nächsten Start des MCP-Servers.
 
-Der **Assistent** (`/api/chat`, `src/core/actions/assistant/chat.ts` + `chat-agent.ts`) beantwortet Fragen zu
-den Zahlen der aktiven Firma. Voreingestellt antwortet der Agent aus dem Desktop-Panel auf eine einzelne Frage, mit zusammengefassten Kennzahlen als Kontext. Mit dem Claude Agent SDK (`LLM_PROVIDER=claude`) arbeitet er **agentisch**: er bekommt
-einen kleinen Satz **read-only Werkzeuge** über den In-Memory-Jahres-Cache (`overview`,
-`list_transactions`, `get_transaction`, `bwa_by_month`, `list_hinweise`) und sucht sich die
-nötigen Daten selbst zusammen — z. B. „Was sind meine größten Ausgaben?" ruft
-`list_transactions` auf und nennt konkrete Buchungen. Dazu kommen **Live-Tools**, die — wenn
-Paperless eingerichtet ist, nie in der Demo, unabhängig vom MCP-Schalter — direkt die echten Systeme abfragen:
-`paperless_search`/`paperless_get` (Belege live in Paperless, nur Metadaten, kein OCR-Body).
-Diese Live-Reads laufen **in-process** im selben `setTimeout(…,0)`-Job (also außerhalb des
-Request-Handlers → der libsoup-Fetch ist deadlock-sicher; verifiziert auf GJS); Schreib-Tools
-bekommt der Auto-Assistent nie. Weitere Gruppen (Qonto, Cross-System, …) lassen sich nach demselben
-Muster ergänzen. Die Werkzeuge sind eine Allow-Liste
-(kein Bash/Read/Write, kein Schreibzugriff) und lesen nur den Cache (kein Live-Fetch → kein
-libsoup-Deadlock); sie laufen im selben `setTimeout(…,0)`-Job wie der einfache Pfad. Mit
-einem anderen Provider (oder bei einem Fehler im agentischen Pfad) fällt er auf die
-einfache, aggregierte Single-Shot-Antwort zurück. An die KI gehen nur die Zahlen hinter den
-Ansichten (inkl. einzelner Buchungen: Gegenpartei + Beträge), **keine** IBANs, Steuernummern,
-Zugangsdaten oder Belegtexte. Der LLM-Aufruf (Standard: Claude Agent SDK, `LLM_PROVIDER`) läuft als
-**asynchroner Job auf einem frischen Main-Loop-Tick** (`setTimeout(…,0)`, nie im
-Request-Handler verschachtelt) → er umgeht den libsoup-in-Handler-Deadlock; der Client
-pollt das Ergebnis. Als Kontext werden nur die **aggregierten Kennzahlen** (EÜR/USt/BWA/
-Fristen/Hinweise) gesendet — keine IBANs/Steuernummern. Keine Steuerberatung.
-
-Der Tab **Einblicke** (`/api/hinweise`, `src/core/elster/hinweise.ts`) sammelt kontextuelle,
+Der Tab **Einblicke** (`src/core/elster/hinweise.ts`) sammelt kontextuelle,
 aus den Daten berechnete Hinweise — z. B. den **§19-Kleinunternehmer-Check** (Umsatz vs.
 25.000 € / 100.000 €), „USt-Vorauszahlungen noch nicht erfasst", Vorsteuer ohne Beleg,
 unklassifizierte Buchungen, Betriebsaufgabe/§24, neutralisierte Doppelzahlungen — nach
 Dringlichkeit sortiert (Warnung › Tipp › Info). Keine Steuerberatung; für Geschäfts­entitäten.
 
-Der **Steuer-Tab** trägt oben ein **Dashboard** (`/api/dashboard`, `src/core/elster/fristen.ts`):
+Der **Steuer-Tab** trägt oben ein **Dashboard** (`src/core/elster/fristen.ts`):
 die Abgabefristen der Jahreserklärungen (Regelfrist 31.07. des Folgejahres ohne Berater, plus
 `deadline_extension_months` aus der Config) mit „in N Tagen", die geschätzte eigene Steuerlast
 (USt-Abschlusszahlung + Gewerbesteuer) und der Status je Erklärung. Die ESt ist Sache der
@@ -583,13 +555,13 @@ nur die festgestellten Einkünfte werden ausgewiesen.
 **Mehrere Entitäten (Firmen).** Das gitignorierte **`steuererklaerung.json`** (v1-Manifest, Vorlage:
 `steuererklaerung.example.json`) listet unter `entities[]` alle Firmen und ordnet ihnen die Store-Konten
 zu — z. B. eine GbR (`camt:*`), ein Einzelunternehmen (`qonto:…*`) und Privat (`fints:…:*`). Die
-Web-UI bekommt im Header einen **Firmen-Umschalter**; alle Ansichten filtern auf die Konten der
+Oberfläche bekommt einen **Firmen-Umschalter**; alle Ansichten filtern auf die Konten der
 aktiven Firma. Eine Entität **ohne** `elster`-Abschnitt (z. B. „Privat") zeigt nur Transaktionen +
 Zahlungen, keinen Steuer-Tab. Ist keine Firma gewählt, nutzt die UI die erste Geschäfts-Entität.
 
 | Subcommand | Description |
 |------------|-------------|
-| `web` | Startet die Review-UI. Optionen: `--port` (Default 3000), `--host` (Default 127.0.0.1), `--years` (kommasepariert, Default: Config-Jahr). Multi-Entity über `steuererklaerung.json`. Daten werden **beim Start** je (Entität × Jahr) vorgeladen (der GJS-Server darf zur Laufzeit nicht selbst nach außen fetchen). |
+| `web` | Startet den Server für das Fenster im Browser. Optionen: `--port` (Default 3000), `--host` (Default 127.0.0.1). Vorher einmal `gjsify run build:web`. |
 
 ### reconcile
 

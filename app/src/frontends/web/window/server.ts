@@ -15,8 +15,9 @@ import { createPresenterSession, type PresenterSession } from '../../../core/pre
 import { loadWorkspaceModel, type EntityModel, type WorkspaceModel } from '../../../core/presenters/workspace.ts';
 import { createReadApi } from '../../desktop/read/api.ts';
 import { guard, serializeError, type Reply } from '../../desktop/worker/reply.ts';
-import { WEB_ACTIONS } from './actions.ts';
+import { FOR_THE_BROWSER, type WebSetting } from './actions.ts';
 import { isWebRead, readArguments, takesEntity } from './reads.ts';
+import { SETTINGS_RULES } from './settings-rules.ts';
 import { fromWire, toWire } from './wire.ts';
 
 type Ask = (...args: unknown[]) => Promise<Reply<unknown>>;
@@ -86,11 +87,13 @@ class WindowCore {
     }
 
     async act(name: string, input: unknown, signal: AbortSignal): Promise<Reply<unknown>> {
-        if (!WEB_ACTIONS.has(name)) throw new Refused(404, `There is no action ${name}.`);
+        if (!FOR_THE_BROWSER.has(name)) throw new Refused(404, `There is no action ${name}.`);
         if (typeof input !== 'object' || input === null || Array.isArray(input))
             throw new Refused(400, `${name}: wrong input.`);
         // A path names a file of the server: the manifest to write, or a file to import.
         if (Object.hasOwn(input, 'path')) throw new Refused(400, `${name}: a browser has no path to give.`);
+        if (Object.hasOwn(SETTINGS_RULES, name))
+            badRequest(() => SETTINGS_RULES[name as WebSetting](input as Record<string, unknown>));
         this.#refresh();
         const open = () => this.#open();
         const extra = {
@@ -107,7 +110,8 @@ class WindowCore {
     }
 }
 
-export function registerWindowRoutes(app: Hono): void {
+/** `catalogue` is what the page translates with: the compiled one of the server's language, `null` for English. */
+export function registerWindowRoutes(app: Hono, catalogue: Uint8Array | null = null): void {
     const core = new WindowCore();
     const running = new Map<string, AbortController>();
 
@@ -123,6 +127,12 @@ export function registerWindowRoutes(app: Hono): void {
         }
         return c.body(toWire(reply), 200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
     };
+
+    app.get('/api/window/catalogue', (c) =>
+        catalogue
+            ? c.body(catalogue as Uint8Array<ArrayBuffer>, 200, { 'Content-Type': 'application/octet-stream' })
+            : c.body(null, 204),
+    );
 
     app.post('/api/window/read/:name', (c) => answer(c, (body) => core.read(c.req.param('name'), body)));
 

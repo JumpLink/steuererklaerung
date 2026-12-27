@@ -13,6 +13,7 @@ import type Gtk from '@girs/gtk-4.0';
 import { connectionAccountPattern } from '../../../core/accounts/connections.ts';
 import { _ } from '../i18n.ts';
 import { navigateTo } from '../nav.ts';
+import { mayRun } from '../../../core/config/abilities.ts';
 import { reads } from '../read/index.ts';
 import { phoneDialogScroller, phoneSizeDialog } from '../widgets/responsive.ts';
 import { BhKontoDateiPage } from './konto-datei-page.ts';
@@ -28,13 +29,15 @@ export type AddAccountResult = (message: string, changed: boolean) => void;
 export class BhAddAccountDialog extends Adw.Dialog implements AddAccountHost {
     static {
         GObject.registerClass(
-            { GTypeName: 'BhAddAccountDialog', Template, InternalChildren: ['nav', 'scroller'] },
+            { GTypeName: 'BhAddAccountDialog', Template, InternalChildren: ['nav', 'scroller', 'qonto', 'fints'] },
             this,
         );
     }
 
     declare private _nav: Adw.NavigationView;
     declare private _scroller: Gtk.ScrolledWindow;
+    declare private _qonto: Adw.ActionRow;
+    declare private _fints: Adw.ActionRow;
 
     constructor(
         private readonly done: AddAccountResult,
@@ -43,6 +46,8 @@ export class BhAddAccountDialog extends Adw.Dialog implements AddAccountHost {
         super();
         phoneSizeDialog(this, 600, narrowSource);
         phoneDialogScroller(this._scroller, narrowSource);
+        this._qonto.set_visible(mayRun('connect_qonto'));
+        this._fints.set_visible(mayRun('connect_fints'));
     }
 
     /** Dev hook behind `STEUER_APP_ADD_ACCOUNT`; `assign` shows the last page for a made-up connection. */

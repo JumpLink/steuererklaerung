@@ -11,6 +11,7 @@ import Gtk from '@girs/gtk-4.0';
 
 import { ericSourceLabel, ericVersionLabel } from '../../../core/actions/elster/eric-warnings.ts';
 import { runAction } from '../../../core/commands/catalog/run.ts';
+import { mayRun } from '../../../core/config/abilities.ts';
 import type { EricCard } from '../../../core/presenters/eric.ts';
 import { logTiming } from '@steuererklaerung/shared';
 import { clearElsterPin, keyringAvailable, lookupElsterPin, storeElsterPin } from '../data/elster-secret.ts';
@@ -210,8 +211,9 @@ export class BhEricBereich extends Gtk.Box {
         const supported = status.platformSupported;
         this._unsupported.set_visible(!supported);
         this._help.set_visible(supported && !status.available);
-        for (const row of [this._home, this._certificate, this._hersteller, this._lieferant, this._pin, this._check])
-            row.set_visible(supported);
+        for (const row of [this._hersteller, this._lieferant, this._check]) row.set_visible(supported);
+        this._home.set_visible(supported && mayRun('save_eric_home'));
+        for (const row of [this._certificate, this._pin]) row.set_visible(supported && mayRun('save_keystore_path'));
     }
 
     /** What is stored for the entity. Filling a field never writes. */

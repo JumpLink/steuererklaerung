@@ -10,6 +10,7 @@ import Adw from '@girs/adw-1';
 import GObject from '@girs/gobject-2.0';
 import type Gtk from '@girs/gtk-4.0';
 
+import { mayRun } from '../../../core/config/abilities.ts';
 import { type Anlagegut, computeAfa } from '../../../core/elster/afa.ts';
 import { eur } from '../../../core/lib/format.ts';
 import { type ElsterAnlagegut, type ElsterConfig, loadElster } from '../data/settings.ts';
@@ -47,6 +48,8 @@ export class BhAnlagenView extends Adw.Bin {
                 GTypeName: 'BhAnlagenView',
                 Template,
                 InternalChildren: [
+                    'record',
+                    'record_first',
                     'stack',
                     'summary',
                     'total_afa',
@@ -61,6 +64,8 @@ export class BhAnlagenView extends Adw.Bin {
         );
     }
 
+    declare private _record: Gtk.Button;
+    declare private _record_first: Gtk.Button;
     declare private _stack: Gtk.Stack;
     declare private _summary: Adw.PreferencesGroup;
     declare private _total_afa: BhAmountRow;
@@ -74,6 +79,7 @@ export class BhAnlagenView extends Adw.Bin {
 
     constructor() {
         super();
+        for (const button of [this._record, this._record_first]) button.set_visible(mayRun('append_anlagegut'));
         this._no_config_page.set_description(
             [
                 _('The asset register belongs to the Anlage AVEÜR (EÜR/business entities only).'),

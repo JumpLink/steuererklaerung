@@ -9,8 +9,8 @@ genau einen Schalter.
 
 | Schalter | Wo er steht | Wo er gespeichert wird | Was er steuert |
 |---|---|---|---|
-| **KI-Assistent** | Einführung (Seite „KI-Assistent"), Einstellungen → Allgemein, Web: Einstellungen | Einstellungsdatei des Benutzers (`settings.json` → `aiAssistant`) | Stern/Panel in der App, Assistent-Tab und `/api/chat` im Web |
-| **MCP-Server für externe Agenten** | Einstellungen → MCP, Web: Einstellungen | Manifest (`steuererklaerung.json` → `app.mcp`) | Welche Werkzeuge `steuer mcp` nach außen anbietet (Gruppen, Schreibzugriff) |
+| **KI-Assistent** | Einführung (Seite „KI-Assistent"), Einstellungen → Allgemein | Einstellungsdatei des Benutzers (`settings.json` → `aiAssistant`) | Stern/Panel in der App; das Fenster im Browser hat keinen Assistenten |
+| **MCP-Server für externe Agenten** | Einstellungen → MCP | Manifest (`steuererklaerung.json` → `app.mcp`) | Welche Werkzeuge `steuer mcp` nach außen anbietet (Gruppen, Schreibzugriff) |
 
 Beide sind unabhängig voneinander. Der Assistent ist aus, bis du ihn selbst einschaltest.
 
@@ -112,7 +112,6 @@ keine dieser Aufgaben eine KI.
 ### Der ältere Assistent
 
 Wer in `settings.json` `"aiEngine": "builtin"` stehen hat, behält das ältere Panel, das einen Anbieter im eigenen
-Prozess aufruft (`LLM_PROVIDER=claude` oder `scaleway`). Der Bereich „Assistent“ in der Web-Oberfläche nutzt noch
-seinen Code. Er soll später wegfallen ([ADR 0002](../adr/0002-all-ai-through-lotsman-and-opencode.md)).
+Prozess aufruft (`LLM_PROVIDER=claude` oder `scaleway`). Es soll später wegfallen ([ADR 0002](../adr/0002-all-ai-through-lotsman-and-opencode.md)).
 
 Für die Entwicklung: [lotsman einbinden](lotsman-entwicklung.md).

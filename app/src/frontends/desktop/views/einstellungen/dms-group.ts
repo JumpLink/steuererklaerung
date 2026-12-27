@@ -4,6 +4,7 @@ import Adw from '@girs/adw-1';
 import GObject from '@girs/gobject-2.0';
 import type Gtk from '@girs/gtk-4.0';
 
+import { can } from '../../../../core/config/abilities.ts';
 import { runAction } from '../../../../core/commands/catalog/run.ts';
 import { saveDms, type EntityDmsView } from '../../data/settings.ts';
 import type { AppEntity } from '../../entities.ts';
@@ -46,6 +47,15 @@ export class BhDmsGroup extends Adw.PreferencesGroup {
         form.text(this._token, '', save);
         if (dms.hasToken) this._token.set_title(_('Paperless token (stored — leave empty to keep)'));
         this._onKind();
+        if (!can('credentials')) this.closeAccess(dms);
+    }
+
+    /** A browser may choose the store, but not where a stored token goes. */
+    private closeAccess({ paperlessUrl, hasToken }: EntityDmsView): void {
+        this._url.set_sensitive(false);
+        if (!hasToken && paperlessUrl === null) return;
+        this._kind.set_sensitive(false);
+        this._kind.set_subtitle(_('The access to Paperless can only be changed in the app itself.'));
     }
 
     private async write(): Promise<void> {
@@ -61,7 +71,8 @@ export class BhDmsGroup extends Adw.PreferencesGroup {
 
     private _onKind(): void {
         const paperless = this._kind.get_selected() === PAPERLESS;
-        for (const row of [this._url, this._token, this._setup]) row.set_visible(paperless);
+        for (const row of [this._url, this._setup]) row.set_visible(paperless);
+        this._token.set_visible(paperless && can('credentials'));
     }
 
     /**
