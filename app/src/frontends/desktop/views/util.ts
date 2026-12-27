@@ -37,30 +37,30 @@ export function currentOperator(): string {
 }
 
 /**
- * Save already-rendered bytes (PDF Prüf-Datenblatt or USt-VA XML) via a native Save-As dialog:
- * write to the app cache, then copy to the chosen destination and toast. Shared by the Steuer,
- * Steuererklärungs-Assistent + USt-VA views so the export glue lives in one place. `widget`
- * provides the toplevel window for the dialog.
+ * Save already-rendered bytes (a PDF, an XML) where the person chooses. The content goes to the chosen file
+ * directly and not as a copy of a local one: on a phone the destination is a document without a path.
  */
-export function saveFileViaDialog(widget: Gtk.Widget, filename: string, bytes: Uint8Array, toastLabel: string): void {
-    const dir = GLib.build_filenamev([GLib.get_user_cache_dir(), 'steuererklaerung', 'steuer']);
-    GLib.mkdir_with_parents(dir, 0o755);
-    const path = GLib.build_filenamev([dir, filename]);
-    GLib.file_set_contents(path, bytes);
+export function saveFileViaDialog(widget: Gtk.Widget, filename: string, bytes: Uint8Array, what: string): void {
     const dialog = new Gtk.FileDialog({ initialName: filename });
-    dialog.save(widget.get_root() as Gtk.Window | null, null, (_s, res) => {
-        let dest: Gio.File | null;
+    const failed = (err: unknown): void => {
+        if (err instanceof GLib.Error && err.matches(Gtk.DialogError, Gtk.DialogError.DISMISSED)) return;
+        void errorDialog(widget, _('Could not save'), errorText(err));
+    };
+    dialog.save(widget.get_root() as Gtk.Window | null, null, (_dialog, chosen) => {
         try {
-            dest = dialog.save_finish(res);
-        } catch {
-            return; // cancelled
-        }
-        if (!dest) return;
-        try {
-            Gio.File.new_for_path(path).copy(dest, Gio.FileCopyFlags.OVERWRITE, null, null);
-            showToast(fmt(_('{what} saved'), { what: toastLabel }));
+            const file = dialog.save_finish(chosen);
+            if (!file) return;
+            const flags = Gio.FileCreateFlags.REPLACE_DESTINATION;
+            file.replace_contents_bytes_async(new GLib.Bytes(bytes), null, false, flags, null, (_file, written) => {
+                try {
+                    file.replace_contents_finish(written);
+                    showToast(fmt(_('{what} saved'), { what }));
+                } catch (err) {
+                    failed(err);
+                }
+            });
         } catch (err) {
-            void errorDialog(widget, _('Could not save'), errorText(err));
+            failed(err);
         }
     });
 }
@@ -387,4 +387,11 @@ export function applyRemedy(page: Adw.StatusPage, err: unknown, retry?: () => vo
         ? { label: action.label, run: () => action.run(page) }
         : retry && { label: _('Try again'), run: retry };
     page.set_child(way ? new BhAbhilfeKnopf(way.label, way.run) : null);
+}
+
+/** Call `stop` when `widget` is taken out of its window, for what would otherwise run on without it. */
+export function onGone(widget: Gtk.Widget, stop: () => void): void {
+    widget.connect('notify::root', () => {
+        if (!widget.get_root()) stop();
+    });
 }

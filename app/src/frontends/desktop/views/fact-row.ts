@@ -3,7 +3,7 @@
 import Adw from '@girs/adw-1';
 import GObject from '@girs/gobject-2.0';
 
-import Template from './fact-row.blp';
+import Template from './fact-row.blp?template';
 
 export class BhFactRow extends Adw.ActionRow {
     static {

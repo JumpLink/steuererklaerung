@@ -10,6 +10,7 @@ import GObject from '@girs/gobject-2.0';
 import Gtk from '@girs/gtk-4.0';
 
 import { runAction } from '../../../../core/commands/catalog/run.ts';
+import { can } from '../../../../core/config/abilities.ts';
 import type { BackupSettings } from '../../../../core/presenters/einstellungen.ts';
 import { isBackupRunning, runBackupInBackground } from '../../background-backup.ts';
 import { errorText } from '../../error-text.ts';
@@ -17,7 +18,7 @@ import { _, fmt } from '../../i18n.ts';
 import { reads } from '../../read/index.ts';
 import { showToast } from '../../toast.ts';
 import { pathSubtitle } from '../util.ts';
-import Template from './sicherung-group.blp';
+import Template from './sicherung-group.blp?template';
 
 type PathText = ReturnType<typeof pathSubtitle>;
 
@@ -48,6 +49,7 @@ export class BhSicherungGroup extends Adw.PreferencesGroup {
         super();
         this.lastText = pathSubtitle(this._last);
         this.folderText = pathSubtitle(this._folder);
+        this._folder.set_visible(can('folders'));
         this._keep.connect('notify::value', () => {
             if (!this.filling) void this.save({ keep: Math.round(this._keep.get_value()) });
         });

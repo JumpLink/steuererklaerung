@@ -6,7 +6,7 @@ import GObject from '@girs/gobject-2.0';
 import { paperlessMailHint } from '../../../../core/mail-eingang/paperless-hinweis.ts';
 import '../../widgets/glossary-help.ts';
 import type { BhGlossaryHelp } from '../../widgets/glossary-help.ts';
-import Template from './belege-mail-paperless-group.blp';
+import Template from './belege-mail-paperless-group.blp?template';
 
 export class BhBelegeMailPaperlessGroup extends Adw.PreferencesGroup {
     static {

@@ -33,7 +33,7 @@ import '../widgets/filter-chips.ts';
 import type { BhFilterChips } from '../widgets/filter-chips.ts';
 import { hideOnPhone } from '../widgets/responsive.ts';
 import type { ViewAction } from '../view.ts';
-import Template from './vertraege-view.blp';
+import Template from './vertraege-view.blp?template';
 import { errorDialog } from './dialogs.ts';
 import { applyScrollHook, GroupRows, loadIntoStack, LoadToken, saveFileViaDialog } from './util.ts';
 import './kpi-reihe.ts';
@@ -87,7 +87,7 @@ export class BhVertraegeView extends Adw.Bin {
     }
 
     private readonly token = new LoadToken();
-    private readonly rows: GroupRows;
+    private readonly listRows: GroupRows;
     private entity: AppEntity | null = null;
     private year = new Date().getFullYear();
     private overview: ContractOverview | null = null;
@@ -96,7 +96,7 @@ export class BhVertraegeView extends Adw.Bin {
 
     constructor() {
         super();
-        this.rows = new GroupRows(this._list_group);
+        this.listRows = new GroupRows(this._list_group);
         this._filters.fill(FILTERS, this.filter, (key) => {
             this.filter = key;
             this.render();
@@ -190,7 +190,7 @@ export class BhVertraegeView extends Adw.Bin {
             .sort(byDeadlineThenName)
             .map((c) => new BhVertragRow(c, latestFinding(overview.findings[c.id]), () => this.openDetail(c)));
         for (const row of this.shown) row.setNarrow(this.narrow);
-        this.rows.fill(this.shown);
+        this.listRows.fill(this.shown);
 
         const nothing = this.shown.length === 0;
         this._nothing_yet.set_visible(nothing && overview.contracts.length === 0);
@@ -217,7 +217,7 @@ export class BhVertraegeView extends Adw.Bin {
         const entity = this.entity;
         if (!entity) return;
         const dialog = new BhVertragDetailDialog();
-        dialog.open(this, entity, c.id, {
+        dialog.openOver(this, entity, c.id, {
             onEdit: () => void this.edit(c),
             onChanged: () => this.reload(entity, this.year),
         });
@@ -229,7 +229,7 @@ export class BhVertraegeView extends Adw.Bin {
         if (!entity) return;
         try {
             const accounts = await reads.contractAccounts(entity.id);
-            new BhVertragFormDialog().open(this, entity, c, accounts, () => this.reload(entity, this.year));
+            new BhVertragFormDialog().openOver(this, entity, c, accounts, () => this.reload(entity, this.year));
         } catch (err) {
             await errorDialog(this, _('Accounts could not be loaded'), errorText(err));
         }

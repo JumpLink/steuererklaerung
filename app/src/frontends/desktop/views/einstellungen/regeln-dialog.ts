@@ -9,7 +9,7 @@ import GObject from '@girs/gobject-2.0';
 import type Gtk from '@girs/gtk-4.0';
 
 import { markup } from '../util.ts';
-import Template from './regeln-dialog.blp';
+import Template from './regeln-dialog.blp?template';
 
 /** One rule on screen: a row of the list, or a group of its own when a rule has several fields. */
 export interface RegelEintrag<T> extends Gtk.Widget {
@@ -49,11 +49,11 @@ export class BhRegelnDialog<T> extends Adw.Dialog {
         this.set_title(words.title);
         this._list.set_description(markup(words.description));
         this._add.set_label(words.add);
-        for (const value of values) this.append().value = value;
-        this.append();
+        for (const value of values) this.addEntry().value = value;
+        this.addEntry();
     }
 
-    private append(): RegelEintrag<T> {
+    private addEntry(): RegelEintrag<T> {
         const entry = this.create();
         this.entries.push(entry);
         if (entry instanceof Adw.PreferencesGroup) this._page.add(entry);
@@ -62,7 +62,7 @@ export class BhRegelnDialog<T> extends Adw.Dialog {
     }
 
     private _onAdd(): void {
-        this.append().focusStart();
+        this.addEntry().focusStart();
     }
 
     private _onSave(): void {

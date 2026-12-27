@@ -31,7 +31,7 @@ import { _, fmt } from '../i18n.ts';
 import { errorText } from '../error-text.ts';
 import { showToast } from '../toast.ts';
 import { errorDialog } from './dialogs.ts';
-import Template from './vertrag-form-dialog.blp';
+import Template from './vertrag-form-dialog.blp?template';
 import { CYCLE_LABEL, NOTICE_UNIT_LABEL, PAYMENT_METHOD_LABEL, STATUS_LABEL } from './vertrag-labels.ts';
 import { BhVertragVorschlagDialog } from './vertrag-vorschlag-dialog.ts';
 
@@ -111,7 +111,7 @@ export class BhVertragFormDialog extends Adw.PreferencesDialog {
     private accounts: string[] = [];
 
     /** `keys` are the accounts of the entity, offered as the one the contract is paid from. */
-    open(
+    openOver(
         parent: Gtk.Widget,
         entity: AppEntity,
         existing: ContractSummary | null,
@@ -140,7 +140,7 @@ export class BhVertragFormDialog extends Adw.PreferencesDialog {
     private _onExtract(): void {
         const ref = textOf(this._extract_ref);
         if (!ref) return;
-        new BhVertragVorschlagDialog().open(this, {
+        new BhVertragVorschlagDialog().openOver(this, {
             entity: this.entity,
             documentRef: ref,
             ...(this.existing ? { contractId: this.existing.id } : {}),

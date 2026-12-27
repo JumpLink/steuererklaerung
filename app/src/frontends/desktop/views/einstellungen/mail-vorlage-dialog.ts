@@ -11,7 +11,7 @@ import type { MailTemplate } from '../../../../core/config/index.ts';
 import { mailPlaceholderHelp, unknownMailPlaceholders } from '../../../../core/mail/invoice-mail.ts';
 import { _, fmt } from '../../i18n.ts';
 import { errorDialog } from '../dialogs.ts';
-import Template from './mail-vorlage-dialog.blp';
+import Template from './mail-vorlage-dialog.blp?template';
 
 export type MailVorlage = Omit<MailTemplate, 'id'>;
 

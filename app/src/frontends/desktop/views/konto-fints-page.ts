@@ -7,7 +7,7 @@ import type Gtk from '@girs/gtk-4.0';
 import { errorText } from '../error-text.ts';
 import { _, fmt } from '../i18n.ts';
 import { phoneDialogScroller } from '../widgets/responsive.ts';
-import Template from './konto-fints-page.blp';
+import Template from './konto-fints-page.blp?template';
 import { type AddAccountHost, fintsConnection } from './konto-quelle.ts';
 import { revealBanner } from './util.ts';
 

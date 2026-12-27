@@ -34,7 +34,7 @@ import type { AppEntity } from '../entities.ts';
 import { markup } from './util.ts';
 import { _, _p, fmt } from '../i18n.ts';
 import { errorText } from '../error-text.ts';
-import Template from './wiederkehrend-dialog.blp';
+import Template from './wiederkehrend-dialog.blp?template';
 
 /** The rhythms a person actually bills in, in months, in the order of the template. */
 const INTERVALS = [1, 3, 6, 12];

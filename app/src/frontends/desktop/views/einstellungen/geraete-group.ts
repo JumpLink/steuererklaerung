@@ -28,7 +28,7 @@ import { BhTextRow } from '../text-row.ts';
 import { markup } from '../util.ts';
 import { BhAenderungRow } from './aenderung-row.ts';
 import { BhGeraetRow } from './geraet-row.ts';
-import Template from './geraete-group.blp';
+import Template from './geraete-group.blp?template';
 
 const when = (iso: string): string => relativeTime(Date.parse(iso));
 
@@ -202,7 +202,7 @@ export class BhGeraeteGroup extends Adw.PreferencesGroup {
     }
 
     private _onShowCode(): void {
-        new BhPairingCodeDialog().open(this, () => void this.refresh());
+        new BhPairingCodeDialog().openOver(this, () => void this.refresh());
     }
 
     private _onEnterCode(): void {

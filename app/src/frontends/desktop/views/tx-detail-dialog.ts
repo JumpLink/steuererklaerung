@@ -38,7 +38,7 @@ import { type BuchungProjektAnsicht } from '../../../core/presenters/projekt.ts'
 import { BhProjektZuordnenDialog, type ProjektOption } from './projekt-zuordnen-dialog.ts';
 import { _, _p, fmt } from '../i18n.ts';
 import { errorText } from '../error-text.ts';
-import Template from './tx-detail-dialog.blp';
+import Template from './tx-detail-dialog.blp?template';
 import { BhTextRow } from './text-row.ts';
 
 /** ClassSource → German label (mirrors the web view-helpers SOURCE_LABEL). */
@@ -166,15 +166,15 @@ export class BhTxDetailDialog extends Adw.Dialog {
     declare private _import_source: BhFactRow;
     declare private _transaction_id: BhFactRow;
 
-    private row!: EnrichedTxRow;
+    private booking!: EnrichedTxRow;
     private opener!: Gtk.Widget;
     private edit: TxEdit | null = null;
     private receiptUri: string | null = null;
 
     /** Present the detail for one booking. `paperlessBase` (if set) enables the "open document" link. */
-    open(parent: Gtk.Widget, row: EnrichedTxRow, paperlessBase?: string | null, edit?: TxEdit): void {
+    openOver(parent: Gtk.Widget, row: EnrichedTxRow, paperlessBase?: string | null, edit?: TxEdit): void {
         this.opener = parent;
-        this.row = row;
+        this.booking = row;
         this.edit = edit ?? null;
         this.fillOverview(row);
         this.fillClass(row);
@@ -198,7 +198,7 @@ export class BhTxDetailDialog extends Adw.Dialog {
 
     /** Who or what the booking is, for a button that many bookings have. */
     private get subject(): string {
-        return this.row.counterparty?.trim() || this.row.purpose?.trim() || this.row.id;
+        return this.booking.counterparty?.trim() || this.booking.purpose?.trim() || this.booking.id;
     }
 
     private fillOverview(r: EnrichedTxRow): void {
@@ -334,13 +334,13 @@ export class BhTxDetailDialog extends Adw.Dialog {
     }
 
     private _onSplit(): void {
-        const { edit, row } = this;
+        const { edit, booking: row } = this;
         if (!edit) return;
         new BhAufteilenDialog(edit.entity, edit.year, row.id, () => this.closeChanged(), this.opener).present(this);
     }
 
     private _onReclassify(): void {
-        const { edit, row } = this;
+        const { edit, booking: row } = this;
         if (!edit) return;
         new BhUmbuchenDialog(
             edit.entity,
@@ -363,7 +363,7 @@ export class BhTxDetailDialog extends Adw.Dialog {
     }
 
     private _onAssignProject(): void {
-        const { edit, row } = this;
+        const { edit, booking: row } = this;
         if (!edit?.projekt) return;
         new BhProjektZuordnenDialog(
             edit.entity,
@@ -380,7 +380,7 @@ export class BhTxDetailDialog extends Adw.Dialog {
     }
 
     private async _onTakeBackProject(): Promise<void> {
-        const { edit, row } = this;
+        const { edit, booking: row } = this;
         if (!edit) return;
         try {
             showToast(await takeProjectBack(edit.entity, edit.year, [row.id]));
@@ -391,7 +391,7 @@ export class BhTxDetailDialog extends Adw.Dialog {
     }
 
     private async _onUndo(): Promise<void> {
-        const { edit, row } = this;
+        const { edit, booking: row } = this;
         if (!edit) return;
         if (istAufteilung(row)) {
             const danach = wasGiltDanach(row);

@@ -7,7 +7,7 @@ import Adw from '@girs/adw-1';
 import type Gtk from '@girs/gtk-4.0';
 import GObject from '@girs/gobject-2.0';
 
-import Template from './auswertungen-view.blp';
+import Template from './auswertungen-view.blp?template';
 import type { BwaResult } from '../../../core/elster/bwa.ts';
 import type { AuswertungenData } from '../../../core/presenters/auswertungen.ts';
 import type { YearHinweis } from '../../../core/presenters/hinweise.ts';

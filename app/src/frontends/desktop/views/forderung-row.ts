@@ -8,7 +8,7 @@ import { deDate, eur } from '../../../core/lib/format.ts';
 import type { OffenerPosten } from '../../../core/invoices/forderungen.ts';
 import { mahnstufeLabel } from '../../../core/invoices/mahnung-text.ts';
 import { _, _n, fmt } from '../i18n.ts';
-import Template from './forderung-row.blp';
+import Template from './forderung-row.blp?template';
 
 export const tage = (n: number): string =>
     fmt(_n('{days} day', '{days} days', Math.abs(n) === 1 ? 1 : 2), { days: n.toLocaleString('de-DE') });

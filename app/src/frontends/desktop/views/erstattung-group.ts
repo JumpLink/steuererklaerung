@@ -24,7 +24,7 @@ import { errorText } from '../error-text.ts';
 import '../widgets/glossary-help.ts';
 import type { BhGlossaryHelp } from '../widgets/glossary-help.ts';
 import { BhErstattungAuswahlDialog } from './erstattung-auswahl-dialog.ts';
-import Template from './erstattung-group.blp';
+import Template from './erstattung-group.blp?template';
 import './next-row.ts';
 import type { BhNextRow } from './next-row.ts';
 

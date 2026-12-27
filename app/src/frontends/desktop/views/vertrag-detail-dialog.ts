@@ -31,7 +31,7 @@ import type { BhFactRow } from './fact-row.ts';
 import { BhTextRow } from './text-row.ts';
 import { currentOperator, GroupRows, LoadToken } from './util.ts';
 import { BhVertragBefundRow } from './vertrag-befund-row.ts';
-import Template from './vertrag-detail-dialog.blp';
+import Template from './vertrag-detail-dialog.blp?template';
 import { BhVertragDokumentRow } from './vertrag-dokument-row.ts';
 import { BhVertragKandidatRow, type KandidatDecision } from './vertrag-kandidat-row.ts';
 import {
@@ -157,7 +157,7 @@ export class BhVertragDetailDialog extends Adw.Dialog {
         this._role.set_selected(CONTRACT_DOCUMENT_ROLES.indexOf('contract'));
     }
 
-    open(parent: Gtk.Widget, entity: AppEntity, contractId: string, hooks: VertragDetailHooks): void {
+    openOver(parent: Gtk.Widget, entity: AppEntity, contractId: string, hooks: VertragDetailHooks): void {
         this.entity = entity;
         this.contractId = contractId;
         this.hooks = hooks;
@@ -298,7 +298,7 @@ export class BhVertragDetailDialog extends Adw.Dialog {
      * comes back are the fields the person ticked, saved through the same action as the edit form.
      */
     private readFromDocument(ref: string): void {
-        new BhVertragVorschlagDialog().open(this, {
+        new BhVertragVorschlagDialog().openOver(this, {
             entity: this.entity,
             documentRef: ref,
             contractId: this.contractId,

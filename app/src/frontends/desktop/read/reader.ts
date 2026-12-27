@@ -7,8 +7,9 @@
  * and answers through Comlink. Writes stay on the main thread and tell this session to drop its memos
  * through `invalidate`.
  *
- * Thin on purpose: every query lives in queries.ts. The built file is `reader.worker.<ext>` beside the
- * app bundle — the gjsify bundler rewrites the `new Worker(new URL(…))` in channel.ts to it.
+ * Thin on purpose: the answers live in api.ts, the queries in queries.ts. The built file is
+ * `reader.worker.<ext>` beside the app bundle — the gjsify bundler rewrites the
+ * `new Worker(new URL(…))` in channel.ts to it.
  */
 
 // First, for its side effect: binds the catalogue before any other module is evaluated, so the texts

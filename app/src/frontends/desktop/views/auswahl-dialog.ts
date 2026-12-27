@@ -5,7 +5,7 @@ import GObject from '@girs/gobject-2.0';
 import type Gtk from '@girs/gtk-4.0';
 
 import { phoneSizeDialog } from '../widgets/responsive.ts';
-import Template from './auswahl-dialog.blp';
+import Template from './auswahl-dialog.blp?template';
 import { BhNextRow } from './next-row.ts';
 
 export interface Auswahl<T> {
@@ -25,7 +25,7 @@ export class BhAuswahlDialog extends Adw.Dialog {
     declare private _items: Adw.PreferencesGroup;
 
     /** `narrowSource` is a widget of the window, when `parent` is itself in a dialog. */
-    open<T>(parent: Gtk.Widget, choice: Auswahl<T>, narrowSource: Gtk.Widget = parent): void {
+    openOver<T>(parent: Gtk.Widget, choice: Auswahl<T>, narrowSource: Gtk.Widget = parent): void {
         this.set_title(choice.title);
         if (!choice.items.length) this._items.set_description(choice.empty);
         for (const item of choice.items) {

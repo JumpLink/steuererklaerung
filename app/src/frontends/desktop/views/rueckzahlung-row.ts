@@ -3,7 +3,7 @@
 import Adw from '@girs/adw-1';
 import GObject from '@girs/gobject-2.0';
 
-import Template from './rueckzahlung-row.blp';
+import Template from './rueckzahlung-row.blp?template';
 
 export class BhRueckzahlungRow extends Adw.ExpanderRow {
     static {

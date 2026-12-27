@@ -29,7 +29,7 @@ import { BhFristErledigenDialog, type FristAction, type FristTarget } from './fr
 import { BhFristRow, urgency } from './frist-row.ts';
 import './fristen-gruppe.ts';
 import type { BhFristenGruppe } from './fristen-gruppe.ts';
-import Template from './fristen-view.blp';
+import Template from './fristen-view.blp?template';
 import { LoadToken, loadIntoStack } from './util.ts';
 
 const dueText = (date: string | null | undefined): string | null =>
@@ -134,7 +134,7 @@ export class BhFristenView extends Adw.Bin {
         new BhFilingEventDialog(item, filings, (message) => {
             showToast(message);
             this.refresh();
-        }).open(this);
+        }).openOver(this);
     }
 
     private async closeLetter(item: FilingEventItem): Promise<void> {

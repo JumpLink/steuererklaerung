@@ -32,7 +32,7 @@ import '../../widgets/glossary-help.ts';
 import type { BhGlossaryHelp } from '../../widgets/glossary-help.ts';
 import { BhBearbeitenRow } from './bearbeiten-row.ts';
 import { BhBelegregelGroup } from './belegregel-group.ts';
-import Template from './klassifizierung-group.blp';
+import Template from './klassifizierung-group.blp?template';
 import { BhLieferantenregelGroup } from './lieferantenregel-group.ts';
 import { BhRegelnDialog, type RegelEintrag, type RegelnWords } from './regeln-dialog.ts';
 import type { SettingsHost } from './settings-host.ts';

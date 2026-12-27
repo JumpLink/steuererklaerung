@@ -4,7 +4,7 @@ import Adw from '@girs/adw-1';
 import GObject from '@girs/gobject-2.0';
 
 import { markup } from '../util.ts';
-import Template from './bearbeiten-row.blp';
+import Template from './bearbeiten-row.blp?template';
 
 export class BhBearbeitenRow extends Adw.ActionRow {
     static {

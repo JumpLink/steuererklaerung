@@ -18,7 +18,7 @@ import type { FilingInput } from '@steuererklaerung/store/model';
 
 import { runAction } from '../../../core/commands/catalog/run.ts';
 import { parseGermanInput } from '../../../core/lib/parsing.ts';
-import Template from './frist-erledigen-dialog.blp';
+import Template from './frist-erledigen-dialog.blp?template';
 import { markup } from './util.ts';
 import { _, fmt } from '../i18n.ts';
 import { errorText } from '../error-text.ts';

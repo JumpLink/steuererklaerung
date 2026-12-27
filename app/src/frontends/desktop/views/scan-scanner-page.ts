@@ -5,7 +5,7 @@ import GObject from '@girs/gobject-2.0';
 
 import { scannerUrl, searchScanners, type FoundScanner } from '../data/scanner.ts';
 import { BhNextRow } from './next-row.ts';
-import Template from './scan-scanner-page.blp';
+import Template from './scan-scanner-page.blp?template';
 import { GroupRows } from './util.ts';
 
 export interface ScannerPageEvents {

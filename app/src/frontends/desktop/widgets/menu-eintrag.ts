@@ -10,7 +10,7 @@
 import GObject from '@girs/gobject-2.0';
 import Gtk from '@girs/gtk-4.0';
 
-import Template from './menu-eintrag.blp';
+import Template from './menu-eintrag.blp?template';
 
 export class BhMenuEintrag extends Gtk.Button {
     static {

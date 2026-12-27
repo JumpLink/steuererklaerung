@@ -66,7 +66,7 @@ function changed(ctx: HinweisKontext): () => void {
 
 async function openTx(parent: Gtk.Widget, ctx: HinweisKontext, id: string): Promise<void> {
     const row = await findTx(ctx, id);
-    new BhTxDetailDialog().open(parent, row, await paperlessBaseOf(ctx.entity), {
+    new BhTxDetailDialog().openOver(parent, row, await paperlessBaseOf(ctx.entity), {
         entity: ctx.entity,
         year: ctx.year,
         onChanged: changed(ctx),
@@ -78,7 +78,7 @@ async function openInvoice(parent: Gtk.Widget, ctx: HinweisKontext, id: string):
     if (!found) throw new Error(_('The invoice was not found.'));
     const dialog = new BhRechnungDetailDialog();
     dialog.onChanged = changed(ctx);
-    dialog.open(parent, ctx.entity, found.invoice, found.capabilities);
+    dialog.openOver(parent, ctx.entity, found.invoice, found.capabilities);
 }
 
 /** One document of the entity-year in its metadata editor — the Beleg's own detail in the app. */
@@ -134,7 +134,7 @@ async function dispatch(
             const r = await findTx(ctx, ref);
             const dialog = new BhBelegLinkDialog();
             dialog.onLinked = changed(ctx);
-            dialog.open(parent, ctx.entity, {
+            dialog.openOver(parent, ctx.entity, {
                 id: r.id,
                 bookingDate: r.bookingDate,
                 counterparty: r.counterparty,

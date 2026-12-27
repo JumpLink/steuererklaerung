@@ -8,7 +8,7 @@ import { mutateElster, type ElsterConfig, type ElsterSonderbetriebsausgabe } fro
 import type { AppEntity } from '../../entities.ts';
 import '../../widgets/glossary-help.ts';
 import type { BhGlossaryHelp } from '../../widgets/glossary-help.ts';
-import Template from './sonderbetriebsausgaben-group.blp';
+import Template from './sonderbetriebsausgaben-group.blp?template';
 import { PostenListe } from './posten-liste.ts';
 import type { SettingsHost } from './settings-host.ts';
 import { BhSonderbetriebsausgabeRow, type Partner } from './sonderbetriebsausgabe-row.ts';

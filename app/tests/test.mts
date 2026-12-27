@@ -122,6 +122,7 @@ import ledgerOpen from './unit/lib/ledger-open.test.ts';
 import ledgerTransaction from './unit/lib/ledger-transaction.test.ts';
 import paths from './unit/config/paths.test.ts';
 import demo from './unit/config/demo.test.ts';
+import abilitiesSuite from './unit/config/abilities.test.ts';
 import assistantOfferedSuite from './unit/config/assistant-offered.test.ts';
 import importBatches from './unit/actions/import-batches.test.ts';
 import classificationRules from './unit/actions/classification-rules.test.ts';
@@ -192,6 +193,7 @@ import aufgabebilanz from './unit/lib/aufgabebilanz.test.ts';
 import aufgabeAnlagen from './unit/lib/aufgabe-anlagen.test.ts';
 import bwa from './unit/lib/bwa.test.ts';
 import chartsGeometry from './unit/lib/charts-geometry.test.ts';
+import chartsPaint from './unit/lib/charts-paint.test.ts';
 import dateUtils from './unit/lib/date-utils.test.ts';
 import formatLib from './unit/lib/format.test.ts';
 import euerAggregate from './unit/lib/euer-aggregate.test.ts';
@@ -421,6 +423,7 @@ const suites = {
     ledgerTransaction,
     paths,
     demo,
+    abilitiesSuite,
     assistantOfferedSuite,
     importBatches,
     classificationRules,
@@ -489,6 +492,7 @@ const suites = {
     aufgabeAnlagen,
     bwa,
     chartsGeometry,
+    chartsPaint,
     dateUtils,
     formatLib,
     euerAggregate,

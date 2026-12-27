@@ -3,7 +3,7 @@
 import GObject from '@girs/gobject-2.0';
 import Gtk from '@girs/gtk-4.0';
 
-import Template from './absenden-notice.blp';
+import Template from './absenden-notice.blp?template';
 
 export class BhAbsendenNotice extends Gtk.Box {
     static {

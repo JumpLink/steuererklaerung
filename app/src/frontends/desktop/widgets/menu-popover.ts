@@ -4,7 +4,7 @@ import GObject from '@girs/gobject-2.0';
 import Gtk from '@girs/gtk-4.0';
 
 import { BhMenuEintrag } from './menu-eintrag.ts';
-import Template from './menu-popover.blp';
+import Template from './menu-popover.blp?template';
 
 export interface MenuEntry {
     label: string;

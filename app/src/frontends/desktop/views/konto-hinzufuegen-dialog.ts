@@ -17,7 +17,7 @@ import { reads } from '../read/index.ts';
 import { phoneDialogScroller, phoneSizeDialog } from '../widgets/responsive.ts';
 import { BhKontoDateiPage } from './konto-datei-page.ts';
 import { BhKontoFintsPage } from './konto-fints-page.ts';
-import Template from './konto-hinzufuegen-dialog.blp';
+import Template from './konto-hinzufuegen-dialog.blp?template';
 import { BhKontoQontoPage } from './konto-qonto-page.ts';
 import type { AddAccountHost, PendingAccount } from './konto-quelle.ts';
 import { BhKontoZuordnenPage } from './konto-zuordnen-page.ts';

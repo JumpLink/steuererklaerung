@@ -6,7 +6,7 @@ import GObject from '@girs/gobject-2.0';
 import type { ElsterBetriebsaufgabe } from '../../../../core/config/index.ts';
 import { _ } from '../../i18n.ts';
 import type { PostenRow } from './posten-liste.ts';
-import Template from './gemeiner-wert-row.blp';
+import Template from './gemeiner-wert-row.blp?template';
 
 const text = (row: Adw.EntryRow): string => (row.get_text() ?? '').trim();
 

@@ -7,7 +7,7 @@ import { round2 } from '../../../../core/lib/money.ts';
 import type { ElsterAnlagegut } from '../../data/settings.ts';
 import { _ } from '../../i18n.ts';
 import type { PostenRow } from './posten-liste.ts';
-import Template from './anlagegut-row.blp';
+import Template from './anlagegut-row.blp?template';
 
 const text = (row: Adw.EntryRow): string => (row.get_text() ?? '').trim();
 

@@ -4,7 +4,7 @@ import GObject from '@girs/gobject-2.0';
 import Gtk from '@girs/gtk-4.0';
 
 import type { HinweisHandlung } from '../../../core/elster/hinweise.ts';
-import Template from './hinweis-knopf.blp';
+import Template from './hinweis-knopf.blp?template';
 
 export class BhHinweisKnopf extends Gtk.Button {
     static {

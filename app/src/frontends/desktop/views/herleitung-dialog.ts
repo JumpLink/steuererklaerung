@@ -27,7 +27,7 @@ import { phoneSizeDialog } from '../widgets/responsive.ts';
 import { aufteilungAufheben } from './aufteilen-dialog.ts';
 import { BhBuchungDetailInhalt } from './buchung-detail-inhalt.ts';
 import { errorDialog } from './dialogs.ts';
-import Template from './herleitung-dialog.blp';
+import Template from './herleitung-dialog.blp?template';
 import { BhHerleitungInhalt } from './herleitung-inhalt.ts';
 import { BhHerleitungPage } from './herleitung-page.ts';
 
@@ -43,7 +43,7 @@ export class BhHerleitungDialog extends Adw.Dialog {
     private narrowSource!: Gtk.Widget;
 
     /** Present the derivation of `ref` over a view. */
-    open(parent: Gtk.Widget, entity: AppEntity, year: number, ref: FigureRef | string): void {
+    openOver(parent: Gtk.Widget, entity: AppEntity, year: number, ref: FigureRef | string): void {
         this.entity = entity;
         this.year = year;
         this.presentOver(parent, () => this.pushFigure(ref));

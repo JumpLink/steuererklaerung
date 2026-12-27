@@ -15,7 +15,7 @@ import type { AppEntity } from '../entities.ts';
 import { _, _n, fmt } from '../i18n.ts';
 import { BhAmountExpanderRow } from './amount-expander-row.ts';
 import { BhAmountRow } from './amount-row.ts';
-import Template from './steuerkonto-view.blp';
+import Template from './steuerkonto-view.blp?template';
 import { GroupRows, LoadToken, loadIntoStack } from './util.ts';
 
 type Group = SteuerkontoReport['groups'][number];

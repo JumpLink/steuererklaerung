@@ -8,7 +8,7 @@ import type { AssistantAutonomy } from '../../../../core/config/schema/app-setti
 import { engineConnection, probeEngine } from '../../data/assistent.ts';
 import type { AppSettings } from '../../data/settings.ts';
 import { _ } from '../../i18n.ts';
-import Template from './assistent-group.blp';
+import Template from './assistent-group.blp?template';
 import type { Formular } from './formular.ts';
 
 /** In the order of the choices in the template (ADR 0008). */

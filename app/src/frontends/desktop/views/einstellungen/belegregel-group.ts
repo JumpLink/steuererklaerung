@@ -8,7 +8,7 @@ import Adw from '@girs/adw-1';
 import GObject from '@girs/gobject-2.0';
 
 import type { DokumentRegel } from '../../../../core/dokumentregeln/regeln.ts';
-import Template from './belegregel-group.blp';
+import Template from './belegregel-group.blp?template';
 import type { RegelEintrag } from './regeln-dialog.ts';
 
 /** The directions in the order of the template. */

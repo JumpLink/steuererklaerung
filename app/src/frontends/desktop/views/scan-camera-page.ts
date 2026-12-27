@@ -5,7 +5,7 @@ import Gtk from '@girs/gtk-4.0';
 
 import { errorText } from '../error-text.ts';
 import { Camera } from '../scan/camera.ts';
-import Template from './scan-camera-page.blp';
+import Template from './scan-camera-page.blp?template';
 
 export interface CameraPageEvents {
     onPhoto(jpeg: Uint8Array): void;

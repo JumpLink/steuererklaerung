@@ -12,7 +12,7 @@ import Gtk from '@girs/gtk-4.0';
 import Gdk from '@girs/gdk-4.0';
 import GObject from '@girs/gobject-2.0';
 
-import Template from './zu-pruefen-view.blp';
+import Template from './zu-pruefen-view.blp?template';
 import { nextOpenId, reviewProgressLabel, stepOpenId } from '../../../core/presenters/belege.ts';
 import type { ZuPruefenRow } from '../../../core/presenters/zu-pruefen.ts';
 import { runAction } from '../../../core/commands/catalog/run.ts';
@@ -69,7 +69,7 @@ export class BhZuPruefenView extends Adw.Bin {
     private items: ZuPruefenRow[] = [];
     /** The handled ones, and what was done with them. */
     private readonly done = new Map<string, string>();
-    private readonly rows = new Map<string, BhPruefenRow>();
+    private readonly listRows = new Map<string, BhPruefenRow>();
     /** Marked for "Rule from selection". */
     private readonly marked = new Set<string>();
     private currentId: string | null = null;
@@ -157,7 +157,7 @@ export class BhZuPruefenView extends Adw.Bin {
     private renderList(): void {
         this.selecting = true;
         this._list_box.remove_all();
-        this.rows.clear();
+        this.listRows.clear();
         for (const item of this.items) {
             const row = new BhPruefenRow(item, this.marked.has(item.id), (on) => {
                 if (on) this.marked.add(item.id);
@@ -165,7 +165,7 @@ export class BhZuPruefenView extends Adw.Bin {
                 this.updateRegelButton();
             });
             row.handled = this.done.get(item.id);
-            this.rows.set(item.id, row);
+            this.listRows.set(item.id, row);
             this._list_box.append(row);
         }
         this.selecting = false;
@@ -175,7 +175,7 @@ export class BhZuPruefenView extends Adw.Bin {
 
     private selectRow(id: string | null): void {
         this.selecting = true;
-        const row = id != null ? this.rows.get(id) : undefined;
+        const row = id != null ? this.listRows.get(id) : undefined;
         if (row) this._list_box.select_row(row);
         else this._list_box.unselect_all();
         this.selecting = false;
@@ -271,7 +271,7 @@ export class BhZuPruefenView extends Adw.Bin {
             );
             const what = fmt(_('confirmed: {category}'), { category: item.category });
             this.done.set(item.id, what);
-            const row = this.rows.get(item.id);
+            const row = this.listRows.get(item.id);
             if (row) row.handled = what;
             this.updateProgress();
             showToast(fmt(_('Confirmed: {category}'), { category: markup(item.category) }));
@@ -315,7 +315,7 @@ export class BhZuPruefenView extends Adw.Bin {
         const item = this.current();
         const entity = this.entity;
         if (!item || !entity) return;
-        new BhTxDetailDialog().open(this, item, await paperlessBaseOf(entity), {
+        new BhTxDetailDialog().openOver(this, item, await paperlessBaseOf(entity), {
             entity,
             year: this.year,
             onChanged: () => void this.refresh(_('changed')),
@@ -332,7 +332,7 @@ export class BhZuPruefenView extends Adw.Bin {
     }
 
     private focusCurrentRow(): void {
-        const row = this.currentId != null ? this.rows.get(this.currentId) : undefined;
+        const row = this.currentId != null ? this.listRows.get(this.currentId) : undefined;
         row?.grab_focus();
     }
 }

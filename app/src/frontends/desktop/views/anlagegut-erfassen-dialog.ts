@@ -17,7 +17,7 @@ import type { AppEntity } from '../entities.ts';
 import { errorText } from '../error-text.ts';
 import { _, _n, fmt } from '../i18n.ts';
 import { showToast } from '../toast.ts';
-import Template from './anlagegut-erfassen-dialog.blp';
+import Template from './anlagegut-erfassen-dialog.blp?template';
 import { errorDialog } from './dialogs.ts';
 
 /** Round a money value to 2 decimals — stepping a SpinRow can accumulate float noise. */

@@ -8,7 +8,7 @@ import { grundText } from '../../../core/elster/zu-pruefen.ts';
 import { deDate, eur } from '../../../core/lib/format.ts';
 import type { ZuPruefenRow } from '../../../core/presenters/zu-pruefen.ts';
 import { _, fmt } from '../i18n.ts';
-import Template from './pruefen-row.blp';
+import Template from './pruefen-row.blp?template';
 import { markup } from './util.ts';
 
 export class BhPruefenRow extends Adw.ActionRow {

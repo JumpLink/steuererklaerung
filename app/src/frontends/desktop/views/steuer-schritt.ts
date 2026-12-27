@@ -14,7 +14,7 @@ import { BhGegenpruefungRow } from './gegenpruefung-row.ts';
 import { BhTextRow } from './text-row.ts';
 import { BhSchrittKnopf } from './schritt-knopf.ts';
 import { BhSteuerFormularRow } from './steuer-formular-row.ts';
-import Template from './steuer-schritt.blp';
+import Template from './steuer-schritt.blp?template';
 import { markup } from './util.ts';
 
 function verdict({ ok, warn, error }: CrossCheckSummary): string {

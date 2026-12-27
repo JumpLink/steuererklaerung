@@ -17,7 +17,7 @@ import {
     STATUS_LABEL,
     URGENCY_CSS,
 } from './vertrag-labels.ts';
-import Template from './vertrag-row.blp';
+import Template from './vertrag-row.blp?template';
 
 export class BhVertragRow extends Adw.ActionRow {
     static {

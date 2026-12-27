@@ -17,7 +17,7 @@ import { descriptionCap } from '../widgets/phone-rules.ts';
 import './erklaerung-row.ts';
 import type { BhErklaerungRow } from './erklaerung-row.ts';
 import type { BhFristRow } from './frist-row.ts';
-import Template from './fristen-gruppe.blp';
+import Template from './fristen-gruppe.blp?template';
 import { GroupRows, markup } from './util.ts';
 
 const text = (name: string, blurb: string): GObject.ParamSpec =>

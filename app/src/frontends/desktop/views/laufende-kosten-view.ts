@@ -15,7 +15,7 @@ import Adw from '@girs/adw-1';
 import type Gtk from '@girs/gtk-4.0';
 import GObject from '@girs/gobject-2.0';
 
-import Template from './laufende-kosten-view.blp';
+import Template from './laufende-kosten-view.blp?template';
 import type {
     LaufendeKosten,
     LaufendeKostenUebersicht,
@@ -159,16 +159,16 @@ export class BhLaufendeKostenView extends Adw.Bin {
             : _(
                   'No debits at a fixed interval found — monthly and quarterly need three payments, twice a year and yearly need two.',
               );
-        this.openSeries.fill(this.rows(vorschlaege, 'vorschlag'));
-        this.confirmed.fill(this.rows(bestaetigt, 'bestaetigt'));
+        this.openSeries.fill(this.listRows(vorschlaege, 'vorschlag'));
+        this.confirmed.fill(this.listRows(bestaetigt, 'bestaetigt'));
         this._confirmed.set_visible(bestaetigt.length > 0);
-        this.declined.fill(this.rows(abgelehnt, 'abgelehnt'));
+        this.declined.fill(this.listRows(abgelehnt, 'abgelehnt'));
         this._declined.set_visible(abgelehnt.length > 0);
-        this.ended.fill(this.rows(beendet, 'beendet'));
+        this.ended.fill(this.listRows(beendet, 'beendet'));
         this._ended.set_visible(beendet.length > 0);
     }
 
-    private rows(serien: LaufendeKosten[], status: LaufendeKosten['status']): BhSerieRow[] {
+    private listRows(serien: LaufendeKosten[], status: LaufendeKosten['status']): BhSerieRow[] {
         const rows = serien.map(
             (k) =>
                 new BhSerieRow(k, status, {
@@ -207,7 +207,7 @@ export class BhLaufendeKostenView extends Adw.Bin {
         try {
             const row = (await reads.enrichedTransactions(entity, year)).rows.find((r) => r.id === id);
             if (!row) throw new Error(_('The booking was not found.'));
-            new BhTxDetailDialog().open(this, row, await paperlessBaseOf(entity), {
+            new BhTxDetailDialog().openOver(this, row, await paperlessBaseOf(entity), {
                 entity,
                 year,
                 onChanged: () => {

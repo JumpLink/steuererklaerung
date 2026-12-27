@@ -16,7 +16,7 @@ import type { LaufendeKosten } from '../../../core/presenters/laufende-kosten.ts
 import { _, _n, fmt } from '../i18n.ts';
 import { overflowLabel, pinnableCluster } from '../widgets/responsive.ts';
 import { BhAmountNextRow } from './amount-next-row.ts';
-import Template from './serie-row.blp';
+import Template from './serie-row.blp?template';
 
 type Status = LaufendeKosten['status'];
 

@@ -7,7 +7,7 @@ import { mutateEst, saveEstPerson, type EstConfig } from '../../data/settings.ts
 import type { AppEntity } from '../../entities.ts';
 import { _ } from '../../i18n.ts';
 import { Formular } from './formular.ts';
-import Template from './person-group.blp';
+import Template from './person-group.blp?template';
 import type { SettingsHost } from './settings-host.ts';
 
 /** Church-tax rates (fraction) in the order of the template. */

@@ -8,7 +8,7 @@ import GObject from '@girs/gobject-2.0';
 import type Gtk from '@girs/gtk-4.0';
 
 import { _, fmt } from '../i18n.ts';
-import Template from './treffer-row.blp';
+import Template from './treffer-row.blp?template';
 import { markup } from './util.ts';
 
 export class BhTrefferRow extends Adw.ActionRow {

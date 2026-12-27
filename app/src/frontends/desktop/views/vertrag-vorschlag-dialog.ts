@@ -29,7 +29,7 @@ import type { AppEntity } from '../entities.ts';
 import { _, fmt } from '../i18n.ts';
 import { scoreBadge } from './score-badge.ts';
 import { LoadToken, loadIntoStack, markup } from './util.ts';
-import Template from './vertrag-vorschlag-dialog.blp';
+import Template from './vertrag-vorschlag-dialog.blp?template';
 import { PROPOSAL_FIELD_LABEL, proposalValueText } from './vertrag-labels.ts';
 import { BhInfoRow } from './info-row.ts';
 
@@ -80,7 +80,7 @@ export class BhVertragVorschlagDialog extends Adw.Dialog {
     /** The switch per offered field — the source of truth for what "accept" means on apply. */
     private switches = new Map<ContractProposalField, Adw.SwitchRow>();
 
-    open(parent: Gtk.Widget, hooks: VorschlagHooks): void {
+    openOver(parent: Gtk.Widget, hooks: VorschlagHooks): void {
         this.hooks = hooks;
         this.present(parent);
         this.reload();

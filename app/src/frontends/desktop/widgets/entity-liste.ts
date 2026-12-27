@@ -4,7 +4,7 @@ import GObject from '@girs/gobject-2.0';
 import Gtk from '@girs/gtk-4.0';
 
 import { BhEntityRow } from './entity-row.ts';
-import Template from './entity-liste.blp';
+import Template from './entity-liste.blp?template';
 
 export interface EntitySwitcherItem {
     id: string;

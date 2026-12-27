@@ -8,7 +8,7 @@ import type { BhChart } from '../widgets/chart.ts';
 import '../widgets/glossary-help.ts';
 import type { BhGlossaryHelp } from '../widgets/glossary-help.ts';
 import { onNarrow } from '../widgets/narrow.ts';
-import Template from './kpi-inhalt.blp';
+import Template from './kpi-inhalt.blp?template';
 
 /** One headline figure, which the design shows as a card and not as a row of a list. */
 export interface Kpi {

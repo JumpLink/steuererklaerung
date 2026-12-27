@@ -7,7 +7,7 @@ import type Gtk from '@girs/gtk-4.0';
 import { deDate, eur } from '../../../core/lib/format.ts';
 import type { DmsDocument } from '../../../core/presenters/belege.ts';
 import { _, fmt } from '../i18n.ts';
-import Template from './beleg-eingang-row.blp';
+import Template from './beleg-eingang-row.blp?template';
 import { markup } from './util.ts';
 
 export class BhBelegEingangRow extends Adw.ActionRow {

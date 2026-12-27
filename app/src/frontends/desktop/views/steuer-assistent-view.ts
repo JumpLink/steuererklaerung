@@ -16,7 +16,7 @@ import type { AppEntity } from '../entities.ts';
 import { errorText } from '../error-text.ts';
 import { _ } from '../i18n.ts';
 import { reads } from '../read/index.ts';
-import Template from './steuer-assistent-view.blp';
+import Template from './steuer-assistent-view.blp?template';
 import { errorDialog } from './dialogs.ts';
 import { BhSteuerThemaGroup } from './steuer-thema-group.ts';
 

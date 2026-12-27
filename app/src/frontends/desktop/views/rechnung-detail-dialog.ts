@@ -30,7 +30,7 @@ import './mailverlauf-group.ts';
 import type { BhMailverlaufGroup } from './mailverlauf-group.ts';
 import { BhRechnungBezahltDialog } from './rechnung-bezahlt-dialog.ts';
 import { openInvoicePdf, openUri, saveInvoiceXml } from './rechnung-dateien.ts';
-import Template from './rechnung-detail-dialog.blp';
+import Template from './rechnung-detail-dialog.blp?template';
 import { BhRechnungFormDialog } from './rechnung-form-dialog.ts';
 import './rechnung-projekt-group.ts';
 import type { BhRechnungProjektGroup } from './rechnung-projekt-group.ts';
@@ -124,7 +124,7 @@ export class BhRechnungDetailDialog extends Adw.Dialog {
     private view!: Gtk.Widget;
     private detail: OutgoingInvoiceDetail | null = null;
 
-    open(parent: Gtk.Widget, entity: AppEntity, invoice: OutgoingInvoiceSummary, caps: InvoiceCapabilities): void {
+    openOver(parent: Gtk.Widget, entity: AppEntity, invoice: OutgoingInvoiceSummary, caps: InvoiceCapabilities): void {
         this.entity = entity;
         this.invoice = invoice;
         this.caps = caps;
@@ -237,11 +237,11 @@ export class BhRechnungDetailDialog extends Adw.Dialog {
     };
 
     private _onEdit(): void {
-        if (this.detail) void new BhRechnungFormDialog().open(this.view, this.entity, this.detail, this.finished);
+        if (this.detail) void new BhRechnungFormDialog().openOver(this.view, this.entity, this.detail, this.finished);
     }
 
     private _onPaid(): void {
-        new BhRechnungBezahltDialog(this.entity.id, this.invoice.id, this.finished).open(this.view);
+        new BhRechnungBezahltDialog(this.entity.id, this.invoice.id, this.finished).openOver(this.view);
     }
 
     /** Nothing is sent from here: the dialog shows the mail and asks. */
@@ -251,7 +251,7 @@ export class BhRechnungDetailDialog extends Adw.Dialog {
             void this.showMails();
             this.onChanged?.();
         };
-        void dialog.open(this.view, this.entity, this.invoice, this.detail);
+        void dialog.openOver(this.view, this.entity, this.invoice, this.detail);
     }
 
     private _onFinalize(): void {

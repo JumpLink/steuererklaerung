@@ -31,7 +31,7 @@ import { showToast } from '../toast.ts';
 import { _, _n, fmt } from '../i18n.ts';
 import { errorText } from '../error-text.ts';
 import { BhWahlRow } from './wahl-row.ts';
-import Template from './rechnung-form-dialog.blp';
+import Template from './rechnung-form-dialog.blp?template';
 import { LoadToken } from './util.ts';
 import { BhRechnungPositionRow, VAT_OPTIONS } from './rechnung-position-row.ts';
 
@@ -109,7 +109,7 @@ export class BhRechnungFormDialog extends Adw.Dialog {
     /** Entries inserted as lines: reserved with the draft, billed only on finalize. */
     private timeEntryIds: string[] | undefined;
 
-    async open(
+    async openOver(
         parent: Gtk.Widget,
         entity: AppEntity,
         existing: OutgoingInvoiceDetail | null,

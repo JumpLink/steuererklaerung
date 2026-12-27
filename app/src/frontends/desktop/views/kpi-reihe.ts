@@ -16,7 +16,7 @@ import { onNarrow } from '../widgets/narrow.ts';
 import { kpiColumns } from '../widgets/phone-rules.ts';
 import type { Kpi } from './kpi-inhalt.ts';
 import { BhKpiKarte } from './kpi-karte.ts';
-import Template from './kpi-reihe.blp';
+import Template from './kpi-reihe.blp?template';
 
 export class BhKpiReihe extends Adw.Bin {
     static {

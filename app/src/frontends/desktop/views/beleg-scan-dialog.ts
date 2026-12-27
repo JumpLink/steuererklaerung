@@ -26,8 +26,9 @@ import type { BhCornerEditor } from '../widgets/corner-editor.ts';
 import '../widgets/corner-editor.ts';
 import '../widgets/menu-eintrag.ts';
 import { WorkerClient } from '../worker/client.ts';
-import Template from './beleg-scan-dialog.blp';
-import { pickFiles, storeReceipts, type UploadOutcome } from './beleg-upload.ts';
+import Template from './beleg-scan-dialog.blp?template';
+import { storeReceipts, type UploadOutcome } from './beleg-upload.ts';
+import { pickFiles } from './datei-waehlen.ts';
 import { confirmDialog, errorDialog } from './dialogs.ts';
 import type { BhScanCameraPage } from './scan-camera-page.ts';
 import './scan-camera-page.ts';
@@ -127,7 +128,7 @@ export class BhBelegScanDialog extends Adw.Dialog {
         };
     }
 
-    open(): void {
+    openOver(): void {
         this.present(this.window);
     }
 

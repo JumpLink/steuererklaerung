@@ -19,13 +19,13 @@ import { errorText } from '../error-text.ts';
 import { _, _n, fmt } from '../i18n.ts';
 import { reads } from '../read/index.ts';
 import { showToast } from '../toast.ts';
-import Template from './eric-bereich.blp';
+import Template from './eric-bereich.blp?template';
 import { BhEricPinDialog } from './eric-pin-dialog.ts';
 import './eric-warning-row.ts';
 import type { BhEricWarningRow } from './eric-warning-row.ts';
 import './status-pill.ts';
 import type { BhStatusPill } from './status-pill.ts';
-import { LoadToken, markup } from './util.ts';
+import { onGone, LoadToken, markup } from './util.ts';
 
 /** Fill a field without offering to apply what was only filled in. */
 function fillEntry(row: Adw.EntryRow, text: string | null | undefined): void {
@@ -144,7 +144,7 @@ export class BhEricBereich extends Gtk.Box {
     constructor() {
         super();
         this._hersteller_pill.say('success', _('bundled'));
-        this.connect('unrealize', () => this.cancelIdle());
+        onGone(this, () => this.cancelIdle());
     }
 
     /**

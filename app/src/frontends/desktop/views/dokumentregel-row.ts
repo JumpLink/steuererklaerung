@@ -17,7 +17,7 @@ import { _ } from '../i18n.ts';
 import { reads } from '../read/index.ts';
 import '../widgets/glossary-help.ts';
 import type { BhGlossaryHelp } from '../widgets/glossary-help.ts';
-import Template from './dokumentregel-row.blp';
+import Template from './dokumentregel-row.blp?template';
 import { LoadToken } from './util.ts';
 
 export class BhDokumentregelRow extends Adw.ActionRow {

@@ -35,7 +35,7 @@ import { confirmDialog, errorDialog } from './dialogs.ts';
 import { _, fmt } from '../i18n.ts';
 import { errorText } from '../error-text.ts';
 import { BhTextRow } from './text-row.ts';
-import Template from './rechnung-versand-dialog.blp';
+import Template from './rechnung-versand-dialog.blp?template';
 
 const kib = (bytes: number): string => `${Math.max(1, Math.round(bytes / 1024))} KB`;
 
@@ -94,7 +94,7 @@ export class BhRechnungVersandDialog extends Adw.Dialog {
     onSent: (() => void) | null = null;
 
     /** Open the dialog for one invoice on a parent widget. */
-    async open(
+    async openOver(
         parent: Gtk.Widget,
         entity: AppEntity,
         summary: OutgoingInvoiceSummary,

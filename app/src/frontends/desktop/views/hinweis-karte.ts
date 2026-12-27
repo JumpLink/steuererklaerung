@@ -7,7 +7,7 @@ import type { YearHinweis } from '../../../core/presenters/hinweise.ts';
 import './hinweis-details.ts';
 import type { BhHinweisDetails } from './hinweis-details.ts';
 import type { HinweisKontext } from './hinweis-handlung.ts';
-import Template from './hinweis-karte.blp';
+import Template from './hinweis-karte.blp?template';
 
 const ICON: Record<YearHinweis['level'], { icon: string; css: string }> = {
     warnung: { icon: 'dialog-warning-symbolic', css: 'warning' },

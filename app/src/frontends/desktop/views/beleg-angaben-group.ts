@@ -12,7 +12,7 @@ import { _ } from '../i18n.ts';
 import { reads } from '../read/index.ts';
 import './amount-row.ts';
 import type { BhAmountRow } from './amount-row.ts';
-import Template from './beleg-angaben-group.blp';
+import Template from './beleg-angaben-group.blp?template';
 import { openCopy } from './datei-oeffnen.ts';
 import { errorDialog } from './dialogs.ts';
 import './dokumentregel-row.ts';

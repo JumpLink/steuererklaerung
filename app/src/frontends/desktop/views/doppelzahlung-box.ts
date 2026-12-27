@@ -23,7 +23,7 @@ import { reads } from '../read/index.ts';
 import { showToast } from '../toast.ts';
 import { BhAuswahlDialog } from './auswahl-dialog.ts';
 import { errorDialog } from './dialogs.ts';
-import Template from './doppelzahlung-box.blp';
+import Template from './doppelzahlung-box.blp?template';
 import { BhRueckzahlungExternDialog } from './rueckzahlung-extern-dialog.ts';
 import { BhRueckzahlungRow } from './rueckzahlung-row.ts';
 import { GroupRows, LoadToken, markup } from './util.ts';
@@ -111,7 +111,7 @@ export class BhDoppelzahlungBox extends Adw.Bin {
     private async pickOtherInvoice(txId: string): Promise<void> {
         try {
             const items = await reads.openInvoices(this.entityId, this.invoiceId);
-            new BhAuswahlDialog().open(
+            new BhAuswahlDialog().openOver(
                 this,
                 {
                     title: _('Belongs to which invoice?'),
@@ -136,7 +136,7 @@ export class BhDoppelzahlungBox extends Adw.Bin {
     private async pickRefund({ txId, amount }: OffeneRueckzahlung): Promise<void> {
         try {
             const items = await reads.refundCandidates(this.entityId, amount ?? 0);
-            new BhAuswahlDialog().open(
+            new BhAuswahlDialog().openOver(
                 this,
                 {
                     title: _('Which transfer was the refund?'),

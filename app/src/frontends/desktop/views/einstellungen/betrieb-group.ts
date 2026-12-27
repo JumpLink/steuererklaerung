@@ -4,7 +4,6 @@ import Adw from '@girs/adw-1';
 import GObject from '@girs/gobject-2.0';
 import Gtk from '@girs/gtk-4.0';
 
-import { validateSteuernummer } from '../../../../core/actions/validate-steuernummer.ts';
 import {
     mutateElster,
     saveBetrieb,
@@ -14,7 +13,8 @@ import {
 } from '../../data/settings.ts';
 import type { AppEntity } from '../../entities.ts';
 import { _, fmt } from '../../i18n.ts';
-import Template from './betrieb-group.blp';
+import { reads } from '../../read/index.ts';
+import Template from './betrieb-group.blp?template';
 import type { SettingsHost } from './settings-host.ts';
 
 type Codes = ReadonlyArray<readonly [code: string, label: string]>;
@@ -169,7 +169,7 @@ export class BhBetriebGroup extends Adw.PreferencesGroup {
         const { settings } = this;
         if (settings.isFilling()) return;
         const value = text(this._tax_number);
-        const check = await validateSteuernummer(value);
+        const check = await reads.taxNumberCheck(value);
         if (!check.ok) {
             // NOT saved on a failed check: an unusable Steuernummer in the manifest is worse than the old
             // one, because everything downstream keeps believing it.

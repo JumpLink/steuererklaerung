@@ -3,7 +3,7 @@
 import Adw from '@girs/adw-1';
 import GObject from '@girs/gobject-2.0';
 
-import Template from './text-row.blp';
+import Template from './text-row.blp?template';
 
 export class BhTextRow extends Adw.ActionRow {
     static {

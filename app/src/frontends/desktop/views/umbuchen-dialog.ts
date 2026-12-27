@@ -28,7 +28,7 @@ import { markup } from './util.ts';
 import { _, fmt } from '../i18n.ts';
 import { errorText } from '../error-text.ts';
 import { phoneDialogScroller, phoneSizeDialog } from '../widgets/responsive.ts';
-import Template from './umbuchen-dialog.blp';
+import Template from './umbuchen-dialog.blp?template';
 
 /** The booking being reclassified — the subset both call sites can supply. */
 export interface UmbuchenTarget {

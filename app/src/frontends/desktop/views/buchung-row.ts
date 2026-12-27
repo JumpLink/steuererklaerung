@@ -8,7 +8,7 @@ import { UNKLASSIFIZIERT } from '../../../core/elster/euer-classify.ts';
 import { deDate, eur } from '../../../core/lib/format.ts';
 import type { EnrichedTxRow } from '../../../core/presenters/buchungen.ts';
 import { _, fmt } from '../i18n.ts';
-import Template from './buchung-row.blp';
+import Template from './buchung-row.blp?template';
 
 /** The audit-relevant Beleg gap: a Vorsteuer-bearing expense with no linked receipt. */
 export const isOhneBeleg = (r: EnrichedTxRow): boolean => r.kind === 'expense' && Math.abs(r.vat) > 0.005 && !r.receipt;

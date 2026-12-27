@@ -50,7 +50,7 @@ import { parseGermanInput } from '../../../core/lib/parsing.ts';
 import { _, fmt } from '../i18n.ts';
 import { errorText } from '../error-text.ts';
 import { phoneDialogScroller, phoneSizeDialog } from '../widgets/responsive.ts';
-import Template from './beleg-metadaten-dialog.blp';
+import Template from './beleg-metadaten-dialog.blp?template';
 
 /** Report the outcome; the caller toasts it and reloads. */
 export type MetadataResult = (message: string, changed: boolean) => void;

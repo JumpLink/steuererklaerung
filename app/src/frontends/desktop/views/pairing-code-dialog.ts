@@ -17,7 +17,7 @@ import { errorText } from '../error-text.ts';
 import { _, fmt } from '../i18n.ts';
 import { showToast } from '../toast.ts';
 import { markup } from './markup.ts';
-import Template from './pairing-code-dialog.blp';
+import Template from './pairing-code-dialog.blp?template';
 
 async function qrTexture(text: string): Promise<Gdk.Texture> {
     const url = await renderQrDataUrl(text);
@@ -44,10 +44,10 @@ export class BhPairingCodeDialog extends Adw.Dialog {
 
     private request: PairingRequest | null = null;
     private code = '';
-    private left = false;
+    private gone = false;
 
     /** Ask for a code and show it. `onEnd` runs once no device can use it any more. */
-    open(parent: Gtk.Widget, onEnd: () => void): void {
+    openOver(parent: Gtk.Widget, onEnd: () => void): void {
         try {
             this.request = askForPairingCode();
         } catch (err) {
@@ -59,13 +59,13 @@ export class BhPairingCodeDialog extends Adw.Dialog {
         this.request.code.then((offer) => this.showCode(offer)).catch(() => undefined);
         this.request.done
             .then((device) => {
-                if (this.left) return;
+                if (this.gone) return;
                 if (!device) return this.say(_('The code has expired. Close this and show a new one.'));
                 showToast(fmt(_('Paired with {device}'), { device: device.name }));
                 this.close();
             })
             .catch((err: unknown) => {
-                if (!this.left) this.say(errorText(err));
+                if (!this.gone) this.say(errorText(err));
             })
             .finally(onEnd);
         this.present(parent);
@@ -73,7 +73,7 @@ export class BhPairingCodeDialog extends Adw.Dialog {
 
     private async showCode({ uri, expiresAt }: Awaited<PairingRequest['code']>): Promise<void> {
         const picture = await qrTexture(uri);
-        if (this.left) return;
+        if (this.gone) return;
         this.code = uri;
         this._qr.set_paintable(picture);
         this._spinner.set_visible(false);
@@ -103,7 +103,7 @@ export class BhPairingCodeDialog extends Adw.Dialog {
     }
 
     private _onClosed(): void {
-        this.left = true;
+        this.gone = true;
         this.request?.cancel();
     }
 }

@@ -8,7 +8,7 @@ import type { WizardFormPreview } from '../../../core/actions/elster/wizard.ts';
 import type { AppEntity } from '../entities.ts';
 import { _ } from '../i18n.ts';
 import { savePruefblatt } from './pruefblatt.ts';
-import Template from './steuer-formular-row.blp';
+import Template from './steuer-formular-row.blp?template';
 
 export class BhSteuerFormularRow extends Adw.ActionRow {
     static {

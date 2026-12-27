@@ -7,7 +7,7 @@ import { mutateElster, type ElsterConfig, type ElsterPrivatanteil } from '../../
 import type { AppEntity } from '../../entities.ts';
 import '../../widgets/glossary-help.ts';
 import type { BhGlossaryHelp } from '../../widgets/glossary-help.ts';
-import Template from './privatanteile-group.blp';
+import Template from './privatanteile-group.blp?template';
 import { PostenListe } from './posten-liste.ts';
 import type { SettingsHost } from './settings-host.ts';
 import { BhPrivatanteilRow } from './privatanteil-row.ts';

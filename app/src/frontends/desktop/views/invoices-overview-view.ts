@@ -10,7 +10,7 @@ import Adw from '@girs/adw-1';
 import type Gtk from '@girs/gtk-4.0';
 import GObject from '@girs/gobject-2.0';
 
-import Template from './invoices-overview-view.blp';
+import Template from './invoices-overview-view.blp?template';
 import type {
     InvoiceCapabilities,
     InvoicesOverview,
@@ -264,7 +264,7 @@ export class BhInvoicesOverviewView extends Adw.Bin {
         return () => {
             const dialog = new BhRechnungDetailDialog();
             dialog.onChanged = () => this.reload(entity);
-            dialog.open(this, entity, summary, capabilities);
+            dialog.openOver(this, entity, summary, capabilities);
         };
     }
 

@@ -111,6 +111,7 @@ export const WEB_READS = {
     steuererklaerung: ofYear,
     steuerkonto: ofYear,
     storedEntityConfig: ofId,
+    taxNumberCheck: [text],
     time: ofId,
     transaktionen: ofYear,
     ustva: ofYear,

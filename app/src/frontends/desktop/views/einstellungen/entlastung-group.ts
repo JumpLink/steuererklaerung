@@ -10,7 +10,7 @@ import type { AppEntity } from '../../entities.ts';
 import { _, fmt } from '../../i18n.ts';
 import { markup } from '../util.ts';
 import { Formular } from './formular.ts';
-import Template from './entlastung-group.blp';
+import Template from './entlastung-group.blp?template';
 import type { SettingsHost } from './settings-host.ts';
 
 export class BhEntlastungGroup extends Adw.PreferencesGroup {

@@ -17,7 +17,7 @@ import type { BookingDecision } from '../../../core/presenters/buchungsentscheid
 import { _, _p, fmt } from '../i18n.ts';
 import { phoneDialogScroller } from '../widgets/responsive.ts';
 import { BhAmountRow } from './amount-row.ts';
-import Template from './buchung-detail-inhalt.blp';
+import Template from './buchung-detail-inhalt.blp?template';
 import { showNote } from './herleitung-row.ts';
 import { herkunftNote } from './herkunft-note.ts';
 import { BhTextRow } from './text-row.ts';
@@ -89,25 +89,25 @@ export class BhBuchungDetailInhalt extends Adw.Bin {
 
     constructor(
         narrowSource: Gtk.Widget,
-        private readonly row: FigureRow,
+        private readonly booking: FigureRow,
         private readonly detail: BookingDecision,
         private readonly actions: BuchungDetailAktionen,
     ) {
         super();
         phoneDialogScroller(this._scroller, narrowSource);
         this.showBooking();
-        if (row.provenance.aufteilung) this.showSplit(row.provenance.aufteilung);
+        if (booking.provenance.aufteilung) this.showSplit(booking.provenance.aufteilung);
         this.showReceipt();
         this.showCategories();
         this.showTakeBack();
-        this._reason.set_text(detail.decision?.note ?? row.provenance.note ?? '');
+        this._reason.set_text(detail.decision?.note ?? booking.provenance.note ?? '');
         this._no_decision.set_visible(detail.log.length === 0);
         for (const entry of [...detail.log].reverse())
             this._log.add(new BhTextRow(decisionText(entry), decisionFrom(entry)));
     }
 
     private showBooking(): void {
-        const { row } = this;
+        const { booking: row } = this;
         this._date.value = deDate(row.date);
         this._counterparty.value = row.counterparty || '—';
         this._purpose.value = row.purpose;
@@ -140,7 +140,7 @@ export class BhBuchungDetailInhalt extends Adw.Bin {
     }
 
     private showReceipt(): void {
-        const { documentId } = this.row.provenance;
+        const { documentId } = this.booking.provenance;
         const { receipt } = this.detail;
         if (documentId == null) return;
         this._no_receipt.set_visible(false);
@@ -152,7 +152,7 @@ export class BhBuchungDetailInhalt extends Adw.Bin {
     }
 
     private showCategories(): void {
-        const { category } = this.row;
+        const { category } = this.booking;
         const { categories } = this.detail;
         const options = categories.includes(category) ? categories : [category, ...categories];
         this._categories.splice(0, 0, options);
@@ -164,7 +164,7 @@ export class BhBuchungDetailInhalt extends Adw.Bin {
     }
 
     private showTakeBack(): void {
-        const { provenance } = this.row;
+        const { provenance } = this.booking;
         const then = wasGiltDanach(provenance);
         if (!then) return;
         let words = { title: _('Take back transfer'), button: _('Take back') };
@@ -177,11 +177,11 @@ export class BhBuchungDetailInhalt extends Adw.Bin {
     }
 
     private decide(input: Omit<ClassificationDecisionInput, 'transactionId'>): void {
-        this.actions.decide({ transactionId: this.row.transactionId, ...input });
+        this.actions.decide({ transactionId: this.booking.transactionId, ...input });
     }
 
     private _onAcceptNote(): void {
-        const { documentId } = this.row.provenance;
+        const { documentId } = this.booking.provenance;
         const aiNote = this.detail.receipt?.aiNote;
         if (documentId == null || !aiNote) return;
         this.decide({ aiNoteAccepted: true, aiNote, documentId, decidedBy: currentOperator() });
@@ -192,7 +192,7 @@ export class BhBuchungDetailInhalt extends Adw.Bin {
     }
 
     private _onTakeBack(): void {
-        const then = wasGiltDanach(this.row.provenance);
+        const then = wasGiltDanach(this.booking.provenance);
         if (then) this.actions.takeBack(then);
     }
 }

@@ -16,7 +16,7 @@ import type { YearHinweis } from '../../../core/presenters/hinweise.ts';
 import type { HinweisKontext } from './hinweis-handlung.ts';
 import { BhHinweisKarte } from './hinweis-karte.ts';
 import { BhInfoRow } from './info-row.ts';
-import Template from './vor-abgabe-group.blp';
+import Template from './vor-abgabe-group.blp?template';
 
 export class BhVorAbgabeGroup extends Adw.PreferencesGroup {
     static {

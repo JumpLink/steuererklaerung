@@ -26,6 +26,7 @@ import type { AppEntity } from '../entities.ts';
 import { reads } from '../read/index.ts';
 import { _, _n, fmt } from '../i18n.ts';
 import { errorText } from '../error-text.ts';
+import { pickFiles } from './datei-waehlen.ts';
 
 export interface UploadOutcome {
     stored: number;
@@ -145,39 +146,6 @@ async function pickReceiptFiles(parent: Gtk.Window): Promise<string[]> {
     const filter = new Gtk.FileFilter({ name: fmt(_('Receipts ({formats})'), { formats: RECEIPT_FORMATS_LABEL }) });
     for (const pattern of RECEIPT_PATTERNS) filter.add_pattern(pattern);
     return pickFiles(parent, _('Add receipt(s)'), filter);
-}
-
-/**
- * Pick any number of files.
- *
- * `Gtk.FileDialog` directly rather than `@gjsify/adwaita-app`'s `pickFile`, which only takes ONE
- * file — and receipts arrive as a stack, so a one-at-a-time picker turns "add this month's
- * invoices" into twelve trips through the same dialog. The toolkit deliberately does not hide
- * Adw/GTK, so reaching for the widget underneath is the intended move, not a workaround.
- *
- * Cancelling rejects rather than returning null, hence the catch: a cancelled dialog is a normal
- * outcome, not an error to report.
- */
-export async function pickFiles(parent: Gtk.Window, title: string, filter: Gtk.FileFilter): Promise<string[]> {
-    const filters = new Gio.ListStore({ itemType: Gtk.FileFilter.$gtype });
-    filters.append(filter);
-    const dialog = new Gtk.FileDialog({ title, filters, defaultFilter: filter });
-
-    return new Promise<string[]>((resolve) => {
-        dialog.open_multiple(parent, null, (source, result) => {
-            try {
-                const model = (source as Gtk.FileDialog).open_multiple_finish(result);
-                const out: string[] = [];
-                for (let i = 0; i < (model?.get_n_items() ?? 0); i++) {
-                    const path = (model?.get_item(i) as Gio.File | null)?.get_path();
-                    if (path) out.push(path);
-                }
-                resolve(out);
-            } catch {
-                resolve([]); // cancelled or dismissed
-            }
-        });
-    });
 }
 
 /** One line summarising an upload, for a toast. */

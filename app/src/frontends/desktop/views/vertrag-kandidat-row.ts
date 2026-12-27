@@ -8,7 +8,7 @@ import type { ContractCandidate } from '../../../core/contracts/contracts.ts';
 import { deDate, eur } from '../../../core/lib/format.ts';
 import { _, fmt } from '../i18n.ts';
 import { MATCH_VIA_LABEL } from './vertrag-labels.ts';
-import Template from './vertrag-kandidat-row.blp';
+import Template from './vertrag-kandidat-row.blp?template';
 
 /** `null` takes a decision back; the booking is a candidate again. */
 export type KandidatDecision = 'linked' | 'rejected' | null;

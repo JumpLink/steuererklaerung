@@ -4,7 +4,7 @@ import GObject from '@girs/gobject-2.0';
 import Gtk from '@girs/gtk-4.0';
 
 import type { EditionBadge } from '../../core/lib/edition-badges.ts';
-import Template from './edition-badge.blp';
+import Template from './edition-badge.blp?template';
 
 export class BhEditionBadge extends Gtk.Box {
     static {

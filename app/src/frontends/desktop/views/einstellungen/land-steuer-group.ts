@@ -17,7 +17,7 @@ import type { AppEntity } from '../../entities.ts';
 import { _ } from '../../i18n.ts';
 import { confirmDialog } from '../dialogs.ts';
 import { markup } from '../util.ts';
-import Template from './land-steuer-group.blp';
+import Template from './land-steuer-group.blp?template';
 import type { SettingsHost } from './settings-host.ts';
 
 interface Choice {

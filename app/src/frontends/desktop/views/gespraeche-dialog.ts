@@ -14,7 +14,7 @@ import { _, fmt } from '../i18n.ts';
 import { showToast } from '../toast.ts';
 import { confirmDialog } from './dialogs.ts';
 import { BhGespraechRow } from './gespraech-row.ts';
-import Template from './gespraeche-dialog.blp';
+import Template from './gespraeche-dialog.blp?template';
 import { GroupRows } from './util.ts';
 
 export interface ConversationHooks {
@@ -36,14 +36,14 @@ export class BhGespraecheDialog extends Adw.Dialog {
     declare private _conversations: Adw.PreferencesGroup;
     declare private _delete_all: Gtk.Button;
 
-    private readonly rows: GroupRows;
+    private readonly listRows: GroupRows;
 
     constructor(
         private readonly store: SessionStore,
         private readonly hooks: ConversationHooks,
     ) {
         super();
-        this.rows = new GroupRows(this._conversations);
+        this.listRows = new GroupRows(this._conversations);
         this.fill();
     }
 
@@ -59,7 +59,7 @@ export class BhGespraecheDialog extends Adw.Dialog {
                 ? _('There are no conversations yet.')
                 : _('Stored only on this computer and in your backups.'),
         );
-        this.rows.fill(
+        this.listRows.fill(
             heads.map((head) => {
                 const row = new BhGespraechRow(head, () => void this.askRemove(head.id));
                 row.set_activatable(this.hooks.canOpen());

@@ -20,7 +20,7 @@ import type { BhAmountRow } from './amount-row.ts';
 import { BhAnlagegutErfassenDialog } from './anlagegut-erfassen-dialog.ts';
 import './anlagen-klasse.ts';
 import type { BhAnlagenKlasse } from './anlagen-klasse.ts';
-import Template from './anlagen-view.blp';
+import Template from './anlagen-view.blp?template';
 
 /**
  * Map the config Anlagegut (snake_case) to the AfA engine's camelCase shape. Kept local (mirrors the

@@ -42,7 +42,7 @@ import { currentMcpInstallation } from './self-launch.ts';
 import { showToast } from './toast.ts';
 import { BhAssistentDatenschutzDialog } from './views/assistent-datenschutz-dialog.ts';
 import { BhGespraecheDialog } from './views/gespraeche-dialog.ts';
-import Template from './lotsman-panel.blp';
+import Template from './lotsman-panel.blp?template';
 
 // The chat speaks the domain `lotsman`; its catalogue lies beside ours.
 initWidgetI18n(catalogueDir());

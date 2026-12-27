@@ -21,7 +21,7 @@ import { showToast } from '../toast.ts';
 import { errorDialog } from './dialogs.ts';
 import { _ } from '../i18n.ts';
 import { errorText } from '../error-text.ts';
-import Template from './projekt-form-dialog.blp';
+import Template from './projekt-form-dialog.blp?template';
 
 /** Anredeform in the order of the template: unset falls through to the contract, then to `du`. */
 const FORMALITIES = [null, 'du', 'sie'] as const;
@@ -65,7 +65,7 @@ export class BhProjektFormDialog extends Adw.PreferencesDialog {
     private customers: Contact[] = [];
     private templates: MailTemplate[] = [];
 
-    open(
+    openOver(
         parent: Gtk.Widget,
         entity: AppEntity,
         { contacts, mailTemplates }: Pick<ProjectsData, 'contacts' | 'mailTemplates'>,

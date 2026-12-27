@@ -8,7 +8,7 @@ import GObject from '@girs/gobject-2.0';
 
 import { mutateElster, type ElsterConfig, type ElsterVorsteuerOhneZahlung } from '../../data/settings.ts';
 import type { AppEntity } from '../../entities.ts';
-import Template from './vorsteuer-ohne-zahlung-group.blp';
+import Template from './vorsteuer-ohne-zahlung-group.blp?template';
 import { PostenListe } from './posten-liste.ts';
 import type { SettingsHost } from './settings-host.ts';
 import { BhVorsteuerOhneZahlungRow } from './vorsteuer-ohne-zahlung-row.ts';

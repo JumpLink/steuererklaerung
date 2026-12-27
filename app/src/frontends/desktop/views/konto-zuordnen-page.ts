@@ -9,7 +9,7 @@ import { errorText } from '../error-text.ts';
 import { _, fmt } from '../i18n.ts';
 import { phoneDialogScroller } from '../widgets/responsive.ts';
 import { type AddAccountHost, type PendingAccount, assignAccounts } from './konto-quelle.ts';
-import Template from './konto-zuordnen-page.blp';
+import Template from './konto-zuordnen-page.blp?template';
 import { revealBanner } from './util.ts';
 
 export class BhKontoZuordnenPage extends Adw.NavigationPage {

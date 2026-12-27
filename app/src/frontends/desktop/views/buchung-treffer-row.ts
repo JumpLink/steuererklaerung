@@ -7,7 +7,7 @@ import type Gtk from '@girs/gtk-4.0';
 import { deDate, eur } from '../../../core/lib/format.ts';
 import type { LinkCandidate } from '../../../core/lib/transactions/link-candidates.ts';
 import { _ } from '../i18n.ts';
-import Template from './buchung-treffer-row.blp';
+import Template from './buchung-treffer-row.blp?template';
 import { showScore } from './score-badge.ts';
 
 export class BhBuchungTrefferRow extends Adw.ActionRow {

@@ -13,7 +13,7 @@ import Gtk from '@girs/gtk-4.0';
 import type { Project } from '../../../core/config/index.ts';
 import { _ } from '../i18n.ts';
 import { markup } from './util.ts';
-import Template from './zeit-projekt-dialog.blp';
+import Template from './zeit-projekt-dialog.blp?template';
 
 export interface ZeitProjektDialogInit {
     /** What the entry says now, for the heading. */

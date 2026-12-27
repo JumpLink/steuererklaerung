@@ -20,7 +20,7 @@ import { showToast } from '../../toast.ts';
 import '../../widgets/glossary-help.ts';
 import type { BhGlossaryHelp } from '../../widgets/glossary-help.ts';
 import { errorDialog } from '../dialogs.ts';
-import Template from './belege-mail-group.blp';
+import Template from './belege-mail-group.blp?template';
 import { followUsualPort, readPort, showPasswordStored } from './mail-felder.ts';
 import type { SettingsHost } from './settings-host.ts';
 

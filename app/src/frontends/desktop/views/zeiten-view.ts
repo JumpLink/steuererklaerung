@@ -34,11 +34,11 @@ import { TOUCH_TARGET } from '../widgets/phone-rules.ts';
 import { BhAmountRow } from './amount-row.ts';
 import { confirmDialog, errorDialog } from './dialogs.ts';
 import { BhOffeneZeitRow } from './offene-zeit-row.ts';
-import { GroupRows, LoadToken, loadIntoStack } from './util.ts';
+import { onGone, GroupRows, LoadToken, loadIntoStack } from './util.ts';
 import { BhZeitProjektDialog } from './zeit-projekt-dialog.ts';
 import { BhZeitRechnungDialog } from './zeit-rechnung-dialog.ts';
 import { BhZeitRow } from './zeit-row.ts';
-import Template from './zeiten-view.blp';
+import Template from './zeiten-view.blp?template';
 
 function dayText({ day, relative }: TimeDay): string {
     if (relative === 'today') return _('Today');
@@ -104,21 +104,21 @@ export class BhZeitenView extends Adw.Bin {
     private tickId = 0;
 
     /** The entries on screen; each has to hear when the view becomes narrow. */
-    private rows: BhZeitRow[] = [];
+    private listRows: BhZeitRow[] = [];
 
     constructor() {
         super();
         this.unbilled = new GroupRows(this._unbilled_group);
         this.entries = new GroupRows(this._entries_group);
         this._breakpoint_bin.connect('notify::current-breakpoint', () => {
-            for (const row of this.rows) row.setNarrow(this.narrow);
+            for (const row of this.listRows) row.setNarrow(this.narrow);
         });
         // Phone: the play button becomes a 48 px target at the end of the description row — the
         // form's WrapBox already drops it onto or beside that row (see the blueprints' comment).
         onNarrow(this, (narrow) => {
             this._start_button.set_size_request(narrow ? TOUCH_TARGET : -1, narrow ? TOUCH_TARGET : -1);
         });
-        this.connect('destroy', () => this.stopTick());
+        onGone(this, () => this.stopTick());
     }
 
     private get narrow(): boolean {
@@ -352,7 +352,7 @@ export class BhZeitenView extends Adw.Bin {
     private fillEntries(model: TimeViewModel): void {
         const days = buildTimeDays(model.recent, model.projectList, model.names);
         this._entries_group.set_description(days.length ? null : _('Nothing tracked yet.'));
-        this.rows = [];
+        this.listRows = [];
         this.entries.fill(
             days.flatMap((day) => [
                 this.dayRow(day),
@@ -362,7 +362,7 @@ export class BhZeitenView extends Adw.Bin {
                         remove: () => void this.onDelete(item.entry),
                     });
                     row.setNarrow(this.narrow);
-                    this.rows.push(row);
+                    this.listRows.push(row);
                     return row;
                 }),
             ]),

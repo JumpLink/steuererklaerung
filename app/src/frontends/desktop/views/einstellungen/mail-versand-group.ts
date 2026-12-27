@@ -19,7 +19,7 @@ import { _ } from '../../i18n.ts';
 import { showToast } from '../../toast.ts';
 import { errorDialog } from '../dialogs.ts';
 import { followUsualPort, readPort, showPasswordStored } from './mail-felder.ts';
-import Template from './mail-versand-group.blp';
+import Template from './mail-versand-group.blp?template';
 import type { SettingsHost } from './settings-host.ts';
 
 /** In the order of the choices in the template. */

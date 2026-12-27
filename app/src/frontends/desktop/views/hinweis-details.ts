@@ -9,7 +9,7 @@ import { _, _n, fmt } from '../i18n.ts';
 import '../widgets/glossary-help.ts';
 import type { BhGlossaryHelp } from '../widgets/glossary-help.ts';
 import { BhBetroffenRow } from './betroffen-row.ts';
-import Template from './hinweis-details.blp';
+import Template from './hinweis-details.blp?template';
 import { type HinweisKontext, openBetroffen, runHinweisHandlung } from './hinweis-handlung.ts';
 import { BhHinweisKnopf } from './hinweis-knopf.ts';
 

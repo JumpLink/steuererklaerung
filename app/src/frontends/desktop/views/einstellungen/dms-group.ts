@@ -9,7 +9,7 @@ import { saveDms, type EntityDmsView } from '../../data/settings.ts';
 import type { AppEntity } from '../../entities.ts';
 import { errorText } from '../../error-text.ts';
 import { _, _n, fmt } from '../../i18n.ts';
-import Template from './dms-group.blp';
+import Template from './dms-group.blp?template';
 import { Formular } from './formular.ts';
 import type { SettingsHost } from './settings-host.ts';
 

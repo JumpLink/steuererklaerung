@@ -10,7 +10,7 @@ import { _, fmt } from '../i18n.ts';
 import { showToast } from '../toast.ts';
 import { errorDialog } from './dialogs.ts';
 import type { PairedDevice } from './pairing-enter-dialog.ts';
-import Template from './pairing-join-dialog.blp';
+import Template from './pairing-join-dialog.blp?template';
 
 export class BhPairingJoinDialog extends Adw.AlertDialog {
     static {

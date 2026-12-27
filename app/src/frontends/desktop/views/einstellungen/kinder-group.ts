@@ -20,7 +20,7 @@ import type { AppEntity } from '../../entities.ts';
 import { _, fmt } from '../../i18n.ts';
 import { BhEintragRow } from './eintrag-row.ts';
 import { BhKindDialog } from './kind-dialog.ts';
-import Template from './kinder-group.blp';
+import Template from './kinder-group.blp?template';
 import type { SettingsHost } from './settings-host.ts';
 
 export class BhKinderGroup extends Adw.PreferencesGroup {

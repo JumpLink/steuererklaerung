@@ -8,7 +8,7 @@ import { runAction } from '../../../core/commands/catalog/run.ts';
 import { errorText } from '../error-text.ts';
 import { _, fmt } from '../i18n.ts';
 import { showToast } from '../toast.ts';
-import Template from './pairing-enter-dialog.blp';
+import Template from './pairing-enter-dialog.blp?template';
 
 export interface PairedDevice {
     id: string;

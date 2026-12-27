@@ -3,7 +3,7 @@
 import GObject from '@girs/gobject-2.0';
 import Gtk from '@girs/gtk-4.0';
 
-import Template from './status-pill.blp';
+import Template from './status-pill.blp?template';
 
 export type PillTone = 'success' | 'warning' | 'error';
 

@@ -8,7 +8,7 @@ import type { AppEntity } from '../../entities.ts';
 import '../../widgets/glossary-help.ts';
 import type { BhGlossaryHelp } from '../../widgets/glossary-help.ts';
 import { Formular } from './formular.ts';
-import Template from './ust-group.blp';
+import Template from './ust-group.blp?template';
 import type { SettingsHost } from './settings-host.ts';
 
 export class BhUstGroup extends Adw.PreferencesGroup {

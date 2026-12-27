@@ -18,7 +18,7 @@ import { errorDialog } from './dialogs.ts';
 import { showToast } from '../toast.ts';
 import { _ } from '../i18n.ts';
 import { errorText } from '../error-text.ts';
-import Template from './kontakt-form-dialog.blp';
+import Template from './kontakt-form-dialog.blp?template';
 
 /** Contact kinds in the order of the template; the combo's selected index maps back to these. */
 const KINDS: ContactInput['kind'][] = ['company', 'individual', 'freelancer', 'organization'];
@@ -60,7 +60,7 @@ export class BhKontaktFormDialog extends Adw.PreferencesDialog {
     private existing: Contact | null = null;
     private onSaved: (() => void) | null = null;
 
-    open(parent: Gtk.Widget, entity: AppEntity, existing: Contact | null, onSaved: () => void): void {
+    openOver(parent: Gtk.Widget, entity: AppEntity, existing: Contact | null, onSaved: () => void): void {
         this.entity = entity;
         this.existing = existing;
         this.onSaved = onSaved;

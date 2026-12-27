@@ -15,7 +15,7 @@ import type { RecurringDueEntry } from '../../../core/presenters/rechnungen.ts';
 import { _, _n, _p, fmt } from '../i18n.ts';
 import { phoneSubtitleLines } from '../widgets/phone-rules.ts';
 import { boundRowText, overflowLabel, pinnableCluster } from '../widgets/responsive.ts';
-import Template from './wiederkehrend-row.blp';
+import Template from './wiederkehrend-row.blp?template';
 
 const STATUS: Record<string, { label: string; css: string }> = {
     overdue: { label: _p('recurring status', 'overdue'), css: 'error' },
