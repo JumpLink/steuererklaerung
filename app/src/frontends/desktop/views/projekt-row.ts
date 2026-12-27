@@ -9,7 +9,7 @@ import { _, fmt } from '../i18n.ts';
 import { onNarrow } from '../widgets/narrow.ts';
 import { phoneSubtitleLines } from '../widgets/phone-rules.ts';
 import { phoneRowActions } from '../widgets/responsive.ts';
-import Template from './projekt-row.blp';
+import Template from './projekt-row.blp?template';
 
 export class BhProjektRow extends Adw.ActionRow {
     static {

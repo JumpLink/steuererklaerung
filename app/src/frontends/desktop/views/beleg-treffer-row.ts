@@ -8,7 +8,7 @@ import GObject from '@girs/gobject-2.0';
 import type Gtk from '@girs/gtk-4.0';
 
 import { eur } from '../../../core/lib/format.ts';
-import Template from './beleg-treffer-row.blp';
+import Template from './beleg-treffer-row.blp?template';
 import { showScore } from './score-badge.ts';
 import { markup } from './util.ts';
 

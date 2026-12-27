@@ -7,7 +7,7 @@ import type Gtk from '@girs/gtk-4.0';
 import { deDate, eur } from '../../../core/lib/format.ts';
 import type { DmsDocument } from '../../../core/presenters/belege.ts';
 import { _, _n, fmt } from '../i18n.ts';
-import Template from './dokument-row.blp';
+import Template from './dokument-row.blp?template';
 import { rechnungsartLabel } from './rechnungsart-row.ts';
 
 function linkText(n: number): string {

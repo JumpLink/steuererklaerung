@@ -9,7 +9,7 @@ import type { FilingSnapshot, FormSubmissionState } from '../data/submission.ts'
 import { _, fmt } from '../i18n.ts';
 import { BhAbsendenAktionenRow } from './absenden-aktionen-row.ts';
 import type { AbsendenAktionen } from './absenden-aktionen.ts';
-import Template from './absenden-form-group.blp';
+import Template from './absenden-form-group.blp?template';
 import { BhAbsendenHindernisRow } from './absenden-hindernis-row.ts';
 import { BhEricWarningRow } from './eric-warning-row.ts';
 import './status-pill.ts';

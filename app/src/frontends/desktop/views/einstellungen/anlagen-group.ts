@@ -8,7 +8,7 @@ import type { ElsterConfig, ElsterAnlagegut } from '../../data/settings.ts';
 import type { AppEntity } from '../../entities.ts';
 import '../../widgets/glossary-help.ts';
 import type { BhGlossaryHelp } from '../../widgets/glossary-help.ts';
-import Template from './anlagen-group.blp';
+import Template from './anlagen-group.blp?template';
 import { PostenListe } from './posten-liste.ts';
 import type { SettingsHost } from './settings-host.ts';
 import { BhAnlagegutRow } from './anlagegut-row.ts';

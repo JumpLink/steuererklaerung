@@ -9,7 +9,7 @@ import GObject from '@girs/gobject-2.0';
 import type Gtk from '@girs/gtk-4.0';
 
 import { BhEntityListe, type EntityManageAction, type EntitySwitcherItem } from './entity-liste.ts';
-import Template from './entity-switcher.blp';
+import Template from './entity-switcher.blp?template';
 
 export type { EntityManageAction, EntitySwitcherItem };
 

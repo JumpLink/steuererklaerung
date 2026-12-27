@@ -3,7 +3,7 @@
 import Adw from '@girs/adw-1';
 import GObject from '@girs/gobject-2.0';
 
-import Template from './next-row.blp';
+import Template from './next-row.blp?template';
 import { markup } from './util.ts';
 
 export class BhNextRow extends Adw.ActionRow {

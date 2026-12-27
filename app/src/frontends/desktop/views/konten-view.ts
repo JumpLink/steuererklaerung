@@ -24,7 +24,7 @@ import { hideOnPhone } from '../widgets/responsive.ts';
 import { errorDialog } from './dialogs.ts';
 import './eric-bereich.ts';
 import type { BhEricBereich } from './eric-bereich.ts';
-import Template from './konten-view.blp';
+import Template from './konten-view.blp?template';
 import { BhAddAccountDialog } from './konto-hinzufuegen-dialog.ts';
 import { BhKontoKarte } from './konto-karte.ts';
 import { BhKontoTrennenDialog } from './konto-trennen-dialog.ts';

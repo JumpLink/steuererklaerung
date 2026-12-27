@@ -15,7 +15,7 @@ import type { EstConfig, EstKind } from '../../../core/config/schema/est.ts';
 import { errorText } from '../error-text.ts';
 import { _, _p } from '../i18n.ts';
 import { Formular } from './einstellungen/formular.ts';
-import Template from './steuer-thema-group.blp';
+import Template from './steuer-thema-group.blp?template';
 import { markup } from './util.ts';
 
 const MONTHS = (): string[] => [

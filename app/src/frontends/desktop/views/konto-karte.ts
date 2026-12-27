@@ -9,7 +9,7 @@ import type { ConnectionInfo } from '../../../core/presenters/konten.ts';
 import { _, _p } from '../i18n.ts';
 import { onNarrow } from '../widgets/narrow.ts';
 import { TOUCH_TARGET } from '../widgets/phone-rules.ts';
-import Template from './konto-karte.blp';
+import Template from './konto-karte.blp?template';
 import { freshness, sourceLabel } from './konto-worte.ts';
 
 export class BhKontoKarte extends Gtk.Box {
@@ -28,7 +28,7 @@ export class BhKontoKarte extends Gtk.Box {
                     'menu',
                     'popover',
                     'actions',
-                    'sync',
+                    'sync_button',
                     'spacer',
                     'disconnect_button',
                 ],
@@ -46,13 +46,13 @@ export class BhKontoKarte extends Gtk.Box {
     declare private _menu: Gtk.MenuButton;
     declare private _popover: Gtk.Popover;
     declare private _actions: Gtk.Box;
-    declare private _sync: Gtk.Button;
+    declare private _sync_button: Gtk.Button;
     declare private _spacer: Gtk.Label;
     declare private _disconnect_button: Gtk.Button;
 
     constructor(
         account: ConnectionInfo,
-        private readonly on: { sync(card: BhKontoKarte): void; disconnect(): void },
+        private readonly handlers: { sync(card: BhKontoKarte): void; disconnect(): void },
     ) {
         super();
         const { live, entityName, ref, net } = account;
@@ -66,7 +66,7 @@ export class BhKontoKarte extends Gtk.Box {
         this._kind.add_css_class(live ? 'success' : 'dim-label');
         this._synced.set_label(freshness(account));
         this._balance.set_label(eur(net));
-        this._sync.set_visible(live);
+        this._sync_button.set_visible(live);
         this._spacer.set_visible(!live);
         onNarrow(this, (narrow) => {
             this._actions.set_visible(!(narrow && live));
@@ -79,17 +79,17 @@ export class BhKontoKarte extends Gtk.Box {
 
     /** While a sync runs it cannot be started again. */
     set syncing(on: boolean) {
-        this._sync.set_sensitive(!on);
-        this._sync.set_label(on ? _('Syncing …') : _('Sync'));
+        this._sync_button.set_sensitive(!on);
+        this._sync_button.set_label(on ? _('Syncing …') : _('Sync'));
     }
 
     private _onSync(): void {
         this._popover.popdown();
-        this.on.sync(this);
+        this.handlers.sync(this);
     }
 
     private _onDisconnect(): void {
         this._popover.popdown();
-        this.on.disconnect();
+        this.handlers.disconnect();
     }
 }

@@ -12,7 +12,7 @@ import { _ } from '../../i18n.ts';
 import '../../widgets/glossary-help.ts';
 import type { BhGlossaryHelp } from '../../widgets/glossary-help.ts';
 import { Formular } from './formular.ts';
-import Template from './gewerbe-group.blp';
+import Template from './gewerbe-group.blp?template';
 import type { SettingsHost } from './settings-host.ts';
 
 export class BhGewerbeGroup extends Adw.PreferencesGroup {

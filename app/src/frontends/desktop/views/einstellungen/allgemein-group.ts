@@ -17,7 +17,7 @@ import { errorText } from '../../error-text.ts';
 import { _ } from '../../i18n.ts';
 import { showToast } from '../../toast.ts';
 import { assistantPrivacyShort } from '../assistant-privacy.ts';
-import Template from './allgemein-group.blp';
+import Template from './allgemein-group.blp?template';
 
 export class BhAllgemeinGroup extends Adw.PreferencesGroup {
     static {

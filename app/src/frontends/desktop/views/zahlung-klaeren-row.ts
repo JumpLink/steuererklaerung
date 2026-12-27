@@ -3,7 +3,7 @@
 import Adw from '@girs/adw-1';
 import GObject from '@girs/gobject-2.0';
 
-import Template from './zahlung-klaeren-row.blp';
+import Template from './zahlung-klaeren-row.blp?template';
 
 export interface ZahlungKlaeren {
     double(): void;

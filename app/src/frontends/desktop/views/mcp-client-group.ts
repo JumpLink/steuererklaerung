@@ -8,7 +8,7 @@ import type Gtk from '@girs/gtk-4.0';
 import type { McpClientSnippet } from '../../../core/actions/mcp-clients.ts';
 import { _, fmt } from '../i18n.ts';
 import { showToast } from '../toast.ts';
-import Template from './mcp-client-group.blp';
+import Template from './mcp-client-group.blp?template';
 import { markup } from './util.ts';
 
 export class BhMcpClientGroup extends Adw.PreferencesGroup {

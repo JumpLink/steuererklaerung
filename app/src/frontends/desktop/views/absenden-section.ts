@@ -20,7 +20,7 @@ import { reads } from '../read/index.ts';
 import type { AbsendenData } from '../read/models.ts';
 import { AbsendenAktionen } from './absenden-aktionen.ts';
 import { BhAbsendenFormGroup } from './absenden-form-group.ts';
-import Template from './absenden-section.blp';
+import Template from './absenden-section.blp?template';
 import './eric-warning-row.ts';
 import type { BhEricWarningRow } from './eric-warning-row.ts';
 import './status-pill.ts';

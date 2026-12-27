@@ -30,7 +30,7 @@ import { BhAmountNextRow } from './amount-next-row.ts';
 import { BhAmountRow } from './amount-row.ts';
 import { errorDialog } from './dialogs.ts';
 import { BhHerleitungDialog } from './herleitung-dialog.ts';
-import Template from './steuer-view.blp';
+import Template from './steuer-view.blp?template';
 import { GroupRows, LoadToken, loadIntoStack, saveFileViaDialog } from './util.ts';
 
 export class BhSteuerView extends Adw.Bin {
@@ -194,7 +194,7 @@ export class BhSteuerView extends Adw.Bin {
     private openHerleitung(ref: FigureRef): void {
         const entity = this.currentEntity;
         if (!entity) return;
-        new BhHerleitungDialog().open(this, entity, this.currentYear, ref);
+        new BhHerleitungDialog().openOver(this, entity, this.currentYear, ref);
     }
 
     private fillBanner(n: number): void {

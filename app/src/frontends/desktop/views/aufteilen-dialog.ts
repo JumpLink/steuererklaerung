@@ -34,7 +34,7 @@ import { _, _n, fmt } from '../i18n.ts';
 import { errorText } from '../error-text.ts';
 import { phoneRowActions, phoneSizeDialog } from '../widgets/responsive.ts';
 import { BhAufteilenTeilRow } from './aufteilen-teil-row.ts';
-import Template from './aufteilen-dialog.blp';
+import Template from './aufteilen-dialog.blp?template';
 
 /** The filed-period confirmation; resolves true when the owner wants to go ahead anyway. */
 function trotzAbgabeFragen(parent: Gtk.Widget, warnung: string, confirmLabel: string): Promise<boolean> {

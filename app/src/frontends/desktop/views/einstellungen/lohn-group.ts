@@ -7,7 +7,7 @@ import { estJahr, saveEstJahr, type EstConfig, type EstJahr } from '../../data/s
 import type { AppEntity } from '../../entities.ts';
 import { _, fmt } from '../../i18n.ts';
 import { Formular } from './formular.ts';
-import Template from './lohn-group.blp';
+import Template from './lohn-group.blp?template';
 import type { SettingsHost } from './settings-host.ts';
 
 export class BhLohnGroup extends Adw.PreferencesGroup {

@@ -6,7 +6,7 @@ import type Gtk from '@girs/gtk-4.0';
 
 import { markup } from '../views/markup.ts';
 import type { EntitySwitcherItem } from './entity-liste.ts';
-import Template from './entity-row.blp';
+import Template from './entity-row.blp?template';
 
 export class BhEntityRow extends Adw.ActionRow {
     static {

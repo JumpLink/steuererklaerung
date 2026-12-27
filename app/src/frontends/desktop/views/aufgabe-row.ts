@@ -5,7 +5,7 @@ import GObject from '@girs/gobject-2.0';
 import type Gtk from '@girs/gtk-4.0';
 
 import type { HomeTask } from '../../../core/elster/home.ts';
-import Template from './aufgabe-row.blp';
+import Template from './aufgabe-row.blp?template';
 
 /** The mark at the start says how urgent it is, in the same colours as the web interface. */
 const TONE: Record<HomeTask['tone'], { icon: string; css: string }> = {

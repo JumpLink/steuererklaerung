@@ -6,7 +6,7 @@
 import GObject from '@girs/gobject-2.0';
 import type Gtk from '@girs/gtk-4.0';
 import Adw from '@girs/adw-1';
-import Template from './home-view.blp';
+import Template from './home-view.blp?template';
 
 import { reads } from '../read/index.ts';
 import '../widgets/chart.ts';
@@ -288,7 +288,7 @@ export class BhHomeView extends Adw.Bin {
             if (!found) throw new Error(_('The invoice was not found.'));
             const dialog = new BhRechnungDetailDialog();
             dialog.onChanged = () => this.reload(entity, this.year);
-            dialog.open(this, entity, found.invoice, found.capabilities);
+            dialog.openOver(this, entity, found.invoice, found.capabilities);
         } catch (err) {
             await errorDialog(this, _('Could not load the invoice'), errorText(err));
         }

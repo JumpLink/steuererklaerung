@@ -33,7 +33,7 @@ import { BhEstThemaRow } from './est-thema-row.ts';
 import './steuer-ergebnis-karte.ts';
 import type { BhSteuerErgebnisKarte } from './steuer-ergebnis-karte.ts';
 import { BhSteuerSchritt } from './steuer-schritt.ts';
-import Template from './steuererklaerung-view.blp';
+import Template from './steuererklaerung-view.blp?template';
 import { GroupRows, LoadToken, loadIntoStack } from './util.ts';
 
 const STEP_ICON: Record<StepStatus, string> = {

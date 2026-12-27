@@ -12,7 +12,7 @@ import { _, fmt } from '../i18n.ts';
 import { onNarrow } from '../widgets/narrow.ts';
 import { phoneSubtitleLines } from '../widgets/phone-rules.ts';
 import { phoneRowActions } from '../widgets/responsive.ts';
-import Template from './kontakt-row.blp';
+import Template from './kontakt-row.blp?template';
 
 const KIND_LABEL: Record<string, string> = {
     company: _('Company'),

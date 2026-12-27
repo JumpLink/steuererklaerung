@@ -37,7 +37,7 @@ import { headerActionsChanged } from '../widgets/header-actions.ts';
 import { _ } from '../i18n.ts';
 import { forwardHeaderToggle } from './tab-hub-logic.ts';
 
-import Template from './tab-hub.blp';
+import Template from './tab-hub.blp?template';
 
 interface HubTab {
     id: string;

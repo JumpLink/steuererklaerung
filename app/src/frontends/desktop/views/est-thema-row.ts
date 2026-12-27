@@ -7,7 +7,7 @@ import type Gtk from '@girs/gtk-4.0';
 import type { EstThemeCard } from '../../../core/actions/elster/est.ts';
 import { fmtDe } from '../../../core/lib/money.ts';
 import { BhAmountRow } from './amount-row.ts';
-import Template from './est-thema-row.blp';
+import Template from './est-thema-row.blp?template';
 
 const STATUS: Record<EstThemeCard['status'], { icon: string; css: string }> = {
     done: { icon: 'object-select-symbolic', css: 'success' },

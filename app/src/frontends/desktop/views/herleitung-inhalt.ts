@@ -13,7 +13,7 @@ import { herkunftText } from '../../../core/elster/zu-pruefen.ts';
 import { deDate, eur } from '../../../core/lib/format.ts';
 import { _, _n, fmt } from '../i18n.ts';
 import { phoneDialogScroller } from '../widgets/responsive.ts';
-import Template from './herleitung-inhalt.blp';
+import Template from './herleitung-inhalt.blp?template';
 import { BhHerleitungRow, type HerleitungLine } from './herleitung-row.ts';
 import { herkunftNote } from './herkunft-note.ts';
 import { markup } from './util.ts';

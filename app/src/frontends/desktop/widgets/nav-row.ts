@@ -5,7 +5,7 @@ import GObject from '@girs/gobject-2.0';
 import type Gtk from '@girs/gtk-4.0';
 
 import { markup } from '../views/markup.ts';
-import Template from './nav-row.blp';
+import Template from './nav-row.blp?template';
 
 export class BhNavRow extends Adw.ActionRow {
     static {

@@ -3,7 +3,7 @@
 import GObject from '@girs/gobject-2.0';
 import Gtk from '@girs/gtk-4.0';
 
-import Template from './assistent-blase.blp';
+import Template from './assistent-blase.blp?template';
 
 export class BhAssistentBlase extends Gtk.Box {
     static {

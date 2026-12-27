@@ -16,7 +16,7 @@ import GObject from '@girs/gobject-2.0';
 import { parseGermanInput } from '../../../core/lib/parsing.ts';
 import { _, fmt } from '../i18n.ts';
 import { markup } from './util.ts';
-import Template from './zeit-rechnung-dialog.blp';
+import Template from './zeit-rechnung-dialog.blp?template';
 
 export interface ZeitRechnungOptions {
     hourlyRate: number;

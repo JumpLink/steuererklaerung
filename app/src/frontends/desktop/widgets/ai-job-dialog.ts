@@ -16,7 +16,7 @@ import { AiJobError } from '../../../core/clients/llm/job-error.ts';
 import { _ } from '../i18n.ts';
 import { showToast } from '../toast.ts';
 import { markup } from '../views/markup.ts';
-import Template from './ai-job-dialog.blp';
+import Template from './ai-job-dialog.blp?template';
 import { phoneSizeDialog } from './responsive.ts';
 
 export interface AiJobResult {
@@ -57,7 +57,7 @@ export class BhAiJobDialog extends Adw.Dialog {
     private controller: AbortController | null = null;
     private ended = false;
 
-    open<T extends AiJobResult>(parent: Gtk.Widget, spec: AiJobSpec<T>): void {
+    openOver<T extends AiJobResult>(parent: Gtk.Widget, spec: AiJobSpec<T>): void {
         this.set_title(spec.title);
         this._description.set_label(spec.loadingDescription);
         this._safe_hint.set_label(spec.safeHint ?? '');

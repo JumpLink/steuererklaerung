@@ -9,7 +9,7 @@ import GObject from '@girs/gobject-2.0';
 
 import { agentClientSnippets } from '../self-launch.ts';
 import { BhMcpClientGroup } from './mcp-client-group.ts';
-import Template from './mcp-clients-dialog.blp';
+import Template from './mcp-clients-dialog.blp?template';
 
 export class BhMcpClientsDialog extends Adw.Dialog {
     static {

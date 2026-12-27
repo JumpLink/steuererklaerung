@@ -5,7 +5,7 @@ import GObject from '@girs/gobject-2.0';
 
 import type { ApiCheckReport } from '../../../core/actions/check-apis.ts';
 import { _ } from '../i18n.ts';
-import Template from './verbindungen-geprueft-dialog.blp';
+import Template from './verbindungen-geprueft-dialog.blp?template';
 
 export class BhVerbindungenGeprueftDialog extends Adw.AlertDialog {
     static {

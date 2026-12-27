@@ -17,7 +17,7 @@ import GObject from '@girs/gobject-2.0';
 
 import { onNarrow } from '../widgets/narrow.ts';
 import { explainerPlacement } from '../widgets/phone-rules.ts';
-import Template from './erklaerung-row.blp';
+import Template from './erklaerung-row.blp?template';
 import { markup } from './markup.ts';
 
 export class BhErklaerungRow extends Adw.ExpanderRow {

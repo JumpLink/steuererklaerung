@@ -7,7 +7,7 @@ import type Gtk from '@girs/gtk-4.0';
 import { afaGroupTotals, type AfaResult, type AnlagegutArt } from '../../../core/elster/afa.ts';
 import { eur } from '../../../core/lib/format.ts';
 import { BhAnlageRow } from './anlage-row.ts';
-import Template from './anlagen-klasse.blp';
+import Template from './anlagen-klasse.blp?template';
 import { GroupRows } from './util.ts';
 
 export class BhAnlagenKlasse extends Adw.PreferencesGroup {

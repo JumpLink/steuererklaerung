@@ -5,7 +5,7 @@ import GObject from '@girs/gobject-2.0';
 import type Gtk from '@girs/gtk-4.0';
 
 import { findingCss, findingHint, findingText } from './vertrag-labels.ts';
-import Template from './vertrag-befund-row.blp';
+import Template from './vertrag-befund-row.blp?template';
 
 export class BhVertragBefundRow extends Adw.ActionRow {
     static {

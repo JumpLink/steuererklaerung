@@ -5,7 +5,7 @@ import GObject from '@girs/gobject-2.0';
 import Gtk from '@girs/gtk-4.0';
 
 import { _, fmt } from '../i18n.ts';
-import Template from './scan-seite-knopf.blp';
+import Template from './scan-seite-knopf.blp?template';
 
 export class BhScanSeiteKnopf extends Gtk.ToggleButton {
     static {

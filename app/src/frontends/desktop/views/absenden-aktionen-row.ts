@@ -10,7 +10,7 @@ import type Gtk from '@girs/gtk-4.0';
 
 import type { FormSubmissionState } from '../data/submission.ts';
 import { _ } from '../i18n.ts';
-import Template from './absenden-aktionen-row.blp';
+import Template from './absenden-aktionen-row.blp?template';
 import type { AbsendenAktionen } from './absenden-aktionen.ts';
 import { hasPruefblatt } from './pruefblatt.ts';
 

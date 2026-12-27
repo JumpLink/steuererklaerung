@@ -28,7 +28,7 @@ import type { BhLeerHinweis } from './leer-hinweis.ts';
 import { BhProjektDetailDialog } from './projekt-detail-dialog.ts';
 import { BhProjektFormDialog } from './projekt-form-dialog.ts';
 import { BhProjektRow } from './projekt-row.ts';
-import Template from './projekte-view.blp';
+import Template from './projekte-view.blp?template';
 import { GroupRows, LoadToken, loadIntoStack } from './util.ts';
 
 export class BhProjekteView extends Adw.Bin {
@@ -146,7 +146,7 @@ export class BhProjekteView extends Adw.Bin {
     /** Open the project detail (result, costs, rules); its „Bearbeiten“ opens the form. */
     private openDetail(p: Project): void {
         if (!this.entity) return;
-        new BhProjektDetailDialog().open(this, this.entity, this.year, p.id, {
+        new BhProjektDetailDialog().openOver(this, this.entity, this.year, p.id, {
             onEdit: () => this.openForm(p),
             onChanged: () => this.refresh(),
         });
@@ -155,7 +155,7 @@ export class BhProjekteView extends Adw.Bin {
     /** Open the create/edit form; refresh the list on save. */
     private openForm(p: Project | null): void {
         if (!this.entity || !this.data) return;
-        new BhProjektFormDialog().open(this, this.entity, this.data, p, () => this.refresh());
+        new BhProjektFormDialog().openOver(this, this.entity, this.data, p, () => this.refresh());
     }
 
     private async askDelete(p: Project): Promise<void> {

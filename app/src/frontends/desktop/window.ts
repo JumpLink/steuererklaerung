@@ -62,7 +62,7 @@ import { lastSectionStore, resolveLastSection } from './last-section.ts';
 import { BhAssistentPanel } from './assistent-panel.ts';
 import { openLotsmanPanel, type BhLotsmanPanel } from './lotsman-panel.ts';
 
-import Template from './window.blp';
+import Template from './window.blp?template';
 import type { PortedView } from './view.ts';
 import { _, fmt } from './i18n.ts';
 import { errorText } from './error-text.ts';
@@ -673,6 +673,10 @@ export class MainWindow extends Adw.ApplicationWindow {
 
         this._nav_list.connect('row-selected', (_list, row) => {
             if (row) this.onNavRowSelected(row);
+        });
+        // The row that is selected already gives no `row-selected`, yet a tap on it on a phone means "open it".
+        this._nav_list.connect('row-activated', () => {
+            if (this._split_view.get_collapsed()) this._split_view.set_show_content(true);
         });
 
         this._entity_switcher.onChanged = (id) => this.onEntityChanged(id);

@@ -4,7 +4,7 @@ import Adw from '@girs/adw-1';
 import GObject from '@girs/gobject-2.0';
 
 import type { AppSettings } from '../../data/settings.ts';
-import Template from './abgleich-group.blp';
+import Template from './abgleich-group.blp?template';
 import type { Formular } from './formular.ts';
 
 export class BhAbgleichGroup extends Adw.PreferencesGroup {

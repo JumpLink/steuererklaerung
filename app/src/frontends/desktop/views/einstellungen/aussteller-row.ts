@@ -7,7 +7,7 @@ import Adw from '@girs/adw-1';
 import GObject from '@girs/gobject-2.0';
 
 import type { IssuerConfig } from '../../data/settings.ts';
-import Template from './aussteller-row.blp';
+import Template from './aussteller-row.blp?template';
 
 export class BhAusstellerRow extends Adw.ExpanderRow {
     static {

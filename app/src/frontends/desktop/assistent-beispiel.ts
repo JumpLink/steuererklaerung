@@ -3,7 +3,7 @@
 import GObject from '@girs/gobject-2.0';
 import Gtk from '@girs/gtk-4.0';
 
-import Template from './assistent-beispiel.blp';
+import Template from './assistent-beispiel.blp?template';
 
 export class BhAssistentBeispiel extends Gtk.Button {
     static {

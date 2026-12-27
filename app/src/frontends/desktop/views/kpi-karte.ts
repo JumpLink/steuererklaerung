@@ -5,7 +5,7 @@ import Gtk from '@girs/gtk-4.0';
 
 import './kpi-inhalt.ts';
 import type { BhKpiInhalt, Kpi } from './kpi-inhalt.ts';
-import Template from './kpi-karte.blp';
+import Template from './kpi-karte.blp?template';
 
 export class BhKpiKarte extends Gtk.Box {
     static {

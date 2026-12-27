@@ -9,12 +9,15 @@ nur auf einem Mac.
 
 | Artefakt | Inhalt |
 |---|---|
-| `steuererklaerung-<version>-1.arm64.dmg` / `…x86_64.dmg` | Disk-Image für Apple Silicon bzw. Intel, der Haupt-Download |
-| `steuererklaerung-<version>-1.macos.arm64.zip` / `…macos.x86_64.zip` | dieselbe `.app` als Zip |
+| `steuererklaerung-<version>-1.arm64.dmg` | Disk-Image für Apple Silicon, der Haupt-Download |
+| `steuererklaerung-<version>-1.macos.arm64.zip` | dieselbe `.app` als Zip |
 | `steuererklaerung-<version>-1.windows.x64.zip` | Programmverzeichnis |
 | `steuererklaerung-<version>-1.x64.msi` | Windows-Installer |
 
 Neben jedem Artefakt liegt `<artefakt>.gjsify-release.json` mit Prüfsumme und Herkunft.
+
+Für Intel-Macs gibt es seit 0.2.0 kein Paket mehr: gjsify liefert dafür keine Laufzeit mehr
+(gjsify ADR 0161). 0.1.9 bleibt dort die letzte Version.
 
 Die macOS-Pakete eines Releases sind mit einer Developer ID signiert und von Apple notarisiert. Die
 Windows-Pakete sind unsigniert.
@@ -64,7 +67,7 @@ App startet auf einem unsichtbaren Bildschirm und antwortet.
 | deb | installiert auf einem leeren Ubuntu 26.04 | ja | ja |
 | AppImage | Fedora 44 mit den Abhängigkeiten des rpm, ohne das rpm | ja | ja |
 | Flatpak | die fertige Datei, installiert | ja | ja |
-| macOS (zip und dmg, arm64 und x86_64) | Apple Silicon, Intel über Rosetta | ja | nein |
+| macOS (zip und dmg, arm64) | Apple Silicon | ja | nein |
 | Windows (zip und msi) | Windows-Runner, dieselben Pakete **ohne ERiC** | ja | nein |
 
 Ein Paket mit ERiC verlässt seinen Job nicht (siehe Kopf von `release.yml`), darum läuft der Test im

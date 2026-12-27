@@ -4,7 +4,7 @@ import Adw from '@girs/adw-1';
 import GObject from '@girs/gobject-2.0';
 import type Gtk from '@girs/gtk-4.0';
 
-import Template from './assistent-datenschutz-dialog.blp';
+import Template from './assistent-datenschutz-dialog.blp?template';
 import { localizedSitePageUrl } from './support-dialog.ts';
 
 export class BhAssistentDatenschutzDialog extends Adw.Dialog {

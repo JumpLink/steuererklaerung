@@ -7,7 +7,7 @@ import { MCP_GROUPS, type AppSettings, type McpGroup } from '../../data/settings
 import { _, _p } from '../../i18n.ts';
 import { markup } from '../util.ts';
 import type { Formular } from './formular.ts';
-import Template from './mcp-werkzeuge-group.blp';
+import Template from './mcp-werkzeuge-group.blp?template';
 
 /** A group holds the tools of a DOMAIN, so the label names the domain and not the file. */
 const LABEL: Record<McpGroup, string> = {

@@ -11,6 +11,7 @@ import GLib from '@girs/glib-2.0';
 import GObject from '@girs/gobject-2.0';
 import Gtk from '@girs/gtk-4.0';
 
+import { can } from '../../../core/config/abilities.ts';
 import { isManifestMissing } from '../../../core/lib/errors.ts';
 import type { EntitySettings, MailboxSettings } from '../../../core/presenters/einstellungen.ts';
 import { appSession } from '../data/session.ts';
@@ -22,7 +23,7 @@ import { reads } from '../read/index.ts';
 import type { SettingsData } from '../read/models.ts';
 import { showToast } from '../toast.ts';
 import { rehydrateError, type Reply } from '../worker/reply.ts';
-import Template from './einstellungen-view.blp';
+import Template from './einstellungen-view.blp?template';
 import './einstellungen/abgleich-group.ts';
 import type { BhAbgleichGroup } from './einstellungen/abgleich-group.ts';
 import { BhAbzuegeGroup } from './einstellungen/abzuege-group.ts';
@@ -171,6 +172,7 @@ export class BhEinstellungenView extends Adw.Bin {
     }
 
     devicesChanged(): void {
+        this._devices.set_visible(can('pairing'));
         void this._devices.refresh();
     }
 

@@ -10,13 +10,15 @@ import { describe, expect, it } from '@gjsify/unit';
 import { appIdFor, buildProfile } from '../../../src/core/build-profile.ts';
 import type { NavViewId } from '../../../src/frontends/desktop/nav.ts';
 import {
-    buildLastSections,
-    encodeLastSection,
-    gioSettingsStore,
-    parseLastSections,
-    resolveLastSection,
     SCHEMA_ID,
     schemaIsAvailable,
+    systemSectionStore,
+} from '../../../src/frontends/desktop/last-section-system.ts';
+import {
+    buildLastSections,
+    encodeLastSection,
+    parseLastSections,
+    resolveLastSection,
     type LastSectionStore,
 } from '../../../src/frontends/desktop/last-section.ts';
 
@@ -106,13 +108,13 @@ export default async () => {
             expect(schemaIsAvailable()).toBe(has);
         });
 
-        it('gioSettingsStore returns null when the schema is absent', () => {
+        it('systemSectionStore returns null when the schema is absent', () => {
             const source = Gio.SettingsSchemaSource.get_default();
             const has = source !== null && source.lookup('eu.jumplink.Steuererklaerung', true) !== null;
             if (has) {
-                expect(gioSettingsStore()).not.toBe(null);
+                expect(systemSectionStore()).not.toBe(null);
             } else {
-                expect(gioSettingsStore()).toBe(null);
+                expect(systemSectionStore()).toBe(null);
             }
         });
     });

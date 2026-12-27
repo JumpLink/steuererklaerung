@@ -7,7 +7,7 @@ import type Gtk from '@girs/gtk-4.0';
 import type { TimeListRow, TimeRowStatus } from '../../../core/time/days.ts';
 import { _ } from '../i18n.ts';
 import { boundRowText, overflowLabel, pinnableCluster } from '../widgets/responsive.ts';
-import Template from './zeit-row.blp';
+import Template from './zeit-row.blp?template';
 
 /** The words of the invoice list: open is amber, done is green. */
 const STATUS: Record<TimeRowStatus, { label: () => string; css: string }> = {

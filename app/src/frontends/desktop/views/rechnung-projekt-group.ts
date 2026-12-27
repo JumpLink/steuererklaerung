@@ -13,7 +13,7 @@ import { reads } from '../read/index.ts';
 import { showToast } from '../toast.ts';
 import { BhAuswahlDialog } from './auswahl-dialog.ts';
 import { errorDialog } from './dialogs.ts';
-import Template from './rechnung-projekt-group.blp';
+import Template from './rechnung-projekt-group.blp?template';
 
 function sourceText({ direkt, ueberZeiten }: RechnungProjektAnsicht): string {
     if (direkt) return fmt(_('{name} · assigned directly'), { name: direkt.name });
@@ -67,7 +67,7 @@ export class BhRechnungProjektGroup extends Adw.PreferencesGroup {
     }
 
     private _onAssign(): void {
-        new BhAuswahlDialog().open(
+        new BhAuswahlDialog().openOver(
             this,
             {
                 title: _('Choose project'),

@@ -14,7 +14,7 @@ import { invoiceKindLabel } from '../../../core/invoices/e-rechnung/classify.ts'
 import type { DmsDocument } from '../../../core/presenters/belege.ts';
 import '../widgets/glossary-help.ts';
 import type { BhGlossaryHelp } from '../widgets/glossary-help.ts';
-import Template from './rechnungsart-row.blp';
+import Template from './rechnungsart-row.blp?template';
 
 export class BhRechnungsartRow extends Adw.ActionRow {
     static {

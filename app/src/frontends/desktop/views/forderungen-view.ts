@@ -11,7 +11,7 @@ import Adw from '@girs/adw-1';
 import type Gtk from '@girs/gtk-4.0';
 import GObject from '@girs/gobject-2.0';
 
-import Template from './forderungen-view.blp';
+import Template from './forderungen-view.blp?template';
 import {
     alterKlassen,
     forderungenTitel,
@@ -213,6 +213,6 @@ export class BhForderungenView extends Adw.Bin {
     private remind(entity: AppEntity, p: OffenerPosten): void {
         const dialog = new BhMahnungDialog();
         dialog.onChanged = () => this.reload(entity, this.year);
-        dialog.open(this, entity, p);
+        dialog.openOver(this, entity, p);
     }
 }

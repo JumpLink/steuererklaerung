@@ -24,7 +24,7 @@ import { deDate, eur } from '../../../core/lib/format.ts';
 import { errorDialog } from './dialogs.ts';
 import { showToast } from '../toast.ts';
 import { LoadToken, loadIntoStack, markup } from './util.ts';
-import Template from './beleg-link-dialog.blp';
+import Template from './beleg-link-dialog.blp?template';
 import { BhBelegTrefferRow, type BelegTreffer } from './beleg-treffer-row.ts';
 import { phoneDialogScroller, phoneSizeDialog } from '../widgets/responsive.ts';
 import { _, fmt } from '../i18n.ts';
@@ -71,7 +71,7 @@ export class BhBelegLinkDialog extends Adw.Dialog {
 
     private readonly token = new LoadToken();
     private entity!: AppEntity;
-    private row!: BelegGapRow;
+    private booking!: BelegGapRow;
     /** Called after a successful link so the worklist reloads (the item leaves "offen"). */
     onLinked: (() => void) | null = null;
     private candidateRows: BhBelegTrefferRow[] = [];
@@ -79,9 +79,9 @@ export class BhBelegLinkDialog extends Adw.Dialog {
     private searchToken = 0;
 
     /** Present the picker for one gap booking on `parent` and load its candidates. */
-    open(parent: Gtk.Widget, entity: AppEntity, row: BelegGapRow): void {
+    openOver(parent: Gtk.Widget, entity: AppEntity, row: BelegGapRow): void {
         this.entity = entity;
-        this.row = row;
+        this.booking = row;
         this.showBooking(row);
         phoneSizeDialog(this, 600, parent);
         phoneDialogScroller(this._scroller, parent);
@@ -95,7 +95,7 @@ export class BhBelegLinkDialog extends Adw.Dialog {
             errorPage: this._error_page,
             token: this.token,
             errorContext: _('Could not determine receipt candidates'),
-            load: () => reads.linkCandidates(this.entity.id, { transactionId: this.row.id }),
+            load: () => reads.linkCandidates(this.entity.id, { transactionId: this.booking.id }),
             fill: (cands) => this.showCandidates(cands),
         });
     }
@@ -189,7 +189,7 @@ export class BhBelegLinkDialog extends Adw.Dialog {
     /** Write the link, toast, close and let the worklist reload. Never crashes the app. */
     private async commit(documentId: string): Promise<void> {
         try {
-            await linkDocument(this.entity, documentId, this.row.id);
+            await linkDocument(this.entity, documentId, this.booking.id);
             showToast(_('Receipt linked'));
             this.close();
             this.onLinked?.();

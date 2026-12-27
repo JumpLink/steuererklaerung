@@ -7,7 +7,7 @@ import type Gtk from '@girs/gtk-4.0';
 import { eur } from '../../../core/lib/format.ts';
 import { _, _n, fmt } from '../i18n.ts';
 import { phoneRowActions } from '../widgets/responsive.ts';
-import Template from './frist-row.blp';
+import Template from './frist-row.blp?template';
 
 export interface Urgency {
     text: string;

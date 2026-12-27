@@ -7,7 +7,7 @@ import Adw from '@girs/adw-1';
 import GObject from '@girs/gobject-2.0';
 import type Gtk from '@girs/gtk-4.0';
 
-import Template from './bank-frage-dialog.blp';
+import Template from './bank-frage-dialog.blp?template';
 import { _ } from './i18n.ts';
 
 export interface BankQuestion {

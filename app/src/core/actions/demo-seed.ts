@@ -428,10 +428,10 @@ async function writeDemo(storeDir: string): Promise<DemoSeedResult> {
  * (the redesign's showcase) would look broken.
  *
  * No-op unless demo mode is active. Cheap when already seeded (a single
- * invoice-count query); runs the full seed only when the ledger has no invoices.
+ * invoice-count query); runs the full seed only when the ledger has no invoices. Answers whether it did.
  */
-export async function ensureDemoSeeded(): Promise<void> {
-    if (!isDemoMode()) return;
+export async function ensureDemoSeeded(): Promise<boolean> {
+    if (!isDemoMode()) return false;
     let seeded = false;
     try {
         const db = openLedger(ledgerDbPath());
@@ -444,6 +444,7 @@ export async function ensureDemoSeeded(): Promise<void> {
     } catch {
         // Ledger not readable yet (fresh demo) → treat as unseeded; seedDemo creates it.
     }
-    if (seeded) return;
+    if (seeded) return false;
     await seedDemo();
+    return true;
 }

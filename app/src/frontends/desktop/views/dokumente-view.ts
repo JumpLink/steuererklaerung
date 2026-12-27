@@ -10,7 +10,7 @@ import Adw from '@girs/adw-1';
 import type Gtk from '@girs/gtk-4.0';
 import GObject from '@girs/gobject-2.0';
 
-import Template from './dokumente-view.blp';
+import Template from './dokumente-view.blp?template';
 import type { DmsDocument } from '../../../core/presenters/belege.ts';
 import { appSession } from '../data/session.ts';
 import { reads } from '../read/index.ts';
@@ -193,7 +193,7 @@ export class BhDokumenteView extends Adw.Bin {
             confirmLabel: _p('button', 'Start'),
         });
         if (!confirmed) return;
-        this.aiJobDialog.open(this, {
+        this.aiJobDialog.openOver(this, {
             title: _('Classify documents'),
             loadingDescription: _('Reading each document and choosing the best document type …'),
             safeHint: _('Document types are only changed when the AI is confident enough.'),
@@ -218,7 +218,7 @@ export class BhDokumenteView extends Adw.Bin {
             confirmLabel: _p('button', 'Start'),
         });
         if (!confirmed) return;
-        this.aiJobDialog.open(this, {
+        this.aiJobDialog.openOver(this, {
             title: _('Review metadata'),
             loadingDescription: _('Reviewing titles, correspondents and dates for each document …'),
             safeHint: _('Documents already processed keep their changes when you cancel.'),
@@ -270,7 +270,7 @@ export class BhDokumenteView extends Adw.Bin {
         const root = this.get_root() as Gtk.Window | null;
         if (!entity || !root) return;
         const dialog = new BhBelegScanDialog(root, entity, year, (outcome) => this.onStored(entity, year, outcome));
-        dialog.open();
+        dialog.openOver();
         void dialog.addPhotos(photos);
     }
 
@@ -313,7 +313,7 @@ export class BhDokumenteView extends Adw.Bin {
         // STEUER_APP_AI_JOB_DIALOG=1 (dev/testing hook): open the AI-job runner on a fake run that
         // never finishes, so the loading/cancel state can be captured.
         if (process.env.STEUER_APP_AI_JOB_DIALOG === '1') {
-            this.aiJobDialog.open(this, {
+            this.aiJobDialog.openOver(this, {
                 title: _('Classify documents'),
                 loadingDescription: _('Reading each document and choosing the best document type …'),
                 safeHint: _('Documents already processed keep their changes when you cancel.'),

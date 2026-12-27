@@ -7,7 +7,7 @@ import { estJahr, mergeEstJahr, type EstConfig } from '../../data/settings.ts';
 import type { AppEntity } from '../../entities.ts';
 import { _, fmt } from '../../i18n.ts';
 import { Formular } from './formular.ts';
-import Template from './vorsorge-group.blp';
+import Template from './vorsorge-group.blp?template';
 import type { SettingsHost } from './settings-host.ts';
 
 export class BhVorsorgeGroup extends Adw.PreferencesGroup {

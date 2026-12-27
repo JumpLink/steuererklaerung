@@ -8,7 +8,7 @@ import Adw from '@girs/adw-1';
 import Gtk from '@girs/gtk-4.0';
 import GObject from '@girs/gobject-2.0';
 
-import Template from './year-switcher.blp';
+import Template from './year-switcher.blp?template';
 
 /** Beyond this many years the segments become a DropDown. */
 const MAX_SEGMENTS = 4;

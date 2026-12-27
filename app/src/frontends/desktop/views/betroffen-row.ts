@@ -5,7 +5,7 @@ import GObject from '@girs/gobject-2.0';
 import type Gtk from '@girs/gtk-4.0';
 
 import type { HinweisBetroffen } from '../../../core/elster/hinweise.ts';
-import Template from './betroffen-row.blp';
+import Template from './betroffen-row.blp?template';
 
 const icon = ({ art }: HinweisBetroffen): string => {
     if (art === 'rechnung') return 'document-send-symbolic';

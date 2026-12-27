@@ -6,7 +6,7 @@ import GObject from '@girs/gobject-2.0';
 import type { AppSettings } from '../../data/settings.ts';
 import { BhMcpClientsDialog } from '../mcp-clients-dialog.ts';
 import type { Formular } from './formular.ts';
-import Template from './mcp-group.blp';
+import Template from './mcp-group.blp?template';
 
 export class BhMcpGroup extends Adw.PreferencesGroup {
     static {

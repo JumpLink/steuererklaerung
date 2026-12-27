@@ -8,7 +8,7 @@ import { abstandText, type SerienAbstand } from '../../../core/elster/laufende-k
 import { eur } from '../../../core/lib/format.ts';
 import type { LaufendeKosten } from '../../../core/presenters/laufende-kosten.ts';
 import { _, fmt } from '../i18n.ts';
-import Template from './serie-korrigieren-dialog.blp';
+import Template from './serie-korrigieren-dialog.blp?template';
 
 const ABSTAENDE: readonly SerienAbstand[] = ['monatlich', 'vierteljaehrlich', 'halbjaehrlich', 'jaehrlich'];
 

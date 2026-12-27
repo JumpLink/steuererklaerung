@@ -10,10 +10,8 @@
  * public surface is a tiny store interface so the logic can be unit-tested without GTK.
  */
 
-import Gio from '@girs/gio-2.0';
-
-import { APP_ID_NOW } from '../../core/build-profile.ts';
 import { runAction } from '../../core/commands/catalog/run.ts';
+import { systemSectionStore } from './last-section-system.ts';
 import type { NavViewId } from './nav.ts';
 
 export interface LastSectionStore {
@@ -23,9 +21,6 @@ export interface LastSectionStore {
     setLastSection(entityId: string, view: NavViewId): void;
 }
 
-/** The schema follows the build profile: `ship` rewrites it to `<id>.Devel` for the development build. */
-export const SCHEMA_ID = APP_ID_NOW;
-const KEY = 'last-sections';
 /** Unit separator: entity id and view id must never contain this character. */
 const SEP = '\x1f';
 
@@ -56,38 +51,6 @@ export function buildLastSections(map: ReadonlyMap<string, NavViewId>): string[]
     return out;
 }
 
-/** Whether the compiled GSettings schema is present in the given (or default) source. */
-export function schemaIsAvailable(
-    source: Gio.SettingsSchemaSource | null = Gio.SettingsSchemaSource.get_default(),
-): boolean {
-    return source !== null && source.lookup(SCHEMA_ID, true) !== null;
-}
-
-/** A GSettings-backed store. Returns null when the schema is not installed/compiled. */
-export function gioSettingsStore(): LastSectionStore | null {
-    // `new Gio.Settings({ schema_id })` aborts the process when the schema is missing, so we must
-    // check the schema source first. The try/catch stays as a second line of defence.
-    if (!schemaIsAvailable()) return null;
-    let settings: Gio.Settings;
-    try {
-        settings = new Gio.Settings({ schema_id: SCHEMA_ID });
-    } catch {
-        return null;
-    }
-    return {
-        getLastSection(entityId) {
-            const values = settings.get_strv(KEY);
-            return parseLastSections(values).get(entityId);
-        },
-        setLastSection(entityId, view) {
-            const values = settings.get_strv(KEY);
-            const map = parseLastSections(values);
-            map.set(entityId, view);
-            settings.set_strv(KEY, buildLastSections(map));
-        },
-    };
-}
-
 /** JSON user-settings fallback for development or when GSettings is unavailable; `stored` is what they hold. */
 export function userSettingsStore(stored: Readonly<Record<string, string>>): LastSectionStore {
     const sections = new Map(Object.entries(stored));
@@ -107,7 +70,7 @@ export function userSettingsStore(stored: Readonly<Record<string, string>>): Las
 
 /** Best-effort store: GSettings if compiled, otherwise the JSON user-settings fallback. */
 export function lastSectionStore(stored: Readonly<Record<string, string>>): LastSectionStore {
-    return gioSettingsStore() ?? userSettingsStore(stored);
+    return systemSectionStore() ?? userSettingsStore(stored);
 }
 
 /**

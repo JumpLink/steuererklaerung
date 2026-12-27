@@ -4,7 +4,7 @@ import GObject from '@girs/gobject-2.0';
 import Gtk from '@girs/gtk-4.0';
 
 import { navigateTo, type NavViewId } from '../nav.ts';
-import Template from './schritt-knopf.blp';
+import Template from './schritt-knopf.blp?template';
 
 export class BhSchrittKnopf extends Gtk.Button {
     static {

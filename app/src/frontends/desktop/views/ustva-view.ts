@@ -7,7 +7,7 @@ import Adw from '@girs/adw-1';
 import type Gtk from '@girs/gtk-4.0';
 import GObject from '@girs/gobject-2.0';
 
-import Template from './ustva-view.blp';
+import Template from './ustva-view.blp?template';
 import type { AppEntity } from '../entities.ts';
 import { clearChildren, LoadToken, loadIntoStack, saveFileViaDialog } from './util.ts';
 import { _, fmt } from '../i18n.ts';

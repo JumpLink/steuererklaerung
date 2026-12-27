@@ -10,7 +10,7 @@ import Gtk from '@girs/gtk-4.0';
 import type { TeilEingabe } from '../../../core/elster/splitbuchung.ts';
 import { fmtDe } from '../../../core/lib/money.ts';
 import { _, fmt } from '../i18n.ts';
-import Template from './aufteilen-teil-row.blp';
+import Template from './aufteilen-teil-row.blp?template';
 
 /** What a part can be, the same for every part of the transaction. */
 export interface TeilAuswahl {

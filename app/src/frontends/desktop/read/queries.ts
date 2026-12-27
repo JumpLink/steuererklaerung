@@ -54,6 +54,7 @@ import { filingChoices, listFilingEvents } from '../../../core/actions/filing-ev
 import { loadInvoiceMailSetup } from '../../../core/actions/send-invoice-email.ts';
 import { listOpenItems } from '../../../core/actions/fristen.ts';
 import { listSteuertermine } from '../../../core/actions/steuertermine.ts';
+import { validateSteuernummer } from '../../../core/actions/validate-steuernummer.ts';
 import { entityNames, listOffeneSteuerzahlungen } from '../../../core/actions/steuerzahlungen.ts';
 import type { SubmissionTarget } from '../../../core/elster/submission-targets.ts';
 import { sendingDevice } from '../../../core/presenters/absenden.ts';
@@ -385,6 +386,7 @@ export const queries = {
     steuererklaerung: steuererklaerungQuery,
     steuerkonto: loadSteuerkonto,
     storedEntityConfig: local(loadStoredEntityConfig),
+    taxNumberCheck: local(validateSteuernummer),
     time: local(loadTimeView),
     transaktionen: transaktionenQuery,
     ustva: local(loadUstvaYear),

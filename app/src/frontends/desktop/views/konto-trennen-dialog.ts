@@ -6,7 +6,7 @@ import type Gtk from '@girs/gtk-4.0';
 
 import type { ConnectionInfo, RemoveMode } from '../../../core/presenters/konten.ts';
 import { _n, fmt } from '../i18n.ts';
-import Template from './konto-trennen-dialog.blp';
+import Template from './konto-trennen-dialog.blp?template';
 import { sourceLabel } from './konto-worte.ts';
 
 export class BhKontoTrennenDialog extends Adw.AlertDialog {

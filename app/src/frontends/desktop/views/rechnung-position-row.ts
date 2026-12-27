@@ -5,7 +5,7 @@ import GObject from '@girs/gobject-2.0';
 
 import type { InvoiceItemDraft } from '../../../core/invoices/form.ts';
 import { _ } from '../i18n.ts';
-import Template from './rechnung-position-row.blp';
+import Template from './rechnung-position-row.blp?template';
 
 /** The VAT rates in the order of the template, in percent. */
 export const VAT_OPTIONS = ['19', '7', '0'];

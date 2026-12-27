@@ -10,7 +10,7 @@ import type Gtk from '@girs/gtk-4.0';
 
 import { ERIC_DOWNLOAD_URL, ericWarningText, type EricWarning } from '../../../core/actions/elster/eric-warnings.ts';
 import { _ } from '../i18n.ts';
-import Template from './eric-warning-row.blp';
+import Template from './eric-warning-row.blp?template';
 
 /** The text of one warning, with where to get a current ERiC. */
 export function ericWarningMessage(w: EricWarning, bundled: boolean): string {

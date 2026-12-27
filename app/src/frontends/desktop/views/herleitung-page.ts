@@ -4,7 +4,7 @@ import Adw from '@girs/adw-1';
 import GObject from '@girs/gobject-2.0';
 import type Gtk from '@girs/gtk-4.0';
 
-import Template from './herleitung-page.blp';
+import Template from './herleitung-page.blp?template';
 import { LoadToken, loadIntoStack } from './util.ts';
 
 export class BhHerleitungPage extends Adw.NavigationPage {

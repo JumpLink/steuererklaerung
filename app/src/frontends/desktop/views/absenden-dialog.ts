@@ -21,7 +21,7 @@ import GObject from '@girs/gobject-2.0';
 import Gtk from '@girs/gtk-4.0';
 
 import { BhAbsendenNotice } from './absenden-notice.ts';
-import Template from './absenden-dialog.blp';
+import Template from './absenden-dialog.blp?template';
 import { BhFreigabeDialog } from './freigabe-dialog.ts';
 
 /** The ELSTER keystore credentials for one transmission (test or live). */

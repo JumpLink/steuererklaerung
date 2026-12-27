@@ -17,7 +17,7 @@ import { runAction } from '../../../core/commands/catalog/run.ts';
 import type { PrivacyNotice } from '../../../core/presenters/eric.ts';
 import { _ } from '../i18n.ts';
 import { reads } from '../read/index.ts';
-import Template from './datenschutz-dialog.blp';
+import Template from './datenschutz-dialog.blp?template';
 
 /** The official page the same letter is published on (fallback when no `lizenz.pdf` is on disk). */
 const ELSTER_DEVELOPER_URL = 'https://www.elster.de/elsterweb/entwickler';

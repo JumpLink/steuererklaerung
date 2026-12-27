@@ -7,7 +7,7 @@ import { round2 } from '../../../../core/lib/money.ts';
 import type { ElsterPrivatanteil } from '../../data/settings.ts';
 import { _ } from '../../i18n.ts';
 import type { PostenRow } from './posten-liste.ts';
-import Template from './privatanteil-row.blp';
+import Template from './privatanteil-row.blp?template';
 
 const text = (row: Adw.EntryRow): string => (row.get_text() ?? '').trim();
 

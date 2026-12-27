@@ -8,7 +8,7 @@ import { round2 } from '../../../../core/lib/money.ts';
 import type { ElsterSonderbetriebsausgabe } from '../../data/settings.ts';
 import { _ } from '../../i18n.ts';
 import type { PostenRow } from './posten-liste.ts';
-import Template from './sonderbetriebsausgabe-row.blp';
+import Template from './sonderbetriebsausgabe-row.blp?template';
 
 const text = (row: Adw.EntryRow): string => (row.get_text() ?? '').trim();
 

@@ -10,7 +10,7 @@ import type { OutgoingInvoiceSummary } from '../../../core/presenters/rechnungen
 import { _, fmt } from '../i18n.ts';
 import { phoneSubtitleLines } from '../widgets/phone-rules.ts';
 import { boundRowText } from '../widgets/responsive.ts';
-import Template from './rechnung-row.blp';
+import Template from './rechnung-row.blp?template';
 
 export type InvoiceSending = 'sent' | 'failed' | 'none';
 

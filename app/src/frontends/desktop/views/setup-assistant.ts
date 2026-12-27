@@ -48,7 +48,7 @@ import { _, fmt } from '../i18n.ts';
 import { errorText } from '../error-text.ts';
 import { onNarrow } from '../widgets/narrow.ts';
 import { phoneSizeDialog } from '../widgets/responsive.ts';
-import Template from './setup-assistant.blp';
+import Template from './setup-assistant.blp?template';
 import { BhTextRow } from './text-row.ts';
 import { BhWahlRow } from './wahl-row.ts';
 import { markup } from './util.ts';

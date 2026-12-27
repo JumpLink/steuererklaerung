@@ -18,7 +18,10 @@ const ASSISTANT_OFFERED: boolean = true;
 
 let override: boolean | null = null;
 
-/** Test seam: pretend the build does (not) offer the assistant (`null` restores the constant). */
+/**
+ * Say it for this process, `null` for the constant again. The phone calls it with `false`: the agents are
+ * programs, and Android starts none for an app. The tests use it for both answers.
+ */
 export function setAssistantOfferedOverride(value: boolean | null): void {
     override = value;
 }

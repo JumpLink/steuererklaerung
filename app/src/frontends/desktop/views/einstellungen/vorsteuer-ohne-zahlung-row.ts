@@ -7,7 +7,7 @@ import { round2 } from '../../../../core/lib/money.ts';
 import type { ElsterVorsteuerOhneZahlung } from '../../data/settings.ts';
 import { _ } from '../../i18n.ts';
 import type { PostenRow } from './posten-liste.ts';
-import Template from './vorsteuer-ohne-zahlung-row.blp';
+import Template from './vorsteuer-ohne-zahlung-row.blp?template';
 
 const text = (row: Adw.EntryRow): string => (row.get_text() ?? '').trim();
 

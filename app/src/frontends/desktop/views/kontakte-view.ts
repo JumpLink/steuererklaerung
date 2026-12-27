@@ -24,7 +24,7 @@ import { confirmDialog, errorDialog } from './dialogs.ts';
 import { type BhErklaerungRow, foldOnPhone } from './erklaerung-row.ts';
 import { BhKontaktFormDialog } from './kontakt-form-dialog.ts';
 import { BhKontaktRow, SYSTEM_LABEL } from './kontakt-row.ts';
-import Template from './kontakte-view.blp';
+import Template from './kontakte-view.blp?template';
 import './leer-hinweis.ts';
 import type { BhLeerHinweis } from './leer-hinweis.ts';
 import { GroupRows, LoadToken, loadIntoStack } from './util.ts';
@@ -194,7 +194,7 @@ export class BhKontakteView extends Adw.Bin {
     private openForm(c: Contact | null): void {
         if (!this.entity) return;
         const dialog = new BhKontaktFormDialog();
-        dialog.open(this, this.entity, c, () => this.refresh());
+        dialog.openOver(this, this.entity, c, () => this.refresh());
     }
 
     /** Confirm + delete one contact (its Qonto/Paperless links go only locally). */

@@ -32,7 +32,7 @@ import { receiptInboxPhoneLayout, type ReceiptInboxLayout } from '../widgets/pho
 import './beleg-angaben-group.ts';
 import type { BhBelegAngabenGroup } from './beleg-angaben-group.ts';
 import { BhBelegEingangRow } from './beleg-eingang-row.ts';
-import Template from './beleg-eingang-view.blp';
+import Template from './beleg-eingang-view.blp?template';
 import { BhBuchungTrefferRow } from './buchung-treffer-row.ts';
 import { errorDialog } from './dialogs.ts';
 import { GroupRows, LoadToken, loadIntoStack, markup } from './util.ts';
@@ -117,7 +117,7 @@ export class BhBelegEingangView extends Adw.Bin {
     private kind: 'builtin' | 'paperless' = 'builtin';
     private categories: string[] = [];
     private currentId: string | null = null;
-    private readonly rows = new Map<string, BhBelegEingangRow>();
+    private readonly listRows = new Map<string, BhBelegEingangRow>();
     /** Confirmed since the last load, with what it takes to undo that. */
     private readonly done = new Map<string, BelegConfirmUndo>();
     private readonly searches = new Map<string, Search>();
@@ -198,10 +198,10 @@ export class BhBelegEingangView extends Adw.Bin {
     private fillQueue(): void {
         this.fillWith(() => {
             this._list_box.remove_all();
-            this.rows.clear();
+            this.listRows.clear();
             for (const doc of this.docs) {
                 const row = new BhBelegEingangRow(doc);
-                this.rows.set(doc.id, row);
+                this.listRows.set(doc.id, row);
                 this._list_box.append(row);
             }
         });
@@ -223,7 +223,7 @@ export class BhBelegEingangView extends Adw.Bin {
 
     /** Show a receipt and put the keyboard on its row, so that the arrows and Enter go on working. */
     private open(id: string | null): void {
-        const row = id != null ? this.rows.get(id) : undefined;
+        const row = id != null ? this.listRows.get(id) : undefined;
         this.fillWith(() => this._list_box.select_row(row ?? null));
         this.openReceipt(id);
         row?.grab_focus();
@@ -456,7 +456,7 @@ export class BhBelegEingangView extends Adw.Bin {
     }
 
     private markRow(id: string): void {
-        const row = this.rows.get(id);
+        const row = this.listRows.get(id);
         if (row) row.confirmed = this.done.has(id);
         this.updateProgress();
     }

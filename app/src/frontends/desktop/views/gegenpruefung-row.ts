@@ -8,7 +8,7 @@ import type { CrossCheckResult } from '../../../core/actions/elster/cross-checks
 import type { CrossCheckStatus } from '../../../core/elster/cross-check-summary.ts';
 import { fmtDe } from '../../../core/lib/money.ts';
 import { _, fmt } from '../i18n.ts';
-import Template from './gegenpruefung-row.blp';
+import Template from './gegenpruefung-row.blp?template';
 
 const STATUS: Record<CrossCheckStatus, { glyph: string; css: string }> = {
     ok: { glyph: '✓', css: 'success' },

@@ -16,7 +16,7 @@ import { _, fmt } from '../i18n.ts';
 import '../widgets/glossary-help.ts';
 import type { BhGlossaryHelp } from '../widgets/glossary-help.ts';
 import { BhAmountRow } from './amount-row.ts';
-import Template from './ustva-quartal.blp';
+import Template from './ustva-quartal.blp?template';
 
 type Offset = NonNullable<UstvaQuarter['vorsteuerOhneZahlung']>[number];
 

@@ -13,7 +13,7 @@ import { _, fmt } from '../i18n.ts';
 import '../widgets/glossary-help.ts';
 import type { BhGlossaryHelp } from '../widgets/glossary-help.ts';
 import './next-row.ts';
-import Template from './pruefen-detail.blp';
+import Template from './pruefen-detail.blp?template';
 import { markup } from './util.ts';
 
 export interface PruefenActions {

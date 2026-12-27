@@ -5,7 +5,7 @@ import GObject from '@girs/gobject-2.0';
 
 import type { ElsterKlassifizierungRegel } from '../../../../core/actions/classification-rules.ts';
 import { _n, fmt } from '../../i18n.ts';
-import Template from './lieferantenregel-group.blp';
+import Template from './lieferantenregel-group.blp?template';
 import type { RegelEintrag } from './regeln-dialog.ts';
 
 export class BhLieferantenregelGroup extends Adw.PreferencesGroup implements RegelEintrag<ElsterKlassifizierungRegel> {

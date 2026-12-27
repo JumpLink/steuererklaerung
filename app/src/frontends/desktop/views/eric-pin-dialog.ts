@@ -9,7 +9,7 @@ import type Gtk from '@girs/gtk-4.0';
 
 import { keyringNote } from '../data/elster-secret.ts';
 import { _, fmt } from '../i18n.ts';
-import Template from './eric-pin-dialog.blp';
+import Template from './eric-pin-dialog.blp?template';
 
 export class BhEricPinDialog extends Adw.AlertDialog {
     static {

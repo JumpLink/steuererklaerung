@@ -12,7 +12,7 @@ import { reads } from '../read/index.ts';
 import { showToast } from '../toast.ts';
 import { phoneSizeDialog } from '../widgets/responsive.ts';
 import { errorDialog } from './dialogs.ts';
-import Template from './rechnung-bezahlt-dialog.blp';
+import Template from './rechnung-bezahlt-dialog.blp?template';
 
 const today = (): string => new Date().toISOString().slice(0, 10);
 
@@ -44,7 +44,7 @@ export class BhRechnungBezahltDialog extends Adw.Dialog {
         this._date.set_text(today());
     }
 
-    open(parent: Gtk.Widget): void {
+    openOver(parent: Gtk.Widget): void {
         phoneSizeDialog(this, 480, parent);
         this.present(parent);
         void this.loadBookings();

@@ -25,7 +25,7 @@ import { confirmDialog, errorDialog } from './dialogs.ts';
 import { LoadToken, markup, saveFileViaDialog } from './util.ts';
 import { _, fmt } from '../i18n.ts';
 import { errorText } from '../error-text.ts';
-import Template from './mahnung-dialog.blp';
+import Template from './mahnung-dialog.blp?template';
 
 const STUFEN: (1 | 2 | 3)[] = [1, 2, 3];
 
@@ -56,7 +56,7 @@ export class BhMahnungDialog extends Adw.Dialog {
     /** Called after a stage was marked as sent, so the list behind can re-read. */
     onChanged: () => void = () => {};
 
-    open(parent: Gtk.Widget, entity: AppEntity, posten: OffenerPosten): void {
+    openOver(parent: Gtk.Widget, entity: AppEntity, posten: OffenerPosten): void {
         this.entity = entity;
         this.posten = posten;
         this._invoice.set_title(

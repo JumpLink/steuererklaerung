@@ -4,7 +4,7 @@ import Adw from '@girs/adw-1';
 import GObject from '@girs/gobject-2.0';
 import type Gtk from '@girs/gtk-4.0';
 
-import Template from './rueckzahlung-extern-dialog.blp';
+import Template from './rueckzahlung-extern-dialog.blp?template';
 
 export class BhRueckzahlungExternDialog extends Adw.AlertDialog {
     static {

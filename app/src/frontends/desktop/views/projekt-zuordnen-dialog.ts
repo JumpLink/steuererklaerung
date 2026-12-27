@@ -23,7 +23,7 @@ import { markup } from './util.ts';
 import { phoneSizeDialog } from '../widgets/responsive.ts';
 import { BhInfoRow } from './info-row.ts';
 import { BhTrefferRow } from './treffer-row.ts';
-import Template from './projekt-zuordnen-dialog.blp';
+import Template from './projekt-zuordnen-dialog.blp?template';
 
 export interface ProjektOption {
     id: string;

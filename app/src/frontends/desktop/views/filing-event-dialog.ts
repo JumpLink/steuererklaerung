@@ -16,7 +16,7 @@ import { errorText } from '../error-text.ts';
 import { _, fmt } from '../i18n.ts';
 import { phoneSizeDialog } from '../widgets/responsive.ts';
 import { confirmDialog } from './dialogs.ts';
-import Template from './filing-event-dialog.blp';
+import Template from './filing-event-dialog.blp?template';
 import { markup } from './util.ts';
 
 /** Called with the message to show once something was written. */
@@ -84,7 +84,7 @@ export class BhFilingEventDialog extends Adw.Dialog {
         this._onTypeChanged();
     }
 
-    open(parent: Gtk.Widget): void {
+    openOver(parent: Gtk.Widget): void {
         phoneSizeDialog(this, this.event ? 340 : 600, parent);
         this.present(parent);
     }

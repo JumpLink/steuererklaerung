@@ -22,7 +22,7 @@
 import GObject from '@girs/gobject-2.0';
 import Gtk from '@girs/gtk-4.0';
 
-import Template from './leer-hinweis.blp';
+import Template from './leer-hinweis.blp?template';
 
 const text = (name: string, blurb: string): GObject.ParamSpec =>
     GObject.ParamSpec.string(name, name, blurb, GObject.ParamFlags.READWRITE, '');

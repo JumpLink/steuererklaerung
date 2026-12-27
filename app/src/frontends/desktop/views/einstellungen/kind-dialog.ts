@@ -12,7 +12,7 @@ import { runAction } from '../../../../core/commands/catalog/run.ts';
 import type { AppEntity } from '../../entities.ts';
 import { errorText } from '../../error-text.ts';
 import { _, fmt } from '../../i18n.ts';
-import Template from './kind-dialog.blp';
+import Template from './kind-dialog.blp?template';
 import type { SettingsHost } from './settings-host.ts';
 
 /** `kindschaftsverhaeltnis` as the schema spells it, in the order of the template. */

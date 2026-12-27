@@ -4,7 +4,7 @@ import Adw from '@girs/adw-1';
 import GObject from '@girs/gobject-2.0';
 import type Gtk from '@girs/gtk-4.0';
 
-import Template from './argumente-box.blp';
+import Template from './argumente-box.blp?template';
 
 export class BhArgumenteBox extends Adw.Bin {
     static {

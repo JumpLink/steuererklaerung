@@ -4,7 +4,7 @@ import GObject from '@girs/gobject-2.0';
 import Gtk from '@girs/gtk-4.0';
 
 import { eur } from '../../../core/lib/format.ts';
-import Template from './kategorie-zeile.blp';
+import Template from './kategorie-zeile.blp?template';
 
 export class BhKategorieZeile extends Gtk.Box {
     static {

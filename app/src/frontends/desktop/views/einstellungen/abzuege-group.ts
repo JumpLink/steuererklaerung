@@ -12,7 +12,7 @@ import { estJahr, mergeEstJahr, saveEstJahr, type EstConfig, type EstJahr } from
 import type { AppEntity } from '../../entities.ts';
 import { _, fmt } from '../../i18n.ts';
 import { Formular } from './formular.ts';
-import Template from './abzuege-group.blp';
+import Template from './abzuege-group.blp?template';
 import type { SettingsHost } from './settings-host.ts';
 
 export class BhAbzuegeGroup extends Adw.PreferencesGroup {

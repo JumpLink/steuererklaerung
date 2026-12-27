@@ -10,7 +10,7 @@ import Adw from '@girs/adw-1';
 import type Gtk from '@girs/gtk-4.0';
 import GObject from '@girs/gobject-2.0';
 
-import Template from './rechnungen-view.blp';
+import Template from './rechnungen-view.blp?template';
 import type {
     InvoiceCapabilities,
     InvoiceList,
@@ -325,7 +325,7 @@ export class BhRechnungenView extends Adw.Bin {
                 if (process.env.STEUER_APP_MAIL_DIALOG === '1' && first) {
                     const versand = new BhRechnungVersandDialog();
                     versand.onSent = () => this.loadInvoices(entity);
-                    void versand.open(this, entity, first, null);
+                    void versand.openOver(this, entity, first, null);
                 }
                 // STEUER_APP_INVOICE_DETAIL=<Rechnungsnummer> (dev/testing hook): open that invoice's
                 // detail dialog once, e.g. to capture the Doppelzahlung warning.
@@ -458,7 +458,7 @@ export class BhRechnungenView extends Adw.Bin {
             confirmLabel: _p('button', 'Start'),
         });
         if (!confirmed) return;
-        this.aiJobDialog.open(this, {
+        this.aiJobDialog.openOver(this, {
             title: _('Extract invoice fields'),
             loadingDescription: _('Reading invoice numbers, dates and amounts from the outgoing invoices …'),
             safeHint: _('Existing values are only overwritten when the AI returns a valid value.'),
@@ -478,7 +478,7 @@ export class BhRechnungenView extends Adw.Bin {
     private newInvoice(): void {
         if (!this.entity) return;
         const form = new BhRechnungFormDialog();
-        void form.open(this, this.entity, null, () => this.entity && this.loadInvoices(this.entity));
+        void form.openOver(this, this.entity, null, () => this.entity && this.loadInvoices(this.entity));
     }
 
     /** Render the invoice rows for the active filter. */
@@ -516,6 +516,6 @@ export class BhRechnungenView extends Adw.Bin {
         if (!this.entity || !this.capabilities) return;
         const dialog = new BhRechnungDetailDialog();
         dialog.onChanged = () => this.entity && this.loadInvoices(this.entity);
-        dialog.open(this, this.entity, inv, this.capabilities);
+        dialog.openOver(this, this.entity, inv, this.capabilities);
     }
 }

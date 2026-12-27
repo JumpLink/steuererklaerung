@@ -9,7 +9,7 @@ import type { ContractDetailView } from '../../../core/contracts/contract-list.t
 import { appStateIfRead } from '../data/app-state.ts';
 import { _, fmt } from '../i18n.ts';
 import { DOCUMENT_ROLE_LABEL } from './vertrag-labels.ts';
-import Template from './vertrag-dokument-row.blp';
+import Template from './vertrag-dokument-row.blp?template';
 
 export class BhVertragDokumentRow extends Adw.ActionRow {
     static {

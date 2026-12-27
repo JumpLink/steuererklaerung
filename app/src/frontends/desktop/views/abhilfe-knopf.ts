@@ -3,7 +3,7 @@
 import GObject from '@girs/gobject-2.0';
 import Gtk from '@girs/gtk-4.0';
 
-import Template from './abhilfe-knopf.blp';
+import Template from './abhilfe-knopf.blp?template';
 
 export class BhAbhilfeKnopf extends Gtk.Button {
     static {

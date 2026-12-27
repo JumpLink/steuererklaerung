@@ -9,7 +9,7 @@ import Adw from '@girs/adw-1';
 import type Gtk from '@girs/gtk-4.0';
 import GObject from '@girs/gobject-2.0';
 
-import Template from './offene-belege-view.blp';
+import Template from './offene-belege-view.blp?template';
 import type { BelegGapRow, OffeneBelegeData } from '../../../core/presenters/belege.ts';
 import { reads } from '../read/index.ts';
 import { runAutoLink, undoAutoLink } from '../data/beleg-review.ts';
@@ -222,6 +222,6 @@ export class BhOffeneBelegeView extends Adw.Bin {
         const year = this.year;
         const dialog = new BhBelegLinkDialog();
         dialog.onLinked = () => this.reload(entity, year);
-        dialog.open(this, entity, r);
+        dialog.openOver(this, entity, r);
     }
 }

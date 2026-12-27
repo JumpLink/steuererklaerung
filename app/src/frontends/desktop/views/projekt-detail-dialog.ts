@@ -29,7 +29,7 @@ import { phoneSizeDialog } from '../widgets/responsive.ts';
 import { errorDialog } from './dialogs.ts';
 import { BhActionRow } from './action-row.ts';
 import { BhAmountRow } from './amount-row.ts';
-import Template from './projekt-detail-dialog.blp';
+import Template from './projekt-detail-dialog.blp?template';
 import { markup } from './util.ts';
 
 type Projekt = ProjektAnsicht['projekte'][number];
@@ -77,9 +77,9 @@ export class BhProjektDetailDialog extends Adw.Dialog {
     private projectId = '';
     private hooks: { onEdit: () => void; onChanged: () => void } = { onEdit: () => {}, onChanged: () => {} };
     /** The rows made from the figures, with the group each stands in. */
-    private rows: Array<[Adw.PreferencesGroup, Gtk.Widget]> = [];
+    private listRows: Array<[Adw.PreferencesGroup, Gtk.Widget]> = [];
 
-    open(
+    openOver(
         parent: Gtk.Widget,
         entity: AppEntity,
         year: number,
@@ -111,8 +111,8 @@ export class BhProjektDetailDialog extends Adw.Dialog {
     }
 
     private fill(a: ProjektAnsicht): void {
-        for (const [group, row] of this.rows) group.remove(row);
-        this.rows = [];
+        for (const [group, row] of this.listRows) group.remove(row);
+        this.listRows = [];
         const p = a.projekte.find((x) => x.projectId === this.projectId);
         if (!p) {
             this.close();
@@ -126,9 +126,9 @@ export class BhProjektDetailDialog extends Adw.Dialog {
         this._page.set_visible(true);
     }
 
-    private addRow(group: Adw.PreferencesGroup, row: Gtk.Widget): void {
+    private addListRow(group: Adw.PreferencesGroup, row: Gtk.Widget): void {
         group.add(row);
-        this.rows.push([group, row]);
+        this.listRows.push([group, row]);
     }
 
     private fillResult(p: Projekt, year: number): void {
@@ -181,7 +181,7 @@ export class BhProjektDetailDialog extends Adw.Dialog {
                 eur(-k.net),
             );
             row.set_title_lines(1);
-            this.addRow(this._costs_group, row);
+            this.addListRow(this._costs_group, row);
         }
     }
 
@@ -205,7 +205,7 @@ export class BhProjektDetailDialog extends Adw.Dialog {
                 r.anteil < 1 ? ` · ${fmt(_('{percent} % of the hours'), { percent: Math.round(r.anteil * 100) })}` : '';
             const how = r.herkunft === 'direkt' ? _('assigned directly') : _('via time entries');
             const words = { title: r.nummer ?? _('(draft)'), subtitle: `${deDate(r.datum)} · ${how}${anteil}` };
-            this.addRow(this._invoices_group, new BhAmountRow().fill(words, eur(r.netto)));
+            this.addListRow(this._invoices_group, new BhAmountRow().fill(words, eur(r.netto)));
         }
     }
 
@@ -229,7 +229,7 @@ export class BhProjektDetailDialog extends Adw.Dialog {
                     run: () => void this.removeRule(r.muster),
                 },
             );
-            this.addRow(this._rules_group, row);
+            this.addListRow(this._rules_group, row);
         }
         this._rules_group.add(this._new_rule);
     }

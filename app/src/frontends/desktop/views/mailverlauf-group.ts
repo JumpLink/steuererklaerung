@@ -8,7 +8,7 @@ import type { OutgoingInvoiceSummary } from '../../../core/presenters/rechnungen
 import type { InvoiceMailRecord } from '@steuererklaerung/store';
 import { _, fmt } from '../i18n.ts';
 import { reads } from '../read/index.ts';
-import Template from './mailverlauf-group.blp';
+import Template from './mailverlauf-group.blp?template';
 import { BhTextRow } from './text-row.ts';
 import { GroupRows, markup } from './util.ts';
 

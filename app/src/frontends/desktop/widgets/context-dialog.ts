@@ -14,7 +14,7 @@
 import Adw from '@girs/adw-1';
 import GObject from '@girs/gobject-2.0';
 
-import Template from './context-dialog.blp';
+import Template from './context-dialog.blp?template';
 import type { BhEntitySwitcher, EntityManageAction, EntitySwitcherItem } from './entity-switcher.ts';
 import type { BhYearSwitcher } from './year-switcher.ts';
 // The template makes these.

@@ -20,7 +20,7 @@ import { _, _n, fmt } from '../i18n.ts';
 import { errorText } from '../error-text.ts';
 import { BhInfoRow } from './info-row.ts';
 import { BhTrefferRow } from './treffer-row.ts';
-import Template from './regel-aus-auswahl-dialog.blp';
+import Template from './regel-aus-auswahl-dialog.blp?template';
 
 const KEINE_KATEGORIE = _('— Choose category —');
 

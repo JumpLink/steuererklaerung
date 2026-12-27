@@ -5,7 +5,7 @@ import GObject from '@girs/gobject-2.0';
 
 import type { DeviceView } from '../../../../core/devices/index.ts';
 import { BhAdresseRow } from './adresse-row.ts';
-import Template from './geraet-row.blp';
+import Template from './geraet-row.blp?template';
 
 export interface GeraetAktionen {
     update(change: { name?: string; addAddress?: string; removeAddress?: string }): void;

@@ -13,7 +13,7 @@ import GObject from '@girs/gobject-2.0';
 import Gtk from '@girs/gtk-4.0';
 import { moveCorner, WHOLE, type Corners, type Point } from '@steuererklaerung/scan';
 
-import Template from './corner-editor.blp';
+import Template from './corner-editor.blp?template';
 
 /** Room around the photo, so that a corner at its edge can still be taken. The margins in the template. */
 const EDGE = 16;

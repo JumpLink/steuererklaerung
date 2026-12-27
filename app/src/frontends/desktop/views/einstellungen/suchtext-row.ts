@@ -4,7 +4,7 @@ import Adw from '@girs/adw-1';
 import GObject from '@girs/gobject-2.0';
 
 import type { RegelEintrag } from './regeln-dialog.ts';
-import Template from './suchtext-row.blp';
+import Template from './suchtext-row.blp?template';
 
 export class BhSuchtextRow extends Adw.EntryRow implements RegelEintrag<string> {
     static {

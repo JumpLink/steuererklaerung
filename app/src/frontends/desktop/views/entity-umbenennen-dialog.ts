@@ -5,7 +5,7 @@ import GObject from '@girs/gobject-2.0';
 import type Gtk from '@girs/gtk-4.0';
 
 import { _, fmt } from '../i18n.ts';
-import Template from './entity-umbenennen-dialog.blp';
+import Template from './entity-umbenennen-dialog.blp?template';
 
 export class BhEntityUmbenennenDialog extends Adw.AlertDialog {
     static {

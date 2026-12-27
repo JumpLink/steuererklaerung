@@ -5,7 +5,7 @@ import GObject from '@girs/gobject-2.0';
 import type { SessionStore } from '@lotsman/session';
 
 import { _ } from '../i18n.ts';
-import Template from './gespraech-row.blp';
+import Template from './gespraech-row.blp?template';
 
 type ConversationHead = ReturnType<SessionStore['heads']>[number];
 

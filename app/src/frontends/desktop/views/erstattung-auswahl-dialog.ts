@@ -3,7 +3,7 @@
 import Adw from '@girs/adw-1';
 import GObject from '@girs/gobject-2.0';
 
-import Template from './erstattung-auswahl-dialog.blp';
+import Template from './erstattung-auswahl-dialog.blp?template';
 import { BhNextRow } from './next-row.ts';
 
 /** One payment to pick from. */

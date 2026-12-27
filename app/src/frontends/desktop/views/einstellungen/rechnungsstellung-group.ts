@@ -10,7 +10,7 @@ import type { BhAnschreibenRow } from './anschreiben-row.ts';
 import './aussteller-row.ts';
 import type { BhAusstellerRow } from './aussteller-row.ts';
 import { Formular } from './formular.ts';
-import Template from './rechnungsstellung-group.blp';
+import Template from './rechnungsstellung-group.blp?template';
 import type { SettingsHost } from './settings-host.ts';
 
 const SELF = 1;

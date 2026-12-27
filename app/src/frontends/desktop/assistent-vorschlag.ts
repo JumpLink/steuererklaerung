@@ -7,7 +7,7 @@ import GObject from '@girs/gobject-2.0';
 import Gtk from '@girs/gtk-4.0';
 
 import type { EstIntakeProposal } from '../../core/elster/est-intake-topics.ts';
-import Template from './assistent-vorschlag.blp';
+import Template from './assistent-vorschlag.blp?template';
 import { _, fmt } from './i18n.ts';
 
 export class BhAssistentVorschlag extends Gtk.Box {

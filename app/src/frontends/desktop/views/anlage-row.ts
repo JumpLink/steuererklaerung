@@ -9,7 +9,7 @@ import { deDate, eur } from '../../../core/lib/format.ts';
 import { _, _n, fmt } from '../i18n.ts';
 import './amount-row.ts';
 import type { BhAmountRow } from './amount-row.ts';
-import Template from './anlage-row.blp';
+import Template from './anlage-row.blp?template';
 import './wert-row.ts';
 import type { BhWertRow } from './wert-row.ts';
 
