@@ -171,7 +171,7 @@ export class BhEinstellungenView extends Adw.Bin {
     }
 
     devicesChanged(): void {
-        this._devices.refresh();
+        void this._devices.refresh();
     }
 
     // ── The settings of the app ───────────────────────────────────────────────────────────────────

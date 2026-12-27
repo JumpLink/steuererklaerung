@@ -1,7 +1,8 @@
 import { describe, it, expect } from '@gjsify/unit';
 import { rmSync } from 'node:fs';
 import { recurringEmail } from '../../../src/core/actions/recurring-invoices.ts';
-import { draftInvoiceMail, loadInvoiceMailSetup } from '../../../src/core/actions/send-invoice-email.ts';
+import { loadInvoiceMailSetup } from '../../../src/core/actions/send-invoice-email.ts';
+import { draftInvoiceMail } from '../../../src/core/mail/invoice-mail-setup.ts';
 import { eur } from '../../../src/core/lib/format.ts';
 import { writeManifestFixture } from '../../helpers/manifest-fixture.ts';
 

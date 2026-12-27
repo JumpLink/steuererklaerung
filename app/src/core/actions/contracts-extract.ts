@@ -31,17 +31,16 @@
 import { z } from 'zod';
 
 import type { DmsProvider } from '@steuererklaerung/dms';
-import {
-    CONTRACT_CYCLES,
-    type ContractCycle,
-    type ContractInput,
-    type ContractRecord,
-    NOTICE_UNITS,
-    type NoticeUnit,
-} from '@steuererklaerung/store';
+import { CONTRACT_CYCLES, type ContractRecord, NOTICE_UNITS } from '@steuererklaerung/store';
 
 import { completeJson, getLLMProvider } from '../clients/llm/index.ts';
 import { assistantOffMessage, isAssistantEnabled } from '../config/assistant-preference.ts';
+import {
+    CONTRACT_PROPOSAL_FIELDS,
+    type ContractFieldSuggestion,
+    type ContractProposal,
+    type ContractProposalField,
+} from '../contracts/proposal.ts';
 import { absent } from '../lib/ai-schema.ts';
 import { _ } from '../lib/i18n.ts';
 import { buildContractExtractionUserPrompt, CONTRACT_EXTRACTION_SYSTEM_PROMPT } from '../lib/prompts.ts';
@@ -93,22 +92,6 @@ export const ContractReadingSchema = z.object({
 
 export type ContractReading = z.output<typeof ContractReadingSchema>;
 
-/** The contract fields this extraction can fill, in the order a frontend shows them. */
-export const CONTRACT_PROPOSAL_FIELDS = [
-    'counterparty',
-    'contractNumber',
-    'amount',
-    'cycle',
-    'startDate',
-    'initialTermMonths',
-    'renewalMonths',
-    'noticeValue',
-    'noticeUnit',
-    'autoRenewal',
-] as const;
-
-export type ContractProposalField = (typeof CONTRACT_PROPOSAL_FIELDS)[number];
-
 /** Answer key per field — the prompt speaks snake_case, the ledger camelCase. */
 const ANSWER_KEY: Record<ContractProposalField, keyof ContractReading> = {
     counterparty: 'counterparty',
@@ -123,130 +106,6 @@ const ANSWER_KEY: Record<ContractProposalField, keyof ContractReading> = {
     autoRenewal: 'auto_renewal',
 };
 
-/** Everything a contract field can hold here — serializable, so the proposal survives JSON/D-Bus. */
-export type ContractProposalValue = string | number | boolean;
-
-export interface ContractFieldSuggestion {
-    field: ContractProposalField;
-    /** What the document says. Never null: a field it does not state is left out of the proposal. */
-    value: ContractProposalValue;
-    /** 0…1 as the model reported it — a hint for the person, never a threshold the app applies. */
-    confidence: number;
-    /** The verbatim passage the value was read from, so it can be checked against the document. */
-    snippet: string;
-    /** The contract's value today; null when it has none, undefined while creating one. */
-    current?: ContractProposalValue | null;
-    /** False when accepting this field would change nothing. */
-    differs: boolean;
-}
-
-/** A read document, ready for a human to confirm. Nothing is written until they do. */
-export interface ContractProposal {
-    /** The contract this would fill, or null when it would create one. */
-    contractId: string | null;
-    documentRef: string;
-    /** Only the fields the document states, {@link CONTRACT_PROPOSAL_FIELDS} order. */
-    fields: ContractFieldSuggestion[];
-    /** Plain-language caveats: no text, text cut short, nothing found. */
-    hints: string[];
-    /** The model that answered, when the provider reports one. */
-    model?: string;
-}
-
-function currentValue(c: ContractRecord, field: ContractProposalField): ContractProposalValue | null {
-    switch (field) {
-        case 'counterparty':
-            return c.counterparty;
-        case 'contractNumber':
-            return c.contractNumber;
-        case 'amount':
-            return c.amount;
-        case 'cycle':
-            return c.cycle;
-        case 'startDate':
-            return c.startDate;
-        case 'initialTermMonths':
-            return c.initialTermMonths;
-        case 'renewalMonths':
-            return c.renewalMonths;
-        case 'noticeValue':
-            return c.noticeValue;
-        case 'noticeUnit':
-            return c.noticeUnit;
-        case 'autoRenewal':
-            return c.autoRenewal;
-    }
-}
-
-const text = (v: ContractProposalValue): string | undefined => (typeof v === 'string' ? v : undefined);
-const count = (v: ContractProposalValue): number | undefined => (typeof v === 'number' ? v : undefined);
-const flag = (v: ContractProposalValue): boolean | undefined => (typeof v === 'boolean' ? v : undefined);
-const oneOf = <T extends string>(values: readonly T[], v: ContractProposalValue): T | undefined =>
-    typeof v === 'string' && (values as readonly string[]).includes(v) ? (v as T) : undefined;
-
-/**
- * The ledger write an accepted field becomes. The schema already fixed the type per field; the
- * guards here are what keeps that promise visible to the compiler — a mismatch writes `undefined`,
- * which `saveContract` reads as "leave this field alone".
- */
-function assign(input: ContractInput, field: ContractProposalField, value: ContractProposalValue): void {
-    switch (field) {
-        case 'counterparty':
-            input.counterparty = text(value);
-            return;
-        case 'contractNumber':
-            input.contractNumber = text(value);
-            return;
-        case 'amount':
-            input.amount = count(value);
-            return;
-        case 'cycle':
-            input.cycle = oneOf<ContractCycle>(CONTRACT_CYCLES, value);
-            return;
-        case 'startDate':
-            input.startDate = text(value);
-            return;
-        case 'initialTermMonths':
-            input.initialTermMonths = count(value);
-            return;
-        case 'renewalMonths':
-            input.renewalMonths = count(value);
-            return;
-        case 'noticeValue':
-            input.noticeValue = count(value);
-            return;
-        case 'noticeUnit':
-            input.noticeUnit = oneOf<NoticeUnit>(NOTICE_UNITS, value);
-            return;
-        case 'autoRenewal':
-            input.autoRenewal = flag(value);
-            return;
-    }
-}
-
-/**
- * Turn the fields a person ticked into one {@link ContractInput} — pure, so the dialog, the CLI and
- * a test all agree on what "accept these" means. A field that was not accepted is absent from the
- * result and therefore unchanged; an accepted field the proposal does not carry is ignored rather
- * than cleared, because "the AI did not find it" is not an instruction to empty it.
- */
-export function contractInputFromProposal(
-    proposal: ContractProposal,
-    accept: readonly ContractProposalField[],
-): ContractInput {
-    const wanted = new Set(accept);
-    const input: ContractInput = proposal.contractId ? { id: proposal.contractId } : {};
-    for (const suggestion of proposal.fields) {
-        if (wanted.has(suggestion.field)) assign(input, suggestion.field, suggestion.value);
-    }
-    return input;
-}
-
-/** The fields that would really change something — what a frontend ticks by default. */
-export function changedFields(proposal: ContractProposal): ContractProposalField[] {
-    return proposal.fields.filter((f) => f.differs).map((f) => f.field);
-}
-
 /**
  * Build the proposal from an answer and the contract it is for — the pure half, shared with the
  * tests so the diff can be checked without a model.
@@ -259,7 +118,7 @@ export function buildContractProposal(
     for (const field of CONTRACT_PROPOSAL_FIELDS) {
         const answered = reading[ANSWER_KEY[field]];
         if (!answered) continue;
-        const current = context.current ? currentValue(context.current, field) : undefined;
+        const current = context.current?.[field];
         fields.push({
             field,
             value: answered.value,
@@ -280,21 +139,6 @@ export function buildContractProposal(
         hints,
         ...(context.model ? { model: context.model } : {}),
     };
-}
-
-/**
- * Whether this extraction can run at all: the person's AI switch is on AND an engine is configured.
- * A frontend asks before offering the action, so "no AI" means the action is not there — not a
- * button that explains itself only after being pressed.
- */
-export function contractExtractionAvailable(): boolean {
-    if (!isAssistantEnabled()) return false;
-    try {
-        getLLMProvider();
-        return true;
-    } catch {
-        return false;
-    }
 }
 
 /**

@@ -59,7 +59,7 @@ export default async () => {
             const state = await read(api.appState());
             expect(state.firstRun).toBe(false);
             expect(state.welcome).toStrictEqual({ due: false, completed: false, deferred: false });
-            expect(state.assistant).toStrictEqual({ enabled: false, answer: false });
+            expect(state.assistant).toStrictEqual({ enabled: false, answer: false, jobs: false });
             expect(state.lernmodus).toBe(true);
             expect(state.changesBooks).toBe(true);
             expect(state.device.ok && state.device.value.role).toBe('main');
@@ -115,6 +115,31 @@ export default async () => {
             } finally {
                 rmSync(role, { force: true });
             }
+        });
+
+        await it('the devices page has this device, and says so when its role cannot be read', async () => {
+            const { overview, status, changes } = await read(api.devices());
+            expect([overview.devices.length, status.role, changes.length]).toStrictEqual([0, 'main', 0]);
+
+            const role = vaultStatePath();
+            mkdirSync(dirname(role), { recursive: true });
+            writeFileSync(role, '{ kaputt');
+            try {
+                const page = await api.devices();
+                expect(!page.ok && page.error.detail?.code).toBe('vault-state-unreadable');
+            } finally {
+                rmSync(role, { force: true });
+            }
+        });
+
+        await it('an invoice mail starts from the entity, also without an account to send from', async () => {
+            const ref = { invoiceId: 'inv-1', invoiceNumber: 'RE-1' };
+            const setup = await read(api.invoiceMailSetup('firma', ref, 'kundin@example.org', 'Beispiel GbR'));
+            expect([setup.account, setup.recipient, setup.issuerName]).toStrictEqual([
+                null,
+                'kundin@example.org',
+                'Beispiel GbR',
+            ]);
         });
 
         await it('the workspace carries the revision it was read from', async () => {

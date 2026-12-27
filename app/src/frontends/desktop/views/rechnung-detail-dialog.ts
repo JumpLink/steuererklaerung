@@ -251,7 +251,7 @@ export class BhRechnungDetailDialog extends Adw.Dialog {
             void this.showMails();
             this.onChanged?.();
         };
-        dialog.open(this.view, this.entity, this.invoice, this.detail);
+        void dialog.open(this.view, this.entity, this.invoice, this.detail);
     }
 
     private _onFinalize(): void {

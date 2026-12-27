@@ -7,7 +7,7 @@
 import Gio from '@girs/gio-2.0';
 import GLib from '@girs/glib-2.0';
 
-import { DeviceFiles, listDevices } from '../../core/devices/index.ts';
+import { DeviceFiles, listDevices, requestPairing, type PairingRequest } from '../../core/devices/index.ts';
 import { EXIT_NODE_RUNNING } from '../instance-child.ts';
 import { INSTANCE_CHILD_ARG } from './launch-mode.ts';
 import { selfCommand } from './self-launch.ts';
@@ -121,7 +121,15 @@ export function startDeviceService(): DeviceService {
     return service;
 }
 
-/** Keep the node running while a dialog shows a pairing code; call the result when it is over. */
-export function keepDeviceServiceForPairing(): () => void {
-    return service?.keepForPairing() ?? (() => undefined);
+/** Ask for a pairing code. The node runs at least until no device can use the code any more. */
+export function askForPairingCode(): PairingRequest {
+    const release = service?.keepForPairing() ?? (() => undefined);
+    try {
+        const request = requestPairing(new DeviceFiles());
+        request.done.then(release, release);
+        return request;
+    } catch (err) {
+        release();
+        throw err;
+    }
 }

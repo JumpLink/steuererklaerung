@@ -12,14 +12,8 @@
  * manifest; the sender comes from the frontend (see `core/mail/mail-sender.ts` for why).
  */
 
-import {
-    loadEntityInvoicing,
-    loadProjects,
-    loadRecurringInvoices,
-    saveRecurringInvoices,
-    type MailAccountConfig,
-} from '../config/index.ts';
-import { resolveAddressing, type Formality } from '../invoices/header-template.ts';
+import { loadEntityInvoicing, loadProjects, loadRecurringInvoices, saveRecurringInvoices } from '../config/index.ts';
+import { resolveAddressing } from '../invoices/header-template.ts';
 import type { LastInvoice, RecurringInvoice } from '../config/schema/recurring.ts';
 import type { OutgoingInvoiceFile } from '../invoices/provider.ts';
 import {
@@ -35,12 +29,11 @@ import type { MailSender, OutgoingMessage, SendResult, SmtpAccount } from '../ma
 import { resolveSentMessageId, type SentCopyResult } from '../mail/sent-copy.ts';
 import {
     BUILTIN_TEMPLATE_ID,
-    buildInvoiceMail,
     renderMailTemplate,
     unknownMailPlaceholders,
     type InvoiceMailContext,
-    type InvoiceMailDraft,
 } from '../mail/invoice-mail.ts';
+import type { InvoiceMailSetup } from '../mail/invoice-mail-setup.ts';
 import { getOutgoingInvoicePdfBytes } from './outgoing-invoices.ts';
 import { withLedger } from './ledger-scope.ts';
 
@@ -265,35 +258,6 @@ export function applySentLog(
     return next;
 }
 
-/** What the dialog starts from; every value stays editable there. */
-export interface InvoiceMailSetup {
-    account: MailAccountConfig | null;
-    recipient: string;
-    greeting: string;
-    formality: Formality;
-    closing: string;
-    issuerName: string;
-    /** The last send of this invoice, when it has been mailed before. */
-    lastSent: { sentAt: string; sentTo: string[] } | null;
-    /** Every send attempt of this invoice from the ledger, newest first (failures included). */
-    history: InvoiceMailRecord[];
-    /** The entity's named templates; empty means only the built-in text. */
-    templates: MailTemplate[];
-    /** The template to start from: contract → project → entity default → built-in. */
-    templateId: string;
-    /** What the contract and project add to the placeholders. */
-    facts: ScheduleMailFacts;
-}
-
-/** Placeholder values that come from the contract and its project rather than from the invoice. */
-export interface ScheduleMailFacts {
-    customerName: string;
-    domains: string[];
-    description: string;
-    projectName: string;
-    itemTitles: string[];
-}
-
 /**
  * The template an invoice starts from: the contract's own, else its project's, else the entity
  * default; an id that no longer exists is skipped, so a deleted template falls through to the next.
@@ -419,52 +383,6 @@ export function loadInvoiceMailSetup(
     const schedules = loadRecurringInvoices(path);
     const schedule = schedules[issuingSchedule(schedules, entityId, ref)];
     return mailSetupFor(entityId, schedule, detailEmail, entityName, path, ref.invoiceId);
-}
-
-/** What distinguishes one invoice's mail from another's. */
-export interface InvoiceMailFacts {
-    number: string;
-    total: number | null;
-    dueDate: string | null;
-    net?: number | null;
-    issueDate?: string | null;
-    period?: { start: string; end: string } | null;
-    /** The invoice's public view-and-pay link; only an https URL is ever offered to a customer. */
-    url?: string | null;
-}
-
-/** The placeholder values for one invoice; the draft and the send both render from this. */
-export function invoiceMailContext(setup: InvoiceMailSetup, invoice: InvoiceMailFacts): InvoiceMailContext {
-    return {
-        number: invoice.number,
-        total: invoice.total,
-        net: invoice.net,
-        issueDate: invoice.issueDate,
-        period: invoice.period,
-        dueDate: invoice.dueDate,
-        customerName: setup.facts.customerName,
-        domains: setup.facts.domains,
-        description: setup.facts.description,
-        projectName: setup.facts.projectName,
-        itemTitles: setup.facts.itemTitles,
-        greeting: setup.greeting,
-        formality: setup.formality,
-        closing: setup.closing,
-        issuerName: setup.issuerName,
-        paymentUrl: invoice.url && /^https:\/\//i.test(invoice.url) ? invoice.url : null,
-    };
-}
-
-/** The proposed subject and text for one invoice. Both frontends draft through here. */
-export function draftInvoiceMail(
-    setup: InvoiceMailSetup,
-    invoice: InvoiceMailFacts,
-    templateId: string = setup.templateId,
-): InvoiceMailDraft {
-    return buildInvoiceMail(
-        invoiceMailContext(setup, invoice),
-        setup.templates.find((t) => t.id === templateId),
-    );
 }
 
 /** Real PDF source and manifest log; the caller supplies the sender. */

@@ -36,7 +36,8 @@ import {
 } from '../invoices/provider.ts';
 import { isRewrite, type ReconcileChange, reconcileLastInvoices } from '../invoices/reconcile.ts';
 import { buildIcs, type IcsOptions } from '../invoices/reminders.ts';
-import { draftInvoiceMail, mailSetupFor, type InvoiceMailSetup } from './send-invoice-email.ts';
+import { draftInvoiceMail, type InvoiceMailSetup } from '../mail/invoice-mail-setup.ts';
+import { mailSetupFor } from './send-invoice-email.ts';
 import { requireInvoicingBackend } from '../invoices/backend-gate.ts';
 import { ensureQontoClientForContact, getContactQontoClientId, resolveOrCreateContactForCustomer } from './contacts.ts';
 import { resolveScheduleProject } from './projects.ts';

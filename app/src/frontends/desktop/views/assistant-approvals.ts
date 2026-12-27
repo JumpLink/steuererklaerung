@@ -1,7 +1,5 @@
 /**
- * The assistant's approval requests in the app (ADR 0008). The MCP child touches a signal file for
- * every new request; a `Gio.FileMonitor` on it wakes this controller, which toasts and opens the
- * dialog on request.
+ * The assistant's approval requests in the app (ADR 0008): a toast for a new one, and the dialog that asks.
  *
  *   - a generic request shows the tool and its arguments, with Reject as the default answer;
  *   - a submission shows the summary the assistant's request stored, then asks the keystore PIN
@@ -15,20 +13,21 @@
  */
 
 import Adw from '@girs/adw-1';
-import Gio from '@girs/gio-2.0';
 import type Gtk from '@girs/gtk-4.0';
 
-import type { ApprovalRecord } from '@steuererklaerung/store';
+import type { ApprovalRecord } from '@steuererklaerung/store/model';
 
-import { approvalArgsText, approvalSignalPath, pendingApprovals } from '../../../core/actions/assistant/approvals.ts';
-import { wordsForWrite } from '../../../core/actions/assistant/tool-words.ts';
+import type { BankDetails } from '../../../core/actions/assistant/bank-request.ts';
+import type { SubmissionDetails } from '../../../core/actions/assistant/submission-request.ts';
+import { approvalArgsText, wordsForWrite } from '../../../core/actions/assistant/tool-words.ts';
 import { runAction } from '../../../core/commands/catalog/run.ts';
 import {
     completeSubmissionApproval,
-    type SubmissionDetails,
-} from '../../../core/actions/assistant/submission-request.ts';
-import { executeBankRequest, type BankDetails } from '../../../core/actions/assistant/bank-request.ts';
-import { resolveEntityElster } from '../../../core/config/accessors.ts';
+    executeBankRequest,
+    keystoreOf,
+    pendingApprovals,
+    watchApprovals,
+} from '../data/approvals.ts';
 import { _, fmt } from '../i18n.ts';
 import { showActionToast, showToast } from '../toast.ts';
 import { promptLiveSend, promptTestSend } from './absenden-dialog.ts';
@@ -71,25 +70,20 @@ export function bankSummary(d: BankDetails): string {
 }
 
 export class AssistantApprovals {
-    private monitor: Gio.FileMonitor | null = null;
+    private unwatch: (() => void) | null = null;
     private readonly announced = new Set<string>();
     private open = false;
 
     constructor(private readonly parent: Gtk.Widget) {}
 
     start(): void {
-        try {
-            this.monitor = Gio.File.new_for_path(approvalSignalPath()).monitor_file(Gio.FileMonitorFlags.NONE, null);
-            this.monitor.connect('changed', () => this.announce());
-        } catch (err) {
-            console.error(`[approvals] not watching: ${err instanceof Error ? err.message : err}`);
-        }
+        this.unwatch = watchApprovals(() => this.announce());
         this.announce();
     }
 
     stop(): void {
-        this.monitor?.cancel();
-        this.monitor = null;
+        this.unwatch?.();
+        this.unwatch = null;
     }
 
     private announce(): void {
@@ -178,7 +172,7 @@ export class AssistantApprovals {
             await runAction('decide_approval_request', { id: record.id, decision: 'rejected' }, { origin: 'desktop' });
             return true;
         }
-        const defaults = { keystorePath: resolveEntityElster(d.entity)?.keystore_path, canSavePin: false };
+        const defaults = { keystorePath: keystoreOf(d.entity), canSavePin: false };
         const creds =
             d.mode === 'live'
                 ? await promptLiveSend(this.parent, d.title, defaults, submissionSummary(d))

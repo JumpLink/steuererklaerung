@@ -10,16 +10,14 @@ import GLib from '@girs/glib-2.0';
 import GObject from '@girs/gobject-2.0';
 import type Gtk from '@girs/gtk-4.0';
 
-import { DeviceFiles, requestPairing } from '../../../core/devices/index.ts';
+import type { PairingRequest } from '../../../core/devices/index.ts';
 import { renderQrDataUrl } from '../../../core/lib/sepa-qr.ts';
-import { keepDeviceServiceForPairing } from '../device-service.ts';
+import { askForPairingCode } from '../device-service.ts';
 import { errorText } from '../error-text.ts';
 import { _, fmt } from '../i18n.ts';
 import { showToast } from '../toast.ts';
 import { markup } from './markup.ts';
 import Template from './pairing-code-dialog.blp';
-
-type Request = ReturnType<typeof requestPairing>;
 
 async function qrTexture(text: string): Promise<Gdk.Texture> {
     const url = await renderQrDataUrl(text);
@@ -44,17 +42,15 @@ export class BhPairingCodeDialog extends Adw.Dialog {
     declare private _code_box: Gtk.Box;
     declare private _qr: Gtk.Picture;
 
-    private request: Request | null = null;
+    private request: PairingRequest | null = null;
     private code = '';
     private left = false;
 
     /** Ask for a code and show it. `onEnd` runs once no device can use it any more. */
     open(parent: Gtk.Widget, onEnd: () => void): void {
-        const release = keepDeviceServiceForPairing();
         try {
-            this.request = requestPairing(new DeviceFiles());
+            this.request = askForPairingCode();
         } catch (err) {
-            release();
             this.say(errorText(err));
             this.present(parent);
             return;
@@ -71,14 +67,11 @@ export class BhPairingCodeDialog extends Adw.Dialog {
             .catch((err: unknown) => {
                 if (!this.left) this.say(errorText(err));
             })
-            .finally(() => {
-                onEnd();
-                release();
-            });
+            .finally(onEnd);
         this.present(parent);
     }
 
-    private async showCode({ uri, expiresAt }: Awaited<Request['code']>): Promise<void> {
+    private async showCode({ uri, expiresAt }: Awaited<PairingRequest['code']>): Promise<void> {
         const picture = await qrTexture(uri);
         if (this.left) return;
         this.code = uri;

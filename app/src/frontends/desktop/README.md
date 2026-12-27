@@ -72,8 +72,9 @@ action of the core itself, so the same view also runs where the core is not in i
 - **Pure functions** (formats, texts, sums) may be called directly, as long as their module needs no files
   and no database.
 
-`gjsify run check:core-access` keeps new direct calls out. What still breaks the rule is listed in
-`dev/core-access.json`; the list only gets shorter.
+`gjsify run check:core-access` keeps new direct calls out. `dev/core-access.json` names the
+modules that need this computer (keyring, scanner, backup, the programs beside the window), each with its reason: a
+browser puts something of its own in their place. A view is never one of them.
 
 ## Porting a view
 

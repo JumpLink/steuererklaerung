@@ -19,7 +19,7 @@ import {
     requireContract,
     requireContractMatch,
 } from '../../actions/contracts.ts';
-import { contractExtractionAvailable, suggestContractFromDocument } from '../../actions/contracts-extract.ts';
+import { suggestContractFromDocument } from '../../actions/contracts-extract.ts';
 import { parseReminderOffsets } from '../../contracts/contracts.ts';
 import { _ } from '../../lib/i18n.ts';
 import { defineCatalogAction } from './group.ts';
@@ -103,16 +103,14 @@ const READS = {
         }),
         effects: 'read',
         network: true,
-        run: async (input) => {
-            if (!contractExtractionAvailable()) {
-                throw new Error(_('The AI engine is switched off or not configured — nothing was read.'));
-            }
-            return await suggestContractFromDocument({
+        cancellable: true,
+        run: (input, context) =>
+            suggestContractFromDocument({
                 documentRef: input.documentRef,
                 contractId: input.id,
                 entityId: input.entityId,
-            });
-        },
+                signal: context?.signal,
+            }),
     }),
 
     list_contract_deadlines: defineCatalogAction({

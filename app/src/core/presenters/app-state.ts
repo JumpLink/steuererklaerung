@@ -7,6 +7,7 @@
 
 import { isFirstRun } from '../actions/entities.ts';
 import { setupGaps, shouldShowSetupBanner, type SetupGap } from '../actions/setup-gaps.ts';
+import { aiJobsOffered } from '../config/ai-engine.ts';
 import { demoAvailable, isDemoMode } from '../config/demo.ts';
 import { readApp } from '../config/accessors.ts';
 import { getManifestPath, isAssistantEnabled, loadManifest, manifestRevision, type Manifest } from '../config/index.ts';
@@ -28,6 +29,8 @@ export interface AppFacts {
         enabled: boolean;
         /** What the person answered, also in a version that does not offer it. */
         answer: boolean;
+        /** It may read a document for the person; without that no such button is shown. */
+        jobs: boolean;
     };
     /** Technical terms are explained. */
     lernmodus: boolean;
@@ -76,7 +79,7 @@ export function loadAppFacts(): AppFacts {
         firstRun: isFirstRun(),
         demo,
         demoAvailable: demoAvailable(),
-        assistant: { enabled: isAssistantEnabled(), answer: settings.aiAssistant ?? false },
+        assistant: { enabled: isAssistantEnabled(), answer: settings.aiAssistant ?? false, jobs: aiJobsOffered() },
         lernmodus: manifest !== null && readApp(manifest).lernmodus,
         welcome: {
             due: !demo && shouldShowWelcome(settings),

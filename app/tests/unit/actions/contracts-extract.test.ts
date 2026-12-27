@@ -14,14 +14,16 @@ import type { ContractRecord } from '@steuererklaerung/store';
 import { AiJobError } from '../../../src/core/clients/llm/index.ts';
 import {
     buildContractProposal,
-    changedFields,
-    CONTRACT_PROPOSAL_FIELDS,
     ContractReadingSchema,
-    contractInputFromProposal,
     providerDocumentId,
     SNIPPET_MAX_CHARS,
-    type ContractProposal,
 } from '../../../src/core/actions/contracts-extract.ts';
+import {
+    changedFields,
+    CONTRACT_PROPOSAL_FIELDS,
+    contractInputFromProposal,
+    type ContractProposal,
+} from '../../../src/core/contracts/proposal.ts';
 import { fakeAgentProvider } from '../../helpers/fake-opencode-agent.ts';
 
 const read = (value: unknown, confidence = 0.9, snippet = 'steht so im Dokument') => ({

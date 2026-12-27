@@ -25,7 +25,7 @@ import {
 import { parseGermanInput } from '../../../core/lib/parsing.ts';
 import type { ContractSummary } from '../../../core/contracts/contract-list.ts';
 import { runAction } from '../../../core/commands/catalog/run.ts';
-import { contractExtractionAvailable } from '../data/contract-extract.ts';
+import { appStateIfRead } from '../data/app-state.ts';
 import type { AppEntity } from '../entities.ts';
 import { _, fmt } from '../i18n.ts';
 import { errorText } from '../error-text.ts';
@@ -126,7 +126,7 @@ export class BhVertragFormDialog extends Adw.PreferencesDialog {
         const own = existing?.accountKey;
         this.accounts = own && !keys.includes(own) ? [own, ...keys] : keys;
         this.set_title(existing ? _('Edit contract') : _('New contract'));
-        this._extract_group.set_visible(contractExtractionAvailable());
+        this._extract_group.set_visible(appStateIfRead()?.assistant.jobs ?? false);
         this.fillChoices(existing);
         this.fillFields(existing);
         this.present(parent);

@@ -51,6 +51,7 @@ import { buildUstvaPortalXml } from '../../../core/actions/elster/portal-xml.ts'
 import { ericPlatformSupported } from '../../../core/actions/elster/eric-status.ts';
 import { buildSubmissionOverview } from '../../../core/actions/elster/submission-overview.ts';
 import { filingChoices, listFilingEvents } from '../../../core/actions/filing-events.ts';
+import { loadInvoiceMailSetup } from '../../../core/actions/send-invoice-email.ts';
 import { listOpenItems } from '../../../core/actions/fristen.ts';
 import { listSteuertermine } from '../../../core/actions/steuertermine.ts';
 import { entityNames, listOffeneSteuerzahlungen } from '../../../core/actions/steuerzahlungen.ts';
@@ -79,6 +80,7 @@ import { loadVorAbgabeHinweise } from '../../../core/presenters/hinweise.ts';
 import { contractDeadlinesIcs } from '../../../core/actions/contracts.ts';
 import { listProjects } from '../../../core/actions/projects.ts';
 import { contractAccountKeys, loadContractDetail, loadContractOverview } from '../../../core/presenters/contracts.ts';
+import { loadDevices } from '../../../core/presenters/devices.ts';
 import { loadContacts, loadOpenReceivables } from '../../../core/presenters/kontakte.ts';
 import { loadProjectsData } from '../../../core/presenters/projekte.ts';
 import { loadClaimsPage } from '../../../core/presenters/forderungen.ts';
@@ -314,6 +316,7 @@ export const queries = {
     contractAccounts: local(contractAccountKeys),
     contractDeadlinesIcs: local((entityId: string) => contractDeadlinesIcs({ entityId })),
     contracts: local((entityId: string) => loadContractOverview({ entityId })),
+    devices: local(loadDevices),
     documentFile: (session: PresenterSession, entity: EntityModel, id: string) => session.dms(entity).getFile(id),
     documents: documentsQuery,
     entityNames: local(entityNames),
@@ -331,6 +334,14 @@ export const queries = {
     invoiceDetail: local(loadInvoiceDetail),
     invoiceDoppelzahlung: local(loadInvoiceDoppelzahlung),
     invoiceForm: local(loadInvoiceForm),
+    invoiceMailSetup: local(
+        (
+            entityId: string,
+            ref: { invoiceId: string; invoiceNumber: string | null },
+            detailEmail: string | null,
+            entityName: string,
+        ) => loadInvoiceMailSetup(entityId, ref, detailEmail, entityName),
+    ),
     invoiceMails: local(loadInvoiceMails),
     invoicePdf: local(loadInvoicePdf),
     invoiceProject: local(loadInvoiceProject),

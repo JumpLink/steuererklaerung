@@ -13,7 +13,7 @@
 
 import { extractJsonCandidate, parseJsonLeniently } from '@steuererklaerung/shared';
 
-import { resolveAiEngine } from '../../config/ai-engine.ts';
+import { AI_OFF_NAMES, llmProviderName } from '../../config/ai-engine.ts';
 import { assistantNotOfferedMessage, assistantOffered } from '../../config/assistant-offered.ts';
 import { assistantOffMessage, isAssistantEnabled } from '../../config/assistant-preference.ts';
 import { ClaudeAgentProvider } from './claude-agent-provider.ts';
@@ -42,22 +42,10 @@ export interface GetLLMProviderOptions {
     model?: string;
 }
 
-/** LLM_PROVIDER values that mean "no AI on purpose". */
-const AI_OFF_NAMES = new Set(['none', 'off', 'aus']);
-
 /** The message for a function that needs an AI when `LLM_PROVIDER` says none — German, ready to show. */
 export const AI_NOT_CONFIGURED_MESSAGE =
     'Dafür ist eine KI nötig, und LLM_PROVIDER schaltet sie ab. Entferne den Eintrag, um den Assistenten zu ' +
     'benutzen, oder trage die Angaben von Hand ein. Es ist keine eingerichtet.';
-
-/**
- * The provider's name: `LLM_PROVIDER` where it is set, else what belongs to the engine the person has. With
- * lotsman, the default, that is the assistant's own agent: one login for the chat and for every job.
- */
-export function llmProviderName(): string {
-    const configured = process.env.LLM_PROVIDER?.trim().toLowerCase();
-    return configured || (resolveAiEngine() === 'lotsman' ? 'opencode' : 'claude');
-}
 
 let providerOverride: LLMProvider | null = null;
 

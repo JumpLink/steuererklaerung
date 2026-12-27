@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eu.jumplink.Steuererklaerung\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/steuererklaerung/issues\n"
-"POT-Creation-Date: 2026-12-27 01:14+0100\n"
+"POT-Creation-Date: 2026-12-27 01:40+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -220,8 +220,8 @@ msgstr ""
 #: ../app-android/app/ui/scan-view.ts:230
 #: src/frontends/desktop/views/beleg-scan-dialog.ts:321
 #: src/frontends/desktop/views/einstellungen/aenderung-row.blp:10
-#: src/frontends/desktop/views/einstellungen/geraete-group.ts:149
-#: src/frontends/desktop/views/rechnung-versand-dialog.ts:253
+#: src/frontends/desktop/views/einstellungen/geraete-group.ts:147
+#: src/frontends/desktop/views/rechnung-versand-dialog.ts:243
 msgid "Discard"
 msgstr ""
 
@@ -350,7 +350,7 @@ msgstr ""
 msgid "Not connected"
 msgstr ""
 
-#: src/core/actions/assistant/engine-status.ts:110
+#: src/core/actions/assistant/engine-status.ts:111
 msgid "The AI answered after {seconds} seconds: “{text}”"
 msgstr ""
 
@@ -1035,29 +1035,29 @@ msgstr ""
 msgid "no configuration"
 msgstr ""
 
-#: src/core/actions/contracts-extract.ts:274
+#: src/core/actions/contracts-extract.ts:133
 msgid "The document states none of the contract fields — enter them by hand."
 msgstr ""
 
-#: src/core/actions/contracts-extract.ts:307
+#: src/core/actions/contracts-extract.ts:151
 msgid "No document given."
 msgstr ""
 
-#: src/core/actions/contracts-extract.ts:312
+#: src/core/actions/contracts-extract.ts:156
 msgid ""
 "This document belongs to a different document store than the contract — "
 "nothing was read."
 msgstr ""
 
-#: src/core/actions/contracts-extract.ts:345
+#: src/core/actions/contracts-extract.ts:189
 msgid "Without a contract the workspace entity is needed to find the document."
 msgstr ""
 
-#: src/core/actions/contracts-extract.ts:355
+#: src/core/actions/contracts-extract.ts:199
 msgid "The document has no readable text — enter the contract data by hand."
 msgstr ""
 
-#: src/core/actions/contracts-extract.ts:378
+#: src/core/actions/contracts-extract.ts:222
 msgid ""
 "Only the beginning of the document was read — check the fields against the "
 "original."
@@ -2563,7 +2563,7 @@ msgid ""
 msgstr ""
 
 #: src/core/actions/recurring-invoice-mail.ts:116
-#: src/frontends/desktop/views/rechnung-versand-dialog.ts:303
+#: src/frontends/desktop/data/invoice-mail.ts:54
 msgid "The sending account is not set up."
 msgstr ""
 
@@ -2599,7 +2599,7 @@ msgid ""
 "Reconcile the recurring invoices first."
 msgstr ""
 
-#: src/core/actions/recurring-invoices.ts:387
+#: src/core/actions/recurring-invoices.ts:388
 msgid ""
 "There is no issued invoice for “{id}” yet. Create one first: steuer "
 "create_recurring_invoice_draft --id {id}"
@@ -2753,10 +2753,6 @@ msgstr ""
 
 #: src/core/commands/catalog/paperless-qonto-actions.ts:148
 msgid "There is nothing to change: give at least one field."
-msgstr ""
-
-#: src/core/commands/catalog/reads-contacts-contracts.ts:108
-msgid "The AI engine is switched off or not configured — nothing was read."
 msgstr ""
 
 #: src/core/config/assistant-offered.ts:36
@@ -5865,7 +5861,7 @@ msgstr ""
 #. TRANSLATORS: Tooltip on the button that sends the question
 #: src/frontends/desktop/assistent-panel.blp:117
 #: src/frontends/desktop/bank-frage-dialog.blp:10
-#: src/frontends/desktop/views/rechnung-versand-dialog.ts:386
+#: src/frontends/desktop/views/rechnung-versand-dialog.ts:329
 msgid "Send"
 msgstr ""
 
@@ -6583,6 +6579,23 @@ msgstr ""
 msgid "assistant · connections · master data"
 msgstr ""
 
+#: src/frontends/desktop/relative-time.ts:7
+#: src/frontends/desktop/views/konto-worte.ts:22
+msgid "just now"
+msgstr ""
+
+#: src/frontends/desktop/relative-time.ts:8
+msgid "{n} min ago"
+msgstr ""
+
+#: src/frontends/desktop/relative-time.ts:10
+msgid "{n} h ago"
+msgstr ""
+
+#: src/frontends/desktop/relative-time.ts:10
+msgid "{n} d ago"
+msgstr ""
+
 #: src/frontends/desktop/scan/camera.ts:150
 msgid "This system lacks a part of GStreamer that the camera needs."
 msgstr ""
@@ -6642,56 +6655,39 @@ msgctxt "shortcuts group"
 msgid "Navigation"
 msgstr ""
 
-#: src/frontends/desktop/sync-controller.ts:36
-#: src/frontends/desktop/views/konto-worte.ts:22
-msgid "just now"
-msgstr ""
-
-#: src/frontends/desktop/sync-controller.ts:37
-msgid "{n} min ago"
-msgstr ""
-
 #: src/frontends/desktop/sync-controller.ts:39
-msgid "{n} h ago"
-msgstr ""
-
-#: src/frontends/desktop/sync-controller.ts:39
-msgid "{n} d ago"
-msgstr ""
-
-#: src/frontends/desktop/sync-controller.ts:46
 msgid "Qonto invoices"
 msgstr ""
 
-#: src/frontends/desktop/sync-controller.ts:48
+#: src/frontends/desktop/sync-controller.ts:41
 msgid "Qonto transactions"
 msgstr ""
 
-#: src/frontends/desktop/sync-controller.ts:148
+#: src/frontends/desktop/sync-controller.ts:141
 msgid "Sync: {failures}"
 msgstr ""
 
-#: src/frontends/desktop/sync-controller.ts:154
+#: src/frontends/desktop/sync-controller.ts:147
 msgid "Nothing to sync"
 msgstr ""
 
-#: src/frontends/desktop/sync-controller.ts:154
+#: src/frontends/desktop/sync-controller.ts:147
 msgid "Sync complete"
 msgstr ""
 
-#: src/frontends/desktop/sync-controller.ts:172
+#: src/frontends/desktop/sync-controller.ts:165
 msgid "Syncing: {source} …"
 msgstr ""
 
-#: src/frontends/desktop/sync-controller.ts:181
+#: src/frontends/desktop/sync-controller.ts:174
 msgid "Last sync {when}"
 msgstr ""
 
-#: src/frontends/desktop/sync-controller.ts:182
+#: src/frontends/desktop/sync-controller.ts:175
 msgid "Not synced yet"
 msgstr ""
 
-#: src/frontends/desktop/sync-controller.ts:185
+#: src/frontends/desktop/sync-controller.ts:178
 msgid "Error: {source} — {message}"
 msgstr ""
 
@@ -7283,60 +7279,60 @@ msgid_plural "{n} bookings"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/frontends/desktop/views/assistant-approvals.ts:39
+#: src/frontends/desktop/views/assistant-approvals.ts:38
 msgid "{form} {year} for {entity}"
 msgstr ""
 
-#: src/frontends/desktop/views/assistant-approvals.ts:40
+#: src/frontends/desktop/views/assistant-approvals.ts:39
 msgid "Binding transmission."
 msgstr ""
 
-#: src/frontends/desktop/views/assistant-approvals.ts:40
+#: src/frontends/desktop/views/assistant-approvals.ts:39
 msgid "Test transmission, discarded by ELSTER."
 msgstr ""
 
-#: src/frontends/desktop/views/assistant-approvals.ts:51
+#: src/frontends/desktop/views/assistant-approvals.ts:50
 msgid "Fetch the balance"
 msgstr ""
 
-#: src/frontends/desktop/views/assistant-approvals.ts:54
+#: src/frontends/desktop/views/assistant-approvals.ts:53
 msgid "Fetch the transactions"
 msgstr ""
 
-#: src/frontends/desktop/views/assistant-approvals.ts:57
+#: src/frontends/desktop/views/assistant-approvals.ts:56
 msgid "Synchronize with the bank"
 msgstr ""
 
-#: src/frontends/desktop/views/assistant-approvals.ts:60
+#: src/frontends/desktop/views/assistant-approvals.ts:59
 msgid "Bank connection: {account}"
 msgstr ""
 
-#: src/frontends/desktop/views/assistant-approvals.ts:61
+#: src/frontends/desktop/views/assistant-approvals.ts:60
 msgid "Account: {number}"
 msgstr ""
 
-#: src/frontends/desktop/views/assistant-approvals.ts:65
+#: src/frontends/desktop/views/assistant-approvals.ts:64
 msgid "Period: {from} to {to}"
 msgstr ""
 
-#: src/frontends/desktop/views/assistant-approvals.ts:66
+#: src/frontends/desktop/views/assistant-approvals.ts:65
 msgid "Period: everything the bank offers"
 msgstr ""
 
-#: src/frontends/desktop/views/assistant-approvals.ts:69
+#: src/frontends/desktop/views/assistant-approvals.ts:68
 msgid "The bank may ask for a TAN."
 msgstr ""
 
-#: src/frontends/desktop/views/assistant-approvals.ts:105
-#: src/frontends/desktop/views/assistant-approvals.ts:156
+#: src/frontends/desktop/views/assistant-approvals.ts:99
+#: src/frontends/desktop/views/assistant-approvals.ts:150
 msgid "The assistant asks for approval"
 msgstr ""
 
-#: src/frontends/desktop/views/assistant-approvals.ts:105
+#: src/frontends/desktop/views/assistant-approvals.ts:99
 msgid "Review"
 msgstr ""
 
-#: src/frontends/desktop/views/assistant-approvals.ts:134
+#: src/frontends/desktop/views/assistant-approvals.ts:128
 #: src/frontends/desktop/views/invoices-overview-view.blp:93
 #: src/frontends/desktop/views/konto-zuordnen-page.ts:42
 #: src/frontends/desktop/views/setup-assistant.blp:328
@@ -7357,47 +7353,47 @@ msgstr ""
 msgid "Later"
 msgstr ""
 
-#: src/frontends/desktop/views/assistant-approvals.ts:135
+#: src/frontends/desktop/views/assistant-approvals.ts:129
 msgid "Reject"
 msgstr ""
 
-#: src/frontends/desktop/views/assistant-approvals.ts:158
+#: src/frontends/desktop/views/assistant-approvals.ts:152
 msgid "Approve"
 msgstr ""
 
-#: src/frontends/desktop/views/assistant-approvals.ts:172
+#: src/frontends/desktop/views/assistant-approvals.ts:166
 msgid "The assistant asks to submit to ELSTER"
 msgstr ""
 
-#: src/frontends/desktop/views/assistant-approvals.ts:173
+#: src/frontends/desktop/views/assistant-approvals.ts:167
 msgid "Continue…"
 msgstr ""
 
-#: src/frontends/desktop/views/assistant-approvals.ts:191
+#: src/frontends/desktop/views/assistant-approvals.ts:185
 msgid "Sent to ELSTER."
 msgstr ""
 
-#: src/frontends/desktop/views/assistant-approvals.ts:191
+#: src/frontends/desktop/views/assistant-approvals.ts:185
 msgid "Not sent: {reason}"
 msgstr ""
 
-#: src/frontends/desktop/views/assistant-approvals.ts:197
+#: src/frontends/desktop/views/assistant-approvals.ts:191
 msgid "The assistant asks to call the bank"
 msgstr ""
 
-#: src/frontends/desktop/views/assistant-approvals.ts:198
+#: src/frontends/desktop/views/assistant-approvals.ts:192
 msgid "Call the bank"
 msgstr ""
 
-#: src/frontends/desktop/views/assistant-approvals.ts:206
+#: src/frontends/desktop/views/assistant-approvals.ts:200
 msgid "Calling the bank …"
 msgstr ""
 
-#: src/frontends/desktop/views/assistant-approvals.ts:209
+#: src/frontends/desktop/views/assistant-approvals.ts:203
 msgid "The bank answered."
 msgstr ""
 
-#: src/frontends/desktop/views/assistant-approvals.ts:209
+#: src/frontends/desktop/views/assistant-approvals.ts:203
 msgid "Bank call failed: {reason}"
 msgstr ""
 
@@ -9410,80 +9406,80 @@ msgstr ""
 msgid "Make this the main device …"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/geraete-group.ts:113
+#: src/frontends/desktop/views/einstellungen/geraete-group.ts:111
 msgid ""
 "From now on your data is changed on this device. {device} stops as soon as "
 "the two meet. What was changed there and has not arrived here is not "
 "included."
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/geraete-group.ts:117
+#: src/frontends/desktop/views/einstellungen/geraete-group.ts:115
 msgid "From now on your data is changed on this device."
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/geraete-group.ts:119
+#: src/frontends/desktop/views/einstellungen/geraete-group.ts:117
 msgid "Make this the main device?"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/geraete-group.ts:121
+#: src/frontends/desktop/views/einstellungen/geraete-group.ts:119
 msgid "Make main device"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/geraete-group.ts:123
+#: src/frontends/desktop/views/einstellungen/geraete-group.ts:121
 msgid "This is the main device now"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/geraete-group.ts:135
+#: src/frontends/desktop/views/einstellungen/geraete-group.ts:133
 msgid "Changes that were not taken"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/geraete-group.ts:135
+#: src/frontends/desktop/views/einstellungen/geraete-group.ts:133
 msgid "Changes on their way"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/geraete-group.ts:136
+#: src/frontends/desktop/views/einstellungen/geraete-group.ts:134
 msgid "{n} change"
 msgid_plural "{n} changes"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/frontends/desktop/views/einstellungen/geraete-group.ts:145
+#: src/frontends/desktop/views/einstellungen/geraete-group.ts:143
 msgid "Discard this change?"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/geraete-group.ts:146
+#: src/frontends/desktop/views/einstellungen/geraete-group.ts:144
 msgid "{change} is dropped, together with waiting changes that build on it."
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/geraete-group.ts:152
+#: src/frontends/desktop/views/einstellungen/geraete-group.ts:150
 msgid "Discarded"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/geraete-group.ts:184
+#: src/frontends/desktop/views/einstellungen/geraete-group.ts:182
 #: src/frontends/desktop/views/einstellungen-view.ts:351
 #: src/frontends/desktop/views/filing-event-dialog.ts:121
 msgid "Saved"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/geraete-group.ts:198
+#: src/frontends/desktop/views/einstellungen/geraete-group.ts:196
 msgid "Revoke {device}?"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/geraete-group.ts:199
+#: src/frontends/desktop/views/einstellungen/geraete-group.ts:197
 msgid ""
 "It is no longer let in until you pair it again. It keeps the data it already "
 "has."
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/geraete-group.ts:200
+#: src/frontends/desktop/views/einstellungen/geraete-group.ts:198
 msgid "Revoke"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/geraete-group.ts:203
+#: src/frontends/desktop/views/einstellungen/geraete-group.ts:201
 msgid "Revoked"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/geraete-group.ts:219
+#: src/frontends/desktop/views/einstellungen/geraete-group.ts:217
 #: src/frontends/desktop/views/pairing-join-dialog.ts:28
 msgid "That did not work"
 msgstr ""
@@ -12673,7 +12669,7 @@ msgid "Drafting …"
 msgstr ""
 
 #: src/frontends/desktop/views/mahnung-dialog.ts:95
-#: src/frontends/desktop/views/rechnung-versand-dialog.ts:378
+#: src/frontends/desktop/views/rechnung-versand-dialog.ts:321
 msgid "Subject: {value}"
 msgstr ""
 
@@ -12721,18 +12717,18 @@ msgid "Email history"
 msgstr ""
 
 #: src/frontends/desktop/views/mailverlauf-group.ts:17
-#: src/frontends/desktop/views/rechnung-versand-dialog.ts:195
+#: src/frontends/desktop/views/rechnung-versand-dialog.ts:185
 msgid "to {recipients}"
 msgstr ""
 
 #: src/frontends/desktop/views/mailverlauf-group.ts:19
 #: src/frontends/desktop/views/rechnung-row.ts:28
-#: src/frontends/desktop/views/rechnung-versand-dialog.ts:194
+#: src/frontends/desktop/views/rechnung-versand-dialog.ts:184
 msgid "sent"
 msgstr ""
 
 #: src/frontends/desktop/views/mailverlauf-group.ts:19
-#: src/frontends/desktop/views/rechnung-versand-dialog.ts:194
+#: src/frontends/desktop/views/rechnung-versand-dialog.ts:184
 msgid "failed"
 msgstr ""
 
@@ -12879,22 +12875,22 @@ msgstr ""
 msgid "Copy code"
 msgstr ""
 
-#: src/frontends/desktop/views/pairing-code-dialog.ts:67
+#: src/frontends/desktop/views/pairing-code-dialog.ts:63
 msgid "The code has expired. Close this and show a new one."
 msgstr ""
 
-#: src/frontends/desktop/views/pairing-code-dialog.ts:68
+#: src/frontends/desktop/views/pairing-code-dialog.ts:64
 #: src/frontends/desktop/views/pairing-enter-dialog.ts:56
 msgid "Paired with {device}"
 msgstr ""
 
-#: src/frontends/desktop/views/pairing-code-dialog.ts:93
+#: src/frontends/desktop/views/pairing-code-dialog.ts:86
 msgid ""
 "Enter this code on the other device, under Settings → Devices. It is good "
 "for one device until {time}."
 msgstr ""
 
-#: src/frontends/desktop/views/pairing-code-dialog.ts:109
+#: src/frontends/desktop/views/pairing-code-dialog.ts:102
 msgid "Copied"
 msgstr ""
 
@@ -13905,7 +13901,7 @@ msgid "Could not assign"
 msgstr ""
 
 #: src/frontends/desktop/views/rechnung-row.ts:29
-#: src/frontends/desktop/views/rechnung-versand-dialog.ts:413
+#: src/frontends/desktop/views/rechnung-versand-dialog.ts:356
 msgid "Sending failed"
 msgstr ""
 
@@ -13959,82 +13955,82 @@ msgstr ""
 msgid "Preview and send …"
 msgstr ""
 
-#: src/frontends/desktop/views/rechnung-versand-dialog.ts:124
+#: src/frontends/desktop/views/rechnung-versand-dialog.ts:114
 msgid "Cannot send"
 msgstr ""
 
-#: src/frontends/desktop/views/rechnung-versand-dialog.ts:142
+#: src/frontends/desktop/views/rechnung-versand-dialog.ts:132
 msgid "Caution: already sent on {date} to {recipients}"
 msgstr ""
 
-#: src/frontends/desktop/views/rechnung-versand-dialog.ts:149
+#: src/frontends/desktop/views/rechnung-versand-dialog.ts:139
 msgid "Last sent on {date} to {recipients}"
 msgstr ""
 
-#: src/frontends/desktop/views/rechnung-versand-dialog.ts:156
+#: src/frontends/desktop/views/rechnung-versand-dialog.ts:146
 msgid "From: {sender} (SMTP)"
 msgstr ""
 
-#: src/frontends/desktop/views/rechnung-versand-dialog.ts:158
+#: src/frontends/desktop/views/rechnung-versand-dialog.ts:148
 msgid "The sending account’s password is missing"
 msgstr ""
 
-#: src/frontends/desktop/views/rechnung-versand-dialog.ts:158
+#: src/frontends/desktop/views/rechnung-versand-dialog.ts:148
 msgid "No sending account set up"
 msgstr ""
 
-#: src/frontends/desktop/views/rechnung-versand-dialog.ts:165
+#: src/frontends/desktop/views/rechnung-versand-dialog.ts:155
 msgid "Invoice {number} is attached as a PDF. Subject and text can be changed."
 msgstr ""
 
-#: src/frontends/desktop/views/rechnung-versand-dialog.ts:251
+#: src/frontends/desktop/views/rechnung-versand-dialog.ts:241
 msgid "Discard your changes?"
 msgstr ""
 
-#: src/frontends/desktop/views/rechnung-versand-dialog.ts:252
+#: src/frontends/desktop/views/rechnung-versand-dialog.ts:242
 msgid ""
 "Subject and text were edited by hand. Another template discards those "
 "changes."
 msgstr ""
 
-#: src/frontends/desktop/views/rechnung-versand-dialog.ts:282
+#: src/frontends/desktop/views/rechnung-versand-dialog.ts:272
 msgid "Unknown placeholders: {list}"
 msgstr ""
 
-#: src/frontends/desktop/views/rechnung-versand-dialog.ts:284
+#: src/frontends/desktop/views/rechnung-versand-dialog.ts:274
 msgid "Missing values: {list}"
 msgstr ""
 
-#: src/frontends/desktop/views/rechnung-versand-dialog.ts:374
+#: src/frontends/desktop/views/rechnung-versand-dialog.ts:317
 msgid "Send invoice now?"
 msgstr ""
 
-#: src/frontends/desktop/views/rechnung-versand-dialog.ts:376
+#: src/frontends/desktop/views/rechnung-versand-dialog.ts:319
 msgid "To: {value}"
 msgstr ""
 
-#: src/frontends/desktop/views/rechnung-versand-dialog.ts:377
+#: src/frontends/desktop/views/rechnung-versand-dialog.ts:320
 msgid "From: {value}"
 msgstr ""
 
-#: src/frontends/desktop/views/rechnung-versand-dialog.ts:379
+#: src/frontends/desktop/views/rechnung-versand-dialog.ts:322
 msgid "Attachment: {file} ({size})"
 msgstr ""
 
-#: src/frontends/desktop/views/rechnung-versand-dialog.ts:396
+#: src/frontends/desktop/views/rechnung-versand-dialog.ts:339
 msgid ""
 "The mail was sent. The note on the invoice could not be written: {error}"
 msgstr ""
 
-#: src/frontends/desktop/views/rechnung-versand-dialog.ts:404
+#: src/frontends/desktop/views/rechnung-versand-dialog.ts:347
 msgid "Sent, but with warnings"
 msgstr ""
 
-#: src/frontends/desktop/views/rechnung-versand-dialog.ts:405
+#: src/frontends/desktop/views/rechnung-versand-dialog.ts:348
 msgid "Sent, but with a warning"
 msgstr ""
 
-#: src/frontends/desktop/views/rechnung-versand-dialog.ts:409
+#: src/frontends/desktop/views/rechnung-versand-dialog.ts:352
 msgid "Invoice sent"
 msgstr ""
 
@@ -16052,11 +16048,11 @@ msgstr ""
 msgid "Could not read the contract data from the document"
 msgstr ""
 
-#: src/frontends/desktop/views/vertrag-vorschlag-dialog.ts:175
+#: src/frontends/desktop/views/vertrag-vorschlag-dialog.ts:179
 msgid "{old} → {new}"
 msgstr ""
 
-#: src/frontends/desktop/views/vertrag-vorschlag-dialog.ts:176
+#: src/frontends/desktop/views/vertrag-vorschlag-dialog.ts:180
 msgid "{value} — already recorded that way"
 msgstr ""
 
