@@ -1,7 +1,8 @@
 # Implementation plan
 
 What gets built next, in this order. Decided by the owner: sync between instances with exactly one
-main device (2026-12-24, done), then the Android app on the same code as the desktop (2026-12-25).
+main device (2026-12-24, done), then the Android app on the same code as the desktop (2026-12-25), then the web
+version on that code too (2026-12-26).
 The model and its reasons are in [ADR 0006](adr/0006-primary-and-secondary-instances.md); this file
 only holds the steps, so a finished step is removed here once its pull request is merged.
 
@@ -24,6 +25,19 @@ The core runs on the phone and is tested there in CI (`app-android/shared-core.t
 3. **One scanner, one inbox.** The phone's camera becomes one more source of the desktop's scan
    dialog. The own Paperless client, inbox and settings of `app-android` are removed.
 4. **PDF files.** They are drawn with Cairo, which the phone does not have.
+
+## The web version on the shared code
+
+The goal: `steuer web` serves the desktop's window, built for the browser from the same Blueprint templates
+and the same TypeScript, with as little code of its own as possible. Today `frontends/web/client` has its
+own views (about 8500 lines). GTK and Adwaita come from `@gjsify/adwaita-web`; what is missing there is added
+in gjsify, not here. The core stays on the server: no view needs it in its process any more, and
+`frontends/web/window` carries the reads and actions of the window over HTTP.
+
+1. **The window in the browser.** `read/channel.ts`, `core/commands/catalog/run.ts` and the modules in
+   `app/dev/core-access.json` get a browser version, as on Android. Settings and approvals that are the person's alone
+   have no way from a browser yet; which of them get one is the owner's decision.
+2. **The old client goes**, once every view of it has its counterpart, in the same pull request.
 
 ## 2. Sync between instances (#293)
 

@@ -10,10 +10,10 @@ import { needsSession, queries } from './queries.ts';
 
 type Query = (session: PresenterSession | undefined, ...args: unknown[]) => unknown;
 
-/** Everything the pages may ask for, answered from one presenter session of its own. */
-export function createReadApi(): ReadApi {
+/** Everything the pages may ask for, answered from one presenter session: `make` is called for the first read that needs it. */
+export function createReadApi(make: () => PresenterSession = createPresenterSession): ReadApi {
     let session: PresenterSession | undefined;
-    const sess = (): PresenterSession => (session ??= createPresenterSession());
+    const sess = (): PresenterSession => (session ??= make());
     const answers = Object.entries(queries).map(([name, query]) => [
         name,
         (...args: unknown[]) => guard(async () => (query as Query)(needsSession(query) ? sess() : undefined, ...args)),
