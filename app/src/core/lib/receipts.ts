@@ -29,8 +29,8 @@ const EXT_TO_MIME: Record<string, string> = {
     gif: 'image/gif',
 };
 
-/** The file patterns a picker should offer, derived from the same allowlist. */
-export const RECEIPT_PATTERNS = ['*.pdf', '*.xml', '*.png', '*.jpg', '*.jpeg', '*.webp', '*.gif'];
+/** The file endings a picker should offer, derived from the same allowlist. */
+export const RECEIPT_SUFFIXES = ['pdf', 'xml', 'png', 'jpg', 'jpeg', 'webp', 'gif'];
 
 /** Human list of the accepted formats, for an error message or a dialog subtitle. */
 export const RECEIPT_FORMATS_LABEL = 'PDF, XML (E-Rechnung), PNG, JPEG, WebP oder GIF';

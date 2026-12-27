@@ -20,7 +20,7 @@ import {
     deriveAmounts,
     effectiveReceiptType,
     MAX_RECEIPT_BYTES,
-    RECEIPT_PATTERNS,
+    RECEIPT_SUFFIXES,
     uploadDate,
     validateReceiptMetadata,
 } from '../../../src/core/lib/receipts.ts';
@@ -101,10 +101,12 @@ export default async () => {
             expect(effectiveReceiptType('', '')).toBe(null);
         });
 
-        await it('offers exactly the allowed types as picker patterns', async () => {
+        await it('offers exactly the allowed types as picker suffixes', async () => {
             // The picker and the guard must agree, or the user picks a file the store then refuses.
-            for (const pattern of RECEIPT_PATTERNS) {
-                expect(effectiveReceiptType(undefined, `beleg${pattern.slice(1)}`)).toBeTruthy();
+            for (const suffix of RECEIPT_SUFFIXES) {
+                expect(effectiveReceiptType(undefined, `beleg.${suffix}`)).toBeTruthy();
+                // The picker takes capital letters too: `SCAN0001.PDF` from a scanner.
+                expect(effectiveReceiptType(undefined, `BELEG.${suffix.toUpperCase()}`)).toBeTruthy();
             }
         });
     });

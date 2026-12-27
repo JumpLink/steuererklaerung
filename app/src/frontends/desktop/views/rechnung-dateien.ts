@@ -5,9 +5,8 @@ import Gtk from '@girs/gtk-4.0';
 import { errorText } from '../error-text.ts';
 import { _ } from '../i18n.ts';
 import { reads } from '../read/index.ts';
-import { openCopy, windowOf } from './datei-oeffnen.ts';
+import { openCopy, saveFileViaDialog, windowOf } from './datei-oeffnen.ts';
 import { errorDialog } from './dialogs.ts';
-import { saveFileViaDialog } from './util.ts';
 
 interface InvoiceRef {
     entityId: string;

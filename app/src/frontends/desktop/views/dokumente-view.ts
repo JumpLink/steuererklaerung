@@ -7,6 +7,7 @@
  */
 
 import Adw from '@girs/adw-1';
+import Gio from '@girs/gio-2.0';
 import type Gtk from '@girs/gtk-4.0';
 import GObject from '@girs/gobject-2.0';
 
@@ -24,6 +25,7 @@ import {
     summarizeUpload,
     type UploadOutcome,
 } from './beleg-upload.ts';
+import { type ChosenFile, chosenFile } from './chosen-file.ts';
 import { confirmDialog } from './dialogs.ts';
 import { humanizeKey } from '../../../core/lib/qonto-categories.ts';
 import type { AppEntity } from '../entities.ts';
@@ -265,7 +267,7 @@ export class BhDokumenteView extends Adw.Bin {
         if (outcome) this.onStored(entity, year, outcome);
     }
 
-    private onScan(photos: string[] = []): void {
+    private onScan(photos: ChosenFile[] = []): void {
         const { entity, year } = this;
         const root = this.get_root() as Gtk.Window | null;
         if (!entity || !root) return;
@@ -307,7 +309,8 @@ export class BhDokumenteView extends Adw.Bin {
         const photos = process.env.STEUER_APP_SCAN;
         if (photos !== undefined) {
             delete process.env.STEUER_APP_SCAN;
-            this.onScan(photos.split(',').filter(Boolean));
+            const files = photos.split(',').filter(Boolean);
+            this.onScan(files.map((path) => chosenFile(Gio.File.new_for_path(path))));
         }
 
         // STEUER_APP_AI_JOB_DIALOG=1 (dev/testing hook): open the AI-job runner on a fake run that

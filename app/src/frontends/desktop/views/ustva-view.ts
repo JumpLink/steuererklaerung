@@ -9,7 +9,8 @@ import GObject from '@girs/gobject-2.0';
 
 import Template from './ustva-view.blp?template';
 import type { AppEntity } from '../entities.ts';
-import { clearChildren, LoadToken, loadIntoStack, saveFileViaDialog } from './util.ts';
+import { saveFileViaDialog } from './datei-oeffnen.ts';
+import { clearChildren, LoadToken, loadIntoStack } from './util.ts';
 import { _, fmt } from '../i18n.ts';
 import { errorText } from '../error-text.ts';
 import { runAction } from '../../../core/commands/catalog/run.ts';

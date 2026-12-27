@@ -41,7 +41,7 @@ export class ScanDraft {
      * Add a photo as the last page. It takes over the look of the page before it. A page from a scanner
      * is `whole`: it has no table around it, and what looks like a paper on it may be a part of the page.
      */
-    async add(file: string | Uint8Array, { whole = false } = {}): Promise<DraftPage> {
+    async add(file: Uint8Array, { whole = false } = {}): Promise<DraftPage> {
         const id = `page-${++this.count}`;
         const { photo, corners } = await this.ask((api) => api.open(id, file));
         const look = this.pages.at(-1)?.edit.look ?? 'colour';

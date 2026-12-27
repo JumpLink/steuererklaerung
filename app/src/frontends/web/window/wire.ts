@@ -6,20 +6,12 @@
  * Pure TS: the page and the server use the same file.
  */
 
+import { fromBase64, toBase64 } from '../../../core/lib/base64.ts';
+
 /** Marks an object of the text that stands for something else. */
 const TAG = '$';
 
 type Tagged = { [TAG]: string; v?: unknown };
-
-const CHUNK = 0x8000;
-
-function toBase64(bytes: Uint8Array): string {
-    let text = '';
-    for (let i = 0; i < bytes.length; i += CHUNK) text += String.fromCharCode(...bytes.subarray(i, i + CHUNK));
-    return btoa(text);
-}
-
-const fromBase64 = (text: string): Uint8Array => Uint8Array.from(atob(text), (c) => c.charCodeAt(0));
 
 const tagged = (tag: string, v?: unknown): Tagged => ({ [TAG]: tag, ...(v === undefined ? {} : { v }) });
 
