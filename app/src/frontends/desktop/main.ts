@@ -24,6 +24,7 @@ import './i18n-init.ts';
 import 'dotenv/config';
 import Gtk from '@girs/gtk-4.0';
 import { AdwaitaApp, runApplication } from '@gjsify/adwaita-app';
+import { holdMainLoop } from '@gjsify/utils/main-loop';
 import { useAppState } from './data/app-state.ts';
 import { readClient } from './read/index.ts';
 import { appStateQuery } from './read/queries.ts';
@@ -80,22 +81,19 @@ applyPathEnv();
 guardStore();
 if (mode === 'cli') {
     // `steuererklaerung --help`, `… --version`, `… tax_return_plan --year 2025`, `… backup list`: the whole
-    // `steuer` CLI, headless, from the packaged binary. Awaited, like `mcp` below and for the same
-    // reason. runCli() repeats the idempotent env setup above; it has to, because
-    // the standalone `steuer` bundle calls it with none of it done.
-    await runCli();
+    // `steuer` CLI, headless, from the packaged binary. runCli() repeats the idempotent env setup
+    // above; it has to, because the standalone `steuer` bundle calls it with none of it done.
+    runCli();
 } else if (mode === 'mcp') {
-    // Awaited, not driven by a nested GLib.MainLoop: this module already sits in a top-level await,
-    // and a nested loop.run() inside it never flushes the promise jobs — the server would hang
-    // before answering `initialize`. GJS spins its own loop until this settles; the server parks
-    // until its client closes stdin and then calls process.exit().
-    const { startMcpServer } = await import('../mcp/server.ts');
-    try {
-        await startMcpServer({ transport: 'stdio' });
-    } catch (err) {
-        console.error(err instanceof Error ? err.message : String(err));
-        process.exit(1);
-    }
+    // Not awaited here: see runCli() for what a pending top-level await costs on GJS. The server ends
+    // the process itself when its client closes stdin.
+    holdMainLoop();
+    import('../mcp/server.ts')
+        .then(({ startMcpServer }) => startMcpServer({ transport: 'stdio' }))
+        .catch((err: unknown) => {
+            console.error(err instanceof Error ? err.message : String(err));
+            process.exit(1);
+        });
 } else if (mode === 'backup-child') {
     // The child the window starts for "Back up now" (background-backup.ts), so the copy runs off
     // the GLib loop. Not a user command — that is the CLI's `steuer create_backup`.
@@ -112,8 +110,9 @@ if (mode === 'cli') {
     console.log(BACKUP_RESULT_PREFIX + line);
     process.exit(0);
 } else if (mode === 'instance-child') {
-    // The device node of the window (device-service.ts). Awaited here like `mcp`, not in a nested loop.
-    process.exit(await runInstanceChild(APP_VERSION));
+    // The device node of the window (device-service.ts). It lives as long as the window: like `mcp`.
+    holdMainLoop();
+    void runInstanceChild(APP_VERSION).then((status) => process.exit(status));
 } else {
     // Joining another device backs up what is here; not on the main loop.
     installJoinBackup(() => runBackupInBackground('before-join'));

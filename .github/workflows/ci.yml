@@ -136,6 +136,10 @@ jobs:
             echo "::error::koffi leaked into the GJS bundle"; exit 1
           fi
 
+      # A server that waits in a circle keeps a processor core busy, and no other test notices.
+      - name: A command that waits sleeps
+        run: cd app && node tests/integration/idle-gjs-smoke.mjs
+
       - name: Tests (GJS test bundle under gjs)
         run: cd app && gjsify run test
 
