@@ -15,7 +15,7 @@ import type { HinweisAnsicht, HinweisBetroffen, HinweisHandlung } from '../../..
 import { runAction } from '../../../core/commands/catalog/run.ts';
 import type { EnrichedTxRow } from '../../../core/presenters/buchungen.ts';
 import { appSession } from '../data/session.ts';
-import { loadDms } from '../data/settings.ts';
+import { paperlessBaseOf } from '../data/dms.ts';
 import { navigateTo, type NavViewId } from '../nav.ts';
 import { showToast } from '../toast.ts';
 import type { AppEntity } from '../entities.ts';
@@ -66,13 +66,7 @@ function changed(ctx: HinweisKontext): () => void {
 
 async function openTx(parent: Gtk.Widget, ctx: HinweisKontext, id: string): Promise<void> {
     const row = await findTx(ctx, id);
-    let paperlessBase: string | null = null;
-    try {
-        paperlessBase = loadDms(ctx.entity).paperlessUrl ?? null;
-    } catch {
-        paperlessBase = null;
-    }
-    new BhTxDetailDialog().open(parent, row, paperlessBase, {
+    new BhTxDetailDialog().open(parent, row, await paperlessBaseOf(ctx.entity), {
         entity: ctx.entity,
         year: ctx.year,
         onChanged: changed(ctx),

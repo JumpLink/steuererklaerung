@@ -18,7 +18,7 @@ import type { ZuPruefenRow } from '../../../core/presenters/zu-pruefen.ts';
 import { runAction } from '../../../core/commands/catalog/run.ts';
 import { appSession } from '../data/session.ts';
 import { reads } from '../read/index.ts';
-import { loadDms } from '../data/settings.ts';
+import { paperlessBaseOf } from '../data/dms.ts';
 import type { AppEntity } from '../entities.ts';
 import { LoadToken, loadIntoStack, markup } from './util.ts';
 import { showToast } from '../toast.ts';
@@ -82,7 +82,7 @@ export class BhZuPruefenView extends Adw.Bin {
             step: (dir) => this.step(dir),
             reclassify: () => this.openUmbuchen(),
             confirm: () => void this.confirm(),
-            details: () => this.openDetail(),
+            details: () => void this.openDetail(),
             allTransactions: () => navigateTo(this, 'transactions', 'buchungen'),
         });
         const key = new Gtk.EventControllerKey();
@@ -311,17 +311,11 @@ export class BhZuPruefenView extends Adw.Bin {
         ).present(this);
     }
 
-    private openDetail(): void {
+    private async openDetail(): Promise<void> {
         const item = this.current();
         const entity = this.entity;
         if (!item || !entity) return;
-        let paperlessBase: string | null = null;
-        try {
-            paperlessBase = loadDms(entity).paperlessUrl ?? null;
-        } catch {
-            paperlessBase = null;
-        }
-        new BhTxDetailDialog().open(this, item, paperlessBase, {
+        new BhTxDetailDialog().open(this, item, await paperlessBaseOf(entity), {
             entity,
             year: this.year,
             onChanged: () => void this.refresh(_('changed')),

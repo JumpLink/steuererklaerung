@@ -13,16 +13,9 @@
  */
 
 import { mutateEstConfig, resolveEntityEst } from '../config/accessors.ts';
-import type { EstConfig } from '../config/schema/est.ts';
+import { kindKey, type EstConfig, type EstKind } from '../config/schema/est.ts';
 
-/** One child as the editor deals with it — the identity fields plus the current year's figures. */
-export type EstKind = NonNullable<EstConfig['kinder']>[number];
-
-/** A stable key for one child: the IdNr when known, else name + date of birth. */
-export function kindKey(kind: Pick<EstKind, 'idnr' | 'vorname' | 'geburtsdatum'>): string {
-    if (kind.idnr) return `idnr:${kind.idnr}`;
-    return `name:${kind.vorname.trim().toLowerCase()}|${kind.geburtsdatum}`;
-}
+export { kindKey, type EstKind };
 
 /** The children of an entity, in manifest order. An entity without an ESt config has none. */
 export function listKinder(entityId: string): EstKind[] {

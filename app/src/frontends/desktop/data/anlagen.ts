@@ -4,21 +4,11 @@
  */
 
 import type { AppEntity } from '../entities.ts';
-import { mutateElster, readEntitySection, type ElsterAnlagegut, type ElsterConfig } from './settings.ts';
+import { mutateElster, type ElsterAnlagegut, type ElsterConfig } from './settings.ts';
 
 /** Store the whole list; returns the freshly validated config for the caller to render. */
 export async function saveAnlageverzeichnis(entity: AppEntity, list: ElsterAnlagegut[]): Promise<ElsterConfig> {
     return mutateElster(entity, { adjustments: { anlageverzeichnis: list } });
-}
-
-/**
- * Append ONE asset. Reads the CURRENT list from the file, not a possibly-stale snapshot, so an edit made
- * in the settings meanwhile is never clobbered.
- */
-export async function appendAnlagegut(entity: AppEntity, item: ElsterAnlagegut): Promise<ElsterConfig> {
-    const adj = readEntitySection(entity.id, 'elster').adjustments as { anlageverzeichnis?: unknown } | undefined;
-    const current = Array.isArray(adj?.anlageverzeichnis) ? (adj.anlageverzeichnis as ElsterAnlagegut[]) : [];
-    return saveAnlageverzeichnis(entity, [...current, item]);
 }
 
 /** A fresh, schema-valid asset for a form to fill. */

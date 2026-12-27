@@ -12,7 +12,7 @@ import type { MailAccountConfig } from '../../../../core/config/index.ts';
 import { smtpAccountFor } from '../../../../core/mail/mail-sender.ts';
 import { clearMailPassword, lookupMailPassword, storeMailPassword } from '../../data/mail-secret.ts';
 import { desktopMailSender } from '../../data/mail-sender.ts';
-import { loadInvoicing, saveMailAccount } from '../../data/settings.ts';
+import { saveMailAccount } from '../../data/settings.ts';
 import type { AppEntity } from '../../entities.ts';
 import { errorText } from '../../error-text.ts';
 import { _ } from '../../i18n.ts';
@@ -46,16 +46,15 @@ export class BhMailVersandGroup extends Adw.PreferencesGroup {
     declare private _from: Adw.EntryRow;
     declare private _sent_folder: Adw.EntryRow;
 
-    private readonly account: MailAccountConfig | null;
     private stored: string | null;
     private testing = false;
 
     constructor(
         private readonly settings: SettingsHost,
         private readonly entity: AppEntity,
+        private readonly account: MailAccountConfig | null,
     ) {
         super();
-        this.account = loadInvoicing(entity).mail ?? null;
         const encryption = Math.max(0, ENCRYPTION.indexOf(this.account?.security ?? 'tls'));
         this._server.set_text(this.account?.host ?? '');
         this._encryption.set_selected(encryption);

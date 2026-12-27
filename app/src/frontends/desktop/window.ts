@@ -30,7 +30,7 @@ import type { HomeCounts } from '../../core/elster/home.ts';
 import { isFirstRun } from '../../core/actions/entities.ts';
 import type { AbrufErgebnis } from '../../core/actions/mail-eingang.ts';
 import { runAction } from '../../core/commands/catalog/run.ts';
-import { isAssistantEnabled, loadMailEingang, loadManifest } from '../../core/config/index.ts';
+import { isAssistantEnabled, loadMailEingang, loadManifest, manifestRevision } from '../../core/config/index.ts';
 import { capabilities } from '../../core/countries/index.ts';
 import { loadAppWorkspace, type AppEntity, type AppWorkspace } from './entities.ts';
 import { showToast } from './toast.ts';
@@ -54,7 +54,6 @@ import {
 import { canRestart, rememberMode, restartInMode } from './restart.ts';
 import { appSession } from './data/session.ts';
 import { clearYearCache } from './data/assistent.ts';
-import { manifestRevision, reloadEst } from './data/settings.ts';
 import { deviceBanner } from './device-text.ts';
 import { startDeviceService, type DeviceService } from './device-service.ts';
 import { DeviceWatch } from './device-watch.ts';
@@ -717,7 +716,7 @@ export class MainWindow extends Adw.ApplicationWindow {
         // The AI panel's own close button hides it; applying an intake proposal invalidates the
         // est snapshot, so the visible view is reloaded.
         this._assistant_panel.onClose = () => this._assistant_split.set_show_sidebar(false);
-        this._assistant_panel.onApplied = () => this.refreshEstAfterApply();
+        this._assistant_panel.onApplied = () => void this.refreshEstAfterApply();
         // Dev/testing hook: open the panel on launch (pairs with STEUER_APP_ASSIST_DEMO's seeded
         // chat). Not even for a screenshot in a build that does not offer the assistant.
         if (process.env.STEUER_APP_ASSIST_DEMO && isAssistantEnabled()) this._assistant_split.set_show_sidebar(true);
@@ -1185,12 +1184,16 @@ export class MainWindow extends Adw.ApplicationWindow {
      * stale. Re-read it FRESH from the manifest and reload the visible view so the ESt views reflect the
      * change immediately (the presenters read `entity.est` directly), plus drop the EÜR aggregate cache.
      */
-    private refreshEstAfterApply(): void {
-        if (!this.currentEntity) return;
-        const fresh = reloadEst(this.currentEntity);
-        if (fresh) this.currentEntity.est = fresh;
-        appSession().invalidate(this.currentEntity.id);
-        this.reloadVisibleView();
+    private async refreshEstAfterApply(): Promise<void> {
+        const entity = this.currentEntity;
+        if (!entity) return;
+        try {
+            entity.est = (await reads.storedEntityConfig(entity.id)).est ?? entity.est;
+        } catch (err) {
+            showToast(errorText(err), 6);
+        }
+        appSession().invalidate(entity.id);
+        if (entity === this.currentEntity) this.reloadVisibleView();
     }
 
     private onEntityChanged(id: string): void {

@@ -15,6 +15,13 @@ import type { OpenItem } from '../../../core/actions/fristen.ts';
 import type { SteuerTermin } from '../../../core/elster/steuertermine.ts';
 import type { OffeneSteuerzahlung } from '../../../core/elster/steuerzahlungen.ts';
 import type { SendingDevice } from '../../../core/presenters/absenden.ts';
+import type {
+    BackupSettings,
+    EntitySettings,
+    GeneralSettings,
+    MailboxSettings,
+} from '../../../core/presenters/einstellungen.ts';
+import type { AppSettings } from '../../../core/config/schema/app-settings.ts';
 import type { Reply } from '../worker/reply.ts';
 
 /** The Transaktionen page: the bookings plus, for a business entity, the project of each. */
@@ -59,6 +66,16 @@ export interface FristenData {
     openItems: Reply<OpenItem[]>;
     dates: Reply<SteuerTermin[]>;
     payments: Reply<OffeneSteuerzahlung[]>;
+}
+
+/** The settings page. Without a manifest only the settings of the person are there. */
+export interface SettingsData {
+    general: GeneralSettings;
+    backup: BackupSettings;
+    app: Reply<AppSettings>;
+    entity: Reply<EntitySettings>;
+    /** Null with Paperless, which fetches from the mailbox itself. */
+    mailbox: Reply<MailboxSettings> | null;
 }
 
 /** The forms that have a check sheet; the USt-VA has none. */

@@ -12,7 +12,7 @@ import GObject from '@girs/gobject-2.0';
 
 import { runAction } from '../../../../core/commands/catalog/run.ts';
 import type { TaxModuleId } from '../../../../core/config/index.ts';
-import { countryOf, OTHER_COUNTRY } from '../../../../core/countries/index.ts';
+import { countryOf, OTHER_COUNTRY } from '../../../../core/config/country.ts';
 import type { AppEntity } from '../../entities.ts';
 import { _ } from '../../i18n.ts';
 import { confirmDialog } from '../dialogs.ts';

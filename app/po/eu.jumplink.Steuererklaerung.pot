@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eu.jumplink.Steuererklaerung\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/steuererklaerung/issues\n"
-"POT-Creation-Date: 2026-12-27 00:29+0100\n"
+"POT-Creation-Date: 2026-12-27 00:33+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -298,7 +298,7 @@ msgstr ""
 #: src/frontends/desktop/views/serie-korrigieren-dialog.blp:11
 #: src/frontends/desktop/views/vertrag-vorschlag-dialog.blp:48
 #: src/frontends/desktop/widgets/ai-job-dialog.blp:60
-#: src/frontends/desktop/window.ts:365
+#: src/frontends/desktop/window.ts:364
 msgid "Cancel"
 msgstr ""
 
@@ -1015,57 +1015,6 @@ msgstr ""
 msgid "Look something up in the app"
 msgstr ""
 
-#: src/core/actions/classification-rules.ts:42
-msgid "Own accounts"
-msgstr ""
-
-#: src/core/actions/classification-rules.ts:44
-msgid ""
-"Names of your own accounts and former company names — bookings there are "
-"transfers, not payments."
-msgstr ""
-
-#: src/core/actions/classification-rules.ts:48
-#: src/frontends/desktop/views/setup-assistant.blp:134
-#: src/frontends/desktop/views/setup-assistant.blp:207
-#: src/frontends/desktop/views/setup-assistant.blp:410
-#: src/frontends/desktop/views/setup-assistant.ts:70
-#: src/frontends/desktop/window.ts:967 src/frontends/desktop/window.ts:997
-msgid "Private"
-msgstr ""
-
-#: src/core/actions/classification-rules.ts:50
-msgid ""
-"Merchants and payment references that are private for you — they become a "
-"private withdrawal."
-msgstr ""
-
-#: src/core/actions/classification-rules.ts:54
-msgid "Partners"
-msgstr ""
-
-#: src/core/actions/classification-rules.ts:55
-msgid ""
-"Names of the partners — without an invoice number a capital movement, not an "
-"expense."
-msgstr ""
-
-#: src/core/actions/classification-rules.ts:58
-msgid "KSK identifiers"
-msgstr ""
-
-#: src/core/actions/classification-rules.ts:59
-msgid "Additional marks of a KSK membership, e.g. the membership number."
-msgstr ""
-
-#: src/core/actions/classification-rules.ts:62
-msgid "Customers (revenue)"
-msgstr ""
-
-#: src/core/actions/classification-rules.ts:63
-msgid "Customer names that mark an incoming payment as revenue."
-msgstr ""
-
 #: src/core/actions/contacts.ts:68
 msgid "Give a name, or a first and last name."
 msgstr ""
@@ -1390,70 +1339,70 @@ msgstr ""
 msgid "user installation"
 msgstr ""
 
-#: src/core/actions/elster/est-intake-topics.ts:74
+#: src/core/actions/elster/est-intake-topics.ts:70
 msgid "{n} month → {amount} €"
 msgid_plural "{n} months → {amount} €"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/core/actions/elster/est-intake-topics.ts:81
+#: src/core/actions/elster/est-intake-topics.ts:77
 msgid "your share {share} € → 80 % = {amount} € deductible"
 msgstr ""
 
-#: src/core/actions/elster/est-intake-topics.ts:85
+#: src/core/actions/elster/est-intake-topics.ts:81
 msgid "no deduction on your side"
 msgstr ""
 
-#: src/core/actions/elster/est-intake-topics.ts:89
+#: src/core/actions/elster/est-intake-topics.ts:85
 msgid "§24b: {n} month as a single parent"
 msgid_plural "§24b: {n} months as a single parent"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/core/actions/elster/est-intake-topics.ts:94
+#: src/core/actions/elster/est-intake-topics.ts:90
 msgid "net {amount} €"
 msgstr ""
 
-#: src/core/actions/elster/est-intake-topics.ts:106
+#: src/core/actions/elster/est-intake-topics.ts:102
 msgid "Entlastungsbetrag für Alleinerziehende (§24b)"
 msgstr ""
 
-#: src/core/actions/elster/est-intake-topics.ts:107
+#: src/core/actions/elster/est-intake-topics.ts:103
 msgid ""
 "Single with at least one child in the household — pro rata per full month."
 msgstr ""
 
-#: src/core/actions/elster/est-intake-topics.ts:121
+#: src/core/actions/elster/est-intake-topics.ts:117
 msgid "Kinderbetreuungskosten (§10 Nr. 5)"
 msgstr ""
 
-#: src/core/actions/elster/est-intake-topics.ts:123
+#: src/core/actions/elster/est-intake-topics.ts:119
 msgid ""
 "Nursery/after-school club/childminder — including the split between "
 "separated parents (double-deduction guard)."
 msgstr ""
 
-#: src/core/actions/elster/est-intake-topics.ts:143
+#: src/core/actions/elster/est-intake-topics.ts:139
 msgid "Household/separation timeline"
 msgstr ""
 
-#: src/core/actions/elster/est-intake-topics.ts:145
+#: src/core/actions/elster/est-intake-topics.ts:141
 msgid ""
 "When you lived apart and who the child lived with — feeds the §24b months "
 "and the Anlage Kind household block."
 msgstr ""
 
-#: src/core/actions/elster/est-intake-topics.ts:160
+#: src/core/actions/elster/est-intake-topics.ts:156
 msgid "Lohnersatzleistungen (§32b)"
 msgstr ""
 
-#: src/core/actions/elster/est-intake-topics.ts:162
+#: src/core/actions/elster/est-intake-topics.ts:158
 msgid ""
 "Elterngeld, Arbeitslosengeld, Krankengeld, Mutterschaftsgeld … including "
 "repayments (Abflussprinzip)."
 msgstr ""
 
-#: src/core/actions/elster/est-intake-topics.ts:214
+#: src/core/actions/elster/est-intake-topics.ts:210
 msgid "Unknown tax topic “{id}”."
 msgstr ""
 
@@ -2446,7 +2395,7 @@ msgstr ""
 #: src/frontends/desktop/views/home-view.ts:188
 #: src/frontends/desktop/views/steuer-view.blp:135
 #: src/frontends/desktop/views/transactions-view.ts:65
-#: src/frontends/desktop/views/transactions-view.ts:235
+#: src/frontends/desktop/views/transactions-view.ts:231
 msgid "Income"
 msgstr ""
 
@@ -2727,72 +2676,65 @@ msgstr ""
 msgid "Pass transactionId or documentId."
 msgstr ""
 
-#: src/core/actions/mail-eingang.ts:60
-msgid ""
-"With Paperless-ngx, Paperless fetches the receipts from the mailbox itself: "
-"in Paperless under „Mail“ add an account and a rule (action „Dokument "
-"verarbeiten“). There is nothing to set up here."
-msgstr ""
-
-#: src/core/actions/mail-eingang.ts:134
+#: src/core/actions/mail-eingang.ts:127
 msgid "Folder renumbered, no messages"
 msgstr ""
 
-#: src/core/actions/mail-eingang.ts:134
+#: src/core/actions/mail-eingang.ts:127
 msgid "No new messages"
 msgstr ""
 
-#: src/core/actions/mail-eingang.ts:136
+#: src/core/actions/mail-eingang.ts:129
 msgid "{count} message checked"
 msgid_plural "{count} messages checked"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/core/actions/mail-eingang.ts:138
+#: src/core/actions/mail-eingang.ts:131
 msgid "{count} new receipt would be imported"
 msgid_plural "{count} new receipts would be imported"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/core/actions/mail-eingang.ts:141
+#: src/core/actions/mail-eingang.ts:134
 msgid "{count} new receipt"
 msgid_plural "{count} new receipts"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/core/actions/mail-eingang.ts:143
+#: src/core/actions/mail-eingang.ts:136
 msgid "{count} already there"
 msgstr ""
 
-#: src/core/actions/mail-eingang.ts:144
+#: src/core/actions/mail-eingang.ts:137
 msgid "{count} more waiting"
 msgstr ""
 
-#: src/core/actions/mail-eingang.ts:145
+#: src/core/actions/mail-eingang.ts:138
 msgid "Folder renumbered, everything checked again"
 msgstr ""
 
-#: src/core/actions/mail-eingang.ts:158
+#: src/core/actions/mail-eingang.ts:151
 msgid "No mailbox set up (Settings → Receipts from mail)."
 msgstr ""
 
-#: src/core/actions/mail-eingang.ts:165
+#: src/core/actions/mail-eingang.ts:158
 msgid ""
 "No password for the mailbox in the keyring (Settings → Receipts from mail → "
 "Save mailbox)."
 msgstr ""
 
-#: src/core/actions/mail-eingang.ts:213
+#: src/core/actions/mail-eingang.ts:206
 msgid "„{file}“ is too large."
 msgstr ""
 
-#: src/core/actions/mail-eingang.ts:265
+#: src/core/actions/mail-eingang.ts:258
 msgid "{count} error"
 msgid_plural "{count} errors"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/core/actions/mail-eingang.ts:286
+#: src/core/actions/mail-eingang.ts:279
 msgid "Error: {message}"
 msgstr ""
 
@@ -3152,7 +3094,7 @@ msgid "The AI agent could not be started or stopped unexpectedly."
 msgstr ""
 
 #: src/core/clients/llm/job-error.ts:65
-#: src/frontends/desktop/views/einstellungen/assistent-group.ts:59
+#: src/frontends/desktop/views/einstellungen/assistent-group.ts:58
 msgid "The assistant is not set up yet. Open it to begin."
 msgstr ""
 
@@ -4204,6 +4146,57 @@ msgstr ""
 
 #: src/core/elster/iban-wechsel.ts:200
 msgid "{line} · to {iban}"
+msgstr ""
+
+#: src/core/elster/klassifizierungsregeln.ts:21
+msgid "Own accounts"
+msgstr ""
+
+#: src/core/elster/klassifizierungsregeln.ts:23
+msgid ""
+"Names of your own accounts and former company names — bookings there are "
+"transfers, not payments."
+msgstr ""
+
+#: src/core/elster/klassifizierungsregeln.ts:27
+#: src/frontends/desktop/views/setup-assistant.blp:134
+#: src/frontends/desktop/views/setup-assistant.blp:207
+#: src/frontends/desktop/views/setup-assistant.blp:410
+#: src/frontends/desktop/views/setup-assistant.ts:70
+#: src/frontends/desktop/window.ts:966 src/frontends/desktop/window.ts:996
+msgid "Private"
+msgstr ""
+
+#: src/core/elster/klassifizierungsregeln.ts:29
+msgid ""
+"Merchants and payment references that are private for you — they become a "
+"private withdrawal."
+msgstr ""
+
+#: src/core/elster/klassifizierungsregeln.ts:33
+msgid "Partners"
+msgstr ""
+
+#: src/core/elster/klassifizierungsregeln.ts:34
+msgid ""
+"Names of the partners — without an invoice number a capital movement, not an "
+"expense."
+msgstr ""
+
+#: src/core/elster/klassifizierungsregeln.ts:37
+msgid "KSK identifiers"
+msgstr ""
+
+#: src/core/elster/klassifizierungsregeln.ts:38
+msgid "Additional marks of a KSK membership, e.g. the membership number."
+msgstr ""
+
+#: src/core/elster/klassifizierungsregeln.ts:41
+msgid "Customers (revenue)"
+msgstr ""
+
+#: src/core/elster/klassifizierungsregeln.ts:42
+msgid "Customer names that mark an incoming payment as revenue."
 msgstr ""
 
 #: src/core/elster/kontoauszug.ts:70
@@ -5564,6 +5557,13 @@ msgid ""
 "password would travel the network in the clear."
 msgstr ""
 
+#: src/core/mail-eingang/paperless-hinweis.ts:6
+msgid ""
+"With Paperless-ngx, Paperless fetches the receipts from the mailbox itself: "
+"in Paperless under „Mail“ add an account and a rule (action „Dokument "
+"verarbeiten“). There is nothing to set up here."
+msgstr ""
+
 #: src/core/mail/invoice-mail.ts:44
 msgid ""
 "the full salutation line for du/Sie, with the name from the salutation field "
@@ -5986,11 +5986,11 @@ msgstr ""
 msgid "Assignment taken back"
 msgstr ""
 
-#: src/frontends/desktop/data/settings.ts:63
+#: src/frontends/desktop/data/settings.ts:42
 msgid "Entity “{id}” has no ELSTER config."
 msgstr ""
 
-#: src/frontends/desktop/data/settings.ts:138
+#: src/frontends/desktop/data/settings.ts:112
 msgid "Entity “{id}” has no ESt config."
 msgstr ""
 
@@ -8546,12 +8546,12 @@ msgid "Documents already processed keep their changes when you cancel."
 msgstr ""
 
 #: src/frontends/desktop/views/dokumente-view.ts:295
-#: src/frontends/desktop/views/transactions-view.ts:294
+#: src/frontends/desktop/views/transactions-view.ts:290
 msgid "{shown} of {total} shown"
 msgstr ""
 
 #: src/frontends/desktop/views/dokumente-view.ts:296
-#: src/frontends/desktop/views/transactions-view.ts:295
+#: src/frontends/desktop/views/transactions-view.ts:291
 msgid "{total} total"
 msgstr ""
 
@@ -8745,7 +8745,7 @@ msgstr ""
 msgid "Repaid during the year (€)"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/abzuege-group.ts:57
+#: src/frontends/desktop/views/einstellungen/abzuege-group.ts:56
 msgid "Special expenses and burdens {year}"
 msgstr ""
 
@@ -8772,26 +8772,26 @@ msgstr ""
 msgid "AI assistant"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/allgemein-group.ts:52
+#: src/frontends/desktop/views/einstellungen/allgemein-group.ts:60
 #: src/frontends/desktop/views/welcome.blp:252
-#: src/frontends/desktop/window.ts:888
+#: src/frontends/desktop/window.ts:887
 msgid "Use my own data"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/allgemein-group.ts:52
+#: src/frontends/desktop/views/einstellungen/allgemein-group.ts:60
 #: src/frontends/desktop/views/welcome.blp:236
 msgid "Try the demo"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/allgemein-group.ts:54
+#: src/frontends/desktop/views/einstellungen/allgemein-group.ts:62
 msgid "Demo data — fictional examples"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/allgemein-group.ts:55
+#: src/frontends/desktop/views/einstellungen/allgemein-group.ts:63
 msgid "Your own data — this installation ships no demo data"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/allgemein-group.ts:56
+#: src/frontends/desktop/views/einstellungen/allgemein-group.ts:64
 msgid "Your own data"
 msgstr ""
 
@@ -8841,7 +8841,7 @@ msgid "Connection"
 msgstr ""
 
 #: src/frontends/desktop/views/einstellungen/assistent-group.blp:17
-#: src/frontends/desktop/views/einstellungen/assistent-group.ts:74
+#: src/frontends/desktop/views/einstellungen/assistent-group.ts:73
 msgid "Test connection"
 msgstr ""
 
@@ -8886,23 +8886,23 @@ msgstr ""
 msgid "Read or delete what you have asked so far"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/assistent-group.ts:53
+#: src/frontends/desktop/views/einstellungen/assistent-group.ts:52
 msgid "Looking …"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/assistent-group.ts:57
+#: src/frontends/desktop/views/einstellungen/assistent-group.ts:56
 msgid "An AI provider is connected."
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/assistent-group.ts:58
+#: src/frontends/desktop/views/einstellungen/assistent-group.ts:57
 msgid "No AI provider is connected yet. Open the assistant to connect one."
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/assistent-group.ts:60
+#: src/frontends/desktop/views/einstellungen/assistent-group.ts:59
 msgid "Not tested yet."
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/assistent-group.ts:68
+#: src/frontends/desktop/views/einstellungen/assistent-group.ts:67
 msgid "Testing …"
 msgstr ""
 
@@ -9083,7 +9083,7 @@ msgid "Mailbox not saved"
 msgstr ""
 
 #: src/frontends/desktop/views/einstellungen/belege-mail-group.ts:124
-#: src/frontends/desktop/views/einstellungen/mail-versand-group.ts:108
+#: src/frontends/desktop/views/einstellungen/mail-versand-group.ts:107
 msgid "The password could not be saved in the keyring."
 msgstr ""
 
@@ -9095,22 +9095,22 @@ msgstr ""
 msgid "Fetch failed"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/belege-mail-group.ts:151
-#: src/frontends/desktop/views/einstellungen/mail-versand-group.ts:134
+#: src/frontends/desktop/views/einstellungen/belege-mail-group.ts:152
+#: src/frontends/desktop/views/einstellungen/mail-versand-group.ts:133
 msgid "No password is saved"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/belege-mail-group.ts:159
-#: src/frontends/desktop/views/einstellungen/belege-mail-group.ts:161
+#: src/frontends/desktop/views/einstellungen/belege-mail-group.ts:160
+#: src/frontends/desktop/views/einstellungen/belege-mail-group.ts:162
 msgid "The password could not be deleted"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/belege-mail-group.ts:159
-#: src/frontends/desktop/views/einstellungen/mail-versand-group.ts:140
+#: src/frontends/desktop/views/einstellungen/belege-mail-group.ts:160
+#: src/frontends/desktop/views/einstellungen/mail-versand-group.ts:139
 msgid "Password deleted"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/belege-mail-group.ts:170
+#: src/frontends/desktop/views/einstellungen/belege-mail-group.ts:168
 msgid "Never fetched yet."
 msgstr ""
 
@@ -9345,7 +9345,7 @@ msgstr ""
 msgid "Expected allowance"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/entlastung-group.ts:37
+#: src/frontends/desktop/views/einstellungen/entlastung-group.ts:36
 msgid "Single-parent allowance (§24b) {year}"
 msgstr ""
 
@@ -9378,7 +9378,7 @@ msgid "Realteilung: the book value carries over, no cessation gain"
 msgstr ""
 
 #: src/frontends/desktop/views/einstellungen/geraete-group.blp:5
-#: src/frontends/desktop/window.ts:877
+#: src/frontends/desktop/window.ts:876
 msgid "Devices"
 msgstr ""
 
@@ -9454,7 +9454,7 @@ msgid "Discarded"
 msgstr ""
 
 #: src/frontends/desktop/views/einstellungen/geraete-group.ts:184
-#: src/frontends/desktop/views/einstellungen-view.ts:311
+#: src/frontends/desktop/views/einstellungen-view.ts:351
 #: src/frontends/desktop/views/filing-event-dialog.ts:121
 msgid "Saved"
 msgstr ""
@@ -9626,7 +9626,7 @@ msgid "Kindergeld claim {year} (€ per year)"
 msgstr ""
 
 #: src/frontends/desktop/views/einstellungen/kind-dialog.ts:72
-#: src/frontends/desktop/views/einstellungen/kinder-group.ts:62
+#: src/frontends/desktop/views/einstellungen/kinder-group.ts:58
 msgid "Edit child"
 msgstr ""
 
@@ -9647,8 +9647,7 @@ msgid "The Kindergeld claim is not a number."
 msgstr ""
 
 #: src/frontends/desktop/views/einstellungen/kind-dialog.ts:134
-#: src/frontends/desktop/views/einstellungen-view.ts:185
-#: src/frontends/desktop/views/einstellungen-view.ts:314
+#: src/frontends/desktop/views/einstellungen-view.ts:356
 #: src/frontends/desktop/views/projekt-zuordnen-dialog.ts:158
 #: src/frontends/desktop/views/regel-aus-auswahl-dialog.ts:218
 #: src/frontends/desktop/views/umbuchen-dialog.ts:191
@@ -9671,27 +9670,23 @@ msgstr ""
 msgid "+ Add child"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/kinder-group.ts:46
-msgid "Children not readable: {error}"
-msgstr ""
-
-#: src/frontends/desktop/views/einstellungen/kinder-group.ts:55
+#: src/frontends/desktop/views/einstellungen/kinder-group.ts:51
 msgid "IdNr {id}"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/kinder-group.ts:55
+#: src/frontends/desktop/views/einstellungen/kinder-group.ts:51
 msgid "no IdNr"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/kinder-group.ts:57
+#: src/frontends/desktop/views/einstellungen/kinder-group.ts:53
 msgid "Kindergeld {year}: {amount} €"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/kinder-group.ts:58
+#: src/frontends/desktop/views/einstellungen/kinder-group.ts:54
 msgid "no details for {year}"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/kinder-group.ts:64
+#: src/frontends/desktop/views/einstellungen/kinder-group.ts:60
 msgid "Remove child — changes the tax calculation for the year"
 msgstr ""
 
@@ -9706,51 +9701,43 @@ msgid ""
 "replaces the AI."
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/klassifizierung-group.ts:74
-msgid "Could not read the classification rules: {error}"
-msgstr ""
-
-#: src/frontends/desktop/views/einstellungen/klassifizierung-group.ts:87
+#: src/frontends/desktop/views/einstellungen/klassifizierung-group.ts:81
 msgid "Add line"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/klassifizierung-group.ts:98
+#: src/frontends/desktop/views/einstellungen/klassifizierung-group.ts:92
 msgid "Supplier → category"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/klassifizierung-group.ts:100
+#: src/frontends/desktop/views/einstellungen/klassifizierung-group.ts:94
 msgid ""
 "These rules take effect BEFORE the built-in keyword list — so your own rule "
 "wins over a general keyword that would catch the same text."
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/klassifizierung-group.ts:103
+#: src/frontends/desktop/views/einstellungen/klassifizierung-group.ts:97
 msgid "Your own rules, which take effect before the built-in keyword list."
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/klassifizierung-group.ts:104
-#: src/frontends/desktop/views/einstellungen/klassifizierung-group.ts:123
+#: src/frontends/desktop/views/einstellungen/klassifizierung-group.ts:98
+#: src/frontends/desktop/views/einstellungen/klassifizierung-group.ts:117
 msgid "Add rule"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/klassifizierung-group.ts:115
+#: src/frontends/desktop/views/einstellungen/klassifizierung-group.ts:109
 msgid "Receipt → document type, category"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/klassifizierung-group.ts:117
+#: src/frontends/desktop/views/einstellungen/klassifizierung-group.ts:111
 msgid ""
 "When a receipt is added, the first matching rule fills what is still empty — "
 "before the AI. Removing a rule changes no existing receipt."
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/klassifizierung-group.ts:121
+#: src/frontends/desktop/views/einstellungen/klassifizierung-group.ts:115
 msgid ""
 "Created with „Als Regel merken\" in the receipt dialog; they take effect "
 "when a receipt is added, before any AI."
-msgstr ""
-
-#: src/frontends/desktop/views/einstellungen/klassifizierung-group.ts:136
-msgid "Could not read the document rules: {error}"
 msgstr ""
 
 #: src/frontends/desktop/views/einstellungen/land-steuer-group.blp:5
@@ -9926,31 +9913,31 @@ msgstr ""
 msgid "Test the connection"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/mail-versand-group.ts:75
+#: src/frontends/desktop/views/einstellungen/mail-versand-group.ts:74
 msgid "Server, user and sender address are required."
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/mail-versand-group.ts:100
+#: src/frontends/desktop/views/einstellungen/mail-versand-group.ts:99
 msgid "Account not saved"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/mail-versand-group.ts:122
+#: src/frontends/desktop/views/einstellungen/mail-versand-group.ts:121
 msgid "The password is missing."
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/mail-versand-group.ts:124
+#: src/frontends/desktop/views/einstellungen/mail-versand-group.ts:123
 msgid "Signed in to the mail server"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/mail-versand-group.ts:126
+#: src/frontends/desktop/views/einstellungen/mail-versand-group.ts:125
 msgid "Connection failed"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/mail-versand-group.ts:136
+#: src/frontends/desktop/views/einstellungen/mail-versand-group.ts:135
 msgid "Password not deleted"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/mail-versand-group.ts:136
+#: src/frontends/desktop/views/einstellungen/mail-versand-group.ts:135
 msgid "The keyring could not be reached."
 msgstr ""
 
@@ -10038,15 +10025,15 @@ msgstr ""
 msgid "Delete template"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/mail-vorlagen-group.ts:108
+#: src/frontends/desktop/views/einstellungen/mail-vorlagen-group.ts:107
 msgid "Delete the template „{name}“?"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/mail-vorlagen-group.ts:109
+#: src/frontends/desktop/views/einstellungen/mail-vorlagen-group.ts:108
 msgid "Contracts and projects naming it fall back to the next level."
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/mail-vorlagen-group.ts:110
+#: src/frontends/desktop/views/einstellungen/mail-vorlagen-group.ts:109
 #: src/frontends/desktop/views/filing-event-dialog.blp:72
 #: src/frontends/desktop/views/filing-event-dialog.ts:159
 #: src/frontends/desktop/views/gespraeche-dialog.ts:80
@@ -10317,7 +10304,7 @@ msgid ""
 msgstr ""
 
 #: src/frontends/desktop/views/einstellungen/sicherung-group.blp:9
-#: src/frontends/desktop/views/einstellungen/sicherung-group.ts:71
+#: src/frontends/desktop/views/einstellungen/sicherung-group.ts:86
 msgid "Back up now"
 msgstr ""
 
@@ -10326,7 +10313,7 @@ msgid "Last backup"
 msgstr ""
 
 #: src/frontends/desktop/views/einstellungen/sicherung-group.blp:33
-#: src/frontends/desktop/views/einstellungen/sicherung-group.ts:90
+#: src/frontends/desktop/views/einstellungen/sicherung-group.ts:105
 msgid "Backup folder"
 msgstr ""
 
@@ -10342,24 +10329,24 @@ msgstr ""
 msgid "Older ones are deleted after each new backup"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/sicherung-group.ts:62
+#: src/frontends/desktop/views/einstellungen/sicherung-group.ts:77
 msgid "{time} in {path}"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/sicherung-group.ts:64
+#: src/frontends/desktop/views/einstellungen/sicherung-group.ts:79
 msgid "Never"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/sicherung-group.ts:71
+#: src/frontends/desktop/views/einstellungen/sicherung-group.ts:86
 #: src/frontends/desktop/views/pairing-join-dialog.ts:25
 msgid "Backing up …"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/sicherung-group.ts:80
+#: src/frontends/desktop/views/einstellungen/sicherung-group.ts:95
 msgid "Backup saved: {path}"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/sicherung-group.ts:82
+#: src/frontends/desktop/views/einstellungen/sicherung-group.ts:97
 msgid "Backup failed: {error}"
 msgstr ""
 
@@ -10469,23 +10456,17 @@ msgid ""
 "and the master data"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:159
+#: src/frontends/desktop/views/einstellungen-view.ts:158
+#: src/frontends/desktop/views/einstellungen-view.ts:184
 msgid "Settings not available: {error}"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:216
+#: src/frontends/desktop/views/einstellungen-view.ts:223
+#: src/frontends/desktop/views/einstellungen-view.ts:248
 msgid "Could not read connections: {error}"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:239
-msgid "Could not read the ELSTER configuration: {error}"
-msgstr ""
-
-#: src/frontends/desktop/views/einstellungen-view.ts:263
-msgid "Could not read the ESt (income tax) configuration: {error}"
-msgstr ""
-
-#: src/frontends/desktop/views/einstellungen-view.ts:294
+#: src/frontends/desktop/views/einstellungen-view.ts:338
 msgid ""
 "The configuration was changed from outside in the meantime (CLI, MCP or a "
 "second window). The view is reloaded — please repeat the input."
@@ -10519,7 +10500,7 @@ msgstr ""
 msgid "Employer subsidy"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/vorsorge-group.ts:36
+#: src/frontends/desktop/views/einstellungen/vorsorge-group.ts:35
 msgid "Insurance contributions {year}"
 msgstr ""
 
@@ -10583,26 +10564,26 @@ msgstr ""
 msgid "Further items"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/werbungskosten-group.ts:33
+#: src/frontends/desktop/views/einstellungen/werbungskosten-group.ts:32
 msgid "Work-related expenses {year}"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/werbungskosten-group.ts:43
+#: src/frontends/desktop/views/einstellungen/werbungskosten-group.ts:42
 msgid "{n} individual item"
 msgid_plural "{n} individual items"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/frontends/desktop/views/einstellungen/werbungskosten-group.ts:45
+#: src/frontends/desktop/views/einstellungen/werbungskosten-group.ts:44
 msgid "{days} days × {km} km"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/werbungskosten-group.ts:46
+#: src/frontends/desktop/views/einstellungen/werbungskosten-group.ts:45
 #: src/frontends/desktop/views/wiederkehrend-dialog.ts:249
 msgid "not set"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/werbungskosten-group.ts:47
+#: src/frontends/desktop/views/einstellungen/werbungskosten-group.ts:46
 msgid "Commuting allowance: {pendel}"
 msgstr ""
 
@@ -11339,7 +11320,7 @@ msgstr ""
 
 #: src/frontends/desktop/views/fristen-view.ts:90
 #: src/frontends/desktop/views/setup-assistant.blp:641
-#: src/frontends/desktop/views/transactions-view.ts:330
+#: src/frontends/desktop/views/transactions-view.ts:326
 #: src/frontends/desktop/widgets/ai-job-dialog.blp:97
 msgid "Done"
 msgstr ""
@@ -11560,7 +11541,7 @@ msgid "Transfer taken back"
 msgstr ""
 
 #: src/frontends/desktop/views/herleitung-dialog.ts:160
-#: src/frontends/desktop/views/transactions-view.ts:370
+#: src/frontends/desktop/views/transactions-view.ts:366
 #: src/frontends/desktop/views/tx-detail-dialog.ts:389
 #: src/frontends/desktop/views/tx-detail-dialog.ts:414
 msgid "Could not take back"
@@ -11662,20 +11643,20 @@ msgstr[1] ""
 msgid "The transaction was not found in this year."
 msgstr ""
 
-#: src/frontends/desktop/views/hinweis-handlung.ts:84
+#: src/frontends/desktop/views/hinweis-handlung.ts:78
 #: src/frontends/desktop/views/home-view.ts:288
 msgid "The invoice was not found."
 msgstr ""
 
-#: src/frontends/desktop/views/hinweis-handlung.ts:94
+#: src/frontends/desktop/views/hinweis-handlung.ts:88
 msgid "The receipt was not found in this year."
 msgstr ""
 
-#: src/frontends/desktop/views/hinweis-handlung.ts:127
+#: src/frontends/desktop/views/hinweis-handlung.ts:121
 msgid "Marked as fine"
 msgstr ""
 
-#: src/frontends/desktop/views/hinweis-handlung.ts:216
+#: src/frontends/desktop/views/hinweis-handlung.ts:210
 msgid "Could not open"
 msgstr ""
 
@@ -11695,7 +11676,7 @@ msgstr ""
 #: src/frontends/desktop/views/home-view.ts:189
 #: src/frontends/desktop/views/steuer-view.blp:144
 #: src/frontends/desktop/views/transactions-view.ts:66
-#: src/frontends/desktop/views/transactions-view.ts:236
+#: src/frontends/desktop/views/transactions-view.ts:232
 msgid "Expenses"
 msgstr ""
 
@@ -11712,8 +11693,8 @@ msgid "Liquidity"
 msgstr ""
 
 #: src/frontends/desktop/views/home-view.ts:178
-#: src/frontends/desktop/views/transactions-view.ts:235
-#: src/frontends/desktop/views/transactions-view.ts:236
+#: src/frontends/desktop/views/transactions-view.ts:231
+#: src/frontends/desktop/views/transactions-view.ts:232
 msgid "net {year}"
 msgstr ""
 
@@ -12640,7 +12621,7 @@ msgstr ""
 msgid "The booking was not found."
 msgstr ""
 
-#: src/frontends/desktop/views/laufende-kosten-view.ts:225
+#: src/frontends/desktop/views/laufende-kosten-view.ts:219
 msgid "Booking not opened"
 msgstr ""
 
@@ -13254,7 +13235,7 @@ msgid "Salutation: {name}"
 msgstr ""
 
 #: src/frontends/desktop/views/projekt-zuordnen-dialog.blp:6
-#: src/frontends/desktop/views/transactions-view.ts:336
+#: src/frontends/desktop/views/transactions-view.ts:332
 #: src/frontends/desktop/views/tx-detail-dialog.blp:114
 msgid "Assign to project"
 msgstr ""
@@ -14335,7 +14316,7 @@ msgid "Several partners, separate assessment"
 msgstr ""
 
 #: src/frontends/desktop/views/setup-assistant.blp:300
-#: src/frontends/desktop/window.ts:967 src/frontends/desktop/window.ts:997
+#: src/frontends/desktop/window.ts:966 src/frontends/desktop/window.ts:996
 msgid "Business"
 msgstr ""
 
@@ -14857,31 +14838,31 @@ msgstr ""
 msgid "Without receipt"
 msgstr ""
 
-#: src/frontends/desktop/views/transactions-view.ts:207
+#: src/frontends/desktop/views/transactions-view.ts:202
 msgid "Could not load the transactions"
 msgstr ""
 
-#: src/frontends/desktop/views/transactions-view.ts:234
+#: src/frontends/desktop/views/transactions-view.ts:230
 msgid "Transactions {year}"
 msgstr ""
 
-#: src/frontends/desktop/views/transactions-view.ts:237
+#: src/frontends/desktop/views/transactions-view.ts:233
 msgid "Balance"
 msgstr ""
 
-#: src/frontends/desktop/views/transactions-view.ts:330
+#: src/frontends/desktop/views/transactions-view.ts:326
 msgid "Select"
 msgstr ""
 
-#: src/frontends/desktop/views/transactions-view.ts:332
+#: src/frontends/desktop/views/transactions-view.ts:328
 msgid "End selection"
 msgstr ""
 
-#: src/frontends/desktop/views/transactions-view.ts:332
+#: src/frontends/desktop/views/transactions-view.ts:328
 msgid "Mark expenses to assign them to a project"
 msgstr ""
 
-#: src/frontends/desktop/views/transactions-view.ts:336
+#: src/frontends/desktop/views/transactions-view.ts:332
 msgid "Assign to project ({n})"
 msgstr ""
 
@@ -16773,11 +16754,11 @@ msgstr ""
 msgid "reclassified"
 msgstr ""
 
-#: src/frontends/desktop/views/zu-pruefen-view.ts:327
+#: src/frontends/desktop/views/zu-pruefen-view.ts:321
 msgid "changed"
 msgstr ""
 
-#: src/frontends/desktop/views/zu-pruefen-view.ts:336
+#: src/frontends/desktop/views/zu-pruefen-view.ts:330
 msgid "by rule"
 msgstr ""
 
@@ -16858,56 +16839,56 @@ msgstr ""
 msgid "About Steuererklärung"
 msgstr ""
 
-#: src/frontends/desktop/window.ts:359
+#: src/frontends/desktop/window.ts:358
 msgid "Switch to the demo?"
 msgstr ""
 
-#: src/frontends/desktop/window.ts:359
+#: src/frontends/desktop/window.ts:358
 msgid "Switch to your own data?"
 msgstr ""
 
-#: src/frontends/desktop/window.ts:362
+#: src/frontends/desktop/window.ts:361
 msgid ""
 "The app restarts with fictional sample data. Your own data is not changed."
 msgstr ""
 
-#: src/frontends/desktop/window.ts:363
+#: src/frontends/desktop/window.ts:362
 msgid "The app restarts with your own data. The demo data stays separate."
 msgstr ""
 
-#: src/frontends/desktop/window.ts:366
+#: src/frontends/desktop/window.ts:365
 msgid "Restart"
 msgstr ""
 
-#: src/frontends/desktop/window.ts:380
+#: src/frontends/desktop/window.ts:379
 msgid "Please restart the app yourself to switch."
 msgstr ""
 
-#: src/frontends/desktop/window.ts:868
+#: src/frontends/desktop/window.ts:867
 msgid "Data could not be loaded completely: {error}"
 msgstr ""
 
-#: src/frontends/desktop/window.ts:886
+#: src/frontends/desktop/window.ts:885
 msgid "Demo data"
 msgstr ""
 
-#: src/frontends/desktop/window.ts:886
+#: src/frontends/desktop/window.ts:885
 msgid "Demo data – fictional examples, no real financial data"
 msgstr ""
 
-#: src/frontends/desktop/window.ts:888
+#: src/frontends/desktop/window.ts:887
 msgid "My data"
 msgstr ""
 
-#: src/frontends/desktop/window.ts:931
+#: src/frontends/desktop/window.ts:930
 msgid "Setup is not finished: no business or private tax return is set up yet."
 msgstr ""
 
-#: src/frontends/desktop/window.ts:932
+#: src/frontends/desktop/window.ts:931
 msgid "Setup is not finished: “{entity}” has no bank account yet."
 msgstr ""
 
-#: src/frontends/desktop/window.ts:1110
+#: src/frontends/desktop/window.ts:1109
 msgid ""
 "“{view}” — this view is being ported to native Adwaita widgets step by step. "
 "It is already available in the web interface (steuer web)."

@@ -3,7 +3,7 @@
 import Adw from '@girs/adw-1';
 import GObject from '@girs/gobject-2.0';
 
-import { loadInvoicing, saveInvoicing } from '../../data/settings.ts';
+import { saveInvoicing, type EntityInvoicingView } from '../../data/settings.ts';
 import type { AppEntity } from '../../entities.ts';
 import './anschreiben-row.ts';
 import type { BhAnschreibenRow } from './anschreiben-row.ts';
@@ -50,9 +50,9 @@ export class BhRechnungsstellungGroup extends Adw.PreferencesGroup {
     constructor(
         settings: SettingsHost,
         private readonly entity: AppEntity,
+        invoicing: EntityInvoicingView,
     ) {
         super();
-        const invoicing = loadInvoicing(entity);
         const form = new Formular(settings, false);
         // One change writes the whole block: a letter somebody typed and did not apply is stored with it.
         const write = () => this.write();

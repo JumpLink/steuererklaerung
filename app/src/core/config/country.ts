@@ -9,6 +9,13 @@ import type { TaxModuleId } from './schema/entity.ts';
 /** The country an entity is taxed in when its manifest does not say. */
 export const DEFAULT_COUNTRY = 'DE';
 
+/**
+ * The ISO 3166-1 code stored for "another country" in the setup assistant and Settings. ZZ is
+ * user-assigned ("unknown or unspecified"), so it never collides with a real country and resolves
+ * to bookkeeping only until that country gets a module.
+ */
+export const OTHER_COUNTRY = 'ZZ';
+
 /** The minimal shape both accessors read — a manifest entity or a resolved one. */
 export interface CountryFields {
     country?: string;

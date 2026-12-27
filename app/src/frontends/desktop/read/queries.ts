@@ -58,6 +58,14 @@ import type { SubmissionTarget } from '../../../core/elster/submission-targets.t
 import { sendingDevice } from '../../../core/presenters/absenden.ts';
 import { loadEricCard, loadPrivacyNotice } from '../../../core/presenters/eric.ts';
 import { loadAccountTargets, loadConnections } from '../../../core/presenters/konten.ts';
+import {
+    loadBackupSettings,
+    loadEntitySettings,
+    loadGeneralSettings,
+    loadMailboxSettings,
+    loadStoredEntityConfig,
+} from '../../../core/presenters/einstellungen.ts';
+import { loadAppSettings, loadEntityDms, manifestRevision } from '../../../core/config/index.ts';
 import { loadUstvaYear, ustvaQuarterXml } from '../../../core/presenters/ustva.ts';
 import { doppelzahlungHinweisCounts } from '../../../core/actions/invoices/doppelzahlung.ts';
 import { loadVorAbgabeHinweise } from '../../../core/presenters/hinweise.ts';
@@ -93,6 +101,7 @@ import type {
     AbsendenData,
     FristenData,
     PruefblattForm,
+    SettingsData,
     SteuerData,
     SteuererklaerungData,
     TransaktionenData,
@@ -192,6 +201,19 @@ export async function fristenQuery(): Promise<FristenData> {
     return { letters, openItems, dates, payments };
 }
 
+/** Einstellungen. The keyring and the ledger are asked for the mailbox only, and may fail without the rest. */
+export async function settingsQuery(entityId: string): Promise<SettingsData> {
+    const entity = await guard(async () => loadEntitySettings(entityId));
+    const ownMailbox = entity.ok && entity.value.dms.type !== 'paperless';
+    return {
+        general: loadGeneralSettings(),
+        backup: loadBackupSettings(),
+        app: await guard(async () => loadAppSettings()),
+        entity,
+        mailbox: ownMailbox ? await guard(async () => loadMailboxSettings(entityId)) : null,
+    };
+}
+
 /** Absenden: filing state per form, who sends, double-payment warnings and the findings to clear before filing. */
 export async function absendenQuery(
     session: PresenterSession,
@@ -274,6 +296,7 @@ export const queries = {
     accountTargets: local(loadAccountTargets),
     aufteilung: aufteilungAnsicht,
     auswertungen: auswertungenQuery,
+    backupSettings: local(loadBackupSettings),
     belegEingang: loadBelegEingang,
     claims: local(loadClaimsPage),
     connections: local(loadConnections),
@@ -304,12 +327,15 @@ export const queries = {
     invoicesOverview: local(loadInvoicesOverviewPage),
     invoicesPage: local(loadInvoicesPage),
     laufendeKosten: (session: PresenterSession, entity: EntityModel) => loadLaufendeKosten(session, entity),
+    mailbox: local(loadMailboxSettings),
+    manifestRevision: local(() => manifestRevision()),
     offeneBelege: loadOffeneBelege,
     openInvoices: local(loadOpenInvoicesForPicker),
     openProjectTime: local((entityId: string, projectId: string, exceptInvoiceId?: string) =>
         listOpenTimeForInvoice(entityId, { projectId }, exceptInvoiceId),
     ),
     openReceivables: local(loadOpenReceivables),
+    paperlessUrl: local((entityId: string) => loadEntityDms(entityId).paperlessUrl),
     paymentCandidates: local(loadPaymentCandidates),
     privacyNotice: local(loadPrivacyNotice),
     projectTimeDraft: local(buildProjectTimeDraft),
@@ -322,9 +348,11 @@ export const queries = {
     refundCandidates: local(loadRueckzahlungKandidaten),
     regelAusAuswahl,
     scheduleForm: local(loadScheduleForm),
+    settings: local(settingsQuery),
     steuer: steuerQuery,
     steuererklaerung: steuererklaerungQuery,
     steuerkonto: loadSteuerkonto,
+    storedEntityConfig: local(loadStoredEntityConfig),
     time: local(loadTimeView),
     transaktionen: transaktionenQuery,
     ustva: local(loadUstvaYear),

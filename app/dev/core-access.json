@@ -31,10 +31,6 @@
     "frontends/desktop/data/mail-secret.ts": [
         "core/secrets/store.ts"
     ],
-    "frontends/desktop/data/settings.ts": [
-        "core/config/accessors.ts",
-        "core/config/index.ts"
-    ],
     "frontends/desktop/device-service.ts": [
         "core/devices/index.ts"
     ],
@@ -97,42 +93,12 @@
     "frontends/desktop/views/dokumentregel-row.ts": [
         "core/actions/paperless/zuordnung.ts"
     ],
-    "frontends/desktop/views/einstellungen/allgemein-group.ts": [
-        "core/config/assistant-preference.ts",
-        "core/config/demo.ts"
-    ],
     "frontends/desktop/views/einstellungen/assistent-group.ts": [
-        "core/actions/assistant/engine-status.ts",
-        "core/config/index.ts"
-    ],
-    "frontends/desktop/views/einstellungen/belege-mail-group.ts": [
-        "core/actions/mail-eingang.ts",
-        "core/config/index.ts",
-        "core/mail/mail-eingang-secret.ts"
-    ],
-    "frontends/desktop/views/einstellungen/belege-mail-paperless-group.ts": [
-        "core/actions/mail-eingang.ts"
-    ],
-    "frontends/desktop/views/einstellungen/entlastung-group.ts": [
-        "core/actions/elster/est-intake-topics.ts"
+        "core/actions/assistant/engine-status.ts"
     ],
     "frontends/desktop/views/einstellungen/geraete-group.ts": [
         "core/devices/index.ts",
         "core/vault/index.ts"
-    ],
-    "frontends/desktop/views/einstellungen/kinder-group.ts": [
-        "core/actions/est-kinder.ts"
-    ],
-    "frontends/desktop/views/einstellungen/klassifizierung-group.ts": [
-        "core/actions/classification-rules.ts",
-        "core/actions/dokumentregeln.ts"
-    ],
-    "frontends/desktop/views/einstellungen/land-steuer-group.ts": [
-        "core/countries/index.ts"
-    ],
-    "frontends/desktop/views/einstellungen/sicherung-group.ts": [
-        "core/actions/backup.ts",
-        "core/config/user-settings.ts"
     ],
     "frontends/desktop/views/entity-dialogs.ts": [
         "core/actions/entities.ts"
@@ -160,8 +126,7 @@
         "core/actions/entities.ts",
         "core/actions/entity-setup.ts",
         "core/actions/transactions.ts",
-        "core/config/index.ts",
-        "core/countries/index.ts"
+        "core/config/index.ts"
     ],
     "frontends/desktop/views/steuer-assistent-view.ts": [
         "core/actions/elster/est-intake-topics.ts"
@@ -171,9 +136,6 @@
     ],
     "frontends/desktop/views/support-dialog.ts": [
         "core/config/support-prompt.ts"
-    ],
-    "frontends/desktop/views/umbuchen-dialog.ts": [
-        "core/actions/classification-rules.ts"
     ],
     "frontends/desktop/views/welcome.ts": [
         "core/config/demo.ts",
@@ -190,7 +152,6 @@
         "core/config/demo.ts",
         "core/config/index.ts",
         "core/config/user-settings.ts",
-        "core/countries/index.ts",
         "core/vault/manage.ts",
         "core/vault/state.ts"
     ]
