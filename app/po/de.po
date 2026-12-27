@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eu.jumplink.Steuererklaerung\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/steuererklaerung/issues\n"
-"POT-Creation-Date: 2026-12-27 01:40+0100\n"
+"POT-Creation-Date: 2026-12-27 01:56+0100\n"
 "PO-Revision-Date: 2026-10-09 19:00+0200\n"
 "Last-Translator: Steuererklärung contributors\n"
 "Language-Team: German\n"
@@ -18132,6 +18132,10 @@ msgid ""
 msgstr ""
 "Die Hintergrundaufgabe hat {seconds} Sekunden lang nicht geantwortet und "
 "wurde neu gestartet."
+
+#: src/frontends/web/window/client.ts:24
+msgid "The server did not answer as expected."
+msgstr "Der Server hat nicht wie erwartet geantwortet."
 
 #: data/eu.jumplink.Steuererklaerung.metainfo.xml:7
 msgid "Steuererklärung"
