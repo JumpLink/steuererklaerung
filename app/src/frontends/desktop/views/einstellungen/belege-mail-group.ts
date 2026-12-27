@@ -9,6 +9,7 @@ import Adw from '@girs/adw-1';
 import GObject from '@girs/gobject-2.0';
 
 import type { AbrufErgebnis } from '../../../../core/actions/mail-eingang.ts';
+import { can } from '../../../../core/config/abilities.ts';
 import { runAction } from '../../../../core/commands/catalog/run.ts';
 import type { MailboxSettings } from '../../../../core/presenters/einstellungen.ts';
 import { appSession } from '../../data/session.ts';
@@ -44,6 +45,8 @@ export class BhBelegeMailGroup extends Adw.PreferencesGroup {
                     'folder',
                     'sender',
                     'at_start',
+                    'save',
+                    'forget',
                     'fetch',
                     'last',
                 ],
@@ -61,6 +64,8 @@ export class BhBelegeMailGroup extends Adw.PreferencesGroup {
     declare private _folder: Adw.EntryRow;
     declare private _sender: Adw.EntryRow;
     declare private _at_start: Adw.SwitchRow;
+    declare private _save: Adw.ButtonRow;
+    declare private _forget: Adw.ButtonRow;
     declare private _fetch: Adw.ButtonRow;
     declare private _last: Adw.ActionRow;
 
@@ -85,6 +90,21 @@ export class BhBelegeMailGroup extends Adw.PreferencesGroup {
         this.stored = passwordStored;
         showPasswordStored(this._password, this.stored);
         this.showLastFetch(lastFetch);
+        if (!can('credentials')) this.onlyFetch();
+    }
+
+    /** The mailbox as it is set up can be read; setting it up names the server that gets the password. */
+    private onlyFetch(): void {
+        const setup = [
+            this._server,
+            this._port,
+            this._encryption,
+            this._user,
+            this._password,
+            this._folder,
+            this._sender,
+        ];
+        for (const row of [...setup, this._at_start, this._save, this._forget]) row.set_visible(false);
     }
 
     private mailbox() {

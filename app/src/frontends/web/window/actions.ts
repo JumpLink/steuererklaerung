@@ -1,7 +1,7 @@
 /**
  * The writes a browser may ask for: those the window has a button for and that are not the person's alone.
  *
- * An action with `personOnly` never goes here. Whoever has the token of the server may use it, and an agent with a
+ * An action with `personOnly` never goes into this list. Whoever has the token of the server may use it, and an agent with a
  * terminal can read that token; what an agent must not do stays with the app itself and the terminal: submitting,
  * credentials, the limits of the assistant, the devices, where data and backups go.
  */
@@ -109,6 +109,17 @@ export const WEB_ACTIONS: ReadonlySet<string> = new Set([
     'update_entity',
     'upsert_kind',
 ]);
+
+/**
+ * Settings that are the person's alone for an agent, and that the owner opened for the browser (2026-12-27): tax
+ * master data, the receipt store and the invoicing. Each is open for some of its fields only, `settings-rules.ts`
+ * says which: an address that gets a stored password, and the password, stay with the app itself.
+ */
+export const WEB_SETTINGS = ['patch_entity_section', 'save_entity_dms', 'save_entity_invoicing'] as const;
+export type WebSetting = (typeof WEB_SETTINGS)[number];
+
+/** Everything the server takes from a browser. */
+export const FOR_THE_BROWSER: ReadonlySet<string> = new Set([...WEB_ACTIONS, ...WEB_SETTINGS]);
 
 /** What the window also calls and a browser gets no way to, although it is not the person's alone. */
 export const NOT_FOR_THE_BROWSER: Readonly<Record<string, string>> = {

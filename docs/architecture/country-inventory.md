@@ -73,9 +73,7 @@ DE-tax terms (hide/replace): euer, ust-zahllast, vorsteuer, vereinnahmte-ust, ab
 
 ### 1e. Web UI (`src/frontends/web`)
 
-* Client nav `web/client/components/bh-app.ts:67-76` (`steuer` item, gate `hasElster||hasEst` at :214), views `bh-tax-view.ts`, `bh-ustva-view.ts`, `bh-steuererklaerung-view.ts`, `bh-steuerkonto-view.ts`, `bh-fristen-view.ts` (+ hub/assistent), glossary `web/client/lib/glossary.ts`, report helpers `lib/report.ts`.
-* Server routes `web/routes.ts:140-150`: `/api/euer`, `/api/uste`, `/api/gewst`, `/api/feststellung`, `/api/wizard`, `/api/est`, `/api/steuerkonto`, `/api/est-intake/apply` (+ `/api/dashboard`, `/api/home`, `/api/hinweise` mixed); `web/report-pdf-routes.ts` (EÜR/USt PDFs).
-* ≈ 6 client files, 9 routes, 1 route file.
+Nothing of its own: it serves the desktop's window.
 
 ## 2. Core
 
@@ -221,7 +219,7 @@ interface CountryModule {
 | CLI | one guard in the generated command: `requiresCapability` of the action | done |
 | MCP | `tools/elster.ts` 19 tools + 3 mixed; filter at registration by capability, or guard in handler | |
 | VAT rates / legal text | ~8 files listed in §2b | |
-| Glossary | `lib/glossary.ts` + web copy, `check:glossary` | |
+| Glossary | `lib/glossary.ts`, `check:glossary` | |
 | Docs | AGENTS.md tax-sources rule → per-country | |
 
 Rough count: **~60–70 edit locations**, but **~40 of them collapse into 3 shared helpers** (`capabilities`, nav/tab filter, CLI/MCP guard).

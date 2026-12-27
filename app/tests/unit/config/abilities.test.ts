@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from '@gjsify/unit';
 
-import { can, limitAbilities } from '../../../src/core/config/abilities.ts';
+import { can, limitAbilities, mayRun } from '../../../src/core/config/abilities.ts';
 
 export default async () => {
     await describe('abilities: what the device under the app can do', async () => {
@@ -14,6 +14,12 @@ export default async () => {
             limitAbilities({ folders: false });
             limitAbilities({ pairing: false });
             expect([can('pairing'), can('folders')]).toStrictEqual([false, true]);
+        });
+
+        await it('lets every action run until a list says which', () => {
+            expect(mayRun('submit_filing')).toBe(true);
+            limitAbilities({ actions: new Set(['store_receipt']) });
+            expect([mayRun('store_receipt'), mayRun('submit_filing')]).toStrictEqual([true, false]);
         });
     });
 };

@@ -51,8 +51,8 @@ tool never enters it at all.
 
 The **desktop** does (step 1d-desktop) — see the next section. The **MCP tool names** are the
 catalog names since step 2c. The **CLI** is generated from the catalog,
-see [cli-from-catalog.md](cli-from-catalog.md). The **web** writes through `runWebAction`
-(`src/frontends/web/commands.ts`). `steuer list_command_journal` reads the journal.
+see [cli-from-catalog.md](cli-from-catalog.md). The **web** window writes
+through the same `runAction`; its browser version asks the server (`src/frontends/web/window/`), origin `web`. `steuer list_command_journal` reads the journal.
 
 ## The catalog and `runAction` (step 1d-desktop)
 

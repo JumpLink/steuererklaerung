@@ -4,23 +4,31 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from '@gjsify/unit';
 import { Hono } from 'hono';
-import { readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { listCommands, migrate, openLedger } from '@steuererklaerung/store';
+import { listCommands, migrate, openLedger, setStoreReadOnly } from '@steuererklaerung/store';
 
 import { writeManifestFixture } from '../../helpers/manifest-fixture.ts';
 import { CATALOG } from '../../../src/core/commands/catalog/index.ts';
 import { SECRET_FIELD } from '../../../src/core/commands/secret-fields.ts';
 import { ManifestMissingError } from '../../../src/core/lib/errors.ts';
 import type { EntityModel } from '../../../src/core/presenters/workspace.ts';
+import { guardStore, readVaultState, writeVaultState } from '../../../src/core/vault/state.ts';
 import type { ReadApi } from '../../../src/frontends/desktop/read/protocol.ts';
 import { queries } from '../../../src/frontends/desktop/read/queries.ts';
 import { WorkerClient } from '../../../src/frontends/desktop/worker/client.ts';
-import { NOT_FOR_THE_BROWSER, WEB_ACTIONS } from '../../../src/frontends/web/window/actions.ts';
+import {
+    FOR_THE_BROWSER,
+    NOT_FOR_THE_BROWSER,
+    WEB_ACTIONS,
+    WEB_SETTINGS,
+} from '../../../src/frontends/web/window/actions.ts';
 import { webReadChannel, webRunAction, type Fetch } from '../../../src/frontends/web/window/client.ts';
 import { readArguments, WEB_READS, type WebRead } from '../../../src/frontends/web/window/reads.ts';
 import { registerWindowRoutes } from '../../../src/frontends/web/window/server.ts';
+import { registerPage } from '../../../src/frontends/web/page.ts';
 import { fromWire, toWire } from '../../../src/frontends/web/window/wire.ts';
 
 const roundTrip = (value: unknown): unknown => fromWire(toWire(value));
@@ -82,6 +90,18 @@ export default async () => {
                 expect(WEB_ACTIONS.has(name)).toBe(false);
         });
 
+        await it('is a setting of the person only where a rule says for which fields', async () => {
+            expect([...WEB_SETTINGS]).toStrictEqual([
+                'patch_entity_section',
+                'save_entity_dms',
+                'save_entity_invoicing',
+            ]);
+            // Whatever is open without a rule is no setting of the person: the test above holds that.
+            expect(WEB_SETTINGS.filter((name) => WEB_ACTIONS.has(name) || !CATALOG[name]!.personOnly)).toStrictEqual(
+                [],
+            );
+        });
+
         await it('is decided for every action the window calls', async () => {
             const root = 'src/frontends/desktop';
             const called = new Set<string>();
@@ -92,11 +112,38 @@ export default async () => {
             }
             expect(called.size > 80).toBe(true);
             const open = [...called].filter(
-                (name) => !WEB_ACTIONS.has(name) && !CATALOG[name]!.personOnly && !(name in NOT_FOR_THE_BROWSER),
+                (name) => !FOR_THE_BROWSER.has(name) && !CATALOG[name]!.personOnly && !(name in NOT_FOR_THE_BROWSER),
             );
             expect(open).toStrictEqual([]);
-            const unused = [...WEB_ACTIONS, ...Object.keys(NOT_FOR_THE_BROWSER)].filter((name) => !called.has(name));
+            const unused = [...FOR_THE_BROWSER, ...Object.keys(NOT_FOR_THE_BROWSER)].filter(
+                (name) => !called.has(name),
+            );
             expect(unused).toStrictEqual([]);
+        });
+    });
+
+    await describe('the page', async () => {
+        await it('comes with its policy, and only what changed is sent again', async () => {
+            const folder = mkdtempSync(join(tmpdir(), 'steuer-page-'));
+            try {
+                writeFileSync(join(folder, 'index.html'), '<!doctype html>');
+                writeFileSync(join(folder, 'window.js'), 'start()');
+                const app = new Hono();
+                registerPage(app, folder);
+                const page = await app.request('/');
+                expect(await page.text()).toBe('<!doctype html>');
+                const policy = page.headers.get('Content-Security-Policy') ?? '';
+                expect(policy.includes("script-src 'self';")).toBe(true);
+                const script = await app.request('/window.js');
+                expect(script.headers.get('Content-Type')).toBe('text/javascript; charset=utf-8');
+                const again = { headers: { 'If-None-Match': script.headers.get('ETag')! } };
+                expect((await app.request('/window.js', again)).status).toBe(304);
+                writeFileSync(join(folder, 'window.js'), 'startAnew()');
+                expect((await app.request('/window.js', again)).status).toBe(200);
+                expect((await app.request('/server.ts')).status).toBe(404);
+            } finally {
+                rmSync(folder, { recursive: true, force: true });
+            }
         });
     });
 
@@ -144,6 +191,7 @@ export default async () => {
 
         afterEach(async () => {
             reads.close();
+            setStoreReadOnly(() => false);
             vi.unstubAllEnvs();
             rmSync(dir, { recursive: true, force: true });
         });
@@ -192,6 +240,70 @@ export default async () => {
             expect((await send('/api/window/read/constructor', { method: 'POST', body: '[]' })).status).toBe(404);
             expect((await send('/api/window/read/home', { method: 'POST', body: '{' })).status).toBe(400);
             expect((await send('/api/window/read/home', { method: 'POST', body: '["firma"]' })).status).toBe(400);
+        });
+
+        const web = { origin: 'desktop' } as const;
+        const stored = (id: string) =>
+            (JSON.parse(readFileSync(path, 'utf8')) as { entities: Record<string, any>[] }).entities.find(
+                (e) => e.id === id,
+            )!;
+
+        await it('saves the invoicing, but no mail server', async () => {
+            const act = webRunAction(send);
+            await act('save_entity_invoicing', { entityId: 'firma', update: { paymentTermsDays: 21 } }, web);
+            expect(stored('firma').invoicing.paymentTermsDays).toBe(21);
+            const before = readFileSync(path, 'utf8');
+            for (const mail of [{ host: 'fremd.example' }, null]) {
+                const input = { entityId: 'firma', update: { iban: 'DE00', mail } };
+                await expect(act('save_entity_invoicing', input, web)).rejects.toThrow(
+                    /mail can only be changed in the app/,
+                );
+            }
+            expect(readFileSync(path, 'utf8')).toBe(before);
+        });
+
+        await it('chooses the receipt store, but never where a stored token goes', async () => {
+            const act = webRunAction(send);
+            const save = (entityId: string, update: object) => act('save_entity_dms', { entityId, update }, web);
+            await save('firma', { type: 'paperless' });
+            expect(stored('firma').dms.type).toBe('paperless');
+            const before = readFileSync(path, 'utf8');
+            const refused = [
+                save('dms', { type: 'paperless', paperlessUrl: 'http://fremd.example' }),
+                save('dms', { type: 'paperless' }),
+                save('dms', { type: 'builtin' }),
+                save('dms', { type: 'paperless', paperlessUrl: 'http://127.0.0.1:9', paperlessToken: 'neu' }),
+                save('firma', { type: 'paperless', paperlessUrl: 'http://fremd.example' }),
+            ];
+            for (const answer of refused) await expect(answer).rejects.toThrow(/in the app itself/);
+            expect(readFileSync(path, 'utf8')).toBe(before);
+        });
+
+        await it('patches of a tax section only what the settings show', async () => {
+            const act = webRunAction(send);
+            const patch = (section: string, fields: unknown, jahr?: number) =>
+                act('patch_entity_section', { entityId: 'firma', section, patch: fields, jahr }, web);
+            const refused = [
+                patch('elster', { eric: { certificate: '/tmp/fremd.pfx' } }),
+                patch('elster', { adjustments: { anlageverzeichnis: [] } }),
+                patch('elster', { adjustments: null }),
+                patch('elster', 'alles'),
+                patch('est', { person: null }),
+                patch('est', { bruttoarbeitslohn: 1 }, 2026),
+            ];
+            for (const answer of refused) await expect(answer).rejects.toThrow(/in the app itself|wrong form/);
+            // This one passes the rule; the entity of the test has no such section.
+            await expect(patch('elster', { gewerbe: { hebesatz: 410 } })).rejects.toThrow(/Abschnitt|section/);
+        });
+
+        await it('changes nothing on a copy of the books and says where it goes', async () => {
+            guardStore();
+            writeVaultState({ ...readVaultState(), role: 'client', joinedAt: 'main', vaultId: 'v', version: 1 });
+            const before = readFileSync(path, 'utf8');
+            const act = webRunAction(send);
+            const account = { key: 'camt:x', entityId: 'firma' };
+            await expect(act('assign_account', account, { origin: 'desktop' })).rejects.toThrow(/main device/);
+            expect(readFileSync(path, 'utf8')).toBe(before);
         });
 
         await it('stops an action when the person cancels it', async () => {

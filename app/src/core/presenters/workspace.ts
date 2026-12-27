@@ -89,14 +89,13 @@ function yearsWithData(accountKeys: string[], years: number[]): number[] {
 
 /**
  * The unified workspace resolver: resolve the manifest exactly as the desktop's `loadAppWorkspace()`
- * did, honouring an explicit `years` override like the web server's `--years`. Both frontends call this
- * so they offer the same entities + year switcher. Tolerant: a missing/broken ELSTER or ESt config just
+ * did. Every frontend calls this, so they offer the same entities + year switcher. Tolerant: a missing/broken ELSTER or ESt config just
  * leaves `hasElster` / `hasEst` false (the corresponding view stays hidden), never a throw.
  */
-export function loadWorkspaceModel(opts: { years?: number[] } = {}): WorkspaceModel {
+export function loadWorkspaceModel(): WorkspaceModel {
     const storeKeys = transactionsSummary().accounts.map((a) => a.accountKey);
     const resolved = resolveWorkspaceEntities(storeKeys);
-    const probe = opts.years?.length ? opts.years : candidateYears();
+    const probe = candidateYears();
 
     const entities: EntityModel[] = resolved.map((entity) => {
         const years = yearsWithData(entity.accountKeys, probe);

@@ -85,7 +85,8 @@ now pick the right form.
 - **CLI and MCP** still hold German literals of their own and bind no catalogue, so their output
   mixes German and English core strings. Fixing it means calling `setCoreTranslator` there and
   routing their own strings through the seam.
-- **The web frontend** (`frontends/web`) has German literals outside the shared core modules.
+- **The window in a browser** (`frontends/web/window`) uses the same catalogue; only the few strings of
+  `@gjsify/adwaita-web` itself ("Close", "Show Password") stay English.
 - **Dates and numbers** are formatted German everywhere (`deDate`, `dd.mm.yyyy`, `1.234,56 €`),
   independent of the locale.
 

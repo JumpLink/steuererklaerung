@@ -73,8 +73,7 @@ export function aboutThisApp(): AboutOptions {
     return {
         applicationName: APP_NAME,
         applicationIcon: APP_ICON,
-        // Keep in sync with the web About dialog (frontends/web/client/components/bh-app.ts):
-        // one project, one vendor line. "Art+Code Studio" was the dissolved GbR.
+        // One project, one vendor line. "Art+Code Studio" was the dissolved GbR.
         developerName: 'JumpLink',
         version: APP_VERSION,
         website: 'https://github.com/JumpLink',

@@ -29,6 +29,7 @@ import { reads } from './read/index.ts';
 import type { HomeCounts } from '../../core/elster/home.ts';
 import type { AbrufErgebnis } from '../../core/actions/mail-eingang.ts';
 import { runAction } from '../../core/commands/catalog/run.ts';
+import { mayRun } from '../../core/config/abilities.ts';
 import { capabilities } from '../../core/countries/index.ts';
 import type { LoadedWorkspace } from '../../core/presenters/app-state.ts';
 import type { AppEntity, AppWorkspace } from './entities.ts';
@@ -266,7 +267,7 @@ export class MainWindow extends Adw.ApplicationWindow {
         // save with "Kein Manifest … zum Speichern vorhanden", and its only remedy is a terminal.
         // Someone who put the welcome off gets the setup banner instead of an assistant on every launch.
         const { welcome, firstRun, changesBooks } = appState();
-        if (welcome.due) this.presentWelcome();
+        if (welcome.due && mayRun('patch_user_settings')) this.presentWelcome();
         // A copy that is still empty waits for the main device; there is nothing to set up on it.
         else if (firstRun && !welcome.deferred && changesBooks) void this.presentSetup();
         // Dev/testing hook: STEUER_APP_SETUP_PAGE also opens the new-entity assistant on a workspace.
@@ -277,6 +278,7 @@ export class MainWindow extends Adw.ApplicationWindow {
     private installWelcomeActions(): void {
         const welcome = new Gio.SimpleAction({ name: 'welcome' });
         welcome.connect('activate', () => this.presentWelcome());
+        welcome.set_enabled(mayRun('patch_user_settings'));
         this.add_action(welcome);
 
         const own = new Gio.SimpleAction({ name: 'use-own-data' });
@@ -345,6 +347,7 @@ export class MainWindow extends Adw.ApplicationWindow {
      * process re-pointed at another workspace is how the two would get mixed.
      */
     private confirmSwitchMode(mode: 'demo' | 'own'): void {
+        if (!mayRun('patch_user_settings')) return;
         const dialog = new Adw.AlertDialog({
             heading: mode === 'demo' ? _('Switch to the demo?') : _('Switch to your own data?'),
             body:
@@ -450,6 +453,7 @@ export class MainWindow extends Adw.ApplicationWindow {
     /** `win.setup` — reachable from the menu too, for adding a further entity later. */
     private installSetupAction(): void {
         const action = new Gio.SimpleAction({ name: 'setup' });
+        action.set_enabled(mayRun('apply_entity_setup'));
         action.connect('activate', () => void this.presentSetup());
         this.add_action(action);
     }
@@ -528,7 +532,7 @@ export class MainWindow extends Adw.ApplicationWindow {
     /** Show the setup: for the first entity, or for one more. */
     private async presentSetup(): Promise<void> {
         // A second click while the first one still reads must not open a second one.
-        if (this.setupOpening) return;
+        if (this.setupOpening || !mayRun('apply_entity_setup')) return;
         this.setupOpening = true;
         try {
             const form = await reads.entitySetupForm();
@@ -886,7 +890,9 @@ export class MainWindow extends Adw.ApplicationWindow {
             this._banner.set_title(
                 markup(short ? _('Demo data') : _('Demo data – fictional examples, no real financial data')),
             );
-            this._banner.set_button_label(short ? _('My data') : _('Use my own data'));
+            this._banner.set_button_label(
+                mayRun('patch_user_settings') ? (short ? _('My data') : _('Use my own data')) : null,
+            );
             this.bannerAction = () => this.confirmSwitchMode('own');
             this._banner.set_revealed(true);
             return;
