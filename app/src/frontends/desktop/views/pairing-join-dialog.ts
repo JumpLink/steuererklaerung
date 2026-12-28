@@ -4,6 +4,7 @@ import Adw from '@girs/adw-1';
 import GObject from '@girs/gobject-2.0';
 import type Gtk from '@girs/gtk-4.0';
 
+import { can } from '../../../core/config/abilities.ts';
 import { runAction } from '../../../core/commands/catalog/run.ts';
 import { errorText } from '../error-text.ts';
 import { _, fmt } from '../i18n.ts';
@@ -20,6 +21,12 @@ export class BhPairingJoinDialog extends Adw.AlertDialog {
     /** Ask, and take the data over when the person says so. `onEnd` runs after that. */
     open(parent: Gtk.Widget, device: PairedDevice, onEnd: () => void): void {
         this.set_heading(fmt(_('Use the data of {device}?'), { device: device.name }));
+        if (can('serving')) {
+            const server = _('A server is always on, keeps older copies and passes the data on to your other devices.');
+            this.set_body(`${this.get_body()}\n\n${server}`);
+        } else {
+            this.remove_response('server');
+        }
         this.connect('response', (_dialog, role) => {
             if (role !== 'client' && role !== 'server') return;
             showToast(_('Backing up …'));

@@ -170,7 +170,7 @@ function writeWords(): Readonly<Record<string, string>> {
         save_est_person: _('Change the personal data for the income tax'),
         update_filing_event: _('Change a letter or event of a tax return'),
         upsert_kind: _('Save a child for the tax return'),
-        validate_filing_snapshot: _('Check a tax return on this computer'),
+        validate_filing_snapshot: _('Check a tax return on this device'),
         write_filing_xml: _('Save a tax return as a file'),
         write_pruefblatt: _('Save the check sheet of a tax return'),
 

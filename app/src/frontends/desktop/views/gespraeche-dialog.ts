@@ -57,7 +57,7 @@ export class BhGespraecheDialog extends Adw.Dialog {
         this._conversations.set_description(
             heads.length === 0
                 ? _('There are no conversations yet.')
-                : _('Stored only on this computer and in your backups.'),
+                : _('Stored only on this device and in your backups.'),
         );
         this.listRows.fill(
             heads.map((head) => {

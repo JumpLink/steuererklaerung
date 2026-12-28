@@ -49,6 +49,7 @@ export class BhWelcome extends Adw.Dialog {
                 Template,
                 InternalChildren: [
                     'nav',
+                    'data_row',
                     'demo_row',
                     'device_row',
                     'existing_row',
@@ -65,6 +66,7 @@ export class BhWelcome extends Adw.Dialog {
     }
 
     declare private _nav: Adw.NavigationView;
+    declare private _data_row: Adw.ActionRow;
     declare private _demo_row: Adw.ActionRow;
     declare private _device_row: Adw.ActionRow;
     declare private _existing_row: Adw.ActionRow;
@@ -98,6 +100,9 @@ export class BhWelcome extends Adw.Dialog {
         );
 
         this._device_row.set_visible(can('pairing'));
+        if (!can('folders')) {
+            this._data_row.set_subtitle(_('Configuration, transactions and receipts are kept in this app.'));
+        }
         // Where no folder can be opened, no file can be put there either.
         this._existing_row.set_visible(can('folders'));
         this._assistant_row.set_visible(assistantOffered());

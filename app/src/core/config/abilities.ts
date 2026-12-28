@@ -5,6 +5,8 @@
 export interface Abilities {
     /** Run the device node, so that another device can be paired. */
     pairing: boolean;
+    /** Stay on all the time and pass the data on to the other devices. */
+    serving: boolean;
     /** Show a folder of the file system and let the person choose one. */
     folders: boolean;
     /** Find the paper in a photo and read its text. */
@@ -15,7 +17,14 @@ export interface Abilities {
     actions: ReadonlySet<string> | null;
 }
 
-const all: Abilities = { pairing: true, folders: true, scanning: true, credentials: true, actions: null };
+const all: Abilities = {
+    pairing: true,
+    serving: true,
+    folders: true,
+    scanning: true,
+    credentials: true,
+    actions: null,
+};
 let present = all;
 
 /** Take away what is `false` in `limits`; without an argument everything is there again. */

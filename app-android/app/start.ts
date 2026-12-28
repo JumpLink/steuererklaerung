@@ -35,7 +35,7 @@ registerAdwaita();
 
 setAssistantOfferedOverride(false);
 // Android shows no app the folders of another.
-limitAbilities({ folders: false });
+limitAbilities({ folders: false, serving: false });
 
 provideDemo();
 if (loadUserSettings().preferredMode === "demo") process.env.STEUER_DEMO = "1";

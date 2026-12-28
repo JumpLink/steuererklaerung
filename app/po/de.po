@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eu.jumplink.Steuererklaerung\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/steuererklaerung/issues\n"
-"POT-Creation-Date: 2026-12-28 11:42+0100\n"
+"POT-Creation-Date: 2026-12-28 16:10+0100\n"
 "PO-Revision-Date: 2026-10-09 19:00+0200\n"
 "Last-Translator: Steuererklärung contributors\n"
 "Language-Team: German\n"
@@ -601,8 +601,8 @@ msgid "Save a child for the tax return"
 msgstr "Ein Kind für die Steuererklärung speichern"
 
 #: src/core/actions/assistant/tool-words.ts:173
-msgid "Check a tax return on this computer"
-msgstr "Eine Steuererklärung auf diesem Computer prüfen"
+msgid "Check a tax return on this device"
+msgstr "Eine Steuererklärung auf diesem Gerät prüfen"
 
 #: src/core/actions/assistant/tool-words.ts:174
 msgid "Save a tax return as a file"
@@ -6321,7 +6321,7 @@ msgstr "Übernommen ✓"
 #: src/frontends/desktop/views/eric-pin-dialog.blp:10
 #: src/frontends/desktop/views/freigabe-dialog.blp:11
 #: src/frontends/desktop/views/konto-trennen-dialog.blp:10
-#: src/frontends/desktop/views/pairing-join-dialog.blp:12
+#: src/frontends/desktop/views/pairing-join-dialog.blp:10
 #: src/frontends/desktop/views/rueckzahlung-extern-dialog.blp:11
 #: src/frontends/desktop/views/serie-korrigieren-dialog.blp:11
 #: src/frontends/desktop/views/vertrag-vorschlag-dialog.blp:48
@@ -8683,7 +8683,7 @@ msgstr "Scanner benutzen"
 
 #: src/frontends/desktop/views/beleg-scan-dialog.blp:62
 #: src/frontends/desktop/views/beleg-scan-dialog.blp:255
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:140
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:141
 msgid "Choose photos"
 msgstr "Fotos wählen"
 
@@ -8747,44 +8747,44 @@ msgstr "Seite entfernen"
 msgid "Add pages"
 msgstr "Seiten hinzufügen"
 
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:122
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:152
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:123
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:153
 msgid "The camera does not work"
 msgstr "Die Kamera funktioniert nicht"
 
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:139
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:140
 msgid "Photos"
 msgstr "Fotos"
 
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:162
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:163
 msgid "Scanning …"
 msgstr "Scanne …"
 
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:166
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:167
 msgid "Scanning … {number} done"
 msgstr "Scanne … {number} fertig"
 
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:171
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:172
 msgid "The scan did not work"
 msgstr "Der Scan hat nicht geklappt"
 
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:186
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:187
 msgid "Looking for the paper …"
 msgstr "Suche das Papier …"
 
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:197
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:198
 msgid "Not every photo could be added"
 msgstr "Nicht alle Fotos konnten hinzugefügt werden"
 
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:271
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:272
 msgid "Could not show the page"
 msgstr "Die Seite kann nicht angezeigt werden"
 
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:312
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:313
 msgid "Reading the text of page {number} of {count} …"
 msgstr "Lese den Text von Seite {number} von {count} …"
 
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:314
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:315
 #: src/frontends/desktop/views/kontakt-form-dialog.ts:95
 #: src/frontends/desktop/views/projekt-form-dialog.ts:131
 #: src/frontends/desktop/views/rechnung-form-dialog.ts:352
@@ -8792,23 +8792,23 @@ msgstr "Lese den Text von Seite {number} von {count} …"
 msgid "Saving …"
 msgstr "Speichere …"
 
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:316
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:317
 msgid "Scan {date}"
 msgstr "Scan {date}"
 
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:323
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:324
 msgid "The receipt could not be saved"
 msgstr "Der Beleg konnte nicht gespeichert werden"
 
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:329
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:330
 msgid "Discard this scan?"
 msgstr "Diesen Scan verwerfen?"
 
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:330
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:331
 msgid "The pages have not been saved yet."
 msgstr "Die Seiten sind noch nicht gespeichert."
 
-#: src/frontends/desktop/views/beleg-scan-dialog.ts:331
+#: src/frontends/desktop/views/beleg-scan-dialog.ts:332
 #: src/frontends/desktop/views/einstellungen/aenderung-row.blp:10
 #: src/frontends/desktop/views/einstellungen/geraete-group.ts:147
 #: src/frontends/desktop/views/rechnung-versand-dialog.ts:243
@@ -9016,7 +9016,7 @@ msgstr "Σ Jahr"
 msgid "Could not save"
 msgstr "Konnte nicht speichern"
 
-#: src/frontends/desktop/views/datei-oeffnen.ts:55
+#: src/frontends/desktop/views/datei-oeffnen.ts:56
 msgid "{what} saved"
 msgstr "{what} gespeichert"
 
@@ -10164,7 +10164,7 @@ msgid "Revoked"
 msgstr "Gesperrt"
 
 #: src/frontends/desktop/views/einstellungen/geraete-group.ts:217
-#: src/frontends/desktop/views/pairing-join-dialog.ts:28
+#: src/frontends/desktop/views/pairing-join-dialog.ts:35
 msgid "That did not work"
 msgstr "Das hat nicht geklappt"
 
@@ -11064,7 +11064,7 @@ msgid "Never"
 msgstr "Noch nie"
 
 #: src/frontends/desktop/views/einstellungen/sicherung-group.ts:88
-#: src/frontends/desktop/views/pairing-join-dialog.ts:25
+#: src/frontends/desktop/views/pairing-join-dialog.ts:32
 msgid "Backing up …"
 msgstr "Wird gesichert …"
 
@@ -12242,8 +12242,8 @@ msgid "There are no conversations yet."
 msgstr "Es gibt noch keine Gespräche."
 
 #: src/frontends/desktop/views/gespraeche-dialog.ts:60
-msgid "Stored only on this computer and in your backups."
-msgstr "Nur auf diesem Computer und in deinen Sicherungen gespeichert."
+msgid "Stored only on this device and in your backups."
+msgstr "Nur auf diesem Gerät und in deinen Sicherungen gespeichert."
 
 #: src/frontends/desktop/views/gespraeche-dialog.ts:78
 msgid "Delete this conversation?"
@@ -13036,7 +13036,7 @@ msgstr ""
 #: src/frontends/desktop/views/setup-assistant.blp:546
 #: src/frontends/desktop/views/setup-assistant.blp:627
 #: src/frontends/desktop/views/welcome.blp:88
-#: src/frontends/desktop/views/welcome.ts:105
+#: src/frontends/desktop/views/welcome.ts:110
 msgid "Next"
 msgstr "Weiter"
 
@@ -13098,10 +13098,8 @@ msgid "Product ID"
 msgstr "Produkt-ID"
 
 #: src/frontends/desktop/views/konto-fints-page.blp:60
-msgid ""
-"The PIN is stored in the local .env file — it never leaves this computer."
-msgstr ""
-"Die PIN landet in der lokalen .env-Datei — sie verlässt diesen Rechner nicht."
+msgid "The PIN is stored in the local .env file — it never leaves this device."
+msgstr "Die PIN landet in der lokalen .env-Datei — sie verlässt dieses Gerät nicht."
 
 #: src/frontends/desktop/views/konto-fints-page.blp:74
 msgid "Automatic sync and the connection test"
@@ -13212,10 +13210,8 @@ msgstr "Produktiv"
 #: src/frontends/desktop/views/konto-qonto-page.blp:53
 msgid ""
 "The credentials are stored in the local .env file — they never leave this "
-"computer."
-msgstr ""
-"Die Zugangsdaten landen in der lokalen .env-Datei — sie verlassen diesen "
-"Rechner nicht."
+"device."
+msgstr "Die Zugangsdaten landen in der lokalen .env-Datei — sie verlassen dieses Gerät nicht."
 
 #: src/frontends/desktop/views/konto-qonto-page.blp:67
 msgid "How often transactions and invoices are fetched"
@@ -13764,35 +13760,35 @@ msgstr "Koppeln"
 
 #: src/frontends/desktop/views/pairing-enter-dialog.ts:84
 msgid "The photo shows no code. Try again from closer up."
-msgstr "Auf dem Foto ist kein Code zu sehen. Versuch es noch einmal aus geringerem Abstand."
+msgstr ""
+"Auf dem Foto ist kein Code zu sehen. Versuch es noch einmal aus geringerem "
+"Abstand."
 
-#: src/frontends/desktop/views/pairing-join-dialog.blp:6
+#: src/frontends/desktop/views/pairing-join-dialog.blp:5
 msgid ""
 "This device then shows a copy of its data. What is here now is backed up "
-"first and then replaced.\n"
-"\n"
-"A server is always on, keeps older copies and passes the data on to your "
-"other devices."
-msgstr ""
-"Dieses Gerät zeigt dann eine Kopie von dessen Daten. Was jetzt hier ist, "
-"wird erst gesichert und dann ersetzt.\n"
-"\n"
-"Ein Server ist immer an, behält ältere Kopien und gibt die Daten an deine "
-"anderen Geräte weiter."
+"first and then replaced."
+msgstr "Dieses Gerät zeigt dann eine Kopie von dessen Daten. Was jetzt hier ist, wird erst gesichert und dann ersetzt."
 
-#: src/frontends/desktop/views/pairing-join-dialog.blp:13
+#: src/frontends/desktop/views/pairing-join-dialog.blp:11
 msgid "As a server"
 msgstr "Als Server"
 
-#: src/frontends/desktop/views/pairing-join-dialog.blp:14
+#: src/frontends/desktop/views/pairing-join-dialog.blp:12
 msgid "Use the data"
 msgstr "Daten übernehmen"
 
-#: src/frontends/desktop/views/pairing-join-dialog.ts:22
+#: src/frontends/desktop/views/pairing-join-dialog.ts:23
 msgid "Use the data of {device}?"
 msgstr "Daten von {device} übernehmen?"
 
-#: src/frontends/desktop/views/pairing-join-dialog.ts:27
+#: src/frontends/desktop/views/pairing-join-dialog.ts:25
+msgid ""
+"A server is always on, keeps older copies and passes the data on to your "
+"other devices."
+msgstr "Ein Server ist immer an, behält ältere Kopien und gibt die Daten an deine anderen Geräte weiter."
+
+#: src/frontends/desktop/views/pairing-join-dialog.ts:34
 msgid "Backed up. The data arrives in the background."
 msgstr "Gesichert. Die Daten kommen im Hintergrund an."
 
@@ -17088,8 +17084,8 @@ msgstr ""
 "deinen Bankbuchungen und Belegen vor."
 
 #: src/frontends/desktop/views/welcome.blp:42
-msgid "Your data stays on this computer"
-msgstr "Deine Daten bleiben auf diesem Rechner"
+msgid "Your data stays on this device"
+msgstr "Deine Daten bleiben auf diesem Gerät"
 
 #: src/frontends/desktop/views/welcome.blp:43
 msgid ""
@@ -17284,17 +17280,21 @@ msgstr "Den Assistenten benutzen"
 msgid "You connect an AI provider when you open it for the first time"
 msgstr "Einen KI-Anbieter verbindest du, wenn du ihn zum ersten Mal öffnest"
 
-#: src/frontends/desktop/views/welcome.ts:96
+#: src/frontends/desktop/views/welcome.ts:98
 msgid ""
 "A fictional business with sample transactions — nothing of yours is touched."
 msgstr ""
 "Ein erfundener Betrieb mit Beispielbuchungen — nichts von dir wird angefasst."
 
-#: src/frontends/desktop/views/welcome.ts:97
+#: src/frontends/desktop/views/welcome.ts:99
 msgid "This installation ships no demo data."
 msgstr "Diese Installation enthält keine Demo-Daten."
 
-#: src/frontends/desktop/views/welcome.ts:108
+#: src/frontends/desktop/views/welcome.ts:104
+msgid "Configuration, transactions and receipts are kept in this app."
+msgstr "Konfiguration, Buchungen und Belege liegen in dieser App."
+
+#: src/frontends/desktop/views/welcome.ts:113
 msgid ""
 "Ask questions about your bookings and documents in your own words, and let "
 "the assistant enter things for you. It is optional: without it, every "
@@ -17304,11 +17304,11 @@ msgstr ""
 "und lass den Assistenten Dinge für dich eintragen. Er ist freiwillig: Auch "
 "ohne ihn funktioniert die ganze App."
 
-#: src/frontends/desktop/views/welcome.ts:173
+#: src/frontends/desktop/views/welcome.ts:178
 msgid "Start the demo"
 msgstr "Demo starten"
 
-#: src/frontends/desktop/views/welcome.ts:173
+#: src/frontends/desktop/views/welcome.ts:178
 msgid "Set up my data"
 msgstr "Meine Daten einrichten"
 
