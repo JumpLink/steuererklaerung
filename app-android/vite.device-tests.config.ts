@@ -35,13 +35,17 @@ const testsInsteadOfApp: Plugin = {
   },
 };
 
-/** The test of the scan steps asks the desktop's file for what it computes with. */
-const scanFiles = ownFiles([[/desktop\/scan\/model-files\.ts$/, "app/scan/model-files.ts"]]);
+/** The test of the scan steps asks for the files it computes with. The desktop's workers would be built here too. */
+const phoneFiles = ownFiles([
+  [/desktop\/scan\/model-files\.ts$/, "app/scan/model-files.ts"],
+  [/desktop\/scan\/channel\.ts$/, "app/scan/channel.ts"],
+  [/desktop\/read\/channel\.ts$/, "app/platform/read-channel.ts"],
+]);
 
 const config = defineNativescriptConfig(
   { giRenderer: true, giReal: ["Gio", "GLib", "GioUnix"], aliases: nodeOnGio() },
   mergeConfig(sharedCore, {
-    plugins: [testsInsteadOfApp, scanFiles, blueprintPlugin({ template: { renderer: "adwaita-nativescript" } })],
+    plugins: [testsInsteadOfApp, phoneFiles, blueprintPlugin({ template: { renderer: "adwaita-nativescript" } })],
     ...(process.env.OUT ? { build: { outDir: process.env.OUT, emptyOutDir: true } } : {}),
   }) as never,
 );
