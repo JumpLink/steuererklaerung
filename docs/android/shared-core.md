@@ -9,7 +9,7 @@ The core runs. The sources of `app/src/core` and `packages/*` open the SQLite le
 overview and the tax forms, pair two devices over mutual TLS, exchange the books and encrypt the ELSTER
 PIN for the main device. 2679 of the desktop's 3342 tests run on the emulator, and all pass. The others
 are left out for a reason that [left-out.ts](../../app-android/device-tests/left-out.ts) names: no ERiC,
-no agents, no command line, no web server, no PDF output on a phone.
+no agents, no command line, no web server on a phone.
 
 What is not covered: a real phone, an ARM processor, a release build.
 
@@ -27,7 +27,7 @@ They are an app of their own beside the real one. A new test in `app/tests/test.
 unless a rule in `left-out.ts` matches it.
 
 The window is not part of them. `npm run test:start` (an emulator only: it removes the app first) starts the
-real app and goes from the welcome to the demo. The CI runs both.
+real app, goes from the welcome to the demo and saves a check sheet there. The CI runs both.
 
 ## How it is built
 
@@ -74,6 +74,7 @@ A few files of the window have a version for the phone. The list is `OWN` in
 |---|---|
 | read worker (`read/channel.ts`) | the same queries on the main thread; there is no worker with SQLite |
 | what is painted with Cairo (`widgets/drawing.ts`): charts, the corners of a scan | Android's canvas, with the same painting code |
+| the page of a PDF file, drawn with Cairo and Pango (`packages/invoice-pdf/src/sheet-cairo.ts`) | `PdfDocument` of Android (`platform/pdf-sheet.ts`, set in `shared-core.ts`); the layout is the same code, the letters are Roboto |
 | symbolic icons from the icon theme (`icons.ts`) | the same icons from `@gjsify/adwaita-icons`, collected at build time (`app-android/icons.ts`) |
 | restart into demo or own data (`restart.ts`) | the activity starts anew |
 | nightly backup in a process of its own (`background-backup.ts`) | in the app's process |

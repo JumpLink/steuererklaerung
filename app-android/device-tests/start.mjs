@@ -1,5 +1,6 @@
 /**
- * Starts the real app on an emulator and goes from the welcome to the demo, as a person does the first time:
+ * Starts the real app on an emulator, goes from the welcome to the demo, as a person does the first time, and
+ * saves a PDF file there:
  *
  *   npm run test:start
  *
@@ -16,6 +17,9 @@ const PATIENCE_MS = 90_000;
 /** What a person presses, and at the end what the demo shows. */
 const PRESS = ["Next", "Understood", "Try the demo"];
 const SHOWN = "Fischer & Weber GbR";
+/** Then to a check sheet, and through Android's own dialog. */
+const SAVE = ["Tax", "Forms", "Save check data sheet as PDF", "SAVE"];
+const SAVED = "/sdcard/Download/*pruefblatt*.pdf";
 const root = fileURLToPath(new URL("..", import.meta.url));
 
 function run(command, args, options = {}) {
@@ -26,15 +30,15 @@ function run(command, args, options = {}) {
 const adb = (...args) => run("adb", args, { stdio: ["ignore", "pipe", "ignore"] });
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-/** Every text on the screen with its middle; nothing while the screen still moves. */
+/** Every text on the screen, also of a button with only an icon, with its middle; nothing while the screen still moves. */
 function texts() {
   try {
     adb("shell", "rm -f /sdcard/window.xml; uiautomator dump /sdcard/window.xml");
     const nodes = adb("shell", "cat", "/sdcard/window.xml").matchAll(
-      /text="([^"]*)"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/g,
+      /text="([^"]*)"[^>]*?content-desc="([^"]*)"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/g,
     );
-    return [...nodes].map(([, text, left, top, right, bottom]) => ({
-      text: text.replaceAll("&amp;", "&"),
+    return [...nodes].map(([, text, description, left, top, right, bottom]) => ({
+      text: (text || description).replaceAll("&amp;", "&"),
       x: Math.round((Number(left) + Number(right)) / 2),
       y: Math.round((Number(top) + Number(bottom)) / 2),
     }));
@@ -67,11 +71,28 @@ spawnSync("adb", ["uninstall", APP]);
 adb("install", APK);
 adb("logcat", "-c");
 adb("shell", "am", "start", "-W", "-n", `${APP}/com.tns.NativeScriptActivity`);
-for (const label of PRESS) {
+
+async function press(label) {
   const { x, y } = await find(label);
   adb("shell", "input", "tap", String(x), String(y));
   // The page slides in, and a tap on the way hits what was there before.
   await sleep(1000);
 }
+
+/** What the saved file begins with, once there is something in it. */
+async function saved() {
+  for (const end = Date.now() + PATIENCE_MS; Date.now() < end; await sleep(500)) {
+    const begins = adb("shell", `head -c 5 ${SAVED} 2>/dev/null || true`);
+    if (begins) return begins;
+  }
+  throw new Error(`The file is empty. On the screen: ${texts().map(({ text }) => text).join(" | ")}`);
+}
+
+for (const label of PRESS) await press(label);
 await find(SHOWN);
 console.log("The app starts and shows the demo.");
+
+adb("shell", `rm -f ${SAVED}`);
+for (const label of SAVE) await press(label);
+if ((await saved()) !== "%PDF-") throw new Error("The saved check sheet is no PDF file.");
+console.log("A check sheet was saved as a PDF file.");

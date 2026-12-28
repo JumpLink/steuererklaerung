@@ -5,13 +5,9 @@
   "author": "Pascal Garber",
   "private": true,
   "type": "module",
-  "description": "Invoice PDF renderer for the self invoicing provider. Runtime-agnostic layout/model + a GJS (cairo/Pango) renderer; on Node the renderer is a stub (PDF rendering needs the GJS runtime). DIN 5008 layout, per-VAT-rate totals, SEPA GiroCode. Pure TypeScript.",
+  "description": "The PDF documents of the app: invoice (DIN 5008, totals per VAT rate, SEPA GiroCode), revenue listing and check sheet of a tax return. The layout is shared; the paper is cairo/Pango under GJS and Android's PdfDocument on a phone.",
   "exports": {
-    ".": {
-      "browser": "./src/index.gjs.ts",
-      "node": "./src/index.node.ts",
-      "default": "./src/index.node.ts"
-    }
+    ".": "./src/index.ts"
   },
   "scripts": {
     "check": "tsc --noEmit --project tsconfig.json"

@@ -48,7 +48,8 @@ export function saveFileViaDialog(widget: Gtk.Widget, filename: string, bytes: U
         try {
             const file = dialog.save_finish(chosen);
             if (!file) return;
-            const flags = Gio.FileCreateFlags.REPLACE_DESTINATION;
+            // The only mode the files of a phone know.
+            const flags = Gio.FileCreateFlags.NONE;
             file.replace_contents_bytes_async(new GLib.Bytes(bytes), null, false, flags, null, (_file, written) => {
                 try {
                     file.replace_contents_finish(written);

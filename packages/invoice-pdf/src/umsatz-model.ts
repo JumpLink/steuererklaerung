@@ -1,7 +1,7 @@
 /**
  * Runtime-agnostic model for the Umsatzaufstellung (revenue listing) PDF — a formal proof of an
  * entity's taxable turnover for a year, used e.g. as the Anlage to a Tourismusbeitrag declaration.
- * All fields are pre-formatted display strings (de-DE) so the GJS renderer (index.gjs.ts) stays
+ * All fields are pre-formatted display strings (de-DE) so the renderer (render-umsatz.ts) stays
  * pure drawing. The CLI builds this from its UmsatzReport; the renderer only lays it out.
  */
 

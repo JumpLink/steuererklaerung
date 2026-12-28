@@ -1,6 +1,11 @@
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
 import { describe, it, expect } from '@gjsify/unit';
 import {
     buildInvoicePdfModel,
+    fitted,
     paginateItems,
     itemColumns,
     pdfRenderingAvailable,
@@ -9,6 +14,8 @@ import {
     type PdfItemRow,
 } from '@steuererklaerung/invoice-pdf';
 import type { StoredInvoice } from '@steuererklaerung/store';
+
+const ONE_PIXEL = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGMwbXkCAAKPAZ6eDJeaAAAAAElFTkSuQmCC';
 
 function invoice(over: Partial<StoredInvoice> = {}): StoredInvoice {
     return {
@@ -175,14 +182,39 @@ export default async () => {
     });
 
     await describe('renderInvoicePdf', async () => {
-        await it('renders a PDF under GJS, or is unavailable on Node', async () => {
+        await it('renders a PDF, or says on Node that it cannot', async () => {
+            const model = buildInvoicePdfModel(invoice(), { epcPayload: 'BCD\n002\n1\nSCT\n' });
             if (!pdfRenderingAvailable()) {
-                await expect(renderInvoicePdf(buildInvoicePdfModel(invoice()))).rejects.toThrow();
+                await expect(renderInvoicePdf(model)).rejects.toThrow();
                 return;
             }
-            const bytes = await renderInvoicePdf(buildInvoicePdfModel(invoice(), { epcPayload: 'BCD\n002\n1\nSCT\n' }));
-            const magic = String.fromCharCode(bytes[0], bytes[1], bytes[2], bytes[3], bytes[4]);
-            expect(magic).toBe('%PDF-');
+            expect(new TextDecoder().decode((await renderInvoicePdf(model)).subarray(0, 5))).toBe('%PDF-');
+        });
+
+        await it('draws the logo, and leaves out one that is no picture', async () => {
+            if (!pdfRenderingAvailable()) return;
+            const dir = mkdtempSync(join(tmpdir(), 'steuer-logo-'));
+            const [logo, broken] = [join(dir, 'logo.png'), join(dir, 'broken.png')];
+            writeFileSync(logo, Buffer.from(ONE_PIXEL, 'base64'));
+            writeFileSync(broken, 'no picture');
+            const sizeWith = async (logoPath: string | null): Promise<number> =>
+                (await renderInvoicePdf(buildInvoicePdfModel(invoice(), { logoPath }))).length;
+            const plain = await sizeWith(null);
+            // The entry of the picture alone takes this much.
+            expect(await sizeWith(logo)).toBeGreaterThan(plain + 100);
+            expect(Math.abs((await sizeWith(broken)) - plain)).toBeLessThan(50);
+            rmSync(dir, { recursive: true });
+        });
+    });
+
+    await describe('a picture on the page', async () => {
+        const room = { x: 100, y: 10, width: 120, height: 60 };
+        await it('is made smaller to fit, and sits in the right corner', async () => {
+            expect(fitted(480, 120, room)).toStrictEqual({ x: 100, y: 10, width: 120, height: 30 });
+            expect(fitted(100, 120, room)).toStrictEqual({ x: 170, y: 10, width: 50, height: 60 });
+        });
+        await it('is never made larger', async () => {
+            expect(fitted(20, 10, room)).toStrictEqual({ x: 200, y: 10, width: 20, height: 10 });
         });
     });
 };
