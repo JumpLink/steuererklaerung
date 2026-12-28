@@ -3,7 +3,7 @@
  * one-pager (or few) of a tax return's key figures, so the user can review them before uploading
  * the ERiC XML to Mein ELSTER. Generic on purpose: the same layout renders the Feststellung, the
  * Anlage EÜR, the USt-Jahreserklärung, the GewSt and a USt-VA. All values are pre-formatted display
- * strings (de-DE) — the GJS renderer (index.gjs.ts) stays pure drawing; the CLI builds the model.
+ * strings (de-DE) — the renderer (render-steuerblatt.ts) stays pure drawing; the CLI builds the model.
  */
 
 /** One label/value line inside a section. */

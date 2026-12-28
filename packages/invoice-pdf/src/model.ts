@@ -2,7 +2,7 @@
  * Runtime-agnostic invoice-PDF model. {@link buildInvoicePdfModel} turns a StoredInvoice (plus
  * the resolved issuer/recipient and an optional prebuilt SEPA GiroCode payload) into a flat,
  * render-ready structure — no cairo/Pango here, so it is fully Node-testable. The GJS renderer
- * (index.gjs.ts) consumes this; the layout math lives in layout.ts.
+ * (render-invoice.ts) consumes this; the layout math lives in layout.ts.
  */
 
 import { computeInvoiceTotals } from '@steuererklaerung/store';

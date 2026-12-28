@@ -14,9 +14,13 @@ The goal: the same core and the same views, with the phone as a client of the ma
 on the phone and is tested there in CI, and the app opens the desktop's window with its views; how, is in
 [android/shared-core.md](android/shared-core.md).
 
-1. **Pairing and sync.** Join the main device by code or QR code, write offline, submit through the
-   main device. The device key goes into the Android keystore.
-2. **PDF files.** They are drawn with Cairo, which the phone does not have.
+Done: pairing by code or QR code, writing offline, submitting through the main device, the receipt scanner,
+PDF files. What is open:
+
+1. **Real phones.** So far everything ran in an emulator. Try the camera, pairing with it, and the PIN dialog.
+2. **A gjsify release** with the fixes for dialogs and the keyboard. Without it, tapping beside a question runs
+   its action, so no version of the app may be published before.
+3. **A first release**: signing, F-Droid or Play Store, the listing.
 
 ## 2. The web version on the shared code
 

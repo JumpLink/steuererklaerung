@@ -79,6 +79,7 @@ export const sharedCore: UserConfig = {
   define: { "process.env": "globalThis.process.env", "globalThis.process.env": "globalThis.process.env" },
   plugins: [
     unicodeClasses(),
+    ownFiles([[/packages\/invoice-pdf\/src\/sheet-cairo\.ts$/, "app/platform/pdf-sheet.ts"]]),
     {
       name: "steuer:drawing",
       enforce: "pre",

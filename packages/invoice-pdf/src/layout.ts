@@ -1,7 +1,7 @@
 /**
  * DIN 5008 (Form B) page geometry + item-table pagination. Pure and Node-testable: pagination
- * takes an injected `measure` callback (text → height in points), so the GJS renderer can plug in
- * a PangoLayout-backed measurer while tests use a fake one. All units are PDF points (1 pt = 1/72
+ * takes an injected `measure` callback (text → height in points), so the renderer plugs in
+ * the measure of its sheet while tests use a fake one. All units are PDF points (1 pt = 1/72
  * inch); A4 = 595.28 × 841.89 pt.
  */
 
@@ -70,7 +70,7 @@ export function itemColumns(): { key: keyof PdfItemRow | 'x'; x: number; width: 
     const qtyW = 60;
     const priceW = 78;
     const vatW = 48;
-    const netW = 78;
+    const netW = 88;
     const titleW = w - posW - qtyW - priceW - vatW - netW;
     let x = 0;
     const col = (width: number, align: 'left' | 'right', key: keyof PdfItemRow | 'x') => {
