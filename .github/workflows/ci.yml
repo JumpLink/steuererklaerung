@@ -317,7 +317,7 @@ jobs:
           pango cairo gtk4 libadwaita glib2
           mutter dbus-daemon libglvnd-gles libglvnd-egl mesa-dri-drivers
           adwaita-icon-theme adwaita-sans-fonts google-noto-sans-fonts
-          glibc-langpack-de
+          glibc-langpack-de gettext
 
       - uses: actions/checkout@v4
 
@@ -343,7 +343,7 @@ jobs:
         run: gjsify install --immutable
 
       - name: Build the app bundle
-        run: cd app && gjsify run build:app
+        run: cd app && gjsify run i18n:compile && gjsify run build:app
 
       - name: Responsive check at 360, 481, 768 and 1280 px, then the page switches
         working-directory: app
