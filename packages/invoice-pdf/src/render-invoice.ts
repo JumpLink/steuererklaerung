@@ -16,7 +16,7 @@ export async function renderInvoicePdf(model: InvoicePdfModel): Promise<Uint8Arr
     const sheet = newSheet(PAGE_WIDTH, PAGE_HEIGHT);
     const qr = model.qrPayload ? await qrMatrix(model.qrPayload) : null;
 
-    const firstBodyTop = LAYOUT.addressTop + LAYOUT.addressHeight + 30 + (model.intro ? 40 : 0) + 22;
+    const firstBodyTop = LAYOUT.addressTop + LAYOUT.addressHeight + 30 + (model.intro ? 40 : 10) + 22;
     const contBodyTop = LAYOUT.marginTop + 22;
     const pages = paginateItems(model.items, {
         firstBodyTop,
