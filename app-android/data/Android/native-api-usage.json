@@ -120,6 +120,13 @@
     "java.math:BigDecimal",
     "java.text:Normalizer",
     "java.text:Normalizer.Form",
-    "java.util:Date"
+    "java.util:Date",
+    "java.util.zip:GZIPInputStream",
+    "java.io:*",
+    "android.app:Activity",
+    "android.content.pm:PackageManager",
+    "android.media:ExifInterface",
+    "android.provider:MediaStore",
+    "androidx.core.content:FileProvider"
   ]
 }

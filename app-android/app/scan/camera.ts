@@ -39,19 +39,27 @@ function visit(intent: any): Promise<boolean> {
   });
 }
 
-async function takePhoto(): Promise<Uint8Array | null> {
-  const { Intent } = android.content;
-  const { MediaStore } = android.provider;
-  // `shared_paths.xml` opens this folder, and nothing else of the cache, to the camera app.
+/** Where the camera app puts its photo. `shared_paths.xml` opens this folder to it, and nothing else of the cache. */
+export function photoFile(): any {
   const folder = new java.io.File(context().getCacheDir(), "scan");
   folder.mkdirs();
-  const file = java.io.File.createTempFile("camera", ".jpg", folder);
+  return java.io.File.createTempFile("camera", ".jpg", folder);
+}
+
+export function photoRequest(file: any): any {
+  const { Intent } = android.content;
+  const { MediaStore } = android.provider;
+  const authority = `${context().getPackageName()}.provider`;
+  const intent = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
+  intent.putExtra(MediaStore.EXTRA_OUTPUT, androidx.core.content.FileProvider.getUriForFile(context(), authority, file));
+  intent.addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+  return intent;
+}
+
+async function takePhoto(): Promise<Uint8Array | null> {
+  const file = photoFile();
   try {
-    const authority = `${context().getPackageName()}.provider`;
-    const intent = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
-    intent.putExtra(MediaStore.EXTRA_OUTPUT, androidx.core.content.FileProvider.getUriForFile(context(), authority, file));
-    intent.addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
-    return (await visit(intent)) && file.length() > 0 ? readAll(new java.io.FileInputStream(file)) : null;
+    return (await visit(photoRequest(file))) && file.length() > 0 ? readAll(new java.io.FileInputStream(file)) : null;
   } finally {
     file.delete();
   }

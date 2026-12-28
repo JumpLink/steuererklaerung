@@ -5,6 +5,7 @@ import type { FinishedPage, OpenedPhoto } from "../../app/src/frontends/desktop/
 import type { Reply } from "../../app/src/frontends/desktop/worker/reply.ts";
 import { WHOLE } from "../../packages/scan/src/corners.ts";
 import { blank, type Pixels } from "../../packages/scan/src/pixels.ts";
+import { hasCamera, photoFile, photoRequest } from "../app/scan/camera";
 import { scanChannel } from "../app/scan/channel";
 import { decode, encode } from "../app/scan/pictures";
 
@@ -55,6 +56,16 @@ export default async () => {
       } finally {
         close();
       }
+    });
+
+    await it("can ask the camera app for a photo", () => {
+      expect(typeof hasCamera()).toBe("boolean");
+      const file = photoFile();
+      const request = photoRequest(file);
+      expect(String(request.getAction())).toBe("android.media.action.IMAGE_CAPTURE");
+      const place = String(request.getExtras().get("output"));
+      expect(place.startsWith("content://") && place.endsWith(file.getName())).toBe(true);
+      file.delete();
     });
 
     await it("says what is wrong with a photo", async () => {
