@@ -8,7 +8,8 @@
   "description": "From the photo of a receipt to a readable page: find the paper, straighten it, even out shadows, read the text, put the pages into one PDF. Works on plain pixels and runs offline, on Node + GJS via gjsify; the platform only decodes and encodes the pictures.",
   "sideEffects": false,
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./qr": "./src/qr.ts"
   },
   "scripts": {
     "check": "tsc --noEmit --project tsconfig.json"
@@ -17,9 +18,10 @@
     "src"
   ],
   "dependencies": {
+    "@tesseract.js-data/deu": "1.0.0",
+    "jsqr": "1.4.0",
     "scanic": "2.0.0",
     "scanic-ml": "0.3.0",
-    "tesseract.js-core": "6.1.2",
-    "@tesseract.js-data/deu": "1.0.0"
+    "tesseract.js-core": "6.1.2"
   }
 }

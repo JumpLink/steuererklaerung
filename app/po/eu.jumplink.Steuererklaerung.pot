@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eu.jumplink.Steuererklaerung\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/steuererklaerung/issues\n"
-"POT-Creation-Date: 2026-12-27 05:20+0100\n"
+"POT-Creation-Date: 2026-12-27 21:54+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -6587,20 +6587,20 @@ msgstr ""
 msgid "{n} d ago"
 msgstr ""
 
-#: src/frontends/desktop/scan/camera.ts:150
+#: src/frontends/desktop/scan/camera.ts:151
 msgid "This system lacks a part of GStreamer that the camera needs."
 msgstr ""
 
-#: src/frontends/desktop/scan/camera.ts:174
-#: src/frontends/desktop/scan/camera.ts:202
+#: src/frontends/desktop/scan/camera.ts:175
+#: src/frontends/desktop/scan/camera.ts:203
 msgid "The camera cannot be shown."
 msgstr ""
 
-#: src/frontends/desktop/scan/camera.ts:199
+#: src/frontends/desktop/scan/camera.ts:200
 msgid "No camera was found."
 msgstr ""
 
-#: src/frontends/desktop/scan/camera.ts:223
+#: src/frontends/desktop/scan/camera.ts:224
 msgid "The camera gave no picture yet. Try again."
 msgstr ""
 
@@ -12851,7 +12851,7 @@ msgid "Customer missing"
 msgstr ""
 
 #: src/frontends/desktop/views/pairing-code-dialog.blp:5
-#: src/frontends/desktop/views/pairing-enter-dialog.blp:27
+#: src/frontends/desktop/views/pairing-enter-dialog.blp:28
 msgid "Pairing code"
 msgstr ""
 
@@ -12876,7 +12876,7 @@ msgid "The code has expired. Close this and show a new one."
 msgstr ""
 
 #: src/frontends/desktop/views/pairing-code-dialog.ts:64
-#: src/frontends/desktop/views/pairing-enter-dialog.ts:56
+#: src/frontends/desktop/views/pairing-enter-dialog.ts:97
 msgid "Paired with {device}"
 msgstr ""
 
@@ -12894,13 +12894,17 @@ msgstr ""
 msgid "Enter a pairing code"
 msgstr ""
 
-#: src/frontends/desktop/views/pairing-enter-dialog.blp:23
+#: src/frontends/desktop/views/pairing-enter-dialog.blp:24
 msgid ""
 "On the other device open Settings → Devices and show a pairing code. On a "
 "server run “steuer serve --pair”."
 msgstr ""
 
-#: src/frontends/desktop/views/pairing-enter-dialog.blp:44
+#: src/frontends/desktop/views/pairing-enter-dialog.blp:34
+msgid "Scan the code with the camera"
+msgstr ""
+
+#: src/frontends/desktop/views/pairing-enter-dialog.blp:51
 msgid "Pair"
 msgstr ""
 

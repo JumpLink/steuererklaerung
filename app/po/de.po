@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eu.jumplink.Steuererklaerung\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/steuererklaerung/issues\n"
-"POT-Creation-Date: 2026-12-27 05:20+0100\n"
+"POT-Creation-Date: 2026-12-27 21:54+0100\n"
 "PO-Revision-Date: 2026-10-09 19:00+0200\n"
 "Last-Translator: Steuererklärung contributors\n"
 "Language-Team: German\n"
@@ -7319,21 +7319,21 @@ msgstr "vor {n} Std."
 msgid "{n} d ago"
 msgstr "vor {n} Tg."
 
-#: src/frontends/desktop/scan/camera.ts:150
+#: src/frontends/desktop/scan/camera.ts:151
 msgid "This system lacks a part of GStreamer that the camera needs."
 msgstr ""
 "Auf diesem System fehlt ein Teil von GStreamer, den die Kamera braucht."
 
-#: src/frontends/desktop/scan/camera.ts:174
-#: src/frontends/desktop/scan/camera.ts:202
+#: src/frontends/desktop/scan/camera.ts:175
+#: src/frontends/desktop/scan/camera.ts:203
 msgid "The camera cannot be shown."
 msgstr "Das Kamerabild kann nicht angezeigt werden."
 
-#: src/frontends/desktop/scan/camera.ts:199
+#: src/frontends/desktop/scan/camera.ts:200
 msgid "No camera was found."
 msgstr "Keine Kamera gefunden."
 
-#: src/frontends/desktop/scan/camera.ts:223
+#: src/frontends/desktop/scan/camera.ts:224
 msgid "The camera gave no picture yet. Try again."
 msgstr "Die Kamera hat noch kein Bild geliefert. Versuch es noch einmal."
 
@@ -13886,7 +13886,7 @@ msgid "Customer missing"
 msgstr "Kunde fehlt"
 
 #: src/frontends/desktop/views/pairing-code-dialog.blp:5
-#: src/frontends/desktop/views/pairing-enter-dialog.blp:27
+#: src/frontends/desktop/views/pairing-enter-dialog.blp:28
 msgid "Pairing code"
 msgstr "Kopplungscode"
 
@@ -13913,7 +13913,7 @@ msgstr ""
 "anzeigen."
 
 #: src/frontends/desktop/views/pairing-code-dialog.ts:64
-#: src/frontends/desktop/views/pairing-enter-dialog.ts:56
+#: src/frontends/desktop/views/pairing-enter-dialog.ts:97
 msgid "Paired with {device}"
 msgstr "Mit {device} gekoppelt"
 
@@ -13933,7 +13933,7 @@ msgstr "Kopiert"
 msgid "Enter a pairing code"
 msgstr "Kopplungscode eingeben"
 
-#: src/frontends/desktop/views/pairing-enter-dialog.blp:23
+#: src/frontends/desktop/views/pairing-enter-dialog.blp:24
 msgid ""
 "On the other device open Settings → Devices and show a pairing code. On a "
 "server run “steuer serve --pair”."
@@ -13941,7 +13941,11 @@ msgstr ""
 "Öffne auf dem anderen Gerät Einstellungen → Geräte und lass einen "
 "Kopplungscode anzeigen. Auf einem Server: „steuer serve --pair“."
 
-#: src/frontends/desktop/views/pairing-enter-dialog.blp:44
+#: src/frontends/desktop/views/pairing-enter-dialog.blp:34
+msgid "Scan the code with the camera"
+msgstr "Code mit der Kamera lesen"
+
+#: src/frontends/desktop/views/pairing-enter-dialog.blp:51
 msgid "Pair"
 msgstr "Koppeln"
 

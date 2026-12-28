@@ -11,6 +11,7 @@ import type Gdk from '@girs/gdk-4.0';
 import Gio from '@girs/gio-2.0';
 import GLib from '@girs/glib-2.0';
 import type GstNamespace from '@girs/gst-1.0';
+import type { Pixels } from '@steuererklaerung/scan';
 
 import { _ } from '../i18n.ts';
 
@@ -216,12 +217,30 @@ export class Camera {
 
     /** The picture that is shown now, as a JPEG. */
     takePhoto(): Uint8Array {
-        const sample = (this.sink as unknown as { last_sample: GstNamespace.Sample | null }).last_sample;
+        const sample = this.sample;
         const jpeg = this.gst.Caps.from_string('image/jpeg')!;
         const photo = sample && this.video.video_convert_sample(sample, jpeg, PHOTO_TIMEOUT);
         const buffer = photo?.get_buffer();
         if (!buffer) throw new Error(_('The camera gave no picture yet. Try again.'));
         return Uint8Array.from(buffer.extract_dup(0, buffer.get_size()));
+    }
+
+    /** The picture that is shown now as pixels, no side longer than `longest`. Null before the first one. */
+    frame(longest: number): Pixels | null {
+        const sample = this.sample;
+        const size = sample?.get_caps()?.get_structure(0);
+        if (!sample || !size) return null;
+        const [[, fullWidth], [, fullHeight]] = [size.get_int('width'), size.get_int('height')];
+        const factor = Math.min(1, longest / Math.max(fullWidth, fullHeight));
+        const [width, height] = [fullWidth, fullHeight].map((side) => Math.round(side * factor));
+        const caps = this.gst.Caps.from_string(`video/x-raw, format=RGBA, width=${width}, height=${height}`)!;
+        const buffer = this.video.video_convert_sample(sample, caps, PHOTO_TIMEOUT)?.get_buffer();
+        if (!buffer) return null;
+        return { width, height, data: Uint8ClampedArray.from(buffer.extract_dup(0, buffer.get_size())) };
+    }
+
+    private get sample(): GstNamespace.Sample | null {
+        return (this.sink as unknown as { last_sample: GstNamespace.Sample | null }).last_sample;
     }
 
     /** Switch the camera off. */
