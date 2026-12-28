@@ -28,6 +28,8 @@ const processors: Record<string, string> = { "arm64-v8a": "arm64", x86_64: "x64"
 
 const known = (globalThis as { process?: Partial<NodeJS.Process> }).process ?? {};
 const shell: Record<string, unknown> = {
+  // First: gjsify's own small `process` says that the app works in `/`, where it may write nothing.
+  ...known,
   argv: ["steuer"],
   platform: "android",
   arch: processors[android.os.Build.SUPPORTED_ABIS[0]] ?? "arm64",
@@ -41,7 +43,6 @@ const shell: Record<string, unknown> = {
   umask: () => 0,
   nextTick: (work: (...args: unknown[]) => void, ...args: unknown[]) => queueMicrotask(() => work(...args)),
   hrtime: Object.assign(() => [0, 0], { bigint: () => BigInt(Date.now()) * 1_000_000n }),
-  ...known,
   env: Object.assign(known.env ?? {}, environment),
 };
 Object.defineProperty(globalThis, "process", { value: shell, configurable: true, writable: true });

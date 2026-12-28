@@ -166,9 +166,9 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      # The locale option of vite-plugin-gjsify compiles app/po to .mo assets with msgfmt.
-      - name: Install gettext
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq gettext
+      # The build compiles app/po with msgfmt and the icons with glib-compile-resources.
+      - name: Install gettext and GLib's tools
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq gettext libglib2.0-dev
 
       - name: Cache gjsify tarball store
         uses: actions/cache@v4
