@@ -461,9 +461,11 @@ async function runExternal(
     }
 
     const status = action.rejection?.(answer) ? 'rejected' : 'accepted';
+    // The action may have made this device a copy (`join_device`): the journal here is the main device's now.
+    const trail = action.onCopy === 'here' && !mayChangeBooks() ? noJournal : journal;
     try {
         const entry = journalEntry(envelope, device, origin, status, action.journalAnswer?.(answer) ?? answer, now());
-        const stored = withLedger(dbPath, (db) => journal.append(db, entry, now().toISOString()));
+        const stored = withLedger(dbPath, (db) => trail.append(db, entry, now().toISOString()));
         return { answer, entry: { seq: stored.seq, id: stored.id, status: stored.status }, replayed: false };
     } catch (journalErr) {
         console.error(`[commands] the journal row for ${envelope.id} was not written: ${messageOf(journalErr)}`);

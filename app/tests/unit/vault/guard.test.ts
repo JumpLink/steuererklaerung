@@ -99,6 +99,16 @@ export default async () => {
             expect(journal()).toBe(1);
         });
 
+        await it('joins a main device without a word about the journal it no longer keeps', async () => {
+            const join = { ...action('here'), effects: 'external' as const, run: follow };
+            const said: unknown[] = [];
+            const real = console.error;
+            console.error = (...args: unknown[]) => void said.push(args);
+            await runAction('probe', {}, { origin: 'cli', action: join }).finally(() => (console.error = real));
+            expect(said).toStrictEqual([]);
+            expect(journal()).toBe(0);
+        });
+
         await it('refuses a writer that goes past the commands, but still reads', async () => {
             follow();
             const db = openLedger(join(dir, 'ledger.db'));
