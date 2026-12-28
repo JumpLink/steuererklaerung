@@ -27,6 +27,7 @@ import {
     explainerPlacement,
     headerActionPlan,
     kpiBlockMode,
+    HALF_PHONE,
     kpiColumns,
     middleEllipsis,
     navBadgeCounts,
@@ -55,23 +56,29 @@ export default async () => {
 
     await describe('phone-rules: kpiColumns', async () => {
         await it('leaves a wide window at its own maximum', async () => {
-            expect(columns(kpiColumns(5, false, 4))).toBe('1-4');
-            expect(columns(kpiColumns(1, false, 3))).toBe('1-3');
+            expect(columns(kpiColumns(5, false, 4, 150))).toBe('1-4');
+            expect(columns(kpiColumns(1, false, 3, 150))).toBe('1-3');
         });
 
         await it('puts several cards two-up on a phone', async () => {
-            expect(columns(kpiColumns(5, true, 4))).toBe('2-2');
-            expect(columns(kpiColumns(2, true, 4))).toBe('2-2');
+            expect(columns(kpiColumns(5, true, 4, 150))).toBe('2-2');
+            expect(columns(kpiColumns(2, true, 4, 150))).toBe('2-2');
         });
 
         await it('gives a lone card the full width', async () => {
-            expect(columns(kpiColumns(1, true, 4))).toBe('1-1');
-            expect(columns(kpiColumns(0, true, 4))).toBe('1-1');
+            expect(columns(kpiColumns(1, true, 4, 150))).toBe('1-1');
+            expect(columns(kpiColumns(0, true, 4, 150))).toBe('1-1');
+        });
+
+        await it('gives every card the full width when a number does not fit into half of it', async () => {
+            expect(columns(kpiColumns(4, true, 4, HALF_PHONE))).toBe('2-2');
+            expect(columns(kpiColumns(4, true, 4, HALF_PHONE + 1))).toBe('1-1');
+            expect(columns(kpiColumns(4, false, 4, HALF_PHONE + 1))).toBe('1-4');
         });
 
         await it('treats two-up as a ceiling, not just a floor', async () => {
             // A flow box left at max 4 fits three narrow cards at 360 px and makes none readable.
-            expect(kpiColumns(4, true, 4).max).toBe(2);
+            expect(kpiColumns(4, true, 4, 150).max).toBe(2);
         });
     });
 
