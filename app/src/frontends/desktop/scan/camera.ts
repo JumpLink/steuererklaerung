@@ -30,6 +30,17 @@ interface GstVideo {
     video_convert_sample(from: GstNamespace.Sample, to: GstNamespace.Caps, timeout: number): GstNamespace.Sample | null;
 }
 
+/** On a phone another app takes the photo. */
+export interface CameraApp {
+    /** One photo as a JPEG. Null when the person came back without one. */
+    takePhoto(): Promise<Uint8Array | null>;
+    /** One photo as pixels, no side longer than `longest`. */
+    takePixels(longest: number): Promise<Pixels | null>;
+}
+
+/** Where there is one, it is used instead of {@link Camera}: a computer has none. */
+export const cameraApp: CameraApp | null = null as CameraApp | null;
+
 /** `STEUER_APP_CAMERA=<GStreamer source>` (dev/testing hook): a test picture instead of a camera. */
 const testSource = (): string | undefined => process.env.STEUER_APP_CAMERA;
 

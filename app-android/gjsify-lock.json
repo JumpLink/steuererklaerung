@@ -42,8 +42,6 @@
     "@gjsify/webcrypto@^0.66.4",
     "@gjsify/zlib@^0.66.4",
     "@nativescript/core@9.1.0-alpha.11",
-    "scanic@2.0.0",
-    "scanic-ml@0.3.0",
     "@gjsify/nativescript-vite@^0.66.4",
     "@gjsify/vite-plugin-blueprint@^0.66.4",
     "@nativescript/android@9.1.1",
@@ -8378,16 +8376,6 @@
       "version": "1.6.1",
       "resolved": "https://registry.npmjs.org/sax/-/sax-1.6.1.tgz",
       "integrity": "sha512-42tBVwLWnaQvW5zc4HbZrTuWccECCZfBi92FDuwtqxasH+JbPB3/FOKb1m222K42R4WxuxzzMsTswfzgtSu64Q=="
-    },
-    "node_modules/scanic": {
-      "version": "2.0.0",
-      "resolved": "https://registry.npmjs.org/scanic/-/scanic-2.0.0.tgz",
-      "integrity": "sha512-pO9P7qam+jDyu7pyyrWiT2IAqLHn9C0SZy2qZ8tTBSfoqrJAzr0hAyV8BYlMuJFQY8HWO3OyCFbd3aipGkwBjw=="
-    },
-    "node_modules/scanic-ml": {
-      "version": "0.3.0",
-      "resolved": "https://registry.npmjs.org/scanic-ml/-/scanic-ml-0.3.0.tgz",
-      "integrity": "sha512-p93nxwG1HLV0Be9awm7qsBMD5neTSBvA3UIk+hr7n6M872hIyj/w8OoILcX72DRBFOy0Nn3cePwZ720CUu0ohQ=="
     },
     "node_modules/semver": {
       "version": "7.7.3",

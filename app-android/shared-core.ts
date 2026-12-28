@@ -3,8 +3,9 @@
  * where its imports lead on a phone. The runtime side is `app/platform`.
  */
 import { readFileSync } from "node:fs";
+import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import type { UserConfig } from "vite";
+import type { Plugin, UserConfig } from "vite";
 
 import { unicodeClasses } from "./unicode-classes.ts";
 
@@ -93,12 +94,49 @@ export const sharedCore: UserConfig = {
       "@anthropic-ai/claude-agent-sdk": without("agents"),
       "@lotsman/core": without("agents"),
       "fast-xml-parser": here("../node_modules/fast-xml-parser/src/fxp.js"),
-      scanic: here("node_modules/scanic/dist/scanic.js"),
+      scanic: here("../node_modules/scanic/dist/scanic.js"),
     },
   },
   // What `without/` leaves out is `undefined` where a module only names it.
   build: { rolldownOptions: { shimMissingExports: true } },
 };
+
+/** Files of the desktop, by their path, that the phone has a version of its own of. */
+export function ownFiles(list: [RegExp, string][]): Plugin {
+  return {
+    name: "steuer:own-files",
+    enforce: "pre",
+    resolveId(id, importer) {
+      if (!id.startsWith(".") || !importer) return undefined;
+      const file = resolve(dirname(importer.split("?")[0]), id);
+      const own = list.find(([path]) => path.test(file));
+      return own && here(own[1]);
+    },
+  };
+}
+
+/**
+ * A worker of NativeScript has no GObject engine, and a module that asks for GLib keeps it from starting.
+ * Tesseract names Node's files for a path it does not take here: in a worker they are empty.
+ */
+const noNodeInWorkers: Plugin = {
+  name: "steuer:no-node-in-workers",
+  enforce: "pre",
+  resolveId: (id) => (/\/node_modules\/@gjsify\/|^node:|^(fs|path|crypto|url|module|worker_threads)$/.test(id) ? "\0not-in-a-worker" : undefined),
+  load: (id) => (id === "\0not-in-a-worker" ? "export default {};" : undefined),
+  generateBundle(_options, bundle) {
+    for (const chunk of Object.values(bundle)) {
+      const missing = chunk.type === "chunk" ? chunk.imports : [];
+      if (missing.length > 0) this.error(`The worker asks for ${missing.join(", ")}, which it does not have.`);
+    }
+  },
+};
+
+export function plainWorkers(config: UserConfig): UserConfig {
+  const plugins = config.worker?.plugins;
+  config.worker = { ...config.worker, plugins: () => [noNodeInWorkers, ...(plugins?.() ?? [])] };
+  return config;
+}
 
 /** One file: split into chunks, modules of the core run before `app/platform` has set anything up. */
 export function inOneFile(config: UserConfig): UserConfig {

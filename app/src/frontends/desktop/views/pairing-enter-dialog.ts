@@ -4,14 +4,19 @@ import Adw from '@girs/adw-1';
 import GObject from '@girs/gobject-2.0';
 import type Gtk from '@girs/gtk-4.0';
 
+import { readQrCode } from '@steuererklaerung/scan/qr';
+
 import { runAction } from '../../../core/commands/catalog/run.ts';
 import { errorText } from '../error-text.ts';
 import { _, fmt } from '../i18n.ts';
-import { hasCamera } from '../scan/camera.ts';
+import { cameraApp, hasCamera } from '../scan/camera.ts';
 import { showToast } from '../toast.ts';
 import type { BhScanCameraPage } from './scan-camera-page.ts';
 import './scan-camera-page.ts';
 import Template from './pairing-enter-dialog.blp?template';
+
+/** How large a photo is searched for the code. The code seldom fills it. */
+const PHOTO_SIZE = 1600;
 
 export interface PairedDevice {
     id: string;
@@ -67,9 +72,19 @@ export class BhPairingEnterDialog extends Adw.Dialog {
         this._pair_button.set_sensitive(!this.busy && this.code !== '');
     }
 
-    private _onCamera(): void {
-        this._pages.set_visible_child(this._camera_page);
-        void this._camera_page.start();
+    private async _onCamera(): Promise<void> {
+        if (!cameraApp) {
+            this._pages.set_visible_child(this._camera_page);
+            return this._camera_page.start();
+        }
+        try {
+            const photo = await cameraApp.takePixels(PHOTO_SIZE);
+            const code = photo && readQrCode(photo);
+            if (code) this.onScanned(code);
+            else if (photo) this.showEntry(_('The photo shows no code. Try again from closer up.'));
+        } catch (err) {
+            this.showEntry(errorText(err));
+        }
     }
 
     private onScanned(text: string): void {

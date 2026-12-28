@@ -73,11 +73,12 @@ A few files of the window have a version for the phone. The list is `OWN` in
 | Desktop | On the phone |
 |---|---|
 | read worker (`read/channel.ts`) | the same queries on the main thread; there is no worker with SQLite |
-| charts on Cairo (`widgets/chart.ts`) | Android's canvas; both use `paintChart` of `packages/charts` |
+| what is painted with Cairo (`widgets/drawing.ts`): charts, the corners of a scan | Android's canvas, with the same painting code |
 | symbolic icons from the icon theme (`icons.ts`) | the same icons from `@gjsify/adwaita-icons`, collected at build time (`app-android/icons.ts`) |
 | restart into demo or own data (`restart.ts`) | the activity starts anew |
 | nightly backup in a process of its own (`background-backup.ts`) | in the app's process |
-| scan dialog, camera (`scan/`) | not there yet: "One scanner" in the [plan](../plan.md) |
+| camera (`scan/camera.ts`) | the camera app of the phone takes the photo, for a receipt and for a pairing code; that needs no permission |
+| scan worker (`scan/channel.ts`) | a worker of NativeScript with the same steps (`scan/api.ts`), Android's picture decoders and its own way to send bytes (`app-android/app/scan`) |
 | assistant panel (`lotsman-panel.ts`) | not offered (`start.ts`); an agent needs a program on the device |
 | device node, a process of its own (`device-node.ts`) | in the app's process, so other devices reach the phone only while the app is open |
 | device keys, a file only its owner reads | the file is sealed with a key in the Android keystore (`platform/device-keys.ts`) |
@@ -93,6 +94,7 @@ Rules that hold for the window's code because it runs on the phone too:
   (`_context`, `_onLoaded`, `parent`). Nothing reports the clash.
 - The demo data is copied out of `app/demo` before a build (`npm run sync:demo`), and once more into the
   app's documents at the start, because an update replaces the app's files.
+- A worker of NativeScript has no GObject engine: a module in it that imports GLib keeps it from starting, and
+  nothing says so. `plainWorkers` (`app-android/shared-core.ts`) stops the build instead.
 
-Until then the phone cannot scan or fill the inbox: the parts for it are in `app-android/app/scan`, `data`
-and `ui`, and nothing uses them. No version of the Android app has been released.
+No version of the Android app has been released.

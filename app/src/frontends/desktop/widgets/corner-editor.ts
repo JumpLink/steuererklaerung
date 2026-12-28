@@ -8,16 +8,19 @@
 
 import Adw from '@girs/adw-1';
 import Gdk from '@girs/gdk-4.0';
-import type cairo from 'cairo';
 import GObject from '@girs/gobject-2.0';
 import Gtk from '@girs/gtk-4.0';
+import type { Size } from '@steuererklaerung/charts';
 import { moveCorner, WHOLE, type Corners, type Point } from '@steuererklaerung/scan';
 
+import { paintCorners, type Frame } from '../scan/paint-corners.ts';
 import Template from './corner-editor.blp?template';
+import type { BhDrawing } from './drawing.ts';
+// The template makes it.
+import './drawing.ts';
 
 /** Room around the photo, so that a corner at its edge can still be taken. The margins in the template. */
 const EDGE = 16;
-const HANDLE = 10;
 const STEP = 0.002;
 const LARGE_STEP = 0.02;
 
@@ -28,21 +31,17 @@ const ARROWS: Record<number, Point> = {
     [Gdk.KEY_Down]: { x: 0, y: 1 },
 };
 
-interface Frame {
-    x: number;
-    y: number;
-    width: number;
-    height: number;
-}
-
 export class BhCornerEditor extends Gtk.Overlay {
     static {
         GObject.registerClass({ GTypeName: 'BhCornerEditor', Template, InternalChildren: ['picture', 'area'] }, this);
     }
 
     declare private _picture: Gtk.Picture;
-    declare private _area: Gtk.DrawingArea;
+    declare private _area: BhDrawing;
 
+    private photo: Gdk.Paintable | null = null;
+    /** The size of the drawing area when it was last painted. */
+    private painted: Size = { width: 0, height: 0 };
     private corners: Corners = WHOLE;
     private active = 0;
     private grabbed: Point = { x: 0, y: 0 };
@@ -52,10 +51,16 @@ export class BhCornerEditor extends Gtk.Overlay {
 
     constructor() {
         super();
-        this._area.set_draw_func((_area, cr) => this.drawCorners(cr as cairo.Context));
+        this._area.painter = (surface, size) => {
+            this.painted = size;
+            const { red: r, green: g, blue: b } = Adw.StyleManager.get_default().get_accent_color_rgba();
+            const chosen = this._area.has_focus ? this.active : null;
+            if (this.photo) paintCorners(surface, this.frame(), this.placed(), chosen, { r, g, b, a: 1 });
+        };
     }
 
     showPhoto(photo: Gdk.Paintable, corners: Corners): void {
+        this.photo = photo;
         this._picture.set_paintable(photo);
         this.setCorners(corners);
     }
@@ -67,8 +72,8 @@ export class BhCornerEditor extends Gtk.Overlay {
 
     /** Where the photo lies in the drawing area. */
     private frame(): Frame {
-        const [width, height] = [this._area.get_width() - 2 * EDGE, this._area.get_height() - 2 * EDGE];
-        const photo = this._picture.get_paintable();
+        const [width, height] = [this.painted.width - 2 * EDGE, this.painted.height - 2 * EDGE];
+        const { photo } = this;
         if (!photo || width <= 0 || height <= 0) return { x: EDGE, y: EDGE, width: 1, height: 1 };
         const [w, h] = [photo.get_intrinsic_width(), photo.get_intrinsic_height()];
         const scale = Math.min(width / w, height / h);
@@ -121,34 +126,5 @@ export class BhCornerEditor extends Gtk.Overlay {
         this.active = (this.active + 1) % 4;
         this._area.queue_draw();
         return true;
-    }
-
-    private drawCorners(cr: cairo.Context): void {
-        const placed = this.placed();
-        const frame = this.frame();
-        const accent = Adw.StyleManager.get_default().get_accent_color_rgba();
-        const outline = (): void => {
-            placed.forEach(({ x, y }, i) => (i === 0 ? cr.moveTo(x, y) : cr.lineTo(x, y)));
-            cr.closePath();
-        };
-        // Darken what is cut off: the photo minus the page, by the even-odd rule.
-        cr.setFillRule(1);
-        cr.rectangle(frame.x, frame.y, frame.width, frame.height);
-        outline();
-        cr.setSourceRGBA(0, 0, 0, 0.5);
-        cr.fill();
-        outline();
-        cr.setSourceRGBA(accent.red, accent.green, accent.blue, 1);
-        cr.setLineWidth(2);
-        cr.stroke();
-        placed.forEach(({ x, y }, i) => {
-            const chosen = i === this.active && this._area.has_focus;
-            cr.arc(x, y, chosen ? HANDLE + 2 : HANDLE, 0, 2 * Math.PI);
-            cr.setSourceRGBA(1, 1, 1, 1);
-            cr.fillPreserve();
-            cr.setSourceRGBA(accent.red, accent.green, accent.blue, 1);
-            cr.setLineWidth(chosen ? 5 : 3);
-            cr.stroke();
-        });
     }
 }

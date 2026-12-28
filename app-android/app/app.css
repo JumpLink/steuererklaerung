@@ -1,3 +1,9 @@
 /* The Libadwaita look for the widgets, copied out of @gjsify/adwaita-nativescript by `sync:theme`
    (a tracked copy would drift). NativeScript's @import wants a file inside the app dir. */
 @import '~/adwaita.css';
+
+/* A picture on Android is as large as its photo unless something says otherwise. */
+.scan-thumb {
+  width: 40;
+  height: 52;
+}
