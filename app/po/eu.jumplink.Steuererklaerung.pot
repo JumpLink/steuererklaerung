@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eu.jumplink.Steuererklaerung\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/steuererklaerung/issues\n"
-"POT-Creation-Date: 2026-12-28 16:10+0100\n"
+"POT-Creation-Date: 2026-12-28 21:04+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -9291,7 +9291,7 @@ msgid "Discarded"
 msgstr ""
 
 #: src/frontends/desktop/views/einstellungen/geraete-group.ts:182
-#: src/frontends/desktop/views/einstellungen-view.ts:353
+#: src/frontends/desktop/views/einstellungen-view.ts:359
 #: src/frontends/desktop/views/filing-event-dialog.ts:121
 msgid "Saved"
 msgstr ""
@@ -9484,7 +9484,7 @@ msgid "The Kindergeld claim is not a number."
 msgstr ""
 
 #: src/frontends/desktop/views/einstellungen/kind-dialog.ts:134
-#: src/frontends/desktop/views/einstellungen-view.ts:358
+#: src/frontends/desktop/views/einstellungen-view.ts:364
 #: src/frontends/desktop/views/projekt-zuordnen-dialog.ts:158
 #: src/frontends/desktop/views/regel-aus-auswahl-dialog.ts:217
 #: src/frontends/desktop/views/umbuchen-dialog.ts:191
@@ -10279,31 +10279,48 @@ msgstr ""
 msgid "Deadline extension (months)"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.blp:45
+#: src/frontends/desktop/views/einstellungen-view.blp:30
+#: src/frontends/desktop/views/util.ts:287
+msgid "Not set up yet"
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen-view.blp:32
+#: src/frontends/desktop/views/util.ts:289
+msgid ""
+"There is no configuration yet. The assistant creates it — entity, "
+"Steuernummer (tax number) and where the data should live."
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen-view.blp:36
+#: src/frontends/desktop/views/util.ts:292
+msgid "Start setup"
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen-view.blp:67
 msgid "Clarity"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.blp:48
+#: src/frontends/desktop/views/einstellungen-view.blp:70
 msgid "Learning mode"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.blp:50
+#: src/frontends/desktop/views/einstellungen-view.blp:72
 msgid ""
 "Shows a “?” next to technical terms — Overview, Reports, USt-VA (VAT return) "
 "and the master data"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:161
-#: src/frontends/desktop/views/einstellungen-view.ts:188
+#: src/frontends/desktop/views/einstellungen-view.ts:164
+#: src/frontends/desktop/views/einstellungen-view.ts:193
 msgid "Settings not available: {error}"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:227
-#: src/frontends/desktop/views/einstellungen-view.ts:252
+#: src/frontends/desktop/views/einstellungen-view.ts:233
+#: src/frontends/desktop/views/einstellungen-view.ts:258
 msgid "Could not read connections: {error}"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen-view.ts:340
+#: src/frontends/desktop/views/einstellungen-view.ts:346
 msgid ""
 "The configuration was changed from outside in the meantime (CLI, MCP or a "
 "second window). The view is reloaded — please repeat the input."
@@ -15035,20 +15052,6 @@ msgstr ""
 
 #: src/frontends/desktop/views/util.ts:252
 msgid "Could not refresh — showing the previous data"
-msgstr ""
-
-#: src/frontends/desktop/views/util.ts:287
-msgid "Not set up yet"
-msgstr ""
-
-#: src/frontends/desktop/views/util.ts:289
-msgid ""
-"There is no configuration yet. The assistant creates it — entity, "
-"Steuernummer (tax number) and where the data should live."
-msgstr ""
-
-#: src/frontends/desktop/views/util.ts:292
-msgid "Start setup"
 msgstr ""
 
 #: src/frontends/desktop/views/util.ts:297

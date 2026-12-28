@@ -63,6 +63,7 @@ import { BhVorsteuerOhneZahlungGroup } from './einstellungen/vorsteuer-ohne-zahl
 import { BhWerbungskostenGroup } from './einstellungen/werbungskosten-group.ts';
 import { Formular } from './einstellungen/formular.ts';
 import type { SettingsHost } from './einstellungen/settings-host.ts';
+import './leer-hinweis.ts';
 import { applyScrollHook, applyScrollToHook } from './util.ts';
 
 export class BhEinstellungenView extends Adw.Bin {
@@ -74,6 +75,7 @@ export class BhEinstellungenView extends Adw.Bin {
                 InternalChildren: [
                     'scroller',
                     'save_banner',
+                    'not_set_up',
                     'general',
                     'backup',
                     'devices',
@@ -92,6 +94,7 @@ export class BhEinstellungenView extends Adw.Bin {
 
     declare private _scroller: Gtk.ScrolledWindow;
     declare private _save_banner: Adw.Banner;
+    declare private _not_set_up: Gtk.Widget;
     declare private _general: BhAllgemeinGroup;
     declare private _backup: BhSicherungGroup;
     declare private _devices: BhGeraeteGroup;
@@ -183,9 +186,12 @@ export class BhEinstellungenView extends Adw.Bin {
     /** Once; without a manifest there are none yet, and the next reload tries again. */
     private fillAppGroups({ app, general }: SettingsData): void {
         if (this.settings) return;
+        const error = app.ok ? null : rehydrateError(app.error);
+        this._not_set_up.set_visible(isManifestMissing(error));
         if (!app.ok) {
-            const error = errorText(rehydrateError(app.error));
-            this.banner(fmt(_('Settings not available: {error}'), { error }));
+            if (!isManifestMissing(error)) {
+                this.banner(fmt(_('Settings not available: {error}'), { error: errorText(error) }));
+            }
             return;
         }
         const settings = app.value;
