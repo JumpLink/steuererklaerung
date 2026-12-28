@@ -23,9 +23,9 @@ import { aboutThisApp, installAbout } from "../../app/src/frontends/desktop/abou
 import { APP_ID } from "../../app/src/frontends/desktop/constants.ts";
 import { useAppState } from "../../app/src/frontends/desktop/data/app-state.ts";
 import { dialogFinTSInteraction } from "../../app/src/frontends/desktop/fints-interaction.ts";
-import { appStateQuery } from "../../app/src/frontends/desktop/read/queries.ts";
+import { appStateNow } from "../../app/src/frontends/desktop/read/queries.ts";
 import { MainWindow } from "../../app/src/frontends/desktop/window.ts";
-import { guard } from "../../app/src/frontends/desktop/worker/reply.ts";
+import { guardNow } from "../../app/src/frontends/desktop/worker/reply.ts";
 import { runBackupInBackground } from "./platform/background-backup";
 import { provideDemo } from "./platform/demo";
 
@@ -49,34 +49,19 @@ setFinTSInteraction(dialogFinTSInteraction);
 const app = new Adw.Application({ applicationId: APP_ID });
 app.connect("startup", () => installAbout(app as never, aboutThisApp()));
 
-/** The two things the window needs before it can show anything are read first, as on the desktop. */
-async function openWindow(): Promise<MainWindow> {
-  useAppState(await appStateQuery());
-  const workspace = await guard(async () => loadWorkspace());
-  return new MainWindow(app as never, workspace);
-}
-
-// Android may ask again while the window is still being made.
-let making = false;
-const opened = new Promise<MainWindow>((resolve, reject) => {
-  app.connect("activate", () => {
-    const open = app.get_active_window() as MainWindow | null;
-    if (open) return open.present();
-    if (making) return;
-    making = true;
-    openWindow()
-      .then((made) => {
-        made.present();
-        resolve(made);
-      })
-      .catch(reject)
-      .finally(() => (making = false));
-  });
+// Android takes the first page only while `activate` runs: a window that comes later leaves the screen empty.
+app.connect("activate", () => {
+  let window = app.get_active_window() as MainWindow | null;
+  if (!window) {
+    useAppState(appStateNow());
+    window = new MainWindow(app as never, guardNow(loadWorkspace));
+  }
+  window.present();
 });
 
 // Android waits for this module before it opens the app, so nothing here may take time: the demo is filled
 // behind the open window.
-void Promise.all([opened, ensureDemoSeeded()]).then(([open, filled]) => {
-  if (filled) open.activate_action("win.workspace-changed", null);
+void ensureDemoSeeded().then((filled) => {
+  if (filled) (app.get_active_window() as MainWindow | null)?.activate_action("win.workspace-changed", null);
 });
 void app.runAsync([]);

@@ -27,8 +27,8 @@ import { AdwaitaApp, runApplication } from '@gjsify/adwaita-app';
 import { holdMainLoop } from '@gjsify/utils/main-loop';
 import { useAppState } from './data/app-state.ts';
 import { readClient } from './read/index.ts';
-import { appStateQuery } from './read/queries.ts';
-import { guard } from './worker/reply.ts';
+import { appStateNow } from './read/queries.ts';
+import { guardNow } from './worker/reply.ts';
 import { installMigrationBackup } from '../../core/actions/backup.ts';
 import { runConfiguredBackup } from '../../core/actions/backup-encrypted.ts';
 import { blockingEncryptedBackup } from './blocking-backup.ts';
@@ -123,8 +123,8 @@ if (mode === 'cli') {
     // isn't empty out of the box. No-op outside demo mode and when already seeded.
     await ensureDemoSeeded();
     // The two things the window needs before it can show anything. Read here, while nobody waits for a page.
-    useAppState(await appStateQuery());
-    const workspace = await guard(async () => loadWorkspace());
+    useAppState(appStateNow());
+    const workspace = guardNow(loadWorkspace);
 
     const guiApp = new AdwaitaApp({
         applicationId: APP_ID,
