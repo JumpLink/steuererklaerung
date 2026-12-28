@@ -23,6 +23,28 @@ template $BhEinstellungenView: Adw.Bin {
           use-markup: false;
         }
 
+        // The same words as on every other page, see `remedyFor` in util.ts.
+        $BhLeerHinweis not_set_up {
+          visible: false;
+          icon-name: "document-edit-symbolic";
+          title: _("Not set up yet");
+          description: _(
+            "There is no configuration yet. The assistant creates it — entity, Steuernummer (tax number) and where the data should live."
+          );
+
+          Gtk.Button {
+            label: _("Start setup");
+            halign: center;
+            margin-top: 6;
+            action-name: "win.setup";
+
+            styles [
+              "pill",
+              "suggested-action",
+            ]
+          }
+        }
+
         $BhAllgemeinGroup general {}
 
         $BhSicherungGroup backup {}

@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eu.jumplink.Steuererklaerung\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/steuererklaerung/issues\n"
-"POT-Creation-Date: 2026-12-28 16:10+0100\n"
+"POT-Creation-Date: 2026-12-28 21:04+0100\n"
 "PO-Revision-Date: 2026-10-09 19:00+0200\n"
 "Last-Translator: Steuererklärung contributors\n"
 "Language-Team: German\n"
@@ -10138,7 +10138,7 @@ msgid "Discarded"
 msgstr "Verworfen"
 
 #: src/frontends/desktop/views/einstellungen/geraete-group.ts:182
-#: src/frontends/desktop/views/einstellungen-view.ts:353
+#: src/frontends/desktop/views/einstellungen-view.ts:359
 #: src/frontends/desktop/views/filing-event-dialog.ts:121
 msgid "Saved"
 msgstr "Gespeichert"
@@ -10339,7 +10339,7 @@ msgid "The Kindergeld claim is not a number."
 msgstr "Der Kindergeld-Anspruch ist keine Zahl."
 
 #: src/frontends/desktop/views/einstellungen/kind-dialog.ts:134
-#: src/frontends/desktop/views/einstellungen-view.ts:358
+#: src/frontends/desktop/views/einstellungen-view.ts:364
 #: src/frontends/desktop/views/projekt-zuordnen-dialog.ts:158
 #: src/frontends/desktop/views/regel-aus-auswahl-dialog.ts:217
 #: src/frontends/desktop/views/umbuchen-dialog.ts:191
@@ -11174,15 +11174,34 @@ msgstr ""
 msgid "Deadline extension (months)"
 msgstr "Fristverlängerung (Monate)"
 
-#: src/frontends/desktop/views/einstellungen-view.blp:45
+#: src/frontends/desktop/views/einstellungen-view.blp:30
+#: src/frontends/desktop/views/util.ts:287
+msgid "Not set up yet"
+msgstr "Noch nicht eingerichtet"
+
+#: src/frontends/desktop/views/einstellungen-view.blp:32
+#: src/frontends/desktop/views/util.ts:289
+msgid ""
+"There is no configuration yet. The assistant creates it — entity, "
+"Steuernummer (tax number) and where the data should live."
+msgstr ""
+"Es gibt noch keine Konfiguration. Der Assistent legt sie an — Entität, "
+"Steuernummer und wo die Daten liegen sollen."
+
+#: src/frontends/desktop/views/einstellungen-view.blp:36
+#: src/frontends/desktop/views/util.ts:292
+msgid "Start setup"
+msgstr "Einrichtung starten"
+
+#: src/frontends/desktop/views/einstellungen-view.blp:67
 msgid "Clarity"
 msgstr "Verständlichkeit"
 
-#: src/frontends/desktop/views/einstellungen-view.blp:48
+#: src/frontends/desktop/views/einstellungen-view.blp:70
 msgid "Learning mode"
 msgstr "Lernmodus"
 
-#: src/frontends/desktop/views/einstellungen-view.blp:50
+#: src/frontends/desktop/views/einstellungen-view.blp:72
 msgid ""
 "Shows a “?” next to technical terms — Overview, Reports, USt-VA (VAT return) "
 "and the master data"
@@ -11190,17 +11209,17 @@ msgstr ""
 "Blendet neben Fachbegriffen ein „?\" ein — Übersicht, Auswertungen, USt-VA "
 "und die Stammdaten"
 
-#: src/frontends/desktop/views/einstellungen-view.ts:161
-#: src/frontends/desktop/views/einstellungen-view.ts:188
+#: src/frontends/desktop/views/einstellungen-view.ts:164
+#: src/frontends/desktop/views/einstellungen-view.ts:193
 msgid "Settings not available: {error}"
 msgstr "Einstellungen nicht verfügbar: {error}"
 
-#: src/frontends/desktop/views/einstellungen-view.ts:227
-#: src/frontends/desktop/views/einstellungen-view.ts:252
+#: src/frontends/desktop/views/einstellungen-view.ts:233
+#: src/frontends/desktop/views/einstellungen-view.ts:258
 msgid "Could not read connections: {error}"
 msgstr "Anbindungen nicht lesbar: {error}"
 
-#: src/frontends/desktop/views/einstellungen-view.ts:340
+#: src/frontends/desktop/views/einstellungen-view.ts:346
 msgid ""
 "The configuration was changed from outside in the meantime (CLI, MCP or a "
 "second window). The view is reloaded — please repeat the input."
@@ -13099,7 +13118,8 @@ msgstr "Produkt-ID"
 
 #: src/frontends/desktop/views/konto-fints-page.blp:60
 msgid "The PIN is stored in the local .env file — it never leaves this device."
-msgstr "Die PIN landet in der lokalen .env-Datei — sie verlässt dieses Gerät nicht."
+msgstr ""
+"Die PIN landet in der lokalen .env-Datei — sie verlässt dieses Gerät nicht."
 
 #: src/frontends/desktop/views/konto-fints-page.blp:74
 msgid "Automatic sync and the connection test"
@@ -13211,7 +13231,9 @@ msgstr "Produktiv"
 msgid ""
 "The credentials are stored in the local .env file — they never leave this "
 "device."
-msgstr "Die Zugangsdaten landen in der lokalen .env-Datei — sie verlassen dieses Gerät nicht."
+msgstr ""
+"Die Zugangsdaten landen in der lokalen .env-Datei — sie verlassen dieses "
+"Gerät nicht."
 
 #: src/frontends/desktop/views/konto-qonto-page.blp:67
 msgid "How often transactions and invoices are fetched"
@@ -13768,7 +13790,9 @@ msgstr ""
 msgid ""
 "This device then shows a copy of its data. What is here now is backed up "
 "first and then replaced."
-msgstr "Dieses Gerät zeigt dann eine Kopie von dessen Daten. Was jetzt hier ist, wird erst gesichert und dann ersetzt."
+msgstr ""
+"Dieses Gerät zeigt dann eine Kopie von dessen Daten. Was jetzt hier ist, "
+"wird erst gesichert und dann ersetzt."
 
 #: src/frontends/desktop/views/pairing-join-dialog.blp:11
 msgid "As a server"
@@ -13786,7 +13810,9 @@ msgstr "Daten von {device} übernehmen?"
 msgid ""
 "A server is always on, keeps older copies and passes the data on to your "
 "other devices."
-msgstr "Ein Server ist immer an, behält ältere Kopien und gibt die Daten an deine anderen Geräte weiter."
+msgstr ""
+"Ein Server ist immer an, behält ältere Kopien und gibt die Daten an deine "
+"anderen Geräte weiter."
 
 #: src/frontends/desktop/views/pairing-join-dialog.ts:34
 msgid "Backed up. The data arrives in the background."
@@ -16159,22 +16185,6 @@ msgstr "Kurse konnten nicht geladen werden"
 #: src/frontends/desktop/views/util.ts:252
 msgid "Could not refresh — showing the previous data"
 msgstr "Aktualisieren fehlgeschlagen — die bisherigen Daten werden angezeigt"
-
-#: src/frontends/desktop/views/util.ts:287
-msgid "Not set up yet"
-msgstr "Noch nicht eingerichtet"
-
-#: src/frontends/desktop/views/util.ts:289
-msgid ""
-"There is no configuration yet. The assistant creates it — entity, "
-"Steuernummer (tax number) and where the data should live."
-msgstr ""
-"Es gibt noch keine Konfiguration. Der Assistent legt sie an — Entität, "
-"Steuernummer und wo die Daten liegen sollen."
-
-#: src/frontends/desktop/views/util.ts:292
-msgid "Start setup"
-msgstr "Einrichtung starten"
 
 #: src/frontends/desktop/views/util.ts:297
 msgid "{capability} needs Paperless"
