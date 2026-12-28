@@ -114,6 +114,8 @@
     "android.database:Cursor",
     "android.content:SharedPreferences",
     "android.content:SharedPreferences.Editor",
+    "android.provider:Settings",
+    "android.provider:Settings.Global",
     "android.os:Process",
     "android.icu.text:*",
     "android.icu.util:*",

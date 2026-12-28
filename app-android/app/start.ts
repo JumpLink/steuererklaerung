@@ -6,6 +6,7 @@
 import "./i18n";
 import "./platform/files";
 import "./platform/device-keys";
+import "./platform/device-name";
 
 import { Adw, registerAdwaita } from "@gjsify/adwaita-nativescript";
 

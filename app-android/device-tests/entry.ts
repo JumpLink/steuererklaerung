@@ -3,6 +3,7 @@ import "../app/platform";
 // The devices of the tests keep their keys as the app does.
 import "../app/platform/device-keys";
 import "../../app/tests/helpers/isolate-env.ts";
+import "../app/platform/device-name";
 import { Application, Label } from "@nativescript/core";
 import { run } from "@gjsify/unit";
 import suites from "virtual:core-tests";

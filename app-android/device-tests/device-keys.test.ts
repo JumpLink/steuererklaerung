@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import { DeviceFiles } from "../../app/src/core/devices/files.ts";
+import { deviceName } from "../../app/src/core/devices/manage.ts";
 
 export default async () => {
   await describe("the device key on a phone", async () => {
@@ -29,6 +30,11 @@ export default async () => {
       expect(() => files.identity()).toThrow();
       expect(readFileSync(files.identityFile, "utf-8")).toBe(changed);
       rmSync(dir, { recursive: true });
+    });
+
+    await it("shows the others the name of the phone, not its host name", () => {
+      expect(deviceName().length > 0).toBe(true);
+      expect(deviceName()).not.toBe("localhost");
     });
   });
 };
