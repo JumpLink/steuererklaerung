@@ -174,7 +174,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.cache/gjsify/tarballs
-          key: gjsify-tarballs-android-${{ hashFiles('app-android/gjsify-lock.json') }}
+          key: gjsify-tarballs-android-${{ hashFiles('gjsify-lock.json', 'app-android/gjsify-lock.json') }}
           restore-keys: |
             gjsify-tarballs-android-
 
@@ -195,8 +195,9 @@ jobs:
           VERSION=$(node -p "require('../package.json').devDependencies['@gjsify/cli']")
           npm install -g "@gjsify/cli@$VERSION"
 
+      # The views and the core come from the desktop, and their dependencies from the root.
       - name: Install dependencies
-        run: gjsify install --immutable
+        run: (cd .. && gjsify install --immutable) && gjsify install --immutable
 
       - name: Type check
         run: gjsify run check

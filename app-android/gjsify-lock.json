@@ -15,8 +15,8 @@
     "@gjsify/empty@^0.66.4",
     "@gjsify/events@^0.66.4",
     "@gjsify/fs@^0.66.4",
-    "@gjsify/gi-runtime-android@0.66.3",
-    "@gjsify/gi-runtime-android-tls@0.66.3",
+    "@gjsify/gi-runtime-android@^0.66.4",
+    "@gjsify/gi-runtime-android-tls@^0.66.4",
     "@gjsify/http@^0.66.4",
     "@gjsify/native-fs-bridge@^0.66.4",
     "@gjsify/native-secret-store-bridge@^0.66.4",
@@ -1998,19 +1998,19 @@
       "optional": true
     },
     "node_modules/@gjsify/gi-runtime-android": {
-      "version": "0.66.3",
-      "resolved": "https://registry.npmjs.org/@gjsify/gi-runtime-android/-/gi-runtime-android-0.66.3.tgz",
-      "integrity": "sha512-N8Iom2VRYSe79kPSNU0oGK6+x0pq9T4A/gWF213L6Xm+uf9Lj2cPym8rnfvgiqhli8bIxkZ+1j24BjdFM0peIg==",
+      "version": "0.66.4",
+      "resolved": "https://registry.npmjs.org/@gjsify/gi-runtime-android/-/gi-runtime-android-0.66.4.tgz",
+      "integrity": "sha512-b75Tcskn1c/+pvmeVCtG/39ZdqqnqVpZ0EjZXvVjHomxrmHhTk2huIUVorZUpSEmQeUJ6YnxjuYkRkUBFReB1w==",
       "peerDependencies": {
         "@nativescript/android": ">=9.1.1"
       }
     },
     "node_modules/@gjsify/gi-runtime-android-tls": {
-      "version": "0.66.3",
-      "resolved": "https://registry.npmjs.org/@gjsify/gi-runtime-android-tls/-/gi-runtime-android-tls-0.66.3.tgz",
-      "integrity": "sha512-KXujtGMWpKgkZOLDYTu1AJpH4jR0CdMC1kCGDhtkNfG3GKqYHIfyRzwGGFvrz8QwJIMAcI8yAYRNiU40bTuxsQ==",
+      "version": "0.66.4",
+      "resolved": "https://registry.npmjs.org/@gjsify/gi-runtime-android-tls/-/gi-runtime-android-tls-0.66.4.tgz",
+      "integrity": "sha512-uKei93nUeUisveKBR+/bzCRfnRbUp1q0NUaRC8IyvHbip0i3v993GFdScZY3SNFk/2uPj6ou6rvmxGjekfBhUg==",
       "dependencies": {
-        "@gjsify/gi-runtime-android": "0.66.3"
+        "@gjsify/gi-runtime-android": "0.66.4"
       },
       "peerDependencies": {
         "@nativescript/android": ">=9.1.1"
