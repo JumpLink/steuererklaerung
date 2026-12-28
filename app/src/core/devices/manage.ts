@@ -169,7 +169,8 @@ export function storePairedDevice(device: Device, files: DeviceFiles): void {
 function parseCode(code: string, ownId: string): PairingPayload {
     let payload: PairingPayload;
     try {
-        payload = parsePairingUri(code.trim());
+        // The keyboard of a phone writes the first letter as a capital, and a scheme knows no case.
+        payload = parsePairingUri(code.trim().replace(/^[^:]*:/, (scheme) => scheme.toLowerCase()));
     } catch (err) {
         throw new DeviceError('bad-code', `That is not a pairing code: ${(err as Error).message}`);
     }

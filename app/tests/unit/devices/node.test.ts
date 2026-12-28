@@ -140,6 +140,13 @@ export default async () => {
             expect(listDevices(third).devices.length).toBe(0);
         });
 
+        await it('takes a code whose first letter a phone made a capital', async () => {
+            const a = await node(server, '1.0.0');
+            const offer = a.openPairing();
+            const known = await pairWithCode(` G${offer.uri.slice(1)}`, laptop);
+            expect(known.id).toBe(a.deviceId);
+        });
+
         await it('refuses a wrong secret and pairs nobody', async () => {
             const a = await node(server, '1.0.0');
             const offer = a.openPairing();

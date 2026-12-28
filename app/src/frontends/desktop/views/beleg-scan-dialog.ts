@@ -13,6 +13,7 @@ import GObject from '@girs/gobject-2.0';
 import Gtk from '@girs/gtk-4.0';
 import { isWhole, LOOKS, turnedBy, WHOLE } from '@steuererklaerung/scan';
 
+import { localDay, localTimeForFile } from '../../../core/lib/dates.ts';
 import { scanPages } from '../data/scanner.ts';
 import type { AppEntity } from '../entities.ts';
 import { errorText } from '../error-text.ts';
@@ -312,8 +313,8 @@ export class BhBelegScanDialog extends Adw.Dialog {
                 this.showBusy(fmt(_('Reading the text of page {number} of {count} …'), { number, count })),
             );
             this.showBusy(_('Saving …'));
-            const now = GLib.DateTime.new_now_local();
-            const filename = fmt(_('Scan {date}'), { date: now.format('%Y-%m-%d %H-%M-%S') ?? '' });
+            const now = new Date();
+            const filename = fmt(_('Scan {date}'), { date: `${localDay(now)} ${localTimeForFile(now)}` });
             const file = { filename: `${filename}.pdf`, read: async () => pdf, text };
             const outcome = await storeReceipts([file], this.entity, this.year);
             if (outcome.stored === 0) throw new Error(outcome.failed[0].reason);
