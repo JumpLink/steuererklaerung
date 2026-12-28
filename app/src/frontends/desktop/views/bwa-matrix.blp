@@ -44,11 +44,13 @@ template $BhBwaMatrix: Adw.Bin {
         ]
 
         Gtk.Box {
+          // Around both tables, not in each: the size group below compares them without their margins.
+          margin-top: 12;
+          margin-bottom: 12;
+
           Gtk.Grid items {
             row-homogeneous: true;
             row-spacing: 8;
-            margin-top: 12;
-            margin-bottom: 12;
             margin-start: 12;
           }
 
@@ -63,8 +65,6 @@ template $BhBwaMatrix: Adw.Bin {
               column-homogeneous: true;
               column-spacing: 24;
               row-spacing: 8;
-              margin-top: 12;
-              margin-bottom: 12;
               margin-end: 12;
             };
           }
