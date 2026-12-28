@@ -237,6 +237,10 @@ jobs:
           distribution: temurin
           java-version: "17"
 
+      # For the build of the real app, as in the job above.
+      - name: Install gettext and GLib's tools
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq gettext libglib2.0-dev
+
       - name: Cache gjsify tarball store
         uses: actions/cache@v4
         with:
@@ -285,6 +289,10 @@ jobs:
       - name: Run the core tests on it
         working-directory: app-android
         run: gjsify run test:device
+
+      - name: Start the app on it
+        working-directory: app-android
+        run: gjsify run test:start
 
   # The GTK app at four window sizes (phone, one pixel above the phone breakpoint, tablet, desktop):
   # every page, hub tab and main dialog on the demo data, asserting no "exceeds … width" warning, the

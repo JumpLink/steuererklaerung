@@ -9,10 +9,11 @@
     "check": "tsc --noEmit && node check-names.mjs",
     "test": "node --test app/data/*.test.ts app/platform/*.test.ts",
     "test:device": "npm run sync && node device-tests/run.mjs",
+    "test:start": "npm run sync && node device-tests/start.mjs",
     "build:bundle": "npm run sync && ns prepare android",
     "sync": "npm run sync:theme && npm run sync:demo && npm run sync:scan",
     "sync:theme": "cp node_modules/@gjsify/adwaita-nativescript/src/theme/adwaita.css app/adwaita.css",
-    "sync:demo": "rm -rf app/assets/demo && mkdir -p app/assets && cp -r ../app/demo app/assets/demo && rm app/assets/demo/.gitignore",
+    "sync:demo": "rm -rf app/assets/demo && mkdir -p app/assets/demo && git -C ../app/demo ls-files -z | tar -C ../app/demo --null -T - -cf - | tar -C app/assets/demo -xf - && rm app/assets/demo/.gitignore",
     "sync:scan": "mkdir -p app/assets && cp node_modules/scanic-ml/dist/doccornernet_lean.bin app/assets/",
     "build": "npm run sync && ns build android",
     "start": "npm run sync && ns run android"

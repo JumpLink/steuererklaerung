@@ -26,6 +26,9 @@ npm run test:device -- unit/vault    # those whose path contains this
 They are an app of their own beside the real one. A new test in `app/tests/test.mts` runs here too,
 unless a rule in `left-out.ts` matches it.
 
+The window is not part of them. `npm run test:start` (an emulator only: it removes the app first) starts the
+real app and goes from the welcome to the demo. The CI runs both.
+
 ## How it is built
 
 `app-android/shared-core.ts` holds the build settings, `app-android/app/platform` what has to exist
