@@ -109,6 +109,8 @@
     "javax.crypto:*",
     "javax.crypto.spec:*",
     "android.security.keystore:*",
+    "android.net.wifi:WifiManager",
+    "android.net.wifi:WifiManager.MulticastLock",
     "android.database:Cursor",
     "android.content:SharedPreferences",
     "android.content:SharedPreferences.Editor",

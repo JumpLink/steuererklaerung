@@ -14,15 +14,9 @@ export const EXIT_NODE_RUNNING = 3;
 
 const isPortTaken = (err: unknown): boolean => (err as NodeJS.ErrnoException | null)?.code === 'EADDRINUSE';
 
-export async function runInstanceChild(appVersion: string): Promise<number> {
+/** Run the instance until `over`. Answers with the exit status, whether that ends a process or not. */
+export async function runInstance(appVersion: string, over: Promise<void>): Promise<number> {
     const options: InstanceOptions = { appVersion, log: (line) => console.error(`[devices] ${line}`) };
-    // Listening before the start, or a window that closes meanwhile would leave the child behind.
-    const parentGone = new Promise<void>((resolve) => {
-        process.stdin.once('end', resolve);
-        process.stdin.once('close', resolve);
-        process.stdin.resume();
-        process.once('SIGTERM', () => resolve());
-    });
     try {
         const node = await startInstance(options).catch((err: unknown) => {
             if (!isPortTaken(err)) throw err;
@@ -31,7 +25,7 @@ export async function runInstanceChild(appVersion: string): Promise<number> {
             console.error(`[devices] port ${DEVICE_PORT} is taken, using another one`);
             return startInstance({ ...options, port: 0 });
         });
-        await parentGone;
+        await over;
         await node.stop();
         return 0;
     } catch (err) {
@@ -39,4 +33,15 @@ export async function runInstanceChild(appVersion: string): Promise<number> {
         console.error(`[devices] ${err instanceof Error ? err.message : err}`);
         return 1;
     }
+}
+
+export function runInstanceChild(appVersion: string): Promise<number> {
+    // Listening before the start, or a window that closes meanwhile would leave the child behind.
+    const parentGone = new Promise<void>((resolve) => {
+        process.stdin.once('end', resolve);
+        process.stdin.once('close', resolve);
+        process.stdin.resume();
+        process.once('SIGTERM', () => resolve());
+    });
+    return runInstance(appVersion, parentGone);
 }
