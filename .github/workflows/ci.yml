@@ -317,6 +317,7 @@ jobs:
           pango cairo gtk4 libadwaita glib2
           mutter dbus-daemon libglvnd-gles libglvnd-egl mesa-dri-drivers
           adwaita-icon-theme adwaita-sans-fonts google-noto-sans-fonts
+          glibc-langpack-de gettext
 
       - uses: actions/checkout@v4
 
@@ -342,7 +343,7 @@ jobs:
         run: gjsify install --immutable
 
       - name: Build the app bundle
-        run: cd app && gjsify run build:app
+        run: cd app && gjsify run i18n:compile && gjsify run build:app
 
       - name: Responsive check at 360, 481, 768 and 1280 px, then the page switches
         working-directory: app
@@ -360,14 +361,20 @@ jobs:
             M=$!; trap "kill $M" EXIT
             for _ in $(seq 100); do [ -S "$XDG_RUNTIME_DIR/resp-wl" ] && break; sleep 0.1; done
             unset DISPLAY; export WAYLAND_DISPLAY=resp-wl GDK_BACKEND=wayland GTK_A11Y=none GSETTINGS_BACKEND=memory
-            bash dev/responsive-check.sh && bash dev/page-switch-check.sh --stall-ms 1000 --cold-stall-ms 5000 --cold-ready-ms 10000'
+            # German words are longer: the phone once more in German, beside the run in English.
+            locale -a | grep -q "^de_DE.utf8" || { echo "no German locale"; exit 1; }
+            LC_ALL=de_DE.UTF-8 RESPONSIVE_SIZES=360x760 RESPONSIVE_OUT="$RESPONSIVE_OUT/de" bash dev/responsive-check.sh >"$RUNNER_TEMP/de.log" 2>&1 &
+            DE=$!
+            bash dev/responsive-check.sh; EN=$?
+            wait $DE; DE=$?; echo "── German"; cat "$RUNNER_TEMP/de.log"
+            [ $EN = 0 ] && [ $DE = 0 ] && bash dev/page-switch-check.sh --stall-ms 1000 --cold-stall-ms 5000 --cold-ready-ms 10000'
 
       - name: Upload the screenshots
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: responsive-screenshots
-          path: responsive-shots/*.png
+          path: responsive-shots/**/*.png
           if-no-files-found: warn
 
   # The Flatpak: the manifest must keep the sandbox narrow and carry the bundled opencode, and the

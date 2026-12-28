@@ -27,6 +27,8 @@ template $BhHinweisKarte: Gtk.Box {
         xalign: 0;
         hexpand: true;
         wrap: true;
+        // A long German word is broken rather than widening the page past a phone.
+        wrap-mode: word_char;
 
         styles [
           "heading",

@@ -27,6 +27,9 @@ export const TOUCH_TARGET = 48;
 /** Minimum gap between two adjacent targets, so a thumb cannot hit both. */
 export const TOUCH_GAP = 12;
 
+/** Half of 360 px for a card: less 12 px at both edges, 12 px between and 3 px around each. */
+export const HALF_PHONE = 156;
+
 /**
  * How many KPI cards per line.
  *
@@ -38,10 +41,13 @@ export const TOUCH_GAP = 12;
  * A single card stays full width: one per row is right when there is one. Two-up is a floor AND a
  * ceiling on a phone (`min === max`), because a flow box with a higher maximum will happily fit
  * three narrow cards and make the numbers unreadable.
+ *
+ * `widest` is what the widest card needs at least. A number never wraps, so a long one or a wide font
+ * takes the full width instead of pushing the page over the edge of the screen.
  */
-export function kpiColumns(count: number, narrow: boolean, max: number): { min: number; max: number } {
+export function kpiColumns(count: number, narrow: boolean, max: number, widest: number): { min: number; max: number } {
     if (!narrow) return { min: 1, max };
-    if (count <= 1) return { min: 1, max: 1 };
+    if (count <= 1 || widest > HALF_PHONE) return { min: 1, max: 1 };
     return { min: 2, max: 2 };
 }
 

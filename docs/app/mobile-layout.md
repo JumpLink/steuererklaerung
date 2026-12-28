@@ -138,6 +138,9 @@ On a phone, cards go **two per row** and the caption wraps instead of being clip
 then cost ~180 px instead of ~500, and the list below them starts above the fold. The mechanism
 is the flow box's own `min-children-per-line: 2` under the phone breakpoint; no new widget.
 
+A number does not wrap. When one needs more than half the phone (a long amount, a wide font), every
+card of that row takes the full width.
+
 Where a view has a single headline figure (Time's running timer, Receipt inbox's count), it stays
 full width — one card per row is right when there is one card.
 
