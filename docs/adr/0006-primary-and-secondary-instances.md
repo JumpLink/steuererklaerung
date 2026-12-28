@@ -160,7 +160,8 @@ device and a merge of locked periods, for a case one person rarely has.
     key fingerprints. The new device connects and proves the secret with a MAC over both TLS
     certificate fingerprints, so a machine in the middle cannot relay the proof; then it sends its
     public keys, and the primary adds it to its device registry. Both sides pin each other's keys;
-    there is no certificate authority. **Revoking** a device removes it from the registry: it gets
+    there is no certificate authority. The new device reads the code with its camera, or a person types or
+    pastes it. **Revoking** a device removes it from the registry: it gets
     no further snapshots, its connections are refused, and its mailbox objects are ignored. It
     keeps what it already had, and the storage credentials it knew should be changed.
 17. **Topology is a star with servers in between; role is not network direction.** A client talks to

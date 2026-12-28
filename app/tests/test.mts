@@ -23,6 +23,7 @@ import desktopReadClient from './unit/desktop/read-client.test.ts';
 import desktopScanDraft from './unit/desktop/scan-draft.test.ts';
 import desktopChosenFile from './unit/desktop/chosen-file.test.ts';
 import scanSteps from './unit/scan/scan.test.ts';
+import scanQr from './unit/scan/qr.test.ts';
 import desktopAppState from './unit/desktop/app-state.test.ts';
 import desktopReadQueries from './unit/desktop/read-queries.test.ts';
 import cliInterrupt from './unit/frontends/cli/interrupt.test.ts';
@@ -640,6 +641,7 @@ const suites = {
     desktopScanDraft,
     desktopChosenFile,
     scanSteps,
+    scanQr,
     desktopAppState,
     desktopReadQueries,
     cliInterrupt,
