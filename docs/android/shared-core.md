@@ -27,7 +27,7 @@ They are an app of their own beside the real one. A new test in `app/tests/test.
 unless a rule in `left-out.ts` matches it.
 
 The window is not part of them. `npm run test:start` (an emulator only: it removes the app first) starts the
-real app and goes from the welcome to the demo. The CI runs both.
+real app, goes from the welcome to the demo and saves a check sheet there. The CI runs both.
 
 ## How it is built
 
