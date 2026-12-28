@@ -2,7 +2,7 @@
 
 Phase P1 of the Android roadmap. Question: does the app's own Blueprint (`window.blp`,
 `assistent-panel.blp`, `year-switcher.blp`) build through `@gjsify/adwaita-nativescript` on
-Android, and does the breakpoint ladder switch? Input list for the work: [target-gap.md](target-gap.md).
+Android, and does the breakpoint ladder switch?
 
 ## What was built
 

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eu.jumplink.Steuererklaerung\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/steuererklaerung/issues\n"
-"POT-Creation-Date: 2026-12-27 04:39+0100\n"
+"POT-Creation-Date: 2026-12-27 05:20+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -145,7 +145,6 @@ msgid "Check settings"
 msgstr ""
 
 #: ../app-android/app/ui/beleg-eingang-view.ts:88
-#: ../app-android/app/window.ts:85
 msgid "Document inbox"
 msgstr ""
 
@@ -336,18 +335,6 @@ msgstr ""
 
 #: ../app-android/app/ui/settings-view.ts:39
 msgid "Enter the API token."
-msgstr ""
-
-#: ../app-android/app/window.ts:82
-msgid "Connection saved"
-msgstr ""
-
-#: ../app-android/app/window.ts:86
-msgid "Paperless connection"
-msgstr ""
-
-#: ../app-android/app/window.ts:108
-msgid "Not connected"
 msgstr ""
 
 #: src/core/actions/assistant/engine-status.ts:111

@@ -109,6 +109,7 @@
     "javax.crypto:*",
     "javax.crypto.spec:*",
     "android.security.keystore:*",
+    "android.database:Cursor",
     "android.content:SharedPreferences",
     "android.content:SharedPreferences.Editor",
     "android.os:Process",

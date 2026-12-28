@@ -166,15 +166,15 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      # The locale option of vite-plugin-gjsify compiles app/po to .mo assets with msgfmt.
-      - name: Install gettext
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq gettext
+      # The build compiles app/po with msgfmt and the icons with glib-compile-resources.
+      - name: Install gettext and GLib's tools
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq gettext libglib2.0-dev
 
       - name: Cache gjsify tarball store
         uses: actions/cache@v4
         with:
           path: ~/.cache/gjsify/tarballs
-          key: gjsify-tarballs-android-${{ hashFiles('app-android/gjsify-lock.json') }}
+          key: gjsify-tarballs-android-${{ hashFiles('gjsify-lock.json', 'app-android/gjsify-lock.json') }}
           restore-keys: |
             gjsify-tarballs-android-
 
@@ -195,8 +195,9 @@ jobs:
           VERSION=$(node -p "require('../package.json').devDependencies['@gjsify/cli']")
           npm install -g "@gjsify/cli@$VERSION"
 
+      # The views and the core come from the desktop, and their dependencies from the root.
       - name: Install dependencies
-        run: gjsify install --immutable
+        run: (cd .. && gjsify install --immutable) && gjsify install --immutable
 
       - name: Type check
         run: gjsify run check
@@ -235,6 +236,10 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
+
+      # For the build of the real app, as in the job above.
+      - name: Install gettext and GLib's tools
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq gettext libglib2.0-dev
 
       - name: Cache gjsify tarball store
         uses: actions/cache@v4
@@ -284,6 +289,10 @@ jobs:
       - name: Run the core tests on it
         working-directory: app-android
         run: gjsify run test:device
+
+      - name: Start the app on it
+        working-directory: app-android
+        run: gjsify run test:start
 
   # The GTK app at four window sizes (phone, one pixel above the phone breakpoint, tablet, desktop):
   # every page, hub tab and main dialog on the demo data, asserting no "exceeds … width" warning, the

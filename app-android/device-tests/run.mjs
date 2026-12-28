@@ -60,7 +60,8 @@ function follow() {
       for (const line of lines) {
         const said = line.replace(/^CONSOLE [A-Z]+: ?/, "");
         console.log(said);
-        if (/FATAL EXCEPTION/.test(said)) return end(false, "The app crashed.");
+        // The lines after it say why.
+        if (/FATAL EXCEPTION/.test(said)) setTimeout(() => end(false, "The app crashed."), 2000);
         if (verdict === null && /\d+ tests passed/.test(said)) verdict = true;
         if (/\d+ of \d+ tests failed|a suite body threw|failures? outside any test/.test(said)) verdict = false;
       }

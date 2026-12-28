@@ -106,7 +106,7 @@ import { buildProjectTimeDraft, listOpenTimeForInvoice } from '../../../core/act
 import { loadScheduleForm } from '../../../core/presenters/wiederkehrend.ts';
 import { loadTimeView } from '../../../core/presenters/zeiten.ts';
 import { abgabeWarnungen } from '../../../core/invoices/doppelzahlung-text.ts';
-import { guard } from '../worker/reply.ts';
+import { guard, guardNow } from '../worker/reply.ts';
 import type {
     AbsendenData,
     AppState,
@@ -284,8 +284,9 @@ export function pruefblattQuery(
     return PRUEFBLATT[form](session, entity, year);
 }
 
-export async function appStateQuery(): Promise<AppState> {
-    return { ...loadAppFacts(), device: await guard(async () => syncStatus()) };
+/** Without waiting: Android wants the window at once, and the window needs this first. */
+export function appStateNow(): AppState {
+    return { ...loadAppFacts(), device: guardNow(() => syncStatus()) };
 }
 
 const withoutSession = new WeakSet<object>();
@@ -304,7 +305,7 @@ export const needsSession = (query: object): boolean => !withoutSession.has(quer
 export const queries = {
     absenden: absendenQuery,
     accountTargets: local(loadAccountTargets),
-    appState: local(appStateQuery),
+    appState: local(appStateNow),
     aufteilung: aufteilungAnsicht,
     auswertungen: auswertungenQuery,
     backupSettings: local(loadBackupSettings),

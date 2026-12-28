@@ -6,6 +6,12 @@ declare module "*.blp?shared-tree" {
   export default tree;
 }
 
+/** The desktop's templates; see `app/src/frontends/desktop/blp.d.ts`. */
+declare module "*.blp?template" {
+  const template: string;
+  export default template;
+}
+
 /** The address of a worker's bundle, from the root of the app. */
 declare module "*?worker&url" {
   const url: string;

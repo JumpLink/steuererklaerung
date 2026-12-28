@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+	<cache-path name="scan" path="scan/" />
+	<!-- `XDG_CACHE_HOME/steuererklaerung`: receipts, invoices and letters the app opens in another app -->
+	<cache-path name="opened" path="cache/steuererklaerung/" />
+</paths>

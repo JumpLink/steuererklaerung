@@ -11,6 +11,9 @@
  * libNativeScript.so at load time — so @nativescript/android has to be a version that exports
  * them (9.1.1 is what @gjsify/gi-runtime-android's AAR is built against).
  */
+// First: GLib takes the folders of the app from `process.env`, once, when the engine loads.
+import "./platform/process";
+
 import requireGi from "@gjsify/node-gi/gi";
 import { useRealGObjectEngine } from "@gjsify/adwaita-gobject-native";
 

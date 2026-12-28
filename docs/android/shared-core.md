@@ -26,6 +26,9 @@ npm run test:device -- unit/vault    # those whose path contains this
 They are an app of their own beside the real one. A new test in `app/tests/test.mts` runs here too,
 unless a rule in `left-out.ts` matches it.
 
+The window is not part of them. `npm run test:start` (an emulator only: it removes the app first) starts the
+real app and goes from the welcome to the demo. The CI runs both.
+
 ## How it is built
 
 `app-android/shared-core.ts` holds the build settings, `app-android/app/platform` what has to exist
@@ -59,12 +62,35 @@ error: an amount would read `1234.5` instead of `1.234,50`.
 
 ## The desktop's window
 
-`MainWindow` with all views bundles for Android. By name, 37 of the 127 GTK, Adwaita and Gdk members it
-uses are absent from `@gjsify/adwaita-nativescript`, among them `Gtk.Picture`, `Gtk.UriLauncher`,
-`Gtk.FileLauncher`, `Gtk.EventControllerFocus`, `Gtk.ListBoxRow`, `Gtk.SizeGroup`, `Gdk.Texture`; some of
-the 37 are only types. Before the first view, `GObject.type_ensure` refuses a widget nobody has
-constructed yet; past that, `SwitcherShellWidget` of `@gjsify/adwaita-app` is refused because its
-template is GTK XML and not the form the port takes. So the window does not open yet. The list of missing widgets by Blueprint is in [target-gap.md](target-gap.md).
+The app starts `MainWindow` of the desktop with all its views (`app-android/app/start.ts`). The Blueprint
+templates and the TypeScript are the same files; GTK and Adwaita come from `@gjsify/adwaita-nativescript`
+and are drawn with Android's own views. A widget or a layout rule that is missing is added in gjsify, not
+worked around here.
 
-The trial that showed this is no longer in the tree; its entry file and settings are in commit
-`7cba593e` (`app-android/app/probe/window.ts`, `vite.probe.config.ts`).
+A few files of the window have a version for the phone. The list is `OWN` in
+[vite.config.ts](../../app-android/vite.config.ts), the files are in `app-android/app/platform`:
+
+| Desktop | On the phone |
+|---|---|
+| read worker (`read/channel.ts`) | the same queries on the main thread; there is no worker with SQLite |
+| charts on Cairo (`widgets/chart.ts`) | Android's canvas; both use `paintChart` of `packages/charts` |
+| symbolic icons from the icon theme (`icons.ts`) | the same icons from `@gjsify/adwaita-icons`, collected at build time (`app-android/icons.ts`) |
+| restart into demo or own data (`restart.ts`) | the activity starts anew |
+| nightly backup in a process of its own (`background-backup.ts`) | in the app's process |
+| scan dialog, camera (`scan/`) | not there yet: "One scanner" in the [plan](../plan.md) |
+| assistant panel (`lotsman-panel.ts`) | not offered (`start.ts`); an agent needs a program on the device |
+| pairing with other devices, backup folder of one's choice | not offered: `start.ts` takes them away with `limitAbilities`, a view asks `can(…)` |
+
+Opening and choosing files goes through Android's own dialogs (`platform/files.ts`).
+
+Rules that hold for the window's code because it runs on the phone too:
+
+- No top-level `await` before `Application.run`, and `activate` adds a window at once. Android ends an
+  app whose window takes too long.
+- A field or method of a widget class must not have the name of a member of NativeScript's `View`
+  (`_context`, `_onLoaded`, `parent`). Nothing reports the clash.
+- The demo data is copied out of `app/demo` before a build (`npm run sync:demo`), and once more into the
+  app's documents at the start, because an update replaces the app's files.
+
+Until then the phone cannot scan or fill the inbox: the parts for it are in `app-android/app/scan`, `data`
+and `ui`, and nothing uses them. No version of the Android app has been released.

@@ -88,3 +88,12 @@ export async function guard<T>(run: () => Promise<T>): Promise<Reply<T>> {
         return { ok: false, error: serializeError(err) };
     }
 }
+
+/** {@link guard} for a read that does not wait. */
+export function guardNow<T>(run: () => T): Reply<T> {
+    try {
+        return { ok: true, value: run() };
+    } catch (err) {
+        return { ok: false, error: serializeError(err) };
+    }
+}
