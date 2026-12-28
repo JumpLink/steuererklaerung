@@ -19,14 +19,11 @@ export const LEFT_OUT: readonly LeftOut[] = [
 ];
 
 const NO_PDF = "PDF files are drawn with Cairo, which the phone does not have yet";
-const SCANNER = "the phone keeps the files of the scanner elsewhere";
 
 /** Single tests in files that otherwise run, by name. */
 export const SKIPPED: Record<string, string> = {
   "writes the ESt Prüfblatt as a PDF and names the file": NO_PDF,
   "writes the check sheet of a form with its path and size": NO_PDF,
   "the rule chain source carries no identifier-shaped literal": "checks the files of the repository",
-  "finds its files in the checkout": SCANNER,
-  "finds a sheet on a dark table": SCANNER,
-  "reads drawn letters": SCANNER,
+  "finds its files in the checkout": "the phone has the files of the scanner in its assets",
 };

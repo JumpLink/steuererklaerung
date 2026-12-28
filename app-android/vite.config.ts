@@ -13,25 +13,20 @@ const here = (path: string): string => fileURLToPath(new URL(path, import.meta.u
 const OWN: [RegExp, string][] = [
   [/frontends\/desktop\/lotsman-panel\.ts$/, "app/platform/without/lotsman-panel.ts"],
   [/frontends\/desktop\/read\/channel\.ts$/, "app/platform/read-channel.ts"],
-  [/frontends\/desktop\/scan\/channel\.ts$/, "app/platform/without/scan.ts"],
-  [/frontends\/desktop\/scan\/camera\.ts$/, "app/platform/without/scan.ts"],
-  [/frontends\/desktop\/widgets\/chart\.ts$/, "app/platform/chart.ts"],
+  [/frontends\/desktop\/scan\/channel\.ts$/, "app/scan/channel.ts"],
+  [/frontends\/desktop\/scan\/camera\.ts$/, "app/scan/camera.ts"],
+  [/frontends\/desktop\/widgets\/drawing\.ts$/, "app/platform/drawing.ts"],
   [/frontends\/desktop\/icons\.ts$/, "app/platform/icons.ts"],
   [/frontends\/desktop\/i18n-init\.ts$/, "app/i18n.ts"],
   [/frontends\/desktop\/restart\.ts$/, "app/platform/restart.ts"],
   [/frontends\/desktop\/background-backup\.ts$/, "app/platform/background-backup.ts"],
 ];
-const ownFiles: Plugin = {
-  name: "steuer:own-files",
+/** The package's entry also builds a shell from GTK's XML, which the port does not take. */
+const fileDialogOnly: Plugin = {
+  name: "steuer:file-dialog-only",
   enforce: "pre",
-  resolveId(id, importer) {
-    // The package's entry also builds a shell from GTK's XML, which the port does not take.
-    if (id === "@gjsify/adwaita-app") return here("node_modules/@gjsify/adwaita-app/lib/esm/file-dialog.js");
-    if (!id.startsWith(".") || !importer) return undefined;
-    const file = resolve(dirname(importer.split("?")[0]), id);
-    const own = OWN.find(([path]) => path.test(file));
-    return own && here(own[1]);
-  },
+  resolveId: (id) =>
+    id === "@gjsify/adwaita-app" ? here("node_modules/@gjsify/adwaita-app/lib/esm/file-dialog.js") : undefined,
 };
 
 writeIconResource();
@@ -46,7 +41,7 @@ const config = defineNativescriptConfig(
     locale: { poDirectory: here("../app/po"), domain: "eu.jumplink.Steuererklaerung" },
   },
   mergeConfig(sharedCore, {
-    plugins: [ownFiles, blueprintPlugin({ template: { renderer: "adwaita-nativescript" } })],
+    plugins: [fileDialogOnly, ownFiles(OWN), blueprintPlugin({ template: { renderer: "adwaita-nativescript" } })],
     ...(process.env.OUT ? { build: { outDir: process.env.OUT, emptyOutDir: true } } : {}),
   }) as never,
 );

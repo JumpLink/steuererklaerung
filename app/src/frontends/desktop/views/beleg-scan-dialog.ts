@@ -17,7 +17,7 @@ import { scanPages } from '../data/scanner.ts';
 import type { AppEntity } from '../entities.ts';
 import { errorText } from '../error-text.ts';
 import { _, fmt } from '../i18n.ts';
-import { hasCamera } from '../scan/camera.ts';
+import { cameraApp, hasCamera } from '../scan/camera.ts';
 import { scanChannel } from '../scan/channel.ts';
 import { ScanDraft, type DraftPage } from '../scan/draft.ts';
 import type { Picture, ScanApi } from '../scan/protocol.ts';
@@ -140,9 +140,17 @@ export class BhBelegScanDialog extends Adw.Dialog {
         await this.addPhotos(await pickFiles(this.window, _('Choose photos'), kind));
     }
 
-    private _onCamera(): void {
-        this.showView('camera');
-        void this._camera_page.start();
+    private async _onCamera(): Promise<void> {
+        if (!cameraApp) {
+            this.showView('camera');
+            return this._camera_page.start();
+        }
+        try {
+            const photo = await cameraApp.takePhoto();
+            if (photo) await this.addPhotos([photo]);
+        } catch (err) {
+            await this.fail(_('The camera does not work'), errorText(err));
+        }
     }
 
     private _onScanner(): void {

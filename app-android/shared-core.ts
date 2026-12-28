@@ -3,8 +3,9 @@
  * where its imports lead on a phone. The runtime side is `app/platform`.
  */
 import { readFileSync } from "node:fs";
+import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import type { UserConfig } from "vite";
+import type { Plugin, UserConfig } from "vite";
 
 import { unicodeClasses } from "./unicode-classes.ts";
 
@@ -93,12 +94,26 @@ export const sharedCore: UserConfig = {
       "@anthropic-ai/claude-agent-sdk": without("agents"),
       "@lotsman/core": without("agents"),
       "fast-xml-parser": here("../node_modules/fast-xml-parser/src/fxp.js"),
-      scanic: here("node_modules/scanic/dist/scanic.js"),
+      scanic: here("../node_modules/scanic/dist/scanic.js"),
     },
   },
   // What `without/` leaves out is `undefined` where a module only names it.
   build: { rolldownOptions: { shimMissingExports: true } },
 };
+
+/** Files of the desktop, by their path, that the phone has a version of its own of. */
+export function ownFiles(list: [RegExp, string][]): Plugin {
+  return {
+    name: "steuer:own-files",
+    enforce: "pre",
+    resolveId(id, importer) {
+      if (!id.startsWith(".") || !importer) return undefined;
+      const file = resolve(dirname(importer.split("?")[0]), id);
+      const own = list.find(([path]) => path.test(file));
+      return own && here(own[1]);
+    },
+  };
+}
 
 /** One file: split into chunks, modules of the core run before `app/platform` has set anything up. */
 export function inOneFile(config: UserConfig): UserConfig {

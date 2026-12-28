@@ -1,43 +1,30 @@
 /**
  * Native chart widget (grouped bars · area+line · sparkline), the GTK counterpart of the web `bh-chart`.
- * `@steuererklaerung/charts` decides what a chart looks like; here is only the widget it paints on, in the
- * size of the real allocation. `chart-surface.ts` paints with Cairo. The phone app has its own widget
- * (`app-android/app/platform/chart.ts`), because Android has no Cairo.
+ * `@steuererklaerung/charts` decides what a chart looks like; {@link BhDrawing} is what it is painted on.
  *
- * Gridlines and axis labels use the widget's foreground colour (`get_color()`), so they follow light and
- * dark. The colours of the series come from the caller.
+ * Gridlines and axis labels use the foreground colour. The colours of the series come from the caller.
  */
 
 import GObject from '@girs/gobject-2.0';
-import Gtk from '@girs/gtk-4.0';
-import type cairo from 'cairo';
 import { CHART_HEIGHTS, paintChart, type ChartSpec } from '@steuererklaerung/charts';
-import { chartSurface } from './chart-surface.ts';
 
-export class BhChart extends Gtk.DrawingArea {
-    private spec?: ChartSpec;
+import { BhDrawing } from './drawing.ts';
 
+export class BhChart extends BhDrawing {
     static {
         GObject.registerClass({ GTypeName: 'BhChart' }, this);
     }
 
     constructor() {
         super();
-        this.set_hexpand(true);
-        this.set_content_height(CHART_HEIGHTS.bars);
-        this.set_draw_func(this.draw.bind(this) as Gtk.DrawingAreaDrawFunc);
+        this.hexpand = true;
+        this.content_height = CHART_HEIGHTS.bars;
     }
 
     /** Replace the data + redraw. Also sizes the widget height to suit the chart type. */
     setData(spec: ChartSpec): void {
-        this.spec = spec;
-        this.set_content_height(CHART_HEIGHTS[spec.type]);
+        this.painter = (surface, size, foreground) => paintChart(surface, spec, size, foreground);
+        this.content_height = CHART_HEIGHTS[spec.type];
         this.queue_draw();
-    }
-
-    private draw(_area: Gtk.DrawingArea, cr: cairo.Context, width: number, height: number): void {
-        if (!this.spec) return;
-        const { red: r, green: g, blue: b, alpha: a } = this.get_color();
-        paintChart(chartSurface(cr), this.spec, { width, height }, { r, g, b, a });
     }
 }
