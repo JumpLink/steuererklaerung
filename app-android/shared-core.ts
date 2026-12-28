@@ -115,6 +115,29 @@ export function ownFiles(list: [RegExp, string][]): Plugin {
   };
 }
 
+/**
+ * A worker of NativeScript has no GObject engine, and a module that asks for GLib keeps it from starting.
+ * Tesseract names Node's files for a path it does not take here: in a worker they are empty.
+ */
+const noNodeInWorkers: Plugin = {
+  name: "steuer:no-node-in-workers",
+  enforce: "pre",
+  resolveId: (id) => (/\/node_modules\/@gjsify\/|^node:|^(fs|path|crypto|url|module|worker_threads)$/.test(id) ? "\0not-in-a-worker" : undefined),
+  load: (id) => (id === "\0not-in-a-worker" ? "export default {};" : undefined),
+  generateBundle(_options, bundle) {
+    for (const chunk of Object.values(bundle)) {
+      const missing = chunk.type === "chunk" ? chunk.imports : [];
+      if (missing.length > 0) this.error(`The worker asks for ${missing.join(", ")}, which it does not have.`);
+    }
+  },
+};
+
+export function plainWorkers(config: UserConfig): UserConfig {
+  const plugins = config.worker?.plugins;
+  config.worker = { ...config.worker, plugins: () => [noNodeInWorkers, ...(plugins?.() ?? [])] };
+  return config;
+}
+
 /** One file: split into chunks, modules of the core run before `app/platform` has set anything up. */
 export function inOneFile(config: UserConfig): UserConfig {
   for (const options of [config.build?.rolldownOptions, config.build?.rollupOptions]) {

@@ -5,7 +5,7 @@ import blueprintPlugin from "@gjsify/vite-plugin-blueprint";
 import { mergeConfig, type Plugin, type UserConfig } from "vite";
 
 import { LEFT_OUT } from "./device-tests/left-out.ts";
-import { inOneFile, nodeOnGio, ownFiles, sharedCore } from "./shared-core.ts";
+import { inOneFile, nodeOnGio, ownFiles, plainWorkers, sharedCore } from "./shared-core.ts";
 
 const here = (path: string): string => fileURLToPath(new URL(path, import.meta.url));
 const TESTS = "../app/tests";
@@ -47,4 +47,4 @@ const config = defineNativescriptConfig(
 );
 
 export default async (env: never): Promise<UserConfig> =>
-  inOneFile(await (config as unknown as (env: never) => Promise<UserConfig>)(env));
+  plainWorkers(inOneFile(await (config as unknown as (env: never) => Promise<UserConfig>)(env)));

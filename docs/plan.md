@@ -16,9 +16,7 @@ on the phone and is tested there in CI, and the app opens the desktop's window w
 
 1. **Pairing and sync.** Join the main device by code or QR code, write offline, submit through the
    main device. The device key goes into the Android keystore.
-2. **One scanner, one inbox.** The phone's camera becomes one more source of the desktop's scan
-   dialog. What is left of the own Paperless client, inbox and settings of `app-android` is removed.
-3. **PDF files.** They are drawn with Cairo, which the phone does not have.
+2. **PDF files.** They are drawn with Cairo, which the phone does not have.
 
 ## 2. The web version on the shared code
 
@@ -39,7 +37,7 @@ The roles, joining, writing from a copy and the desktop app are done; the ADR de
 ## 4. Receipt scanner (#358)
 
 Done in the desktop app (photos, camera on Linux, network scanners over eSCL) and in the Android app
-(camera, photos), both with `packages/scan`. Later: suggest amount and date from the text without AI.
+(camera app, photos), with one dialog. On the phone a network scanner was never tried. Later: suggest amount and date from the text without AI.
 
 ## 5. Backlog
 

@@ -1,11 +1,10 @@
 import blueprintPlugin from "@gjsify/vite-plugin-blueprint";
 import { defineNativescriptConfig } from "@gjsify/nativescript-vite";
-import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { mergeConfig, type Plugin, type UserConfig } from "vite";
 
 import { writeIconResource } from "./icons.ts";
-import { inOneFile, nodeOnGio, sharedCore } from "./shared-core.ts";
+import { inOneFile, nodeOnGio, ownFiles, plainWorkers, sharedCore } from "./shared-core.ts";
 
 const here = (path: string): string => fileURLToPath(new URL(path, import.meta.url));
 
@@ -48,4 +47,4 @@ const config = defineNativescriptConfig(
 );
 
 export default async (env: never): Promise<UserConfig> =>
-  inOneFile(await (config as unknown as (env: never) => Promise<UserConfig>)(env));
+  plainWorkers(inOneFile(await (config as unknown as (env: never) => Promise<UserConfig>)(env)));
