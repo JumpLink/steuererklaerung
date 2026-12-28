@@ -5,6 +5,8 @@
  */
 import "./i18n";
 import "./platform/files";
+import "./platform/device-keys";
+import "./platform/device-name";
 
 import { Adw, registerAdwaita } from "@gjsify/adwaita-nativescript";
 
@@ -32,8 +34,8 @@ import { provideDemo } from "./platform/demo";
 registerAdwaita();
 
 setAssistantOfferedOverride(false);
-// No device node yet, and Android shows no app the folders of another.
-limitAbilities({ pairing: false, folders: false });
+// Android shows no app the folders of another.
+limitAbilities({ folders: false });
 
 provideDemo();
 if (loadUserSettings().preferredMode === "demo") process.env.STEUER_DEMO = "1";

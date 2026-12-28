@@ -25,6 +25,19 @@ import { writePrivate } from '../lib/private-file.ts';
 import { takeProcessLock } from '../lib/process-lock.ts';
 import { userDataDir } from '../paths.ts';
 
+/** How this device's keys are kept in their file. */
+export interface DeviceKeys {
+    load(file: string): DeviceIdentity;
+    loadOrCreate(file: string): DeviceIdentity;
+}
+
+let keys: DeviceKeys = { load: loadIdentity, loadOrCreate: loadOrCreateIdentity };
+
+/** A platform with a safer place than a private file says so before anything reads the keys. */
+export function keepDeviceKeysIn(store: DeviceKeys): void {
+    keys = store;
+}
+
 export type DeviceErrorCode =
     | 'list-unreadable'
     | 'list-busy'
@@ -101,12 +114,12 @@ export class DeviceFiles {
 
     /** This device's keys; made on first use. */
     identity(): DeviceIdentity {
-        return loadOrCreateIdentity(this.identityFile);
+        return keys.loadOrCreate(this.identityFile);
     }
 
     /** This device's keys, or null while there are none — for a read, which must not make them. */
     existingIdentity(): DeviceIdentity | null {
-        return existsSync(this.identityFile) ? loadIdentity(this.identityFile) : null;
+        return existsSync(this.identityFile) ? keys.load(this.identityFile) : null;
     }
 
     /**
