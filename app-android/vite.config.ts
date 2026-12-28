@@ -19,6 +19,7 @@ const OWN: [RegExp, string][] = [
   [/frontends\/desktop\/icons\.ts$/, "app/platform/icons.ts"],
   [/frontends\/desktop\/i18n-init\.ts$/, "app/i18n.ts"],
   [/frontends\/desktop\/restart\.ts$/, "app/platform/restart.ts"],
+  [/frontends\/desktop\/device-node\.ts$/, "app/platform/device-node.ts"],
   [/frontends\/desktop\/background-backup\.ts$/, "app/platform/background-backup.ts"],
 ];
 const ownFiles: Plugin = {

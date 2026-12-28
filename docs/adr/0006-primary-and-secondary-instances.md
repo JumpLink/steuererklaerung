@@ -154,7 +154,8 @@ device and a merge of locked periods, for a case one person rarely has.
     signing key and a self-signed TLS certificate. A
     headless instance reads them from a file named by `STEUER_DEVICE_KEY_FILE` (mode 0600, outside
     the data directory, not in backups; systemd credentials or a container secret where
-    available), never from an environment value. The archive key from ADR 0007 is a different key
+    available), never from an environment value. On a phone the file is sealed with a key in the
+    Android keystore; when that key is gone, the phone is paired again. The archive key from ADR 0007 is a different key
     and is not needed for sync.
 16. **Pairing** shows a QR code on the primary with its addresses, a one-time 128-bit secret and its
     key fingerprints. The new device connects and proves the secret with a MAC over both TLS
