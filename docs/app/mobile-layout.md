@@ -392,7 +392,9 @@ right grid inside a `Gtk.ScrolledWindow`. Row heights are kept in sync with a ve
 `Gtk.SizeGroup`. The month chip row uses the existing `chipScroller`; tapping a chip scrolls the
 table so that month starts at the left edge of the viewport, via `bwaMonthScrollTarget()` in
 `widgets/phone-rules.ts`. The default month rule (current month, nearest previous, or first) is
-likewise in `phone-rules.ts` as `bwaDefaultMonth()` and is unit-tested.
+likewise in `phone-rules.ts` as `bwaDefaultMonth()` and is unit-tested. The table and the chips scroll
+once they have a size (`widgets/when-sized.ts`): asking for it in idle until it came never ended on a
+page nobody looked at.
 
 ### 8. Deadlines (`fristen`)
 

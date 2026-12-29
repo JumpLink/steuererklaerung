@@ -127,6 +127,14 @@ export default async () => {
             expect(listDevices(server).devices[0].connected).toBe(false);
         });
 
+        await it('offers the one address it listens on', async () => {
+            const a = new DeviceNode({ appVersion: '1.0.0', files: server, host: '127.0.0.1', port: 0, beacon: false });
+            nodes.push(a);
+            await a.start();
+            await pairWithCode(a.openPairing().uri, laptop);
+            expect(listDevices(laptop).devices[0].addresses).toStrictEqual([`127.0.0.1:${a.port}`]);
+        });
+
         await it('uses a code once', async () => {
             const a = await node(server, '1.0.0');
             const offer = a.openPairing();

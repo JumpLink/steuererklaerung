@@ -82,7 +82,7 @@ export interface DeviceNodeOptions {
     port?: number;
     /** The address to listen on; every interface by default, because the devices are elsewhere. */
     host?: string;
-    /** The addresses a pairing code offers. Default: this machine's own. */
+    /** The addresses a pairing code offers. Default: `host`, or all of this machine's own when it listens on every one. */
     addresses?: (port: number) => string[];
     /** `false` sends and hears no announcements. */
     beacon?: false | Partial<Pick<BeaconOptions, 'beaconPort' | 'sendPort' | 'intervalMs' | 'targets' | 'ipv4Only'>>;
@@ -99,6 +99,8 @@ export interface PairingOffer {
     done: Promise<{ id: string; name: string } | null>;
     cancel: () => void;
 }
+
+const EVERY_ADDRESS = '0.0.0.0';
 
 /** This machine's own IPv4 addresses with the port: what a pairing code offers to dial. */
 export function ownAddresses(port: number): string[] {
@@ -184,7 +186,7 @@ export class DeviceNode {
             this.#endpoint.on('paired', (device: Device) => this.#onPaired(device));
             this.#port = await this.#endpoint.listen(
                 this.#options.port ?? DEVICE_PORT,
-                this.#options.host ?? '0.0.0.0',
+                this.#options.host ?? EVERY_ADDRESS,
             );
             await this.#startBeacon();
         } catch (err) {
@@ -217,6 +219,13 @@ export class DeviceNode {
         this.#release = undefined;
     }
 
+    /** A node that listens on one address answers on no other. */
+    #offeredAddresses(): string[] {
+        const { addresses = ownAddresses, host = EVERY_ADDRESS } = this.#options;
+        if (host === EVERY_ADDRESS || host === '::' || this.#options.addresses) return addresses(this.#port);
+        return [`${host.includes(':') ? `[${host}]` : host}:${this.#port}`];
+    }
+
     /**
      * Show a pairing code: good for one device and five minutes. The code carries this node's own
      * address, so the new device can come back to it later.
@@ -234,7 +243,7 @@ export class DeviceNode {
             deviceId: this.#identity.deviceId,
             fingerprint: this.#identity.fingerprint,
             name: deviceName(),
-            addresses: (this.#options.addresses ?? ownAddresses)(this.#port),
+            addresses: this.#offeredAddresses(),
         });
         let finish!: (device: { id: string; name: string } | null) => void;
         const done = new Promise<{ id: string; name: string } | null>((resolve) => (finish = resolve));

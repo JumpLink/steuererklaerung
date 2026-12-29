@@ -140,6 +140,10 @@ jobs:
       - name: A command that waits sleeps
         run: cd app && node tests/integration/idle-gjs-smoke.mjs
 
+      # Two instances pair on the command line. Once it ended with success and without having paired.
+      - name: A code on standard input pairs two instances
+        run: cd app && node tests/integration/stdin-gjs-smoke.mjs
+
       - name: Tests (GJS test bundle under gjs)
         run: cd app && gjsify run test
 

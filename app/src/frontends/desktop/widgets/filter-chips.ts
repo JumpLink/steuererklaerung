@@ -9,12 +9,12 @@
  */
 
 import Adw from '@girs/adw-1';
-import GLib from '@girs/glib-2.0';
 import GObject from '@girs/gobject-2.0';
 import Gtk from '@girs/gtk-4.0';
 
 import Template from './filter-chips.blp?template';
 import { chipScrollTarget, undershoot } from './phone-rules.ts';
+import { whenSized } from './when-sized.ts';
 
 export interface FilterChip<K> {
     key: K;
@@ -48,11 +48,13 @@ export class BhFilterChips extends Adw.Bin {
     declare private _bar: Gtk.Box;
     private readonly chips: Map<unknown, Gtk.ToggleButton>;
     private choose: (key: unknown) => void;
+    private readonly onceSized: (action: () => void) => void;
 
     constructor() {
         super();
         this.chips = new Map();
         this.choose = () => {};
+        this.onceSized = whenSized(this._scroller, this._bar);
         const adjustment = this._scroller.get_hadjustment();
         // `changed` comes when the content or the viewport is resized, `value-changed` while scrolling.
         adjustment.connect('changed', () => this.fade());
@@ -82,12 +84,10 @@ export class BhFilterChips extends Adw.Bin {
             this.chips.set(key, chip);
         }
         this.choose = choose as (key: unknown) => void;
-        // Nothing has a place yet, so the chip that is on is looked for after the first layout.
-        GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
+        this.onceSized(() => {
             this.fade();
             const chip = this.chips.get(active);
             if (chip?.get_active()) this.reveal(chip);
-            return GLib.SOURCE_REMOVE;
         });
     }
 
