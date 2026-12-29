@@ -9,18 +9,22 @@ dependencies {
   implementation 'androidx.sqlite:sqlite-bundled:2.7.1'
 }
 
+// The version of the desktop app; 0.12.3 becomes the code 1203, which has to grow with every release.
+def appVersion = new groovy.json.JsonSlurper().parse(file("$rootDir/../../../app/package.json")).version
+def versionParts = appVersion.tokenize('-')[0].tokenize('.')*.toInteger()
+
 android {
-  compileSdkVersion 35
-  buildToolsVersion "35"
+  compileSdkVersion 36
+  buildToolsVersion "36.0.0"
   // ndkVersion ""
 
   defaultConfig {
     minSdkVersion 24
-    targetSdkVersion 35
+    targetSdkVersion 36
 
     // Version Information
-    versionCode 1
-    versionName "1.0.0"
+    versionCode versionParts[0] * 10000 + versionParts[1] * 100 + versionParts[2]
+    versionName appVersion
 
     generatedDensities = []
   }
