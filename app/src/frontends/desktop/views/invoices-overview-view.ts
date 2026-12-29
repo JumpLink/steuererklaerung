@@ -23,6 +23,7 @@ import type {
 } from '../../../core/presenters/rechnungen.ts';
 import { localDay } from '../../../core/lib/dates.ts';
 import { deDate, eur } from '../../../core/lib/format.ts';
+import { formatHours } from '../../../core/time/duration.ts';
 import { _, _n, _p, fmt } from '../i18n.ts';
 import type { AppEntity } from '../entities.ts';
 import { navigateTo } from '../nav.ts';
@@ -36,8 +37,7 @@ import type { BhKpiReihe } from './kpi-reihe.ts';
 import './leer-hinweis.ts';
 import type { BhLeerHinweis } from './leer-hinweis.ts';
 
-const hours = (seconds: number): string =>
-    fmt(_('{n} h'), { n: (seconds / 3600).toLocaleString('de-DE', { maximumFractionDigits: 2 }) });
+const hours = (seconds: number): string => fmt(_('{n} h'), { n: formatHours(seconds / 3600) });
 
 const invoiceCount = (n: number): string => fmt(_n('{n} invoice', '{n} invoices', n), { n });
 

@@ -13,7 +13,9 @@
 import Adw from '@girs/adw-1';
 import GObject from '@girs/gobject-2.0';
 
+import { fmtDe } from '../../../core/lib/money.ts';
 import { parseGermanInput } from '../../../core/lib/parsing.ts';
+import { formatHours } from '../../../core/time/duration.ts';
 import { _, fmt } from '../i18n.ts';
 import { markup } from './util.ts';
 import Template from './zeit-rechnung-dialog.blp?template';
@@ -59,7 +61,7 @@ export class BhZeitRechnungDialog extends Adw.PreferencesDialog {
         super();
         this._project.set_title(markup(init.project));
         this._project.set_description(
-            markup(fmt(_('{hours} h for {customer}'), { hours: init.hours, customer: init.customer })),
+            markup(fmt(_('{hours} h for {customer}'), { hours: formatHours(init.hours), customer: init.customer })),
         );
         this.connect('map', () => this._hourly_rate.grab_focus());
     }
@@ -86,7 +88,12 @@ export class BhZeitRechnungDialog extends Adw.PreferencesDialog {
         const net = Math.round(hours * rate * 100) / 100;
         const gross = Math.round(net * (1 + vatRate) * 100) / 100;
         this._result.set_subtitle(
-            fmt(_('{hours} h × {rate} € = {net} € net · {gross} € gross'), { hours, rate, net, gross }),
+            fmt(_('{hours} h × {rate} € = {net} € net · {gross} € gross'), {
+                hours: formatHours(hours),
+                rate: fmtDe(rate),
+                net: fmtDe(net),
+                gross: fmtDe(gross),
+            }),
         );
     }
 

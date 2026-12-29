@@ -30,6 +30,7 @@ import { MainWindow } from "../../app/src/frontends/desktop/window.ts";
 import { guardNow } from "../../app/src/frontends/desktop/worker/reply.ts";
 import { runBackupInBackground } from "./platform/background-backup";
 import { provideDemo } from "./platform/demo";
+import { leaveOnBack } from "./platform/leave";
 
 registerAdwaita();
 
@@ -57,6 +58,7 @@ app.connect("activate", () => {
   if (!window) {
     useAppState(appStateNow());
     window = new MainWindow(app as never, guardNow(loadWorkspace));
+    leaveOnBack(window as never);
   }
   window.present();
 });

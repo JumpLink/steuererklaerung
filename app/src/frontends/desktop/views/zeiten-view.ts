@@ -21,7 +21,7 @@ import { runAction } from '../../../core/commands/catalog/run.ts';
 import type { TimeViewModel } from '../../../core/presenters/zeiten.ts';
 import { projectsForContact, projectTarget, timeProjectLabel } from '../../../core/projects/labels.ts';
 import { buildTimeDays, type TimeDay } from '../../../core/time/days.ts';
-import { formatDuration, toHours } from '../../../core/time/duration.ts';
+import { formatDuration, formatHours, toHours } from '../../../core/time/duration.ts';
 import type { TimeEntry } from '@steuererklaerung/store/model';
 import { assignTimeProject, removeTimeEntry, startTracking, stopTracking } from '../data/time.ts';
 import type { AppEntity } from '../entities.ts';
@@ -295,7 +295,9 @@ export class BhZeitenView extends Adw.Bin {
         this.unbilled.fill(model.unbilled.map((row) => this.unbilledRow(row, model)));
         const total = model.unbilled.reduce((sum, r) => sum + r.seconds, 0);
         this._unbilled_group.set_description(
-            model.unbilled.length ? fmt(_('{hours} h open'), { hours: toHours(total) }) : _('Everything invoiced.'),
+            model.unbilled.length
+                ? fmt(_('{hours} h open'), { hours: formatHours(toHours(total)) })
+                : _('Everything invoiced.'),
         );
     }
 
@@ -306,7 +308,7 @@ export class BhZeitenView extends Adw.Bin {
             {
                 title: timeProjectLabel(row, model.projectList),
                 subtitle: [
-                    fmt(_('{hours} h'), { hours: toHours(row.seconds) }),
+                    fmt(_('{hours} h'), { hours: formatHours(toHours(row.seconds)) }),
                     fmt(_n('{n} entry', '{n} entries', row.entries), { n: row.entries }),
                     who,
                 ].join(' · '),

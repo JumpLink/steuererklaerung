@@ -14,6 +14,7 @@
 
 import type { SyncConfig } from '../../config/index.ts';
 import type { ElsterConfig } from '../../config/index.ts';
+import { deDate } from '../../lib/format.ts';
 import { fmtDe as fmt } from '../../lib/money.ts';
 import { _, _n, fmt as tfmt } from '../../lib/i18n.ts';
 import type { EuerTxAggregate } from '../../elster/euer-transactions.ts';
@@ -283,7 +284,7 @@ export function assembleTaxReturnPlan(inp: TaxReturnPlanInputs): TaxReturnPlan {
                 }),
                 ...cov.unclassified.slice(0, 5).map((u) =>
                     tfmt(_('unclear: {date} {amount} € {counterparty}'), {
-                        date: u.bookingDate,
+                        date: deDate(u.bookingDate),
                         amount: fmt(u.amount),
                         counterparty: u.counterparty ?? '',
                     }).trim(),
