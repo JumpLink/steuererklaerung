@@ -18,10 +18,9 @@ Done: pairing by code or QR code, writing offline, submitting through the main d
 PDF files. What is open:
 
 1. **Real phones.** So far everything ran in an emulator. Try the camera, pairing with it, and the PIN dialog.
-2. **A first release.** A release build runs in the emulator (target API 36, version from `app/package.json`:
-   0.12.3 has the code 1203). Open: where it is published and with which signing key, which is the owner's
-   decision, then the listing. Google Play also wants libraries for 16 KB pages (gjsify #2971); F-Droid has to
-   accept the prebuilt V8 of NativeScript (`docs/nativescript-fdroid-recipe.md` in gjsify).
+2. **A first release**, as an APK on GitHub and the project page ([android/release.md](android/release.md)), together
+   with version 0.2.0. Before it: the signing key, and one run on a real phone. Google Play and F-Droid come later;
+   Play wants libraries for 16 KB pages (gjsify #2971), F-Droid has to accept the prebuilt V8 of NativeScript.
 
 ## 2. The web version on the shared code
 
