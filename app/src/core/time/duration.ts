@@ -10,6 +10,9 @@ export function formatDuration(seconds: number): string {
     return `${pad(h)}:${pad(m)}:${pad(sec)}`;
 }
 
+/** The hours of a duration as people read them: `8,25`. */
+export const formatHours = (hours: number): string => hours.toLocaleString('de-DE', { maximumFractionDigits: 2 });
+
 /** Decimal hours, rounded to 2 places — the unit an invoice line is written in. */
 export function toHours(seconds: number): number {
     return Math.round((seconds / 3600) * 100) / 100;

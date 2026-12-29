@@ -1,7 +1,7 @@
 import { describe, expect, it } from '@gjsify/unit';
 import type { Contact } from '@steuererklaerung/store';
 import { matchProjectToContact, parseLegacyTimeCsv, splitCsvLine } from '../../../src/core/actions/time.ts';
-import { formatDuration, toHours } from '../../../src/core/time/duration.ts';
+import { formatDuration, formatHours, toHours } from '../../../src/core/time/duration.ts';
 
 function customer(name: string, over: Partial<Contact> = {}): Contact {
     return {
@@ -106,6 +106,11 @@ export default async () => {
             expect(formatDuration(4447)).toBe('01:14:07');
             expect(formatDuration(0)).toBe('00:00:00');
             expect(toHours(4447)).toBe(1.24);
+        });
+
+        await it('writes hours the way a German reader expects them', async () => {
+            expect(formatHours(8.25)).toBe('8,25');
+            expect(formatHours(6)).toBe('6');
         });
     });
 };
