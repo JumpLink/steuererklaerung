@@ -7,3 +7,4 @@ import "./intl";
 import "../engine";
 import "./directory";
 import "./web";
+import "./requests";
