@@ -18,13 +18,13 @@ export class BhChart extends BhDrawing {
     constructor() {
         super();
         this.hexpand = true;
-        this.content_height = CHART_HEIGHTS.bars;
+        this.contentHeight = CHART_HEIGHTS.bars;
     }
 
     /** Replace the data + redraw. Also sizes the widget height to suit the chart type. */
     setData(spec: ChartSpec): void {
         this.painter = (surface, size, foreground) => paintChart(surface, spec, size, foreground);
-        this.content_height = CHART_HEIGHTS[spec.type];
+        this.contentHeight = CHART_HEIGHTS[spec.type];
         this.queue_draw();
     }
 }
