@@ -23,6 +23,7 @@ import { deviceId } from '../device.ts';
 import { getAction, type ActionDefinition, type CommandContext } from '../registry.ts';
 import { currentEpoch } from '../../vault/state.ts';
 import { CATALOG } from './index.ts';
+import { WAITING } from './waiting.ts';
 
 /** How a caller runs an action. */
 export interface RunActionOptions {
@@ -55,9 +56,6 @@ export interface RunActionOptions {
      */
     mayWait?: boolean;
 }
-
-/** The answer to a write that waits on this device for the main device. */
-export const WAITING = Symbol('waiting for the main device');
 
 /**
  * Run the named action with the given input, through the command layer.

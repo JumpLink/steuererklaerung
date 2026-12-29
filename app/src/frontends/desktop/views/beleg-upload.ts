@@ -17,7 +17,8 @@ import Gdk from '@girs/gdk-4.0';
 import Gtk from '@girs/gtk-4.0';
 
 import { RECEIPT_FORMATS_LABEL, RECEIPT_SUFFIXES } from '../../../core/lib/receipts.ts';
-import { runAction, WAITING } from '../../../core/commands/catalog/run.ts';
+import { runAction } from '../../../core/commands/catalog/run.ts';
+import { WAITING } from '../../../core/commands/catalog/waiting.ts';
 import type { DmsDocument } from '../../../core/presenters/belege.ts';
 import type { AppEntity } from '../entities.ts';
 import { reads } from '../read/index.ts';
