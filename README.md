@@ -47,6 +47,9 @@ web UI and the MCP server are thin adapters on top.
 - **CLI** (`steuer`): 23 command groups, most read commands print JSON. Everything works
   here first, including filing.
 - **Web UI** (`steuer web`, local only, 127.0.0.1): the window of the app in a browser. Submitting to ELSTER, credentials and approvals stay in the app itself. It opens only with the address the terminal prints.
+- **Android app** (from version 0.2.0, an APK on the
+  [release page](https://github.com/JumpLink/steuererklaerung/releases)): the window of the app on a phone, with a
+  receipt scanner. Pair it with the app on your computer, or use it alone. ELSTER runs only on the computer.
 - **MCP server** (`steuer mcp`): lets an AI assistant search and tag receipts. Read-only by
   default; write tools are an opt-in setting.
 

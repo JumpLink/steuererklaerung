@@ -16,6 +16,7 @@
     "sync:demo": "rm -rf app/assets/demo && mkdir -p app/assets/demo && git -C ../app/demo ls-files -z | tar -C ../app/demo --null -T - -cf - | tar -C app/assets/demo -xf - && rm app/assets/demo/.gitignore",
     "sync:scan": "mkdir -p app/assets/scan && cp ../node_modules/scanic-ml/dist/doccornernet_lean.bin ../node_modules/tesseract.js-core/tesseract-core-simd-lstm.wasm app/assets/scan/ && cp ../node_modules/@tesseract.js-data/deu/4.0.0_best_int/deu.traineddata.gz app/assets/scan/deu.traineddata.packed",
     "build": "npm run sync && ns build android",
+    "build:release": "npm run sync && ns build android --release --key-store-path \"$ANDROID_KEYSTORE\" --key-store-password \"$ANDROID_KEYSTORE_PASSWORD\" --key-store-alias steuererklaerung --key-store-alias-password \"$ANDROID_KEYSTORE_PASSWORD\"",
     "start": "npm run sync && ns run android"
   },
   "dependencies": {

@@ -29,6 +29,9 @@ android {
     generatedDensities = []
   }
 
+  // Compressed inside the package: the download is half as big. Android unpacks them when it installs the app.
+  packagingOptions { jniLibs { useLegacyPackaging true } }
+
   aaptOptions {
     additionalParameters "--no-version-vectors"
   }

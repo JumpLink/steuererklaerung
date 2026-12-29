@@ -4,6 +4,8 @@
  *
  *   npm run test:start
  *
+ * With APK=<file> it takes that package instead of building one: the release proves the file it gives away.
+ *
  * The tests of the core say nothing about the window. Twice an update of gjsify left the app with an empty
  * page or without its folder while every one of them passed.
  */
@@ -11,7 +13,7 @@ import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 const APP = "eu.jumplink.Steuererklaerung";
-const APK = "platforms/android/app/build/outputs/apk/debug/app-debug.apk";
+const APK = process.env.APK || "platforms/android/app/build/outputs/apk/debug/app-debug.apk";
 /** An emulator without a graphics card needs a while for its first page. */
 const PATIENCE_MS = 90_000;
 /** What a person presses, and at the end what the demo shows. */
@@ -66,7 +68,7 @@ async function find(wanted) {
 if (adb("shell", "getprop", "ro.kernel.qemu").trim() !== "1" && adb("shell", "getprop", "ro.boot.qemu").trim() !== "1") {
   throw new Error("Only on an emulator: this removes the app with everything in it.");
 }
-run("npx", ["ns", "build", "android"], { stdio: "inherit" });
+if (!process.env.APK) run("npx", ["ns", "build", "android"], { stdio: "inherit" });
 spawnSync("adb", ["uninstall", APP]);
 adb("install", APK);
 adb("logcat", "-c");

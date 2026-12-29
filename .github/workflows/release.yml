@@ -1028,10 +1028,79 @@ jobs:
           TAG: ${{ inputs.tag || github.ref_name }}
         run: gh release upload -R "$GITHUB_REPOSITORY" "$TAG" flatpak-out/*.flatpak --clobber
 
+  # The Android app as an APK that a person installs by hand. Android takes an update only when it is signed with the
+  # key of the version before, so this key must never be lost or changed (docs/android/release.md). Secrets:
+  #   ANDROID_KEYSTORE_BASE64    the keystore with the one key, `steuererklaerung`
+  #   ANDROID_KEYSTORE_PASSWORD  its password, which is also that of the key
+  # Without them (forks, runs by hand) the app is signed with a key made for this run and goes nowhere.
+  package-android:
+    needs: release-draft
+    if: ${{ !inputs.tag }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      NS_SKIP_ENV_CHECK: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ./.github/actions/android-emulator
+
+      - name: Build the release
+        id: build
+        working-directory: app-android
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          set -eu
+          export ANDROID_KEYSTORE="$RUNNER_TEMP/release.jks"
+          trap 'rm -f "$ANDROID_KEYSTORE"' EXIT
+          if [ -n "${KEYSTORE_BASE64:-}" ]; then
+            printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$ANDROID_KEYSTORE"
+            export ANDROID_KEYSTORE_PASSWORD="$KEYSTORE_PASSWORD"
+          else
+            case "$GITHUB_REF" in refs/tags/v*) echo "::error::ANDROID_KEYSTORE_BASE64 is not set: nobody could update this app"; exit 1 ;; esac
+            echo "::notice::no signing key, this build is only a trial"
+            export ANDROID_KEYSTORE_PASSWORD=throwaway
+            keytool -genkeypair -keystore "$ANDROID_KEYSTORE" -storepass throwaway -keypass throwaway \
+              -alias steuererklaerung -keyalg RSA -keysize 2048 -validity 2 -dname "CN=trial"
+          fi
+          gjsify run build:release
+          version=$(jq -r .version ../app/package.json)
+          mkdir -p ../android-out
+          cp platforms/android/app/build/outputs/apk/release/app-release.apk "../android-out/steuererklaerung-$version-1.android.apk"
+
+      - name: The package says what it is
+        run: |
+          set -eu
+          tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          version=$(jq -r .version app/package.json)
+          "$tools/apksigner" verify --print-certs android-out/*.apk
+          "$tools/aapt2" dump badging android-out/*.apk | tee badging.txt | grep -F "versionName='$version'"
+          ! grep -q application-debuggable badging.txt
+
+      - name: The package installs and the app runs
+        working-directory: app-android
+        run: APK=$(ls "$GITHUB_WORKSPACE"/android-out/*.apk) gjsify run test:start
+
+      - uses: actions/upload-artifact@v4
+        if: ${{ !startsWith(github.ref, 'refs/tags/v') }}
+        with:
+          name: packages-android
+          path: android-out/*.apk
+          compression-level: 0
+
+      - name: Attach to the draft
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: gh release upload -R "$GITHUB_REPOSITORY" "$TAG" android-out/*.apk --clobber
+
   # The only step that makes something public. It runs when every job above succeeded: one that failed or was
   # skipped keeps it from starting.
   publish:
-    needs: [release-draft, package, package-macos, package-windows, prove-windows, package-flatpak]
+    needs: [release-draft, package, package-macos, package-windows, prove-windows, package-flatpak, package-android]
     if: startsWith(github.ref, 'refs/tags/v') && !inputs.tag
     runs-on: ubuntu-latest
     steps:
