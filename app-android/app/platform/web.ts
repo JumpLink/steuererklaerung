@@ -1,6 +1,6 @@
 /**
- * What `age-encryption` needs and NativeScript lacks: web streams, a `Response` that reads them (its own
- * turns a stream into the text "[object ReadableStream]", without an error), and a complete
+ * What the core needs and NativeScript lacks: web streams, a `Response` that reads them (its own turns a
+ * stream into the text "[object ReadableStream]", without an error) and has a `body`, and a complete
  * `crypto.subtle`.
  */
 import { Buffer } from "node:buffer";
@@ -37,6 +37,20 @@ async function collect(stream: ReadableStream<Uint8Array>): Promise<Uint8Array<A
 
 const NativeResponse = globalThis.Response;
 
+// An answer of `fetch` is whole when it arrives, so its body is a stream of one piece.
+Object.defineProperty(NativeResponse.prototype, "body", {
+  configurable: true,
+  get(this: Response) {
+    return new ReadableStream<Uint8Array>({
+      pull: async (controller) => {
+        const bytes = new Uint8Array(await this.arrayBuffer());
+        if (bytes.length > 0) controller.enqueue(bytes);
+        controller.close();
+      },
+    });
+  },
+});
+
 class StreamResponse extends NativeResponse {
   readonly #stream: ReadableStream<Uint8Array> | null;
   #used = false;
@@ -45,6 +59,10 @@ class StreamResponse extends NativeResponse {
     const stream = body instanceof ReadableStream ? body : null;
     super(stream ? null : body, init);
     this.#stream = stream;
+  }
+
+  override get body(): ReadableStream<Uint8Array<ArrayBuffer>> | null {
+    return (this.#stream ?? super.body) as ReadableStream<Uint8Array<ArrayBuffer>> | null;
   }
 
   #take(stream: ReadableStream<Uint8Array>): Promise<Uint8Array<ArrayBuffer>> {

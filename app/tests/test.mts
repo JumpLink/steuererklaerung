@@ -205,6 +205,7 @@ import euerTransactions from './unit/lib/euer-transactions.test.ts';
 import euerAdjustments from './unit/lib/euer-adjustments.test.ts';
 import explainFigure from './unit/lib/explain.test.ts';
 import errorsTyped from './unit/lib/errors.test.ts';
+import unencrypted from './unit/lib/unencrypted.test.ts';
 import euerXml from './unit/lib/euer-xml.test.ts';
 import feststellung from './unit/lib/feststellung.test.ts';
 import feststellungXml from './unit/lib/feststellung-xml.test.ts';
@@ -638,6 +639,7 @@ const suites = {
     desktopMarkup,
     desktopErrorText,
     desktopWhenSized,
+    unencrypted,
     desktopAiJobDialog,
     desktopCommandWrites,
     desktopReadClient,

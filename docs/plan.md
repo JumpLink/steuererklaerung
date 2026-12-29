@@ -18,9 +18,7 @@ Done: pairing by code or QR code, writing offline, submitting through the main d
 PDF files. What is open:
 
 1. **Real phones.** So far everything ran in an emulator. Try the camera, pairing with it, and the PIN dialog.
-2. **A gjsify release** with the fixes for dialogs and the keyboard. Without it, tapping beside a question runs
-   its action, so no version of the app may be published before.
-3. **A first release**: signing, F-Droid or Play Store, the listing.
+2. **A first release**: signing, F-Droid or Play Store, the listing.
 
 ## 2. The web version on the shared code
 

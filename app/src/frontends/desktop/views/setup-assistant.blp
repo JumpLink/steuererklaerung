@@ -596,7 +596,10 @@ template $BhSetupAssistant: Adw.Dialog {
 
               Adw.EntryRow paperless_url {
                 title: _("URL");
+                changed => $_onPaperlessUrl();
               }
+
+              $BhUnencryptedRow paperless_unencrypted {}
 
               Adw.PasswordEntryRow paperless_token {
                 title: _("API token");

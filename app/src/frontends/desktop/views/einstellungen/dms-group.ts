@@ -10,6 +10,8 @@ import { saveDms, type EntityDmsView } from '../../data/settings.ts';
 import type { AppEntity } from '../../entities.ts';
 import { errorText } from '../../error-text.ts';
 import { _, _n, fmt } from '../../i18n.ts';
+import '../../widgets/unencrypted-row.ts';
+import type { BhUnencryptedRow } from '../../widgets/unencrypted-row.ts';
 import Template from './dms-group.blp?template';
 import { Formular } from './formular.ts';
 import type { SettingsHost } from './settings-host.ts';
@@ -22,7 +24,7 @@ export class BhDmsGroup extends Adw.PreferencesGroup {
             {
                 GTypeName: 'BhDmsGroup',
                 Template,
-                InternalChildren: ['kind', 'url', 'token', 'setup', 'setup_button'],
+                InternalChildren: ['kind', 'url', 'unencrypted', 'token', 'setup', 'setup_button'],
             },
             this,
         );
@@ -30,6 +32,7 @@ export class BhDmsGroup extends Adw.PreferencesGroup {
 
     declare private _kind: Adw.ComboRow;
     declare private _url: Adw.EntryRow;
+    declare private _unencrypted: BhUnencryptedRow;
     declare private _token: Adw.PasswordEntryRow;
     declare private _setup: Adw.ActionRow;
     declare private _setup_button: Gtk.Button;
@@ -73,6 +76,11 @@ export class BhDmsGroup extends Adw.PreferencesGroup {
         const paperless = this._kind.get_selected() === PAPERLESS;
         for (const row of [this._url, this._setup]) row.set_visible(paperless);
         this._token.set_visible(paperless && can('credentials'));
+        this._onUrl();
+    }
+
+    private _onUrl(): void {
+        this._unencrypted.judge(this._kind.get_selected() === PAPERLESS ? this._url.get_text() : null);
     }
 
     /**

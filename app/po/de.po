@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eu.jumplink.Steuererklaerung\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/steuererklaerung/issues\n"
-"POT-Creation-Date: 2026-12-28 21:04+0100\n"
+"POT-Creation-Date: 2026-12-28 21:19+0100\n"
 "PO-Revision-Date: 2026-10-09 19:00+0200\n"
 "Last-Translator: Steuererklärung contributors\n"
 "Language-Team: German\n"
@@ -2051,7 +2051,7 @@ msgid "The tax assessment is what binds; these figures are an estimate."
 msgstr "Der Steuerbescheid ist verbindlich; diese Zahlen sind eine Schätzung."
 
 #: src/core/actions/elster/wizard.ts:641
-#: src/frontends/desktop/views/setup-assistant.blp:661
+#: src/frontends/desktop/views/setup-assistant.blp:664
 msgid "Summary"
 msgstr "Zusammenfassung"
 
@@ -4303,7 +4303,7 @@ msgstr ""
 #: src/frontends/desktop/views/setup-assistant.blp:134
 #: src/frontends/desktop/views/setup-assistant.blp:207
 #: src/frontends/desktop/views/setup-assistant.blp:410
-#: src/frontends/desktop/views/setup-assistant.ts:65
+#: src/frontends/desktop/views/setup-assistant.ts:67
 #: src/frontends/desktop/window.ts:963 src/frontends/desktop/window.ts:993
 msgid "Private"
 msgstr "Privat"
@@ -6217,7 +6217,7 @@ msgstr "Assistent"
 #: src/frontends/desktop/views/beleg-upload.ts:162
 #: src/frontends/desktop/views/verbindungen-geprueft-dialog.blp:6
 #: src/frontends/desktop/widgets/ai-job-dialog.blp:115
-#: src/frontends/desktop/window.blp:295
+#: src/frontends/desktop/window.blp:296
 msgid "Close"
 msgstr "Schließen"
 
@@ -7801,8 +7801,8 @@ msgstr "Ansehen"
 #: src/frontends/desktop/views/setup-assistant.blp:437
 #: src/frontends/desktop/views/setup-assistant.blp:467
 #: src/frontends/desktop/views/setup-assistant.blp:537
-#: src/frontends/desktop/views/setup-assistant.blp:618
-#: src/frontends/desktop/views/setup-assistant.ts:451
+#: src/frontends/desktop/views/setup-assistant.blp:621
+#: src/frontends/desktop/views/setup-assistant.ts:459
 #: src/frontends/desktop/views/welcome.blp:79
 #: src/frontends/desktop/views/welcome.blp:190
 #: src/frontends/desktop/views/welcome.blp:318
@@ -9076,7 +9076,7 @@ msgstr "Titel, Korrespondenten und Daten per KI prüfen"
 
 #: src/frontends/desktop/views/dokumente-view.blp:104
 #: src/frontends/desktop/views/setup-assistant.blp:560
-#: src/frontends/desktop/views/setup-assistant.ts:478
+#: src/frontends/desktop/views/setup-assistant.ts:486
 #: src/frontends/desktop/views/ustva-quartal.blp:81
 msgid "Receipts"
 msgstr "Belege"
@@ -9582,7 +9582,7 @@ msgstr ""
 #: src/frontends/desktop/views/projekt-form-dialog.blp:11
 #: src/frontends/desktop/views/setup-assistant.blp:125
 #: src/frontends/desktop/views/setup-assistant.blp:244
-#: src/frontends/desktop/views/setup-assistant.ts:454
+#: src/frontends/desktop/views/setup-assistant.ts:462
 #: src/frontends/desktop/views/vertrag-form-dialog.blp:23
 msgid "Name"
 msgstr "Name"
@@ -9841,7 +9841,7 @@ msgstr "Einkunftsart"
 #: src/frontends/desktop/views/setup-assistant.blp:371
 #: src/frontends/desktop/views/setup-assistant.blp:447
 #: src/frontends/desktop/views/setup-assistant.blp:451
-#: src/frontends/desktop/views/setup-assistant.ts:456
+#: src/frontends/desktop/views/setup-assistant.ts:464
 msgid "Tax number"
 msgstr "Steuernummer"
 
@@ -9852,7 +9852,7 @@ msgstr "Betrieb eröffnet am (JJJJ-MM-TT)"
 #: src/frontends/desktop/views/einstellungen/betrieb-group.ts:27
 #: src/frontends/desktop/views/setup-assistant.blp:135
 #: src/frontends/desktop/views/setup-assistant.blp:218
-#: src/frontends/desktop/views/setup-assistant.ts:68
+#: src/frontends/desktop/views/setup-assistant.ts:70
 msgid "Sole proprietorship"
 msgstr "Einzelunternehmen"
 
@@ -9945,15 +9945,15 @@ msgstr "Integriertes DMS"
 msgid "Paperless URL"
 msgstr "Paperless-URL"
 
-#: src/frontends/desktop/views/einstellungen/dms-group.blp:25
+#: src/frontends/desktop/views/einstellungen/dms-group.blp:28
 msgid "Paperless token"
 msgstr "Paperless-Token"
 
-#: src/frontends/desktop/views/einstellungen/dms-group.blp:29
+#: src/frontends/desktop/views/einstellungen/dms-group.blp:32
 msgid "Create the fields in Paperless"
 msgstr "Felder in Paperless anlegen"
 
-#: src/frontends/desktop/views/einstellungen/dms-group.blp:30
+#: src/frontends/desktop/views/einstellungen/dms-group.blp:33
 msgid ""
 "Creates the document types, custom fields and tags that receipts and the USt-"
 "VA need."
@@ -9961,35 +9961,35 @@ msgstr ""
 "Legt Dokumenttypen, Zusatzfelder und Tags an, die für Belege und USt-VA "
 "gebraucht werden."
 
-#: src/frontends/desktop/views/einstellungen/dms-group.blp:34
-#: src/frontends/desktop/views/einstellungen/dms-group.ts:103
+#: src/frontends/desktop/views/einstellungen/dms-group.blp:37
+#: src/frontends/desktop/views/einstellungen/dms-group.ts:111
 msgid "Set up"
 msgstr "Einrichten"
 
-#: src/frontends/desktop/views/einstellungen/dms-group.ts:48
+#: src/frontends/desktop/views/einstellungen/dms-group.ts:51
 msgid "Paperless token (stored — leave empty to keep)"
 msgstr "Paperless-Token (hinterlegt — leer lassen zum Beibehalten)"
 
-#: src/frontends/desktop/views/einstellungen/dms-group.ts:58
+#: src/frontends/desktop/views/einstellungen/dms-group.ts:61
 msgid "The access to Paperless can only be changed in the app itself."
 msgstr "Den Zugang zu Paperless kannst du nur in der App selbst ändern."
 
-#: src/frontends/desktop/views/einstellungen/dms-group.ts:84
+#: src/frontends/desktop/views/einstellungen/dms-group.ts:92
 msgid "Setting up …"
 msgstr "Richte ein …"
 
-#: src/frontends/desktop/views/einstellungen/dms-group.ts:90
+#: src/frontends/desktop/views/einstellungen/dms-group.ts:98
 msgid "Paperless set up: {n} field created."
 msgid_plural "Paperless set up: {n} fields created."
 msgstr[0] "Paperless eingerichtet: {n} Felder angelegt."
 msgstr[1] "Paperless eingerichtet: {n} Felder angelegt."
 
-#: src/frontends/desktop/views/einstellungen/dms-group.ts:95
+#: src/frontends/desktop/views/einstellungen/dms-group.ts:103
 msgid "Paperless was already fully set up."
 msgstr "Paperless war bereits vollständig eingerichtet."
 
-#: src/frontends/desktop/views/einstellungen/dms-group.ts:99
-#: src/frontends/desktop/views/setup-assistant.ts:492
+#: src/frontends/desktop/views/einstellungen/dms-group.ts:107
+#: src/frontends/desktop/views/setup-assistant.ts:500
 msgid "Setup failed: {error}"
 msgstr "Einrichtung fehlgeschlagen: {error}"
 
@@ -10453,19 +10453,19 @@ msgstr ""
 
 #: src/frontends/desktop/views/einstellungen/land-steuer-group.blp:9
 #: src/frontends/desktop/views/setup-assistant.blp:252
-#: src/frontends/desktop/views/setup-assistant.ts:474
+#: src/frontends/desktop/views/setup-assistant.ts:482
 msgid "Country"
 msgstr "Land"
 
 #: src/frontends/desktop/views/einstellungen/land-steuer-group.blp:13
 #: src/frontends/desktop/views/setup-assistant.blp:257
-#: src/frontends/desktop/views/setup-assistant.ts:471
+#: src/frontends/desktop/views/setup-assistant.ts:479
 msgid "Germany"
 msgstr "Deutschland"
 
 #: src/frontends/desktop/views/einstellungen/land-steuer-group.blp:14
 #: src/frontends/desktop/views/setup-assistant.blp:258
-#: src/frontends/desktop/views/setup-assistant.ts:471
+#: src/frontends/desktop/views/setup-assistant.ts:479
 msgid "Other (bookkeeping only)"
 msgstr "Anderes (nur Buchhaltung)"
 
@@ -10481,7 +10481,7 @@ msgstr ""
 "ELSTER-Erklärungen, Steuerprognose, Steuertermine und der Bereich Steuer"
 
 #: src/frontends/desktop/views/einstellungen/land-steuer-group.ts:46
-#: src/frontends/desktop/views/setup-assistant.ts:196
+#: src/frontends/desktop/views/setup-assistant.ts:200
 msgid "Country & taxes"
 msgstr "Land & Steuern"
 
@@ -10899,19 +10899,19 @@ msgstr "Jüdisch"
 
 #: src/frontends/desktop/views/einstellungen/person-group.blp:54
 #: src/frontends/desktop/views/setup-assistant.blp:433
-#: src/frontends/desktop/views/setup-assistant.ts:468
+#: src/frontends/desktop/views/setup-assistant.ts:476
 msgid "Assessment"
 msgstr "Veranlagung"
 
 #: src/frontends/desktop/views/einstellungen/person-group.blp:58
 #: src/frontends/desktop/views/setup-assistant.blp:438
-#: src/frontends/desktop/views/setup-assistant.ts:467
+#: src/frontends/desktop/views/setup-assistant.ts:475
 msgid "Individual assessment"
 msgstr "Einzelveranlagung"
 
 #: src/frontends/desktop/views/einstellungen/person-group.blp:59
 #: src/frontends/desktop/views/setup-assistant.blp:439
-#: src/frontends/desktop/views/setup-assistant.ts:467
+#: src/frontends/desktop/views/setup-assistant.ts:475
 msgid "Joint assessment (splitting)"
 msgstr "Zusammenveranlagung (Splitting)"
 
@@ -11687,12 +11687,12 @@ msgstr ""
 
 #: src/frontends/desktop/views/erstattung-group.blp:20
 #: src/frontends/desktop/views/setup-assistant.blp:358
-#: src/frontends/desktop/views/setup-assistant.ts:452
+#: src/frontends/desktop/views/setup-assistant.ts:460
 msgid "No"
 msgstr "Nein"
 
 #: src/frontends/desktop/views/erstattung-group.blp:26
-#: src/frontends/desktop/views/setup-assistant.ts:452
+#: src/frontends/desktop/views/setup-assistant.ts:460
 msgid "Yes"
 msgstr "Ja"
 
@@ -11727,7 +11727,7 @@ msgstr[0] "{n} Kandidat"
 msgstr[1] "{n} Kandidaten"
 
 #: src/frontends/desktop/views/erstattung-group.ts:105
-#: src/frontends/desktop/views/setup-assistant.ts:380
+#: src/frontends/desktop/views/setup-assistant.ts:384
 msgid "Not assigned"
 msgstr "Nicht zugeordnet"
 
@@ -12134,7 +12134,7 @@ msgid "No open items"
 msgstr "Keine offenen Posten"
 
 #: src/frontends/desktop/views/fristen-view.ts:90
-#: src/frontends/desktop/views/setup-assistant.blp:641
+#: src/frontends/desktop/views/setup-assistant.blp:644
 #: src/frontends/desktop/views/transactions-view.ts:326
 #: src/frontends/desktop/widgets/ai-job-dialog.blp:97
 msgid "Done"
@@ -13053,7 +13053,7 @@ msgstr ""
 #: src/frontends/desktop/views/setup-assistant.blp:396
 #: src/frontends/desktop/views/setup-assistant.blp:476
 #: src/frontends/desktop/views/setup-assistant.blp:546
-#: src/frontends/desktop/views/setup-assistant.blp:627
+#: src/frontends/desktop/views/setup-assistant.blp:630
 #: src/frontends/desktop/views/welcome.blp:88
 #: src/frontends/desktop/views/welcome.ts:110
 msgid "Next"
@@ -13388,7 +13388,7 @@ msgstr ""
 "es zuordnest."
 
 #: src/frontends/desktop/views/konto-zuordnen-page.ts:45
-#: src/frontends/desktop/views/setup-assistant.ts:380
+#: src/frontends/desktop/views/setup-assistant.ts:384
 msgid "Currently: {entity}"
 msgstr "Derzeit: {entity}"
 
@@ -15192,7 +15192,7 @@ msgid "Where your data will be stored"
 msgstr "Wo die Daten liegen werden"
 
 #: src/frontends/desktop/views/setup-assistant.blp:43
-#: src/frontends/desktop/views/setup-assistant.ts:479
+#: src/frontends/desktop/views/setup-assistant.ts:487
 msgid "Configuration"
 msgstr "Konfiguration"
 
@@ -15232,13 +15232,13 @@ msgstr "Name und Art lassen sich jederzeit ändern."
 
 #: src/frontends/desktop/views/setup-assistant.blp:129
 #: src/frontends/desktop/views/setup-assistant.blp:184
-#: src/frontends/desktop/views/setup-assistant.ts:455
+#: src/frontends/desktop/views/setup-assistant.ts:463
 msgid "Kind"
 msgstr "Art"
 
 #: src/frontends/desktop/views/setup-assistant.blp:136
 #: src/frontends/desktop/views/setup-assistant.blp:230
-#: src/frontends/desktop/views/setup-assistant.ts:71
+#: src/frontends/desktop/views/setup-assistant.ts:73
 msgid "Partnership (GbR)"
 msgstr "Personengesellschaft (GbR)"
 
@@ -15263,17 +15263,17 @@ msgid "This decides which questions follow. Everything can be changed later."
 msgstr "Davon hängt ab, welche Fragen folgen. Alles lässt sich später ändern."
 
 #: src/frontends/desktop/views/setup-assistant.blp:208
-#: src/frontends/desktop/views/setup-assistant.ts:65
+#: src/frontends/desktop/views/setup-assistant.ts:67
 msgid "No business: wages, work expenses, household services"
 msgstr "Kein Betrieb: Lohn, Werbungskosten, haushaltsnahe Dienste"
 
 #: src/frontends/desktop/views/setup-assistant.blp:219
-#: src/frontends/desktop/views/setup-assistant.ts:69
+#: src/frontends/desktop/views/setup-assistant.ts:71
 msgid "Trade or freelance work in your own name"
 msgstr "Gewerbe oder freiberufliche Arbeit im eigenen Namen"
 
 #: src/frontends/desktop/views/setup-assistant.blp:231
-#: src/frontends/desktop/views/setup-assistant.ts:71
+#: src/frontends/desktop/views/setup-assistant.ts:73
 msgid "Several partners, separate assessment"
 msgstr "Mehrere Gesellschafter, gesonderte Feststellung"
 
@@ -15288,7 +15288,7 @@ msgstr ""
 "Wenn du es noch nicht weißt, wähle „Später“ — dann wird nichts angenommen."
 
 #: src/frontends/desktop/views/setup-assistant.blp:323
-#: src/frontends/desktop/views/setup-assistant.ts:461
+#: src/frontends/desktop/views/setup-assistant.ts:469
 msgid "Small business"
 msgstr "Kleinunternehmer"
 
@@ -15301,7 +15301,7 @@ msgid "Yes, small business (§ 19 UStG)"
 msgstr "Ja, Kleinunternehmer (§ 19 UStG)"
 
 #: src/frontends/desktop/views/setup-assistant.blp:337
-#: src/frontends/desktop/views/setup-assistant.ts:462
+#: src/frontends/desktop/views/setup-assistant.ts:470
 msgid "VAT return period"
 msgstr "USt-VA-Zeitraum"
 
@@ -15313,22 +15313,22 @@ msgstr ""
 "Voranmeldungen befreit hat."
 
 #: src/frontends/desktop/views/setup-assistant.blp:343
-#: src/frontends/desktop/views/setup-assistant.ts:459
+#: src/frontends/desktop/views/setup-assistant.ts:467
 msgid "Monthly"
 msgstr "Monatlich"
 
 #: src/frontends/desktop/views/setup-assistant.blp:344
-#: src/frontends/desktop/views/setup-assistant.ts:459
+#: src/frontends/desktop/views/setup-assistant.ts:467
 msgid "Quarterly"
 msgstr "Vierteljährlich"
 
 #: src/frontends/desktop/views/setup-assistant.blp:345
-#: src/frontends/desktop/views/setup-assistant.ts:459
+#: src/frontends/desktop/views/setup-assistant.ts:467
 msgid "None, annual return only"
 msgstr "Keiner, nur Jahreserklärung"
 
 #: src/frontends/desktop/views/setup-assistant.blp:352
-#: src/frontends/desktop/views/setup-assistant.ts:463
+#: src/frontends/desktop/views/setup-assistant.ts:471
 msgid "Permanent deadline extension"
 msgstr "Dauerfristverlängerung"
 
@@ -15352,7 +15352,7 @@ msgstr ""
 "Zusammenveranlagung gilt für Ehe- und Lebenspartner, die gemeinsam erklären."
 
 #: src/frontends/desktop/views/setup-assistant.blp:490
-#: src/frontends/desktop/views/setup-assistant.ts:475
+#: src/frontends/desktop/views/setup-assistant.ts:483
 msgid "Bank accounts"
 msgstr "Bankkonten"
 
@@ -15385,7 +15385,7 @@ msgid "Receipt source"
 msgstr "Belegquelle"
 
 #: src/frontends/desktop/views/setup-assistant.blp:587
-#: src/frontends/desktop/views/setup-assistant.ts:478
+#: src/frontends/desktop/views/setup-assistant.ts:486
 msgid "Built-in document management"
 msgstr "Eingebaute Belegverwaltung"
 
@@ -15393,32 +15393,32 @@ msgstr "Eingebaute Belegverwaltung"
 msgid "URL"
 msgstr "URL"
 
-#: src/frontends/desktop/views/setup-assistant.blp:602
+#: src/frontends/desktop/views/setup-assistant.blp:605
 msgid "API token"
 msgstr "API-Token"
 
-#: src/frontends/desktop/views/setup-assistant.ts:186
+#: src/frontends/desktop/views/setup-assistant.ts:190
 msgid "Setup"
 msgstr "Einrichtung"
 
-#: src/frontends/desktop/views/setup-assistant.ts:186
+#: src/frontends/desktop/views/setup-assistant.ts:190
 msgid "New entity"
 msgstr "Neue Entität"
 
-#: src/frontends/desktop/views/setup-assistant.ts:199
-#: src/frontends/desktop/window.blp:306
+#: src/frontends/desktop/views/setup-assistant.ts:203
+#: src/frontends/desktop/window.blp:307
 msgid "Finish setup"
 msgstr "Einrichtung abschließen"
 
-#: src/frontends/desktop/views/setup-assistant.ts:199
+#: src/frontends/desktop/views/setup-assistant.ts:203
 msgid "Add entity"
 msgstr "Entität anlegen"
 
-#: src/frontends/desktop/views/setup-assistant.ts:404
+#: src/frontends/desktop/views/setup-assistant.ts:408
 msgid "Same as your other entities. You can still choose differently."
 msgstr "Wie bei deinen anderen Entitäten. Du kannst trotzdem anders wählen."
 
-#: src/frontends/desktop/views/setup-assistant.ts:406
+#: src/frontends/desktop/views/setup-assistant.ts:410
 msgid ""
 "The built-in document management needs nothing else. Use Paperless-ngx if "
 "you already keep your receipts there."
@@ -15426,11 +15426,11 @@ msgstr ""
 "Die eingebaute Belegverwaltung braucht sonst nichts. Paperless-ngx lohnt "
 "sich, wenn deine Belege schon dort liegen."
 
-#: src/frontends/desktop/views/setup-assistant.ts:412
+#: src/frontends/desktop/views/setup-assistant.ts:416
 msgid "Leave the token empty to use the one your other entities use."
 msgstr "Lass das Token leer, um das deiner anderen Entitäten zu verwenden."
 
-#: src/frontends/desktop/views/setup-assistant.ts:413
+#: src/frontends/desktop/views/setup-assistant.ts:417
 msgid ""
 "URL and API token. The token is stored in the configuration file only you "
 "can read."
@@ -15438,15 +15438,15 @@ msgstr ""
 "URL und API-Token. Das Token steht in der Konfigurationsdatei, die nur du "
 "lesen kannst."
 
-#: src/frontends/desktop/views/setup-assistant.ts:472
+#: src/frontends/desktop/views/setup-assistant.ts:480
 msgid "German tax features on"
 msgstr "Deutsche Steuerfunktionen an"
 
-#: src/frontends/desktop/views/setup-assistant.ts:472
+#: src/frontends/desktop/views/setup-assistant.ts:480
 msgid "German tax features off"
 msgstr "Deutsche Steuerfunktionen aus"
 
-#: src/frontends/desktop/views/setup-assistant.ts:504
+#: src/frontends/desktop/views/setup-assistant.ts:512
 msgid "Please enter a name."
 msgstr "Bitte einen Namen eingeben."
 
@@ -17891,6 +17891,18 @@ msgstr "Entfernen …"
 #, javascript-format
 msgid "Explanation: %s"
 msgstr "Erklärung: %s"
+
+#: src/frontends/desktop/widgets/unencrypted-row.blp:6
+msgid "This address is not encrypted"
+msgstr "Diese Adresse ist nicht verschlüsselt"
+
+#: src/frontends/desktop/widgets/unencrypted-row.blp:7
+msgid ""
+"Others in the same network can read the token and your receipts. Use "
+"https:// if your Paperless offers it."
+msgstr ""
+"Andere im selben Netzwerk können das Token und deine Belege mitlesen. Nimm "
+"https://, wenn dein Paperless es anbietet."
 
 #. TRANSLATORS: Primary menu item opening the assistant that adds a further entity
 #: src/frontends/desktop/window.blp:7

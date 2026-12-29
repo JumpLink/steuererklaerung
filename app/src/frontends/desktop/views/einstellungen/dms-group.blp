@@ -19,7 +19,10 @@ template $BhDmsGroup: Adw.PreferencesGroup {
 
   Adw.EntryRow url {
     title: _("Paperless URL");
+    changed => $_onUrl();
   }
+
+  $BhUnencryptedRow unencrypted {}
 
   Adw.PasswordEntryRow token {
     title: _("Paperless token");
