@@ -50,6 +50,9 @@ web UI and the MCP server are thin adapters on top.
 - **Android app** (from version 0.2.0, an APK on the
   [release page](https://github.com/JumpLink/steuererklaerung/releases)): the window of the app on a phone, with a
   receipt scanner. Pair it with the app on your computer, or use it alone. ELSTER runs only on the computer.
+- **AI assistant** (optional, off by default): answers questions about your books and enters things
+  for you, with the agent you already have or with OpenCode. What it looks up goes to the provider
+  you choose: [docs/app/ki-und-mcp.md](docs/app/ki-und-mcp.md).
 - **MCP server** (`steuer mcp`): lets an AI assistant search and tag receipts. Read-only by
   default; write tools are an opt-in setting.
 
