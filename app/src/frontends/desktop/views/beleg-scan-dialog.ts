@@ -317,7 +317,7 @@ export class BhBelegScanDialog extends Adw.Dialog {
             const filename = fmt(_('Scan {date}'), { date: `${localDay(now)} ${localTimeForFile(now)}` });
             const file = { filename: `${filename}.pdf`, read: async () => pdf, text };
             const outcome = await storeReceipts([file], this.entity, this.year);
-            if (outcome.stored === 0) throw new Error(outcome.failed[0].reason);
+            if (outcome.failed.length > 0) throw new Error(outcome.failed[0].reason);
             this.force_close();
             this.onStored(outcome);
         } catch (err) {

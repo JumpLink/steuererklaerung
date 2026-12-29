@@ -39,8 +39,9 @@ transaction store was NDJSON rewritten whole without a lock (step 1e gave it one
    with a window run the same code, so any of them can hold any role. An instance that never joined
    another is the main device of its own books: with one device nothing changes.
 The app works offline and syncs in the local network without Internet. A client may create drafts
-offline (invoice drafts, contacts, time entries); invoice numbers, submissions, locks and payments
-need the main device. There are no number ranges per device.
+offline (invoice drafts, contacts, time entries) and scan receipts, which wait there until the main
+device files them; invoice numbers, submissions, locks and payments need the main device. There are
+no number ranges per device.
 
 Considered and turned down: several main devices at once. Two writers would need number ranges per
 device and a merge of locked periods, for a case one person rarely has.

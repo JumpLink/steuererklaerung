@@ -98,6 +98,8 @@ function actionTitle(action: string): string {
             return _('Invoice draft');
         case 'delete_outgoing_invoice_draft':
             return _('Deleted invoice draft');
+        case 'store_receipt':
+            return _('Receipt');
         default:
             return action;
     }
@@ -107,7 +109,7 @@ function nameIn(input: unknown): string | null {
     const fields = (typeof input === 'object' && input !== null ? input : {}) as Record<string, unknown>;
     const invoice = fields.input as { recipient?: { name?: unknown } } | undefined;
     const person = [fields.firstName, fields.lastName].filter((part) => typeof part === 'string').join(' ');
-    const found = [fields.name, person, fields.description, invoice?.recipient?.name].find(
+    const found = [fields.name, person, fields.description, fields.filename, invoice?.recipient?.name].find(
         (value) => typeof value === 'string' && value.trim() !== '',
     );
     return typeof found === 'string' ? found.trim().slice(0, 60) : null;

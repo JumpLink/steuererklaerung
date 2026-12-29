@@ -49,7 +49,15 @@ export interface RunActionOptions {
      * travel as JSON.
      */
     context?: CommandContext;
+    /**
+     * Without a connection to the main device, keep the write here and send it later. The answer is then
+     * {@link WAITING}. Only for an action that allows it (`mayWait`).
+     */
+    mayWait?: boolean;
 }
+
+/** The answer to a write that waits on this device for the main device. */
+export const WAITING = Symbol('waiting for the main device');
 
 /**
  * Run the named action with the given input, through the command layer.
@@ -107,7 +115,9 @@ export async function runAction(name: string, input: unknown, opts: RunActionOpt
         now: opts.now,
         context: opts.context,
         action,
+        mayWait: opts.mayWait,
     });
+    if (result.waiting) return WAITING;
     // The input did not fit, so the action never ran. A caller reads an answer as success: throw,
     // as the read above does. A failure the action itself reported is its answer.
     if (result.entry.status === 'rejected' && !action.rejection?.(result.answer)) {

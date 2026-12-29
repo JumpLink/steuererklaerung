@@ -17,7 +17,7 @@ import Gdk from '@girs/gdk-4.0';
 import Gtk from '@girs/gtk-4.0';
 
 import { RECEIPT_FORMATS_LABEL, RECEIPT_SUFFIXES } from '../../../core/lib/receipts.ts';
-import { runAction } from '../../../core/commands/catalog/run.ts';
+import { runAction, WAITING } from '../../../core/commands/catalog/run.ts';
 import type { DmsDocument } from '../../../core/presenters/belege.ts';
 import type { AppEntity } from '../entities.ts';
 import { reads } from '../read/index.ts';
@@ -28,6 +28,8 @@ import { pickFiles } from './datei-waehlen.ts';
 
 export interface UploadOutcome {
     stored: number;
+    /** Kept on this device until the main device is reachable. */
+    waiting: number;
     failed: Array<{ filename: string; reason: string }>;
     /** The names of the entities that have one of the stored files too; empty when there is none. */
     alsoIn: string;
@@ -70,11 +72,11 @@ export async function storeReceipts(
     year: number,
     opts: { linkTxId?: string } = {},
 ): Promise<UploadOutcome> {
-    const outcome: UploadOutcome = { stored: 0, failed: [], alsoIn: '', inInbox: false };
+    const outcome: UploadOutcome = { stored: 0, waiting: 0, failed: [], alsoIn: '', inInbox: false };
     const others = new Set<string>();
     for (const { filename, read, text } of files) {
         try {
-            const doc = (await runAction(
+            const answer = await runAction(
                 'store_receipt',
                 {
                     entityId: entity.id,
@@ -84,8 +86,13 @@ export async function storeReceipts(
                     linkTxId: opts.linkTxId,
                     text,
                 },
-                { origin: 'desktop' },
-            )) as DmsDocument;
+                { origin: 'desktop', mayWait: true },
+            );
+            if (answer === WAITING) {
+                outcome.waiting++;
+                continue;
+            }
+            const doc = answer as DmsDocument;
             outcome.stored++;
             outcome.inInbox ||= doc.dms === 'paperless';
             for (const id of doc.alsoIn ?? []) others.add(id);
@@ -124,8 +131,27 @@ export function acceptDroppedReceipts(
     return target;
 }
 
+/** How many receipts of this entity are still on their way to the main device. */
+export async function waitingReceipts(entity: AppEntity): Promise<number> {
+    const { changes } = await reads.devices();
+    return changes.filter(
+        ({ action, input, state }) =>
+            action === 'store_receipt' &&
+            (input as { entityId?: unknown }).entityId === entity.id &&
+            (state === 'queued' || state === 'sent'),
+    ).length;
+}
+
+export const waitingText = (n: number): string =>
+    fmt(_n('{n} receipt waits for the main device', '{n} receipts wait for the main device', n), { n });
+
 /** One line summarising an upload, for a toast. */
 export function summarizeUpload(outcome: UploadOutcome): string {
+    if (outcome.waiting > 0) {
+        const waiting = waitingText(outcome.waiting);
+        if (outcome.stored + outcome.failed.length === 0) return waiting;
+        return `${summarizeUpload({ ...outcome, waiting: 0 })}. ${waiting}`;
+    }
     if (outcome.inInbox) {
         return fmt(_('{message}. New receipts wait in the Paperless inbox.'), {
             message: summarizeUpload({ ...outcome, inInbox: false }),
@@ -156,7 +182,10 @@ export function presentUploadFailures(parent: Gtk.Widget, outcome: UploadOutcome
     if (outcome.failed.length === 0) return;
     const lines = outcome.failed.map((f) => `• ${f.filename}: ${f.reason}`).join('\n');
     const dialog = new Adw.AlertDialog({
-        heading: outcome.stored > 0 ? _('Not all receipts could be saved') : _('Receipt could not be saved'),
+        heading:
+            outcome.stored + outcome.waiting > 0
+                ? _('Not all receipts could be saved')
+                : _('Receipt could not be saved'),
         body: lines,
     });
     dialog.add_response('close', _('Close'));

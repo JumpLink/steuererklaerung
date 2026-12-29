@@ -107,8 +107,15 @@ export class Machine {
         await this.start();
     }
 
-    /** Run a write of the catalog on this device, as `runAction` does with the app's own files. */
-    async run(name: string, input: Record<string, unknown>, over: Partial<CommandEnvelope> = {}): Promise<unknown> {
+    /**
+     * Run a write of the catalog on this device, as `runAction` does with the app's own files. With
+     * `mayWait` the answer is "waiting" when the change is kept for later.
+     */
+    async run(
+        name: string,
+        input: Record<string, unknown>,
+        { mayWait, ...over }: Partial<CommandEnvelope> & { mayWait?: boolean } = {},
+    ): Promise<unknown> {
         const action = this.actions[name] ?? CATALOG[name];
         const dbPath = this.sources.ledgerPath;
         const envelope: CommandEnvelope = {
@@ -127,8 +134,9 @@ export class Machine {
             : await runOnCopy(envelope, action, (here) => runWithoutJournal(here, { action, dbPath }), {
                   dir: this.files.dir,
                   dbPath,
+                  mayWait,
               });
-        return result.answer;
+        return result.waiting ? 'waiting' : result.answer;
     }
 
     /** Ask the main device to answer a read. */

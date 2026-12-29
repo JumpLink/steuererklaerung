@@ -12,7 +12,7 @@ import type { CommandResult } from '../commands/execute.ts';
 import type { ActionDefinition } from '../commands/registry.ts';
 import { getManifestPath } from '../config/manifest.ts';
 import { devicesDir } from '../devices/files.ts';
-import { onlyAsks, OPEN, Outbox, withVaultLock, type OutboxEntry } from './outbox.ts';
+import { onlyAsks, OPEN, Outbox, SERVER_ALONE, withVaultLock, type OutboxEntry } from './outbox.ts';
 import { readSyncProgress } from './progress.ts';
 import { carriesSecret, missingSecret, pathField, seal, withoutSecrets } from './sealed.ts';
 import { currentEpoch, readVaultState, VaultError, vaultStatePath, type VaultState } from './state.ts';
@@ -92,6 +92,8 @@ const foreignPath = (): VaultError =>
 export interface CopyPlace {
     dir?: string;
     dbPath?: string;
+    /** Keep the change for later when the main device is away and the action allows it. */
+    mayWait?: boolean;
 }
 
 function receivedState(dir: string): VaultState & { vaultId: string } {
@@ -124,7 +126,7 @@ async function ask(
     waitMs?: number,
 ): Promise<unknown> {
     const envelope = { id: uuidv7(), device: '', epoch: currentEpoch(), createdAt: new Date().toISOString(), ...asked };
-    const { answer } = await sendLive({ ...unsent(envelope, vaultId), kind }, dir, waitMs);
+    const { answer } = await sendLive({ ...unsent(envelope, vaultId), kind }, dir, { waitMs });
     return answer;
 }
 
@@ -174,7 +176,7 @@ export async function runOnCopy(
     envelope: CommandEnvelope,
     action: ActionDefinition,
     runHere: (envelope: CommandEnvelope) => Promise<CommandResult>,
-    { dir = devicesDir(), dbPath = ledgerDbPath() }: CopyPlace = {},
+    { dir = devicesDir(), dbPath = ledgerDbPath(), mayWait = false }: CopyPlace = {},
 ): Promise<CommandResult> {
     const state = receivedState(dir);
     if (needsPersonThere(action, envelope.origin)) {
@@ -188,7 +190,10 @@ export async function runOnCopy(
     const entry = unsent({ ...envelope, input }, state.vaultId);
     const offline = action.onCopy === 'offline' && action.offline?.applies?.(input) !== false;
     // A server hands its copy on, so it shows only what the main device confirmed.
-    if (!offline || state.role === 'server') return sendLive(entry, dir);
+    if (!offline || state.role === 'server') {
+        const waits = mayWait && action.mayWait === true && state.role !== 'server';
+        return sendLive(entry, dir, { waits });
+    }
     return queue(entry, action, runHere, dir, dbPath);
 }
 
@@ -256,18 +261,37 @@ function receivedRow(row: { table: string; key: string } | null, dbPath: string)
     }
 }
 
-/** Hand the change to the node and wait for the answer of the main device. */
-async function sendLive(entry: NewEntry, dir: string, waitMs = ANSWER_MS): Promise<CommandResult> {
+/**
+ * Hand the change to the node and wait for the answer of the main device. With `waits` a change that does
+ * not get there is kept instead of refused.
+ */
+async function sendLive(
+    entry: NewEntry,
+    dir: string,
+    { waits = false, waitMs = ANSWER_MS }: { waits?: boolean; waitMs?: number } = {},
+): Promise<CommandResult> {
     const connected = (): boolean => !!readSyncProgress(dir)?.source;
-    if (!connected()) throw notConnected();
     const outbox = new Outbox(dir);
     const { id } = entry.envelope;
+    const kept: CommandResult = {
+        answer: null,
+        entry: { seq: 0, id, status: 'accepted' },
+        replayed: false,
+        waiting: true,
+    };
+    if (!connected()) {
+        if (!waits) throw notConnected();
+        outbox.put({ ...entry, ...KEPT });
+        return kept;
+    }
     const until = Date.now() + waitMs;
     outbox.put(entry);
     let shownUntil = Number.POSITIVE_INFINITY;
     for (;;) {
         await new Promise((resolve) => setTimeout(resolve, LOOK_MS));
         const now = outbox.get(id);
+        const away = !connected() || now?.answer === SERVER_ALONE;
+        if (waits && away && (await keep(outbox, id, dir))) return kept;
         if (!now) throw new VaultError('no-answer', 'The change was discarded.');
         // An answer changes nothing here, so no state follows it.
         if (now.state === 'accepted' && onlyAsks(now)) shownUntil = 0;
@@ -293,6 +317,20 @@ async function sendLive(entry: NewEntry, dir: string, waitMs = ANSWER_MS): Promi
             throw new VaultError('no-answer', 'The main device has not answered. The change may still arrive there.');
         }
     }
+}
+
+/** A server on the way keeps an `offline` change too while the main device is off. */
+const KEPT = { kind: 'offline', waits: true } as const;
+
+/** Leave a change to the node, which sends it once there is a connection. False when it was answered already. */
+function keep(outbox: Outbox, id: string, dir: string): Promise<boolean> {
+    return withVaultLock(dir, async () => {
+        const entry = outbox.get(id);
+        if (!entry || (entry.answer !== SERVER_ALONE && entry.state !== 'queued' && entry.state !== 'sent'))
+            return false;
+        outbox.update(id, { ...KEPT, state: 'queued', answer: null });
+        return true;
+    });
 }
 
 /** Take back a change the node has not sent. False when it was faster. */

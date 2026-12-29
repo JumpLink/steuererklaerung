@@ -6,7 +6,7 @@
  * command id is a UUIDv7, so the names sort in the order the changes were made.
  */
 
-import { existsSync, readdirSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { appendCommand, getCommandById, openLedger, withStoreWrites } from '@steuererklaerung/store';
@@ -32,6 +32,9 @@ export const OPEN: readonly OutboxState[] = ['queued', 'sent', 'accepted'];
 export const OUTBOX_KINDS = ['live', 'offline', 'question', 'key'] as const;
 export type OutboxKind = (typeof OUTBOX_KINDS)[number];
 
+/** What a server says to a change it does not keep, while the main device is off. */
+export const SERVER_ALONE = 'The main device is not connected to the server.';
+
 /** Whether an entry only asks. Somebody waits for the answer, and then it is gone. */
 export function onlyAsks(entry: { kind: OutboxKind }): boolean {
     return entry.kind === 'question' || entry.kind === 'key';
@@ -47,6 +50,8 @@ export interface OutboxEntry {
      * request for a one-time key (`sealed.ts`): both change nothing and no journal names them.
      */
     kind: OutboxKind;
+    /** An `offline` change the copy does not show: it runs only on the main device, for example a receipt. */
+    waits?: true;
     /** The encrypted command, when the main device needs a secret for it. The envelope then holds the input without it. */
     sealed?: { keyId: string; text: string };
     /** Ids of the rows it creates or changes. */
@@ -74,6 +79,12 @@ export function unpackChange(text: string): unknown {
 
 const BYTES = '$bytes';
 
+/**
+ * What the files held when they were read last. The node looks several times a second, and a receipt that
+ * waits has megabytes. Every write makes a new file, so the number of the file tells an old one.
+ */
+const read = new Map<string, { stamp: string; entry: OutboxEntry }>();
+
 export class Outbox {
     readonly #dir: string;
 
@@ -91,27 +102,39 @@ export class Outbox {
     }
 
     get(id: string): OutboxEntry | null {
+        const path = this.#file(id);
         try {
-            return unpackChange(readFileSync(this.#file(id), 'utf-8')) as OutboxEntry;
+            const { ino, size, mtimeMs } = statSync(path);
+            const stamp = `${ino} ${size} ${mtimeMs}`;
+            const known = read.get(path);
+            if (known?.stamp === stamp) return known.entry;
+            const entry = unpackChange(readFileSync(path, 'utf-8')) as OutboxEntry;
+            read.set(path, { stamp, entry });
+            return entry;
         } catch {
+            read.delete(path);
             return null;
         }
     }
 
     put(entry: Omit<OutboxEntry, 'changedAt'>): OutboxEntry {
         const stored = { ...entry, changedAt: new Date().toISOString() };
-        writePrivate(this.#file(entry.envelope.id), `${packChange(stored)}\n`);
+        const path = this.#file(entry.envelope.id);
+        writePrivate(path, `${packChange(stored)}\n`);
+        read.delete(path);
         return stored;
     }
 
     /** Change an entry; nothing happens when it is gone, because its caller gave up on it. */
-    update(id: string, change: Partial<Pick<OutboxEntry, 'state' | 'answer'>>): void {
+    update(id: string, change: Partial<Pick<OutboxEntry, 'state' | 'answer' | 'kind' | 'waits'>>): void {
         const entry = this.get(id);
         if (entry) this.put({ ...entry, ...change });
     }
 
     remove(id: string): void {
-        rmSync(this.#file(id), { force: true });
+        const path = this.#file(id);
+        rmSync(path, { force: true });
+        read.delete(path);
     }
 
     #file(id: string): string {
@@ -122,11 +145,12 @@ export class Outbox {
 
 /**
  * The copy becomes the main one: the changes it shows are its own now, so they get their journal row
- * instead of being sent. A change that waited for an answer is given up.
+ * instead of being sent. A change that waited for an answer is given up. One the copy does not show stays,
+ * and the node runs it.
  */
 export function bookPending(deviceDir: string, ledgerPath: string): void {
     const outbox = new Outbox(deviceDir);
-    const open = outbox.list().filter((entry) => entry.from === null && OPEN.includes(entry.state));
+    const open = outbox.list().filter((entry) => entry.from === null && !entry.waits && OPEN.includes(entry.state));
     if (open.length === 0) return;
     withStoreWrites(() => {
         const db = openLedger(ledgerPath);

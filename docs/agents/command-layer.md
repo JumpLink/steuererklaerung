@@ -861,6 +861,10 @@ says what `executeCommand` does with a write:
   how: `newId` (where the id of a new row goes), `stamp` (write "now" and "the running entry" into the
   input), `applies` (false when this call reaches another system; it is then `live`) and `row` (the
   row whose change by somebody else is a conflict; its table must be in `HASHABLE_TABLES`).
+- **`mayWait`** is for a `live` write that would be lost otherwise: the photo of a receipt
+  (`store_receipt`). When the caller passes `mayWait` too and the main device is away, the change stays
+  in the outbox (`waits`), the answer is `WAITING`, and the copy does not show it in its lists. The node
+  sends it later. When this device becomes the main one, its node runs it here.
 - A change is one file in `devices/outbox/`, written by any process and sent by the running node
   (`core/vault/commands.ts`). It keeps its command id, and a known id is answered from the journal, so
   sending twice is safe. After each received state the waiting changes are applied again.
