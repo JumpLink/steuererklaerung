@@ -97,10 +97,11 @@ console.log("The app starts and shows the demo.");
 
 // The connection to the other devices lives as long as the window: the back button must not close it.
 adb("shell", "input", "keyevent", "KEYCODE_BACK");
-await sleep(2000);
-const activities = adb("shell", "dumpsys", "activity", "activities");
-if (activities.match(/topResumedActivity=.*/)?.[0].includes(APP)) throw new Error("The back button does not leave the app.");
-if (!activities.includes(`${APP}/com.tns.NativeScriptActivity`)) throw new Error("The back button closed the window.");
+const inFront = () => /topResumedActivity=.*/.exec(adb("shell", "dumpsys", "activity", "activities"))?.[0].includes(APP);
+for (const end = Date.now() + PATIENCE_MS; inFront(); await sleep(500)) {
+  if (Date.now() > end) throw new Error("The back button does not leave the app.");
+}
+if (!adb("shell", "dumpsys", "activity", "activities").includes(`${APP}/com.tns.NativeScriptActivity`)) throw new Error("The back button closed the window.");
 open();
 await find(SHOWN);
 console.log("The back button leaves the app, and it is still there afterwards.");
