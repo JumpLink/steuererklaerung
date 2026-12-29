@@ -19,13 +19,14 @@
  * of their app over a preference.
  */
 
-import { chmodSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { z } from 'zod';
 
 import { withFileLock } from '@steuererklaerung/store';
 
 import { APP_ID_NOW } from '../build-profile.ts';
+import { writePrivate } from '../lib/private-file.ts';
 import { joinFor, xdgConfigHome, xdgDataHome, type PathContext } from '../paths.ts';
 import { getManifestPath } from './manifest.ts';
 
@@ -136,10 +137,7 @@ export function saveUserSettings(settings: UserSettings, path: string = userSett
     const dir = dirname(path);
     mkdirSync(dir, { recursive: true, mode: 0o700 });
     chmodSync(dir, 0o700);
-    const tmp = `${path}.tmp`;
-    writeFileSync(tmp, `${JSON.stringify(valid, null, 2)}\n`, { mode: 0o600 });
-    chmodSync(tmp, 0o600);
-    renameSync(tmp, path);
+    writePrivate(path, `${JSON.stringify(valid, null, 2)}\n`);
 }
 
 /** Read-modify-write: `mutate` changes a fresh copy, which is validated and saved. Returns it. */

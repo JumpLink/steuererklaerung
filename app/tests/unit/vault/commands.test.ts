@@ -130,7 +130,7 @@ export default async () => {
             expect(laptop.pending.length).toBe(0);
         });
 
-        await it('passes changes on through a server, also when the main device comes later', async () => {
+        await it('passes changes on through a server', async () => {
             const main = await machine('main');
             main.contact('c1', 'Erika Muster');
             const server = await joined('server', main, 'server');
@@ -139,13 +139,19 @@ export default async () => {
             expect(await until(() => main.contacts().length === 2)).toBe(true);
             expect(main.journal()[0].device).toBe(`${phone.id} via ${server.id}`);
             expect(await until(() => phone.pending.length === 0)).toBe(true);
+        });
 
+        await it('keeps changes on a server until the main device comes back', async () => {
+            const main = await machine('main');
+            main.contact('c1', 'Erika Muster');
+            const server = await joined('server', main, 'server');
+            const phone = await joined('phone', server);
             await main.stop();
             expect(await until(() => !server.node!.connected(main.id))).toBe(true);
             await save(phone, 'Später');
             expect(await until(() => phone.pending[0]?.state === 'sent')).toBe(true);
             // The server hands on what the main device confirmed, nothing else.
-            expect(server.contacts().length).toBe(2);
+            expect(server.contacts().length).toBe(1);
             expect(await failure(phone.run('save_contract', { entityId: 'muster', name: 'X' }))).toContain('server');
             // The phone may be gone by then: the server has its change.
             await phone.stop();
@@ -153,7 +159,7 @@ export default async () => {
             expect(await until(() => main.contacts().includes('Später'))).toBe(true);
             await phone.start();
             expect(await until(() => phone.pending.length === 0)).toBe(true);
-            expect(phone.contacts().length).toBe(3);
+            expect(phone.contacts().length).toBe(2);
         });
 
         await it('drops what a server holds for a device that was revoked', async () => {

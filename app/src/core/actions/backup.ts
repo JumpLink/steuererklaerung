@@ -58,6 +58,7 @@ import { CHANGE_LOG_FILE, changeLogPath } from './assistant/change-log.ts';
 import { assistantConversationPaths } from './assistant/data-dir.ts';
 import type { ErrorDetail } from '../lib/errors.ts';
 import { processAlive, takeProcessLock } from '../lib/process-lock.ts';
+import { syncTree } from '../lib/whole-file.ts';
 import { getManifestPath, LEGACY_MANIFEST_FILENAME, MANIFEST_FILENAME } from '../config/manifest.ts';
 import { setBeforeMigrationWrite } from '../config/migrate-forward.ts';
 import { defaultBackupRoot, loadUserSettings, updateUserSettings, type UserSettings } from '../config/user-settings.ts';
@@ -412,6 +413,8 @@ export function writeBackup(opts: CreateBackupOptions): BackupResult {
         writeFileSync(join(work, BACKUP_META_FILE), `${JSON.stringify(meta, null, 2)}\n`, { mode: 0o600 });
         chmodSync(join(work, BACKUP_META_FILE), 0o600);
         if (opts.stage) return { path: work, meta, removed: [] };
+        // Older backups are removed next, so this one has to be on the disk.
+        syncTree(work);
         renameSync(work, finalDir);
 
         const removed = opts.keep ? pruneBackups(root, opts.keep) : [];

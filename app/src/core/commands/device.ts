@@ -9,11 +9,12 @@
  * file is gone is a new device to the journal — which is the honest reading, not a bug.
  */
 
-import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { randomUUID } from 'node:crypto';
 
+import { writePrivate } from '../lib/private-file.ts';
 import { userDataDir } from '../paths.ts';
 
 export const DEVICE_ID_FILE = 'device-id';
@@ -49,7 +50,7 @@ export function deviceId(opts: DeviceIdOptions = {}): string {
     }
     if (!id) {
         id = randomUUID();
-        writeFileSync(path, `${id}\n`, { mode: 0o600 });
+        writePrivate(path, `${id}\n`);
     }
     // `mode` only applies when the file is created; an existing file keeps its old bits.
     chmodSync(path, 0o600);

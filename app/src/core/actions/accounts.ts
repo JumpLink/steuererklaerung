@@ -20,6 +20,7 @@ import { ledgerImportFromStore, ledgerRemoveAccount } from './ledger.ts';
 import { getStoreDir, readCursors, removeAccountData, updateCursor, withImportBatch } from '@steuererklaerung/store';
 import { newImportBatchId } from './imports.ts';
 import type { ImportFormat } from '../accounts/connections.ts';
+import { writeWhole } from '../lib/whole-file.ts';
 import { type FinTSAccountConfig, loadFinTSConfig, upsertFinTSAccount } from '../config/index.ts';
 
 /** A stored account plus its entity + sync state, for the connections list. */
@@ -194,7 +195,7 @@ export function upsertEnv(updates: Record<string, string>): void {
         if (i >= 0) lines[i] = `${k}=${v}`;
         else lines.push(`${k}=${v}`);
     }
-    writeFileSync(p, `${lines.join('\n').replace(/\n+$/, '')}\n`);
+    writeWhole(p, `${lines.join('\n').replace(/\n+$/, '')}\n`);
 }
 
 export interface QontoConnect {

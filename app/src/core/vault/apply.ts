@@ -17,6 +17,7 @@ import { migrate, openLedger, SCHEMA_VERSION, withStoreWrites, type LedgerDataba
 
 import type { BackupSources } from '../actions/backup.ts';
 import { MANIFEST_VERSION } from '../config/schema/manifest.ts';
+import { syncFile } from '../lib/whole-file.ts';
 import {
     DEVICE_TABLES,
     DOCUMENTS_PREFIX,
@@ -117,6 +118,7 @@ function putFile(from: string, target: string): void {
     const part = `${target}.${process.pid}.tmp`;
     copyFileSync(from, part);
     chmodSync(part, 0o600);
+    syncFile(part);
     renameSync(part, target);
 }
 

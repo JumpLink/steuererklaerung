@@ -28,6 +28,7 @@ import { decryptFile, encryptToFile } from '../archive/age.ts';
 import { fileSource, readTar, TarError, tarChunks, type TarSource } from '../archive/tar.ts';
 import { getManifestPath } from '../config/manifest.ts';
 import { loadUserSettings, updateUserSettings } from '../config/user-settings.ts';
+import { syncFile } from '../lib/whole-file.ts';
 import {
     acquireBackupLock,
     BackupError,
@@ -70,6 +71,7 @@ export async function createEncryptedBackup(opts: CreateBackupOptions & { recipi
         const final = work.slice(0, -PARTIAL.length) + ENCRYPTED_BACKUP_SUFFIX;
         part = final + PARTIAL;
         await encryptToFile(part, tarChunks(treeSources(work)), { recipient: opts.recipient });
+        syncFile(part);
         renameSync(part, final);
         rmSync(work, { recursive: true, force: true });
         const removed = opts.keep ? pruneBackups(resolve(opts.root), opts.keep) : [];

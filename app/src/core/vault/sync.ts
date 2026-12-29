@@ -31,7 +31,7 @@ import { runConfiguredBackup } from '../actions/backup-encrypted.ts';
 import type { ActionDefinition } from '../commands/registry.ts';
 import { loadUserSettings } from '../config/user-settings.ts';
 import type { NodeService } from '../devices/node.ts';
-import { writePrivate } from '../lib/private-file.ts';
+import { writeNote } from '../lib/private-file.ts';
 import { applySnapshot, assertReadable } from './apply.ts';
 import { noteBooksChanged } from './changed.ts';
 import { CommandExchange, METHOD_COMMAND } from './commands.ts';
@@ -539,7 +539,7 @@ export class VaultSync implements NodeService {
     #writeProgress(): void {
         try {
             const progress: SyncProgress = { writtenAt: Date.now(), ...this.#progress };
-            writePrivate(syncProgressPath(this.#options.dir), `${JSON.stringify(progress)}\n`);
+            writeNote(syncProgressPath(this.#options.dir), `${JSON.stringify(progress)}\n`);
         } catch (err) {
             this.#log(`the sync status was not written: ${messageOf(err)}`);
         }

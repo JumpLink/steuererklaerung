@@ -7,10 +7,10 @@
 import { join } from 'node:path';
 
 import { devicesDir } from '../devices/files.ts';
-import { writePrivate } from '../lib/private-file.ts';
+import { writeNote } from '../lib/private-file.ts';
 
 export const BOOKS_CHANGED_FILE = 'books-changed';
 
 export function noteBooksChanged(dir: string = devicesDir()): void {
-    writePrivate(join(dir, BOOKS_CHANGED_FILE), `${new Date().toISOString()}\n`);
+    writeNote(join(dir, BOOKS_CHANGED_FILE), `${new Date().toISOString()}\n`);
 }
