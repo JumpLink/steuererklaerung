@@ -1,7 +1,6 @@
 /** <BhBwaMatrix> — the BWA month by month: one wide table, or on a phone the months beside names that stay. */
 
 import Adw from '@girs/adw-1';
-import GLib from '@girs/glib-2.0';
 import GObject from '@girs/gobject-2.0';
 import Gtk from '@girs/gtk-4.0';
 import Pango from '@girs/pango-1.0';
@@ -13,6 +12,7 @@ import '../widgets/filter-chips.ts';
 import type { BhFilterChips } from '../widgets/filter-chips.ts';
 import { onNarrow } from '../widgets/narrow.ts';
 import { bwaDefaultMonth, bwaMonthColumnStart, bwaMonthScrollTarget } from '../widgets/phone-rules.ts';
+import { whenSized } from '../widgets/when-sized.ts';
 import Template from './bwa-matrix.blp?template';
 import { MONTHS } from './util.ts';
 
@@ -96,11 +96,13 @@ export class BhBwaMatrix extends Adw.Bin {
 
     private narrow: boolean;
     private bwa: BwaResult | null;
+    private readonly onceSized: (action: () => void) => void;
 
     constructor() {
         super();
         this.narrow = false;
         this.bwa = null;
+        this.onceSized = whenSized(this._scroller, this._months);
         onNarrow(this, (narrow) => {
             this._wide.set_visible(!narrow);
             this._phone.set_visible(narrow);
@@ -124,29 +126,7 @@ export class BhBwaMatrix extends Adw.Bin {
         const chips = bwa.months.map((m) => ({ key: m, label: monthName(m) }));
         this._chips.fill(chips, current, (m) => this.scrollToMonth(m));
         // The table opens on the current month instead of January.
-        this.scrollOnceShown(current);
-    }
-
-    /**
-     * Scrolling before the first map has no effect or is reset by GTK's own allocation, so wait for it
-     * and then retry in idle until the table has a real width.
-     */
-    private scrollOnceShown(month: number): void {
-        const { bwa } = this;
-        const schedule = () => {
-            GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
-                if (this.bwa !== bwa || !this.narrow) return GLib.SOURCE_REMOVE;
-                const adjustment = this._scroller.get_hadjustment();
-                if (adjustment.get_page_size() <= 0 || this._months.get_width() <= 0) return GLib.SOURCE_CONTINUE;
-                this.scrollToMonth(month);
-                return GLib.SOURCE_REMOVE;
-            });
-        };
-        if (this._scroller.get_mapped()) return schedule();
-        const handler = this._scroller.connect('map', () => {
-            this._scroller.disconnect(handler);
-            schedule();
-        });
+        this.onceSized(() => this.scrollToMonth(current));
     }
 
     private scrollToMonth(month: number): void {

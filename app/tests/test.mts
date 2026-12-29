@@ -17,6 +17,7 @@ import builtinDmsNoPaperless from './unit/elster/builtin-dms-no-paperless.test.t
 import selfLaunch from './unit/actions/self-launch.test.ts';
 import desktopMarkup from './unit/desktop/markup.test.ts';
 import desktopErrorText from './unit/desktop/error-text.test.ts';
+import desktopWhenSized from './unit/desktop/when-sized.test.ts';
 import desktopAiJobDialog from './unit/frontends/desktop/ai-job-dialog.test.ts';
 import desktopCommandWrites from './unit/frontends/desktop/command-writes.test.ts';
 import desktopReadClient from './unit/desktop/read-client.test.ts';
@@ -636,6 +637,7 @@ const suites = {
     selfLaunch,
     desktopMarkup,
     desktopErrorText,
+    desktopWhenSized,
     desktopAiJobDialog,
     desktopCommandWrites,
     desktopReadClient,
