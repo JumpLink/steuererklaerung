@@ -41,7 +41,7 @@ const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
 const main = instance('main');
 const other = instance('other');
 const port = String(38000 + (process.pid % 1000));
-const server = steuer(main.env, ['serve', '--pair', '--port', port]);
+const server = steuer(main.env, ['serve', '--pair', '--host', '127.0.0.1', '--port', port]);
 let client;
 try {
     let code;
