@@ -98,6 +98,17 @@ template $BhDokumenteView: Adw.Bin {
                     }
                   }
                 }
+
+                // On a device that holds a copy, while the main device is away.
+                Adw.ActionRow waiting {
+                  subtitle: _("Kept on this device and sent as soon as it is reachable.");
+                  visible: false;
+
+                  [prefix]
+                  Gtk.Image {
+                    icon-name: "document-send-symbolic";
+                  }
+                }
               }
 
               Adw.PreferencesGroup list_group {

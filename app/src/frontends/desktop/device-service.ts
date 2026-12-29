@@ -7,6 +7,7 @@
 import GLib from '@girs/glib-2.0';
 
 import { DeviceFiles, listDevices, requestPairing, type PairingRequest } from '../../core/devices/index.ts';
+import { syncStatus } from '../../core/vault/index.ts';
 import { EXIT_NODE_RUNNING } from '../instance-child.ts';
 import { startNode, type RunningNode } from './device-node.ts';
 
@@ -40,6 +41,8 @@ export class DeviceService {
         try {
             const { devices, nodeRunning } = listDevices(this.#files);
             wanted ||= devices.some((device) => !device.revoked);
+            // What waited for a main device that is gone runs here once this device is the main one.
+            wanted ||= syncStatus(this.#files).pendingChanges > 0;
             if (!this.#node && nodeRunning) return;
         } catch (err) {
             // An unreadable list: the settings page says so, and nothing is started on a guess.

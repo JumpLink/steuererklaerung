@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eu.jumplink.Steuererklaerung\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/steuererklaerung/issues\n"
-"POT-Creation-Date: 2026-12-29 18:17+0100\n"
+"POT-Creation-Date: 2026-12-29 20:15+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1102,7 +1102,7 @@ msgstr ""
 msgid "USt collected ({collected}) − Vorsteuer ({input})"
 msgstr ""
 
-#: src/core/actions/elster/explain.ts:421 src/core/actions/elster/wizard.ts:200
+#: src/core/actions/elster/explain.ts:421 src/core/actions/elster/wizard.ts:201
 msgid "USt collected"
 msgstr ""
 
@@ -1414,320 +1414,320 @@ msgstr ""
 msgid "ERiC refused the submission (code {code}): {error}"
 msgstr ""
 
-#: src/core/actions/elster/wizard.ts:137
+#: src/core/actions/elster/wizard.ts:138
 msgid "Profit (EÜR)"
 msgstr ""
 
-#: src/core/actions/elster/wizard.ts:138
+#: src/core/actions/elster/wizard.ts:139
 msgid "USt-Zahllast"
 msgstr ""
 
-#: src/core/actions/elster/wizard.ts:140
+#: src/core/actions/elster/wizard.ts:141
 msgid "GewSt-Messbetrag"
 msgstr ""
 
-#: src/core/actions/elster/wizard.ts:143 src/core/actions/elster/wizard.ts:232
+#: src/core/actions/elster/wizard.ts:144 src/core/actions/elster/wizard.ts:233
 msgid "Festgestellte Einkünfte"
 msgstr ""
 
-#: src/core/actions/elster/wizard.ts:148 src/core/actions/elster/wizard.ts:163
+#: src/core/actions/elster/wizard.ts:149 src/core/actions/elster/wizard.ts:164
 msgid "Expected additional payment"
 msgstr ""
 
-#: src/core/actions/elster/wizard.ts:148 src/core/actions/elster/wizard.ts:163
+#: src/core/actions/elster/wizard.ts:149 src/core/actions/elster/wizard.ts:164
 msgid "Expected refund"
 msgstr ""
 
-#: src/core/actions/elster/wizard.ts:152
+#: src/core/actions/elster/wizard.ts:153
 msgid "USt closing balance {year}"
 msgstr ""
 
-#: src/core/actions/elster/wizard.ts:167
+#: src/core/actions/elster/wizard.ts:168
 msgid "Income tax {year}"
 msgstr ""
 
-#: src/core/actions/elster/wizard.ts:169 src/core/actions/elster/wizard.ts:599
+#: src/core/actions/elster/wizard.ts:170 src/core/actions/elster/wizard.ts:600
 msgid "Taxable income (zvE)"
 msgstr ""
 
-#: src/core/actions/elster/wizard.ts:170 src/core/actions/elster/wizard.ts:602
+#: src/core/actions/elster/wizard.ts:171 src/core/actions/elster/wizard.ts:603
 msgid "Income tax assessed"
 msgstr ""
 
-#: src/core/actions/elster/wizard.ts:177
+#: src/core/actions/elster/wizard.ts:178
 msgid "No `betrieb` block in the ELSTER configuration."
 msgstr ""
 
-#: src/core/actions/elster/wizard.ts:183
+#: src/core/actions/elster/wizard.ts:184
 msgid "Anlage EÜR"
 msgstr ""
 
-#: src/core/actions/elster/wizard.ts:187
+#: src/core/actions/elster/wizard.ts:188
 msgid "Profit (current)"
 msgstr ""
 
-#: src/core/actions/elster/wizard.ts:188
+#: src/core/actions/elster/wizard.ts:189
 msgid "USt-Zahllast (year)"
 msgstr ""
 
-#: src/core/actions/elster/wizard.ts:195
+#: src/core/actions/elster/wizard.ts:196
 msgid "USt-Jahreserklärung"
 msgstr ""
 
-#: src/core/actions/elster/wizard.ts:199
+#: src/core/actions/elster/wizard.ts:200
 msgid "Revenue 19 %"
 msgstr ""
 
-#: src/core/actions/elster/wizard.ts:201
+#: src/core/actions/elster/wizard.ts:202
 msgid "Vorsteuer"
 msgstr ""
 
-#: src/core/actions/elster/wizard.ts:203
+#: src/core/actions/elster/wizard.ts:204
 msgid "Abschlusszahlung"
 msgstr ""
 
-#: src/core/actions/elster/wizard.ts:203 src/core/actions/elster/wizard.ts:603
+#: src/core/actions/elster/wizard.ts:204 src/core/actions/elster/wizard.ts:604
 #: src/frontends/desktop/views/absenden-aktionen.ts:149
 #: src/frontends/desktop/views/erstattung-group.ts:131
 #: src/frontends/desktop/views/steuer-view.ts:232
 msgid "Refund"
 msgstr ""
 
-#: src/core/actions/elster/wizard.ts:213
+#: src/core/actions/elster/wizard.ts:214
 #: src/frontends/desktop/views/einstellungen/gewerbe-group.blp:5
 msgid "Gewerbesteuer"
 msgstr ""
 
-#: src/core/actions/elster/wizard.ts:217
+#: src/core/actions/elster/wizard.ts:218
 msgid "Gewerbeertrag"
 msgstr ""
 
-#: src/core/actions/elster/wizard.ts:218
+#: src/core/actions/elster/wizard.ts:219
 msgid "Steuermessbetrag"
 msgstr ""
 
-#: src/core/actions/elster/wizard.ts:227
+#: src/core/actions/elster/wizard.ts:228
 #: src/frontends/desktop/views/steuer-view.blp:229
 msgid "Feststellung (GbR)"
 msgstr ""
 
-#: src/core/actions/elster/wizard.ts:233
+#: src/core/actions/elster/wizard.ts:234
 msgid "Total income"
 msgstr ""
 
-#: src/core/actions/elster/wizard.ts:256 src/core/actions/elster/wizard.ts:267
+#: src/core/actions/elster/wizard.ts:257 src/core/actions/elster/wizard.ts:268
 msgid "Completeness"
 msgstr ""
 
-#: src/core/actions/elster/wizard.ts:257 src/core/actions/elster/wizard.ts:268
+#: src/core/actions/elster/wizard.ts:258 src/core/actions/elster/wizard.ts:269
 #: src/frontends/desktop/views/beleg-metadaten-dialog.blp:127
 msgid "Complete"
 msgstr ""
 
-#: src/core/actions/elster/wizard.ts:259
+#: src/core/actions/elster/wizard.ts:260
 msgid "Without the year-end adjustments — the ELSTER configuration is missing."
 msgstr ""
 
-#: src/core/actions/elster/wizard.ts:260
+#: src/core/actions/elster/wizard.ts:261
 msgid "The figures are a raw cash view (no AfA/§24/private share)."
 msgstr ""
 
-#: src/core/actions/elster/wizard.ts:261 src/core/actions/elster/wizard.ts:347
-#: src/core/actions/elster/wizard.ts:511
+#: src/core/actions/elster/wizard.ts:262 src/core/actions/elster/wizard.ts:348
+#: src/core/actions/elster/wizard.ts:512
 msgid "Open settings"
 msgstr ""
 
-#: src/core/actions/elster/wizard.ts:272
+#: src/core/actions/elster/wizard.ts:273
 msgid "All {n} booking classified."
 msgid_plural "All {n} bookings classified."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/core/actions/elster/wizard.ts:275
+#: src/core/actions/elster/wizard.ts:276
 msgid "{n} of {total} bookings unclassified — settle before filing."
 msgstr ""
 
-#: src/core/actions/elster/wizard.ts:280
+#: src/core/actions/elster/wizard.ts:281
 msgid "via receipt: {byDoc} · via rule: {byRule}"
 msgstr ""
 
-#: src/core/actions/elster/wizard.ts:285
+#: src/core/actions/elster/wizard.ts:286
 msgid "unclear: {date} {amount} € {counterparty}"
 msgstr ""
 
-#: src/core/actions/elster/wizard.ts:293 src/core/actions/elster/wizard.ts:513
+#: src/core/actions/elster/wizard.ts:294 src/core/actions/elster/wizard.ts:514
 msgid "Open bookings"
 msgstr ""
 
-#: src/core/actions/elster/wizard.ts:300
+#: src/core/actions/elster/wizard.ts:301
 msgid "AfA: {amount}"
 msgstr ""
 
-#: src/core/actions/elster/wizard.ts:302
+#: src/core/actions/elster/wizard.ts:303
 msgid "Private share (unentgeltliche Wertabgabe): {amount}"
 msgstr ""
 
-#: src/core/actions/elster/wizard.ts:304
+#: src/core/actions/elster/wizard.ts:305
 msgid "§24 subsequent (net): {amount}"
 msgstr ""
 
-#: src/core/actions/elster/wizard.ts:306
+#: src/core/actions/elster/wizard.ts:307
 msgid "Betriebsaufgabe: gemeine Werte configured (an estimate — please check)."
 msgstr ""
 
-#: src/core/actions/elster/wizard.ts:309
+#: src/core/actions/elster/wizard.ts:310
 msgid "Year-end adjustments"
 msgstr ""
 
-#: src/core/actions/elster/wizard.ts:310
+#: src/core/actions/elster/wizard.ts:311
 msgid "Adjustments"
 msgstr ""
 
-#: src/core/actions/elster/wizard.ts:313
+#: src/core/actions/elster/wizard.ts:314
 msgid "{n} adjustment taken into account."
 msgid_plural "{n} adjustments taken into account."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/core/actions/elster/wizard.ts:316
+#: src/core/actions/elster/wizard.ts:317
 msgid "No adjustments configured."
 msgstr ""
 
-#: src/core/actions/elster/wizard.ts:319
+#: src/core/actions/elster/wizard.ts:320
 msgid ""
 "AfA/private share/§24/Betriebsaufgabe via `adjustments` in the ELSTER "
 "configuration."
 msgstr ""
 
-#: src/core/actions/elster/wizard.ts:326
+#: src/core/actions/elster/wizard.ts:327
 msgid "Form previews"
 msgstr ""
 
-#: src/core/actions/elster/wizard.ts:327 src/core/actions/elster/wizard.ts:610
+#: src/core/actions/elster/wizard.ts:328 src/core/actions/elster/wizard.ts:611
 msgid "Forms"
 msgstr ""
 
-#: src/core/actions/elster/wizard.ts:333
+#: src/core/actions/elster/wizard.ts:334
 msgid "{n} form ready (check PDF + ERiC XML)."
 msgid_plural "{n} forms ready (check PDF + ERiC XML)."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/core/actions/elster/wizard.ts:339
+#: src/core/actions/elster/wizard.ts:340
 msgid "{n} of {total} forms cannot be exported."
 msgstr ""
 
-#: src/core/actions/elster/wizard.ts:353
+#: src/core/actions/elster/wizard.ts:354
 msgid ""
 "Confirm the gemeine Werte of the Betriebsaufgabe (§16/§34 — an estimate)."
 msgstr ""
 
-#: src/core/actions/elster/wizard.ts:354
+#: src/core/actions/elster/wizard.ts:355
 msgid "Spot-check the classification of the bookings."
 msgstr ""
 
-#: src/core/actions/elster/wizard.ts:355
+#: src/core/actions/elster/wizard.ts:356
 msgid ""
 "Reconcile the figures against the prior year / the tax adviser’s reference."
 msgstr ""
 
-#: src/core/actions/elster/wizard.ts:357
+#: src/core/actions/elster/wizard.ts:358
 msgid ""
 "GewSt-Messbetrag 0 € (below the Freibetrag) — the return is filed all the "
 "same."
 msgstr ""
 
-#: src/core/actions/elster/wizard.ts:360 src/core/actions/elster/wizard.ts:621
+#: src/core/actions/elster/wizard.ts:361 src/core/actions/elster/wizard.ts:622
 msgid "Cross-check"
 msgstr ""
 
-#: src/core/actions/elster/wizard.ts:361 src/core/actions/elster/wizard.ts:622
+#: src/core/actions/elster/wizard.ts:362 src/core/actions/elster/wizard.ts:623
 #: src/frontends/desktop/views/eric-bereich.blp:163
 msgid "Check"
 msgstr ""
 
-#: src/core/actions/elster/wizard.ts:363
+#: src/core/actions/elster/wizard.ts:364
 msgid "{n} point to check before filing."
 msgid_plural "{n} points to check before filing."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/core/actions/elster/wizard.ts:373
+#: src/core/actions/elster/wizard.ts:374
 msgid "Profit (current): {amount}"
 msgstr ""
 
-#: src/core/actions/elster/wizard.ts:374
+#: src/core/actions/elster/wizard.ts:375
 msgid "USt closing balance: {amount} ({kind})"
 msgstr ""
 
-#: src/core/actions/elster/wizard.ts:376
+#: src/core/actions/elster/wizard.ts:377
 msgid "payment"
 msgstr ""
 
-#: src/core/actions/elster/wizard.ts:376
+#: src/core/actions/elster/wizard.ts:377
 msgid "refund"
 msgstr ""
 
-#: src/core/actions/elster/wizard.ts:381
+#: src/core/actions/elster/wizard.ts:382
 msgid "Festgestellte Einkünfte: {amount}"
 msgstr ""
 
-#: src/core/actions/elster/wizard.ts:385
+#: src/core/actions/elster/wizard.ts:386
 msgid "GewSt-Messbetrag: {amount}"
 msgstr ""
 
-#: src/core/actions/elster/wizard.ts:390
+#: src/core/actions/elster/wizard.ts:391
 msgid "{n} form exportable as ERiC XML → upload it in Mein ELSTER."
 msgid_plural "{n} forms exportable as ERiC XML → upload them in Mein ELSTER."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/core/actions/elster/wizard.ts:396
+#: src/core/actions/elster/wizard.ts:397
 msgid "Not ready to file yet — open steps above."
 msgstr ""
 
-#: src/core/actions/elster/wizard.ts:400
+#: src/core/actions/elster/wizard.ts:401
 msgid "Summary & filing"
 msgstr ""
 
-#: src/core/actions/elster/wizard.ts:401 src/core/actions/elster/wizard.ts:642
+#: src/core/actions/elster/wizard.ts:402 src/core/actions/elster/wizard.ts:643
 msgid "Filing"
 msgstr ""
 
-#: src/core/actions/elster/wizard.ts:403
+#: src/core/actions/elster/wizard.ts:404
 msgid "Ready to file — export the XML for Mein ELSTER."
 msgstr ""
 
-#: src/core/actions/elster/wizard.ts:403
+#: src/core/actions/elster/wizard.ts:404
 msgid "Not ready to file yet."
 msgstr ""
 
-#: src/core/actions/elster/wizard.ts:464
+#: src/core/actions/elster/wizard.ts:465
 msgid "Gross wages: {gross} · Lohnsteuer withheld: {withheld}"
 msgstr ""
 
-#: src/core/actions/elster/wizard.ts:470
+#: src/core/actions/elster/wizard.ts:471
 msgid "Einkünfte aus Gewerbebetrieb: {amount}"
 msgstr ""
 
-#: src/core/actions/elster/wizard.ts:474
+#: src/core/actions/elster/wizard.ts:475
 msgid ""
 "Net plausibility: detected {detected} vs. expected {expected} ({delta}, "
 "{percent} %)"
 msgstr ""
 
-#: src/core/actions/elster/wizard.ts:487
+#: src/core/actions/elster/wizard.ts:488
 msgid "{n} booking unclassified — assign it to a topic or ignore it."
 msgid_plural ""
 "{n} bookings unclassified — assign them to a topic or ignore them."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/core/actions/elster/wizard.ts:499
+#: src/core/actions/elster/wizard.ts:500
 msgid "Income & Lohnsteuerbescheinigung"
 msgstr ""
 
-#: src/core/actions/elster/wizard.ts:500 src/core/actions/elster/wizard.ts:700
+#: src/core/actions/elster/wizard.ts:501 src/core/actions/elster/wizard.ts:701
 #: src/frontends/desktop/views/home-view.blp:99
 #: src/frontends/desktop/views/home-view.ts:188
 #: src/frontends/desktop/views/steuer-view.blp:135
@@ -1736,49 +1736,49 @@ msgstr ""
 msgid "Income"
 msgstr ""
 
-#: src/core/actions/elster/wizard.ts:503
+#: src/core/actions/elster/wizard.ts:504
 msgid "No Lohnsteuerbescheinigung for {year} in the ESt configuration."
 msgstr ""
 
-#: src/core/actions/elster/wizard.ts:504
+#: src/core/actions/elster/wizard.ts:505
 msgid "Gross wages {amount} recorded."
 msgstr ""
 
-#: src/core/actions/elster/wizard.ts:507
+#: src/core/actions/elster/wizard.ts:508
 msgid ""
 "Enter jahre[].bruttoarbeitslohn/lohnsteuer/soli/kirchensteuer in est-"
 "config.json."
 msgstr ""
 
-#: src/core/actions/elster/wizard.ts:520
+#: src/core/actions/elster/wizard.ts:521
 msgid ""
 "Work-related expenses: employee lump sum {amount} (higher than the itemised "
 "proof)."
 msgstr ""
 
-#: src/core/actions/elster/wizard.ts:523
+#: src/core/actions/elster/wizard.ts:524
 msgid "Work-related expenses: itemised {amount} (above the lump sum {lump})."
 msgstr ""
 
-#: src/core/actions/elster/wizard.ts:527
+#: src/core/actions/elster/wizard.ts:528
 msgid ""
 "Insurance contributions deductible: {amount} (retirement {retirement} + "
 "health/care/other {other})."
 msgstr ""
 
-#: src/core/actions/elster/wizard.ts:532
+#: src/core/actions/elster/wizard.ts:533
 msgid "Sonderausgaben (church tax/donations): {amount}."
 msgstr ""
 
-#: src/core/actions/elster/wizard.ts:539
+#: src/core/actions/elster/wizard.ts:540
 msgid "agB: {amount} above the zumutbare Belastung ({limit})."
 msgstr ""
 
-#: src/core/actions/elster/wizard.ts:543
+#: src/core/actions/elster/wizard.ts:544
 msgid "agB: {amount} entirely absorbed by the zumutbare Belastung ({limit})."
 msgstr ""
 
-#: src/core/actions/elster/wizard.ts:554
+#: src/core/actions/elster/wizard.ts:555
 msgid ""
 "§35a: {n} trade/service booking without a labour-cost share — only the "
 "labour (not the material) counts; enter it from the invoice (the payment is "
@@ -1790,116 +1790,116 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/core/actions/elster/wizard.ts:564
+#: src/core/actions/elster/wizard.ts:565
 msgid "§35a reduction: {amount} ({expired} expired)."
 msgstr ""
 
-#: src/core/actions/elster/wizard.ts:568
+#: src/core/actions/elster/wizard.ts:569
 msgid "§35a reduction: {amount}."
 msgstr ""
 
-#: src/core/actions/elster/wizard.ts:575
+#: src/core/actions/elster/wizard.ts:576
 msgid ""
 "Insurance candidates from bookings: {amount} — sort into basic health/care "
 "vs. other (configuration)."
 msgstr ""
 
-#: src/core/actions/elster/wizard.ts:583
+#: src/core/actions/elster/wizard.ts:584
 msgid "Deductions"
 msgstr ""
 
-#: src/core/actions/elster/wizard.ts:585
+#: src/core/actions/elster/wizard.ts:586
 msgid "Total amount of income {total} → zvE {zve}."
 msgstr ""
 
-#: src/core/actions/elster/wizard.ts:596
+#: src/core/actions/elster/wizard.ts:597
 msgid "ESt 1 A + Anlage N (estimate)"
 msgstr ""
 
-#: src/core/actions/elster/wizard.ts:600
+#: src/core/actions/elster/wizard.ts:601
 msgid "Tariff income tax"
 msgstr ""
 
-#: src/core/actions/elster/wizard.ts:601
+#: src/core/actions/elster/wizard.ts:602
 msgid "Tax reduction §35a"
 msgstr ""
 
-#: src/core/actions/elster/wizard.ts:603
+#: src/core/actions/elster/wizard.ts:604
 #: src/frontends/desktop/views/absenden-aktionen.ts:149
 msgid "Additional payment"
 msgstr ""
 
-#: src/core/actions/elster/wizard.ts:609
+#: src/core/actions/elster/wizard.ts:610
 msgid "Form preview"
 msgstr ""
 
-#: src/core/actions/elster/wizard.ts:613
+#: src/core/actions/elster/wizard.ts:614
 msgid ""
 "ESt 1 A + Anlage N (estimate) — check PDF + E10 XML exportable; file via "
 "ELSTER direct submission (release) or the web form."
 msgstr ""
 
-#: src/core/actions/elster/wizard.ts:624
+#: src/core/actions/elster/wizard.ts:625
 msgid "Points that can make the assessment differ from the estimate."
 msgstr ""
 
-#: src/core/actions/elster/wizard.ts:627
+#: src/core/actions/elster/wizard.ts:628
 msgid ""
 "The Finanzamt runs the Günstigerprüfungen: Kindergeld/Kinderfreibetrag "
 "(§31), capital income (§32d (6)) + Sparer-Pauschbetrag, the old insurance "
 "rule (§10 (4a))."
 msgstr ""
 
-#: src/core/actions/elster/wizard.ts:630
+#: src/core/actions/elster/wizard.ts:631
 msgid ""
 "§35a: an invoice + a cashless payment are required (a bank payment satisfies "
 "that) — keep the receipts."
 msgstr ""
 
-#: src/core/actions/elster/wizard.ts:632
+#: src/core/actions/elster/wizard.ts:633
 msgid "The tax assessment is what binds; these figures are an estimate."
 msgstr ""
 
-#: src/core/actions/elster/wizard.ts:641
+#: src/core/actions/elster/wizard.ts:642
 #: src/frontends/desktop/views/setup-assistant.blp:664
 msgid "Summary"
 msgstr ""
 
-#: src/core/actions/elster/wizard.ts:646
+#: src/core/actions/elster/wizard.ts:647
 msgid "Expected refund: {amount}"
 msgstr ""
 
-#: src/core/actions/elster/wizard.ts:647
+#: src/core/actions/elster/wizard.ts:648
 msgid "Expected additional payment: {amount}"
 msgstr ""
 
-#: src/core/actions/elster/wizard.ts:648
+#: src/core/actions/elster/wizard.ts:649
 msgid "Still incomplete — the Lohnsteuerbescheinigung is missing."
 msgstr ""
 
-#: src/core/actions/elster/wizard.ts:650
+#: src/core/actions/elster/wizard.ts:651
 msgid ""
 "income tax assessed {assessed} − Lohnsteuer withheld {withheld} = {result}"
 msgstr ""
 
-#: src/core/actions/elster/wizard.ts:655
+#: src/core/actions/elster/wizard.ts:656
 msgid "Soli {owed} − withheld {withheld} = {result}"
 msgstr ""
 
-#: src/core/actions/elster/wizard.ts:660
+#: src/core/actions/elster/wizard.ts:661
 msgid "KiSt {owed} − withheld {withheld} = {result}"
 msgstr ""
 
-#: src/core/actions/elster/wizard.ts:699
+#: src/core/actions/elster/wizard.ts:700
 #: src/frontends/desktop/views/setup-assistant.blp:429
 msgid "Income tax"
 msgstr ""
 
-#: src/core/actions/elster/wizard.ts:702
+#: src/core/actions/elster/wizard.ts:703
 msgid "No income tax tariff on file for {year}."
 msgstr ""
 
-#: src/core/actions/elster/wizard.ts:706
+#: src/core/actions/elster/wizard.ts:707
 msgid ""
 "The estimate exists only for documented assessment years (2025 at the "
 "moment). Add the tariff + constants for {year} to docs/references/tax-"
@@ -3085,6 +3085,7 @@ msgid "Receipt #{id}"
 msgstr ""
 
 #: src/core/elster/euer-transactions.ts:260
+#: src/frontends/desktop/device-text.ts:102
 #: src/frontends/desktop/views/beleg-angaben-group.blp:5
 #: src/frontends/desktop/views/beleg-eingang-view.ts:452
 #: src/frontends/desktop/views/beleg-metadaten-dialog.blp:27
@@ -5556,7 +5557,7 @@ msgstr ""
 #. TRANSLATORS: Tooltip on the button that hides the assistant panel
 #: src/frontends/desktop/assistent-panel.blp:40
 #: src/frontends/desktop/lotsman-panel.blp:56
-#: src/frontends/desktop/views/beleg-upload.ts:162
+#: src/frontends/desktop/views/beleg-upload.ts:191
 #: src/frontends/desktop/views/verbindungen-geprueft-dialog.blp:6
 #: src/frontends/desktop/widgets/ai-job-dialog.blp:115
 #: src/frontends/desktop/window.blp:296
@@ -5846,29 +5847,29 @@ msgstr ""
 msgid "Deleted invoice draft"
 msgstr ""
 
-#: src/frontends/desktop/device-text.ts:120
+#: src/frontends/desktop/device-text.ts:122
 msgid "Not taken: this was changed on the main device in the meantime."
 msgstr ""
 
-#: src/frontends/desktop/device-text.ts:123
+#: src/frontends/desktop/device-text.ts:125
 msgid "Not taken: {reason}"
 msgstr ""
 
-#: src/frontends/desktop/device-text.ts:124
+#: src/frontends/desktop/device-text.ts:126
 msgid "Not taken by the main device."
 msgstr ""
 
-#: src/frontends/desktop/device-text.ts:126
+#: src/frontends/desktop/device-text.ts:128
 msgid ""
 "Only here: made before the main device changed. Enter it again if it is "
 "still needed."
 msgstr ""
 
-#: src/frontends/desktop/device-text.ts:128
+#: src/frontends/desktop/device-text.ts:130
 msgid "Waits until the main device is reachable."
 msgstr ""
 
-#: src/frontends/desktop/device-text.ts:130
+#: src/frontends/desktop/device-text.ts:132
 msgid "On its way to the main device."
 msgstr ""
 
@@ -7388,7 +7389,7 @@ msgid "Show the receipt file"
 msgstr ""
 
 #: src/frontends/desktop/views/beleg-angaben-group.ts:25
-#: src/frontends/desktop/views/dokumente-view.ts:52
+#: src/frontends/desktop/views/dokumente-view.ts:54
 msgid "built-in DMS"
 msgstr ""
 
@@ -7870,7 +7871,7 @@ msgstr ""
 #: src/frontends/desktop/views/beleg-scan-dialog.blp:5
 #: src/frontends/desktop/views/beleg-scan-dialog.blp:34
 #: src/frontends/desktop/views/dokumente-view.blp:62
-#: src/frontends/desktop/views/dokumente-view.ts:168
+#: src/frontends/desktop/views/dokumente-view.ts:179
 msgid "Scan receipt"
 msgstr ""
 
@@ -8025,41 +8026,47 @@ msgstr ""
 msgid "Discard"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-upload.ts:60
+#: src/frontends/desktop/views/beleg-upload.ts:62
 msgid "Add receipt(s)"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-upload.ts:61
+#: src/frontends/desktop/views/beleg-upload.ts:63
 msgid "Receipts ({formats})"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-upload.ts:130
+#: src/frontends/desktop/views/beleg-upload.ts:146
+msgid "{n} receipt waits for the main device"
+msgid_plural "{n} receipts wait for the main device"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/frontends/desktop/views/beleg-upload.ts:156
 msgid "{message}. New receipts wait in the Paperless inbox."
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-upload.ts:136
+#: src/frontends/desktop/views/beleg-upload.ts:162
 msgid "{message}. Also in: {entities}"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-upload.ts:142
+#: src/frontends/desktop/views/beleg-upload.ts:168
 msgid "{n} receipt added"
 msgid_plural "{n} receipts added"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/frontends/desktop/views/beleg-upload.ts:144
+#: src/frontends/desktop/views/beleg-upload.ts:170
 msgid "No receipt added ({failed} failed)"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-upload.ts:145
+#: src/frontends/desktop/views/beleg-upload.ts:171
 msgid "{stored} added, {failed} failed"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-upload.ts:159
+#: src/frontends/desktop/views/beleg-upload.ts:187
 msgid "Not all receipts could be saved"
 msgstr ""
 
-#: src/frontends/desktop/views/beleg-upload.ts:159
+#: src/frontends/desktop/views/beleg-upload.ts:188
 msgid "Receipt could not be saved"
 msgstr ""
 
@@ -8259,7 +8266,7 @@ msgid "Loading receipts …"
 msgstr ""
 
 #: src/frontends/desktop/views/dokumente-view.blp:69
-#: src/frontends/desktop/views/dokumente-view.ts:175
+#: src/frontends/desktop/views/dokumente-view.ts:186
 msgid "Add receipt"
 msgstr ""
 
@@ -8272,8 +8279,8 @@ msgid "Classify documents by their content using AI"
 msgstr ""
 
 #: src/frontends/desktop/views/dokumente-view.blp:94
-#: src/frontends/desktop/views/dokumente-view.ts:186
-#: src/frontends/desktop/views/dokumente-view.ts:228
+#: src/frontends/desktop/views/dokumente-view.ts:197
+#: src/frontends/desktop/views/dokumente-view.ts:239
 msgid "Review metadata"
 msgstr ""
 
@@ -8282,86 +8289,90 @@ msgid "Review titles, correspondents and dates with AI"
 msgstr ""
 
 #: src/frontends/desktop/views/dokumente-view.blp:104
+msgid "Kept on this device and sent as soon as it is reachable."
+msgstr ""
+
+#: src/frontends/desktop/views/dokumente-view.blp:115
 #: src/frontends/desktop/views/setup-assistant.blp:560
 #: src/frontends/desktop/views/setup-assistant.ts:486
 #: src/frontends/desktop/views/ustva-quartal.blp:81
 msgid "Receipts"
 msgstr ""
 
-#: src/frontends/desktop/views/dokumente-view.blp:108
+#: src/frontends/desktop/views/dokumente-view.blp:119
 msgid "No receipts this year"
 msgstr ""
 
-#: src/frontends/desktop/views/dokumente-view.blp:109
+#: src/frontends/desktop/views/dokumente-view.blp:120
 msgid ""
 "Invoices and receipts belong here — they are what input VAT and business "
 "expenses are read from."
 msgstr ""
 
-#: src/frontends/desktop/views/dokumente-view.blp:113
+#: src/frontends/desktop/views/dokumente-view.blp:124
 msgid "Add receipts"
 msgstr ""
 
-#: src/frontends/desktop/views/dokumente-view.blp:138
+#: src/frontends/desktop/views/dokumente-view.blp:149
 msgid "Drop to add receipts"
 msgstr ""
 
-#: src/frontends/desktop/views/dokumente-view.ts:122
+#: src/frontends/desktop/views/dokumente-view.ts:126
 msgid "Could not load the receipts"
 msgstr ""
 
-#: src/frontends/desktop/views/dokumente-view.ts:143
+#: src/frontends/desktop/views/dokumente-view.ts:154
 msgid "Receipts {year}"
 msgstr ""
 
-#: src/frontends/desktop/views/dokumente-view.ts:144
+#: src/frontends/desktop/views/dokumente-view.ts:155
 msgid "{n} receipt"
 msgid_plural "{n} receipts"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/frontends/desktop/views/dokumente-view.ts:146
+#: src/frontends/desktop/views/dokumente-view.ts:157
 msgid "{n} linked to a transaction"
 msgstr ""
 
-#: src/frontends/desktop/views/dokumente-view.ts:181
-#: src/frontends/desktop/views/dokumente-view.ts:203
-#: src/frontends/desktop/views/dokumente-view.ts:324
+#: src/frontends/desktop/views/dokumente-view.ts:192
+#: src/frontends/desktop/views/dokumente-view.ts:214
+#: src/frontends/desktop/views/dokumente-view.ts:335
 msgid "Classify documents"
 msgstr ""
 
-#: src/frontends/desktop/views/dokumente-view.ts:195
+#: src/frontends/desktop/views/dokumente-view.ts:206
 msgid "Classify documents?"
 msgstr ""
 
-#: src/frontends/desktop/views/dokumente-view.ts:197
+#: src/frontends/desktop/views/dokumente-view.ts:208
 msgid ""
 "The content of the matching documents will be sent to the configured AI "
 "provider, and the document type of matching Paperless documents will be "
 "changed. Documents already processed keep their changes if you cancel."
 msgstr ""
 
-#: src/frontends/desktop/views/dokumente-view.ts:199
-#: src/frontends/desktop/views/dokumente-view.ts:224
+#: src/frontends/desktop/views/dokumente-view.ts:210
+#: src/frontends/desktop/views/dokumente-view.ts:235
 #: src/frontends/desktop/views/rechnungen-view.ts:458
 msgctxt "button"
 msgid "Start"
 msgstr ""
 
-#: src/frontends/desktop/views/dokumente-view.ts:204
-#: src/frontends/desktop/views/dokumente-view.ts:325
+#: src/frontends/desktop/views/dokumente-view.ts:215
+#: src/frontends/desktop/views/dokumente-view.ts:336
 msgid "Reading each document and choosing the best document type …"
 msgstr ""
 
-#: src/frontends/desktop/views/dokumente-view.ts:205
+#: src/frontends/desktop/views/dokumente-view.ts:216
 msgid "Document types are only changed when the AI is confident enough."
 msgstr ""
 
-#: src/frontends/desktop/views/dokumente-view.ts:220
+#: src/frontends/desktop/views/dokumente-view.ts:231
 msgid "Review metadata?"
 msgstr ""
 
-#: src/frontends/desktop/views/dokumente-view.ts:222
+#: src/frontends/desktop/views/dokumente-view.ts:233
 msgid ""
 "The content of the matching documents will be sent to the configured AI "
 "provider, and titles, correspondents, dates and tags of matching Paperless "
@@ -8369,21 +8380,21 @@ msgid ""
 "you cancel."
 msgstr ""
 
-#: src/frontends/desktop/views/dokumente-view.ts:229
+#: src/frontends/desktop/views/dokumente-view.ts:240
 msgid "Reviewing titles, correspondents and dates for each document …"
 msgstr ""
 
-#: src/frontends/desktop/views/dokumente-view.ts:230
-#: src/frontends/desktop/views/dokumente-view.ts:326
+#: src/frontends/desktop/views/dokumente-view.ts:241
+#: src/frontends/desktop/views/dokumente-view.ts:337
 msgid "Documents already processed keep their changes when you cancel."
 msgstr ""
 
-#: src/frontends/desktop/views/dokumente-view.ts:297
+#: src/frontends/desktop/views/dokumente-view.ts:308
 #: src/frontends/desktop/views/transactions-view.ts:290
 msgid "{shown} of {total} shown"
 msgstr ""
 
-#: src/frontends/desktop/views/dokumente-view.ts:298
+#: src/frontends/desktop/views/dokumente-view.ts:309
 #: src/frontends/desktop/views/transactions-view.ts:291
 msgid "{total} total"
 msgstr ""
@@ -9879,7 +9890,7 @@ msgstr ""
 #: src/frontends/desktop/views/projekte-view.ts:166
 #: src/frontends/desktop/views/projekt-row.blp:33
 #: src/frontends/desktop/views/rechnung-detail-dialog.ts:277
-#: src/frontends/desktop/views/zeiten-view.ts:404
+#: src/frontends/desktop/views/zeiten-view.ts:406
 msgid "Delete"
 msgstr ""
 
@@ -16408,7 +16419,7 @@ msgid "Type a project and start. Enter is enough."
 msgstr ""
 
 #: src/frontends/desktop/views/zeiten-view.ts:200
-#: src/frontends/desktop/views/zeiten-view.ts:304
+#: src/frontends/desktop/views/zeiten-view.ts:306
 msgid "no customer"
 msgstr ""
 
@@ -16428,53 +16439,53 @@ msgstr ""
 msgid "The timer could not be stopped"
 msgstr ""
 
-#: src/frontends/desktop/views/zeiten-view.ts:298
+#: src/frontends/desktop/views/zeiten-view.ts:299
 msgid "{hours} h open"
 msgstr ""
 
-#: src/frontends/desktop/views/zeiten-view.ts:298
+#: src/frontends/desktop/views/zeiten-view.ts:300
 msgid "Everything invoiced."
 msgstr ""
 
-#: src/frontends/desktop/views/zeiten-view.ts:309
+#: src/frontends/desktop/views/zeiten-view.ts:311
 msgid "{hours} h"
 msgstr ""
 
-#: src/frontends/desktop/views/zeiten-view.ts:310
+#: src/frontends/desktop/views/zeiten-view.ts:312
 msgid "{n} entry"
 msgid_plural "{n} entries"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/frontends/desktop/views/zeiten-view.ts:340
+#: src/frontends/desktop/views/zeiten-view.ts:342
 msgid "Draft created: {amount} € gross"
 msgstr ""
 
-#: src/frontends/desktop/views/zeiten-view.ts:343
+#: src/frontends/desktop/views/zeiten-view.ts:345
 msgid "The invoice could not be created"
 msgstr ""
 
-#: src/frontends/desktop/views/zeiten-view.ts:354
+#: src/frontends/desktop/views/zeiten-view.ts:356
 msgid "Nothing tracked yet."
 msgstr ""
 
-#: src/frontends/desktop/views/zeiten-view.ts:390
+#: src/frontends/desktop/views/zeiten-view.ts:392
 msgid "Project assigned"
 msgstr ""
 
-#: src/frontends/desktop/views/zeiten-view.ts:390
+#: src/frontends/desktop/views/zeiten-view.ts:392
 msgid "Project removed"
 msgstr ""
 
-#: src/frontends/desktop/views/zeiten-view.ts:393
+#: src/frontends/desktop/views/zeiten-view.ts:395
 msgid "The project could not be assigned"
 msgstr ""
 
-#: src/frontends/desktop/views/zeiten-view.ts:402
+#: src/frontends/desktop/views/zeiten-view.ts:404
 msgid "Delete entry?"
 msgstr ""
 
-#: src/frontends/desktop/views/zeiten-view.ts:409
+#: src/frontends/desktop/views/zeiten-view.ts:411
 msgid "Entry deleted"
 msgstr ""
 
@@ -16524,7 +16535,7 @@ msgid "to the full hour"
 msgstr ""
 
 #: src/frontends/desktop/views/zeit-rechnung-dialog.blp:45
-#: src/frontends/desktop/views/zeit-rechnung-dialog.ts:81
+#: src/frontends/desktop/views/zeit-rechnung-dialog.ts:83
 msgid "Enter an hourly rate"
 msgstr ""
 
@@ -16533,11 +16544,11 @@ msgctxt "time invoice"
 msgid "Create draft"
 msgstr ""
 
-#: src/frontends/desktop/views/zeit-rechnung-dialog.ts:62
+#: src/frontends/desktop/views/zeit-rechnung-dialog.ts:64
 msgid "{hours} h for {customer}"
 msgstr ""
 
-#: src/frontends/desktop/views/zeit-rechnung-dialog.ts:89
+#: src/frontends/desktop/views/zeit-rechnung-dialog.ts:91
 msgid "{hours} h × {rate} € = {net} € net · {gross} € gross"
 msgstr ""
 

@@ -162,6 +162,70 @@ export default async () => {
             expect(phone.contacts().length).toBe(2);
         });
 
+        /** Files a receipt as a contact named after it, so that a test sees how often and where that happened. */
+        const filing = (...devices: Machine[]): void => {
+            for (const m of devices) {
+                m.actions.store_receipt = {
+                    ...CATALOG.store_receipt,
+                    run: async ({ filename, bytes }: { filename: string; bytes: Uint8Array }) => {
+                        m.contact(`receipt-${m.contacts().length}`, `${filename}, ${bytes.length} bytes`);
+                        return { id: filename };
+                    },
+                } as never;
+            }
+        };
+        const photo = { entityId: 'muster', filename: 'Bon.pdf', bytes: new Uint8Array([1, 2, 3]) };
+
+        await it('keeps a receipt while the main device is away, and files it once there', async () => {
+            const { main, laptop } = await pair();
+            filing(main, laptop);
+            expect(await laptop.run('store_receipt', photo, { mayWait: true })).toStrictEqual({ id: 'Bon.pdf' });
+            await main.stop();
+            expect(await until(() => syncStatus(laptop.files).progress?.source === null)).toBe(true);
+            expect(await failure(laptop.run('store_receipt', photo))).toBe('not-connected');
+            expect(await laptop.run('store_receipt', { ...photo, filename: 'Zwei.pdf' }, { mayWait: true })).toBe(
+                'waiting',
+            );
+            expect(laptop.pending.map((p) => [p.state, p.input])).toStrictEqual([
+                ['queued', { entityId: 'muster', filename: 'Zwei.pdf' }],
+            ]);
+            // A list of the copy shows it only when the main device has it.
+            expect(laptop.contacts()).toStrictEqual(['Bon.pdf, 3 bytes', 'Erika Muster']);
+            await main.start();
+            expect(await until(() => laptop.pending.length === 0)).toBe(true);
+            const all = ['Bon.pdf, 3 bytes', 'Erika Muster', 'Zwei.pdf, 3 bytes'];
+            expect(main.contacts()).toStrictEqual(all);
+            expect(laptop.contacts()).toStrictEqual(all);
+        });
+
+        await it('keeps a receipt behind a server whose main device is off', async () => {
+            const main = await machine('main');
+            main.contact('c1', 'Erika Muster');
+            const server = await joined('server', main, 'server');
+            const phone = await joined('phone', server);
+            filing(main, server, phone);
+            await main.stop();
+            expect(await until(() => !server.node!.connected(main.id))).toBe(true);
+            expect(await phone.run('store_receipt', photo, { mayWait: true })).toBe('waiting');
+            expect(await until(() => phone.pending[0]?.state === 'sent')).toBe(true);
+            await main.start();
+            expect(await until(() => phone.pending.length === 0)).toBe(true);
+            expect(main.contacts()).toStrictEqual(['Bon.pdf, 3 bytes', 'Erika Muster']);
+            expect(server.contacts()).toStrictEqual(main.contacts());
+        });
+
+        await it('files the kept receipt itself when the device takes over', async () => {
+            const { main, laptop } = await pair();
+            filing(laptop);
+            await main.stop();
+            expect(await until(() => syncStatus(laptop.files).progress?.source === null)).toBe(true);
+            expect(await laptop.run('store_receipt', photo, { mayWait: true })).toBe('waiting');
+            withStoreWrites(() => becomeMainDevice(laptop.files, laptop.sources.ledgerPath));
+            expect(await until(() => laptop.pending.length === 0)).toBe(true);
+            expect(laptop.contacts()).toStrictEqual(['Bon.pdf, 3 bytes', 'Erika Muster']);
+            expect(laptop.journal().map((row) => row.status)).toStrictEqual(['accepted']);
+        });
+
         await it('drops what a server holds for a device that was revoked', async () => {
             const main = await machine('main');
             main.contact('c1', 'Erika Muster');
@@ -321,6 +385,7 @@ export default async () => {
             for (const name of ['sign_off_filing', 'lock_period', 'restore_backup', 'sync_transactions'])
                 expect(CATALOG[name].onCopy).toBe(undefined);
             const offline = sent.filter((a) => a.onCopy === 'offline').map((a) => a.name);
+            expect(sent.filter((a) => a.mayWait).map((a) => a.name)).toStrictEqual(['store_receipt']);
             expect(offline.sort()).toStrictEqual([
                 'add_time_entry',
                 'assign_time_project',

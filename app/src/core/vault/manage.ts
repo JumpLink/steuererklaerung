@@ -72,6 +72,10 @@ export interface PendingChange {
     answer: unknown;
 }
 
+/** A receipt is megabytes nobody reads in a list. */
+const withoutBytes = (input: unknown): unknown =>
+    Object.fromEntries(Object.entries(input ?? {}).filter(([, value]) => !(value instanceof Uint8Array)));
+
 /** The changes of this device that wait or were refused, oldest first. */
 export function pendingChanges(files: DeviceFiles = new DeviceFiles()): PendingChange[] {
     return new Outbox(files.dir)
@@ -80,7 +84,7 @@ export function pendingChanges(files: DeviceFiles = new DeviceFiles()): PendingC
         .map(({ envelope, state, answer }) => ({
             id: envelope.id,
             action: envelope.action,
-            input: envelope.input,
+            input: withoutBytes(envelope.input),
             createdAt: envelope.createdAt ?? null,
             state,
             answer,
@@ -111,7 +115,7 @@ export async function discardChange(
         for (const gone of discarded) outbox.remove(gone);
         const path = vaultStatePath(files.dir);
         // The copy still shows a waiting change until the received state is taken over once more.
-        if (entry.state === 'queued') writeVaultState({ ...readVaultState(path), stale: true }, path);
+        if (entry.state === 'queued' && !entry.waits) writeVaultState({ ...readVaultState(path), stale: true }, path);
         return { discarded: [...discarded] };
     });
 }

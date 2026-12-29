@@ -25,6 +25,8 @@ import {
     presentUploadFailures,
     summarizeUpload,
     type UploadOutcome,
+    waitingReceipts,
+    waitingText,
 } from './beleg-upload.ts';
 import { type ChosenFile, chosenFile } from './chosen-file.ts';
 import { confirmDialog } from './dialogs.ts';
@@ -56,6 +58,7 @@ export class BhDokumenteView extends Adw.Bin {
     declare private _error_page: Adw.StatusPage;
     declare private _summary_group: Adw.PreferencesGroup;
     declare private _count: Adw.ActionRow;
+    declare private _waiting: Adw.ActionRow;
     declare private _scan_button: Gtk.Button;
     declare private _add_button: Gtk.Button;
     declare private _ai_actions: Adw.WrapBox;
@@ -73,6 +76,7 @@ export class BhDokumenteView extends Adw.Bin {
                     'error_page',
                     'summary_group',
                     'count',
+                    'waiting',
                     'scan_button',
                     'add_button',
                     'ai_actions',
@@ -120,8 +124,15 @@ export class BhDokumenteView extends Adw.Bin {
             errorPage: this._error_page,
             token: this.token,
             errorContext: _('Could not load the receipts'),
-            load: () => Promise.all([reads.documents(entity, year), reads.paperlessReady().catch(() => false)]),
-            fill: ([{ docs, kind }, paperlessReady]) => {
+            load: () =>
+                Promise.all([
+                    reads.documents(entity, year),
+                    reads.paperlessReady().catch(() => false),
+                    waitingReceipts(entity).catch(() => 0),
+                ]),
+            fill: ([{ docs, kind }, paperlessReady, waiting]) => {
+                this._waiting.set_visible(waiting > 0);
+                this._waiting.set_title(waitingText(waiting));
                 this.paperlessReady = paperlessReady;
                 this._ai_actions.set_visible(paperlessReady);
                 headerActionsChanged(this);
@@ -283,7 +294,7 @@ export class BhDokumenteView extends Adw.Bin {
     private onStored(entity: AppEntity, year: number, outcome: UploadOutcome): void {
         showToast(summarizeUpload(outcome));
         presentUploadFailures(this, outcome);
-        if (outcome.stored > 0) {
+        if (outcome.stored + outcome.waiting > 0) {
             // New documents change the EÜR join, not just this list.
             appSession().invalidate(entity.id, year);
             if (this.entity) this.reload(this.entity, this.year);

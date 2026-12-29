@@ -94,6 +94,8 @@ export interface CommandDeps {
      * Defaults to the registry entry for `envelope.action`.
      */
     action?: ActionDefinition;
+    /** Keep the write on this device when the main device is away and the action allows it. */
+    mayWait?: boolean;
 }
 /** What running a command produced. */
 export interface CommandResult {
@@ -109,6 +111,8 @@ export interface CommandResult {
     replayed: boolean;
     /** True when the main device ran it, so the answer is the action's own and not the caller's `run`. */
     elsewhere?: true;
+    /** True when the change is kept on this device and goes to the main device later. There is no answer yet. */
+    waiting?: true;
 }
 
 const defaultJournal = {
@@ -194,6 +198,7 @@ export async function executeCommand(envelope: CommandEnvelope, deps: CommandDep
     if (action.onCopy && !supersededBy) {
         return runOnCopy(envelope, action, (here) => runWithoutJournal(here, { ...deps, action }), {
             dbPath: deps.dbPath,
+            mayWait: deps.mayWait,
         });
     }
     const why = supersededBy

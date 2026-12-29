@@ -28,6 +28,7 @@ import {
     OPEN,
     Outbox,
     OUTBOX_KINDS,
+    SERVER_ALONE,
     packChange,
     unpackChange,
     withVaultLock,
@@ -308,7 +309,7 @@ export class CommandExchange {
                 entry.state === 'queued' &&
                 (await withdraw(this.#outbox, id, this.#options.dir))
             ) {
-                return refused('The main device is not connected to the server.');
+                return refused(SERVER_ALONE);
             }
             return { status: 'kept', answer: null };
         }
@@ -393,7 +394,7 @@ export class CommandExchange {
                 answer: reply.answer,
             });
             // Shown here, but no journal will name it: only the received state takes it away again.
-            if (refusal && kind === 'offline' && from === null) this.#fetchAgain();
+            if (refusal && kind === 'offline' && !entry.waits && from === null) this.#fetchAgain();
         });
         return true;
     }
@@ -404,14 +405,20 @@ export class CommandExchange {
         this.#options.changed();
     }
 
-    /** This device became the main device: what clients left here runs now, by the same rules. */
+    /**
+     * This device became the main device: what clients left here runs now, by the same rules, and so does
+     * what this device itself kept for the former one.
+     */
     async #adopt(entry: OutboxEntry): Promise<void> {
         const { id } = entry.envelope;
-        if (entry.from === null || entry.vaultId !== this.#state.vaultId) return;
+        const own = entry.from === null;
+        if ((own && !entry.waits) || entry.vaultId !== this.#state.vaultId) return;
         if (onlyAsks(entry)) return this.#outbox.remove(id);
-        const reply = await this.#run(entry as OutboxEntry & Message, entry.from);
-        this.#outbox.remove(id);
-        this.#options.log(`a change held for a client was ${reply.status}`);
+        const from = entry.from ?? this.#options.identity().deviceId;
+        const reply = await this.#run(entry as OutboxEntry & Message, from);
+        if (own && reply.status !== 'accepted') this.#outbox.update(id, { state: 'rejected', answer: reply.answer });
+        else this.#outbox.remove(id);
+        this.#options.log(`a change held for ${own ? 'the former main device' : 'a client'} was ${reply.status}`);
     }
 
     // ── After a received state ─────────────────────────────────────────────────────────────────
@@ -432,7 +439,9 @@ export class CommandExchange {
                 } else this.#outbox.remove(id);
             } else if (row && OPEN.includes(entry.state)) {
                 this.#outbox.update(id, { state: row.status, answer: row.answer });
-            } else if (!row && entry.kind === 'offline' && entry.from === null && OPEN.includes(entry.state)) {
+            } else if (row || entry.waits) {
+                continue;
+            } else if (entry.kind === 'offline' && entry.from === null && OPEN.includes(entry.state)) {
                 await this.#showAgain(entry.envelope);
             }
         }

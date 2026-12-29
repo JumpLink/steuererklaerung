@@ -23,6 +23,7 @@ import { deviceId } from '../device.ts';
 import { getAction, type ActionDefinition, type CommandContext } from '../registry.ts';
 import { currentEpoch } from '../../vault/state.ts';
 import { CATALOG } from './index.ts';
+import { WAITING } from './waiting.ts';
 
 /** How a caller runs an action. */
 export interface RunActionOptions {
@@ -49,6 +50,11 @@ export interface RunActionOptions {
      * travel as JSON.
      */
     context?: CommandContext;
+    /**
+     * Without a connection to the main device, keep the write here and send it later. The answer is then
+     * {@link WAITING}. Only for an action that allows it (`mayWait`).
+     */
+    mayWait?: boolean;
 }
 
 /**
@@ -107,7 +113,9 @@ export async function runAction(name: string, input: unknown, opts: RunActionOpt
         now: opts.now,
         context: opts.context,
         action,
+        mayWait: opts.mayWait,
     });
+    if (result.waiting) return WAITING;
     // The input did not fit, so the action never ran. A caller reads an answer as success: throw,
     // as the read above does. A failure the action itself reported is its answer.
     if (result.entry.status === 'rejected' && !action.rejection?.(result.answer)) {

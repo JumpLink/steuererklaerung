@@ -976,6 +976,7 @@ define(
         input: s.storeReceiptInput,
         effects: 'external',
         onCopy: 'live',
+        mayWait: true,
         run: (input) =>
             storeReceipt(providerFor(input.entityId), {
                 bytes: input.bytes,

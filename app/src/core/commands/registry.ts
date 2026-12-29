@@ -144,6 +144,12 @@ export interface ActionGuards {
      */
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- the registry holds actions of every input type
     answersHere?: (input: any) => boolean | Promise<boolean>;
+    /**
+     * True when the person may leave this `live` write to be sent later (`RunActionOptions.mayWait`). It is
+     * kept on the device until the main device is reachable, and shows in no list before that. For what
+     * gets lost otherwise, such as the photo of a receipt.
+     */
+    mayWait?: boolean;
     /** How an `offline` action is made ready to run twice: now on the copy, later on the main device. */
     offline?: OfflineRules;
     /**
@@ -449,6 +455,9 @@ export function defineAction<Shape extends z.ZodRawShape>(
     if (definition.answersHere && !(definition.effects === 'read' && definition.onCopy === 'live')) {
         throw new Error(`The action ${definition.name} says when it answers here, but it is not a read that travels.`);
     }
+    if (definition.mayWait && (definition.onCopy !== 'live' || definition.effects === 'read')) {
+        throw new Error(`The action ${definition.name} may wait, but it is not a write that the main device does.`);
+    }
     if (definition.offline && definition.onCopy !== 'offline') {
         throw new Error(`The action ${definition.name} has rules for offline use but does not allow it.`);
     }
@@ -507,6 +516,7 @@ export function defineAction<Shape extends z.ZodRawShape>(
         selfQueueing: definition.selfQueueing,
         waitsForPerson: definition.waitsForPerson,
         onCopy: definition.onCopy,
+        mayWait: definition.mayWait,
         offline: definition.offline,
         answersHere: definition.answersHere,
         neverUnattended: definition.neverUnattended,
