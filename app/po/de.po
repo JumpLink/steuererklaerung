@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eu.jumplink.Steuererklaerung\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/steuererklaerung/issues\n"
-"POT-Creation-Date: 2026-12-28 21:19+0100\n"
+"POT-Creation-Date: 2026-12-29 18:17+0100\n"
 "PO-Revision-Date: 2026-10-09 19:00+0200\n"
 "Last-Translator: Steuererklärung contributors\n"
 "Language-Team: German\n"
@@ -1234,7 +1234,7 @@ msgstr ""
 "Mit einer Buchung verknüpft, aber ohne deren Betrag oder Währung: {ids}. "
 "Gleiche sie noch einmal mit der Bank ab."
 
-#: src/core/actions/elster/privacy-ack.ts:71
+#: src/core/actions/elster/privacy-ack.ts:72
 msgid ""
 "Privacy notice of the tax administration:\n"
 "\"With this software, personal data within the meaning of Art. 4 No. 1 GDPR "
@@ -1259,7 +1259,7 @@ msgstr ""
 "3 UAbs. 1 Buchst. b DSGVO i.V.m. bundes- bzw. landesgesetzlicher "
 "Steuergesetze durch die Finanzverwaltung und nur für den genannten Zweck.\""
 
-#: src/core/actions/elster/privacy-ack.ts:77
+#: src/core/actions/elster/privacy-ack.ts:78
 msgid ""
 "Please back up your data before you send and at regular intervals: Settings "
 "→ Backup → Back up now."
@@ -1267,7 +1267,7 @@ msgstr ""
 "Bitte sichere deine Daten vor der Übermittlung und in regelmäßigen "
 "Abständen: Einstellungen → Sicherung → Jetzt sichern."
 
-#: src/core/actions/elster/privacy-ack.ts:83
+#: src/core/actions/elster/privacy-ack.ts:84
 msgid ""
 "ERiC writes log files while it works. They are stored locally on this "
 "computer, in {path}, and stay here. They are only passed on to the software "
@@ -6151,15 +6151,15 @@ msgstr ""
 msgid "None of the chosen bookings belongs to this year."
 msgstr "Keine der gewählten Buchungen gehört zu diesem Jahr."
 
-#: src/core/secrets/store.ts:70
+#: src/core/secrets/store.ts:71
 msgid "in the keyring (Secret Service), never in clear text"
 msgstr "im Schlüsselbund (Secret Service), nie im Klartext"
 
-#: src/core/secrets/store.ts:113
+#: src/core/secrets/store.ts:114
 msgid "in the macOS keychain, never in clear text"
 msgstr "im macOS-Schlüsselbund, nie im Klartext"
 
-#: src/core/secrets/store.ts:195
+#: src/core/secrets/store.ts:187
 msgid ""
 "encrypted with your Windows account (DPAPI) — every program running under "
 "this account can read them"
@@ -6961,7 +6961,7 @@ msgid "dates · payments · open items"
 msgstr "Termine · Zahlungen · offene Posten"
 
 #: src/frontends/desktop/nav.ts:65
-#: data/eu.jumplink.Steuererklaerung.metainfo.xml:120
+#: data/eu.jumplink.Steuererklaerung.metainfo.xml:125
 msgid "Tax"
 msgstr "Steuer"
 
@@ -11126,7 +11126,7 @@ msgstr "Eintrag entfernen — ändert die Einordnung bereits gebuchter Jahre"
 #: src/frontends/desktop/views/einstellungen/ust-group.blp:5
 #: src/frontends/desktop/views/setup-assistant.blp:319
 #: src/frontends/desktop/views/zeit-rechnung-dialog.blp:16
-#: data/eu.jumplink.Steuererklaerung.metainfo.xml:124
+#: data/eu.jumplink.Steuererklaerung.metainfo.xml:129
 msgid "VAT"
 msgstr "Umsatzsteuer"
 
@@ -13704,7 +13704,7 @@ msgstr "Abgleich fehlgeschlagen"
 #: src/frontends/desktop/views/rechnung-dateien.ts:25
 #: src/frontends/desktop/views/rechnung-detail-dialog.ts:144
 #: src/frontends/desktop/views/rechnung-row.ts:53
-#: data/eu.jumplink.Steuererklaerung.metainfo.xml:125
+#: data/eu.jumplink.Steuererklaerung.metainfo.xml:130
 msgid "Invoice"
 msgstr "Rechnung"
 
@@ -18035,14 +18035,18 @@ msgstr ""
 
 #: data/eu.jumplink.Steuererklaerung.metainfo.xml:13
 msgid ""
-"AI is optional: everything works without it. If you want help from an AI "
-"assistant, switch on the built-in MCP server and connect the assistant of "
-"your choice. It can read your books and, only if you allow it, make changes."
+"AI is optional: everything works without it, and it is off until you switch "
+"it on. The assistant answers questions about your books and enters things "
+"for you. You decide how much it may change on its own. It uses the AI agent "
+"you already have or sets up OpenCode, and you choose the provider. What it "
+"looks up for an answer goes to that provider."
 msgstr ""
-"KI ist optional: Alles funktioniert auch ohne. Wenn du dir von einem KI-"
-"Assistenten helfen lassen willst, schaltest du den eingebauten MCP-Server "
-"ein und verbindest den Assistenten deiner Wahl. Er kann deine Buchhaltung "
-"lesen und, nur wenn du es erlaubst, Änderungen vornehmen."
+"KI ist optional: Alles funktioniert auch ohne, und sie ist aus, bis du sie "
+"einschaltest. Der Assistent beantwortet Fragen zu deiner Buchhaltung und "
+"trägt Dinge für dich ein. Du legst fest, wie viel er selbst ändern darf. Er "
+"nutzt den KI-Agenten, den du schon hast, oder richtet OpenCode ein; den "
+"Anbieter wählst du. Was er für eine Antwort nachsieht, geht an diesen "
+"Anbieter."
 
 #: data/eu.jumplink.Steuererklaerung.metainfo.xml:14
 msgid ""
@@ -18090,6 +18094,24 @@ msgstr "Dieselbe Übersicht auf dem Smartphone"
 
 #: data/eu.jumplink.Steuererklaerung.metainfo.xml:66
 msgid ""
+"New: an AI assistant, if you want one. It answers questions about your books "
+"and enters things for you, and it is off until you switch it on. It uses the "
+"AI agent you already have or sets up OpenCode, and you choose the provider. "
+"You can also scan receipts with a camera or a network scanner, use the same "
+"data on several devices without a cloud, also on a phone with the new "
+"Android app, keep track of letters from the tax office and their deadlines, "
+"and delete receipts."
+msgstr ""
+"Neu ist ein KI-Assistent, wenn du einen möchtest. Er beantwortet Fragen zu "
+"deiner Buchhaltung und trägt Dinge für dich ein, und er ist aus, bis du ihn "
+"einschaltest. Er nutzt den KI-Agenten, den du schon hast, oder richtet "
+"OpenCode ein; den Anbieter wählst du. Außerdem kannst du Belege mit der "
+"Kamera oder einem Netzwerkscanner scannen, dieselben Daten ohne Cloud auf "
+"mehreren Geräten nutzen, auch auf dem Handy mit der neuen Android-App, "
+"Briefe vom Finanzamt mit ihren Fristen festhalten und Belege löschen."
+
+#: data/eu.jumplink.Steuererklaerung.metainfo.xml:71
+msgid ""
 "Invoices can show the billing period in recurring items, draft invoices can "
 "be finalised in Qonto, and a copy of each sent invoice is filed in the IMAP "
 "Sent folder. The app adapts to phone-sized windows, the larger views load "
@@ -18103,7 +18125,7 @@ msgstr ""
 "Fenster einzufrieren, und KI-Aktionen in den Ansichten Dokumente und "
 "Rechnungen lassen sich abbrechen."
 
-#: data/eu.jumplink.Steuererklaerung.metainfo.xml:71
+#: data/eu.jumplink.Steuererklaerung.metainfo.xml:76
 msgid ""
 "The macOS disk images pass Apple's signature check again: the umlaut in the "
 "app name no longer breaks the seal of the app inside the image."
@@ -18111,7 +18133,7 @@ msgstr ""
 "Die macOS-Disk-Images bestehen Apples Signaturprüfung wieder: Der Umlaut im "
 "App-Namen bricht das Siegel der App im Image nicht mehr."
 
-#: data/eu.jumplink.Steuererklaerung.metainfo.xml:76
+#: data/eu.jumplink.Steuererklaerung.metainfo.xml:81
 msgid ""
 "The macOS packages are now signed and notarised by Apple, and the macOS and "
 "Windows packages include GTK, so the app starts without a separately "
@@ -18124,7 +18146,7 @@ msgstr ""
 "ELSTER-Portal speichern, auch für monatliche Zeiträume. Leere Summen zeigen "
 "kein Minuszeichen mehr."
 
-#: data/eu.jumplink.Steuererklaerung.metainfo.xml:81
+#: data/eu.jumplink.Steuererklaerung.metainfo.xml:86
 msgid ""
 "The About dialog now links to the privacy policy and the legal notice. The "
 "MCP server binds to loopback by default."
@@ -18132,7 +18154,7 @@ msgstr ""
 "Der Über-Dialog verlinkt jetzt die Datenschutzerklärung und das Impressum. "
 "Der MCP-Server lauscht standardmäßig nur auf Loopback."
 
-#: data/eu.jumplink.Steuererklaerung.metainfo.xml:86
+#: data/eu.jumplink.Steuererklaerung.metainfo.xml:91
 msgid ""
 "The README now names which parts of the app are written with AI. The Flatpak "
 "from Flathub comes without ERiC: export the return as XML and upload it in "
@@ -18142,7 +18164,7 @@ msgstr ""
 "Flatpak von Flathub kommt ohne ERiC: Exportiere die Erklärung als XML und "
 "lade sie in Mein ELSTER hoch."
 
-#: data/eu.jumplink.Steuererklaerung.metainfo.xml:91
+#: data/eu.jumplink.Steuererklaerung.metainfo.xml:96
 msgid ""
 "The Flatpak bundle on the GitHub release page includes ERiC, so validating "
 "and submitting a return through ELSTER works from that download too."
@@ -18151,7 +18173,7 @@ msgstr ""
 "Prüfen und Absenden einer Steuererklärung über ELSTER auch aus diesem "
 "Download funktioniert."
 
-#: data/eu.jumplink.Steuererklaerung.metainfo.xml:96
+#: data/eu.jumplink.Steuererklaerung.metainfo.xml:101
 msgid ""
 "Restarting into the demo workspace works on macOS again, and the Flatpak "
 "builds with the current assistant libraries. The AI assistant stays switched "
@@ -18161,7 +18183,7 @@ msgstr ""
 "das Flatpak baut mit den aktuellen Assistenten-Bibliotheken. Der KI-"
 "Assistent bleibt in dieser Version ausgeschaltet."
 
-#: data/eu.jumplink.Steuererklaerung.metainfo.xml:101
+#: data/eu.jumplink.Steuererklaerung.metainfo.xml:106
 msgid ""
 "The AI assistant is optional and can be connected through the built-in MCP "
 "server — every provider supported by Lotsman can be used, and free hosted "
@@ -18175,7 +18197,7 @@ msgstr ""
 "Die Linux-Pakete bringen ihre Datenbankbibliotheken mit und das Flatpak "
 "enthält die Demo-Workspace, installieren und der erste Start funktionieren."
 
-#: data/eu.jumplink.Steuererklaerung.metainfo.xml:106
+#: data/eu.jumplink.Steuererklaerung.metainfo.xml:111
 msgid ""
 "Commands work in the installed app on Windows and macOS, Back up now no "
 "longer opens a second window, and error messages follow the interface "
@@ -18185,7 +18207,7 @@ msgstr ""
 "„Jetzt sichern“ öffnet kein zweites Fenster mehr, und Fehlermeldungen folgen "
 "der Sprache der Oberfläche."
 
-#: data/eu.jumplink.Steuererklaerung.metainfo.xml:111
+#: data/eu.jumplink.Steuererklaerung.metainfo.xml:116
 msgid ""
 "First public release: receipts, transactions and invoices, the EÜR and VAT "
 "returns, and filing through ELSTER."
@@ -18193,17 +18215,28 @@ msgstr ""
 "Erste öffentliche Version: Belege, Buchungen und Rechnungen, EÜR und "
 "Umsatzsteuererklärungen sowie die Übermittlung über ELSTER."
 
-#: data/eu.jumplink.Steuererklaerung.metainfo.xml:121
+#: data/eu.jumplink.Steuererklaerung.metainfo.xml:126
 msgid "Accounting"
 msgstr "Buchhaltung"
 
-#: data/eu.jumplink.Steuererklaerung.metainfo.xml:122
+#: data/eu.jumplink.Steuererklaerung.metainfo.xml:127
 msgid "ELSTER"
 msgstr "ELSTER"
 
-#: data/eu.jumplink.Steuererklaerung.metainfo.xml:123
+#: data/eu.jumplink.Steuererklaerung.metainfo.xml:128
 msgid "EÜR"
 msgstr "EÜR"
+
+#~ msgid ""
+#~ "AI is optional: everything works without it. If you want help from an AI "
+#~ "assistant, switch on the built-in MCP server and connect the assistant of "
+#~ "your choice. It can read your books and, only if you allow it, make "
+#~ "changes."
+#~ msgstr ""
+#~ "KI ist optional: Alles funktioniert auch ohne. Wenn du dir von einem KI-"
+#~ "Assistenten helfen lassen willst, schaltest du den eingebauten MCP-Server "
+#~ "ein und verbindest den Assistenten deiner Wahl. Er kann deine Buchhaltung "
+#~ "lesen und, nur wenn du es erlaubst, Änderungen vornehmen."
 
 #~ msgid "{label}: HTTP {status}: {body}"
 #~ msgstr "{label}: HTTP {status}: {body}"

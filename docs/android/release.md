@@ -23,6 +23,12 @@ It makes the key, puts the password into the keyring and both into the secrets o
 (`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`). GitHub does not give secrets back, so keep the file and
 its password in a second place, for example in a password manager.
 
+The certificate of the key made on 2026-12-29 has this SHA-256, which `apksigner verify --print-certs` shows for a genuine APK:
+
+```
+CE:64:ED:34:6F:F5:F3:77:3B:C3:D3:AE:D7:87:4E:44:E8:93:18:C5:9A:51:C2:0A:F6:5E:9C:D7:40:A4:17:78
+```
+
 A release without the key fails and stays a draft. A run of the workflow by hand signs with a key it throws away.
 
 ## Licence texts

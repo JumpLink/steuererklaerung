@@ -249,8 +249,8 @@ Paperless-NGX: read API, setup resources, enrich documents (invoice extraction),
 | `merge_duplicate_invoices --direction incoming --groups '<group>'` | Merge the named groups: the fields go into the document that stays, the others to the trash. Asks first; `--yes` in a script. |
 | `import_amazon_receipts --docDir <dir> --csvPath <csv>` | Upload Amazon invoices, business or private by the order CSV. `--dryRun`, `--uploadOnly` |
 
-Ctrl-C stops the four LLM actions; what they wrote so far stays. Version 0.1 comes without the
-built-in AI and refuses them.
+Ctrl-C stops the four LLM actions; what they wrote so far stays. They work once the AI assistant is
+switched on; versions up to 0.1.9 refuse them.
 
 ### sync
 
