@@ -13,11 +13,13 @@
 	<uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 	<!-- To hear the announcements of the paired devices in the local network -->
 	<uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
-	<uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
-	<uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
+	<!-- NativeScript's libraries bring these; the app uses the pickers of Android instead -->
+	<uses-permission android:name="android.permission.READ_PHONE_STATE" tools:node="remove" />
+	<uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" tools:node="remove" />
+	<uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" tools:node="remove" />
 
 	<!-- minSdk 24 (Android 7): the GI runtime in @gjsify/gi-runtime-android requires it -->
-	<uses-sdk android:minSdkVersion="24" android:targetSdkVersion="35" />
+	<uses-sdk android:minSdkVersion="24" android:targetSdkVersion="36" />
 
 	<!-- `replace`: a library of NativeScript asks for the opposite.
 	     `usesCleartextTraffic`: a network scanner speaks plain HTTP, and so may a Paperless at home. Without it
@@ -35,7 +37,7 @@
 
 		<activity
 			android:name="com.tns.NativeScriptActivity"
-			android:label="@string/title_activity_kimera"
+			android:label="@string/app_name"
 			android:configChanges="keyboard|keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|locale|uiMode"
 			android:theme="@style/LaunchScreenTheme"
 			android:windowSoftInputMode="adjustResize"

@@ -18,7 +18,10 @@ Done: pairing by code or QR code, writing offline, submitting through the main d
 PDF files. What is open:
 
 1. **Real phones.** So far everything ran in an emulator. Try the camera, pairing with it, and the PIN dialog.
-2. **A first release**: signing, F-Droid or Play Store, the listing.
+2. **A first release.** A release build runs in the emulator (target API 36, version from `app/package.json`:
+   0.12.3 has the code 1203). Open: where it is published and with which signing key, which is the owner's
+   decision, then the listing. Google Play also wants libraries for 16 KB pages (gjsify #2971); F-Droid has to
+   accept the prebuilt V8 of NativeScript (`docs/nativescript-fdroid-recipe.md` in gjsify).
 
 ## 2. The web version on the shared code
 
@@ -39,7 +42,8 @@ The roles, joining, writing from a copy and the desktop app are done; the ADR de
 ## 4. Receipt scanner (#358)
 
 Done in the desktop app (photos, camera on Linux, network scanners over eSCL) and in the Android app
-(camera app, photos), with one dialog. On the phone a network scanner was never tried. Later: suggest amount and date from the text without AI.
+(camera app, photos, network scanners), with one dialog.
+A real network scanner was never tried with the phone. Later: suggest amount and date from the text without AI.
 
 ## 5. Backlog
 
