@@ -17,10 +17,12 @@ on the phone and is tested there in CI, and the app opens the desktop's window w
 Done: pairing by code or QR code, writing offline, submitting through the main device, the receipt scanner,
 PDF files. What is open:
 
-1. **Real phones.** So far everything ran in an emulator. Try the camera, pairing with it, and the PIN dialog.
-2. **A first release**, as an APK on GitHub and the project page ([android/release.md](android/release.md)), together
-   with version 0.2.0. Before it: the signing key, and one run on a real phone. Google Play and F-Droid come later;
-   Play wants libraries for 16 KB pages (gjsify #2971), F-Droid has to accept the prebuilt V8 of NativeScript.
+1. **Real phones.** One run on a Xiaomi (Android 17, ARM) covered the demo, every page, typing, the scanner with a
+   chosen picture, pairing over Wi-Fi with a typed code, and working without a connection. Still to try: the camera,
+   pairing with it, and the PIN dialog.
+2. **Stores.** The app is released as an APK on GitHub and the project page since 0.2.0
+   ([android/release.md](android/release.md)). Google Play wants libraries for 16 KB pages (gjsify #2971), F-Droid has
+   to accept the prebuilt V8 of NativeScript.
 
 ## 2. The web version on the shared code
 

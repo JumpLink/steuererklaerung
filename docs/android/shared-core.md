@@ -11,7 +11,7 @@ PIN for the main device. 2679 of the desktop's 3342 tests run on the emulator, a
 are left out for a reason that [left-out.ts](../../app-android/device-tests/left-out.ts) names: no ERiC,
 no agents, no command line, no web server on a phone.
 
-What is not covered: a real phone, an ARM processor. How the app is released is in [release.md](release.md).
+What CI does not cover: a real phone and an ARM processor. Both were tried by hand with 0.2.0 on Android 17. How the app is released is in [release.md](release.md).
 
 ## Run the tests
 

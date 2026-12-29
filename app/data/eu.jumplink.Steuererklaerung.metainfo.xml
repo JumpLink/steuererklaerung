@@ -61,6 +61,11 @@
   <url type="donation">https://jumplink.eu/steuererklaerung/en/support/</url>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.2.1" date="2026-12-30">
+      <description>
+        <p>On a device that holds a copy of your data, you can now scan and add receipts without a connection: they are kept there and sent as soon as the main device is reachable. The Android app stays connected when you leave it with the back button, and it shows every month in the reports.</p>
+      </description>
+    </release>
     <release version="0.2.0" date="2026-12-29">
       <description>
         <p>New: an AI assistant, if you want one. It answers questions about your books and enters things for you, and it is off until you switch it on. It uses the AI agent you already have or sets up OpenCode, and you choose the provider. You can also scan receipts with a camera or a network scanner, use the same data on several devices without a cloud, also on a phone with the new Android app, keep track of letters from the tax office and their deadlines, and delete receipts.</p>
