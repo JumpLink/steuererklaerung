@@ -28,7 +28,7 @@
 <meta name="theme-color" content="#2f5238" media="(prefers-color-scheme: dark)">
 <link rel="icon" type="image/svg+xml" href="/steuererklaerung/eu.jumplink.Steuererklaerung.svg">
 
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Steuererklärung","description":"Belege, Buchungen und Rechnungen an einem Ort. Daraus berechnet die App die Einnahmenüberschussrechnung (EÜR), die Umsatzsteuererklärungen, die Gewerbesteuer…","url":"https://jumplink.eu/steuererklaerung/de/","image":"https://jumplink.eu/steuererklaerung/eu.jumplink.Steuererklaerung.svg","softwareVersion":"0.1.9","operatingSystem":"Linux, macOS, Windows","license":"https://spdx.org/licenses/AGPL-3.0-or-later.html","downloadUrl":"https://github.com/JumpLink/steuererklaerung/releases","sameAs":["https://github.com/JumpLink/steuererklaerung"],"inLanguage":["de","en"]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Steuererklärung","description":"Belege, Buchungen und Rechnungen an einem Ort. Daraus berechnet die App die Einnahmenüberschussrechnung (EÜR), die Umsatzsteuererklärungen, die Gewerbesteuer…","url":"https://jumplink.eu/steuererklaerung/de/","image":"https://jumplink.eu/steuererklaerung/eu.jumplink.Steuererklaerung.svg","softwareVersion":"0.2.0","operatingSystem":"Linux, macOS, Windows","license":"https://spdx.org/licenses/AGPL-3.0-or-later.html","downloadUrl":"https://github.com/JumpLink/steuererklaerung/releases","sameAs":["https://github.com/JumpLink/steuererklaerung"],"inLanguage":["de","en"]}</script>
 <style>:root{--brand-light:#cfe5c8;--band-fg-light:#10233b;--brand-dark:#2f5238;--band-fg-dark:#ffffff}</style>
 <link rel="stylesheet" href="/steuererklaerung/assets/site-1c5e9ead.css">
 <script type="module" src="/steuererklaerung/assets/site-57b8cae1.js"></script>
@@ -274,7 +274,7 @@
 <p>Belege, Buchungen und Rechnungen an einem Ort. Daraus berechnet die App die Einnahmenüberschussrechnung (EÜR), die Umsatzsteuererklärungen, die Gewerbesteuer und die gesonderte Feststellung für Personengesellschaften und übermittelt sie über ELSTER.</p>
 <p>Sie läuft auf deinem Rechner: Bankdaten und Belege bleiben in einem lokalen Speicher. Jede Zahl lässt sich bis zur Buchung zurückverfolgen.</p>
 <p>Die Oberfläche passt sich dem Bildschirm an: Dieselbe App läuft auf Smartphones, Tablets und Desktop-Monitoren, mit Touch, Maus und Tastatur.</p>
-<p>KI ist optional: Alles funktioniert auch ohne. Wenn du dir von einem KI-Assistenten helfen lassen willst, schaltest du den eingebauten MCP-Server ein und verbindest den Assistenten deiner Wahl. Er kann deine Buchhaltung lesen und, nur wenn du es erlaubst, Änderungen vornehmen.</p>
+<p>KI ist optional: Alles funktioniert auch ohne, und sie ist aus, bis du sie einschaltest. Der Assistent beantwortet Fragen zu deiner Buchhaltung und trägt Dinge für dich ein. Du legst fest, wie viel er selbst ändern darf. Er nutzt den KI-Agenten, den du schon hast, oder richtet OpenCode ein; den Anbieter wählst du. Was er für eine Antwort nachsieht, geht an diesen Anbieter.</p>
 <p>Die Steuerlogik folgt deutschem Recht, deshalb behält die Oberfläche die amtlichen deutschen Begriffe.</p>
 <p>Die App ist eine frühe Version und eine Vorbereitungshilfe, keine Steuerberatung: Prüfe jede Erklärung, bevor du sie abschickst.</p>
 </section>
@@ -282,16 +282,23 @@
 <section class="releases">
 <release-notes class="card release" data-more="Mehr anzeigen" data-less="Weniger anzeigen">
 <div class="release-head">
-<h2>Änderungen in Version 0.1.9</h2>
-<p class="date-pill"><time datetime="2026-11-20">20. November 2026</time></p>
+<h2>Änderungen in Version 0.2.0</h2>
+<p class="date-pill"><time datetime="2026-12-29">29. Dezember 2026</time></p>
 </div>
 <div class="release-body">
-<p>In wiederkehrenden Positionen lässt sich der Abrechnungszeitraum anzeigen, Rechnungsentwürfe können in Qonto abgeschlossen werden, und von jeder versendeten Rechnung landet eine Kopie im IMAP-Ordner „Gesendet“. Die App passt sich Fenstern in Handygröße an, die größeren Ansichten laden, ohne das Fenster einzufrieren, und KI-Aktionen in den Ansichten Dokumente und Rechnungen lassen sich abbrechen.</p>
+<p>Neu ist ein KI-Assistent, wenn du einen möchtest. Er beantwortet Fragen zu deiner Buchhaltung und trägt Dinge für dich ein, und er ist aus, bis du ihn einschaltest. Er nutzt den KI-Agenten, den du schon hast, oder richtet OpenCode ein; den Anbieter wählst du. Außerdem kannst du Belege mit der Kamera oder einem Netzwerkscanner scannen, dieselben Daten ohne Cloud auf mehreren Geräten nutzen, auch auf dem Handy mit der neuen Android-App, Briefe vom Finanzamt mit ihren Fristen festhalten und Belege löschen.</p>
 </div>
 <button class="release-more" type="button" hidden>Mehr anzeigen</button>
 </release-notes>
 <details class="card older">
 <summary>Ältere Versionen<svg class="icon summary-chevron" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" d="m4.2 6.2 3.8 3.8 3.8-3.8"/></svg></summary>
+<article class="release-old">
+<div class="release-head">
+<h3>Änderungen in Version 0.1.9</h3>
+<p class="date-pill"><time datetime="2026-11-20">20. November 2026</time></p>
+</div>
+<p>In wiederkehrenden Positionen lässt sich der Abrechnungszeitraum anzeigen, Rechnungsentwürfe können in Qonto abgeschlossen werden, und von jeder versendeten Rechnung landet eine Kopie im IMAP-Ordner „Gesendet“. Die App passt sich Fenstern in Handygröße an, die größeren Ansichten laden, ohne das Fenster einzufrieren, und KI-Aktionen in den Ansichten Dokumente und Rechnungen lassen sich abbrechen.</p>
+</article>
 <article class="release-old">
 <div class="release-head">
 <h3>Änderungen in Version 0.1.8</h3>
