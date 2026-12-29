@@ -25,6 +25,11 @@ its password in a second place, for example in a password manager.
 
 A release without the key fails and stays a draft. A run of the workflow by hand signs with a key it throws away.
 
+## Licence texts
+
+The package holds `assets/licenses.txt` with the text of every part ([licenses.ts](../../app-android/licenses.ts)).
+The build makes it from what is in the bundle and stops when a part has no text; then it goes into `app-android/licenses/`.
+
 ## Try it
 
 ```sh

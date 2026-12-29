@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import { mergeConfig, type Plugin, type UserConfig } from "vite";
 
 import { writeIconResource } from "./icons.ts";
+import { licenses } from "./licenses.ts";
 import { inOneFile, nodeOnGio, ownFiles, plainWorkers, sharedCore } from "./shared-core.ts";
 
 const here = (path: string): string => fileURLToPath(new URL(path, import.meta.url));
@@ -41,7 +42,7 @@ const config = defineNativescriptConfig(
     locale: { poDirectory: here("../app/po"), domain: "eu.jumplink.Steuererklaerung" },
   },
   mergeConfig(sharedCore, {
-    plugins: [fileDialogOnly, ownFiles(OWN), blueprintPlugin({ template: { renderer: "adwaita-nativescript" } })],
+    plugins: [licenses({ write: true }), fileDialogOnly, ownFiles(OWN), blueprintPlugin({ template: { renderer: "adwaita-nativescript" } })],
     ...(process.env.OUT ? { build: { outDir: process.env.OUT, emptyOutDir: true } } : {}),
   }) as never,
 );

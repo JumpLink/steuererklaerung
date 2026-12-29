@@ -7,6 +7,7 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { Plugin, UserConfig } from "vite";
 
+import { licenses } from "./licenses.ts";
 import { unicodeClasses } from "./unicode-classes.ts";
 
 const here = (path: string): string => fileURLToPath(new URL(path, import.meta.url));
@@ -135,7 +136,7 @@ const noNodeInWorkers: Plugin = {
 
 export function plainWorkers(config: UserConfig): UserConfig {
   const plugins = config.worker?.plugins;
-  config.worker = { ...config.worker, plugins: () => [noNodeInWorkers, ...(plugins?.() ?? [])] };
+  config.worker = { ...config.worker, plugins: () => [licenses(), noNodeInWorkers, ...(plugins?.() ?? [])] };
   return config;
 }
 

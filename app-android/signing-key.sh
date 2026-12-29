@@ -29,7 +29,7 @@ export PASSWORD
 printf '%s' "$PASSWORD" | secret-tool store --label="Steuererklärung: signing key of the Android app" \
     service eu.jumplink.steuererklaerung.android-signing key "$ALIAS"
 keytool -genkeypair -keystore "$FILE" -storetype PKCS12 -storepass:env PASSWORD -alias "$ALIAS" \
-    -keyalg RSA -keysize 4096 -validity 18250 -dname "CN=Steuererklärung"
+    -keyalg RSA -keysize 4096 -validity 18250 -dname "CN=Steuererklaerung"
 printf '%s' "$PASSWORD" | gh secret set ANDROID_KEYSTORE_PASSWORD -R "$REPO"
 base64 -w0 "$FILE" | gh secret set ANDROID_KEYSTORE_BASE64 -R "$REPO"
 
