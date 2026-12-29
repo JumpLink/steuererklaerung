@@ -48,6 +48,8 @@ import { _, fmt } from '../i18n.ts';
 import { errorText } from '../error-text.ts';
 import { onNarrow } from '../widgets/narrow.ts';
 import { phoneSizeDialog } from '../widgets/responsive.ts';
+import '../widgets/unencrypted-row.ts';
+import type { BhUnencryptedRow } from '../widgets/unencrypted-row.ts';
 import Template from './setup-assistant.blp?template';
 import { BhTextRow } from './text-row.ts';
 import { BhWahlRow } from './wahl-row.ts';
@@ -125,6 +127,7 @@ export class BhSetupAssistant extends Adw.Dialog {
                     'dms_choice',
                     'paperless_group',
                     'paperless_url',
+                    'paperless_unencrypted',
                     'paperless_token',
                     'summary',
                     'finish_error',
@@ -164,6 +167,7 @@ export class BhSetupAssistant extends Adw.Dialog {
     declare private _dms_choice: Adw.ComboRow;
     declare private _paperless_group: Adw.PreferencesGroup;
     declare private _paperless_url: Adw.EntryRow;
+    declare private _paperless_unencrypted: BhUnencryptedRow;
     declare private _paperless_token: Adw.PasswordEntryRow;
     declare private _summary: Adw.PreferencesGroup;
     declare private _finish_error: Adw.Banner;
@@ -420,6 +424,10 @@ export class BhSetupAssistant extends Adw.Dialog {
 
     private _onDmsChoice(): void {
         this._paperless_group.set_visible(this._dms_choice.get_selected() === 1);
+    }
+
+    private _onPaperlessUrl(): void {
+        this._paperless_unencrypted.judge(this._paperless_url.get_text());
     }
 
     private _onDmsNext(): void {

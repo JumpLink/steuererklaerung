@@ -59,6 +59,12 @@ error: an amount would read `1234.5` instead of `1.234,50`.
 - **`Response`** turns a stream into the text `[object ReadableStream]`, also without an error, and
   `crypto.subtle` is incomplete. `platform/web.ts` replaces both.
 - There is no `Intl` object. Nothing in the core uses it.
+- **`fetch`** sends a text and nothing else: a `Uint8Array` or a form arrives empty, without an error, and an
+  answer has no `body`. `platform/requests.ts` and `platform/blob.ts` send bytes and files as they are, and
+  `device-tests/http.test.ts` checks it. The desktop's tests with `node:http` do not run on a phone, so a new
+  kind of request needs a case there.
+- **Addresses without https** are refused by Android unless the manifest allows them. It does: a network
+  scanner speaks plain HTTP. The settings warn beside the address of a Paperless without https.
 
 ## The desktop's window
 
