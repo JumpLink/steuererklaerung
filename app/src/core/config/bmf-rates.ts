@@ -11,11 +11,12 @@
  * WITHOUT a rebuild; {@link DEFAULT_BMF_RATES} is the bundled fallback when the file is absent.
  */
 
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { z } from 'zod';
 
 import { ConfigError } from '../lib/errors.ts';
+import { writeWhole } from '../lib/whole-file.ts';
 
 const FILENAME = 'bmf-umrechnungskurse.json';
 
@@ -150,7 +151,7 @@ export function writeBmfRates(newRates: BmfRates, path?: string): BmfWriteSummar
         const issues = check.error.issues.map((i) => `  ${i.path.join('.')}: ${i.message}`).join('\n');
         throw new ConfigError(`Weigere mich, ungültige ${FILENAME} zu schreiben:\n${issues}`, p);
     }
-    writeFileSync(p, `${JSON.stringify(raw, null, 2)}\n`);
+    writeWhole(p, `${JSON.stringify(raw, null, 2)}\n`);
     return { path: p, months: [...months].sort(), currencies: [...currencies].sort(), added, updated, unchanged };
 }
 

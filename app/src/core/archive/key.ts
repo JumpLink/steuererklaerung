@@ -12,11 +12,12 @@
  */
 
 import { createHash } from 'node:crypto';
-import { chmodSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { BackupError } from '../actions/backup.ts';
 import { loadUserSettings, updateUserSettings } from '../config/user-settings.ts';
+import { writePrivate } from '../lib/private-file.ts';
 import { secretStore, type SecretRef, type SecretStore } from '../secrets/store.ts';
 import { decryptTextWithPassphrase, encryptTextWithPassphrase, newHybridIdentity } from './age.ts';
 import { weakPassphraseReason } from './passphrase.ts';
@@ -48,14 +49,6 @@ function identityText(identities: { identity: string; recipient: string; created
         '# steuer archive key, newest first. Open a backup with: age -d -i <this file, decrypted> <backup> | tar x\n' +
         identities.map((i) => `# created: ${i.createdAt}\n# recipient: ${i.recipient}\n${i.identity}\n`).join('\n')
     );
-}
-
-function writePrivate(path: string, data: Uint8Array): void {
-    mkdirSync(join(path, '..'), { recursive: true, mode: 0o700 });
-    const tmp = `${path}.tmp`;
-    writeFileSync(tmp, data, { mode: 0o600 });
-    chmodSync(tmp, 0o600);
-    renameSync(tmp, path);
 }
 
 function refuseWeak(passphrase: string): void {

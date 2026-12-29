@@ -21,7 +21,7 @@ import { DeviceList, loadIdentity, loadOrCreateIdentity, type DeviceIdentity } f
 import { APP_ID_NOW, buildProfile } from '../build-profile.ts';
 import { isDemoMode } from '../config/demo.ts';
 import type { ErrorDetail } from '../lib/errors.ts';
-import { writePrivate } from '../lib/private-file.ts';
+import { writeNote, writePrivate } from '../lib/private-file.ts';
 import { takeProcessLock } from '../lib/process-lock.ts';
 import { userDataDir } from '../paths.ts';
 
@@ -171,6 +171,6 @@ export class DeviceFiles {
     }
 
     writePresence(devices: readonly DevicePresence[], now: number = Date.now()): void {
-        writePrivate(this.presenceFile, `${JSON.stringify({ writtenAt: now, devices })}\n`);
+        writeNote(this.presenceFile, `${JSON.stringify({ writtenAt: now, devices })}\n`);
     }
 }

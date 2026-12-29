@@ -15,10 +15,11 @@
  */
 
 import { execFileSync } from 'node:child_process';
-import { chmodSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 
 import { _ } from '../lib/i18n.ts';
+import { writePrivate } from '../lib/private-file.ts';
 import { userConfigDir } from '../paths.ts';
 
 /** Addresses one secret. `attribute`/`id` is e.g. `keystore` + a certificate path, or `entity` + `gbr`. */
@@ -178,17 +179,8 @@ export function dpapiStore(
             return {};
         }
     };
-    const write = (all: Record<string, string>) => {
-        mkdirSync(dirname(file), { recursive: true });
-        const tmp = `${file}.tmp`;
-        writeFileSync(tmp, JSON.stringify(all, null, 2), { mode: 0o600 });
-        try {
-            chmodSync(tmp, 0o600);
-        } catch {
-            /* Windows ignores POSIX modes; the user profile's ACL is what protects the file */
-        }
-        renameSync(tmp, file);
-    };
+    // Windows ignores the mode; the ACL of the user profile is what protects the file.
+    const write = (all: Record<string, string>) => writePrivate(file, JSON.stringify(all, null, 2));
     return {
         kind: 'dpapi',
         description: _(

@@ -12,9 +12,10 @@
  * and everybody confirms once more.
  */
 
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { _ } from '../../lib/i18n.ts';
+import { writeWhole } from '../../lib/whole-file.ts';
 import { userDataDir } from '../../paths.ts';
 
 /** Version of the privacy notice texts the user confirms. */
@@ -57,7 +58,7 @@ export function acknowledgePrivacy(dataDir?: string, now: Date = new Date()): Pr
     const ack: PrivacyAck = { version: PRIVACY_NOTICE_VERSION, acknowledgedAt: now.toISOString() };
     const file = privacyAckPath(dataDir);
     mkdirSync(dirname(file), { recursive: true });
-    writeFileSync(file, `${JSON.stringify(ack, null, 2)}\n`);
+    writeWhole(file, `${JSON.stringify(ack, null, 2)}\n`);
     return ack;
 }
 

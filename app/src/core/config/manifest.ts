@@ -12,12 +12,13 @@
  * atomically (tmp file + rename) so a crash mid-write can never leave a truncated manifest.
  */
 
-import { existsSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import { basename, join } from 'node:path';
 
 import { assertStoreWritable, withFileLock } from '@steuererklaerung/store';
 
 import { ConfigError, ManifestMissingError } from '../lib/errors.ts';
+import { writeWhole } from '../lib/whole-file.ts';
 import {
     ManifestTooNewError,
     manifestVersionOf,
@@ -220,12 +221,10 @@ export function manifestRevision(path: string = getManifestPath()): string | nul
     }
 }
 
-/** Write `raw` to `path` atomically: serialise to a sibling tmp file, then rename over the target. */
+/** Write `raw` to `path`, whole or not at all. */
 export function writeManifestAtomic(path: string, raw: unknown): void {
     assertStoreWritable();
-    const tmp = `${path}.tmp`;
-    writeFileSync(tmp, `${JSON.stringify(raw, null, 2)}\n`);
-    renameSync(tmp, path);
+    writeWhole(path, `${JSON.stringify(raw, null, 2)}\n`);
 }
 
 /**

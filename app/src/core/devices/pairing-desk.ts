@@ -12,7 +12,7 @@ import { readFileSync, rmSync } from 'node:fs';
 
 import { z } from 'zod';
 
-import { writePrivate } from '../lib/private-file.ts';
+import { writeNote } from '../lib/private-file.ts';
 import { DeviceError, type DeviceFiles } from './files.ts';
 
 /** How long a running node may take to answer, and how old a request may be when it is read. */
@@ -42,7 +42,7 @@ function read(files: DeviceFiles): Desk | null {
 }
 
 function write(files: DeviceFiles, desk: Desk): void {
-    writePrivate(files.pairingFile, `${JSON.stringify(desk)}\n`);
+    writeNote(files.pairingFile, `${JSON.stringify(desk)}\n`);
 }
 
 /** What the node lends the desk: the offer of a pairing code. */

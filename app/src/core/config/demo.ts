@@ -12,9 +12,10 @@
  * STEUER_WORKSPACE — still wins.
  */
 
-import { cpSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { copyWhole } from '../lib/whole-file.ts';
 import { userDataDir } from '../paths.ts';
 
 /**
@@ -81,7 +82,7 @@ export function writableDemoDir(shipped: string = demoDir(), target: string = jo
     } catch {
         if (!existsSync(join(target, 'steuererklaerung.json'))) {
             mkdirSync(target, { recursive: true });
-            cpSync(shipped, target, { recursive: true });
+            copyWhole(shipped, target, 'steuererklaerung.json');
         }
         return target;
     }
