@@ -97,7 +97,8 @@ console.log("The app starts and shows the demo.");
 
 // The connection to the other devices lives as long as the window: the back button must not close it.
 adb("shell", "input", "keyevent", "KEYCODE_BACK");
-const inFront = () => /topResumedActivity=.*/.exec(adb("shell", "dumpsys", "activity", "activities"))?.[0].includes(APP);
+// With the slash: the app of the core tests, `<id>.tests`, may be the one behind it.
+const inFront = () => /topResumedActivity=.*/.exec(adb("shell", "dumpsys", "activity", "activities"))?.[0].includes(`${APP}/`);
 for (const end = Date.now() + PATIENCE_MS; inFront(); await sleep(500)) {
   if (Date.now() > end) throw new Error("The back button does not leave the app.");
 }
