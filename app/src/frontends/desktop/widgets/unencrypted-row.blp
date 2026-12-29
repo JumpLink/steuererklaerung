@@ -1,0 +1,19 @@
+using Gtk 4.0;
+using Adw 1;
+// Stands below the address of a Paperless, and shows only for one without https.
+template $BhUnencryptedRow: Adw.ActionRow {
+  visible: false;
+  title: _("This address is not encrypted");
+  subtitle: _("Others in the same network can read the token and your receipts. Use https:// if your Paperless offers it.");
+  subtitle-lines: 0;
+
+  [prefix]
+  Gtk.Image {
+    icon-name: "dialog-warning-symbolic";
+    valign: center;
+
+    styles [
+      "warning",
+    ]
+  }
+}
