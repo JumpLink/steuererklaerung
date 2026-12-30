@@ -12,7 +12,7 @@
     },
     "scripts": {
         "start": "gjsify run dist/steuer.gjs.mjs",
-        "check": "gjsify tsc --noEmit && gjsify run check:glossary && gjsify run check:fields && gjsify run check:ai && gjsify run check:core-access && gjsify run check:assistant-tiers && gjsify run check:cli-commands && gjsify run check:blp-handlers && gjsify run check:breakpoints && gjsify run check:gtk-markup && gjsify run check:i18n",
+        "check": "gjsify tsc --noEmit && gjsify run check:glossary && gjsify run check:fields && gjsify run check:ai && gjsify run check:core-access && gjsify run check:assistant-tiers && gjsify run check:cli-commands && gjsify run check:blp-handlers && gjsify run check:breakpoints && gjsify run check:gtk-markup && gjsify run check:one-copy && gjsify run check:i18n",
         "check:fields": "node dev/check-field-coverage.js",
         "check:ai": "node dev/check-ai-boundary.js",
         "check:core-access": "node dev/check-core-access.js",
@@ -55,6 +55,7 @@
         "i18n:compile": "./dev/i18n.sh compile",
         "check:blp-handlers": "node dev/check-blp-handlers.js",
         "check:breakpoints": "node dev/check-breakpoints.js",
+        "check:one-copy": "node dev/check-one-copy.js",
         "check:i18n": "node dev/check-i18n.js"
     },
     "optionalDependencies": {
@@ -65,9 +66,9 @@
         "@gjsify/peer": "0.66.8",
         "@gjsify/utils": "0.66.8",
         "@gjsify/web-worker": "0.66.8",
-        "@lotsman/core": "^0.9.2",
-        "@lotsman/session": "^0.9.2",
-        "@lotsman/widget": "^0.9.2",
+        "@lotsman/core": "^0.11.1",
+        "@lotsman/session": "^0.11.1",
+        "@lotsman/widget": "^0.11.1",
         "@steuererklaerung/charts": "*",
         "@steuererklaerung/dms": "*",
         "@steuererklaerung/eric": "*",

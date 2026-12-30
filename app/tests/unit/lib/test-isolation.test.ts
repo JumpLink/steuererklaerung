@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { ledgerDbPath } from '@steuererklaerung/store';
 import { applyDemoEnv, demoDir } from '../../../src/core/config/demo.ts';
+import { resolveEricHomeWithSource } from '../../../../packages/eric/src/paths.ts';
 import { TEST_SANDBOX } from '../../helpers/isolate-env.ts';
 
 /**
@@ -19,6 +20,12 @@ export default async () => {
             const path = ledgerDbPath();
             expect(path.startsWith(tmpdir())).toBe(true);
             expect(path.startsWith(TEST_SANDBOX)).toBe(true);
+        });
+
+        await it('the test run reaches no real ERiC, not even one in the checkout', async () => {
+            const { home, source } = resolveEricHomeWithSource();
+            expect(source).toBe('env');
+            expect(home.startsWith(TEST_SANDBOX)).toBe(true);
         });
 
         await it('demo mode points the ledger and the store into app/demo', async () => {
