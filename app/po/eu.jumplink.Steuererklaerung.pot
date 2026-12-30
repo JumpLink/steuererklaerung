@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eu.jumplink.Steuererklaerung\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/steuererklaerung/issues\n"
-"POT-Creation-Date: 2026-12-29 23:42+0100\n"
+"POT-Creation-Date: 2026-12-30 02:06+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -3085,7 +3085,7 @@ msgid "Receipt #{id}"
 msgstr ""
 
 #: src/core/elster/euer-transactions.ts:260
-#: src/frontends/desktop/device-text.ts:102
+#: src/frontends/desktop/device-text.ts:110
 #: src/frontends/desktop/views/beleg-angaben-group.blp:5
 #: src/frontends/desktop/views/beleg-eingang-view.ts:452
 #: src/frontends/desktop/views/beleg-metadaten-dialog.blp:27
@@ -5741,7 +5741,7 @@ msgid ""
 msgstr ""
 
 #: src/frontends/desktop/device-text.ts:22
-#: src/frontends/desktop/device-text.ts:67
+#: src/frontends/desktop/device-text.ts:75
 msgid "Main device"
 msgstr ""
 
@@ -5777,99 +5777,111 @@ msgstr ""
 msgid "No connection to the main device"
 msgstr ""
 
+#: src/frontends/desktop/device-text.ts:43
+msgid "None. The devices exchange the data when they are connected."
+msgstr ""
+
 #: src/frontends/desktop/device-text.ts:44
+msgid "{path} is not there right now"
+msgstr ""
+
+#: src/frontends/desktop/device-text.ts:46
+msgid "{path} · written {when}"
+msgstr ""
+
+#: src/frontends/desktop/device-text.ts:52
 msgid "{device} is the main device now"
 msgstr ""
 
-#: src/frontends/desktop/device-text.ts:49
+#: src/frontends/desktop/device-text.ts:57
 msgid "{n} change was not taken by the main device"
 msgid_plural "{n} changes were not taken by the main device"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/frontends/desktop/device-text.ts:59
+#: src/frontends/desktop/device-text.ts:67
 msgid "Revoked, no longer let in"
 msgstr ""
 
-#: src/frontends/desktop/device-text.ts:62
+#: src/frontends/desktop/device-text.ts:70
 msgid "Connected"
 msgstr ""
 
-#: src/frontends/desktop/device-text.ts:64
+#: src/frontends/desktop/device-text.ts:72
 msgid "Last connected {when}"
 msgstr ""
 
-#: src/frontends/desktop/device-text.ts:65
+#: src/frontends/desktop/device-text.ts:73
 msgid "Not connected yet"
 msgstr ""
 
-#: src/frontends/desktop/device-text.ts:68
+#: src/frontends/desktop/device-text.ts:76
 msgid "Version {version}"
 msgstr ""
 
-#: src/frontends/desktop/device-text.ts:82
+#: src/frontends/desktop/device-text.ts:90
 msgid "Start time tracking"
 msgstr ""
 
-#: src/frontends/desktop/device-text.ts:84
+#: src/frontends/desktop/device-text.ts:92
 msgid "Stop time tracking"
 msgstr ""
 
-#: src/frontends/desktop/device-text.ts:86
+#: src/frontends/desktop/device-text.ts:94
 msgid "New time entry"
 msgstr ""
 
-#: src/frontends/desktop/device-text.ts:88
+#: src/frontends/desktop/device-text.ts:96
 msgid "Change to a time entry"
 msgstr ""
 
-#: src/frontends/desktop/device-text.ts:90
+#: src/frontends/desktop/device-text.ts:98
 msgid "Deleted time entry"
 msgstr ""
 
-#: src/frontends/desktop/device-text.ts:92
+#: src/frontends/desktop/device-text.ts:100
 msgid "Project of a time entry"
 msgstr ""
 
-#: src/frontends/desktop/device-text.ts:94
+#: src/frontends/desktop/device-text.ts:102
 msgid "Contact"
 msgstr ""
 
-#: src/frontends/desktop/device-text.ts:96
+#: src/frontends/desktop/device-text.ts:104
 msgid "Deleted contact"
 msgstr ""
 
-#: src/frontends/desktop/device-text.ts:98
+#: src/frontends/desktop/device-text.ts:106
 msgid "Invoice draft"
 msgstr ""
 
-#: src/frontends/desktop/device-text.ts:100
+#: src/frontends/desktop/device-text.ts:108
 msgid "Deleted invoice draft"
 msgstr ""
 
-#: src/frontends/desktop/device-text.ts:122
+#: src/frontends/desktop/device-text.ts:130
 msgid "Not taken: this was changed on the main device in the meantime."
 msgstr ""
 
-#: src/frontends/desktop/device-text.ts:125
+#: src/frontends/desktop/device-text.ts:133
 msgid "Not taken: {reason}"
 msgstr ""
 
-#: src/frontends/desktop/device-text.ts:126
+#: src/frontends/desktop/device-text.ts:134
 msgid "Not taken by the main device."
 msgstr ""
 
-#: src/frontends/desktop/device-text.ts:128
+#: src/frontends/desktop/device-text.ts:136
 msgid ""
 "Only here: made before the main device changed. Enter it again if it is "
 "still needed."
 msgstr ""
 
-#: src/frontends/desktop/device-text.ts:130
+#: src/frontends/desktop/device-text.ts:138
 msgid "Waits until the main device is reachable."
 msgstr ""
 
-#: src/frontends/desktop/device-text.ts:132
+#: src/frontends/desktop/device-text.ts:140
 msgid "On its way to the main device."
 msgstr ""
 
@@ -6026,64 +6038,74 @@ msgid ""
 msgstr ""
 
 #: src/frontends/desktop/error-detail-text.ts:102
-msgid "On this device the PIN has to be entered each time."
+msgid ""
+"This folder cannot be used. It has to exist, be writable and lie outside the "
+"data of the app."
 msgstr ""
 
 #: src/frontends/desktop/error-detail-text.ts:104
-msgid "This change no longer exists."
+msgid "The shared folder does not hold all files yet."
 msgstr ""
 
 #: src/frontends/desktop/error-detail-text.ts:106
-msgid "This change is already on its way to the main device."
+msgid "On this device the PIN has to be entered each time."
 msgstr ""
 
 #: src/frontends/desktop/error-detail-text.ts:108
-msgid "Data is being received right now. Try again in a moment."
+msgid "This change no longer exists."
 msgstr ""
 
 #: src/frontends/desktop/error-detail-text.ts:110
-msgid "The list of devices cannot be read."
+msgid "This change is already on its way to the main device."
 msgstr ""
 
 #: src/frontends/desktop/error-detail-text.ts:112
-msgid "The list of devices is being changed by another process. Try again."
+msgid "Data is being received right now. Try again in a moment."
 msgstr ""
 
 #: src/frontends/desktop/error-detail-text.ts:114
-msgid "This device is not paired."
+msgid "The list of devices cannot be read."
 msgstr ""
 
 #: src/frontends/desktop/error-detail-text.ts:116
-msgid "A device needs a name."
+msgid "The list of devices is being changed by another process. Try again."
 msgstr ""
 
 #: src/frontends/desktop/error-detail-text.ts:118
-msgid "That is not an address. Write it as host:port."
+msgid "This device is not paired."
 msgstr ""
 
 #: src/frontends/desktop/error-detail-text.ts:120
-msgid "That is not a pairing code."
+msgid "A device needs a name."
 msgstr ""
 
 #: src/frontends/desktop/error-detail-text.ts:122
-msgid "This code belongs to another app, or to the demo."
+msgid "That is not an address. Write it as host:port."
 msgstr ""
 
 #: src/frontends/desktop/error-detail-text.ts:124
-msgid "This is the code of this device itself."
+msgid "That is not a pairing code."
 msgstr ""
 
 #: src/frontends/desktop/error-detail-text.ts:126
+msgid "This code belongs to another app, or to the demo."
+msgstr ""
+
+#: src/frontends/desktop/error-detail-text.ts:128
+msgid "This is the code of this device itself."
+msgstr ""
+
+#: src/frontends/desktop/error-detail-text.ts:130
 msgid ""
 "Pairing did not work. Are both devices in the same network, and is the code "
 "still valid?"
 msgstr ""
 
-#: src/frontends/desktop/error-detail-text.ts:128
+#: src/frontends/desktop/error-detail-text.ts:132
 msgid "A pairing code is already shown in another window or terminal."
 msgstr ""
 
-#: src/frontends/desktop/error-detail-text.ts:130
+#: src/frontends/desktop/error-detail-text.ts:134
 msgid "The device service does not answer. Try again in a moment."
 msgstr ""
 
@@ -8021,7 +8043,7 @@ msgstr ""
 
 #: src/frontends/desktop/views/beleg-scan-dialog.ts:332
 #: src/frontends/desktop/views/einstellungen/aenderung-row.blp:10
-#: src/frontends/desktop/views/einstellungen/geraete-group.ts:147
+#: src/frontends/desktop/views/einstellungen/geraete-group.ts:205
 #: src/frontends/desktop/views/rechnung-versand-dialog.ts:243
 msgid "Discard"
 msgstr ""
@@ -9240,92 +9262,124 @@ msgstr ""
 msgid "The devices could not be read"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/geraete-group.blp:30
+#: src/frontends/desktop/views/einstellungen/geraete-group.blp:29
+#: src/frontends/desktop/views/einstellungen/geraete-group.ts:164
+msgid "Shared folder"
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/geraete-group.blp:39
+msgid "Use no shared folder"
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/geraete-group.blp:51
+#: src/frontends/desktop/views/einstellungen/geraete-group.ts:161
+#: src/frontends/desktop/views/einstellungen/sicherung-group.blp:42
+msgid "Choose folder"
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/geraete-group.blp:63
 msgid "Show a pairing code …"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/geraete-group.blp:35
+#: src/frontends/desktop/views/einstellungen/geraete-group.blp:68
 msgid "Enter a pairing code …"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/geraete-group.blp:40
+#: src/frontends/desktop/views/einstellungen/geraete-group.blp:73
 msgid "Make this the main device …"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/geraete-group.ts:111
+#: src/frontends/desktop/views/einstellungen/geraete-group.ts:131
 msgid ""
 "From now on your data is changed on this device. {device} stops as soon as "
 "the two meet. What was changed there and has not arrived here is not "
 "included."
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/geraete-group.ts:115
+#: src/frontends/desktop/views/einstellungen/geraete-group.ts:135
 msgid "From now on your data is changed on this device."
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/geraete-group.ts:117
+#: src/frontends/desktop/views/einstellungen/geraete-group.ts:137
 msgid "Make this the main device?"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/geraete-group.ts:119
+#: src/frontends/desktop/views/einstellungen/geraete-group.ts:139
 msgid "Make main device"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/geraete-group.ts:121
+#: src/frontends/desktop/views/einstellungen/geraete-group.ts:141
 msgid "This is the main device now"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/geraete-group.ts:133
-msgid "Changes that were not taken"
+#: src/frontends/desktop/views/einstellungen/geraete-group.ts:157
+msgid "Use a shared folder?"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/geraete-group.ts:133
-msgid "Changes on their way"
+#: src/frontends/desktop/views/einstellungen/geraete-group.ts:159
+msgid ""
+"With a folder that all your devices see, for example from Nextcloud, "
+"Syncthing or a USB stick, they exchange the data even when they are never on "
+"at the same time. All of it lies there encrypted. Choose the folder on every "
+"device; after that they have to connect directly once."
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/geraete-group.ts:134
-msgid "{n} change"
-msgid_plural "{n} changes"
-msgstr[0] ""
-msgstr[1] ""
-
-#: src/frontends/desktop/views/einstellungen/geraete-group.ts:143
-msgid "Discard this change?"
-msgstr ""
-
-#: src/frontends/desktop/views/einstellungen/geraete-group.ts:144
-msgid "{change} is dropped, together with waiting changes that build on it."
-msgstr ""
-
-#: src/frontends/desktop/views/einstellungen/geraete-group.ts:150
-msgid "Discarded"
-msgstr ""
-
-#: src/frontends/desktop/views/einstellungen/geraete-group.ts:182
+#: src/frontends/desktop/views/einstellungen/geraete-group.ts:174
+#: src/frontends/desktop/views/einstellungen/geraete-group.ts:240
 #: src/frontends/desktop/views/einstellungen-view.ts:359
 #: src/frontends/desktop/views/filing-event-dialog.ts:121
 msgid "Saved"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/geraete-group.ts:196
+#: src/frontends/desktop/views/einstellungen/geraete-group.ts:179
+msgid "The folder is no longer used. What lies there stays."
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/geraete-group.ts:191
+msgid "Changes that were not taken"
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/geraete-group.ts:191
+msgid "Changes on their way"
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/geraete-group.ts:192
+msgid "{n} change"
+msgid_plural "{n} changes"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/frontends/desktop/views/einstellungen/geraete-group.ts:201
+msgid "Discard this change?"
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/geraete-group.ts:202
+msgid "{change} is dropped, together with waiting changes that build on it."
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/geraete-group.ts:208
+msgid "Discarded"
+msgstr ""
+
+#: src/frontends/desktop/views/einstellungen/geraete-group.ts:254
 msgid "Revoke {device}?"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/geraete-group.ts:197
+#: src/frontends/desktop/views/einstellungen/geraete-group.ts:255
 msgid ""
 "It is no longer let in until you pair it again. It keeps the data it already "
 "has."
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/geraete-group.ts:198
+#: src/frontends/desktop/views/einstellungen/geraete-group.ts:256
 msgid "Revoke"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/geraete-group.ts:201
+#: src/frontends/desktop/views/einstellungen/geraete-group.ts:259
 msgid "Revoked"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/geraete-group.ts:217
+#: src/frontends/desktop/views/einstellungen/geraete-group.ts:275
 #: src/frontends/desktop/views/pairing-join-dialog.ts:35
 msgid "That did not work"
 msgstr ""
@@ -10163,10 +10217,6 @@ msgstr ""
 #: src/frontends/desktop/views/einstellungen/sicherung-group.blp:33
 #: src/frontends/desktop/views/einstellungen/sicherung-group.ts:107
 msgid "Backup folder"
-msgstr ""
-
-#: src/frontends/desktop/views/einstellungen/sicherung-group.blp:42
-msgid "Choose folder"
 msgstr ""
 
 #: src/frontends/desktop/views/einstellungen/sicherung-group.blp:53

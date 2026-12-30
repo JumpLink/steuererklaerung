@@ -19,6 +19,7 @@ import {
     writeVaultState,
     type VaultRole,
 } from './state.ts';
+import { readFolderNotes, sharedFolder } from './folder-config.ts';
 import { bookPending, onlyAsks, OPEN, Outbox, PROBLEMS, withVaultLock, type OutboxState } from './outbox.ts';
 import { readSyncProgress, type SyncProgress } from './progress.ts';
 
@@ -36,6 +37,14 @@ export interface SyncStatus {
     pendingChanges: number;
     /** Changes the main device did not take; the person decides about them. */
     refusedChanges: number;
+    /** The folder the books also go through (`set_shared_folder`), or null. */
+    folder: {
+        path: string;
+        /** False while the drive is not there. */
+        found: boolean;
+        /** On the main device: when it last left a state there. */
+        leftAt: string | null;
+    } | null;
     /** What the running node says; null when none runs or this is the main device. */
     progress: SyncProgress | null;
 }
@@ -46,6 +55,7 @@ export function syncStatus(files: DeviceFiles = new DeviceFiles()): SyncStatus {
         const self = files.existingIdentity()?.deviceId === id;
         return { id, name: self ? deviceName() : (files.read().get(id)?.name ?? id) };
     };
+    const folder = sharedFolder(files.dir);
     const changes = new Outbox(files.dir).list().filter((entry) => entry.from === null && !onlyAsks(entry));
     return {
         role: state.role,
@@ -56,6 +66,14 @@ export function syncStatus(files: DeviceFiles = new DeviceFiles()): SyncStatus {
         supersededBy: state.supersededBy && named(state.supersededBy.id),
         pendingChanges: changes.filter((entry) => OPEN.includes(entry.state)).length,
         refusedChanges: changes.filter((entry) => PROBLEMS.includes(entry.state)).length,
+        folder:
+            folder === null
+                ? null
+                : {
+                      path: folder,
+                      found: existsSync(folder),
+                      leftAt: state.role === 'main' ? (readFolderNotes(files.dir).left?.at ?? null) : null,
+                  },
         progress: state.role === 'main' ? null : readSyncProgress(files.dir),
     };
 }

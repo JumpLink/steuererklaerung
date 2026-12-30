@@ -9,6 +9,7 @@ import {
     changeTitle,
     deviceBanner,
     deviceText,
+    folderText,
     roleText,
 } from '../../../src/frontends/desktop/device-text.ts';
 
@@ -22,6 +23,7 @@ const COPY: SyncStatus = {
     syncedAt: 'T',
     supersededBy: null,
     pendingChanges: 0,
+    folder: null,
     refusedChanges: 0,
     progress: { writtenAt: 0, source: { id: 'm', name: 'Tower' }, offered: 3, receiving: null, error: null },
 };
@@ -74,6 +76,14 @@ export default async () => {
             expect(deviceBanner(both)).toBe('Laptop is the main device now');
             expect(deviceBanner({ ...COPY, refusedChanges: 2 })).toBe('2 changes were not taken by the main device');
             expect(deviceBanner(COPY)).toBe(null);
+        });
+
+        await it('says which folder is shared and whether it is there', async () => {
+            const folder = { path: '/cloud', found: true, leftAt: null };
+            expect(folderText(null, when).startsWith('None.')).toBe(true);
+            expect(folderText(folder, when)).toBe('/cloud');
+            expect(folderText({ ...folder, leftAt: 'T' }, when)).toBe('/cloud · written <T>');
+            expect(folderText({ ...folder, found: false }, when)).toBe('/cloud is not there right now');
         });
 
         await it('describes a device', async () => {

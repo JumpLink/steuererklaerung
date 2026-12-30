@@ -657,11 +657,21 @@ neu, wenn ein anderes Gerät etwas ändert.
 | `get_sync_status` | Rolle, Hauptgerät, Stand und der letzte Fehler. |
 | `list_pending_changes` | Änderungen von hier, die das Hauptgerät noch nicht hat oder abgelehnt hat, mit Grund. |
 | `discard_pending_change --id <id>` | Eine solche Änderung verwerfen, samt denen, die darauf aufbauen. |
+| `set_shared_folder --folder <pfad>` | Die Bücher zusätzlich über einen Ordner austauschen, den alle Geräte sehen (siehe unten). |
 | `become_main_device` | Dieses Gerät zum Hauptgerät machen. Tritt das bisherige danach bei, kommt nach, was es seit seinem letzten Stand neu angelegt hat; der Rest steht dort unter `list_pending_changes`. |
 
 Im lokalen Netz finden sich die Geräte selbst (UDP 47616). `STEUER_DEVICE_NAME` setzt den
 angezeigten Namen, `STEUER_DEVICE_KEY_FILE` den Pfad der Schlüsseldatei. Je Datenverzeichnis läuft ein
 Knoten: Solange der Dienst läuft, startet kein zweiter.
+
+**Gemeinsamer Ordner:** Sind Hauptgerät und Nebengerät nie gleichzeitig an, tauschen sie die Bücher über
+einen Ordner aus, den beide sehen: Nextcloud, Syncthing, eine Netzwerkfreigabe oder ein USB-Stick. Jedes
+Gerät bekommt ihn in *Einstellungen → Geräte* oder mit `set_shared_folder`, mit seinem eigenen Pfad. Danach
+müssen sich die Geräte einmal direkt verbinden. Das Hauptgerät legt höchstens einmal je Minute und beim
+Schließen einen neuen Stand ab, ein Nebengerät seine wartenden Änderungen. Alles liegt dort verschlüsselt;
+wer den Ordner betreibt, sieht nur Größe, Zeitpunkt und Art der Dateien. Was sofort eine Antwort braucht (Verträge,
+Abgabe an ELSTER), geht nur über eine direkte Verbindung. Die Dateien liegen je Hauptgerät in
+`steuererklaerung-<nummer>`. Ohne den Ordner bleibt dieses Verzeichnis liegen und kann gelöscht werden.
 
 ### transactions
 

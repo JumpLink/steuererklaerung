@@ -114,6 +114,7 @@ import desktopDeviceText from './unit/desktop/device-text.test.ts';
 import vaultSync from './unit/vault/sync.test.ts';
 import vaultGuard from './unit/vault/guard.test.ts';
 import vaultCommands from './unit/vault/commands.test.ts';
+import vaultFolder from './unit/vault/folder.test.ts';
 import vaultSealed from './unit/vault/sealed.test.ts';
 import secretFieldsArchiveKey from './unit/commands/secret-fields-archive-key.test.ts';
 import commandNesting from './unit/commands/nesting.test.ts';
@@ -417,6 +418,7 @@ const suites = {
     vaultSync,
     vaultGuard,
     vaultCommands,
+    vaultFolder,
     vaultSealed,
     secretFieldsArchiveKey,
     commandNesting,

@@ -8,14 +8,16 @@
 
 import Adw from '@girs/adw-1';
 import GObject from '@girs/gobject-2.0';
-import type Gtk from '@girs/gtk-4.0';
+import type Gio from '@girs/gio-2.0';
+import Gtk from '@girs/gtk-4.0';
 
 import { runAction } from '../../../../core/commands/catalog/run.ts';
 import type { DeviceView } from '../../../../core/devices/index.ts';
 import type { DevicesPage } from '../../../../core/presenters/devices.ts';
 import type { PendingChange, SyncStatus } from '../../../../core/vault/index.ts';
-import { changeTitle, deviceText, roleText } from '../../device-text.ts';
+import { changeTitle, deviceText, folderText, roleText } from '../../device-text.ts';
 import { errorText } from '../../error-text.ts';
+import { can } from '../../../../core/config/abilities.ts';
 import { _, _n, fmt } from '../../i18n.ts';
 import { reads } from '../../read/index.ts';
 import { relativeTime } from '../../relative-time.ts';
@@ -25,10 +27,12 @@ import { BhPairingCodeDialog } from '../pairing-code-dialog.ts';
 import { BhPairingEnterDialog } from '../pairing-enter-dialog.ts';
 import { BhPairingJoinDialog } from '../pairing-join-dialog.ts';
 import { BhTextRow } from '../text-row.ts';
-import { markup } from '../util.ts';
+import { markup, pathSubtitle } from '../util.ts';
 import { BhAenderungRow } from './aenderung-row.ts';
 import { BhGeraetRow } from './geraet-row.ts';
 import Template from './geraete-group.blp?template';
+
+type PathText = ReturnType<typeof pathSubtitle>;
 
 const when = (iso: string): string => relativeTime(Date.parse(iso));
 
@@ -38,7 +42,17 @@ export class BhGeraeteGroup extends Adw.PreferencesGroup {
             {
                 GTypeName: 'BhGeraeteGroup',
                 Template,
-                InternalChildren: ['error', 'role', 'role_icon', 'changes', 'show_code', 'enter_code', 'become_main'],
+                InternalChildren: [
+                    'error',
+                    'role',
+                    'role_icon',
+                    'changes',
+                    'folder',
+                    'folder_clear',
+                    'show_code',
+                    'enter_code',
+                    'become_main',
+                ],
             },
             this,
         );
@@ -48,6 +62,8 @@ export class BhGeraeteGroup extends Adw.PreferencesGroup {
     declare private _role: Adw.ActionRow;
     declare private _role_icon: Gtk.Image;
     declare private _changes: Adw.ExpanderRow;
+    declare private _folder: Adw.ActionRow;
+    declare private _folder_clear: Gtk.Button;
     declare private _show_code: Adw.ButtonRow;
     declare private _enter_code: Adw.ButtonRow;
     declare private _become_main: Adw.ButtonRow;
@@ -63,8 +79,12 @@ export class BhGeraeteGroup extends Adw.PreferencesGroup {
     /** Counts what was asked: the answer to an older question does not replace a newer one. */
     private asked = 0;
 
+    /** A path is cut in the middle on a phone, where the whole one would fill four lines. */
+    private readonly folderText: PathText;
+
     constructor() {
         super();
+        this.folderText = pathSubtitle(this._folder);
         void this.refresh();
     }
 
@@ -87,6 +107,7 @@ export class BhGeraeteGroup extends Adw.PreferencesGroup {
         this._become_main.set_visible(Boolean(seen && !seen.status.changesBooks));
         this.showRole(seen);
         this.showChanges(seen);
+        this.showFolder(seen);
         this.showDevices(seen);
     }
 
@@ -119,6 +140,44 @@ export class BhGeraeteGroup extends Adw.PreferencesGroup {
             confirmLabel: _('Make main device'),
         });
         if (yes) await this.run('become_main_device', {}, _('This is the main device now'));
+    }
+
+    // ── The shared folder ──────────────────────────────────────────────────────────────────────
+
+    private showFolder(seen: DevicesPage | null): void {
+        const paired = seen?.overview.devices.some((device) => !device.revoked);
+        this._folder.set_visible(Boolean(paired) && can('folders'));
+        if (!seen) return;
+        const { folder } = seen.status;
+        this._folder_clear.set_visible(folder !== null);
+        this.folderText.set(folderText(folder, when), folder?.path);
+    }
+
+    private async _onChooseFolder(): Promise<void> {
+        const yes = await confirmDialog(this, {
+            heading: _('Use a shared folder?'),
+            body: _(
+                'With a folder that all your devices see, for example from Nextcloud, Syncthing or a USB stick, they exchange the data even when they are never on at the same time. All of it lies there encrypted. Choose the folder on every device; after that they have to connect directly once.',
+            ),
+            confirmLabel: _('Choose folder'),
+        });
+        if (!yes) return;
+        const dialog = new Gtk.FileDialog({ title: _('Shared folder'), modal: true });
+        const root = this.get_root();
+        dialog.select_folder(root instanceof Gtk.Window ? root : null, null, (_source, res) => {
+            let file: Gio.File | null = null;
+            try {
+                file = dialog.select_folder_finish(res);
+            } catch {
+                return; // cancelled
+            }
+            const folder = file?.get_path();
+            if (folder) void this.run('set_shared_folder', { folder }, _('Saved'));
+        });
+    }
+
+    private _onClearFolder(): void {
+        void this.run('set_shared_folder', { folder: null }, _('The folder is no longer used. What lies there stays.'));
     }
 
     // ── Changes on their way ───────────────────────────────────────────────────────────────────

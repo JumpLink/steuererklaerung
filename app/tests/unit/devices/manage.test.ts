@@ -204,7 +204,8 @@ export default async () => {
 
     await describe('the device actions', async () => {
         await it('leaves every write to the person', async () => {
-            for (const name of ['pair_device', 'update_device', 'revoke_device', 'join_device', 'become_main_device']) {
+            const steps = ['join_device', 'become_main_device', 'set_shared_folder'];
+            for (const name of ['pair_device', 'update_device', 'revoke_device', ...steps]) {
                 expect(CATALOG[name].personOnly).toBe(true);
                 expect(mayBeGenerated(name)).toBe(false);
             }

@@ -98,6 +98,10 @@ export function translateDetail(detail: ErrorDetail, _: Translate): string | nul
             return _('The main device has not answered. It may still do this; look there before you repeat it.');
         case 'vault-bad-key':
             return _('The connection to the main device could not be verified, so the PIN was not sent.');
+        case 'vault-bad-folder':
+            return _('This folder cannot be used. It has to exist, be writable and lie outside the data of the app.');
+        case 'vault-not-arrived':
+            return _('The shared folder does not hold all files yet.');
         case 'vault-needs-secret':
             return _('On this device the PIN has to be entered each time.');
         case 'vault-unknown-change':

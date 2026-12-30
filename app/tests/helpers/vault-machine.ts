@@ -15,6 +15,7 @@ import {
     mayChangeBooks,
     pendingChanges,
     readVaultState,
+    setSharedFolder,
     startInstance,
     vaultStatePath,
     writeVaultState,
@@ -42,6 +43,8 @@ export class Machine {
     /** Stand-ins for actions of the catalog, for what a test must not reach. */
     actions: Record<string, ActionDefinition> = {};
     node: DeviceNode | undefined;
+    /** How often a new state goes into the shared folder; at once here. */
+    folderMs = 0;
     /** Kept over a restart, as the real one is: the other devices know the address. */
     #port = 0;
 
@@ -70,6 +73,7 @@ export class Machine {
             vault: {
                 sources: () => this.sources,
                 backup: async () => void this.backups++,
+                folderMs: this.folderMs,
                 action: (name) => this.actions[name] ?? CATALOG[name],
             },
         });
@@ -98,6 +102,11 @@ export class Machine {
 
     join(other: Machine, role: 'client' | 'server' = 'client'): Promise<unknown> {
         return joinDevice(other.id, role, { files: this.files, backup: async () => ({ path: '/backup' }) });
+    }
+
+    /** Exchange the books through a folder too. */
+    share(folder: string | null): void {
+        setSharedFolder(folder, { files: this.files, sources: this.sources });
     }
 
     /** Restart with a state somebody made up from what this device knows of the main device. */
