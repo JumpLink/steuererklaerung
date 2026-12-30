@@ -4,6 +4,7 @@
  */
 import { describe, expect, it } from '@gjsify/unit';
 
+import { ericText, ericTexts } from '../../../src/core/elster/eric-texts.ts';
 import { mehrzeilig, untransmittable } from '../../../src/core/elster/freitext.ts';
 import {
     attachmentName,
@@ -128,7 +129,9 @@ export default async () => {
             expect(problems({ type: 'documents' }, unknown)[0]).toContain('tax ID, date of birth');
             expect(problems({}, { ...PERSON, houseNumber: undefined })[0]).toContain('address with house number');
             // A partnership has neither, and handing in documents asks for no address.
-            expect(problems({ type: 'documents' }, { person: 'other', taxNumber: '1', lastName: 'X' })).toStrictEqual([]);
+            expect(problems({ type: 'documents' }, { person: 'other', taxNumber: '1', lastName: 'X' })).toStrictEqual(
+                [],
+            );
         });
 
         await it('takes only a PDF that can be opened', async () => {
@@ -230,11 +233,22 @@ export default async () => {
                 'EinspruchNachtrag Einspruch ArtNachtrag ETidUrspruenglicherEinspruch Ordnungsbegriff',
             );
             expect(more).toContain('<ArtNachtrag>103</ArtNachtrag>');
-            const back = build(message({ type: 'objection-withdrawal', details: { ...details, objectionTicket: 'x' } }));
+            const back = build(
+                message({ type: 'objection-withdrawal', details: { ...details, objectionTicket: 'x' } }),
+            );
             expect(elements(back).slice(0, 4).join(' ')).toBe(
                 'EinspruchRuecknahme Einspruch RuecknahmeVollstaendig Ordnungsbegriff',
             );
             for (const absent of ['AdV', 'Begruendung', 'ETid']) expect(back).not.toContain(absent);
+        });
+
+        await it('shows the sentences of an ERiC answer, not its XML', async () => {
+            const xml =
+                '<EricBearbeiteVorgang><FehlerRegelpruefung><Code>1</Code><Text>Der Name &quot;x&quot; fehlt.</Text>' +
+                '</FehlerRegelpruefung><n:Text> Bitte prüfen. </n:Text></EricBearbeiteVorgang>';
+            expect(ericTexts(xml)).toStrictEqual(['Der Name "x" fehlt.', 'Bitte prüfen.']);
+            expect(ericText(' kein XML ')).toBe('kein XML');
+            expect(ericText(undefined)).toBe('');
         });
 
         await it('reads the period of the register', async () => {

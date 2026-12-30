@@ -40,6 +40,7 @@ import { _ } from '../lib/i18n.ts';
 import { buildContractExtractionUserPrompt, CONTRACT_EXTRACTION_SYSTEM_PROMPT } from '../lib/prompts.ts';
 import { loadContract } from './contracts.ts';
 import { getDocumentWithText } from './dms/inbox.ts';
+import { providerDocumentId } from './document-ref.ts';
 import { resolveEntityDms } from './link-candidates.ts';
 
 /** Longest passage kept per field — enough to recognise the sentence, short of quoting the document. */
@@ -133,23 +134,6 @@ export function buildContractProposal(
         hints,
         ...(context.model ? { model: context.model } : {}),
     };
-}
-
-/**
- * Translate a contract document ref (`paperless:<id>`, or a built-in id) into the id the resolved
- * provider knows. Fails loud on a ref from the other back-end instead of asking for a document that
- * would be somebody else's.
- */
-export function providerDocumentId(provider: DmsProvider, documentRef: string): string {
-    const ref = documentRef.trim();
-    if (!ref) throw new Error(_('No document given.'));
-    const prefixed = /^(builtin|paperless):(.+)$/.exec(ref);
-    if (!prefixed) return ref;
-    const [, dms, id] = prefixed;
-    if (dms !== provider.kind) {
-        throw new Error(_('This document belongs to a different document store than the contract — nothing was read.'));
-    }
-    return id;
 }
 
 export interface SuggestContractOptions {

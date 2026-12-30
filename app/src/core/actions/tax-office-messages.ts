@@ -42,7 +42,8 @@ import {
 } from '../elster/tax-office-message.ts';
 import { buildMessageEds } from '../elster/tax-office-message-xml.ts';
 import { _, fmt } from '../lib/i18n.ts';
-import { providerDocumentId } from './contracts-extract.ts';
+import { ericText } from '../elster/eric-texts.ts';
+import { providerDocumentId } from './document-ref.ts';
 import { applyEricHome, getEricStatus } from './elster/eric-status.ts';
 import { isPrivacyAcknowledged } from './elster/privacy-ack.ts';
 import { hasPlaceholderHerstellerId, mayHaveTransmitted, type SubmitMode } from './elster/submit.ts';
@@ -103,7 +104,9 @@ function notesOf(m: TaxOfficeMessage, event: FilingEvent | null): string[] {
                 ),
             );
         } else if (deadline) {
-            notes.push(fmt(_('The objection has to arrive by {date}. Check the date in the notice.'), { date: deadline }));
+            notes.push(
+                fmt(_('The objection has to arrive by {date}. Check the date in the notice.'), { date: deadline }),
+            );
         }
     }
     if ((m.details.suspension ?? 'none') !== 'none' && isObjection(m.type)) {
@@ -121,7 +124,9 @@ function notesOf(m: TaxOfficeMessage, event: FilingEvent | null): string[] {
     }
     if (m.files.length > 0) {
         notes.push(
-            _('A request or an objection belongs in the text, not in a file: a file can be deleted by the virus check.'),
+            _(
+                'A request or an objection belongs in the text, not in a file: a file can be deleted by the virus check.',
+            ),
         );
         notes.push(ATTACHMENT_NOTICE);
     }
@@ -319,9 +324,14 @@ async function prepare(message: TaxOfficeMessage, mode: SubmitMode): Promise<Pre
     const plugin = messagePlugin(message.type);
     if (status.plugins.length > 0 && !status.plugins.includes(plugin)) {
         throw new Error(
-            fmt(_('This ERiC has no plugin for messages to the tax office ({plugin}). Choose a complete ERiC in the settings.'), {
-                plugin,
-            }),
+            fmt(
+                _(
+                    'This ERiC has no plugin for messages to the tax office ({plugin}). Choose a complete ERiC in the settings.',
+                ),
+                {
+                    plugin,
+                },
+            ),
         );
     }
     return {
@@ -342,7 +352,12 @@ export interface TaxOfficeMessageResult {
 
 const errorText = (err: unknown): string => (err instanceof Error ? err.message : String(err));
 
-function result(id: string, ok: boolean, message: string, transferTicket: string | null = null): TaxOfficeMessageResult {
+function result(
+    id: string,
+    ok: boolean,
+    message: string,
+    transferTicket: string | null = null,
+): TaxOfficeMessageResult {
     const current = requireMessage(id);
     return { ok, message, transferTicket, view: toView(current.message, current.event) };
 }
@@ -358,10 +373,10 @@ export async function checkTaxOfficeMessage(id: string): Promise<TaxOfficeMessag
             return result(
                 id,
                 false,
-                fmt(_('ERiC validation failed: {error}'), { error: checked.fehler || _('(no error text)') }),
+                fmt(_('ERiC validation failed: {error}'), { error: ericText(checked.fehler) || _('(no error text)') }),
             );
         }
-        const hints = checked.hinweise ? `\n${checked.hinweise}` : '';
+        const hints = checked.hinweise ? `\n${ericText(checked.hinweise)}` : '';
         return result(id, true, _('ELSTER would take this message.') + hints);
     } catch (err) {
         return result(id, false, errorText(err));
@@ -456,14 +471,20 @@ export async function sendTaxOfficeMessage(input: SendTaxOfficeMessageInput): Pr
                   )
                 : fmt(_('ERiC refused the submission (code {code}): {error}'), {
                       code: sent.returnCode,
-                      error: sent.fehler.slice(0, 200),
+                      error: ericText(sent.fehler).slice(0, 500),
                   }),
         );
     }
-    if (!live) return result(id, true, _('The test went through. ELSTER throws it away, nothing has reached the tax office.'));
+    if (!live)
+        return result(id, true, _('The test went through. ELSTER throws it away, nothing has reached the tax office.'));
 
     const ticket = sent.transferticket || null;
-    setState({ status: 'sent', transferTicket: ticket, serverProtocol: sent.serverantwortXml || null, sentAt: today() });
+    setState({
+        status: 'sent',
+        transferTicket: ticket,
+        serverProtocol: sent.serverantwortXml || null,
+        sentAt: today(),
+    });
     return result(id, true, afterSending(message, ticket), ticket);
 }
 
@@ -500,7 +521,11 @@ function afterSending(message: TaxOfficeMessage, ticket: string | null): string 
 }
 
 /** Say what became of a message whose transfer broke off, after looking in Mein ELSTER. */
-export function settleTaxOfficeMessage(input: { id: string; arrived: boolean; transferTicket?: string }): TaxOfficeMessageResult {
+export function settleTaxOfficeMessage(input: {
+    id: string;
+    arrived: boolean;
+    transferTicket?: string;
+}): TaxOfficeMessageResult {
     const { message } = requireMessage(input.id);
     if (message.status !== 'submitting') throw new Error(_('Nothing is open about this message.'));
     const ticket = input.transferTicket?.trim() || null;

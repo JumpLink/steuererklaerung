@@ -393,6 +393,17 @@ dem Datum des Bescheids; maßgeblich ist die Rechtsbehelfsbelehrung. Eine von Ha
 Für eine Steueranmeldung (USt-Voranmeldung, USt-Jahreserklärung) ohne Bescheid beginnt die Frist mit ihrem Eingang
 beim Finanzamt (§ 355 Abs. 1 Satz 2 AO); diese Frist rechnet die App nicht.
 
+### Hinweise bei einem Einspruch über die App (§§ 110, 237, 361 AO)
+
+Code: `app/src/core/actions/tax-office-messages.ts`. Abrufstand: **2026-12-30**. Die App zeigt nur Hinweise an und
+entscheidet nichts.
+
+| Hinweis | Grundlage |
+|---|---|
+| Nach Ablauf der Frist zählt ein Einspruch nur, wenn sie **ohne Verschulden** versäumt wurde | [§ 110 Abs. 1 AO](https://www.gesetze-im-internet.de/ao_1977/__110.html); der Antrag muss innerhalb eines Monats nach Wegfall des Hindernisses gestellt werden (Abs. 2) |
+| Der Einspruch allein schiebt die Zahlung nicht auf; die **Aussetzung der Vollziehung** wird beantragt und braucht ernstliche Zweifel oder eine unbillige Härte | [§ 361 Abs. 1, 2 AO](https://www.gesetze-im-internet.de/ao_1977/__361.html) |
+| Bleibt der Einspruch erfolglos, wird der ausgesetzte Betrag **verzinst** | [§ 237 Abs. 1 AO](https://www.gesetze-im-internet.de/ao_1977/__237.html) |
+
 ---
 
 ## Vorsteuer ohne Zahlung (Verrechnung)

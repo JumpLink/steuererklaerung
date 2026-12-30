@@ -40,7 +40,9 @@ const draftInput = filingKeyInput.extend({
         .string()
         .max(MAX_TEXT)
         .optional()
-        .describe('The text or the reasons, in German. Required unless documents are handed in or an objection is withdrawn.'),
+        .describe(
+            'The text or the reasons, in German. Required unless documents are handed in or an objection is withdrawn.',
+        ),
     extendTo: isoDate.optional().describe('extension: the day asked for (YYYY-MM-DD).'),
     byPerson: z
         .boolean()
@@ -60,13 +62,18 @@ const draftInput = filingKeyInput.extend({
     objectionTicket: z
         .string()
         .optional()
-        .describe('objection-supplement and -withdrawal: the Transferticket of the objection, when it went through ELSTER.'),
+        .describe(
+            'objection-supplement and -withdrawal: the Transferticket of the objection, when it went through ELSTER.',
+        ),
     eventId: z.string().min(1).optional().describe('The letter or notice it answers, from list_filing_events.'),
     files: z
         .array(
             z.object({
                 documentRef: z.string().min(1).describe('The document, for example "paperless:2777".'),
-                name: z.string().optional().describe('Its name for the tax office. Default: the title of the document.'),
+                name: z
+                    .string()
+                    .optional()
+                    .describe('Its name for the tax office. Default: the title of the document.'),
             }),
         )
         .max(MAX_FILES)
@@ -132,7 +139,8 @@ const TAX_OFFICE_MESSAGE_ACTIONS = {
     remove_tax_office_message: defineCatalogAction({
         group: 'filing',
         name: 'remove_tax_office_message',
-        description: 'Discard a draft to the tax office. A message that was sent is kept as proof. Returns { removed }.',
+        description:
+            'Discard a draft to the tax office. A message that was sent is kept as proof. Returns { removed }.',
         schemaVersion: 1,
         input: z.object({ id: messageId }),
         effects: 'local',
@@ -156,7 +164,9 @@ const TAX_OFFICE_MESSAGE_ACTIONS = {
             fingerprint: z
                 .string()
                 .optional()
-                .describe('Live only: the fingerprint list_tax_office_messages shows, so that what was read is what is sent.'),
+                .describe(
+                    'Live only: the fingerprint list_tax_office_messages shows, so that what was read is what is sent.',
+                ),
             allowLive: z.boolean().optional().describe('True to allow the live transmission.'),
             keystorePath: z.string().optional().describe('The certificate file. Omit for the entity’s own.'),
             pin: z

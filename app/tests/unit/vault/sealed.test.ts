@@ -275,11 +275,17 @@ export default async () => {
     });
 
     await describe('which actions may be asked of the main device', async () => {
-        await it('is one submission, and the reads that need ERiC', async () => {
+        await it('is what only the person sends, and the reads that need ERiC', async () => {
             const all = Object.values(CATALOG);
-            expect(all.filter((a) => a.onCopy === 'sealed').map((a) => a.name)).toStrictEqual(['submit_filing']);
+            expect(
+                all
+                    .filter((a) => a.onCopy === 'sealed')
+                    .map((a) => a.name)
+                    .sort(),
+            ).toStrictEqual(['send_tax_office_message', 'submit_filing']);
             const reads = all.filter((a) => a.effects === 'read' && a.onCopy).map((a) => a.name);
             expect(reads.sort()).toStrictEqual([
+                'check_tax_office_message',
                 'query_tax_account',
                 'read_eric_status',
                 'validate_est_eric',

@@ -66,7 +66,9 @@ export function taxOfficeSender(entityId: string): SenderSettings {
         };
     }
     if (!elster) {
-        throw new Error(fmt(_('“{name}” has no ELSTER settings, so it cannot write to the tax office.'), { name: entity.name }));
+        throw new Error(
+            fmt(_('“{name}” has no ELSTER settings, so it cannot write to the tax office.'), { name: entity.name }),
+        );
     }
     const shared = {
         herstellerId: elster.hersteller_id,

@@ -10,7 +10,10 @@ import { _, fmt } from '../lib/i18n.ts';
 import { freitext, mehrzeilig, untransmittable } from './freitext.ts';
 
 /** What of a message goes to the tax office. */
-export type MessageContent = Pick<TaxOfficeMessage, 'kind' | 'period' | 'type' | 'subject' | 'text' | 'details' | 'files'>;
+export type MessageContent = Pick<
+    TaxOfficeMessage,
+    'kind' | 'period' | 'type' | 'subject' | 'text' | 'details' | 'files'
+>;
 
 /** Who writes, as the tax office knows them. */
 export interface MessageSender {
@@ -158,7 +161,9 @@ function contentProblems(m: MessageContent, today: string): string[] {
     const needsText = needsSubject || m.type === 'extension';
     if (needsSubject && !m.subject?.trim()) out.push(_('The subject is missing.'));
     if (needsText && !m.text?.trim()) {
-        out.push(isObjection(m.type) || m.type === 'extension' ? _('The reasons are missing.') : _('The text is missing.'));
+        out.push(
+            isObjection(m.type) || m.type === 'extension' ? _('The reasons are missing.') : _('The text is missing.'),
+        );
     }
     if (m.type === 'documents' && !m.text?.trim() && m.files.length === 0) {
         out.push(_('Attach a document, or write that there is none.'));
@@ -230,11 +235,16 @@ function senderProblems(type: TaxOfficeMessageType, sender: MessageSender): stri
         if (!sender.birthDate && type === 'documents') missing.push(_('date of birth'));
     }
     // The one form without an address.
-    if (type !== 'documents' && !(sender.street && /^[1-9]\d{0,4}/.test(sender.houseNumber ?? '') && sender.zip && sender.city)) {
+    if (
+        type !== 'documents' &&
+        !(sender.street && /^[1-9]\d{0,4}/.test(sender.houseNumber ?? '') && sender.zip && sender.city)
+    ) {
         missing.push(_('address with house number'));
     }
     if (missing.length === 0) return [];
-    return [fmt(_('The settings lack what the tax office needs to know about you: {list}.'), { list: missing.join(', ') })];
+    return [
+        fmt(_('The settings lack what the tax office needs to know about you: {list}.'), { list: missing.join(', ') }),
+    ];
 }
 
 /** Everything that keeps the message from being sent, in words for the person. Empty = nothing. */

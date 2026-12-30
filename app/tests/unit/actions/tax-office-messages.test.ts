@@ -277,13 +277,21 @@ export default async () => {
             recordFiling({ ...EST, filedAt: '2025-12-01' });
             const notice = recordFilingEvent({ ...EST, type: 'notice', date: '2025-12-29', dueDate: '2099-01-30' });
             const objection = { ...EST, ...text, type: 'objection' as const, eventId: notice.id };
-            const draft = await writeTaxOfficeMessage({ ...objection, details: { suspension: 'full', extendTo: '2099-01-01' } });
+            const draft = await writeTaxOfficeMessage({
+                ...objection,
+                details: { suspension: 'full', extendTo: '2099-01-01' },
+            });
             // The date comes from the notice, and what belongs to another kind of message is left out.
             expect(draft.details).toStrictEqual({ noticeDate: '2025-12-29', suspension: 'full' });
             expect(draft.notes[0]).toContain('has to arrive by 2099-01-30');
             expect(draft.notes[1]).toContain('§ 237 AO');
 
-            const late = await writeTaxOfficeMessage({ ...EST, ...text, type: 'objection', details: { noticeDate: '2025-06-02' } });
+            const late = await writeTaxOfficeMessage({
+                ...EST,
+                ...text,
+                type: 'objection',
+                details: { noticeDate: '2025-06-02' },
+            });
             expect(late.notes[0]).toContain('ended on 2025-07-07');
             expect((await live(draft)).ok).toBe(true);
             expect(listFilingEvents({ open: true }).length).toBe(0);

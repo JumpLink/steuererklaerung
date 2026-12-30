@@ -27,8 +27,7 @@ const ELSTER_TRANSLIT: Record<string, string> = {
     '•': '-',
 };
 
-const transliterate = (s: string): string =>
-    s.replace(/[‐‑–—‘’‚“”„…•·]/g, (c) => ELSTER_TRANSLIT[c] ?? ' ');
+const transliterate = (s: string): string => s.replace(/[‐‑–—‘’‚“”„…•·]/g, (c) => ELSTER_TRANSLIT[c] ?? ' ');
 
 /** Sanitise a free-text value to the ELSTER charset + cap it at the field's max length. */
 export function freitext(s: string, max = 999): string {
