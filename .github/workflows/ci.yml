@@ -405,7 +405,8 @@ jobs:
           set -eu
           flatpak build-export /tmp/fp-repo /tmp/fp-build
           flatpak install --system --noninteractive /tmp/fp-repo eu.jumplink.Steuererklaerung
-          export HOME=/tmp/eric-home XDG_RUNTIME_DIR=/tmp/eric-run
+          # The usual runtime folder: the sandbox always sees the documents under /run/user/<uid>/doc.
+          export HOME=/tmp/eric-home XDG_RUNTIME_DIR="/run/user/$(id -u)"
           mkdir -p "$HOME" && install -d -m 700 "$XDG_RUNTIME_DIR"
           dbus-run-session -- app/dev/eric-flatpak-check.sh
 
