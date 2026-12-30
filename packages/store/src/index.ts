@@ -84,6 +84,9 @@ export * from "./filings/documents.ts";
 // What happens to a filing after it was sent (letters, notices, notes for the next return)
 export * from "./filings/events.ts";
 
+// What is written to the tax office about a filing
+export * from "./filings/messages.ts";
+
 // Assessed tax key figures per Veranlagungsjahr (zvE read off a Steuerbescheid, with its document)
 export * from "./tax/types.ts";
 export * from "./tax/repo.ts";

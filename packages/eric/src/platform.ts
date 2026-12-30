@@ -80,10 +80,11 @@ export function libFileName(p: EricPlatform, base: string): string {
  * Plugins this app needs, by base name (no prefix, no extension): `commonData` is loaded by the
  * API itself on every call, the rest are one per datenartVersion the app builds
  * (`UStVA_<year>`, `USt_<year>`, `EUER_<year>`, `ESt_<year>`, `GewSt_<year>`, `FEIN_90_<year>`,
- * `ElsterKontoabfrage_6`). Every other plugin (Lohn, Grundsteuer, Erbschaftsteuer, …) belongs to a
+ * `ElsterKontoabfrage_6`), and the two for messages to the tax office, which hold every version of
+ * their forms. Every other plugin (Lohn, Grundsteuer, Erbschaftsteuer, …) belongs to a
  * procedure the app never sends.
  */
-const NEEDED_PLUGIN = /^(?:commonData|check(?:ElsterKontoabfrage_6|(?:UStVA|USt|EUER|ESt|GewSt|FEIN_90)_(\d{4})))$/;
+const NEEDED_PLUGIN = /^(?:commonData|check(?:ElsterKontoabfrage_6|ElsterNachricht|Einspruch|(?:UStVA|USt|EUER|ESt|GewSt|FEIN_90)_(\d{4})))$/;
 
 /** Oldest tax year whose plugin is bundled; older years need a full ERiC via `ERIC_HOME`. */
 export const MIN_PLUGIN_YEAR = 2024;

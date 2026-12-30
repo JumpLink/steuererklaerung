@@ -10,6 +10,7 @@ export type DocumentUse = 'invoice' | 'filing' | 'contract' | 'assessment' | 'bo
 const REF_TABLES: readonly (readonly [DocumentUse, string])[] = [
     ['filing', 'filing_documents'],
     ['filing', 'filing_events'],
+    ['filing', 'tax_office_message_files'],
     ['contract', 'contract_documents LEFT JOIN contracts ON contracts.id = contract_documents.contract_id'],
     ['assessment', 'tax_assessments'],
 ];

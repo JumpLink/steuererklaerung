@@ -135,6 +135,7 @@ import qontoInvoiceLifecycle from './unit/actions/qonto-invoice-lifecycle.test.t
 import invoicesOverviewAction from './unit/actions/invoices-overview.test.ts';
 import fileLock from './unit/lib/file-lock.test.ts';
 import filingEvents from './unit/actions/filing-events.test.ts';
+import taxOfficeMessages from './unit/actions/tax-office-messages.test.ts';
 import receiptDelete from './unit/actions/receipt-delete.test.ts';
 import webGuard from './unit/web/guard.test.ts';
 import webSessionToken from './unit/web/session-token.test.ts';
@@ -242,6 +243,7 @@ import withPeriodTest from './unit/elster/with-period.test.ts';
 import edsEnvelope from './unit/elster/eds-envelope.test.ts';
 import storeRoot from './unit/lib/store-root.test.ts';
 import kontoabfrage from './unit/elster/kontoabfrage.test.ts';
+import taxOfficeMessage from './unit/elster/tax-office-message.test.ts';
 import docApportion from './unit/elster/doc-apportion.test.ts';
 import filings from './unit/lib/filings.test.ts';
 import receiptText from './unit/lib/receipt-text.test.ts';
@@ -438,6 +440,7 @@ const suites = {
     fileLock,
     receiptDelete,
     filingEvents,
+    taxOfficeMessages,
     webGuard,
     webSessionToken,
     webWindow,
@@ -543,6 +546,7 @@ const suites = {
     edsEnvelope,
     storeRoot,
     kontoabfrage,
+    taxOfficeMessage,
     docApportion,
     filings,
     uebertragungsprotokoll,

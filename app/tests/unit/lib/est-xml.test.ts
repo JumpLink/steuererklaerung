@@ -4,9 +4,9 @@ import {
     buildEstNutzdaten,
     bundeslandZiel,
     estDatenartVersion,
-    freitext,
     kindZeitraum,
 } from '../../../src/core/elster/est-xml.ts';
+import { freitext } from '../../../src/core/elster/freitext.ts';
 import { buildEstInputs } from '../../../src/core/actions/elster/est.ts';
 import type { EstConfig } from '../../../src/core/config/index.ts';
 import type { EstTxAggregate, EstTxDetailRow } from '../../../src/core/elster/est-aggregate.ts';

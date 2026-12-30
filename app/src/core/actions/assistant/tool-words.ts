@@ -159,6 +159,7 @@ function writeWords(): Readonly<Record<string, string>> {
         remove_filing: _('Remove a tax return from the list'),
         remove_filing_event: _('Remove a letter or event of a tax return'),
         remove_kind: _('Remove a child from the tax return'),
+        remove_tax_office_message: _('Discard a draft to the tax office'),
         remove_zve: _('Remove a taxable income'),
         revoke_signoff: _('Take back the release of a tax return'),
         save_elster_betrieb: _('Change the tax data of a business'),
@@ -173,6 +174,7 @@ function writeWords(): Readonly<Record<string, string>> {
         validate_filing_snapshot: _('Check a tax return on this device'),
         write_filing_xml: _('Save a tax return as a file'),
         write_pruefblatt: _('Save the check sheet of a tax return'),
+        write_tax_office_message: _('Write a draft to the tax office'),
 
         // The app itself.
         claim_support_prompt: _('Note that the support message was shown'),

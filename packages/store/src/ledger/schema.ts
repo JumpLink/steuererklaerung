@@ -19,7 +19,7 @@
 
 import { type LedgerDatabase, withTransaction } from "./db.ts";
 
-export const SCHEMA_VERSION = 32;
+export const SCHEMA_VERSION = 33;
 
 /**
  * The `classifications` DDL (schema v6). Defined once so the fresh-database baseline
@@ -288,6 +288,21 @@ const STATEMENTS: readonly string[] = [
      type TEXT NOT NULL, date TEXT NOT NULL, due_date TEXT, document_ref TEXT, note TEXT,
      closed_at TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL)`,
   `CREATE INDEX IF NOT EXISTS idx_filing_events_filing ON filing_events(entity_id, kind, period)`,
+
+  // --- Messages to the tax office (schema v33) ---
+  // What is written about a filing, see TaxOfficeMessage in filings/types.ts. No foreign key to the
+  // filing: more time is asked for before the return exists. The files are rows of their own so that
+  // deleting a document can see that a message has it (ledger/document-use.ts).
+  `CREATE TABLE IF NOT EXISTS tax_office_messages (
+     id TEXT PRIMARY KEY, entity_id TEXT NOT NULL, kind TEXT NOT NULL, period TEXT NOT NULL,
+     type TEXT NOT NULL, subject TEXT, text TEXT, details TEXT NOT NULL, event_id TEXT,
+     status TEXT NOT NULL, transfer_ticket TEXT, server_protocol TEXT, sent_at TEXT,
+     created_at TEXT NOT NULL, updated_at TEXT NOT NULL)`,
+  `CREATE INDEX IF NOT EXISTS idx_tax_office_messages_filing ON tax_office_messages(entity_id, kind, period)`,
+  `CREATE TABLE IF NOT EXISTS tax_office_message_files (
+     message_id TEXT NOT NULL, position INTEGER NOT NULL, entity_id TEXT NOT NULL,
+     document_ref TEXT NOT NULL, name TEXT NOT NULL, sha256 TEXT NOT NULL, size INTEGER NOT NULL,
+     PRIMARY KEY (message_id, position))`,
 
   // --- Time tracking (schema v12) ---
   // entity_id is the WORKSPACE entity id (jumplink|gbr|privat), a free scoping tag like
@@ -629,6 +644,7 @@ const UPGRADES: ReadonlyArray<{
       DOCUMENT_LINKS_INDEX,
     ],
   },
+  // v32 → v33: add `tax_office_messages` and `tax_office_message_files`. Purely additive.
 ];
 
 /** True when the database carries no schema yet (fresh file or :memory:). */

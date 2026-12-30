@@ -49,6 +49,7 @@ import { estJahr, estKindJahr } from '../config/index.ts';
 import type { EstInputs } from './est-berechnung.ts';
 import type { EstTxAggregate, EstTxDetailRow } from './est-aggregate.ts';
 import { buildEdsEnvelope } from './eds-envelope.ts';
+import { freitext } from './freitext.ts';
 import { toElsterSteuernummer, bufaFromElsterSteuernummer } from './steuernummer.ts';
 import { leaf, wrap, pad } from './xml-format.ts';
 
@@ -117,43 +118,6 @@ export function kindZeitraum(geburtsdatumIso: string, year: number): string {
             ? `${geburtsdatumIso.slice(8, 10)}.${geburtsdatumIso.slice(5, 7)}`
             : '01.01';
     return `${von}-31.12`;
-}
-
-/**
- * The ELSTER free-text character set "Standard_E_V2" (from the StringBaseCType pattern in
- * the E-schemas): ASCII 0x20–0x7e plus a Latin-1/-15 subset — NO middle dot (0xB7), NO
- * typographic dashes/quotes/ellipsis. ERiC rejects anything else with
- * "ZeichenNichtImZeichensatz" (verified against ERiC 43.4.6.0).
- */
-const ELSTER_DISALLOWED_RE =
-    // eslint-disable-next-line no-control-regex
-    /[^\x20-\x7e¡-£¥§ª-¬®-³µ¹-»¿-ÿŒœŠšŸŽž€]/g;
-
-/** Typographic characters we can transliterate losslessly instead of dropping. */
-const ELSTER_TRANSLIT: Record<string, string> = {
-    '·': '-', // · middle dot (our own tx-label separator)
-    '‐': '-',
-    '‑': '-',
-    '–': '-', // – en dash
-    '—': '-', // — em dash
-    '‘': "'",
-    '’': "'",
-    '‚': "'",
-    '“': '"',
-    '”': '"',
-    '„': '"',
-    '…': '...',
-    '•': '-',
-};
-
-/** Sanitise a free-text value to the ELSTER charset + cap it at the field's max length. */
-export function freitext(s: string, max = 999): string {
-    const clean = s
-        .replace(/[‐‑–—‘’‚“”„…•·]/g, (c) => ELSTER_TRANSLIT[c] ?? ' ')
-        .replace(ELSTER_DISALLOWED_RE, ' ')
-        .replace(/\s+/g, ' ')
-        .trim();
-    return clean.length > max ? clean.slice(0, max).trim() : clean;
 }
 
 /** Vorname/Nachname from the config (explicit fields win; else split at the last space). */

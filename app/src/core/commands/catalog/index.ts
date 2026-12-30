@@ -159,6 +159,7 @@ import { listGapActions3 } from './gap-actions-3.ts';
 import { listGapActions3b } from './gap-actions-3b.ts';
 import { listGapActions3c } from './gap-actions-3c.ts';
 import { listGapActions4 } from './gap-actions-4.ts';
+import { listTaxOfficeMessageActions } from './tax-office-messages.ts';
 import { listDeviceActions } from './device-actions.ts';
 import { listContactContractReadActions } from './reads-contacts-contracts.ts';
 import { listFilingStoreReadActions } from './reads-filings-store.ts';
@@ -2664,6 +2665,12 @@ for (const action of listGapActions3c()) {
 // prompt in the action. See `docs/agents/cli-from-catalog.md`.
 
 for (const action of listGapActions4()) {
+    define(action.name, action);
+}
+
+// The messages to the tax office (issues #158, #159).
+
+for (const action of listTaxOfficeMessageActions()) {
     define(action.name, action);
 }
 
