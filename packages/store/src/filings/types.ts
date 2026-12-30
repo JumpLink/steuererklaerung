@@ -157,3 +157,78 @@ export type NewFilingEvent = Pick<FilingEvent, 'id' | 'entityId' | 'kind' | 'per
     Partial<Pick<FilingEvent, 'dueDate' | 'documentRef' | 'note'>>;
 
 export type FilingEventPatch = Partial<Pick<FilingEvent, 'dueDate' | 'note' | 'closedAt'>>;
+
+/**
+ * What can be written to the tax office about a filing: `documents` = receipts it asked for,
+ * `message` = any other text, `extension` = more time for a return, and the objection against a notice
+ * with its two later steps.
+ */
+export const TAX_OFFICE_MESSAGE_TYPES = [
+    'documents',
+    'message',
+    'extension',
+    'objection',
+    'objection-supplement',
+    'objection-withdrawal',
+] as const;
+export type TaxOfficeMessageType = (typeof TAX_OFFICE_MESSAGE_TYPES)[number];
+
+/** `submitting` = handed to ELSTER and the outcome is unknown, so it is never sent again by itself. */
+export type TaxOfficeMessageStatus = 'draft' | 'submitting' | 'sent';
+
+/** What only some of the messages carry. */
+export interface TaxOfficeMessageDetails {
+    /** Extension: the day asked for (YYYY-MM-DD). */
+    extendTo?: string;
+    /** Extension: a person decides about it instead of the automatic check. */
+    byPerson?: boolean;
+    /** Objection and its later steps: the date on the notice (YYYY-MM-DD). */
+    noticeDate?: string;
+    /** Objection: ask not to have to pay until it is decided (Aussetzung der Vollziehung). */
+    suspension?: 'none' | 'full' | 'partial';
+    /** Supplement: what it does to the objection. */
+    supplement?: 'reasons' | 'widen' | 'narrow' | 'several';
+    /** Supplement and withdrawal: the Transferticket of the objection, when it went through ELSTER. */
+    objectionTicket?: string;
+}
+
+/** A PDF that goes along, named as the tax office sees it. */
+export interface TaxOfficeMessageFile {
+    /** As in {@link FilingDocument.documentRef}. */
+    documentRef: string;
+    name: string;
+    /** Of the bytes when the draft was written: a document that changed since is not sent. */
+    sha256: string;
+    size: number;
+}
+
+/** A message to the tax office (schema v33). The filing is named by (entityId, kind, period). */
+export interface TaxOfficeMessage {
+    id: string;
+    entityId: string;
+    kind: string;
+    period: string;
+    type: TaxOfficeMessageType;
+    subject: string | null;
+    text: string | null;
+    details: TaxOfficeMessageDetails;
+    /** The letter or notice it answers, see {@link FilingEvent}. */
+    eventId: string | null;
+    files: TaxOfficeMessageFile[];
+    status: TaxOfficeMessageStatus;
+    transferTicket: string | null;
+    serverProtocol: string | null;
+    /** The day it was sent (YYYY-MM-DD). */
+    sentAt: string | null;
+    createdAt: string;
+    updatedAt: string;
+}
+
+export type NewTaxOfficeMessage = Pick<
+    TaxOfficeMessage,
+    'id' | 'entityId' | 'kind' | 'period' | 'type' | 'details' | 'files'
+> &
+    Partial<Pick<TaxOfficeMessage, 'subject' | 'text' | 'eventId'>>;
+
+export type TaxOfficeMessageState = Pick<TaxOfficeMessage, 'status'> &
+    Partial<Pick<TaxOfficeMessage, 'transferTicket' | 'serverProtocol' | 'sentAt'>>;

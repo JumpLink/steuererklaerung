@@ -11,8 +11,10 @@ import type Gtk from '@girs/gtk-4.0';
 
 import type { FilingChoice, FilingEventItem } from '../../../core/actions/filing-events.ts';
 import type { OpenItem } from '../../../core/actions/fristen.ts';
+import type { TaxOfficeMessageView } from '../../../core/actions/tax-office-messages.ts';
 import { runAction } from '../../../core/commands/catalog/run.ts';
 import { filingEventLabel } from '../../../core/elster/filing-event-label.ts';
+import { taxOfficeMessageLabel } from '../../../core/elster/tax-office-message-label.ts';
 import type { SteuerTermin } from '../../../core/elster/steuertermine.ts';
 import type { OffeneSteuerzahlung } from '../../../core/elster/steuerzahlungen.ts';
 import { deDate } from '../../../core/lib/format.ts';
@@ -26,6 +28,8 @@ import { type Reply, rehydrateError } from '../worker/reply.ts';
 import { errorDialog } from './dialogs.ts';
 import { BhFilingEventDialog } from './filing-event-dialog.ts';
 import { BhFristErledigenDialog, type FristAction, type FristTarget } from './frist-erledigen-dialog.ts';
+import { BhNachrichtDialog } from './nachricht-dialog.ts';
+import { BhNachrichtFormDialog, type NachrichtStart } from './nachricht-form-dialog.ts';
 import { BhFristRow, urgency } from './frist-row.ts';
 import './fristen-gruppe.ts';
 import type { BhFristenGruppe } from './fristen-gruppe.ts';
@@ -41,7 +45,7 @@ export class BhFristenView extends Adw.Bin {
             {
                 GTypeName: 'BhFristenView',
                 Template,
-                InternalChildren: ['stack', 'error_page', 'letters', 'payments', 'dates', 'open_items'],
+                InternalChildren: ['stack', 'error_page', 'letters', 'messages', 'payments', 'dates', 'open_items'],
             },
             this,
         );
@@ -50,6 +54,7 @@ export class BhFristenView extends Adw.Bin {
     declare private _stack: Gtk.Stack;
     declare private _error_page: Adw.StatusPage;
     declare private _letters: BhFristenGruppe;
+    declare private _messages: BhFristenGruppe;
     declare private _payments: BhFristenGruppe;
     declare private _dates: BhFristenGruppe;
     declare private _open_items: BhFristenGruppe;
@@ -71,12 +76,18 @@ export class BhFristenView extends Adw.Bin {
         });
     }
 
-    private fill({ letters, payments, dates, openItems }: FristenData): void {
+    private fill({ letters, messages, payments, dates, openItems }: FristenData): void {
         const show = <T>(group: BhFristenGruppe, items: Reply<T[]>, row: (item: T) => BhFristRow): void => {
             if (items.ok) group.fill(items.value.map(row));
             else group.fill([], errorText(rehydrateError(items.error)));
         };
+        // STEUER_APP_MESSAGE=new or =1 (dev/testing hook): the form, or the newest message.
+        const wanted = process.env.STEUER_APP_MESSAGE;
+        delete process.env.STEUER_APP_MESSAGE;
+        if (wanted === 'new') void this._onWrite();
+        else if (wanted && messages.ok && messages.value[0]) this.openMessage(messages.value[0].id);
         show(this._letters, letters, (item) => this.letterRow(item));
+        show(this._messages, messages, (item) => this.messageRow(item));
         show(this._payments, payments, (item) => this.paymentRow(item));
         show(this._dates, dates, (item) => this.dateRow(item));
         show(this._open_items, openItems, (item) => this.openItemRow(item));
@@ -90,6 +101,24 @@ export class BhFristenView extends Adw.Bin {
             action: { label: _('Done'), run: () => void this.closeLetter(item) },
             open: () => this.openDialog(item),
         });
+    }
+
+    private messageRow(m: TaxOfficeMessageView): BhFristRow {
+        const state = {
+            draft: m.problems.length > 0 ? _('Draft, not complete') : _('Draft'),
+            submitting: _('Unclear whether it arrived'),
+            sent: m.sentAt ? fmt(_('sent {date}'), { date: deDate(m.sentAt) }) : _('Sent'),
+        }[m.status];
+        return new BhFristRow({
+            title: m.subject ?? taxOfficeMessageLabel(m.type),
+            facts: [m.entityName, m.filing, m.subject && taxOfficeMessageLabel(m.type)],
+            urgency: { text: state, css: m.status === 'submitting' ? 'error' : 'dim-label' },
+            open: () => this.openMessage(m.id),
+        });
+    }
+
+    private openMessage(id: string): void {
+        void BhNachrichtDialog.open(this, id, () => this.refresh());
     }
 
     private paymentRow(z: OffeneSteuerzahlung): BhFristRow {
@@ -131,9 +160,27 @@ export class BhFristenView extends Adw.Bin {
     }
 
     private openDialog(item: FilingEventItem | null, filings: readonly FilingChoice[] = []): void {
-        new BhFilingEventDialog(item, filings, (message) => {
+        const done = (message: string) => {
             showToast(message);
             this.refresh();
+        };
+        const answer = (letter: FilingEventItem) => this.write({ letter, filings: [] });
+        new BhFilingEventDialog(item, filings, done, answer).openOver(this);
+    }
+
+    private async _onWrite(): Promise<void> {
+        try {
+            this.write({ filings: await reads.messageFilings() });
+        } catch (err) {
+            void errorDialog(this, _('Deadlines could not be loaded'), errorText(err));
+        }
+    }
+
+    /** A saved draft opens at once: what is missing and how it goes out is said there. */
+    private write(start: NachrichtStart): void {
+        new BhNachrichtFormDialog(start, ({ id }) => {
+            this.refresh();
+            this.openMessage(id);
         }).openOver(this);
     }
 

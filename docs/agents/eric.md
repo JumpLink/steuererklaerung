@@ -24,6 +24,40 @@ Moved out of AGENTS.md. The one rule that stays there: ERiC is never committed t
   loader degrades to an actionable message (no GI crash). Schemas/examples ship under
   `app/elster/ERiC-*` (gitignored); `app/elster/README.md` documents the local layout.
 
+## Messages to the tax office (#158, #159)
+
+Documents, messages, requests for more time and objections go through the same ERiC as the returns, in one
+envelope of the Verfahren `ElsterNachricht`. A draft lives in the ledger (`tax_office_messages`), so the text and
+the files are kept with what ELSTER answered.
+
+| Kind (`TaxOfficeMessage.type`) | ELSTER form | Plugin |
+|---|---|---|
+| `documents` | Belegnachreichung 24 | `checkElsterNachricht` |
+| `message` | SonstigeNachrichten 22 | `checkElsterNachricht` |
+| `extension` | Fristverlaengerung 22 | `checkElsterNachricht` |
+| `objection` | Einspruch 23 | `checkEinspruch` |
+| `objection-supplement` | EinspruchNachtrag 2 | `checkEinspruch` |
+| `objection-withdrawal` | EinspruchRuecknahme 2 | `checkEinspruch` |
+
+- **Rules live in one place:** `core/elster/tax-office-message.ts` (codes, limits, what is missing), the XML in
+  `tax-office-message-xml.ts`, the path from draft to answer in `core/actions/tax-office-messages.ts`.
+- **Who signs:** the person of the income tax return, the only owner of a business, or the partnership itself.
+  Where that is not clear the message is refused (`tax-office-sender.ts`), never guessed.
+- **Certificate:** ELSTER takes a Belegnachreichung only from an organisation certificate, or from a personal one
+  that was registered with the tax ID. The other kinds have no such rule.
+- **An objection against the EÜR alone does not exist** (it has no notice of its own); the app says which notice to
+  object to.
+- **Sending** is for the person only, like a return: a live one needs the PIN, `allowLive` and the fingerprint of
+  what was read. Before the call the draft is latched as `submitting`. If the transfer breaks off, only the person
+  can say in the app whether it arrived (`settle_tax_office_message`); nothing sends it twice.
+- **In the window** (Fristen, group "To the tax office"): `nachricht-form-dialog.ts` writes a draft,
+  `nachricht-dialog.ts` shows what goes out and sends it. A letter or notice leads there with "Answer" or "Object". A
+  browser writes and checks drafts and sends nothing; from a copy of the books the main device sends.
+- **The slim runtime** needs both plugins (`NEEDED_PLUGIN` in `packages/eric/src/platform.ts`). A release built from
+  an older one tells the person that the plugin is missing.
+- **What was checked:** the XML of 144 sample messages (every kind, tax and sender) against the schemas of ERiC
+  44.3.6.0. Not yet: the plugins of the real ERiC and a test transmission; both need the owner.
+
 ## Flathub build: user-provided ERiC in the sandbox (#172)
 
 The Flathub build ships no ERiC and no Hersteller-ID (licence § 4). It does ship our GJS binding

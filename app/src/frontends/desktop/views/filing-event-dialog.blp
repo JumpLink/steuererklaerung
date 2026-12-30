@@ -80,6 +80,14 @@ template $BhFilingEventDialog: Adw.Dialog {
         ]
       }
 
+      Gtk.Button answer {
+        clicked => $_onAnswer();
+
+        styles [
+          "pill",
+        ]
+      }
+
       Gtk.Button save {
         label: _("Save");
         clicked => $_onSave();

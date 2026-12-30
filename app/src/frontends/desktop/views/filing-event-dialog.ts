@@ -40,6 +40,7 @@ export class BhFilingEventDialog extends Adw.Dialog {
                     'document',
                     'note',
                     'banner',
+                    'answer',
                     'remove',
                     'save',
                 ],
@@ -57,6 +58,7 @@ export class BhFilingEventDialog extends Adw.Dialog {
     declare private _document: Adw.EntryRow;
     declare private _note: Adw.EntryRow;
     declare private _banner: Adw.Banner;
+    declare private _answer: Gtk.Button;
     declare private _remove: Gtk.Button;
     declare private _save: Gtk.Button;
 
@@ -65,6 +67,8 @@ export class BhFilingEventDialog extends Adw.Dialog {
         private readonly event: FilingEventItem | null,
         private readonly filings: readonly FilingChoice[],
         private readonly done: FilingEventDone,
+        /** Write to the tax office about a recorded entry. */
+        private readonly answer: (event: FilingEventItem) => void,
     ) {
         super();
         this._filing.set_model(Gtk.StringList.new(this.filings.map((f) => f.label)));
@@ -72,6 +76,8 @@ export class BhFilingEventDialog extends Adw.Dialog {
         this._filing.set_visible(!event);
         this._type.set_visible(!event);
         this._remove.set_visible(event != null);
+        this._answer.set_visible(event != null && event.type !== 'next-year');
+        this._answer.set_label(event?.type === 'notice' ? _('Object') : _('Answer'));
         if (event) {
             this.set_title(filingEventLabel(event.type));
             this._fields.set_title(markup(`${event.entityName}: ${event.filing}`));
@@ -146,6 +152,13 @@ export class BhFilingEventDialog extends Adw.Dialog {
             },
             _('Recorded'),
         );
+    }
+
+    private _onAnswer(): void {
+        const { event } = this;
+        if (!event) return;
+        this.close();
+        this.answer(event);
     }
 
     private async _onRemove(): Promise<void> {

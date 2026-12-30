@@ -90,12 +90,14 @@ export default async () => {
     });
 
     await describe('slim runtime selection', async () => {
-        await it('keeps commonData, the Kontoabfrage and the tax-year plugins from 2024 on', async () => {
+        await it('keeps commonData, the Kontoabfrage, the messages and the tax-year plugins from 2024 on', async () => {
             expect(isNeededPlugin('commonData')).toBe(true);
             expect(isNeededPlugin('checkElsterKontoabfrage_6')).toBe(true);
             expect(isNeededPlugin('checkUStVA_2026')).toBe(true);
             expect(isNeededPlugin('checkEUER_2024')).toBe(true);
             expect(isNeededPlugin('checkFEIN_90_2025')).toBe(true);
+            expect(isNeededPlugin('checkElsterNachricht')).toBe(true);
+            expect(isNeededPlugin('checkEinspruch')).toBe(true);
         });
 
         await it('drops older years and procedures the app never sends', async () => {

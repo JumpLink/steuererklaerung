@@ -138,11 +138,11 @@ states it is in:
 | `generated` | the MCP server **generates** a tool from the catalog action: same name, same description, same zod input schema, same effects. |
 | `exempt: '<reason>'` | the action is deliberately **not** exposed. The reason is written down in the table. |
 
-The table has **334 entries** — one per catalog action (185 writes and 149 reads), and a test fails if
+The table has **340 entries** — one per catalog action (189 writes and 151 reads), and a test fails if
 an action is missing from it or an entry points at nothing. The current split:
 
-- **303 `generated`** — the rest, including the read actions.
-- **31 `exempt`** — `analyze_receipt`, `append_anlagegut`, `pair_device`, `update_device`, `revoke_device`, `join_device`, `become_main_device`, `set_shared_folder`, `discard_pending_change`, `sign_off_filing`, `submit_filing`, `save_entity_dms`, `connect_qonto`,
+- **307 `generated`** — the rest, including the read actions.
+- **33 `exempt`** — `analyze_receipt`, `append_anlagegut`, `pair_device`, `update_device`, `revoke_device`, `join_device`, `become_main_device`, `set_shared_folder`, `discard_pending_change`, `sign_off_filing`, `submit_filing`, `send_tax_office_message`, `settle_tax_office_message`, `save_entity_dms`, `connect_qonto`,
   `connect_fints`, `save_app_settings`, `patch_user_settings`, `decide_approval_request`,
   `acknowledge_privacy`, `save_entity_invoicing`, `save_eric_home`, `save_keystore_path`,
   `apply_entity_setup`, `patch_entity_section`, `restore_backup`, `config_migrate`,
@@ -374,12 +374,12 @@ defineAction({
   `openWorldHint = action.effects === 'external' || (action.effects === 'read' && action.network ===
   true)`. A second list of "which reads reach the network" would be a second truth that drifts from
   the catalog.
-- **The current split**: **149 reads** — **70 reach the network**, **79 stay on the machine**.
+- **The current split**: **151 reads** — **71 reach the network**, **80 stay on the machine**.
 
 | | Reads | Count |
 |---|---|---|
-| `network: true` | the Paperless and Qonto lookups, the reports that ask the DMS for invoices, `check_apis`, `suggest_zve`, `query_tax_account`, the ELSTER XML builds and the ERiC checks except the ESt | 70 |
-| `network: false` | the ledger, the manifest, the config, the store, the time entries, the projects, the approvals, the journal, the ESt report, the ESt XML build and its ERiC check, the ERiC status | 79 |
+| `network: true` | the Paperless and Qonto lookups, the reports that ask the DMS for invoices, `check_apis`, `suggest_zve`, `query_tax_account`, `check_tax_office_message`, the ELSTER XML builds and the ERiC checks except the ESt | 71 |
+| `network: false` | the ledger, the manifest, the config, the store, the time entries, the projects, the approvals, the journal, the ESt report, the ESt XML build and its ERiC check, the ERiC status, the messages to the tax office | 80 |
 
 **ERiC itself is local**: it is a library that is loaded from disk, it asks no server and needs no PIN.
 The **ELSTER XML builds** and the checks that build the form first are network reads, because they
@@ -644,9 +644,9 @@ domain's tools, whichever of the two kinds they are.
 | `contracts` | 9 | the contracts: save, archive, the link to a document or a transaction |
 | `workspace` | 35 | the workspace itself: the manifest, the settings, the journal, the backups |
 | `projects` | 20 | the projects, the project rules and the time tracking |
-| `filing` | 26 | the ELSTER filing: the XML, the ERiC validation, the sign-off, the submission |
+| `filing` | 30 | the ELSTER filing: the XML, the ERiC validation, the sign-off, the submission, the messages to the tax office |
 | `financing` | 7 | the financing and the household budget |
-| **Total** | **282** | |
+| **Total** | **286** | |
 
 The largest group holds **41** tools — well below the limit of **45** a group may reach before it
 has to be split. One split was made to get there:
@@ -663,9 +663,9 @@ household budget, the scenarios). The **filing** was the fourth. The consolidati
 way: the reminders joined the **invoices**, the bank statements joined the **transactions**, the
 backups joined the **workspace**.
 
-The catalog holds **334 actions** now: **185 writes** (99 `local`, 86 `external`) and **149 reads**
-(70 with `network: true`, 79 with `network: false`). The coverage table has **334 entries** — 303
-`generated`, 31 `exempt`.
+The catalog holds **340 actions** now: **189 writes** (102 `local`, 87 `external`) and **151 reads**
+(71 with `network: true`, 80 with `network: false`). The coverage table has **340 entries** — 307
+`generated`, 33 `exempt`.
 
 ### Still open
 

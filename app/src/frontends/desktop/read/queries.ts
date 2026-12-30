@@ -53,6 +53,11 @@ import { buildSubmissionOverview } from '../../../core/actions/elster/submission
 import { filingChoices, listFilingEvents } from '../../../core/actions/filing-events.ts';
 import { suggestReceiptDetails } from '../../../core/actions/receipt-text.ts';
 import { loadInvoiceMailSetup } from '../../../core/actions/send-invoice-email.ts';
+import {
+    loadTaxOfficeMessage,
+    messageFilings,
+    recentTaxOfficeMessages,
+} from '../../../core/presenters/tax-office-messages.ts';
 import { listOpenItems } from '../../../core/actions/fristen.ts';
 import { listSteuertermine } from '../../../core/actions/steuertermine.ts';
 import { validateSteuernummer } from '../../../core/actions/validate-steuernummer.ts';
@@ -204,13 +209,14 @@ export async function steuererklaerungQuery(
  * answers for itself: the open documents need Paperless, and without it the tax dates still have to show.
  */
 export async function fristenQuery(): Promise<FristenData> {
-    const [letters, openItems, dates, payments] = await Promise.all([
+    const [letters, openItems, dates, payments, messages] = await Promise.all([
         guard(async () => listFilingEvents({ open: true })),
         guard(() => listOpenItems()),
         guard(async () => listSteuertermine()),
         guard(async () => listOffeneSteuerzahlungen()),
+        guard(async () => recentTaxOfficeMessages()),
     ]);
-    return { letters, openItems, dates, payments };
+    return { letters, openItems, dates, payments, messages };
 }
 
 /** Einstellungen. The keyring and the ledger are asked for the mailbox only, and may fail without the rest. */
@@ -307,6 +313,9 @@ export const queries = {
     absenden: absendenQuery,
     accountTargets: local(loadAccountTargets),
     appState: local(appStateNow),
+    archiveDocuments: local((entityId: string, query: string) =>
+        searchLinkableDocuments(entityId, query, { onlyUnlinked: false, limit: 40 }),
+    ),
     aufteilung: aufteilungAnsicht,
     auswertungen: auswertungenQuery,
     backupSettings: local(loadBackupSettings),
@@ -362,6 +371,7 @@ export const queries = {
     lockedYears: local(lockedYearsFor),
     mailbox: local(loadMailboxSettings),
     manifestRevision: local(() => manifestRevision()),
+    messageFilings: local(messageFilings),
     offeneBelege: loadOffeneBelege,
     openInvoices: local(loadOpenInvoicesForPicker),
     openProjectTime: local((entityId: string, projectId: string, exceptInvoiceId?: string) =>
@@ -390,6 +400,7 @@ export const queries = {
     steuererklaerung: steuererklaerungQuery,
     steuerkonto: loadSteuerkonto,
     storedEntityConfig: local(loadStoredEntityConfig),
+    taxOfficeMessage: local(loadTaxOfficeMessage),
     taxNumberCheck: local(validateSteuernummer),
     time: local(loadTimeView),
     transaktionen: transaktionenQuery,

@@ -253,6 +253,27 @@ export function promptLiveSend(
     return new BhAbsendenDialog(words, defaults).ask(parent);
 }
 
+/** Certificate and PIN for a message to the tax office that counts. Sends nothing itself, like the ones above. */
+export function promptMessageSend(
+    parent: Gtk.Widget,
+    formTitle: string,
+    defaults?: SendDefaults,
+): Promise<SendCredentials | null> {
+    const words: SendWords = {
+        title: _('Send to the tax office'),
+        warning: {
+            icon: 'dialog-warning-symbolic',
+            css: 'warning',
+            text: fmt(
+                _('“{form}” goes to the Finanzamt as you just read it. A message that was sent cannot be taken back.'),
+                { form: formTitle },
+            ),
+        },
+        sendLabel: _('Send now'),
+    };
+    return new BhAbsendenDialog(words, defaults).ask(parent);
+}
+
 /**
  * Confirm a sign-off (release) with an optional note. Resolves with the trimmed note (possibly '')
  * when confirmed, or null on cancel. The note goes on the append-only sign-off record.

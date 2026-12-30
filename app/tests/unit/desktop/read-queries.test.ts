@@ -13,6 +13,7 @@ import { storeReceipt } from '../../../src/core/actions/documents.ts';
 import { resolveEntityDms } from '../../../src/core/actions/link-candidates.ts';
 import { saveContact } from '../../../src/core/actions/contacts.ts';
 import { saveContractRecord } from '../../../src/core/actions/contracts.ts';
+import { writeTaxOfficeMessage } from '../../../src/core/actions/tax-office-messages.ts';
 import { recordFilingEvent } from '../../../src/core/actions/filing-events.ts';
 import { recordFiling } from '../../../src/core/actions/filings.ts';
 import { addTimeEntry, startTracking } from '../../../src/core/actions/time.ts';
@@ -350,6 +351,23 @@ export default async () => {
             // Only a filed return can be what a letter is about.
             const choices = await read(api.filingChoices());
             expect(choices.map((c) => `${c.kind} ${c.period}`)).toStrictEqual(['est 2025']);
+        });
+
+        await it('messages to the tax office: the list, one of them, and what they can be about', async () => {
+            const est = { entityId: 'firma', kind: 'est', period: '2025' };
+            recordFiling({ ...est, filedAt: '2026-02-01' });
+            // More time is asked for before a return is filed, so an open one counts as well.
+            recordFiling({ entityId: 'firma', kind: 'gewst', period: '2025' });
+            const about = (await read(api.messageFilings())).map((f) => `${f.kind} ${f.period}`);
+            expect(about.includes('est 2025') && about.includes('gewst 2025')).toBe(true);
+            expect(new Set(about).size).toBe(about.length);
+
+            const draft = await writeTaxOfficeMessage({ ...est, type: 'message', subject: 'Frage', text: 'Text' });
+            const page = await read(api.fristen());
+            expect(page.messages.ok && page.messages.value.map((m) => m.subject)).toStrictEqual(['Frage']);
+            const one = await read(api.taxOfficeMessage(draft.id));
+            expect([one?.message.id, one?.device, one?.ericAvailable]).toStrictEqual([draft.id, null, false]);
+            expect(await read(api.taxOfficeMessage('gibt-es-nicht'))).toBe(null);
         });
 
         await it('ustva: nothing without a config, and a reason when there is no source', async () => {

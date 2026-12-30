@@ -1,0 +1,126 @@
+using Gtk 4.0;
+using Adw 1;
+
+// Write to the tax office about a return. nachricht-form-dialog.ts shows the fields that belong to the kind of
+// message. Saving makes a draft; it is sent from nachricht-dialog.blp.
+template $BhNachrichtFormDialog: Adw.Dialog {
+  title: _("Write to the tax office");
+  content-width: 560;
+  // Leaving asks first when something was written.
+  can-close: false;
+  close-attempt => $_onCancel();
+
+  child: Adw.ToolbarView {
+    [top]
+    Adw.HeaderBar {
+      show-start-title-buttons: false;
+      show-end-title-buttons: false;
+
+      [start]
+      Gtk.Button {
+        label: _("Cancel");
+        clicked => $_onCancel();
+      }
+
+      [end]
+      Gtk.Button save {
+        label: _("Save draft");
+        clicked => $_onSave();
+
+        styles [
+          "suggested-action",
+        ]
+      }
+    }
+
+    [top]
+    Adw.Banner banner {}
+
+    content: Adw.PreferencesPage {
+      Adw.PreferencesGroup fields {
+        // The names are longer than the space beside the title.
+        Adw.ComboRow filing {
+          title: _("Tax return");
+          use-subtitle: true;
+          use-markup: false;
+        }
+
+        Adw.ComboRow type {
+          title: _("What you want");
+          notify::selected => $_onTypeChanged();
+        }
+
+        Adw.EntryRow extend_to {
+          title: _("More time until (YYYY-MM-DD)");
+        }
+
+        Adw.SwitchRow by_person {
+          title: _("Let a person decide");
+          subtitle: _("Takes longer than the automatic check. For a reason that needs explaining.");
+        }
+
+        Adw.EntryRow notice_date {
+          title: _("Date on the notice (YYYY-MM-DD)");
+        }
+
+        Adw.ComboRow supplement {
+          title: _("What it does");
+        }
+
+        Adw.ComboRow suspension {
+          title: _("Payment until it is decided");
+          use-subtitle: true;
+        }
+
+        Adw.EntryRow objection_ticket {
+          title: _("Transfer ticket of the objection, if it went through ELSTER");
+        }
+      }
+
+      Adw.PreferencesGroup subject_group {
+        Adw.EntryRow subject {
+          title: _("Subject");
+        }
+      }
+
+      Adw.PreferencesGroup words {
+        Gtk.Frame {
+          child: Gtk.ScrolledWindow {
+            hscrollbar-policy: never;
+            min-content-height: 160;
+
+            child: Gtk.TextView {
+              wrap-mode: word_char;
+              top-margin: 8;
+              bottom-margin: 8;
+              left-margin: 12;
+              right-margin: 12;
+
+              accessibility {
+                label: _("Text");
+              }
+
+              buffer: Gtk.TextBuffer text {};
+            };
+          };
+        }
+      }
+
+      Adw.PreferencesGroup files {
+        title: _("Attachments");
+        description: _("PDF files from your documents. The text above is what counts: a file can be deleted by the virus check.");
+
+        header-suffix: Gtk.Button {
+          icon-name: "list-add-symbolic";
+          tooltip-text: _("Attach a document");
+          valign: center;
+          clicked => $_onAttach();
+
+          styles [
+            "flat",
+          ]
+        };
+      }
+    };
+  };
+}

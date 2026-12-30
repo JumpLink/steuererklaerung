@@ -25,6 +25,7 @@ import { defaultEntityFor } from '../../config/entities.ts';
 import { loadPaperlessConfig, resolveEntityElster } from '../../config/index.ts';
 import { getEricStatus, parseEricVersion, applyEricHome } from '../../actions/elster/eric-status.ts';
 import { ericVersionLabel, ericWarningText, outdatedWarning } from '../../actions/elster/eric-warnings.ts';
+import { ericTexts } from '../../elster/eric-texts.ts';
 import { buildKontoabfrageEds, KONTOABFRAGE_DATENART_VERSION } from '../../elster/kontoabfrage-xml.ts';
 import type { KontoabfrageQuery, KontoabfrageSteuerart } from '../../elster/kontoabfrage-xml.ts';
 import { fehlendeAnmeldungen, parseKontoabfrage } from '../../elster/kontoabfrage-parse.ts';
@@ -208,7 +209,7 @@ export async function queryTaxAccount(input: KontoabfrageInput, eric?: Kontoabfr
     });
     if (!result.ok) {
         const answer = result.serverantwortXml || result.rueckgabeXml || '';
-        const texts = [...answer.matchAll(/<(?:\w+:)?Text>([^<]+)<\/(?:\w+:)?Text>/g)].map((m) => m[1].trim());
+        const texts = ericTexts(answer);
         const detail =
             texts.length > 0
                 ? `\nServer answer:\n${texts.map((t) => `  ${t}`).join('\n')}`

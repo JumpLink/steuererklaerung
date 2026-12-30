@@ -53,9 +53,10 @@ export function escapeXml(s: string): string {
 export interface EdsEnvelopeOptions {
     /**
      * `ElsterAnmeldung` for UStVA; `ElsterErklaerung` for the annual returns (EUER, UStE);
-     * `ElsterKontoabfrage` for a Steuerkonto query, which asks rather than declares.
+     * `ElsterKontoabfrage` for a Steuerkonto query, which asks rather than declares;
+     * `ElsterNachricht` for what is written to the tax office.
      */
-    verfahren: 'ElsterAnmeldung' | 'ElsterErklaerung' | 'ElsterKontoabfrage';
+    verfahren: 'ElsterAnmeldung' | 'ElsterErklaerung' | 'ElsterKontoabfrage' | 'ElsterNachricht';
     /** e.g. `UStVA`, `UStE`, `EUER`. */
     datenArt: string;
     /** e.g. `send-NoSig`. */

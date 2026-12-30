@@ -15,9 +15,9 @@ import { AiJobError } from '../../../src/core/clients/llm/index.ts';
 import {
     buildContractProposal,
     ContractReadingSchema,
-    providerDocumentId,
     SNIPPET_MAX_CHARS,
 } from '../../../src/core/actions/contracts-extract.ts';
+import { providerDocumentId } from '../../../src/core/actions/document-ref.ts';
 import {
     changedFields,
     CONTRACT_PROPOSAL_FIELDS,

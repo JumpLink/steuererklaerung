@@ -1,0 +1,41 @@
+using Gtk 4.0;
+using Adw 1;
+
+// Find a document in the archive and pick it (beleg-treffer-row.blp).
+template $BhBelegSucheDialog: Adw.Dialog {
+  title: _("Attach a document");
+  content-width: 520;
+
+  child: Adw.ToolbarView {
+    [top]
+    Adw.HeaderBar {}
+
+    content: Adw.PreferencesPage {
+      Adw.PreferencesGroup hits {
+        Adw.EntryRow search {
+          title: _("Title, sender or a word in it");
+          changed => $_onSearch();
+        }
+
+        Adw.ActionRow no_hit {
+          title: _("No document found");
+          visible: false;
+
+          styles [
+            "dim-label",
+          ]
+        }
+
+        Adw.ActionRow failed {
+          title: _("Search failed");
+          use-markup: false;
+          visible: false;
+
+          styles [
+            "dim-label",
+          ]
+        }
+      }
+    };
+  };
+}

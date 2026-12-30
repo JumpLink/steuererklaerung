@@ -309,6 +309,21 @@ Die eigentliche **Übermittlung an ELSTER** läuft über eine bewusst abgesicher
 3. **`sign_off_filing`** — die **ausdrückliche Freigabe**, an den Snapshot-Fingerprint gebunden; sie wird automatisch ungültig, sobald die Daten driften. `read_signoff_status` zeigt das **Abgabe-Gate** (`unlocked` + Blocker).
 4. **`submit_filing`** — übermittelt den freigegebenen Snapshot **byte-identisch** via ERiC. `--mode test` ist die Probe (`<Testmerker>` → am Clearing-House verworfen). `check_submit_readiness` zeigt nur die Bereitschaftsleiter, ohne zu senden. Ein **Echt-Versand** (`--mode live --allowLive`) fragt immer nach der PIN und verlangt zusätzlich: den neuesten Snapshot, volles Freigabe-Gate, einen zuvor validierten (test-first) Snapshot, keinen bereits gesendeten Snapshot (kein Doppel-Versand) und eine verfügbare ERiC-Bibliothek. Die PIN wird nur für den Aufruf genutzt und **nie gespeichert**; die native ERiC-Lib ist nutzerseitig (`ERIC_HOME`) und wird nie mitgeliefert.
 
+#### Nachrichten ans Finanzamt
+
+In der App unter „Fristen“, Gruppe „Ans Finanzamt“, oder aus einem Schreiben oder Bescheid heraus.
+
+Belege nachreichen, eine Nachricht schreiben, mehr Zeit beantragen, Einspruch einlegen, ergänzen oder zurücknehmen. Der Weg geht über ERiC wie bei einer Erklärung, mit denselben Voraussetzungen. **Belege nachreichen** geht nur mit einem Organisationszertifikat oder einem persönlichen Zertifikat, das mit der Steuer-ID registriert wurde.
+
+| Kommando | Zweck |
+|---|---|
+| `write_tax_office_message` | Entwurf anlegen oder ändern: Art, Erklärung, Betreff, Text und PDF-Dateien aus der Dokumentenablage |
+| `list_tax_office_messages` | Entwürfe und gesendete Nachrichten, mit dem, was noch fehlt |
+| `check_tax_office_message` | Entwurf mit ERiC auf diesem Rechner prüfen; es wird nichts gesendet |
+| `remove_tax_office_message` | Entwurf löschen (Gesendetes bleibt) |
+| `send_tax_office_message` | Senden, nur durch dich: `--mode test` ist die Probe, `--mode live --allowLive` geht ans Finanzamt und fragt nach der PIN |
+| `settle_tax_office_message` | Nach einem Abbruch festhalten, ob die Nachricht angekommen ist |
+
 ### Fristen und Einreichungen
 
 **`fristen`** — die „Was ist als Nächstes zu tun?"-Übersicht in drei Schichten: **Offene Posten**
