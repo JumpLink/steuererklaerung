@@ -138,11 +138,11 @@ states it is in:
 | `generated` | the MCP server **generates** a tool from the catalog action: same name, same description, same zod input schema, same effects. |
 | `exempt: '<reason>'` | the action is deliberately **not** exposed. The reason is written down in the table. |
 
-The table has **340 entries** — one per catalog action (189 writes and 151 reads), and a test fails if
+The table has **342 entries** — one per catalog action (190 writes and 152 reads), and a test fails if
 an action is missing from it or an entry points at nothing. The current split:
 
-- **307 `generated`** — the rest, including the read actions.
-- **33 `exempt`** — `analyze_receipt`, `append_anlagegut`, `pair_device`, `update_device`, `revoke_device`, `join_device`, `become_main_device`, `set_shared_folder`, `discard_pending_change`, `sign_off_filing`, `submit_filing`, `send_tax_office_message`, `settle_tax_office_message`, `save_entity_dms`, `connect_qonto`,
+- **308 `generated`** — the rest, including the read actions.
+- **34 `exempt`** — `analyze_receipt`, `append_anlagegut`, `pair_device`, `update_device`, `revoke_device`, `join_device`, `become_main_device`, `set_shared_folder`, `discard_pending_change`, `sign_off_filing`, `submit_filing`, `fetch_prefilled_data`, `send_tax_office_message`, `settle_tax_office_message`, `save_entity_dms`, `connect_qonto`,
   `connect_fints`, `save_app_settings`, `patch_user_settings`, `decide_approval_request`,
   `acknowledge_privacy`, `save_entity_invoicing`, `save_eric_home`, `save_keystore_path`,
   `apply_entity_setup`, `patch_entity_section`, `restore_backup`, `config_migrate`,
@@ -374,12 +374,12 @@ defineAction({
   `openWorldHint = action.effects === 'external' || (action.effects === 'read' && action.network ===
   true)`. A second list of "which reads reach the network" would be a second truth that drifts from
   the catalog.
-- **The current split**: **151 reads** — **71 reach the network**, **80 stay on the machine**.
+- **The current split**: **152 reads** — **71 reach the network**, **81 stay on the machine**.
 
 | | Reads | Count |
 |---|---|---|
 | `network: true` | the Paperless and Qonto lookups, the reports that ask the DMS for invoices, `check_apis`, `suggest_zve`, `query_tax_account`, `check_tax_office_message`, the ELSTER XML builds and the ERiC checks except the ESt | 71 |
-| `network: false` | the ledger, the manifest, the config, the store, the time entries, the projects, the approvals, the journal, the ESt report, the ESt XML build and its ERiC check, the ERiC status, the messages to the tax office | 80 |
+| `network: false` | the ledger, the manifest, the config, the store, the time entries, the projects, the approvals, the journal, the ESt report, the ESt XML build and its ERiC check, the ERiC status, the messages to the tax office, what was fetched from ELSTER | 81 |
 
 **ERiC itself is local**: it is a library that is loaded from disk, it asks no server and needs no PIN.
 The **ELSTER XML builds** and the checks that build the form first are network reads, because they
@@ -663,9 +663,9 @@ household budget, the scenarios). The **filing** was the fourth. The consolidati
 way: the reminders joined the **invoices**, the bank statements joined the **transactions**, the
 backups joined the **workspace**.
 
-The catalog holds **340 actions** now: **189 writes** (102 `local`, 87 `external`) and **151 reads**
-(71 with `network: true`, 80 with `network: false`). The coverage table has **340 entries** — 307
-`generated`, 33 `exempt`.
+The catalog holds **342 actions** now: **190 writes** (102 `local`, 88 `external`) and **152 reads**
+(71 with `network: true`, 81 with `network: false`). The coverage table has **342 entries** — 308
+`generated`, 34 `exempt`.
 
 ### Still open
 
@@ -843,7 +843,7 @@ says what `executeCommand` does with a write:
 | `'here'` | Runs on this device, without a journal row: it changes nothing in the books, only this device's own settings, keys, backups or approval queue, or it writes a file for the person. |
 | `'live'` | The main device runs it, and the caller gets its answer. Without a connection it is refused (`not-connected`). |
 | `'offline'` | Runs on the copy at once and is sent to the main device as soon as there is a connection. Only drafts and notes: contacts, time entries, own invoice drafts. |
-| `'sealed'` | Like `live`, with a secret the person types for this call. Only `submit_filing`, only from the app or a terminal. |
+| `'sealed'` | Like `live`, with a secret the person types for this call. Only `submit_filing`, `send_tax_office_message` and `fetch_prefilled_data`, only from the app or a terminal. |
 
 - `defineAction` refuses `live` and `offline` for a person-only action, one that is never unattended
   and one with a secret in its input. An approval-gated action does not travel for an assistant.

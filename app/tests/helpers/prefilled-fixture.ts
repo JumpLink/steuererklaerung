@@ -51,7 +51,10 @@ ${contents
 export const listingAnswer = (...receipts: { id: string; kind: string; hash?: string }[]): string =>
     answer(
         `<Anfrage idnr="11111111111" veranlagungsjahr="2025">${receipts
-            .map((r) => `<Id id="${r.id}" groesse="1500" belegart="${r.kind}" hashwert="${r.hash ?? 'a1'}" schemaversion="202501"/>`)
+            .map(
+                (r) =>
+                    `<Id id="${r.id}" groesse="1500" belegart="${r.kind}" hashwert="${r.hash ?? 'a1'}" schemaversion="202501"/>`,
+            )
             .join('')}</Anfrage>`,
     );
 

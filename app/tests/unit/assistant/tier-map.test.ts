@@ -60,6 +60,7 @@ function tierMap(): Record<string, string[]> {
 const NEVER_OFFERED: readonly string[] = [
     'submit_filing',
     'sign_off_filing',
+    'fetch_prefilled_data',
     'send_tax_office_message',
     'settle_tax_office_message',
     'init_archive_key',
@@ -209,6 +210,7 @@ const EXPECTED: Record<string, string[]> = {
         'list_paperless_tags',
         'list_pending_changes',
         'list_project_rules',
+        'list_prefilled_data',
         'list_projects',
         'list_qonto_bank_accounts',
         'list_qonto_clients',

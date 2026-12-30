@@ -1,0 +1,50 @@
+using Gtk 4.0;
+using Adw 1;
+
+// What employers, insurers and agencies reported to the tax administration for one year: fetched from
+// ELSTER, compared with what is entered, and taken over where the person wants it.
+template $BhGemeldeteDatenDialog: Adw.Dialog {
+  content-width: 560;
+
+  child: Adw.ToolbarView {
+    [top]
+    Adw.HeaderBar {}
+
+    content: Adw.PreferencesPage {
+      Adw.PreferencesGroup way {
+        Adw.ActionRow state {
+          title: _("Reported data");
+        }
+
+        Adw.ButtonRow fetch {
+          title: _("Fetch from ELSTER");
+          activated => $_onFetch();
+        }
+      }
+
+      Adw.PreferencesGroup proposals {
+        title: _("For your tax return");
+        description: _("These values differ from what is entered. Compare them with your papers and choose what to take over.");
+      }
+
+      Adw.PreferencesGroup taking {
+        Adw.ButtonRow take_row {
+          title: _("Take over the selected values");
+          activated => $_onTake();
+
+          styles [
+            "suggested-action",
+          ]
+        }
+      }
+
+      Adw.PreferencesGroup notes {
+        title: _("To do by hand");
+      }
+
+      Adw.PreferencesGroup receipts {
+        title: _("Receipts");
+      }
+    };
+  };
+}

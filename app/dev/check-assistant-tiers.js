@@ -68,6 +68,7 @@ const NEVER_OFFERED = [
     'save_keystore_path',
     'save_mailbox_password',
     'set_shared_folder',
+    'fetch_prefilled_data',
     'send_tax_office_message',
     'settle_tax_office_message',
     'setup_eric',

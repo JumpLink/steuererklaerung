@@ -56,7 +56,12 @@ export interface EdsEnvelopeOptions {
      * `ElsterKontoabfrage` for a Steuerkonto query, which asks rather than declares;
      * `ElsterNachricht` for what is written to the tax office; `ElsterDatenabholung` to fetch data.
      */
-    verfahren: 'ElsterAnmeldung' | 'ElsterErklaerung' | 'ElsterKontoabfrage' | 'ElsterNachricht' | 'ElsterDatenabholung';
+    verfahren:
+        | 'ElsterAnmeldung'
+        | 'ElsterErklaerung'
+        | 'ElsterKontoabfrage'
+        | 'ElsterNachricht'
+        | 'ElsterDatenabholung';
     /** e.g. `UStVA`, `UStE`, `EUER`. */
     datenArt: string;
     /** e.g. `send-NoSig`. */

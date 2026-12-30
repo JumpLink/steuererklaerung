@@ -6,6 +6,7 @@ import GObject from '@girs/gobject-2.0';
 import { estJahr, saveEstJahr, type EstConfig, type EstJahr } from '../../data/settings.ts';
 import type { AppEntity } from '../../entities.ts';
 import { _, fmt } from '../../i18n.ts';
+import { BhGemeldeteDatenDialog } from '../gemeldete-daten-dialog.ts';
 import { Formular } from './formular.ts';
 import Template from './lohn-group.blp?template';
 import type { SettingsHost } from './settings-host.ts';
@@ -42,7 +43,12 @@ export class BhLohnGroup extends Adw.PreferencesGroup {
     declare private _profit_source: Adw.EntryRow;
     declare private _business: Adw.EntryRow;
 
-    constructor(settings: SettingsHost, entity: AppEntity, est: EstConfig, year: number) {
+    constructor(
+        private readonly settings: SettingsHost,
+        private readonly entity: AppEntity,
+        est: EstConfig,
+        private readonly year: number,
+    ) {
         super();
         this.set_title(fmt(_('Lohnsteuerbescheinigung {year}'), { year }));
         const jahr = estJahr(est, year);
@@ -60,6 +66,17 @@ export class BhLohnGroup extends Adw.PreferencesGroup {
         form.text(this._profit_source, jahr?.einkuenfte_gewerbe_quelle, (t) =>
             write({ einkuenfte_gewerbe_quelle: t || undefined }),
         );
+        // STEUER_APP_REPORTED=1 (dev/testing hook): the dialog with the reported data.
+        const wanted = process.env.STEUER_APP_REPORTED;
+        delete process.env.STEUER_APP_REPORTED;
+        if (wanted) this._onReported();
         form.text(this._business, jahr?.gewerbe_bezeichnung, (t) => write({ gewerbe_bezeichnung: t || undefined }));
+    }
+
+    private _onReported(): void {
+        const { settings, entity, year } = this;
+        void BhGemeldeteDatenDialog.open(this, entity.id, year, (patch) =>
+            settings.saveWith(() => saveEstJahr(entity, year, patch), { reload: true }),
+        );
     }
 }

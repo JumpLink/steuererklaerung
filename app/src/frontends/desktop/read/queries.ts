@@ -58,6 +58,7 @@ import {
     messageFilings,
     recentTaxOfficeMessages,
 } from '../../../core/presenters/tax-office-messages.ts';
+import { loadPrefilledData } from '../../../core/presenters/prefilled-data.ts';
 import { listOpenItems } from '../../../core/actions/fristen.ts';
 import { listSteuertermine } from '../../../core/actions/steuertermine.ts';
 import { validateSteuernummer } from '../../../core/actions/validate-steuernummer.ts';
@@ -382,6 +383,7 @@ export const queries = {
     paperlessUrl: local((entityId: string) => loadEntityDms(entityId).paperlessUrl),
     paperlessZuordnung: local(paperlessZuordnungForEntity),
     paymentCandidates: local(loadPaymentCandidates),
+    prefilledData: local(loadPrefilledData),
     privacyNotice: local(loadPrivacyNotice),
     projectTimeDraft: local(buildProjectTimeDraft),
     projektAnsicht: loadProjektAnsicht,

@@ -71,7 +71,11 @@ export function listPrefilledData(entityId: string, year: number): PrefilledData
     return {
         entityId,
         year,
-        fetchedAt: receipts.map((r) => r.fetchedAt).sort().at(-1) ?? null,
+        fetchedAt:
+            receipts
+                .map((r) => r.fetchedAt)
+                .sort()
+                .at(-1) ?? null,
         receipts: receipts.map(viewReceipt),
         ...proposePrefilled(receipts, est ? estJahr(est, year) : undefined),
     };
@@ -96,7 +100,7 @@ async function open(input: FetchPrefilledDataInput): Promise<Session> {
     if (!resolveEntityEst(input.entityId)) throw new Error(_('Only for a person with an income tax return.'));
     const { idNumber } = settings.sender;
     if (!idNumber) {
-        throw new Error(_('The tax ID (11 digits) is missing. Enter it in the settings under Personal details.'));
+        throw new Error(_('The tax ID (11 digits) is missing. Enter it in the settings under Person.'));
     }
     const thisYear = new Date().getFullYear();
     if (input.year < thisYear - PREFILLED_YEARS || input.year > thisYear) {
@@ -122,10 +126,9 @@ async function open(input: FetchPrefilledDataInput): Promise<Session> {
     }
     if (status.plugins.length > 0 && !status.plugins.includes(PREFILLED_PLUGIN)) {
         throw new Error(
-            fmt(
-                _('This ERiC has no plugin to fetch data ({plugin}). Choose a complete ERiC in the settings.'),
-                { plugin: PREFILLED_PLUGIN },
-            ),
+            fmt(_('This ERiC has no plugin to fetch data ({plugin}). Choose a complete ERiC in the settings.'), {
+                plugin: PREFILLED_PLUGIN,
+            }),
         );
     }
     const { herstellerId, datenLieferant } = settings;

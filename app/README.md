@@ -324,6 +324,17 @@ Belege nachreichen, eine Nachricht schreiben, mehr Zeit beantragen, Einspruch ei
 | `send_tax_office_message` | Senden, nur durch dich: `--mode test` ist die Probe, `--mode live --allowLive` geht ans Finanzamt und fragt nach der PIN |
 | `settle_tax_office_message` | Nach einem Abbruch festhalten, ob die Nachricht angekommen ist |
 
+#### Bei ELSTER gemeldete Daten
+
+In der App unter „Einstellungen“, Gruppe „Lohnsteuerbescheinigung“, Zeile „Aus gemeldeten Daten übernehmen …“.
+
+Arbeitgeber, Krankenkassen und Ämter melden der Steuerverwaltung Lohn, Lohnersatzleistungen, Beiträge und Renten („vorausgefüllte Steuererklärung“). Die App holt diese Belege für eines der letzten vier Jahre und schlägt vor, was davon in die Einkommensteuer-Angaben gehört. Übernommen wird nur, was du auswählst. Das Zertifikat muss mit der Steuer-ID der Person registriert sein.
+
+| Kommando | Zweck |
+|---|---|
+| `fetch_prefilled_data` | Belege eines Jahres holen, nur durch dich und mit PIN; es wird nichts eingereicht |
+| `list_prefilled_data` | geholte Belege und die Werte, die von deinen Angaben abweichen |
+
 ### Fristen und Einreichungen
 
 **`fristen`** — die „Was ist als Nächstes zu tun?"-Übersicht in drei Schichten: **Offene Posten**

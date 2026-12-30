@@ -63,11 +63,11 @@ function amount(root: unknown, ...path: string[]): number | null {
 /** Who it is about: the person knows, and it is theirs. */
 const PERSON = ['Allgemein', 'LeistungsEmpfaenger', 'BetroffenePerson', 'NatPerson', 'WeiterePerson', 'Ehegatte'];
 /** The year is above the list, and the rest says nothing to a person. */
-const TECHNICAL = [
-    ...['Eingangsdatum', 'EinwilligDat', 'Jahr', 'Meldejahr', 'Zuflussjahr', 'Waehrung', 'Ordnungsmerkmal'],
-    ...['Anbieternummer', 'InstitutsSchluessel', 'BLZ', 'BIC', 'SozialversicherungsNr', 'MitgliedsNr', 'Konfession'],
-    ...['Ehegkonfession', 'MerkmalGesBeiEinw', 'MerkmalBeitragArt', 'MerkmalBeiTrag'],
-];
+const TECHNICAL = (
+    'Eingangsdatum EinwilligDat Jahr Meldejahr Zuflussjahr Waehrung Ordnungsmerkmal Anbieternummer ' +
+    'InstitutsSchluessel BLZ BIC SozialversicherungsNr MitgliedsNr Konfession Ehegkonfession ' +
+    'MerkmalGesBeiEinw MerkmalBeitragArt MerkmalBeiTrag'
+).split(' ');
 const ISSUERS = [
     ['ArbGName'],
     ['Leistung', 'LeistungsPflichtiger', 'Name'],
@@ -183,11 +183,11 @@ export interface PrefilledProposals {
 }
 
 /** Fields of a wage statement that stand somewhere else in the return, or change what the others mean. */
-const NOT_TAKEN = [
-    ...['VBez', 'ErmStVBezMKalJahr', 'ErmStBetrMKalJahr', 'KurzArbGeld', 'LeistungenProgVorbeh', 'StFreiArbLohnDBA'],
-    ...['StFreiArbLohnATE', 'ArbgAnteilBerufsVers', 'ArbnAnteilBerufsVers', 'StFreiPrKrankVers', 'BeitrPrKrankVers'],
-    ...['StFreiArbgLeistg', 'PauschArbgLeistg', 'StFreiVerpfleg', 'StFreiDopHaushalt', 'EhegKiSteuer'],
-];
+const NOT_TAKEN = (
+    'VBez ErmStVBezMKalJahr ErmStBetrMKalJahr KurzArbGeld LeistungenProgVorbeh StFreiArbLohnDBA ' +
+    'StFreiArbLohnATE ArbgAnteilBerufsVers ArbnAnteilBerufsVers StFreiPrKrankVers BeitrPrKrankVers ' +
+    'StFreiArbgLeistg PauschArbgLeistg StFreiVerpfleg StFreiDopHaushalt EhegKiSteuer'
+).split(' ');
 
 const REASON = 'Besteuerungsgrund';
 
@@ -288,7 +288,10 @@ export function proposePrefilled(
     return { proposals, notes };
 }
 
-/** The proposals a person picked, as the change of the year they are saved with. */
+/**
+ * The proposals a person picked, as the change of the year they are saved with. A year needs its gross wages,
+ * so without an entry they have to be among the picked ones.
+ */
 export function patchFromProposals(
     proposals: readonly PrefilledProposal[],
     year: EstJahr | undefined,
@@ -296,6 +299,9 @@ export function patchFromProposals(
     const pick = (fields: readonly PrefilledField[]) =>
         Object.fromEntries(proposals.filter((p) => fields.includes(p.field)).map((p) => [p.field, p.proposed]));
     const patch: Record<string, unknown> = pick(WAGE_FIELDS);
+    if (!year && patch.bruttoarbeitslohn === undefined) {
+        throw new Error(_('There is no entry for this year yet. Enter the gross wages first, or take them over too.'));
+    }
     const vorsorge = pick(VORSORGE_FIELDS);
     const lohnersatz = pick(BENEFIT_FIELDS);
     if (Object.keys(vorsorge).length > 0) patch.vorsorge = vorsorge;

@@ -6,11 +6,7 @@ import { join } from 'node:path';
 
 import { acknowledgePrivacy } from '../../../src/core/actions/elster/privacy-ack.ts';
 import type { EricStatus } from '../../../src/core/actions/elster/eric-status.ts';
-import {
-    fetchPrefilledData,
-    listPrefilledData,
-    prefilledEricDeps,
-} from '../../../src/core/actions/prefilled-data.ts';
+import { fetchPrefilledData, listPrefilledData, prefilledEricDeps } from '../../../src/core/actions/prefilled-data.ts';
 import { CATALOG } from '../../../src/core/commands/catalog/index.ts';
 import { type FixtureEntity, writeManifestFixture } from '../../helpers/manifest-fixture.ts';
 import { benefits, listingAnswer, pickupAnswer, wageStatement } from '../../helpers/prefilled-fixture.ts';
@@ -61,7 +57,8 @@ export default async () => {
         };
         const answerTo = (xml: string): string => {
             const ids = [...xml.matchAll(/<Abholung id="([^"]+)"/g)].map((m) => m[1]);
-            if (ids.length > 0) return pickupAnswer(Object.fromEntries(ids.map((id) => [id, there[id].xml && `b64:${id}`])));
+            if (ids.length > 0)
+                return pickupAnswer(Object.fromEntries(ids.map((id) => [id, there[id].xml && `b64:${id}`])));
             return listingAnswer(...Object.entries(there).map(([id, r]) => ({ id, ...r })));
         };
 

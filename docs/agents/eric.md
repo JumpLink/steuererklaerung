@@ -58,6 +58,31 @@ the files are kept with what ELSTER answered.
 - **What was checked:** the XML of 144 sample messages (every kind, tax and sender) against the schemas of ERiC
   44.3.6.0. Not yet: the plugins of the real ERiC and a test transmission; both need the owner.
 
+## Data others reported (#65)
+
+Employers, insurers and agencies report wages, benefits and contributions to the tax administration, and ELSTER
+hands them out for the last four years (vorausgefüllte Steuererklärung): Verfahren `ElsterDatenabholung`, DatenArt
+`ElsterVaStDaten`, plugin `checkElsterDatenabholung`.
+
+- **Two calls:** ELSTER lists the receipts of a year, then hands out those asked for by id, at most 100 per call. A
+  receipt comes encrypted; `decodeData` of `packages/eric` (`EricDekodiereDaten`) opens it with the certificate. Some
+  come in ISO-8859-15, so both bindings convert them.
+- **Without a test mark:** with one, ELSTER looks into its test accounts, where the person does not exist. The call
+  submits nothing and can be repeated; there is nothing to confirm.
+- **Certificate:** one that was registered with the tax ID of the person. The income tax settings have none, so the
+  one of the only business the person runs alone is offered.
+- **Kept** in the ledger (`prefilled_receipts`). ELSTER names a hash per receipt, so an unchanged one is not fetched
+  again, and one that ELSTER no longer lists is dropped. Receipts that only say who the person is
+  (`VaSt_Pers1` to `VaSt_Pers3`: address, bank account, religion, tax number) are never fetched.
+- **Taken over** is only what the person picks, through `save_est_jahr`. `core/elster/prefilled-receipt.ts` proposes the
+  wage statement and the benefits, where one field there is one field here. Two jobs with tax class I to V are added
+  up; with class VI, or with a tax-free subsidy to the health insurance, it says so and proposes nothing. The other
+  receipts are shown.
+- **In the window:** settings of the person, wage statement, "Take from reported data…"
+  (`gemeldete-daten-dialog.ts`). From a copy of the books the main device asks ELSTER.
+- **In code:** `core/elster/prefilled-xml.ts` (the calls), `core/actions/prefilled-data.ts` (the way). The schemas and
+  the field lists are in the ERiC documentation under `Datenarten/ElsterDatenabholung`.
+
 ## Flathub build: user-provided ERiC in the sandbox (#172)
 
 The Flathub build ships no ERiC and no Hersteller-ID (licence § 4). It does ship our GJS binding

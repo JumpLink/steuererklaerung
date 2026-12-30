@@ -51,7 +51,9 @@ export default async () => {
             const line = (label: string) => view.lines.find((l) => l.label === label)?.value;
             expect(line('Gross wages')).toBe('42.000,50 €');
             expect(line('Until')).toBe('31.12.');
-            expect(JSON.stringify(view).includes('11111111111') || JSON.stringify(view).includes('Musterfrau')).toBe(false);
+            expect(JSON.stringify(view).includes('11111111111') || JSON.stringify(view).includes('Musterfrau')).toBe(
+                false,
+            );
         });
 
         await it('shows what an insurer reported with its months, also a kind it does not know', async () => {
@@ -98,7 +100,10 @@ export default async () => {
         });
 
         await it('adds up several statements and takes the last tax class of the year', async () => {
-            const both = [wages({ since: '0107', taxClass: '3', gross: '1000.25' }), wages({ since: '1502', taxClass: '1' })];
+            const both = [
+                wages({ since: '0107', taxClass: '3', gross: '1000.25' }),
+                wages({ since: '1502', taxClass: '1' }),
+            ];
             const found = values(both);
             expect([found.bruttoarbeitslohn, found.steuerklasse, found.lohnsteuer]).toStrictEqual([43000.75, 3, 12200]);
         });
@@ -148,7 +153,12 @@ export default async () => {
         await it('writes only what was picked', async () => {
             const { proposals } = proposePrefilled([wages()], undefined);
             const picked = proposals.filter((p) => ['lohnsteuer', 'kv_basis'].includes(p.field));
-            expect(patchFromProposals(picked, undefined)).toStrictEqual({ lohnsteuer: 6100, vorsorge: { kv_basis: 3591 } });
+            expect(patchFromProposals(picked, year())).toStrictEqual({
+                lohnsteuer: 6100,
+                vorsorge: { kv_basis: 3591 },
+            });
+            // A year without its gross wages cannot be kept.
+            expect(() => patchFromProposals(picked, undefined)).toThrow('gross wages');
         });
     });
 };

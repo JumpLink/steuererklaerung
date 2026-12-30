@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eu.jumplink.Steuererklaerung\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/steuererklaerung/issues\n"
-"POT-Creation-Date: 2026-12-30 11:31+0100\n"
+"POT-Creation-Date: 2026-12-30 11:49+0100\n"
 "PO-Revision-Date: 2026-10-09 19:00+0200\n"
 "Last-Translator: Steuererklärung contributors\n"
 "Language-Team: German\n"
@@ -1406,8 +1406,8 @@ msgstr ""
 "Hersteller-ID im Entwicklerbereich von elster.de beantragen, in den "
 "Einstellungen hinterlegen und den Snapshot neu erfassen."
 
-#: src/core/actions/elster/submit.ts:262
-#: src/core/actions/tax-office-messages.ts:392
+#: src/core/actions/elster/submit.ts:262 src/core/actions/prefilled-data.ts:114
+#: src/core/actions/tax-office-messages.ts:395
 msgid ""
 "The privacy notice of the tax administration has not been confirmed yet — "
 "read and confirm it first (the app shows it before sending; in the terminal: "
@@ -1486,7 +1486,7 @@ msgstr ""
 "aber nicht als Berichtigung."
 
 #: src/core/actions/elster/submit.ts:327
-#: src/core/actions/tax-office-messages.ts:396
+#: src/core/actions/tax-office-messages.ts:399
 msgid "A live submission requires the explicit confirmation (allowLive)."
 msgstr "Echt-Versand erfordert die ausdrückliche Bestätigung (allowLive)."
 
@@ -1503,7 +1503,8 @@ msgstr ""
 "validieren."
 
 #: src/core/actions/elster/submit.ts:495 src/core/actions/elster/submit.ts:583
-#: src/core/actions/tax-office-messages.ts:310
+#: src/core/actions/prefilled-data.ts:125
+#: src/core/actions/tax-office-messages.ts:313
 msgid ""
 "ERiC library not available — install/import the system library (see the "
 "accounts view)."
@@ -1515,15 +1516,16 @@ msgstr ""
 msgid "ERiC library not available."
 msgstr "ERiC-Bibliothek nicht verfügbar."
 
-#: src/core/actions/elster/submit.ts:513
-#: src/core/actions/tax-office-messages.ts:364
-#: src/core/actions/tax-office-messages.ts:421
+#: src/core/actions/elster/submit.ts:513 src/core/actions/prefilled-data.ts:150
+#: src/core/actions/tax-office-messages.ts:367
+#: src/core/actions/tax-office-messages.ts:424
 msgid "ERiC validation failed: {error}"
 msgstr "ERiC-Validierung fehlgeschlagen: {error}"
 
-#: src/core/actions/elster/submit.ts:514
-#: src/core/actions/tax-office-messages.ts:364
-#: src/core/actions/tax-office-messages.ts:421
+#: src/core/actions/elster/submit.ts:514 src/core/actions/prefilled-data.ts:151
+#: src/core/actions/prefilled-data.ts:164
+#: src/core/actions/tax-office-messages.ts:367
+#: src/core/actions/tax-office-messages.ts:424
 msgid "(no error text)"
 msgstr "(kein Fehlertext)"
 
@@ -1539,8 +1541,8 @@ msgstr ""
 msgid "ERiC not available."
 msgstr "ERiC nicht verfügbar."
 
-#: src/core/actions/elster/submit.ts:598
-#: src/core/actions/tax-office-messages.ts:429
+#: src/core/actions/elster/submit.ts:598 src/core/actions/prefilled-data.ts:120
+#: src/core/actions/tax-office-messages.ts:432
 msgid ""
 "No certificate path (.pfx) configured — store it in the settings or pass it "
 "in."
@@ -1565,7 +1567,7 @@ msgid "Live submission successful. Transferticket: {ticket}"
 msgstr "Echt-Versand erfolgreich. Transferticket: {ticket}"
 
 #: src/core/actions/elster/submit.ts:699 src/core/actions/projects.ts:149
-#: src/core/actions/tax-office-messages.ts:488
+#: src/core/actions/tax-office-messages.ts:491
 msgid "(none)"
 msgstr "(keine)"
 
@@ -1589,7 +1591,7 @@ msgstr ""
 "bleibt, bitte manuell prüfen."
 
 #: src/core/actions/elster/submit.ts:731
-#: src/core/actions/tax-office-messages.ts:460
+#: src/core/actions/tax-office-messages.ts:463
 msgid "ERiC refused the submission (code {code}): {error}"
 msgstr "Versand von ERiC abgelehnt (Code {code}): {error}"
 
@@ -2134,7 +2136,7 @@ msgstr ""
 "Abgabe erfassen."
 
 #: src/core/actions/filing-events.ts:98
-#: src/core/actions/tax-office-messages.ts:218
+#: src/core/actions/tax-office-messages.ts:221
 msgid "There is no filing event “{id}”."
 msgstr "Zu einer Erklärung gibt es keinen Eintrag „{id}“."
 
@@ -2356,6 +2358,45 @@ msgstr ""
 msgid "The name is required."
 msgstr "Der Name ist erforderlich."
 
+#: src/core/actions/prefilled-data.ts:100
+msgid "Only for a person with an income tax return."
+msgstr "Nur für eine Person mit Einkommensteuererklärung."
+
+#: src/core/actions/prefilled-data.ts:103
+msgid ""
+"The tax ID (11 digits) is missing. Enter it in the settings under Person."
+msgstr "Die Steuer-ID (11 Ziffern) fehlt. Trage sie in den Einstellungen unter „Person“ ein."
+
+#: src/core/actions/prefilled-data.ts:108
+msgid "ELSTER has these data for the last {count} years only."
+msgstr "ELSTER hält diese Daten nur für die letzten {count} Jahre bereit."
+
+#: src/core/actions/prefilled-data.ts:129
+msgid ""
+"This ERiC has no plugin to fetch data ({plugin}). Choose a complete ERiC in "
+"the settings."
+msgstr ""
+"Diesem ERiC fehlt das Plugin zum Abholen von Daten ({plugin}). Wähle in den "
+"Einstellungen ein vollständiges ERiC."
+
+#: src/core/actions/prefilled-data.ts:145
+#: src/core/actions/tax-office-messages.ts:418
+msgid "There is no ELSTER Hersteller-ID. Enter one in the settings."
+msgstr ""
+"Es fehlt die Hersteller-ID von ELSTER. Trag sie in den Einstellungen ein."
+
+#: src/core/actions/prefilled-data.ts:162
+msgid ""
+"ELSTER did not hand out the data (code {code}): {error}\n"
+"The certificate has to be registered with the tax ID of this person."
+msgstr ""
+"ELSTER hat die Daten nicht herausgegeben (Code {code}): {error}\n"
+"Das Zertifikat muss mit der Steuer-ID dieser Person registriert sein."
+
+#: src/core/actions/prefilled-data.ts:207
+msgid "ELSTER named {count} more that could not be fetched."
+msgstr "ELSTER hat {count} weitere genannt, die sich nicht abholen ließen."
+
 #: src/core/actions/projects.ts:119
 msgid "There is no contact “{id}” for {entity} (see `list_contacts`)."
 msgstr "Kontakt „{id}“ gibt es für {entity} nicht (siehe `list_contacts`)."
@@ -2561,7 +2602,7 @@ msgstr ""
 "Dokument {id} hat keine qonto_transaction_id. Gib qontoTransactionId von "
 "Hand an oder ordne die Transaktion zuerst zu."
 
-#: src/core/actions/tax-office-messages.ts:102
+#: src/core/actions/tax-office-messages.ts:103
 msgid ""
 "The objection period ended on {date}. After that an objection only counts if "
 "you missed it through no fault of your own (§ 110 AO) — say so in the "
@@ -2571,12 +2612,12 @@ msgstr ""
 "du sie ohne eigenes Verschulden verpasst hast (§ 110 AO). Schreib das in die "
 "Begründung."
 
-#: src/core/actions/tax-office-messages.ts:109
+#: src/core/actions/tax-office-messages.ts:110
 msgid "The objection has to arrive by {date}. Check the date in the notice."
 msgstr ""
 "Der Einspruch muss bis zum {date} eingehen. Prüfe das Datum im Bescheid."
 
-#: src/core/actions/tax-office-messages.ts:116
+#: src/core/actions/tax-office-messages.ts:119
 msgid ""
 "Suspending payment needs reasons (§ 361 AO). If the objection fails, the "
 "suspended amount costs interest (§ 237 AO)."
@@ -2584,7 +2625,7 @@ msgstr ""
 "Die Aussetzung der Vollziehung braucht eine Begründung (§ 361 AO). Bleibt "
 "der Einspruch erfolglos, kostet der ausgesetzte Betrag Zinsen (§ 237 AO)."
 
-#: src/core/actions/tax-office-messages.ts:121
+#: src/core/actions/tax-office-messages.ts:124
 msgid ""
 "The objection is withdrawn completely. It can only be lodged again while the "
 "period runs."
@@ -2592,13 +2633,13 @@ msgstr ""
 "Der Einspruch wird vollständig zurückgenommen. Neu einlegen kannst du ihn "
 "nur, solange die Frist läuft."
 
-#: src/core/actions/tax-office-messages.ts:124
+#: src/core/actions/tax-office-messages.ts:127
 msgid "A person decides about it, which takes longer than the automatic check."
 msgstr ""
 "Darüber entscheidet ein Mensch. Das dauert länger als die automatische "
 "Prüfung."
 
-#: src/core/actions/tax-office-messages.ts:129
+#: src/core/actions/tax-office-messages.ts:132
 msgid ""
 "A request or an objection belongs in the text, not in a file: a file can be "
 "deleted by the virus check."
@@ -2606,30 +2647,30 @@ msgstr ""
 "Ein Antrag oder ein Einspruch gehört in den Text, nicht in eine Datei: Die "
 "Virenprüfung kann eine Datei löschen."
 
-#: src/core/actions/tax-office-messages.ts:160
-#: src/core/actions/tax-office-messages.ts:214
+#: src/core/actions/tax-office-messages.ts:163
+#: src/core/actions/tax-office-messages.ts:217
 #: src/frontends/desktop/views/nachricht-dialog.ts:116
 msgid "There is no message “{id}”."
 msgstr "Es gibt keine Nachricht „{id}“."
 
-#: src/core/actions/tax-office-messages.ts:193
+#: src/core/actions/tax-office-messages.ts:196
 msgid "The document “{ref}” was not found."
 msgstr "Das Dokument „{ref}“ wurde nicht gefunden."
 
-#: src/core/actions/tax-office-messages.ts:215
+#: src/core/actions/tax-office-messages.ts:218
 msgid "A message that was sent cannot be changed."
 msgstr "Eine gesendete Nachricht lässt sich nicht ändern."
 
-#: src/core/actions/tax-office-messages.ts:260
+#: src/core/actions/tax-office-messages.ts:263
 msgid "A message that was sent is kept."
 msgstr "Eine gesendete Nachricht wird aufbewahrt."
 
-#: src/core/actions/tax-office-messages.ts:297
+#: src/core/actions/tax-office-messages.ts:300
 msgid "“{name}” has changed since it was attached. Attach it again."
 msgstr ""
 "„{name}“ hat sich seit dem Anhängen geändert. Häng die Datei noch einmal an."
 
-#: src/core/actions/tax-office-messages.ts:317
+#: src/core/actions/tax-office-messages.ts:320
 msgid ""
 "This ERiC has no plugin for messages to the tax office ({plugin}). Choose a "
 "complete ERiC in the settings."
@@ -2637,16 +2678,16 @@ msgstr ""
 "Diesem ERiC fehlt das Plugin für Nachrichten ans Finanzamt ({plugin}). Wähle "
 "in den Einstellungen ein vollständiges ERiC."
 
-#: src/core/actions/tax-office-messages.ts:356
-#: src/core/actions/tax-office-messages.ts:389
+#: src/core/actions/tax-office-messages.ts:359
+#: src/core/actions/tax-office-messages.ts:392
 msgid "This message was sent already."
 msgstr "Diese Nachricht wurde schon gesendet."
 
-#: src/core/actions/tax-office-messages.ts:368
+#: src/core/actions/tax-office-messages.ts:371
 msgid "ELSTER would take this message."
 msgstr "ELSTER würde diese Nachricht annehmen."
 
-#: src/core/actions/tax-office-messages.ts:387
+#: src/core/actions/tax-office-messages.ts:390
 msgid ""
 "The last attempt did not finish. Look in Mein ELSTER whether it arrived, "
 "then settle it here."
@@ -2654,23 +2695,18 @@ msgstr ""
 "Der letzte Versuch wurde nicht fertig. Sieh in Mein ELSTER nach, ob die "
 "Nachricht angekommen ist, und kläre es dann hier."
 
-#: src/core/actions/tax-office-messages.ts:398
+#: src/core/actions/tax-office-messages.ts:401
 msgid ""
 "The message has changed since you read it. Read it again before you send it."
 msgstr ""
 "Die Nachricht hat sich geändert, seit du sie gelesen hast. Lies sie noch "
 "einmal, bevor du sie sendest."
 
-#: src/core/actions/tax-office-messages.ts:415
-msgid "There is no ELSTER Hersteller-ID. Enter one in the settings."
-msgstr ""
-"Es fehlt die Hersteller-ID von ELSTER. Trag sie in den Einstellungen ein."
-
-#: src/core/actions/tax-office-messages.ts:445
+#: src/core/actions/tax-office-messages.ts:448
 msgid "Sending failed: {error}"
 msgstr "Das Senden ist fehlgeschlagen: {error}"
 
-#: src/core/actions/tax-office-messages.ts:456
+#: src/core/actions/tax-office-messages.ts:459
 msgid ""
 "The transfer broke off (code {code}), and it is not clear whether the "
 "message arrived. Look in Mein ELSTER, then settle it here."
@@ -2678,7 +2714,7 @@ msgstr ""
 "Die Übertragung brach ab (Code {code}), und es ist unklar, ob die Nachricht "
 "angekommen ist. Sieh in Mein ELSTER nach und kläre es dann hier."
 
-#: src/core/actions/tax-office-messages.ts:467
+#: src/core/actions/tax-office-messages.ts:470
 msgid ""
 "The test went through. ELSTER throws it away, nothing has reached the tax "
 "office."
@@ -2686,19 +2722,19 @@ msgstr ""
 "Der Test hat geklappt. ELSTER verwirft ihn, beim Finanzamt ist nichts "
 "angekommen."
 
-#: src/core/actions/tax-office-messages.ts:488
+#: src/core/actions/tax-office-messages.ts:491
 msgid "Sent to the tax office. Transferticket: {ticket}"
 msgstr "Ans Finanzamt gesendet. Transferticket: {ticket}"
 
-#: src/core/actions/tax-office-messages.ts:507
+#: src/core/actions/tax-office-messages.ts:510
 msgid "The filing could not be updated: {error}"
 msgstr "Die Erklärung ließ sich nicht aktualisieren: {error}"
 
-#: src/core/actions/tax-office-messages.ts:518
+#: src/core/actions/tax-office-messages.ts:521
 msgid "Nothing is open about this message."
 msgstr "Zu dieser Nachricht ist nichts offen."
 
-#: src/core/actions/tax-office-messages.ts:530
+#: src/core/actions/tax-office-messages.ts:533
 msgid "The message is a draft again and can be sent."
 msgstr "Die Nachricht ist wieder ein Entwurf und kann gesendet werden."
 
@@ -2710,11 +2746,11 @@ msgstr ""
 "Es ist nicht klar, wem „{name}“ gehört. Die Nachricht musst du in Mein "
 "ELSTER senden."
 
-#: src/core/actions/tax-office-sender.ts:59
+#: src/core/actions/tax-office-sender.ts:81
 msgid "There is no “{id}” in this workspace."
 msgstr "„{id}“ gibt es in diesem Arbeitsbereich nicht."
 
-#: src/core/actions/tax-office-sender.ts:70
+#: src/core/actions/tax-office-sender.ts:93
 msgid "“{name}” has no ELSTER settings, so it cannot write to the tax office."
 msgstr ""
 "„{name}“ hat keine ELSTER-Einstellungen und kann deshalb nicht ans Finanzamt "
@@ -4876,6 +4912,368 @@ msgstr ""
 "den Bruttobetrag; ausgenommen: Teilzahlungen sowie Anzahlung + Rest "
 "({part}), später erstattet ({refunded}), Serien wie Abos ({series}), "
 "bestätigte laufende Kosten ({recurring})"
+
+#: src/core/elster/prefilled-label.ts:8
+msgid "Wage statement"
+msgstr "Lohnsteuerbescheinigung"
+
+#: src/core/elster/prefilled-label.ts:9
+msgid "Benefits that replace wages"
+msgstr "Lohnersatzleistungen"
+
+#: src/core/elster/prefilled-label.ts:10
+msgid "Health and nursing care insurance"
+msgstr "Kranken- und Pflegeversicherung"
+
+#: src/core/elster/prefilled-label.ts:11
+msgid "Pension"
+msgstr "Rente"
+
+#: src/core/elster/prefilled-label.ts:12
+msgid "Riester pension contributions"
+msgstr "Beiträge zur Riester-Rente"
+
+#: src/core/elster/prefilled-label.ts:13
+msgid "Basic pension contributions"
+msgstr "Beiträge zur Basisrente"
+
+#: src/core/elster/prefilled-label.ts:14
+msgid "Capital-forming benefits"
+msgstr "Vermögenswirksame Leistungen"
+
+#: src/core/elster/prefilled-label.ts:15
+msgid "Exemption order at a bank"
+msgstr "Freistellungsauftrag"
+
+#: src/core/elster/prefilled-label.ts:16
+msgid "Subsidies to insurance contributions"
+msgstr "Zuschüsse zu Vorsorgebeiträgen"
+
+#: src/core/elster/prefilled-label.ts:17 src/core/elster/prefilled-label.ts:79
+msgid "Degree of disability"
+msgstr "Grad der Behinderung"
+
+#: src/core/elster/prefilled-label.ts:25 src/core/elster/prefilled-label.ts:26
+#: src/core/elster/prefilled-label.ts:27
+msgid "From"
+msgstr "Von"
+
+#: src/core/elster/prefilled-label.ts:28 src/core/elster/prefilled-label.ts:29
+msgid "Until"
+msgstr "Bis"
+
+#: src/core/elster/prefilled-label.ts:30
+msgid "Valid from"
+msgstr "Gültig ab"
+
+#: src/core/elster/prefilled-label.ts:31
+#: src/frontends/desktop/views/einstellungen/lohn-group.blp:24
+msgid "Tax class"
+msgstr "Steuerklasse"
+
+#: src/core/elster/prefilled-label.ts:32
+msgid "Factor"
+msgstr "Faktor"
+
+#
+#: src/core/elster/prefilled-label.ts:33
+msgid "Tax-free allowance"
+msgstr "Steuerfreibetrag"
+
+#: src/core/elster/prefilled-label.ts:34
+msgid "Added amount"
+msgstr "Hinzurechnungsbetrag"
+
+#: src/core/elster/prefilled-label.ts:35
+msgid "Without an end"
+msgstr "Unbefristet"
+
+#: src/core/elster/prefilled-label.ts:37
+msgid "Number of periods without wages (U)"
+msgstr "Anzahl „U“"
+
+#: src/core/elster/prefilled-label.ts:38
+msgid "Capital letters"
+msgstr "Großbuchstaben"
+
+#: src/core/elster/prefilled-label.ts:39
+msgid "Gross wages"
+msgstr "Bruttoarbeitslohn"
+
+#: src/core/elster/prefilled-label.ts:40
+msgid "Wage tax"
+msgstr "Lohnsteuer"
+
+#: src/core/elster/prefilled-label.ts:41
+msgid "Solidarity surcharge"
+msgstr "Solidaritätszuschlag"
+
+#: src/core/elster/prefilled-label.ts:42
+msgid "Church tax"
+msgstr "Kirchensteuer"
+
+#: src/core/elster/prefilled-label.ts:43
+msgid "Church tax of the spouse"
+msgstr "Kirchensteuer für den Ehegatten"
+
+#: src/core/elster/prefilled-label.ts:44
+msgid "Wages for several years"
+msgstr "Arbeitslohn für mehrere Jahre"
+
+#: src/core/elster/prefilled-label.ts:45
+msgid "Pension payments for several years"
+msgstr "Versorgungsbezüge für mehrere Jahre"
+
+#: src/core/elster/prefilled-label.ts:46
+msgid "Pension payments from an employer"
+msgstr "Versorgungsbezüge"
+
+#: src/core/elster/prefilled-label.ts:47
+msgid "Short-time work and similar benefits"
+msgstr "Kurzarbeitergeld und ähnliche Leistungen"
+
+#: src/core/elster/prefilled-label.ts:48
+msgid "Benefits that raise the tax rate"
+msgstr "Leistungen mit Progressionsvorbehalt"
+
+#: src/core/elster/prefilled-label.ts:49
+msgid "Tax-free wages under a tax treaty"
+msgstr "Steuerfreier Arbeitslohn nach Doppelbesteuerungsabkommen"
+
+#: src/core/elster/prefilled-label.ts:50
+msgid "Tax-free wages for work abroad"
+msgstr "Steuerfreier Arbeitslohn nach Auslandstätigkeitserlass"
+
+#: src/core/elster/prefilled-label.ts:51
+msgid "Pension insurance, employer"
+msgstr "Rentenversicherung, Arbeitgeber"
+
+#: src/core/elster/prefilled-label.ts:52
+msgid "Pension insurance, employee"
+msgstr "Rentenversicherung, Arbeitnehmer"
+
+#: src/core/elster/prefilled-label.ts:53
+msgid "Pension scheme of a profession, employer"
+msgstr "Berufsständische Versorgung, Arbeitgeber"
+
+#: src/core/elster/prefilled-label.ts:54
+msgid "Pension scheme of a profession, employee"
+msgstr "Berufsständische Versorgung, Arbeitnehmer"
+
+#: src/core/elster/prefilled-label.ts:55
+msgid "Tax-free subsidy to statutory health insurance"
+msgstr "Steuerfreier Zuschuss zur gesetzlichen Krankenversicherung"
+
+#: src/core/elster/prefilled-label.ts:56
+msgid "Tax-free subsidy to private health insurance"
+msgstr "Steuerfreier Zuschuss zur privaten Krankenversicherung"
+
+#: src/core/elster/prefilled-label.ts:57
+msgid "Tax-free subsidy to nursing care insurance"
+msgstr "Steuerfreier Zuschuss zur Pflegeversicherung"
+
+#: src/core/elster/prefilled-label.ts:58
+msgid "Health insurance, employee"
+msgstr "Krankenversicherung, Arbeitnehmer"
+
+#: src/core/elster/prefilled-label.ts:59
+msgid "Nursing care insurance, employee"
+msgstr "Pflegeversicherung, Arbeitnehmer"
+
+#: src/core/elster/prefilled-label.ts:60
+msgid "Unemployment insurance, employee"
+msgstr "Arbeitslosenversicherung, Arbeitnehmer"
+
+#: src/core/elster/prefilled-label.ts:61
+msgid "Contributions to private health insurance"
+msgstr "Beiträge zur privaten Krankenversicherung"
+
+#: src/core/elster/prefilled-label.ts:62
+msgid "Winter employment levy, employee"
+msgstr "Winterbeschäftigungs-Umlage, Arbeitnehmer"
+
+#: src/core/elster/prefilled-label.ts:63
+msgid "Supplementary pension, employer"
+msgstr "Zusatzversorgung, Arbeitgeber"
+
+#: src/core/elster/prefilled-label.ts:64
+msgid "Supplementary pension, employee"
+msgstr "Zusatzversorgung, Arbeitnehmer"
+
+#: src/core/elster/prefilled-label.ts:65
+msgid "Working days"
+msgstr "Arbeitstage"
+
+#: src/core/elster/prefilled-label.ts:66
+msgid "Tax-free travel to work from the employer"
+msgstr "Steuerfreie Arbeitgeberleistungen für den Arbeitsweg"
+
+#: src/core/elster/prefilled-label.ts:67
+msgid "Travel to work taxed at a flat rate"
+msgstr "Pauschal besteuerte Arbeitgeberleistungen für den Arbeitsweg"
+
+#: src/core/elster/prefilled-label.ts:68
+msgid "Tax-free travel from the employer"
+msgstr "Steuerfreie Fahrten durch den Arbeitgeber"
+
+#: src/core/elster/prefilled-label.ts:69
+msgid "Tax-free meals on business trips"
+msgstr "Steuerfreie Verpflegung bei Auswärtstätigkeit"
+
+#: src/core/elster/prefilled-label.ts:70
+msgid "Tax-free second household"
+msgstr "Steuerfreie doppelte Haushaltsführung"
+
+#: src/core/elster/prefilled-label.ts:72 src/core/elster/prefilled-label.ts:73
+#: src/core/elster/prefilled-label.ts:74
+#: src/frontends/desktop/views/aufteilen-dialog.blp:46
+#: src/frontends/desktop/views/buchung-detail-inhalt.blp:37
+#: src/frontends/desktop/views/rechnung-detail-dialog.blp:74
+msgid "Amount"
+msgstr "Betrag"
+
+#: src/core/elster/prefilled-label.ts:75
+#: src/frontends/desktop/views/vertrag-detail-dialog.blp:7
+#: src/frontends/desktop/views/vertrag-detail-dialog.blp:35
+#: src/frontends/desktop/views/vertrag-form-dialog.blp:20
+msgid "Contract"
+msgstr "Vertrag"
+
+#: src/core/elster/prefilled-label.ts:76
+msgid "Certification"
+msgstr "Zertifizierungsnummer"
+
+#: src/core/elster/prefilled-label.ts:77
+msgid "Pension adjustment"
+msgstr "Rentenanpassungsbetrag"
+
+#: src/core/elster/prefilled-label.ts:78
+msgid "End of the holding period"
+msgstr "Ende der Sperrfrist"
+
+#: src/core/elster/prefilled-label.ts:87
+msgid "Health insurance, basic cover without sick pay"
+msgstr "Krankenversicherung, Basisabsicherung ohne Krankengeld"
+
+#: src/core/elster/prefilled-label.ts:88
+msgid "Health insurance, basic cover with sick pay"
+msgstr "Krankenversicherung, Basisabsicherung mit Krankengeld"
+
+#: src/core/elster/prefilled-label.ts:89
+msgid "Nursing care insurance"
+msgstr "Pflegeversicherung"
+
+#: src/core/elster/prefilled-label.ts:90
+msgid "Refunded: health insurance without sick pay"
+msgstr "Erstattet: Krankenversicherung ohne Krankengeld"
+
+#: src/core/elster/prefilled-label.ts:91
+msgid "Refunded: health insurance with sick pay"
+msgstr "Erstattet: Krankenversicherung mit Krankengeld"
+
+#: src/core/elster/prefilled-label.ts:92
+msgid "Refunded: nursing care insurance"
+msgstr "Erstattet: Pflegeversicherung"
+
+#: src/core/elster/prefilled-label.ts:93
+msgid "Health insurance in total, with additional cover"
+msgstr "Krankenversicherung insgesamt, mit Wahlleistungen"
+
+#: src/core/elster/prefilled-label.ts:94
+msgid "Refunded: health insurance in total"
+msgstr "Erstattet: Krankenversicherung insgesamt"
+
+#: src/core/elster/prefilled-label.ts:95
+msgid "Nursing care insurance in total, with additional cover"
+msgstr "Pflegeversicherung insgesamt, mit Zusatzversicherung"
+
+#: src/core/elster/prefilled-label.ts:96
+msgid "Refunded: nursing care insurance in total"
+msgstr "Erstattet: Pflegeversicherung insgesamt"
+
+#: src/core/elster/prefilled-label.ts:97
+msgid "Subsidy to health insurance"
+msgstr "Zuschuss zur Krankenversicherung"
+
+#: src/core/elster/prefilled-label.ts:98
+msgid "Subsidy to nursing care insurance"
+msgstr "Zuschuss zur Pflegeversicherung"
+
+#: src/core/elster/prefilled-label.ts:99
+msgid "Subsidy to health insurance claimed back"
+msgstr "Zurückgeforderter Zuschuss zur Krankenversicherung"
+
+#: src/core/elster/prefilled-label.ts:100
+msgid "Subsidy to nursing care insurance claimed back"
+msgstr "Zurückgeforderter Zuschuss zur Pflegeversicherung"
+
+#: src/core/elster/prefilled-label.ts:102
+msgid "Amount ({code})"
+msgstr "Betrag ({code})"
+
+#: src/core/elster/prefilled-label.ts:118
+msgid "Benefits received"
+msgstr "Erhaltene Lohnersatzleistungen"
+
+#: src/core/elster/prefilled-label.ts:119
+msgid "Benefits paid back"
+msgstr "Zurückgezahlte Lohnersatzleistungen"
+
+#: src/core/elster/prefilled-receipt.ts:97
+#: src/frontends/desktop/views/erstattung-group.blp:26
+#: src/frontends/desktop/views/setup-assistant.ts:460
+msgid "Yes"
+msgstr "Ja"
+
+#: src/core/elster/prefilled-receipt.ts:98
+#: src/frontends/desktop/views/erstattung-group.blp:20
+#: src/frontends/desktop/views/setup-assistant.blp:358
+#: src/frontends/desktop/views/setup-assistant.ts:460
+msgid "No"
+msgstr "Nein"
+
+#: src/core/elster/prefilled-receipt.ts:128
+msgid "Insured person"
+msgstr "Versicherte Person"
+
+#: src/core/elster/prefilled-receipt.ts:135
+msgid "Benefit"
+msgstr "Leistung"
+
+#: src/core/elster/prefilled-receipt.ts:213
+msgid ""
+"A wage statement has tax class VI. It stands apart from the first one in the "
+"return, so please enter the wages by hand."
+msgstr ""
+"Eine Lohnsteuerbescheinigung hat Steuerklasse VI. Sie steht in der Erklärung "
+"getrennt von der ersten, trage den Lohn deshalb bitte von Hand ein."
+
+#: src/core/elster/prefilled-receipt.ts:241
+msgid ""
+"The employer paid a tax-free subsidy to the health insurance. Enter the "
+"contributions to health and nursing care insurance less the subsidy by hand."
+msgstr ""
+"Der Arbeitgeber hat einen steuerfreien Zuschuss zur Krankenversicherung "
+"gezahlt. Trage die Beiträge zur Kranken- und Pflegeversicherung abzüglich "
+"des Zuschusses von Hand ein."
+
+#: src/core/elster/prefilled-receipt.ts:248
+msgid "Also on the wage statement and not taken over: {fields}."
+msgstr ""
+"Steht auch auf der Lohnsteuerbescheinigung und wird nicht übernommen: "
+"{fields}."
+
+#: src/core/elster/prefilled-receipt.ts:285
+msgid "Please enter by hand what you need of: {kinds}."
+msgstr "Trage von Hand ein, was du davon brauchst: {kinds}."
+
+#: src/core/elster/prefilled-receipt.ts:303
+msgid ""
+"There is no entry for this year yet. Enter the gross wages first, or take "
+"them over too."
+msgstr ""
+"Für dieses Jahr gibt es noch keinen Eintrag. Trage zuerst den "
+"Bruttoarbeitslohn ein oder übernimm ihn mit."
 
 #: src/core/elster/projekt-ergebnis.ts:103
 msgid "by hand: no project"
@@ -7493,6 +7891,7 @@ msgid "Snapshot outdated — capture it again"
 msgstr "Snapshot veraltet — neu erfassen"
 
 #: src/frontends/desktop/views/absenden-aktionen-row.ts:60
+#: src/frontends/desktop/views/gemeldete-daten-dialog.ts:135
 #: src/frontends/desktop/views/nachricht-dialog.ts:168
 msgid "ERiC not available"
 msgstr "ERiC nicht verfügbar"
@@ -7542,6 +7941,7 @@ msgid "Only on the main device"
 msgstr "Nur auf dem Hauptgerät"
 
 #: src/frontends/desktop/views/absenden-aktionen-row.ts:92
+#: src/frontends/desktop/views/gemeldete-daten-dialog.ts:132
 #: src/frontends/desktop/views/hinweis-handlung.ts:187
 #: src/frontends/desktop/views/nachricht-dialog.ts:169
 msgid "Only in the app itself, not in a browser"
@@ -7569,12 +7969,12 @@ msgid "Snapshot captured: {form}"
 msgstr "Snapshot erfasst: {form}"
 
 #: src/frontends/desktop/views/absenden-aktionen.ts:72
-#: src/frontends/desktop/views/nachricht-dialog.ts:201
+#: src/frontends/desktop/views/nachricht-dialog.ts:203
 msgid "Validation failed"
 msgstr "Validierung fehlgeschlagen"
 
 #: src/frontends/desktop/views/absenden-aktionen.ts:74
-#: src/frontends/desktop/views/nachricht-dialog.ts:207
+#: src/frontends/desktop/views/nachricht-dialog.ts:209
 msgid "ERiC validation"
 msgstr "ERiC-Validierung"
 
@@ -7641,12 +8041,12 @@ msgstr "PIN im Schlüsselbund speichern"
 
 #: src/frontends/desktop/views/absenden-dialog.ts:132
 msgid ""
-"{device} sends it, with the certificate that is set up there. The PIN goes "
-"there encrypted, for this one submission, and is stored nowhere."
+"{device} does it, with the certificate that is set up there. The PIN goes "
+"there encrypted, for this one time, and is stored nowhere."
 msgstr ""
-"{device} sendet ab, mit dem dort eingerichteten Zertifikat. Die PIN geht "
-"verschlüsselt dorthin, gilt nur für diese eine Übermittlung und wird "
-"nirgends gespeichert."
+"{device} erledigt das mit dem Zertifikat, das dort eingerichtet ist. Die PIN "
+"geht verschlüsselt dorthin, nur für dieses eine Mal, und wird nirgends "
+"gespeichert."
 
 #: src/frontends/desktop/views/absenden-dialog.ts:134
 #: src/frontends/desktop/views/absenden-section.ts:33
@@ -7700,6 +8100,25 @@ msgstr ""
 #: src/frontends/desktop/views/absenden-dialog.ts:272
 msgid "Send now"
 msgstr "Jetzt senden"
+
+#: src/frontends/desktop/views/absenden-dialog.ts:284
+#: src/frontends/desktop/views/gemeldete-daten-dialog.blp:20
+msgid "Fetch from ELSTER"
+msgstr "Von ELSTER holen"
+
+#: src/frontends/desktop/views/absenden-dialog.ts:289
+msgid ""
+"ELSTER hands out what was reported about you for {year}. Nothing is "
+"submitted, and your entries stay as they are."
+msgstr ""
+"ELSTER gibt heraus, was für {year} über dich gemeldet wurde. Es wird nichts "
+"eingereicht, und deine Angaben bleiben, wie sie sind."
+
+#
+#: src/frontends/desktop/views/absenden-dialog.ts:294
+#: src/frontends/desktop/views/einstellungen/belege-mail-group.blp:62
+msgid "Fetch now"
+msgstr "Jetzt abrufen"
 
 #: src/frontends/desktop/views/absenden-erfolg-dialog.blp:5
 msgid "Successfully submitted"
@@ -8317,12 +8736,6 @@ msgstr ""
 "Jeder Teil zählt mit eigenem Betrag, eigener Kategorie und eigenem "
 "Steuersatz. Ein Teil nimmt den Rest."
 
-#: src/frontends/desktop/views/aufteilen-dialog.blp:46
-#: src/frontends/desktop/views/buchung-detail-inhalt.blp:37
-#: src/frontends/desktop/views/rechnung-detail-dialog.blp:74
-msgid "Amount"
-msgstr "Betrag"
-
 #: src/frontends/desktop/views/aufteilen-dialog.blp:58
 #: src/frontends/desktop/views/aufteilen-dialog.ts:42
 msgid "Period already filed"
@@ -8421,6 +8834,7 @@ msgstr "Berechne Auswertungen …"
 #: src/frontends/desktop/views/beleg-link-dialog.blp:44
 #: src/frontends/desktop/views/dokumente-view.blp:33
 #: src/frontends/desktop/views/forderungen-view.blp:32
+#: src/frontends/desktop/views/gemeldete-daten-dialog.ts:114
 #: src/frontends/desktop/views/herleitung-page.blp:41
 #: src/frontends/desktop/views/home-view.blp:32
 #: src/frontends/desktop/views/invoices-overview-view.blp:32
@@ -8428,7 +8842,7 @@ msgstr "Berechne Auswertungen …"
 #: src/frontends/desktop/views/konten-view.blp:35
 #: src/frontends/desktop/views/laufende-kosten-view.blp:47
 #: src/frontends/desktop/views/nachricht-dialog.ts:122
-#: src/frontends/desktop/views/nachricht-dialog.ts:292
+#: src/frontends/desktop/views/nachricht-dialog.ts:294
 #: src/frontends/desktop/views/offene-belege-view.blp:32
 #: src/frontends/desktop/views/projekte-view.blp:32
 #: src/frontends/desktop/views/rechnungen-view.blp:44
@@ -9177,14 +9591,14 @@ msgstr "Die Seiten sind noch nicht gespeichert."
 #: src/frontends/desktop/views/beleg-scan-dialog.ts:332
 #: src/frontends/desktop/views/einstellungen/aenderung-row.blp:10
 #: src/frontends/desktop/views/einstellungen/geraete-group.ts:206
-#: src/frontends/desktop/views/nachricht-dialog.ts:189
-#: src/frontends/desktop/views/nachricht-form-dialog.ts:270
+#: src/frontends/desktop/views/nachricht-dialog.ts:191
+#: src/frontends/desktop/views/nachricht-form-dialog.ts:272
 #: src/frontends/desktop/views/rechnung-versand-dialog.ts:243
 msgid "Discard"
 msgstr "Verwerfen"
 
 #: src/frontends/desktop/views/beleg-suche-dialog.blp:6
-#: src/frontends/desktop/views/nachricht-form-dialog.blp:113
+#: src/frontends/desktop/views/nachricht-form-dialog.blp:115
 msgid "Attach a document"
 msgstr "Dokument anhängen"
 
@@ -9402,8 +9816,9 @@ msgstr "Σ Jahr"
 
 #: src/frontends/desktop/views/datei-oeffnen.ts:45
 #: src/frontends/desktop/views/fristen-view.ts:194
+#: src/frontends/desktop/views/gemeldete-daten-dialog.ts:205
 #: src/frontends/desktop/views/herleitung-dialog.ts:122
-#: src/frontends/desktop/views/nachricht-dialog.ts:266
+#: src/frontends/desktop/views/nachricht-dialog.ts:268
 #: src/frontends/desktop/views/projekt-detail-dialog.ts:289
 #: src/frontends/desktop/views/steuer-assistent-view.ts:90
 #: src/frontends/desktop/views/vertrag-detail-dialog.ts:308
@@ -9474,6 +9889,7 @@ msgid "Kept on this device and sent as soon as it is reachable."
 msgstr "Liegt auf diesem Gerät und wird übertragen, sobald es erreichbar ist."
 
 #: src/frontends/desktop/views/dokumente-view.blp:115
+#: src/frontends/desktop/views/gemeldete-daten-dialog.blp:46
 #: src/frontends/desktop/views/setup-assistant.blp:560
 #: src/frontends/desktop/views/setup-assistant.ts:486
 #: src/frontends/desktop/views/ustva-quartal.blp:81
@@ -10124,11 +10540,6 @@ msgstr "Sonst nur auf „Jetzt abrufen“."
 msgid "Save mailbox"
 msgstr "Postfach speichern"
 
-#
-#: src/frontends/desktop/views/einstellungen/belege-mail-group.blp:62
-msgid "Fetch now"
-msgstr "Jetzt abrufen"
-
 #: src/frontends/desktop/views/einstellungen/belege-mail-group.blp:67
 msgid "Last fetch"
 msgstr "Letzter Abruf"
@@ -10547,7 +10958,7 @@ msgstr ""
 #: src/frontends/desktop/views/einstellungen/geraete-group.ts:241
 #: src/frontends/desktop/views/einstellungen-view.ts:359
 #: src/frontends/desktop/views/filing-event-dialog.ts:127
-#: src/frontends/desktop/views/nachricht-dialog.ts:268
+#: src/frontends/desktop/views/nachricht-dialog.ts:270
 msgid "Saved"
 msgstr "Gespeichert"
 
@@ -10974,47 +11385,47 @@ msgid_plural "{count} exceptions"
 msgstr[0] "{count} Ausnahme(n)"
 msgstr[1] "{count} Ausnahme(n)"
 
-#: src/frontends/desktop/views/einstellungen/lohn-group.blp:6
+#: src/frontends/desktop/views/einstellungen/lohn-group.blp:7
+msgid "Take from reported data…"
+msgstr "Aus gemeldeten Daten übernehmen …"
+
+#: src/frontends/desktop/views/einstellungen/lohn-group.blp:12
 msgid "Gross wages (€)"
 msgstr "Bruttoarbeitslohn (€)"
 
-#: src/frontends/desktop/views/einstellungen/lohn-group.blp:18
-msgid "Tax class"
-msgstr "Steuerklasse"
-
-#: src/frontends/desktop/views/einstellungen/lohn-group.blp:22
+#: src/frontends/desktop/views/einstellungen/lohn-group.blp:28
 msgid "(not specified)"
 msgstr "(keine Angabe)"
 
-#: src/frontends/desktop/views/einstellungen/lohn-group.blp:34
+#: src/frontends/desktop/views/einstellungen/lohn-group.blp:40
 msgid "Wage tax (€)"
 msgstr "Lohnsteuer (€)"
 
-#: src/frontends/desktop/views/einstellungen/lohn-group.blp:46
+#: src/frontends/desktop/views/einstellungen/lohn-group.blp:52
 msgid "Solidarity surcharge (€)"
 msgstr "Solidaritätszuschlag (€)"
 
-#: src/frontends/desktop/views/einstellungen/lohn-group.blp:58
+#: src/frontends/desktop/views/einstellungen/lohn-group.blp:64
 msgid "Church tax (€)"
 msgstr "Kirchensteuer (€)"
 
-#: src/frontends/desktop/views/einstellungen/lohn-group.blp:70
+#: src/frontends/desktop/views/einstellungen/lohn-group.blp:76
 msgid "Income tax prepayments made (€)"
 msgstr "Geleistete ESt-Vorauszahlungen (€)"
 
-#: src/frontends/desktop/views/einstellungen/lohn-group.blp:82
+#: src/frontends/desktop/views/einstellungen/lohn-group.blp:88
 msgid "Income from a trade or business (EÜR profit) (€)"
 msgstr "Einkünfte aus Gewerbebetrieb (EÜR-Gewinn) (€)"
 
-#: src/frontends/desktop/views/einstellungen/lohn-group.blp:95
+#: src/frontends/desktop/views/einstellungen/lohn-group.blp:101
 msgid "Source of the EÜR profit (entity ID)"
 msgstr "Quelle des EÜR-Gewinns (Entitäts-ID)"
 
-#: src/frontends/desktop/views/einstellungen/lohn-group.blp:99
+#: src/frontends/desktop/views/einstellungen/lohn-group.blp:105
 msgid "Name of the trade or business"
 msgstr "Bezeichnung des Gewerbes"
 
-#: src/frontends/desktop/views/einstellungen/lohn-group.ts:47
+#: src/frontends/desktop/views/einstellungen/lohn-group.ts:53
 msgid "Lohnsteuerbescheinigung {year}"
 msgstr "Lohnsteuerbescheinigung {year}"
 
@@ -12120,17 +12531,6 @@ msgstr ""
 "„Ja“ übernimmt Kategorie und Steuersatz der Zahlung und mindert deren "
 "Ausgabe samt Vorsteuer."
 
-#: src/frontends/desktop/views/erstattung-group.blp:20
-#: src/frontends/desktop/views/setup-assistant.blp:358
-#: src/frontends/desktop/views/setup-assistant.ts:460
-msgid "No"
-msgstr "Nein"
-
-#: src/frontends/desktop/views/erstattung-group.blp:26
-#: src/frontends/desktop/views/setup-assistant.ts:460
-msgid "Yes"
-msgstr "Ja"
-
 #: src/frontends/desktop/views/erstattung-group.blp:38
 msgid "Pick another payment …"
 msgstr "Andere Zahlung wählen …"
@@ -12264,7 +12664,7 @@ msgstr "Gelöscht"
 
 #: src/frontends/desktop/views/filing-event-dialog.ts:181
 #: src/frontends/desktop/views/frist-erledigen-dialog.ts:102
-#: src/frontends/desktop/views/nachricht-form-dialog.ts:232
+#: src/frontends/desktop/views/nachricht-form-dialog.ts:234
 msgid "The date must be in the format YYYY-MM-DD."
 msgstr "Datum muss im Format JJJJ-MM-TT stehen."
 
@@ -12622,7 +13022,7 @@ msgstr "gesendet {date}"
 
 #: src/frontends/desktop/views/fristen-view.ts:110
 #: src/frontends/desktop/views/nachricht-dialog.ts:42
-#: src/frontends/desktop/views/nachricht-dialog.ts:237
+#: src/frontends/desktop/views/nachricht-dialog.ts:239
 msgid "Sent"
 msgstr "Gesendet"
 
@@ -12738,6 +13138,68 @@ msgstr "erwartet {amount} €"
 #: src/frontends/desktop/views/gegenpruefung-row.ts:31
 msgid "actual {amount} €"
 msgstr "ist {amount} €"
+
+#: src/frontends/desktop/views/gemeldete-daten-dialog.blp:16
+msgid "Reported data"
+msgstr "Gemeldete Daten"
+
+#: src/frontends/desktop/views/gemeldete-daten-dialog.blp:26
+msgid "For your tax return"
+msgstr "Für deine Steuererklärung"
+
+#: src/frontends/desktop/views/gemeldete-daten-dialog.blp:27
+msgid ""
+"These values differ from what is entered. Compare them with your papers and "
+"choose what to take over."
+msgstr ""
+"Diese Werte weichen von deinen Angaben ab. Vergleiche sie mit deinen "
+"Unterlagen und wähle, was übernommen werden soll."
+
+#: src/frontends/desktop/views/gemeldete-daten-dialog.blp:32
+msgid "Take over the selected values"
+msgstr "Ausgewählte Werte übernehmen"
+
+#: src/frontends/desktop/views/gemeldete-daten-dialog.blp:42
+msgid "To do by hand"
+msgstr "Von Hand zu erledigen"
+
+#: src/frontends/desktop/views/gemeldete-daten-dialog.ts:48
+msgid "{value}, entered: {current}"
+msgstr "{value}, eingetragen: {current}"
+
+#: src/frontends/desktop/views/gemeldete-daten-dialog.ts:98
+msgid "Reported data {year}"
+msgstr "Gemeldete Daten {year}"
+
+#: src/frontends/desktop/views/gemeldete-daten-dialog.ts:123
+msgid "Fetched on {date}"
+msgstr "Geholt am {date}"
+
+#: src/frontends/desktop/views/gemeldete-daten-dialog.ts:126
+msgid ""
+"Employers, health insurers and agencies report wages, benefits and "
+"contributions for {year}. ELSTER hands them out with a certificate that is "
+"registered with your tax ID. Nothing is submitted."
+msgstr ""
+"Arbeitgeber, Krankenkassen und Ämter melden Lohn, Leistungen und Beiträge "
+"für {year}. ELSTER gibt sie mit einem Zertifikat heraus, das mit deiner "
+"Steuer-ID registriert ist. Es wird nichts eingereicht."
+
+#: src/frontends/desktop/views/gemeldete-daten-dialog.ts:173
+msgid "Could not fetch the data"
+msgstr "Die Daten ließen sich nicht abholen"
+
+#: src/frontends/desktop/views/gemeldete-daten-dialog.ts:183
+msgid "Nothing there"
+msgstr "Nichts vorhanden"
+
+#: src/frontends/desktop/views/gemeldete-daten-dialog.ts:186
+msgid ""
+"ELSTER has no receipts for {year}. Employers and insurers have until the end "
+"of February of the next year to report."
+msgstr ""
+"ELSTER hat keine Belege für {year}. Arbeitgeber und Versicherer haben für "
+"ihre Meldung bis Ende Februar des Folgejahres Zeit."
 
 #: src/frontends/desktop/views/gespraeche-dialog.blp:18
 msgid "Delete all…"
@@ -14139,12 +14601,12 @@ msgstr ""
 "und halte es dann hier fest. Bis dahin wird nichts noch einmal gesendet."
 
 #: src/frontends/desktop/views/nachricht-dialog.blp:42
-#: src/frontends/desktop/views/nachricht-dialog.ts:252
+#: src/frontends/desktop/views/nachricht-dialog.ts:254
 msgid "It arrived"
 msgstr "Sie ist angekommen"
 
 #: src/frontends/desktop/views/nachricht-dialog.blp:48
-#: src/frontends/desktop/views/nachricht-dialog.ts:260
+#: src/frontends/desktop/views/nachricht-dialog.ts:262
 msgid "It did not arrive"
 msgstr "Sie ist nicht angekommen"
 
@@ -14153,7 +14615,7 @@ msgid "Still missing"
 msgstr "Fehlt noch"
 
 #: src/frontends/desktop/views/nachricht-dialog.blp:83
-#: src/frontends/desktop/views/nachricht-form-dialog.blp:108
+#: src/frontends/desktop/views/nachricht-form-dialog.blp:110
 msgid "Attachments"
 msgstr "Anhänge"
 
@@ -14205,45 +14667,45 @@ msgstr "Betreff"
 msgid "Something is still missing"
 msgstr "Es fehlt noch etwas"
 
-#: src/frontends/desktop/views/nachricht-dialog.ts:187
+#: src/frontends/desktop/views/nachricht-dialog.ts:189
 msgid "Discard this draft?"
 msgstr "Diesen Entwurf verwerfen?"
 
-#: src/frontends/desktop/views/nachricht-dialog.ts:188
+#: src/frontends/desktop/views/nachricht-dialog.ts:190
 msgid "The attached documents stay where they are."
 msgstr "Die angehängten Dokumente bleiben, wo sie sind."
 
-#: src/frontends/desktop/views/nachricht-dialog.ts:193
+#: src/frontends/desktop/views/nachricht-dialog.ts:195
 msgid "Could not delete"
 msgstr "Löschen fehlgeschlagen"
 
-#: src/frontends/desktop/views/nachricht-dialog.ts:207
+#: src/frontends/desktop/views/nachricht-dialog.ts:209
 msgid "No problems found"
 msgstr "Keine Probleme gefunden"
 
-#: src/frontends/desktop/views/nachricht-dialog.ts:228
+#: src/frontends/desktop/views/nachricht-dialog.ts:230
 #: src/frontends/desktop/views/rechnung-row.ts:29
 #: src/frontends/desktop/views/rechnung-versand-dialog.ts:356
 msgid "Sending failed"
 msgstr "Versand fehlgeschlagen"
 
-#: src/frontends/desktop/views/nachricht-dialog.ts:237
+#: src/frontends/desktop/views/nachricht-dialog.ts:239
 msgid "Not sent"
 msgstr "Nicht gesendet"
 
-#: src/frontends/desktop/views/nachricht-dialog.ts:252
+#: src/frontends/desktop/views/nachricht-dialog.ts:254
 msgid "Did the message arrive?"
 msgstr "Ist die Nachricht angekommen?"
 
-#: src/frontends/desktop/views/nachricht-dialog.ts:252
+#: src/frontends/desktop/views/nachricht-dialog.ts:254
 msgid "It counts as sent from then on."
 msgstr "Danach gilt sie als gesendet."
 
-#: src/frontends/desktop/views/nachricht-dialog.ts:258
+#: src/frontends/desktop/views/nachricht-dialog.ts:260
 msgid "Did the message not arrive?"
 msgstr "Ist die Nachricht nicht angekommen?"
 
-#: src/frontends/desktop/views/nachricht-dialog.ts:259
+#: src/frontends/desktop/views/nachricht-dialog.ts:261
 msgid ""
 "It is a draft again and can be sent once more. If it did arrive, the tax "
 "office gets it twice."
@@ -14284,11 +14746,11 @@ msgstr "Datum des Bescheids (JJJJ-MM-TT)"
 msgid "Transfer ticket of the objection, if it went through ELSTER"
 msgstr "Transferticket des Einspruchs, falls er über ELSTER ging"
 
-#: src/frontends/desktop/views/nachricht-form-dialog.blp:98
+#: src/frontends/desktop/views/nachricht-form-dialog.blp:100
 msgid "Text"
 msgstr "Text"
 
-#: src/frontends/desktop/views/nachricht-form-dialog.blp:109
+#: src/frontends/desktop/views/nachricht-form-dialog.blp:111
 msgid ""
 "PDF files from your documents. The text above is what counts: a file can be "
 "deleted by the virus check."
@@ -14296,21 +14758,21 @@ msgstr ""
 "PDF-Dateien aus deinen Dokumenten. Es zählt der Text oben: Die Virenprüfung "
 "kann eine Datei löschen."
 
-#: src/frontends/desktop/views/nachricht-form-dialog.ts:123
+#: src/frontends/desktop/views/nachricht-form-dialog.ts:125
 msgid "There is no tax return here yet that a message could be about."
 msgstr ""
 "Hier gibt es noch keine Steuererklärung, um die es in einer Nachricht gehen "
 "könnte."
 
-#: src/frontends/desktop/views/nachricht-form-dialog.ts:170
+#: src/frontends/desktop/views/nachricht-form-dialog.ts:172
 msgid "Your reasons"
 msgstr "Deine Begründung"
 
-#: src/frontends/desktop/views/nachricht-form-dialog.ts:172
+#: src/frontends/desktop/views/nachricht-form-dialog.ts:174
 msgid "A few words"
 msgstr "Ein paar Worte dazu"
 
-#: src/frontends/desktop/views/nachricht-form-dialog.ts:178
+#: src/frontends/desktop/views/nachricht-form-dialog.ts:180
 msgid ""
 "ELSTER takes documents only with the certificate of an organisation, or with "
 "a personal one that was registered with the tax ID."
@@ -14318,11 +14780,11 @@ msgstr ""
 "Belege nimmt ELSTER nur mit einem Organisationszertifikat an oder mit einem "
 "persönlichen, das mit der Steuer-ID registriert wurde."
 
-#: src/frontends/desktop/views/nachricht-form-dialog.ts:268
+#: src/frontends/desktop/views/nachricht-form-dialog.ts:270
 msgid "Discard what you wrote?"
 msgstr "Geschriebenes verwerfen?"
 
-#: src/frontends/desktop/views/nachricht-form-dialog.ts:269
+#: src/frontends/desktop/views/nachricht-form-dialog.ts:271
 msgid "It is not saved yet."
 msgstr "Es ist noch nicht gespeichert."
 
@@ -17017,12 +17479,6 @@ msgstr "Export fehlgeschlagen"
 #: src/frontends/desktop/views/vertraege-view.ts:258
 msgid "Deadlines exported"
 msgstr "Fristen exportiert"
-
-#: src/frontends/desktop/views/vertrag-detail-dialog.blp:7
-#: src/frontends/desktop/views/vertrag-detail-dialog.blp:35
-#: src/frontends/desktop/views/vertrag-form-dialog.blp:20
-msgid "Contract"
-msgstr "Vertrag"
 
 #: src/frontends/desktop/views/vertrag-detail-dialog.blp:17
 msgid "Change the contract’s term, amount and notice period"
