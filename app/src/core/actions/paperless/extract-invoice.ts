@@ -23,6 +23,7 @@ import { extractPdfText } from '@steuererklaerung/dms';
 import {
     eInvoiceToFields,
     readEInvoice,
+    readEInvoiceWithText,
     type EInvoiceClassification,
     type EInvoiceReading,
 } from '../../invoices/e-rechnung/index.ts';
@@ -318,7 +319,7 @@ async function readOriginal(doc: Document, opts: InvoiceExtractionOptions): Prom
         const bytes =
             opts.original ??
             (await (opts.fetchOriginal ?? ((id: number) => downloadDocument(id, { original: true })))(doc.id));
-        return readEInvoice(bytes, { pdfText: extractPdfText });
+        return await readEInvoiceWithText(bytes, extractPdfText);
     } catch (e) {
         log.info(`Document ${doc.id}: original not readable as e-invoice (${e instanceof Error ? e.message : e}).`);
         return null;

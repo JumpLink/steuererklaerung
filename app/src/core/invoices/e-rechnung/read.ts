@@ -4,19 +4,14 @@
  * the MCP tool share; it never throws — a broken data set becomes `error` + a classification.
  *
  * Hybrid PDFs: the XML wins (tax-sources.md, "Hybride Formate": the structured part is decisive).
- * When a text extractor is supplied, the PDF's own text is compared with the XML and a difference
- * in gross or VAT becomes a warning.
+ * {@link readEInvoiceWithText} also compares the PDF's own text with the XML; a difference in gross
+ * or VAT becomes a warning.
  */
 
 import { classifyBroken, classifyGuideline, classifyInvoice, classifyWithoutDataSet } from './classify.ts';
 import { extractEmbeddedXml } from './pdf.ts';
 import { decodeXml, eInvoiceWarnings, parseEInvoiceXml } from './xml.ts';
 import { EInvoiceError, type EInvoice, type EInvoiceReading } from './types.ts';
-
-export interface ReadEInvoiceOptions {
-    /** Text layer of a PDF (e.g. Poppler); omit where none is available. */
-    pdfText?: (pdf: Uint8Array) => string | null;
-}
 
 function sniff(bytes: Uint8Array): 'pdf' | 'xml' | 'other' {
     const head = Buffer.from(bytes.subarray(0, 1024)).toString('latin1');
@@ -58,27 +53,16 @@ export function comparePdfText(inv: EInvoice, text: string): string[] {
     return warnings;
 }
 
-function fromXml(
-    bytes: Uint8Array,
-    hybrid: boolean,
-    embeddedName: string | null,
-    pdf: Uint8Array | null,
-    opts: ReadEInvoiceOptions,
-): EInvoiceReading {
+function fromXml(bytes: Uint8Array, hybrid: boolean, embeddedName: string | null): EInvoiceReading {
     const source = hybrid ? 'pdf' : 'xml';
     try {
         const invoice = parseEInvoiceXml(decodeXml(bytes));
-        const warnings = eInvoiceWarnings(invoice);
-        if (pdf && opts.pdfText) {
-            const text = opts.pdfText(pdf);
-            if (text) warnings.push(...comparePdfText(invoice, text));
-        }
         return {
             source,
             invoice,
             classification: classifyInvoice(invoice, hybrid),
             embeddedName,
-            warnings,
+            warnings: eInvoiceWarnings(invoice),
             error: null,
         };
     } catch (err) {
@@ -116,9 +100,9 @@ function fromXml(
 }
 
 /** Read `bytes` as an e-invoice. Never throws. */
-export function readEInvoice(bytes: Uint8Array, opts: ReadEInvoiceOptions = {}): EInvoiceReading {
+export function readEInvoice(bytes: Uint8Array): EInvoiceReading {
     const kind = sniff(bytes);
-    if (kind === 'xml') return fromXml(bytes, false, null, null, opts);
+    if (kind === 'xml') return fromXml(bytes, false, null);
     if (kind === 'other') {
         return {
             source: 'sonstiges',
@@ -141,7 +125,7 @@ export function readEInvoice(bytes: Uint8Array, opts: ReadEInvoiceOptions = {}):
                 error: null,
             };
         }
-        return fromXml(embedded.bytes, true, embedded.name, bytes, opts);
+        return fromXml(embedded.bytes, true, embedded.name);
     } catch (err) {
         if (!(err instanceof EInvoiceError)) throw err;
         return {
@@ -153,4 +137,16 @@ export function readEInvoice(bytes: Uint8Array, opts: ReadEInvoiceOptions = {}):
             error: err.message,
         };
     }
+}
+
+/** {@link readEInvoice}, and what the PDF prints compared with its data set. */
+export async function readEInvoiceWithText(
+    bytes: Uint8Array,
+    pdfText: (pdf: Uint8Array) => Promise<string | null>,
+): Promise<EInvoiceReading> {
+    const reading = readEInvoice(bytes);
+    if (reading.source !== 'pdf' || !reading.invoice) return reading;
+    const text = await pdfText(bytes);
+    if (!text) return reading;
+    return { ...reading, warnings: [...reading.warnings, ...comparePdfText(reading.invoice, text)] };
 }

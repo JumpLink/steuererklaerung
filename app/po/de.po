@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eu.jumplink.Steuererklaerung\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/steuererklaerung/issues\n"
-"POT-Creation-Date: 2026-12-30 02:26+0100\n"
+"POT-Creation-Date: 2026-12-30 09:26+0100\n"
 "PO-Revision-Date: 2026-10-09 19:00+0200\n"
 "Last-Translator: Steuererklärung contributors\n"
 "Language-Team: German\n"
@@ -2128,6 +2128,10 @@ msgstr "Vorgemerkt für diese Erklärung: {filing}"
 #: src/core/actions/filing-events.ts:169
 msgid "Open deadlines"
 msgstr "Fristen öffnen"
+
+#: src/core/actions/filing-import.ts:100
+msgid "This file cannot be read as a PDF."
+msgstr "Diese Datei lässt sich nicht als PDF lesen."
 
 #: src/core/actions/filings.ts:45
 msgid ""

@@ -781,8 +781,8 @@ const GAP_ACTIONS_3B = {
             dryRun: z.boolean().optional().describe('Report what would be recorded, and record nothing.'),
         }),
         effects: 'local',
-        run: (input) => {
-            const plan = importProtokolle(input.files, { dryRun: input.dryRun ?? false });
+        run: async (input) => {
+            const plan = await importProtokolle(input.files, { dryRun: input.dryRun ?? false });
             return {
                 dryRun: input.dryRun ?? false,
                 filings: plan.map((item) => ({

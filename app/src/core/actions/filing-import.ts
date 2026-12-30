@@ -4,6 +4,7 @@
  * and the register write so it stays testable.
  */
 
+import { readFileSync } from 'node:fs';
 import { toElsterSteuernummer } from '../elster/steuernummer.ts';
 import {
     declaredAmountOf,
@@ -12,9 +13,10 @@ import {
     parseUebertragungsprotokoll,
     type Uebertragungsprotokoll,
 } from '../elster/uebertragungsprotokoll.ts';
-import { execSync } from '../secrets/store.ts';
 import { loadManifest, resolveEntities } from '../config/index.ts';
+import { _ } from '../lib/i18n.ts';
 import { recordFiling } from './filings.ts';
+import { extractPdfText } from '@steuererklaerung/dms';
 import type { FilingInput } from '@steuererklaerung/store';
 
 export interface EntitySteuernummer {
@@ -89,24 +91,23 @@ export function planProtokollImport(
     return [...byKey.values()];
 }
 
-/** `pdftotext -layout <pdf> -`; a missing binary or unreadable PDF becomes a plain error. */
-export function pdfToText(pdf: string): string {
+/** A tax return with many Beteiligte prints dozens of pages. */
+const MAX_PROTOCOL_PAGES = 200;
+
+async function readProtokoll(file: string): Promise<{ file: string; protokoll: Uebertragungsprotokoll }> {
     try {
-        return execSync('pdftotext', ['-layout', pdf, '-']);
-    } catch {
-        throw new Error('pdftotext fehlgeschlagen (poppler-utils installiert? PDF lesbar?)');
+        const text = await extractPdfText(readFileSync(file), { maxPages: MAX_PROTOCOL_PAGES });
+        if (text == null) throw new Error(_('This file cannot be read as a PDF.'));
+        return { file, protokoll: parseUebertragungsprotokoll(text) };
+    } catch (err) {
+        throw new Error(`${file}: ${err instanceof Error ? err.message : err}`);
     }
 }
 
 /** Read, parse, plan; with `dryRun` false also record. Returns the plan either way. */
-export function importProtokolle(files: string[], opts: { dryRun: boolean }): ProtokollPlanItem[] {
-    const protocols = files.map((file) => {
-        try {
-            return { file, protokoll: parseUebertragungsprotokoll(pdfToText(file)) };
-        } catch (err) {
-            throw new Error(`${file}: ${err instanceof Error ? err.message : err}`);
-        }
-    });
+export async function importProtokolle(files: string[], opts: { dryRun: boolean }): Promise<ProtokollPlanItem[]> {
+    const protocols: Awaited<ReturnType<typeof readProtokoll>>[] = [];
+    for (const file of files) protocols.push(await readProtokoll(file));
     const entities = resolveEntities(loadManifest())
         .filter((e) => e.elster?.tax_number)
         .map((e) => ({ id: e.id, taxNumber: e.elster!.tax_number }));

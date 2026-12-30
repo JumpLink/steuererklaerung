@@ -19,7 +19,7 @@
 
 import { extractPdfText, type DmsDocument, type DmsOrigin, type DmsProvider } from '@steuererklaerung/dms';
 import { getLogger } from '../lib/logger.ts';
-import { eInvoiceToReceiptMetadata, readEInvoice } from '../invoices/e-rechnung/index.ts';
+import { eInvoiceToReceiptMetadata, readEInvoiceWithText } from '../invoices/e-rechnung/index.ts';
 import { behalteRegelFelder, type DokumentRegel } from '../dokumentregeln/regeln.ts';
 import {
     effectiveReceiptType,
@@ -104,7 +104,7 @@ export async function storeReceipt(provider: DmsProvider, input: StoreReceiptInp
     // before any AI step, which only fills what is still open.
     const rules = input.rules ?? (input.entityId ? loadDokumentRegeln(input.entityId) : []);
     if (rules.length === 0) return classified;
-    const text = input.text ?? (type === 'application/pdf' ? extractPdfText(input.bytes) : null);
+    const text = input.text ?? (type === 'application/pdf' ? await extractPdfText(input.bytes) : null);
     return applyRulesBestEffort(provider, classified, text, rules);
 }
 
@@ -151,7 +151,7 @@ export async function classifyStoredReceipt(
 ): Promise<DmsDocument> {
     if (!provider.setMetadata) return doc;
     try {
-        const reading = readEInvoice(bytes, { pdfText: extractPdfText });
+        const reading = await readEInvoiceWithText(bytes, extractPdfText);
         const patch: Partial<DmsDocument> = {
             invoiceKind: reading.classification.kind,
             invoiceKindReason: reading.classification.reason,

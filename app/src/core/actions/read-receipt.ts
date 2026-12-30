@@ -33,7 +33,7 @@ async function textOf(provider: DmsProvider, doc: DmsDocument): Promise<string |
     if (doc.ocrText?.trim()) return doc.ocrText;
     const file = await provider.getFile?.(doc.id);
     if (file?.mimeType !== 'application/pdf') return null;
-    return extractPdfText(file.bytes)?.trim() || null;
+    return (await extractPdfText(file.bytes))?.trim() || null;
 }
 
 async function read(text: string): Promise<ExtractedMeta> {

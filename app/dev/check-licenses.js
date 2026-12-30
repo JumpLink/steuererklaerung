@@ -10,7 +10,7 @@
 // This does not decide anything. It refuses to let the question ship unnoticed: a licence outside
 // the permissive set must be listed in `licenses.acknowledged.json` with the route taken, and the
 // generated NOTICE names every dependency either way.
-import { readFileSync, existsSync, writeFileSync, mkdirSync, rmSync, cpSync } from 'node:fs';
+import { readFileSync, existsSync, writeFileSync, mkdirSync, readdirSync, rmSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 
 const ROOT = new URL('..', import.meta.url).pathname;
@@ -131,7 +131,17 @@ for (const e of entries) {
     }
     mkdirSync(LICENSES_DIR, { recursive: true });
     const target = join(LICENSES_DIR, `${e.name.replace(/[@/]/g, '-').replace(/^-/, '')}.txt`);
-    cpSync(source, target);
+    // `partTexts`: a folder in the package with the licences of what it carries inside itself.
+    const parts = acknowledged[e.name].partTexts && join(packageDir(e.name), acknowledged[e.name].partTexts);
+    const partFiles = parts ? readdirSync(parts).sort() : [];
+    if (parts && partFiles.length === 0) throw new Error(`check-licenses: ${parts} ist leer.`);
+    const texts = [
+        readFileSync(source, 'utf8'),
+        ...partFiles.map(
+            (file) => `\n${'='.repeat(78)}\n${file}\n${'='.repeat(78)}\n\n${readFileSync(join(parts, file), 'utf8')}`,
+        ),
+    ];
+    writeFileSync(target, texts.join(''), 'utf8');
     shipped.push(target.slice(ROOT.length));
 }
 if (shipped.length > 0) {

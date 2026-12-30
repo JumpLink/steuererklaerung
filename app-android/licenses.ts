@@ -37,9 +37,13 @@ function note(module: string): void {
   if (found && existsSync(join(found[1], "package.json"))) packages.set(found[1], found[2]);
 }
 
+/** The package's own text, then those of what it carries inside itself (unpdf: pdf.js and its decoders). */
 function textOf(folder: string): string | undefined {
   const file = readdirSync(folder).find((name) => /^(licen[cs]e|copying)(\.|-|$)/i.test(name));
-  return file && readFileSync(join(folder, file), "utf8").trim();
+  if (!file) return undefined;
+  const inside = join(folder, "dist/licenses");
+  const parts = existsSync(inside) ? readdirSync(inside).sort().map((name) => join(inside, name)) : [];
+  return [join(folder, file), ...parts].map((path) => readFileSync(path, "utf8").trim()).join("\n\n");
 }
 
 function everything(): string {

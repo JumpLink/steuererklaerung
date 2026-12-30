@@ -60,6 +60,7 @@
     "oxlint@^1.87.0",
     "@gjsify/node-runtime-darwin-arm64@0.66.8",
     "@gjsify/node-runtime-win32-x64@0.66.8",
+    "unpdf@3.1.1",
     "koffi@^3.3.3",
     "@tesseract.js-data/deu@1.0.0",
     "jsqr@1.4.0",
@@ -7991,6 +7992,23 @@
       "version": "0.3.0",
       "resolved": "https://registry.npmjs.org/unicorn-magic/-/unicorn-magic-0.3.0.tgz",
       "integrity": "sha512-+QBBXBCvifc56fsbuxZQ6Sic3wqqc3WWaqxs58gvJrcOuN83HGTCwz3oS5phzU9LthRNE9VrJCFCLUgHeeFnfA=="
+    },
+    "node_modules/unpdf": {
+      "version": "3.1.1",
+      "resolved": "https://registry.npmjs.org/unpdf/-/unpdf-3.1.1.tgz",
+      "integrity": "sha512-z2oX9nHQRqr2yF2URCVgwwxRGMGLGaCLbSJgKPYkfUhNpPIAR6zFf4GuUxbLQccKuccIE98I593zEOgn0ebLpA==",
+      "peerDependencies": {
+        "pdfjs-dist": "*",
+        "@napi-rs/canvas": "^0.1.69 || ^1.0.0"
+      },
+      "peerDependenciesMeta": {
+        "pdfjs-dist": {
+          "optional": true
+        },
+        "@napi-rs/canvas": {
+          "optional": true
+        }
+      }
     },
     "node_modules/unpipe": {
       "version": "1.0.0",
