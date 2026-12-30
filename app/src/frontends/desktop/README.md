@@ -53,7 +53,7 @@ blp.d.ts         ambient type for `import Template from './x.blp?template'`
 ### Backend reuse, not duplication
 
 The web server (`src/frontends/web/server.ts`) is a thin HTTP shell over pure functions
-(`@steuererklaerung/store`, `src/core/actions/elster/*`, `src/core/config/workspace.ts`, `src/core/presenters/year-snapshot.ts`,
+(`@steuererklaerung/store`, `src/core/actions/elster/*`, `src/core/config/workspace.ts`,
 `@steuererklaerung/dms`). The native app imports those **in-process** — the entity/year switchers
 already run the same `resolveWorkspace` + year-probe the server runs at startup. Per-view data
 (EÜR, transactions, documents, …) gets wired the same way, one view at a time; outbound fetches
@@ -211,7 +211,6 @@ dazu: [docs/app/mobile-layout.md](../../../docs/app/mobile-layout.md).
 
 | View | Source | I/O |
 |------|--------|-----|
-| Assistent | LLM Q&A (`answer` + YearCache) | outbound (model + cache) |
 | Transaktionen | `searchAccountKeys` | store |
 | Belege (Dokumente) | DMS `list` | store / Paperless |
 | Offene Belege | aggregate detail + DMS links | store / Paperless |

@@ -1,8 +1,7 @@
 /**
  * Extract invoice fields from a Paperless document: FIRST from the file's own structured data set
  * when it is an e-invoice (XRechnung XML, ZUGFeRD/Factur-X PDF — no AI, exact values), and only for
- * everything else from the OCR content via the configured LLM provider (default: Claude Agent SDK
- * on your subscription). The result is saved to Paperless custom fields.
+ * everything else from the OCR content via the assistant's agent. The result is saved to Paperless custom fields.
  * Used by the actions `extract_incoming_invoice_fields` and `extract_outgoing_invoice_fields` and by the metadata review.
  */
 

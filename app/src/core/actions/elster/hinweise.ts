@@ -2,16 +2,11 @@
  * Assemble the FULL advisory Hinweise for one entity-year — the single place the {@link HinweiseInput}
  * is built from the shared EÜR aggregate + the period's DMS documents.
  *
- * Both surfaces that show Einblicke funnel through here so they CANNOT diverge: the web review cache
- * (presenters/year-snapshot.ts → `/api/hinweise`) and the native app's Auswertungen view
- * (core/presenters/auswertungen.ts). Before this existed the desktop copy hand-built a REDUCED
- * input (only umsatz/outputVat/unclassified/nachtraeglichNet/afa), silently dropping the USt-, GewSt-,
- * Beleg-Lücke-, Betriebsaufgabe-, Doppelzahlung- and Frist-Hinweise the web showed — the bug this
- * function fixes.
+ * The Auswertungen view shows them (core/presenters/auswertungen.ts). A hand-built, shorter input would silently
+ * drop hints, so there is none.
  *
  * Pure of any HTTP itself; it reads the local filings register for the year's already-filed USt-VA
- * Vorauszahlungen (same precedence as {@link usteReport}). Give it the SAME `agg` + `docs` from both
- * frontends and it yields byte-identical Hinweise by construction.
+ * Vorauszahlungen (same precedence as {@link usteReport}).
  */
 
 import {

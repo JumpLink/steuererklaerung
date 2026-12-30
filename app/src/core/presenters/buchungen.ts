@@ -1,12 +1,10 @@
 /**
  * Buchungen presenter — the ONE receipt-join + view-enrichment for a period's classified bookings.
  *
- * The web review cache (presenters/year-snapshot.ts → `/api/transactions`) and the native Buchungen view both
- * join each EÜR detail row to its linked DMS receipt and enrich it with account labels / internal-
- * transfer pairing / PayPal source / raw bank fields. This module owns that join — {@link ReceiptInfo},
- * {@link buildDocByTx}, {@link enrichRows} — so the two surfaces can't drift (before, the desktop
- * `data/transactions-enriched.ts` carried a literal copy of it). It also owns the app-facing load
- * functions the desktop view used inline: the classified business list and the raw `privat` cash list.
+ * It joins each EÜR detail row to its linked DMS receipt and enriches it with account labels / internal-
+ * transfer pairing / PayPal source / raw bank fields: {@link ReceiptInfo}, {@link buildDocByTx},
+ * {@link enrichRows}. It also has the load functions of the Buchungen view: the classified business list and the
+ * raw `privat` cash list.
  *
  * Pure TS (core + `@steuererklaerung/*` only) — no gi://, GTK/Adwaita, DOM, Hono, yargs or zod; runs on GJS
  * in every frontend.

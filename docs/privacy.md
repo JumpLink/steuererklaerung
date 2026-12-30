@@ -58,8 +58,6 @@ An AI model is called only when you use an AI function: asking the assistant, re
 
 **OpenCode itself** loads its list of providers and models from `opencode.ai`. If you have no agent, the app offers to download OpenCode from `registry.npmjs.org`, only when you press the button, and checks its checksum.
 
-Two older ways remain for people who set them: `LLM_PROVIDER=claude` sends the prompt to Anthropic under your own account ([claude-agent-provider.ts](https://github.com/JumpLink/steuererklaerung/blob/main/app/src/core/clients/llm/claude-agent-provider.ts)), `LLM_PROVIDER=scaleway` to `api.scaleway.ai` with your API key ([chat.ts](https://github.com/JumpLink/steuererklaerung/blob/main/app/src/core/clients/scaleway/chat.ts)).
-
 ## 6. The MCP server: an AI client you connect yourself
 
 The app includes an MCP server through which an external AI assistant of your choice (for example Claude Code) can read your data. The app does not set up this connection on its own. You register the server in your AI client ([MCP command](https://github.com/JumpLink/steuererklaerung/blob/main/app/src/frontends/cli/mcp.ts)).

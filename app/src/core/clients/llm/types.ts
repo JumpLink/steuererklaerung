@@ -1,9 +1,5 @@
 /**
- * Pluggable LLM provider interface.
- *
- * Decouples reasoning from the concrete model/engine so it can be swapped via
- * config (Claude subscription now → Scaleway → OSS/local later) without touching
- * call sites. See ./index.ts for the factory and the structured-output helper.
+ * What a job needs from an AI, so that the jobs know nothing of the agent behind it and a test can answer instead.
  */
 
 import type { ZodType } from 'zod';
@@ -62,9 +58,9 @@ export interface LLMJsonResult<T> {
     model?: string;
 }
 
-/** A reasoning engine. Implementations: ClaudeAgentProvider, ScalewayProvider, OpencodeProvider. */
+/** Implemented by `OpencodeProvider`, and by the tests. */
 export interface LLMProvider {
-    /** Stable identifier, e.g. "claude-agent" or "scaleway". */
+    /** Stable identifier, e.g. "opencode". */
     readonly name: string;
     /** The default model id this provider will use. */
     readonly model: string;

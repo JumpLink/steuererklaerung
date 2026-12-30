@@ -33,24 +33,6 @@ Betroffen ist der FinTS-Pfad (Bankanbindung).
 > Copyleft-Lizenz auf der App würde nur die Weiterverwendung durch andere einschränken, ohne für
 > `lib-fints` etwas zu gewinnen.
 
-### `@anthropic-ai/claude-agent-sdk` — „All rights reserved" → nicht mitgeliefert
-
-Die `LICENSE.md` des Pakets lautet wörtlich:
-
-> © Anthropic PBC. All rights reserved. Use is subject to the Legal Agreements outlined here:
-> <https://code.claude.com/docs/en/legal-and-compliance>
-
-Das ist eine Erlaubnis zur **Nutzung**, keine zur **Weitergabe**. Anthropics Commercial Terms regeln
-die Nutzung des Dienstes — nicht das Recht, Anthropics npm-Paket im eigenen Installationspaket an
-Dritte weiterzureichen. „All rights reserved" heißt im Zweifel: nicht weitergeben.
-
-Deshalb ist das SDK eine `optionalDependency` und im Build `--external`. Das Bundle enthält nur noch
-den Import-Namen, nicht den Code. Wer den Assistenten will, installiert es selbst; ohne SDK sagt die
-App das in einem Satz und funktioniert im Übrigen vollständig weiter — was der Anspruch „ohne KI
-benutzbar" ohnehin verlangt.
-
-Wer die Rechtslage anders beurteilt, macht es mit einer Zeile in `package.json` rückgängig.
-
 ## Vermerkt
 
 - `domrobot-client` trägt kein `license`-Feld, die README sagt MIT. Als Tatsache vermerkt, nicht als

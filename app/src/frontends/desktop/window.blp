@@ -321,16 +321,8 @@ template $BhMainWindow: Adw.ApplicationWindow {
             };
           };
 
-          // Two assistant panes, one slot. The old in-process one is declared here; the pane with
-          // lotsman's chat, which is what everybody gets, is added in TypeScript when it is first
-          // shown and only for somebody who switched the assistant on.
-          sidebar: Gtk.Stack assistant_stack {
-            Gtk.StackPage {
-              name: "builtin";
-
-              child: $BhAssistentPanel assistant_panel {};
-            }
-          };
+          // Empty until somebody who switched the assistant on opens it; the pane is then added in TypeScript.
+          sidebar: Adw.Bin assistant_slot {};
         };
       };
     };

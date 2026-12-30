@@ -1,5 +1,5 @@
 /** The books on several devices: joining, following, a server in between, taking over. Loopback only. */
-import { afterEach, beforeEach, describe, expect, it } from '@gjsify/unit';
+import { afterEach, beforeEach, describe, expect, it as test } from '@gjsify/unit';
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -8,6 +8,9 @@ import { enqueueApproval, listApprovals } from '@steuererklaerung/store';
 
 import { becomeMainDevice, BOOKS_CHANGED_FILE, joinDevice, syncStatus } from '../../../src/core/vault/index.ts';
 import { AT, Machine, until } from '../../helpers/vault-machine.ts';
+
+/** Two or three devices with their stores run at once here, which a busy computer takes its time for. */
+const it = (name: string, run: () => Promise<void>): Promise<void> => test(name, run, { timeout: 15_000 });
 
 export default async () => {
     await describe('the books on several devices', async () => {

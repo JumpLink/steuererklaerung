@@ -10,30 +10,10 @@
 
 import type { AgentCommand, LoginSession } from '@lotsman/core';
 
-import { llmProviderName } from '../../config/ai-engine.ts';
+import { aiSwitch } from '../../config/ai-engine.ts';
 import { isAssistantEnabled } from '../../config/assistant-preference.ts';
 import { getLLMProvider } from '../../clients/llm/index.ts';
 import { _, fmt } from '../../lib/i18n.ts';
-
-export interface EngineStatus {
-    /** Provider id as configured (`claude` | `scaleway` | `opencode`). */
-    provider: string;
-    /** The model that would be used. */
-    model: string;
-    /** Where the provider choice comes from — env override, or the built-in default. */
-    source: 'env' | 'default';
-}
-
-/** The engine as configured, without contacting anything. */
-export function engineStatus(): EngineStatus {
-    const configured = process.env.LLM_PROVIDER?.trim();
-    const provider = getLLMProvider();
-    return {
-        provider: llmProviderName(),
-        model: provider.model,
-        source: configured ? 'env' : 'default',
-    };
-}
 
 /**
  * Whether the assistant could answer — asked without running a job.
@@ -41,8 +21,8 @@ export function engineStatus(): EngineStatus {
  * - `connected`: at least one provider (or a local custom one) is logged in.
  * - `none`: the agent answered and nobody is logged in; the person has to connect a provider first.
  * - `no-agent`: there is no agent on this computer yet; the assistant's first page offers one.
- * - `unknown`: this engine has no cheap way to tell, or the question failed. Say nothing then —
- *   the probe button is the honest answer for those.
+ * - `unknown`: the AI is switched off, or the question failed. Say nothing then: the probe button is the honest
+ *   answer.
  */
 export type EngineConnection = 'connected' | 'none' | 'no-agent' | 'unknown';
 
@@ -56,15 +36,11 @@ export interface EngineConnectionDeps {
     command?: AgentCommand;
 }
 
-/**
- * Only the `opencode` engine can say: lotsman reads the provider catalog off a private login server
- * that is closed again at once. `claude` authenticates inside the Agent SDK and `scaleway` is a bare
- * API key, so neither has a question cheaper than {@link probeEngine} — they are `unknown`.
- */
+/** Lotsman reads the provider catalog off a private login server that is closed again at once. */
 export async function engineConnection(deps: EngineConnectionDeps = {}): Promise<EngineConnection> {
     try {
         // Asking starts the agent's login server for a moment, so it needs the person's yes like everything else.
-        if (!isAssistantEnabled() || llmProviderName() !== 'opencode') return 'unknown';
+        if (!isAssistantEnabled() || aiSwitch() !== 'on') return 'unknown';
         const lotsman = await import('@lotsman/core');
         let command = deps.command;
         if (!command) {

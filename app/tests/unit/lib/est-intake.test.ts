@@ -15,8 +15,6 @@ import {
 import {
     intakeTopics,
     intakeTopic,
-    describeIntakeTopics,
-    buildProposal,
 } from '../../../src/core/elster/est-intake-topics.ts';
 import { writeManifestFixture } from '../../helpers/manifest-fixture.ts';
 
@@ -307,23 +305,11 @@ export default async () => {
             }
         });
 
-        await it('describeIntakeTopics nennt Themen + Frage-ids (für den KI-Assistenten)', async () => {
-            const d = describeIntakeTopics();
-            expect(d.includes('entlastung')).toBe(true);
-            expect(d.includes('alleinstehendMitKind')).toBe(true);
-            expect(d.includes('lohnersatz')).toBe(true);
-            expect(d.includes('kindIdnr nötig')).toBe(true); // proKind marker
-        });
-
-        await it('buildProposal baut einen serialisierbaren Vorschlag (reine Vorschau, kein Write)', async () => {
-            const p = buildProposal(
-                'lohnersatz',
-                { hatLohnersatz: true, zurueckgezahlt: 538.53 },
-                { year: 2025, est: undefined },
+        await it('eine zurückgezahlte Leistung ergibt einen negativen Betrag', async () => {
+            const answers = { hatLohnersatz: true, zurueckgezahlt: 538.53 };
+            expect(intakeTopic('lohnersatz')?.vorschau(answers, { year: 2025, est: undefined }).ergebnis).toBe(
+                'net -538.53 €',
             );
-            expect(p?.topicId).toBe('lohnersatz');
-            expect(p?.vorschau.ergebnis).toBe('net -538.53 €');
-            expect(buildProposal('unbekannt', {}, { year: 2025, est: undefined })).toBe(null);
         });
     });
 };

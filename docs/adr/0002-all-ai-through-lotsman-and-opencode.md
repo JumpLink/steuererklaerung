@@ -1,6 +1,6 @@
 # 2. All AI features go through lotsman and the bundled opencode
 
-- Status: **Accepted**; steps 1 and 3 to 6 implemented, step 7 half (see the amendment of 2026-12-26)
+- Status: **Accepted**; implemented except for the probe of step 2 (see the amendments of 2026-12-26 and 2026-12-30)
 - Date: 2026-10-10
 - Deciders: Pascal Garber
 - Related: [AI jobs study](../architecture/ai-jobs-study.md),
@@ -138,6 +138,13 @@ shows its no-agent page and a job fails with `no-agent`.
 - **Lotsman is the default engine** (`DEFAULT_AI_ENGINE`), and `LLM_PROVIDER` defaults to `opencode` with it, so the
   chat and the jobs share one login. A choice somebody made before stays.
 - **Conversations are part of the backups**, as decided under "History". The login is not.
-- **Left of step 7:** the old pane (`assistent-panel`) with `chat.ts` and `chat-agent.ts` (the web chat is gone), the
-  providers `claude` and `scaleway`, the setting `aiEngine` and the dependency `@anthropic-ai/claude-agent-sdk`.
-  They can go once nobody needs `LLM_PROVIDER=claude` or `scaleway`.
+
+## Amendment 2026-12-30: one way to an AI
+
+- **Step 7 is finished (#96).** The old pane, the providers `claude` and `scaleway`, the setting `aiEngine` and the
+  Claude Agent SDK are gone. An `aiEngine` in an old `settings.json` is ignored.
+- **`LLM_PROVIDER` can only switch the AI off** (`none`). For `claude` or `scaleway` a job stops and says so: a
+  document never goes to another place than the person set.
+- **Reading a receipt of the built-in DMS** sent the picture itself to Claude. The agent gets the text now, from the
+  scanner or from the PDF. A picture without text is refused, with the scanner named as the way.
+- **Connected check (step 4):** done since 0.9, in the settings.

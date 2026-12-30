@@ -43,13 +43,12 @@ inklusive der Datei-Namen aus der Zeit vor der Umbenennung.
 
 ### Ausgehende Verbindungen — nur zu dem, was du selbst einrichtest
 
-Im gesamten Quellcode stehen genau drei fest verdrahtete Hosts:
+Im gesamten Quellcode stehen genau zwei fest verdrahtete Hosts:
 
 - `thirdparty.qonto.com` — die Qonto-Bank-API (nur wenn du Qonto-Zugangsdaten hinterlegst;
   über `QONTO_BASE_URL` änderbar)
 - `www.bundesfinanzministerium.de` — die amtlichen USt-Umrechnungskurse, ausschließlich
   beim expliziten Kommando `import_bmf_rates`
-- `api.scaleway.ai` — der alternative LLM-Anbieter, nur bei `LLM_PROVIDER=scaleway`
 
 Alles Weitere ist deine eigene Konfiguration: die Paperless-ngx-Instanz
 (`PAPERLESS_BASE_URL`), deine Bank über FinTS/HBCI, INWX für Domain-Rechnungen — und
@@ -81,8 +80,8 @@ darf, steht in [ADR 0008](docs/adr/0008-assistant-autonomy-and-approvals.md).
 Die Dokument-Aufgaben (Felder auslesen, einordnen, prüfen) laufen über denselben Agenten, ganz ohne
 Werkzeuge; ein kostenloses gehostetes Modell wird abgelehnt, bevor der Prompt den Rechner verlässt.
 Scheitert eine Aufgabe, wird weder die Antwort des Modells noch die Fehlermeldung des Parsers
-protokolliert. Der ältere Weg über `LLM_PROVIDER=claude|scaleway` besteht noch; der Assistent in der
-Web-Oberfläche bekommt nur zusammengefasste Kennzahlen (`app/src/core/actions/assistant/chat.ts`).
+protokolliert. Einen anderen Weg zu einem Modell hat die App nicht; die Web-Oberfläche hat keinen
+Assistenten.
 
 ### MCP-Server: standardmäßig nur lesend
 

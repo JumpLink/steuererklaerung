@@ -78,8 +78,8 @@ export default async () => {
             expect(await engineConnection({ command, probe: { open: broken, reason: () => null } })).toBe('unknown');
         });
 
-        await it('is unknown for an engine with no cheap question, without opening anything', async () => {
-            for (const name of ['claude', 'scaleway']) {
+        await it('is unknown while LLM_PROVIDER says no, without opening anything', async () => {
+            for (const name of ['none', 'claude']) {
                 process.env.LLM_PROVIDER = name;
                 expect(await asked()).toStrictEqual(['unknown', false]);
             }

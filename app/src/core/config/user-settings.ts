@@ -79,13 +79,6 @@ export const UserSettingsSchema = z.looseObject({
      */
     aiAssistant: z.boolean().optional(),
     /**
-     * WHICH assistant runs once {@link aiAssistant} says yes: a coding agent that lotsman starts (`lotsman`) or
-     * the old in-process one (`builtin`). UNSET is `lotsman` (`ai-engine.ts`). Never a replacement for the
-     * opt-in. Which agent it is, the person picks in the chat, which remembers it; an `aiAgentSource` from before
-     * is ignored.
-     */
-    aiEngine: z.enum(['builtin', 'lotsman']).optional(),
-    /**
      * The tax years the one-time support prompt was already shown for, so a filing never asks twice
      * for the same year ({@link shouldPromptSupport}). UNSET = never shown.
      */

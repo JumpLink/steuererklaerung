@@ -6,10 +6,6 @@
  * Steuer-Dashboard — reusing the {@link loadUste} / {@link loadGewst} / {@link loadFeststellung}
  * loaders from the steuer presenter (one shared EÜR aggregate, no extra Paperless fetch).
  *
- * This is deliberately NOT the same assembly the web year-snapshot uses: the desktop Übersicht passes
- * `euerGewinn: null` and no account labels, so it is kept as its own presenter rather than unified with
- * the snapshot's home build (which threads the profit + labels).
- *
  * Pure TS (core + `@steuererklaerung/*` only) — no gi://, GTK/Adwaita, DOM, Hono, yargs or zod.
  */
 
@@ -45,7 +41,7 @@ function estInput(entity: EntityModel, year: number, txs: StoreTxs): { erstattun
 
 export type { HomeModel } from '../elster/home.ts';
 
-/** Assemble the Steuer-Dashboard (tax forecast + deadlines) — mirrors src/core/presenters/year-snapshot.ts.
+/** Assemble the Steuer-Dashboard (tax forecast + deadlines).
  * Null without ELSTER. `gewst`/`feststellung` don't apply to every entity — a loader that opts out tolerated. */
 async function loadDashboard(
     session: PresenterSession,

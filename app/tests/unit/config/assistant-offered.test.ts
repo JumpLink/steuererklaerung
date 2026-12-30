@@ -24,7 +24,7 @@ function settings(aiAssistant?: boolean): UserSettings {
 function refusal(): string {
     setLLMProviderOverride(null); // no leftover seam from another suite
     try {
-        getLLMProvider({ provider: 'opencode' });
+        getLLMProvider();
         return '';
     } catch (err) {
         return err instanceof Error ? err.message : String(err);

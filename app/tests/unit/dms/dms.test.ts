@@ -15,7 +15,6 @@ import {
 import { seedEntities } from '../../../src/core/lib/ledger/seed.ts';
 import {
     BuiltinDmsProvider,
-    parseExtraction,
     extractionToMeta,
     proposeTransactionLinks,
     excludeTaggedDocs,
@@ -46,31 +45,23 @@ export default async () => {
         });
 
         await describe('extract (pure helpers)', async () => {
-            await it('parses the {metadata, fullText} JSON the model returns', async () => {
-                const raw =
-                    'Hier:\n{"metadata":{"invoiceNumber":"R-2025-9","date":"2025-03-04","correspondent":"ACME GmbH","net":100,"gross":119,"vat":19,"direction":"incoming"},"fullText":"Rechnung ACME ..."}';
-                const ex = parseExtraction(raw);
-                expect(ex.metadata.invoiceNumber).toBe('R-2025-9');
-                expect(ex.metadata.gross).toBe(119);
-                expect(ex.metadata.direction).toBe('incoming');
-                expect(ex.fullText).toBe('Rechnung ACME ...');
-            });
-            await it('maps an extraction onto the DMS metadata shape (ocrSource ai)', async () => {
+            await it('takes in what was read and leaves alone what the receipt does not say', async () => {
                 const meta = extractionToMeta({
-                    metadata: {
-                        invoiceNumber: 'X',
-                        date: '2025-01-02',
-                        correspondent: 'C',
-                        net: 10,
-                        gross: 11.9,
-                        vat: 1.9,
-                        direction: 'outgoing',
-                    },
-                    fullText: 'volltext',
+                    invoiceNumber: 'X',
+                    date: '2025-01-02',
+                    correspondent: null,
+                    net: 10,
+                    gross: 11.9,
+                    vat: null,
+                    direction: 'outgoing',
                 });
-                expect(meta.created).toBe('2025-01-02');
-                expect(meta.ocrText).toBe('volltext');
-                expect(meta.ocrSource).toBe('ai');
+                expect(meta).toStrictEqual({
+                    invoiceNumber: 'X',
+                    created: '2025-01-02',
+                    net: 10,
+                    gross: 11.9,
+                    direction: 'outgoing',
+                });
             });
             await it('proposes no links without a gross amount or date', async () => {
                 expect(
@@ -84,15 +75,6 @@ export default async () => {
                         direction: null,
                     }).length,
                 ).toBe(0);
-            });
-            await it('throws a clear error on unreadable model output', async () => {
-                let threw = false;
-                try {
-                    parseExtraction('not json at all');
-                } catch {
-                    threw = true;
-                }
-                expect(threw).toBe(true);
             });
         });
 

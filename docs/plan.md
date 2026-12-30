@@ -47,7 +47,25 @@ Done in the desktop app (photos, camera on Linux, network scanners over eSCL) an
 (camera app, photos, network scanners), with one dialog.
 A real network scanner was never tried with the phone. Later: suggest amount and date from the text without AI.
 
-## 5. Backlog
+## 5. Open issues, in this order (2026-12-30)
 
-#295 (a host-installed Claude Code from the Flatpak), #159, #158 (objections, receipts through ERiC),
-#63 to #66 (ELSTER mailbox and data retrieval), #55 (ARM), #61 (edition badges), #92, #161.
+Every open issue was checked against the code; the finished ones are closed. One pull request each:
+
+1. **#96** the old AI engine goes, one way to an AI is left.
+2. **#390, #277** the current Lotsman without a second copy of the gjsify modules; tests that do not depend on an
+   ERiC on the developer's computer.
+3. **#268** the import of an ELSTER protocol without `pdftotext`, so that it works in every package.
+4. **#358** amount and date of a scanned receipt suggested from its text, without AI.
+5. **#27** what the AI may answer (tax rates, categories) comes from the country module and is enforced.
+6. **#274** long blocks of the window measured in CI, and the worst ones removed.
+7. **#399** the half covered month at the end of the table in a narrow window.
+8. **#172** an ERiC the person brings along, loaded inside the Flatpak: with a stand-in library in CI.
+9. **#158, #159** documents, messages, objections and requests for more time to the tax office through ERiC. The
+   schemas are here; checking against the real ERiC and a test transmission need the owner.
+10. **#63, #64, #65** the ELSTER mailbox, wage tax statements and pre-filled data: the same data retrieval, after 9.
+    They need the owner's certificate and an approval at ELSTER to try them.
+
+**#161** (the receipt store of Mein ELSTER) is a question to look up, together with 9.
+
+Waiting: **#295** (a Claude Code of the host from the Flatpak) for a transport in Lotsman, **#294** (touch widgets)
+for Priel, **#92** (a paid service) for the owner's decision.

@@ -25,6 +25,9 @@
         "src/core/actions/dms/reconcile-open-items.ts": {
             "ohneKi": "Der Abgleich rechnet nur mit den Buchungs-Treffern und ruft selbst keine KI auf; er berührt sie nur indirekt über `dms/inbox.ts`. Von Hand verknüpft man Beleg und Buchung im Dialog „Verknüpfen“ und setzt den Status im Beleg."
         },
+        "src/core/actions/read-receipt.ts": {
+            "ohneKi": "Absender, Nummer, Datum und Beträge trägt man im Beleg-Dialog von Hand ein; bei einer E-Rechnung liest die App sie beim Hinzufügen aus dem Datensatz, ohne KI, und Dokumentregeln füllen, was sich wiederholt."
+        },
         "src/core/actions/contracts-extract.ts": {
             "ohneKi": "Jedes Feld, das hier ausgelesen wird, lässt sich im Vertrags-Dialog (Desktop) bzw. mit `vertraege speichern` von Hand eintragen — das ist der normale Weg, das Auslesen nur eine Vorbelegung. Steht der KI-Schalter aus, liefert `contractExtractionAvailable()` false: die Aktion „Aus Dokument übernehmen“ erscheint nicht, und geschrieben wird ohnehin nie hier, sondern erst nach Bestätigung durch `saveContractRecord`."
         },
@@ -33,12 +36,6 @@
         },
         "src/core/commands/catalog/dms-document-actions.ts": {
             "ohneKi": "Die Aktionen rufen selbst keine KI auf (der Aufrufer liefert die Werte); sie berühren sie nur indirekt über `dms/inbox.ts`. Von Hand pflegt man Metadaten und Zahlstatus im Beleg-Dialog der Oberfläche bzw. mit der CLI."
-        },
-        "src/core/actions/assistant/chat.ts": {
-            "ohneKi": "Die Oberfläche bietet dieselben Antworten als Filter, Hinweise und Auswertungen; der Assistent ist nur eine zweite Tür."
-        },
-        "src/core/actions/assistant/chat-agent.ts": {
-            "ohneKi": "Die Oberfläche bietet dieselben Antworten als Filter, Hinweise und Auswertungen; der Assistent ist nur eine zweite Tür."
         },
         "src/core/actions/assistant/lotsman-embed.ts": {
             "ohneKi": "Steht der KI-Schalter aus, liefert `lotsmanEmbedPlan()` null: kein Bereich in der Oberfläche, kein gestarteter Prozess — die ganze App bleibt über Oberfläche und CLI benutzbar. Auch mit KI ist der Assistent nur eine zweite Tür zu dem, was Oberfläche und CLI können."

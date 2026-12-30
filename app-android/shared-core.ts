@@ -93,7 +93,6 @@ export const sharedCore: UserConfig = {
       ...GI_MODULES,
       ...workspacePackages(),
       "@steuererklaerung/eric": without("eric"),
-      "@anthropic-ai/claude-agent-sdk": without("agents"),
       "@lotsman/core": without("agents"),
       "fast-xml-parser": here("../node_modules/fast-xml-parser/src/fxp.js"),
       scanic: here("../node_modules/scanic/dist/scanic.js"),

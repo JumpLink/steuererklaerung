@@ -10,17 +10,11 @@
  * `suggestZvEFromDocument` in `zve.ts`, for the same reason.
  *
  * **Where the prompt may go.** The job runs through `getLLMProvider()` + `completeJson()`, the one
- * path every one-shot job uses (ADR 0002). With `LLM_PROVIDER=opencode` that is `OpencodeProvider`,
- * which hands {@link LOTSMAN_MODEL_POLICY} (`denyFreeHostedModels`) to lotsman's `runJob`, and `runJob`
+ * path every one-shot job uses (ADR 0002). That is `OpencodeProvider`, which hands {@link LOTSMAN_MODEL_POLICY} (`denyFreeHostedModels`) to lotsman's `runJob`, and `runJob`
  * checks the policy BEFORE the prompt leaves this machine: a free hosted model fails as
  * `JobError('denied')`, a model lotsman cannot identify as `'unknown-model'`, and both arrive here as
  * an `AiJobError` of the same kind. A contract document names the counterparty, the account it is
  * paid from and often an IBAN — exactly the data that must not become somebody's free tier.
- *
- * `claude` and `scaleway` carry no policy, deliberately: neither is a model marketplace. Each talks
- * to one vendor on this person's own subscription or API key, so there is no free hosted model to
- * select and nothing for a policy to refuse. If either ever gains a model choice, the policy belongs
- * in that provider next to opencode's — not re-implemented per action.
  *
  * **Strict, not lenient.** Unlike the invoice extraction (`lenientNumber`, where a dropped field is
  * one empty Paperless field among many), a wrongly-typed answer fails the whole job here. The

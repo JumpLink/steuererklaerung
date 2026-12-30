@@ -17,15 +17,7 @@
  * calls the same function, so a receipt added there is the same receipt the web UI would have made.
  */
 
-import {
-    analyzeDocument,
-    extractPdfText,
-    type AnalyzeResult,
-    type DmsDocument,
-    type DmsOrigin,
-    type DmsProvider,
-} from '@steuererklaerung/dms';
-import { assistantOffMessage, isAssistantEnabled } from '../config/assistant-preference.ts';
+import { extractPdfText, type DmsDocument, type DmsOrigin, type DmsProvider } from '@steuererklaerung/dms';
 import { getLogger } from '../lib/logger.ts';
 import { eInvoiceToReceiptMetadata, readEInvoice } from '../invoices/e-rechnung/index.ts';
 import { behalteRegelFelder, type DokumentRegel } from '../dokumentregeln/regeln.ts';
@@ -142,16 +134,6 @@ async function applyRulesBestEffort(
         log.warn(`Dokumentregeln failed for ${doc.id}: ${err instanceof Error ? err.message : err}`);
         return doc;
     }
-}
-
-/**
- * Let the AI read a receipt — but only fill what no Dokumentregel set. The fields still listed in
- * the receipt's rule origin are held back from the model's answer.
- */
-export async function analyzeReceipt(provider: DmsProvider, id: string): Promise<AnalyzeResult> {
-    if (!isAssistantEnabled()) throw new Error(assistantOffMessage());
-    const doc = await provider.get(id);
-    return analyzeDocument(provider, id, { keep: doc?.ruleOrigin?.fields ?? [] });
 }
 
 /**

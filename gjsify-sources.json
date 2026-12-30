@@ -78,34 +78,6 @@
   },
   {
     "type": "file",
-    "url": "https://registry.npmjs.org/@anthropic-ai/claude-agent-sdk-linux-arm64/-/claude-agent-sdk-linux-arm64-0.3.296.tgz",
-    "dest": "flatpak-gjsify-cache/gjsify/tarballs/v1/sha512/fa",
-    "dest-filename": "fad0b52a5525a7fdc1412f847c6f1106b9abbb8c4ac05ea13449b5e6035cb7c93db4d5512d839fb5b90d08624f4ca928068ab4b10f8e9a88f3c2bfd6d8383ad0.tgz",
-    "sha512": "fad0b52a5525a7fdc1412f847c6f1106b9abbb8c4ac05ea13449b5e6035cb7c93db4d5512d839fb5b90d08624f4ca928068ab4b10f8e9a88f3c2bfd6d8383ad0"
-  },
-  {
-    "type": "file",
-    "url": "https://registry.npmjs.org/@anthropic-ai/claude-agent-sdk-linux-x64/-/claude-agent-sdk-linux-x64-0.3.296.tgz",
-    "dest": "flatpak-gjsify-cache/gjsify/tarballs/v1/sha512/4d",
-    "dest-filename": "4d2b429db836881b5624141e31d3bb5f0a71e4861620299d71fec9f5e5e1222e096da8560fe54b45a1f9b3107e2cb6637415de929f2988abfa35edbe6ab6a0d3.tgz",
-    "sha512": "4d2b429db836881b5624141e31d3bb5f0a71e4861620299d71fec9f5e5e1222e096da8560fe54b45a1f9b3107e2cb6637415de929f2988abfa35edbe6ab6a0d3"
-  },
-  {
-    "type": "file",
-    "url": "https://registry.npmjs.org/@anthropic-ai/claude-agent-sdk/-/claude-agent-sdk-0.3.296.tgz",
-    "dest": "flatpak-gjsify-cache/gjsify/tarballs/v1/sha512/63",
-    "dest-filename": "63e719d814fc5fde2643d189395c88aa18c2fe7586bf0a335152e3764cd7eda4adfb3ba8e6d824ec776ff55eed11443d7ca9c4ba22fa9a860d583787a820f82f.tgz",
-    "sha512": "63e719d814fc5fde2643d189395c88aa18c2fe7586bf0a335152e3764cd7eda4adfb3ba8e6d824ec776ff55eed11443d7ca9c4ba22fa9a860d583787a820f82f"
-  },
-  {
-    "type": "file",
-    "url": "https://registry.npmjs.org/@anthropic-ai/sdk/-/sdk-0.131.0.tgz",
-    "dest": "flatpak-gjsify-cache/gjsify/tarballs/v1/sha512/f7",
-    "dest-filename": "f7e3dea6853ba9532633bd2349a85d9df70c1c0bc09f384c38bbf65bd5a344b3be386fcc0220444e4c0a66abfb2882750a3e61f1e674d7d6c7cd96aaf8c6dea7.tgz",
-    "sha512": "f7e3dea6853ba9532633bd2349a85d9df70c1c0bc09f384c38bbf65bd5a344b3be386fcc0220444e4c0a66abfb2882750a3e61f1e674d7d6c7cd96aaf8c6dea7"
-  },
-  {
-    "type": "file",
     "url": "https://registry.npmjs.org/@babel/code-frame/-/code-frame-7.29.7.tgz",
     "dest": "flatpak-gjsify-cache/gjsify/tarballs/v1/sha512/02",
     "dest-filename": "02ea7b69439fa5b01483644e38937a230e5ff43301973bb4988926fe66a52d014dfd84203b8f300a3d0ac5adec10726f3d5160eec891faa4489f05dddaa8502b.tgz",
@@ -117,13 +89,6 @@
     "dest": "flatpak-gjsify-cache/gjsify/tarballs/v1/sha512/a9",
     "dest-filename": "a9e8711a4463e7987f7dff0431a27e71887268a947231a980e7ebcdb0403ed1369f54ba3390b07a20dae4b4af6bf3af8a56fac5dff7435e79aca370d697ddf16.tgz",
     "sha512": "a9e8711a4463e7987f7dff0431a27e71887268a947231a980e7ebcdb0403ed1369f54ba3390b07a20dae4b4af6bf3af8a56fac5dff7435e79aca370d697ddf16"
-  },
-  {
-    "type": "file",
-    "url": "https://registry.npmjs.org/@babel/runtime/-/runtime-7.29.7.tgz",
-    "dest": "flatpak-gjsify-cache/gjsify/tarballs/v1/sha512/36",
-    "dest-filename": "36af0e8465a264864657a84b1e8c8028b2dc26284fff115e04c189a14af14d7da9b08f1d0a27f32e16484856fe5564b7c053110e6086c3947e74ec920aa3cb87.tgz",
-    "sha512": "36af0e8465a264864657a84b1e8c8028b2dc26284fff115e04c189a14af14d7da9b08f1d0a27f32e16484856fe5564b7c053110e6086c3947e74ec920aa3cb87"
   },
   {
     "type": "file",
@@ -2227,13 +2192,6 @@
   },
   {
     "type": "file",
-    "url": "https://registry.npmjs.org/@stablelib/base64/-/base64-1.0.1.tgz",
-    "dest": "flatpak-gjsify-cache/gjsify/tarballs/v1/sha512/d5",
-    "dest-filename": "d5b9cf42a4b14ae737222e8c841caca160a0e7c8fdeda523b82499ac64a60f136ab72b488b493cbad51e9c0c1364de15e665d7606b15508f73781ab2fa304e49.tgz",
-    "sha512": "d5b9cf42a4b14ae737222e8c841caca160a0e7c8fdeda523b82499ac64a60f136ab72b488b493cbad51e9c0c1364de15e665d7606b15508f73781ab2fa304e49"
-  },
-  {
-    "type": "file",
     "url": "https://registry.npmjs.org/@tesseract.js-data/deu/-/deu-1.0.0.tgz",
     "dest": "flatpak-gjsify-cache/gjsify/tarballs/v1/sha512/de",
     "dest-filename": "ded7abd69da014088277908c0be3e8759f58636503a2690a8fecad94a79e66a3949a12f1d520e760f7f9ce88348393016f162f796fbca262373d47e5a877d9e1.tgz",
@@ -2927,13 +2885,6 @@
   },
   {
     "type": "file",
-    "url": "https://registry.npmjs.org/fast-sha256/-/fast-sha256-1.3.0.tgz",
-    "dest": "flatpak-gjsify-cache/gjsify/tarballs/v1/sha512/9f",
-    "dest-filename": "9f5d5118ffe5ad610523f6d677280bc6123ea557a8d59608570bef3e45bb6b397facecbe1771d8459d8ae73784f669a4850a69caff6c405c7424cf5469b9e93d.tgz",
-    "sha512": "9f5d5118ffe5ad610523f6d677280bc6123ea557a8d59608570bef3e45bb6b397facecbe1771d8459d8ae73784f669a4850a69caff6c405c7424cf5469b9e93d"
-  },
-  {
-    "type": "file",
     "url": "https://registry.npmjs.org/fast-uri/-/fast-uri-3.1.2.tgz",
     "dest": "flatpak-gjsify-cache/gjsify/tarballs/v1/sha512/ad",
     "dest-filename": "ad58dfec0ac6dcb4e4f854ba630f355750cbb999756d16cdadebfa4e677ff516aba1e791449840b7b8e0ffa605c5bbc04175026af4a86613cf8faa0ec7ee4a8d.tgz",
@@ -3274,13 +3225,6 @@
     "dest": "flatpak-gjsify-cache/gjsify/tarballs/v1/sha512/c7",
     "dest-filename": "c72170ca1ae8fc91287fa1a17b68b3d8d717a23dac96836c5abfd7b044432bfa223c27da36197938d7e9fa341d01945043420958dcc7f7321917b962f75921db.tgz",
     "sha512": "c72170ca1ae8fc91287fa1a17b68b3d8d717a23dac96836c5abfd7b044432bfa223c27da36197938d7e9fa341d01945043420958dcc7f7321917b962f75921db"
-  },
-  {
-    "type": "file",
-    "url": "https://registry.npmjs.org/json-schema-to-ts/-/json-schema-to-ts-3.1.1.tgz",
-    "dest": "flatpak-gjsify-cache/gjsify/tarballs/v1/sha512/f8",
-    "dest-filename": "f835a0f230891b64c49e9cbb90e9bfeff031698a1a45b8d50782c564bc926655a7f1ec46b3703838b251f7ae9c56f536e8ded7f535b197e26cc3b77302a293ea.tgz",
-    "sha512": "f835a0f230891b64c49e9cbb90e9bfeff031698a1a45b8d50782c564bc926655a7f1ec46b3703838b251f7ae9c56f536e8ded7f535b197e26cc3b77302a293ea"
   },
   {
     "type": "file",
@@ -3984,13 +3928,6 @@
   },
   {
     "type": "file",
-    "url": "https://registry.npmjs.org/standardwebhooks/-/standardwebhooks-1.1.1.tgz",
-    "dest": "flatpak-gjsify-cache/gjsify/tarballs/v1/sha512/6c",
-    "dest-filename": "6c26d7f5913216458fb11cfb065dcdb90509a219b01927afff286beef85a18f95ce007c8aeca4845ae9c3d306e23522d9ab4c327877f4b6842b1f7b8faf4069d.tgz",
-    "sha512": "6c26d7f5913216458fb11cfb065dcdb90509a219b01927afff286beef85a18f95ce007c8aeca4845ae9c3d306e23522d9ab4c327877f4b6842b1f7b8faf4069d"
-  },
-  {
-    "type": "file",
     "url": "https://registry.npmjs.org/statuses/-/statuses-2.0.2.tgz",
     "dest": "flatpak-gjsify-cache/gjsify/tarballs/v1/sha512/0e",
     "dest-filename": "0ef132e795770c1eee927468fb888e193e5f3f5b2547cc10a2155d9278a064f32932cb5a289416870898040089137525da94e70138a18416274616501c606247.tgz",
@@ -4107,13 +4044,6 @@
     "dest": "flatpak-gjsify-cache/gjsify/tarballs/v1/sha512/a3",
     "dest-filename": "a39b123ca12483f0c840d987e37574fee7ab2eba7355e764521f2d18dbda797a5fa6ec2329e9e54a8c7fd8efc14e5654b447be246eece58844cfad3c3e500744.tgz",
     "sha512": "a39b123ca12483f0c840d987e37574fee7ab2eba7355e764521f2d18dbda797a5fa6ec2329e9e54a8c7fd8efc14e5654b447be246eece58844cfad3c3e500744"
-  },
-  {
-    "type": "file",
-    "url": "https://registry.npmjs.org/ts-algebra/-/ts-algebra-2.0.0.tgz",
-    "dest": "flatpak-gjsify-cache/gjsify/tarballs/v1/sha512/14",
-    "dest-filename": "14f02134f14cae4c33efa3fb71d8dd9a24a1c0cca765837a4a03ae8c3d6ead8e28366f343aef6831d99b478e4ba2d70a397a32ef04a61e444513a3316eb85e7f.tgz",
-    "sha512": "14f02134f14cae4c33efa3fb71d8dd9a24a1c0cca765837a4a03ae8c3d6ead8e28366f343aef6831d99b478e4ba2d70a397a32ef04a61e444513a3316eb85e7f"
   },
   {
     "type": "file",

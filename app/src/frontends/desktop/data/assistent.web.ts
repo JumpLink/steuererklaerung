@@ -4,5 +4,4 @@ const missing = (): never => {
     throw new Error('A browser has no assistant.');
 };
 
-export const clearYearCache = () => undefined;
-export { missing as askAssistant, missing as engineConnection, missing as probeEngine };
+export { missing as engineConnection, missing as probeEngine };

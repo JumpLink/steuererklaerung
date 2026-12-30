@@ -47,12 +47,10 @@ import finanzierung from './unit/finanzierung/finanzierung.test.ts';
 
 import paypalParser from './unit/clients/paypal-parser.test.ts';
 import qontoExportParser from './unit/clients/qonto-export-parser.test.ts';
-import llmFactory from './unit/clients/llm-factory.test.ts';
 import opencodeProvider from './unit/clients/opencode-provider.test.ts';
 import qontoRequest from './unit/clients/qonto-request.test.ts';
 import requestTimeouts from './unit/clients/request-timeouts.test.ts';
 import fintsInteraction from './unit/clients/fints-interaction.test.ts';
-import llmAuthErrors from './unit/clients/llm-auth-errors.test.ts';
 import clientInvoices from './unit/clients/qonto/client-invoices.test.ts';
 
 import elsterConfig from './unit/config/elster-config.test.ts';
@@ -74,7 +72,6 @@ import appIcons from './unit/config/app-icons.test.ts';
 import backup from './unit/actions/backup.test.ts';
 import backupEncrypted from './unit/actions/backup-encrypted.test.ts';
 import entitySetup from './unit/actions/entity-setup.test.ts';
-import assistantExamples from './unit/actions/assistant-examples.test.ts';
 import lotsmanEmbed from './unit/assistant/lotsman-embed.test.ts';
 import writeGuard from './unit/assistant/write-guard.test.ts';
 import assistantApprovals from './unit/assistant/approvals.test.ts';
@@ -291,8 +288,6 @@ import sepaQr from './unit/lib/sepa-qr.test.ts';
 import transactions from './unit/lib/transactions.test.ts';
 import ustvaXml from './unit/lib/ustva-xml.test.ts';
 import txView from './unit/web/tx-view.test.ts';
-import chatContext from './unit/web/chat.test.ts';
-import chatAgent from './unit/web/chat-agent.test.ts';
 import accountsWeb from './unit/web/accounts.test.ts';
 import mcpBind from './unit/web/mcp-bind.test.ts';
 import dms from './unit/dms/dms.test.ts';
@@ -353,13 +348,11 @@ const suites = {
     buildProfileTest,
     paypalParser,
     qontoExportParser,
-    llmFactory,
     opencodeProvider,
     engineConnection,
     qontoRequest,
     requestTimeouts,
     fintsInteraction,
-    llmAuthErrors,
     clientInvoices,
     elsterConfig,
     configWriters,
@@ -378,7 +371,6 @@ const suites = {
     backup,
     backupEncrypted,
     entitySetup,
-    assistantExamples,
     lotsmanEmbed,
     restartCommand,
     writeGuard,
@@ -592,8 +584,6 @@ const suites = {
     transactions,
     ustvaXml,
     txView,
-    chatContext,
-    chatAgent,
     accountsWeb,
     mcpBind,
     dms,

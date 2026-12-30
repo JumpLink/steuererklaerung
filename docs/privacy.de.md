@@ -58,8 +58,6 @@ Ein KI-Modell wird nur aufgerufen, wenn du eine KI-Funktion nutzt: den Assistent
 
 **OpenCode selbst** lädt seine Liste der Anbieter und Modelle von `opencode.ai`. Hast du keinen Agenten, bietet die App an, OpenCode von `registry.npmjs.org` herunterzuladen, nur auf Knopfdruck, und prüft die Prüfsumme.
 
-Zwei ältere Wege bleiben für alle, die sie eingestellt haben: `LLM_PROVIDER=claude` schickt den Prompt mit deinem eigenen Konto an Anthropic ([claude-agent-provider.ts](https://github.com/JumpLink/steuererklaerung/blob/main/app/src/core/clients/llm/claude-agent-provider.ts)), `LLM_PROVIDER=scaleway` an `api.scaleway.ai` mit deinem API-Schlüssel ([chat.ts](https://github.com/JumpLink/steuererklaerung/blob/main/app/src/core/clients/scaleway/chat.ts)).
-
 ## 6. Der MCP-Server: ein KI-Client, den du selbst verbindest
 
 Die App enthält einen MCP-Server, über den ein externer KI-Assistent deiner Wahl (etwa Claude Code) deine Daten lesen kann. Die App richtet diese Verbindung nicht von sich aus ein. Du trägst den Server in deinem KI-Client ein ([MCP-Befehl](https://github.com/JumpLink/steuererklaerung/blob/main/app/src/frontends/cli/mcp.ts)).

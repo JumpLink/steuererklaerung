@@ -25,7 +25,7 @@ import {
     setPaymentStatus,
     type MetadataProposal,
 } from '../../actions/dms/inbox.ts';
-import { analyzeReceipt } from '../../actions/documents.ts';
+import { analyzeReceipt } from '../../actions/read-receipt.ts';
 import { matchPaymentForDocument } from '../../actions/dms/payment-match.ts';
 import { reconcileOpenItems, RECONCILE_MIN_SCORE } from '../../actions/dms/reconcile-open-items.ts';
 import { fintsStatementGaps, fintsStatements } from '../../actions/fints-statements.ts';
@@ -439,7 +439,7 @@ const ACTIONS = {
         group: 'documentWorkflow',
         name: 'analyze_receipt',
         description:
-            'Let the configured AI read a receipt of the built-in DMS and store what it finds: sender, number, date, amounts and text. Values a rule set stay. Returns the reading and the bookings that may belong to it. Refused while the assistant is switched off.',
+            'Let the person’s AI read the text of a receipt in the built-in DMS and store what it finds: sender, number, date and amounts. Values a rule set stay. A picture without text is refused. Returns the reading and the bookings that may belong to it. Refused while the assistant is switched off.',
         schemaVersion: 1,
         input: z.object({
             entityId: entityField,

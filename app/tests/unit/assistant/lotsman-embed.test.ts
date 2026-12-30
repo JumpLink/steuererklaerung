@@ -59,7 +59,6 @@ import {
     unaskedTools,
     writeTierOf,
 } from '../../../src/core/actions/assistant/write-tiers.ts';
-import { AI_ENGINE_ENV, resolveAiEngine } from '../../../src/core/config/ai-engine.ts';
 import type { AppContext } from '../../../src/core/context.ts';
 import { describeMcpTools } from '../../../src/frontends/mcp/server.ts';
 import { generatedActions } from '../../../src/frontends/mcp/catalog-tools.ts';
@@ -126,8 +125,7 @@ const envPairs = (server: McpServer | undefined): { name: string; value: string 
 const plan = (patch: Partial<LotsmanEmbedOptions> = {}) =>
     lotsmanEmbedPlan({
         installation,
-        settings: settings({ aiEngine: 'lotsman' }),
-        env: {},
+        settings: settings(),
         appDataDir: APP_DATA,
         assistantEnabled: true,
         ...patch,
@@ -135,32 +133,19 @@ const plan = (patch: Partial<LotsmanEmbedOptions> = {}) =>
 
 export default async () => {
     await describe('lotsmanEmbedPlan — nothing to build from means nothing is started', async () => {
-        await it('returns null with the AI switch off, whatever the engine says', async () => {
+        await it('returns null with the AI switch off', async () => {
             expect(plan({ assistantEnabled: false })).toBe(null);
             expect(
                 lotsmanEmbedPlan({
                     installation,
-                    settings: settings({ aiAssistant: false, aiEngine: 'lotsman' }),
-                    env: {},
+                    settings: settings({ aiAssistant: false }),
                     appDataDir: APP_DATA,
                 }),
             ).toBe(null);
         });
 
         await it('returns null for somebody who was never asked', async () => {
-            expect(lotsmanEmbedPlan({ installation, settings: settings(), env: {}, appDataDir: APP_DATA })).toBe(null);
-        });
-
-        await it('returns null for the old engine, and a plan for everybody who chose none', async () => {
-            expect(plan({ settings: settings({ aiEngine: 'builtin' }) })).toBe(null);
-            expect(plan({ settings: settings() })).not.toBe(null);
-        });
-
-        await it('ignores the engine env hook unless it names an engine', async () => {
-            const old = settings({ aiEngine: 'builtin' });
-            expect(plan({ settings: old, env: { [AI_ENGINE_ENV]: 'lotsman' } })).not.toBe(null);
-            // A typo falls back to the setting.
-            expect(plan({ settings: old, env: { [AI_ENGINE_ENV]: 'lotze' } })).toBe(null);
+            expect(lotsmanEmbedPlan({ installation, settings: settings(), appDataDir: APP_DATA })).toBe(null);
         });
     });
 
@@ -511,26 +496,6 @@ export default async () => {
                 expect(readOnlyRequested({ [MCP_READONLY_ENV]: value })).toBe(false);
                 expect(restrictMcpToReadOnly(writable, { [MCP_READONLY_ENV]: value }).allowWrite).toBe(true);
             }
-        });
-    });
-
-    await describe('resolveAiEngine', async () => {
-        await it('is lotsman for everybody who chose none', async () => {
-            expect(resolveAiEngine(settings(), {})).toBe('lotsman');
-            expect(resolveAiEngine(settings({ aiEngine: 'builtin' }), {})).toBe('builtin');
-        });
-
-        await it('lets the env hook win over the setting, in either direction', async () => {
-            expect(
-                resolveAiEngine(settings({ aiEngine: 'builtin' }), {
-                    [AI_ENGINE_ENV]: 'LOTSMAN',
-                }),
-            ).toBe('lotsman');
-            expect(
-                resolveAiEngine(settings({ aiEngine: 'lotsman' }), {
-                    [AI_ENGINE_ENV]: 'builtin',
-                }),
-            ).toBe('builtin');
         });
     });
 

@@ -6,7 +6,6 @@ import { upsertAccount, type UnifiedTransaction } from '@steuererklaerung/store'
 import { BuiltinDmsProvider } from '@steuererklaerung/dms';
 import { DEFAULT_SYNC_CONFIG, ElsterConfigRawSchema, normalizeElsterConfig } from '../../../src/core/config/index.ts';
 import { euerReportByTransactions } from '../../../src/core/actions/elster/euer.ts';
-import { buildYearCache, type YearCache } from '../../../src/core/presenters/year-snapshot.ts';
 import { computeYearHinweise } from '../../../src/core/actions/elster/hinweise.ts';
 import {
     doppelzahlungHinweisCounts,
@@ -47,7 +46,7 @@ const ELSTER = {
 const KEYS = ['camt:test'];
 
 export default async () => {
-    await describe('computeYearHinweise — desktop/web parity + full set', async () => {
+    await describe('computeYearHinweise — the full set', async () => {
         let dir = '';
         let prev: Record<string, string | undefined> = {};
 
@@ -121,32 +120,6 @@ export default async () => {
             } catch {
                 /* best-effort */
             }
-        });
-
-        await it('the web review cache and the shared function yield byte-identical Hinweise', async () => {
-            const config = DEFAULT_SYNC_CONFIG;
-            // Load the crafted config through the real parser (defaults + refinements applied).
-            const cfg = normalizeElsterConfig(ElsterConfigRawSchema.parse(ELSTER));
-
-            const dms = new BuiltinDmsProvider('test');
-            const agg = await euerReportByTransactions(config, 2025, { detail: true, elster: cfg, accountKeys: KEYS });
-            const docs = await dms.list({ from: '2025-01-01', to: '2025-12-31' });
-
-            // The shared function is exactly what the desktop Auswertungen view now calls.
-            const doppelzahlung = await doppelzahlungHinweisCounts(cfg.entity_id, 2025);
-            const shared = computeYearHinweise({
-                year: 2025,
-                agg,
-                elster: cfg,
-                docs,
-                doppelzahlung,
-                accountKeys: KEYS,
-                entityId: cfg.entity_id,
-            });
-            // The web review cache derives its `hinweise` field from the same function.
-            const yc: YearCache = await buildYearCache(config, cfg, 2025, KEYS, dms);
-
-            expect(JSON.stringify(yc.hinweise)).toBe(JSON.stringify(shared));
         });
 
         await it('doppelzahlungHinweisCounts uses a precomputed suspicion list instead of reading again', async () => {
