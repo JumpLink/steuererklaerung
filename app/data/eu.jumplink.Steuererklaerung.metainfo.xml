@@ -63,7 +63,7 @@
   <releases>
     <release version="0.2.1" date="2026-12-30">
       <description>
-        <p>On a device that holds a copy of your data, you can now scan and add receipts without a connection: they are kept there and sent as soon as the main device is reachable. The Android app stays connected when you leave it with the back button, and it shows every month in the reports.</p>
+        <p>On a device that holds a copy of your data, you can now scan and add receipts without a connection: they are kept there and sent as soon as the main device is reachable. The Android app stays connected when you leave it with the back button, and it shows every month in the reports. New Linux packages run on ARM computers and Linux phones.</p>
       </description>
     </release>
     <release version="0.2.0" date="2026-12-29">

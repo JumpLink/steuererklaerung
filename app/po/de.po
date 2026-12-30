@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eu.jumplink.Steuererklaerung\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/steuererklaerung/issues\n"
-"POT-Creation-Date: 2026-12-29 23:01+0100\n"
+"POT-Creation-Date: 2026-12-29 23:42+0100\n"
 "PO-Revision-Date: 2026-10-09 19:00+0200\n"
 "Last-Translator: Steuererklärung contributors\n"
 "Language-Team: German\n"
@@ -6215,7 +6215,7 @@ msgstr "Assistent"
 #. TRANSLATORS: Tooltip on the button that hides the assistant panel
 #: src/frontends/desktop/assistent-panel.blp:40
 #: src/frontends/desktop/lotsman-panel.blp:56
-#: src/frontends/desktop/views/beleg-upload.ts:191
+#: src/frontends/desktop/views/beleg-upload.ts:192
 #: src/frontends/desktop/views/verbindungen-geprueft-dialog.blp:6
 #: src/frontends/desktop/widgets/ai-job-dialog.blp:115
 #: src/frontends/desktop/window.blp:296
@@ -8816,47 +8816,47 @@ msgstr "Die Seiten sind noch nicht gespeichert."
 msgid "Discard"
 msgstr "Verwerfen"
 
-#: src/frontends/desktop/views/beleg-upload.ts:62
+#: src/frontends/desktop/views/beleg-upload.ts:63
 msgid "Add receipt(s)"
 msgstr "Beleg(e) hinzufügen"
 
-#: src/frontends/desktop/views/beleg-upload.ts:63
+#: src/frontends/desktop/views/beleg-upload.ts:64
 msgid "Receipts ({formats})"
 msgstr "Belege ({formats})"
 
-#: src/frontends/desktop/views/beleg-upload.ts:146
+#: src/frontends/desktop/views/beleg-upload.ts:147
 msgid "{n} receipt waits for the main device"
 msgid_plural "{n} receipts wait for the main device"
 msgstr[0] "{n} Beleg wartet auf das Hauptgerät"
 msgstr[1] "{n} Belege warten auf das Hauptgerät"
 
-#: src/frontends/desktop/views/beleg-upload.ts:156
+#: src/frontends/desktop/views/beleg-upload.ts:157
 msgid "{message}. New receipts wait in the Paperless inbox."
 msgstr "{message}. Neue Belege warten im Posteingang von Paperless."
 
-#: src/frontends/desktop/views/beleg-upload.ts:162
+#: src/frontends/desktop/views/beleg-upload.ts:163
 msgid "{message}. Also in: {entities}"
 msgstr "{message}. Auch in: {entities}"
 
-#: src/frontends/desktop/views/beleg-upload.ts:168
+#: src/frontends/desktop/views/beleg-upload.ts:169
 msgid "{n} receipt added"
 msgid_plural "{n} receipts added"
 msgstr[0] "{n} Beleg hinzugefügt"
 msgstr[1] "{n} Belege hinzugefügt"
 
-#: src/frontends/desktop/views/beleg-upload.ts:170
+#: src/frontends/desktop/views/beleg-upload.ts:171
 msgid "No receipt added ({failed} failed)"
 msgstr "Kein Beleg hinzugefügt ({failed} fehlgeschlagen)"
 
-#: src/frontends/desktop/views/beleg-upload.ts:171
+#: src/frontends/desktop/views/beleg-upload.ts:172
 msgid "{stored} added, {failed} failed"
 msgstr "{stored} hinzugefügt, {failed} fehlgeschlagen"
 
-#: src/frontends/desktop/views/beleg-upload.ts:187
+#: src/frontends/desktop/views/beleg-upload.ts:188
 msgid "Not all receipts could be saved"
 msgstr "Nicht alle Belege konnten gespeichert werden"
 
-#: src/frontends/desktop/views/beleg-upload.ts:188
+#: src/frontends/desktop/views/beleg-upload.ts:189
 msgid "Receipt could not be saved"
 msgstr "Beleg konnte nicht gespeichert werden"
 
@@ -18108,8 +18108,9 @@ msgid ""
 "On a device that holds a copy of your data, you can now scan and add "
 "receipts without a connection: they are kept there and sent as soon as the "
 "main device is reachable. The Android app stays connected when you leave it "
-"with the back button, and it shows every month in the reports."
-msgstr "Auf einem Gerät mit einer Kopie deiner Daten kannst du Belege jetzt auch ohne Verbindung scannen und hinzufügen: Sie bleiben dort liegen und werden übertragen, sobald das Hauptgerät erreichbar ist. Die Android-App bleibt verbunden, wenn du sie mit der Zurück-Taste verlässt, und zeigt in den Auswertungen alle Monate."
+"with the back button, and it shows every month in the reports. New Linux "
+"packages run on ARM computers and Linux phones."
+msgstr "Auf einem Gerät mit einer Kopie deiner Daten kannst du Belege jetzt auch ohne Verbindung scannen und hinzufügen: Sie bleiben dort liegen und werden übertragen, sobald das Hauptgerät erreichbar ist. Die Android-App bleibt verbunden, wenn du sie mit der Zurück-Taste verlässt, und zeigt in den Auswertungen alle Monate. Neue Linux-Pakete laufen auf ARM-Computern und Linux-Telefonen."
 
 #: data/eu.jumplink.Steuererklaerung.metainfo.xml:71
 msgid ""
