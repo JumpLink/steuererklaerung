@@ -27,6 +27,9 @@ const MAX_PAGES = 10;
 const WORD_GAP = 0.12;
 const COLUMN_GAP = 1.2;
 
+/** Letters can have almost no width, and then every place is a billion columns away: no line is padded further. */
+const MAX_COLUMN = 400;
+
 /** Pieces belong to one line when their middles differ by less than this part of the larger font size. */
 const SAME_LINE = 0.4;
 
@@ -93,8 +96,8 @@ function layOutLine(line: readonly PlacedText[], left: number, letterWidth: numb
     let end = left;
     for (const { text, x, width, size } of line) {
         const gap = (x - end) / size;
-        const column = Math.round((x - left) / letterWidth);
-        if (out === '') out = ' '.repeat(Math.max(0, column));
+        const column = Math.min(MAX_COLUMN, Math.round((x - left) / letterWidth));
+        if (out === '') out = ' '.repeat(column);
         else if (gap >= COLUMN_GAP) out += ' '.repeat(Math.max(2, column - out.length));
         else if (gap >= WORD_GAP && !out.endsWith(' ') && !text.startsWith(' ')) out += ' ';
         out += text;

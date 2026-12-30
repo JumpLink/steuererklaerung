@@ -2,7 +2,7 @@ import { writeFileSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from '@gjsify/unit';
-import { extractPdfText } from '@steuererklaerung/dms';
+import { extractPdfText, layOutText } from '@steuererklaerung/dms';
 
 import { importProtokolle } from '../../../src/core/actions/filing-import.ts';
 import {
@@ -51,6 +51,13 @@ export default async () => {
             expect(lines.length).toBe(2);
             expect(/^Summe {2,}1\.234,56 €$/.test(lines[0])).toBe(true);
             expect(lines[1]).toBe('Fußzeile (Seite 1)');
+        });
+
+        await it('does not pad without limit when the letters have almost no width', async () => {
+            const thin = [0, 300, 600].map((x) => ({ str: 'dünn', width: 1e-9, transform: [9, 0, 0, 9, x, 600] }));
+            const text = layOutText(thin);
+            expect(text.split(/\s+/).join(' ')).toBe('dünn dünn dünn');
+            expect(text.length < 1000).toBe(true);
         });
 
         await it('leaves the bytes with their owner, and says null for what is no PDF', async () => {
