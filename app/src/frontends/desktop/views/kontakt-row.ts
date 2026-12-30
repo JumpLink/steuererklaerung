@@ -62,8 +62,7 @@ export class BhKontaktRow extends Adw.ActionRow {
                 .join(' · '),
         );
         this._avatar.set_text(name);
-        this._open_amount.set_visible(open > 0.005);
-        this._open_amount.set_label(fmt(_('{amount} open'), { amount: eur(open) }));
+        this.showOpen(open);
         this._customer.set_visible(c.isCustomer);
         this._supplier.set_visible(c.isSupplier);
         let last: Gtk.Widget = this._supplier;
@@ -77,6 +76,12 @@ export class BhKontaktRow extends Adw.ActionRow {
         phoneRowActions(this._cluster);
         onNarrow(this, (narrow) => this.set_subtitle_lines(narrow ? phoneSubtitleLines(true) : 0));
         this.connect('activated', () => this.actions.edit());
+    }
+
+    /** Say what this customer still owes, once it is known. */
+    showOpen(open: number): void {
+        this._open_amount.set_visible(open > 0.005);
+        this._open_amount.set_label(fmt(_('{amount} open'), { amount: eur(open) }));
     }
 
     private _onDelete(): void {

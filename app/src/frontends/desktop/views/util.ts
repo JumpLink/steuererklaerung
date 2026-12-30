@@ -20,6 +20,7 @@ import { errorText } from '../error-text.ts';
 
 import { markup } from './markup.ts';
 import { BhAbhilfeKnopf } from './abhilfe-knopf.ts';
+import { LongList } from './long-list.ts';
 export { markup };
 
 /** Month abbreviations, 1-based (index 0 unused) so `MONTHS[isoMonth]` reads directly — translated, unlike
@@ -92,6 +93,7 @@ export function pathSubtitle(row: Adw.ActionRow): { set(line: string, value?: st
  */
 export class GroupRows {
     private rows: Gtk.Widget[] = [];
+    private readonly long = new LongList();
 
     constructor(
         private readonly group: Adw.PreferencesGroup | Adw.ExpanderRow,
@@ -101,9 +103,13 @@ export class GroupRows {
     /** Put these rows in place of the ones before. */
     fill(rows: Gtk.Widget[]): void {
         this.clear();
-        for (const row of this.last) this.group.remove(row);
-        for (const row of rows) this.add(row);
-        for (const row of this.last) this.append(row);
+        this.addAboveLast(rows);
+    }
+
+    /** Put a row for each of these in place of the ones before; for a {@link LongList}. */
+    fillFrom<T>(items: readonly T[], build: (item: T) => Gtk.Widget): void {
+        this.clear();
+        this.long.fill(items, build, (rows) => this.addAboveLast(rows));
     }
 
     add<T extends Gtk.Widget>(row: T): T {
@@ -113,8 +119,15 @@ export class GroupRows {
     }
 
     clear(): void {
+        this.long.stop();
         for (const row of this.rows) this.group.remove(row);
         this.rows = [];
+    }
+
+    private addAboveLast(rows: Gtk.Widget[]): void {
+        for (const row of this.last) this.group.remove(row);
+        for (const row of rows) this.add(row);
+        for (const row of this.last) this.append(row);
     }
 
     private append(row: Gtk.Widget): void {
