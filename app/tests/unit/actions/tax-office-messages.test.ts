@@ -151,7 +151,10 @@ export default async () => {
 
         await it('takes the PDFs from the archive, and only PDFs', async () => {
             const ref = await storePdf('Rechnung – Büro.pdf');
-            const draft = await writeTaxOfficeMessage({ ...EST, type: 'documents', files: [{ documentRef: ref }] });
+            // Also named with its archive, the ledger keeps the one form it is looked up by.
+            const files = [{ documentRef: `builtin:${ref}` }];
+            const draft = await writeTaxOfficeMessage({ ...EST, type: 'documents', files });
+            expect(draft.files[0].documentRef).toBe(ref);
             expect([draft.files.length, draft.files[0].size, draft.problems]).toStrictEqual([1, 12, []]);
             expect(draft.files[0].name).toMatch(/\.pdf$/);
             expect(draft.notes[draft.notes.length - 1]).toContain('Bitte verwahren Sie daher weiterhin das Original.');
@@ -283,7 +286,7 @@ export default async () => {
             });
             // The date comes from the notice, and what belongs to another kind of message is left out.
             expect(draft.details).toStrictEqual({ noticeDate: '2025-12-29', suspension: 'full' });
-            expect(draft.notes[0]).toContain('has to arrive by 2099-01-30');
+            expect(draft.notes[0]).toContain('has to arrive by 30.01.2099');
             expect(draft.notes[1]).toContain('§ 237 AO');
 
             const late = await writeTaxOfficeMessage({
@@ -292,7 +295,7 @@ export default async () => {
                 type: 'objection',
                 details: { noticeDate: '2025-06-02' },
             });
-            expect(late.notes[0]).toContain('ended on 2025-07-07');
+            expect(late.notes[0]).toContain('ended on 07.07.2025');
             expect((await live(draft)).ok).toBe(true);
             expect(listFilingEvents({ open: true }).length).toBe(0);
         });
