@@ -4,6 +4,9 @@
  *
  * A change keeps its command id on the whole way, and the main device answers a known id from its
  * journal. So everything here may be repeated: after a lost connection the same change is sent again.
+ *
+ * Without a connection an offline change goes into the shared folder. No answer comes back that way: the next
+ * state shows the change in its journal. Only a refusal is written into the folder.
  */
 
 import { existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
@@ -23,6 +26,7 @@ import type { CommandEnvelope } from '../commands/envelope.ts';
 import { executeCommand, runWithoutJournal } from '../commands/execute.ts';
 import type { ActionDefinition } from '../commands/registry.ts';
 import { writePrivate } from '../lib/private-file.ts';
+import type { FolderReader, FolderWriter, LeftChange } from './folder.ts';
 import {
     onlyAsks,
     OPEN,
@@ -52,6 +56,8 @@ const RETRY_MS = 5_000;
 const ASK_AGAIN_MS = 60_000;
 /** How long an answer waits for a process that asked and is gone. */
 const SETTLED_KEPT_MS = 60 * 60_000;
+/** How long a change in the folder waits for an earlier one it builds on, which a sync program may bring later. */
+const EARLIER_ONE_MS = 24 * 60 * 60_000;
 
 const MessageSchema = z.object({
     vaultId: z.string().min(1),
@@ -94,6 +100,7 @@ export interface CommandExchangeOptions {
     revoked: (deviceId: string) => boolean;
     /** The keys of this device: they sign what only the main device may say. */
     identity: () => DeviceIdentity;
+    folder?: { writer: FolderWriter; reader: FolderReader; lookMs: number };
     /** The books changed, or a state has to be fetched again. */
     changed: () => void;
     log: (line: string) => void;
@@ -113,6 +120,8 @@ export class CommandExchange {
     /** Changes a server holds, and when to ask it again. The ones behind them go on. */
     readonly #kept = new Map<string, number>();
     #retryAt = 0;
+    #lookedAt = 0;
+    #trouble = '';
     readonly #timer: ReturnType<typeof setInterval>;
     #pumping: Promise<void> | undefined;
     #stopped = false;
@@ -165,15 +174,53 @@ export class CommandExchange {
         const message = read.data;
         if (message.envelope.id !== id) throw new RpcError('bad-request', 'The change has another id.');
         const state = this.#state;
-        if (message.vaultId !== state.vaultId) return refused('The change belongs to other books.');
-        if (message.from && this.#options.revoked(message.from)) return refused('The device was revoked.');
+        const wrong = this.#misplaced(message);
+        if (wrong) return refused(wrong);
         if (mayChangeBooks(state)) {
-            const via = message.from ? `${message.from} via ${channel.device.id}` : channel.device.id;
-            return short(await this.#run(message, via), (line) => this.#options.log(line));
+            return short(await this.#run(message, viaOf(message, channel.device.id)), (line) =>
+                this.#options.log(line),
+            );
         }
         // Not a refusal: the sender asks the real main device once it knows it.
         if (state.role !== 'server') throw new RpcError('not-main', 'This device does not change the books.');
         return this.#passOn({ ...message, from: channel.device.id });
+    }
+
+    #misplaced({ vaultId, from }: Message): string | null {
+        if (vaultId !== this.#state.vaultId) return 'The change belongs to other books.';
+        return from && this.#options.revoked(from) ? 'The device was revoked.' : null;
+    }
+
+    /** Run what copies left in the shared folder, in the order it was made. */
+    async #takeFromFolder({ writer }: { writer: FolderWriter }): Promise<void> {
+        const read = (await writer.changes((line) => this.#options.log(line))).flatMap((left) => {
+            let message: ReturnType<typeof MessageSchema.safeParse>;
+            try {
+                message = MessageSchema.safeParse(unpackChange(left.text));
+            } catch {
+                return [];
+            }
+            // From a newer app: it stays until this one is updated.
+            return message.success ? [{ left, message: message.data }] : [];
+        });
+        read.sort((a, b) => (a.message.envelope.id < b.message.envelope.id ? -1 : 1));
+        for (const { left, message } of read) {
+            if (this.#stopped) return;
+            if (this.#waitsForEarlier(message, left, writer)) continue;
+            const { id } = message.envelope;
+            const wrong =
+                message.kind === 'offline'
+                    ? this.#misplaced(message)
+                    : 'Only a change that can wait goes through the shared folder.';
+            const reply = wrong ? refused(wrong) : await this.#run(message, viaOf(message, left.by));
+            await writer.done(left, reply.status === 'refused' ? { id, answer: String(reply.answer) } : undefined);
+            this.#options.log(`shared folder: a change was ${reply.status}`);
+        }
+    }
+
+    #waitsForEarlier({ dependsOn }: Message, { leftAt }: LeftChange, writer: FolderWriter): boolean {
+        if (Date.now() - leftAt > EARLIER_ONE_MS) return false;
+        return dependsOn.some((id) => !this.#journalled(id) && !writer.refused(id));
     }
 
     /** Run a change of another device, on the main device. The same one sent twice runs once. */
@@ -320,8 +367,50 @@ export class CommandExchange {
     #pump(): void {
         if (this.#pumping || this.#stopped) return;
         this.#pumping = this.#sendAll()
+            .then(() => this.#lookIntoFolder())
             .catch((err: unknown) => this.#options.log(`changes were not sent: ${messageOf(err)}`))
             .finally(() => (this.#pumping = undefined));
+    }
+
+    async #lookIntoFolder(): Promise<void> {
+        const { folder } = this.#options;
+        if (!folder || Date.now() - this.#lookedAt < folder.lookMs) return;
+        const state = this.#state;
+        try {
+            if (mayChangeBooks(state)) await this.#takeFromFolder(folder);
+            else if (state.role !== 'main' && state.mainId && !this.#options.target()) {
+                await this.#leaveInFolder(folder, state.mainId);
+            }
+            this.#trouble = '';
+        } catch (err) {
+            // Half a file, or a drive that was pulled out: the next look may find it whole.
+            if (this.#trouble !== messageOf(err)) this.#options.log(`shared folder: ${messageOf(err)}`);
+            this.#trouble = messageOf(err);
+        }
+        this.#lookedAt = Date.now();
+    }
+
+    /** Leave the waiting changes of a copy in the shared folder, and read there which ones were refused. */
+    async #leaveInFolder({ reader }: { reader: FolderReader }, mainId: string): Promise<void> {
+        for (const entry of this.#outbox.list()) {
+            if (this.#stopped) return;
+            const { id } = entry.envelope;
+            const open = entry.state === 'queued' || entry.state === 'sent';
+            if (!open || entry.kind !== 'offline' || entry.vaultId !== this.#state.vaultId) continue;
+            if (entry.from !== null && this.#options.revoked(entry.from)) continue;
+            const refusal = await reader.refusal(mainId, id);
+            if (refusal !== null) {
+                await this.#answered(entry, refused(refusal));
+                continue;
+            }
+            const { vaultId, from, kind, dependsOn, envelope } = entry;
+            const change = packChange({ vaultId, from, kind, dependsOn, envelope });
+            // Under the lock, so nobody takes it back while it goes out.
+            await withVaultLock(this.#options.dir, async () => {
+                if (!this.#outbox.get(id) || !(await reader.put(mainId, id, change))) return;
+                if (entry.state === 'queued') this.#outbox.update(id, { state: 'sent' });
+            });
+        }
     }
 
     /** One after the other: a later change may build on an earlier one. */
@@ -385,7 +474,12 @@ export class CommandExchange {
             return true;
         }
         this.#kept.delete(id);
-        await withVaultLock(dir, async () => {
+        await this.#answered(entry, reply);
+        return true;
+    }
+
+    async #answered({ envelope: { id }, kind, waits, from }: OutboxEntry, reply: Reply): Promise<void> {
+        await withVaultLock(this.#options.dir, async () => {
             // The state that shows the change can be faster than the answer: then it is settled already.
             if (this.#outbox.get(id)?.state === 'settled') return;
             const refusal = reply.status === 'refused';
@@ -394,9 +488,8 @@ export class CommandExchange {
                 answer: reply.answer,
             });
             // Shown here, but no journal will name it: only the received state takes it away again.
-            if (refusal && kind === 'offline' && !entry.waits && from === null) this.#fetchAgain();
+            if (refusal && kind === 'offline' && !waits && from === null) this.#fetchAgain();
         });
-        return true;
     }
 
     #fetchAgain(): void {
@@ -498,6 +591,9 @@ export class CommandExchange {
         }
     }
 }
+
+/** The device a change comes from, and the one that brought it. */
+const viaOf = ({ from }: Message, by: string): string => (from ? `${from} via ${by}` : by);
 
 /** The whole journal, oldest first. */
 function journalOf(ledgerPath: string): CommandJournalEntry[] {

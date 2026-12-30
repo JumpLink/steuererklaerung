@@ -4,7 +4,7 @@ import { DeviceNode, type DeviceNodeOptions } from '../devices/node.ts';
 import { VaultSync, type VaultSyncOptions } from './sync.ts';
 
 export type InstanceOptions = Omit<DeviceNodeOptions, 'services'> & {
-    vault?: Partial<Pick<VaultSyncOptions, 'sources' | 'backup' | 'action'>>;
+    vault?: Partial<Pick<VaultSyncOptions, 'sources' | 'backup' | 'action' | 'folderMs'>>;
 };
 
 /**
@@ -19,6 +19,7 @@ export async function startInstance({ vault, ...options }: InstanceOptions): Pro
         dir: files.dir,
         identity: () => files.identity(),
         revoked: (id) => files.read().get(id)?.revokedAt !== undefined,
+        nameOf: (id) => files.read().get(id)?.name,
         log: options.log,
     });
     const node = new DeviceNode({ ...options, files, services: [sync] });

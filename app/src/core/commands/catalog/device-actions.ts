@@ -10,6 +10,7 @@ import { z } from 'zod';
 
 import { listDevices, pairWithCode, revokeDevice, updateDevice } from '../../devices/manage.ts';
 import { becomeMainDevice, discardChange, joinDevice, pendingChanges, syncStatus } from '../../vault/manage.ts';
+import { setSharedFolder } from '../../vault/folder-config.ts';
 import type { ActionDefinition } from '../registry.ts';
 import { defineCatalogAction } from './group.ts';
 
@@ -152,6 +153,22 @@ const ACTIONS: ActionDefinition[] = [
         personOnlyReason: BOOKS_REASON,
         destructive: true,
         run: () => becomeMainDevice(),
+    }),
+    defineCatalogAction({
+        group: 'workspace',
+        name: 'set_shared_folder',
+        description:
+            'Let the paired devices also exchange the books through a folder they both see: a network share, a USB stick, or a folder that Syncthing or a Nextcloud client keeps equal. They need not be on at the same time. The main device leaves the books there, a copy its changes, everything encrypted for the paired devices. Set it on every device, each with its own path to the folder; the devices have to connect directly once afterwards. Without a folder the exchange stops, and what lies there stays. Returns the folder.',
+        schemaVersion: 1,
+        input: z.object({
+            folder: z.string().min(1).nullable().describe('The full path of the folder, or null for none.'),
+        }),
+        effects: 'local',
+        onCopy: 'here',
+        personOnly: true,
+        personOnlyReason: 'It decides where a copy of the books is kept.',
+        idempotent: true,
+        run: ({ folder }) => setSharedFolder(folder),
     }),
 ];
 

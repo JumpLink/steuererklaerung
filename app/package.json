@@ -81,6 +81,7 @@
         "@curlew/smtp": "0.1.0",
         "@gjsify/web-streams": "0.66.7",
         "@gjsify/webcrypto": "0.66.7",
+        "@scure/base": "2.5.1",
         "age-encryption": "0.3.1",
         "@hono/node-server": "^2.1.4",
         "comlink": "^4.4.2",

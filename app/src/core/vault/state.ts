@@ -68,6 +68,8 @@ export type VaultErrorCode =
     | 'not-connected'
     | 'no-answer'
     | 'bad-key'
+    | 'bad-folder'
+    | 'not-arrived'
     | 'needs-secret'
     | 'unknown-change'
     | 'already-sent'

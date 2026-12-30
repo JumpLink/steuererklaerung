@@ -22,6 +22,7 @@ const COPY: SyncStatus = {
     syncedAt: 'T',
     supersededBy: null,
     pendingChanges: 0,
+    folder: null,
     refusedChanges: 0,
     progress: { writtenAt: 0, source: { id: 'm', name: 'Tower' }, offered: 3, receiving: null, error: null },
 };
