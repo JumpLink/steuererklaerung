@@ -1,14 +1,7 @@
 /** Let the person's AI read a receipt of the built-in DMS: the sender, the number, the date and the amounts. */
 
 import { z } from 'zod';
-import {
-    applyExtraction,
-    extractPdfText,
-    type AnalyzeResult,
-    type DmsDocument,
-    type DmsProvider,
-    type ExtractedMeta,
-} from '@steuererklaerung/dms';
+import { applyExtraction, type AnalyzeResult, type DmsProvider, type ExtractedMeta } from '@steuererklaerung/dms';
 import { normalizeDateValue } from '@steuererklaerung/shared';
 
 import { completeJson, getLLMProvider } from '../clients/llm/index.ts';
@@ -17,6 +10,7 @@ import { DEFAULTS } from '../constants.ts';
 import { absent, lenientNumber, optionalText } from '../lib/ai-schema.ts';
 import { _ } from '../lib/i18n.ts';
 import { RECEIPT_READING_SYSTEM_PROMPT } from '../lib/prompts.ts';
+import { receiptText } from './receipt-text.ts';
 
 const ReceiptSchema = z.object({
     invoiceNumber: optionalText(),
@@ -27,14 +21,6 @@ const ReceiptSchema = z.object({
     vat: lenientNumber(),
     direction: z.preprocess(absent, z.enum(['incoming', 'outgoing']).optional().catch(undefined)),
 });
-
-/** The text somebody read before (the scanner), else the text layer of the PDF. */
-async function textOf(provider: DmsProvider, doc: DmsDocument): Promise<string | null> {
-    if (doc.ocrText?.trim()) return doc.ocrText;
-    const file = await provider.getFile?.(doc.id);
-    if (file?.mimeType !== 'application/pdf') return null;
-    return (await extractPdfText(file.bytes))?.trim() || null;
-}
 
 async function read(text: string): Promise<ExtractedMeta> {
     const { value } = await completeJson(getLLMProvider(), {
@@ -59,7 +45,7 @@ export async function analyzeReceipt(provider: DmsProvider, id: string): Promise
     if (!isAssistantEnabled()) throw new Error(assistantOffMessage());
     const doc = await provider.get(id);
     if (!doc) throw new Error(_('The document no longer exists.'));
-    const text = await textOf(provider, doc);
+    const text = await receiptText(provider, id);
     if (!text)
         throw new Error(_('This receipt has no text to read. Take it in with the scanner, which reads the text.'));
     return applyExtraction(provider, id, await read(text), doc.ruleOrigin?.fields);

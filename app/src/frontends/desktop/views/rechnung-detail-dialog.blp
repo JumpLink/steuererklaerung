@@ -40,6 +40,7 @@ template $BhRechnungDetailDialog: Adw.Dialog {
         name: "content";
 
         child: Gtk.ScrolledWindow scroller {
+          propagate-natural-height: true;
           hscrollbar-policy: never;
           vexpand: true;
 

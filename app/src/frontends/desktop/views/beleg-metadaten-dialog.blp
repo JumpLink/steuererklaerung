@@ -12,6 +12,7 @@ template $BhBelegMetadatenDialog: Adw.Dialog {
     Adw.HeaderBar {}
 
     content: Gtk.ScrolledWindow scroller {
+      propagate-natural-height: true;
       hexpand: true;
       vexpand: true;
 
@@ -40,6 +41,20 @@ template $BhBelegMetadatenDialog: Adw.Dialog {
 
           Adw.EntryRow created {
             title: _("Date (YYYY-MM-DD)");
+          }
+
+          // What the text of the receipt says; visible once there is something to take over.
+          Adw.ActionRow date_found {
+            visible: false;
+            subtitle-lines: 2;
+
+            [suffix]
+            Gtk.Button {
+              label: _("Use");
+              valign: center;
+              tooltip-text: _("Use this date");
+              clicked => $_onUseDate();
+            }
           }
 
           Adw.ComboRow direction {
@@ -115,6 +130,19 @@ template $BhBelegMetadatenDialog: Adw.Dialog {
         Adw.PreferencesGroup {
           title: _("Amounts");
           description: _("Two figures are enough — the third is filled in. Comma as decimal separator.");
+
+          Adw.ActionRow gross_found {
+            visible: false;
+            subtitle-lines: 2;
+
+            [suffix]
+            Gtk.Button {
+              label: _("Use");
+              valign: center;
+              tooltip-text: _("Use this amount as gross");
+              clicked => $_onUseGross();
+            }
+          }
 
           // Rate and "Complete" come first: below three entry rows the button would be out of sight at the
           // heights this dialog opens at.
