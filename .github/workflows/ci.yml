@@ -337,6 +337,7 @@ jobs:
         run: >
           dnf install -y --setopt=install_weak_deps=False
           git tar xz findutils gjs flatpak flatpak-builder jq
+          gcc zip dbus-daemon xdg-desktop-portal fuse3
 
       - uses: actions/checkout@v4
 
@@ -397,6 +398,16 @@ jobs:
           if find "$f" -name 'libericapi*' | grep -q .; then
             echo "::error::the Flatpak contains ERiC"; exit 1
           fi
+
+      # Installed and in its real sandbox: `flatpak-builder --run` above has the files, not the limits.
+      - name: The installed app uses an ERiC a person brought
+        run: |
+          set -eu
+          flatpak build-export /tmp/fp-repo /tmp/fp-build
+          flatpak install --system --noninteractive /tmp/fp-repo eu.jumplink.Steuererklaerung
+          export HOME=/tmp/eric-home XDG_RUNTIME_DIR=/tmp/eric-run
+          mkdir -p "$HOME" && install -d -m 700 "$XDG_RUNTIME_DIR"
+          dbus-run-session -- app/dev/eric-flatpak-check.sh
 
   # macOS and Windows packages, assembled on Linux (ADR 0024 § A1: assembly is not host-bound, the
   # Mach-O and PE payloads are only RUN on their own OS). They carry the NODE bundle
