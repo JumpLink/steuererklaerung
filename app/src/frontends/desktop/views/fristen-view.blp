@@ -75,6 +75,23 @@ template $BhFristenView: Adw.Bin {
               };
             }
 
+            $BhFristenGruppe messages {
+              title: _("To the tax office");
+              explanation: _("Hand in documents, ask for more time, or object to a notice. A draft goes out only when you send it.");
+              nothing-due: _("Nothing written");
+
+              header-suffix: Gtk.Button {
+                icon-name: "list-add-symbolic";
+                tooltip-text: _("Write to the tax office");
+                valign: center;
+                clicked => $_onWrite();
+
+                styles [
+                  "flat",
+                ]
+              };
+            }
+
             $BhFristenGruppe payments {
               title: _("Open tax payments");
               explanation: _("Filed, but not yet recorded as paid. Amounts and dates are estimated from the rules — check them against the notice and the bank statement.");

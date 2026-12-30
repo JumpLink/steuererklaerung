@@ -1,0 +1,17 @@
+using Gtk 4.0;
+using Adw 1;
+
+// A document that goes along, with the name the tax office reads.
+template $BhNachrichtDateiRow: Adw.EntryRow {
+  [suffix]
+  Gtk.Button {
+    icon-name: "user-trash-symbolic";
+    tooltip-text: _("Do not attach it");
+    valign: center;
+    clicked => $_onRemove();
+
+    styles [
+      "flat",
+    ]
+  }
+}

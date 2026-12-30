@@ -4,7 +4,7 @@
  * Entwicklerhandbuch, ch. 5.4.11 (ERiC 44.3.6.0); see docs/agents/eric.md, „Messages to the tax office".
  */
 
-import type { TaxOfficeMessage, TaxOfficeMessageType } from '@steuererklaerung/store';
+import type { TaxOfficeMessage, TaxOfficeMessageDetails, TaxOfficeMessageType } from '@steuererklaerung/store';
 
 import { _, fmt } from '../lib/i18n.ts';
 import { freitext, mehrzeilig, untransmittable } from './freitext.ts';
@@ -245,6 +245,22 @@ function senderProblems(type: TaxOfficeMessageType, sender: MessageSender): stri
     return [
         fmt(_('The settings lack what the tax office needs to know about you: {list}.'), { list: missing.join(', ') }),
     ];
+}
+
+/** Leave out what this kind of message does not carry, so a changed type keeps no hidden rest. */
+export function detailsFor(type: TaxOfficeMessageType, d: TaxOfficeMessageDetails): TaxOfficeMessageDetails {
+    const { extendTo, byPerson, noticeDate, suspension, supplement, objectionTicket } = d;
+    const wanted: TaxOfficeMessageDetails =
+        type === 'extension'
+            ? { extendTo, byPerson }
+            : type === 'objection'
+              ? { noticeDate, suspension }
+              : type === 'objection-supplement'
+                ? { noticeDate, suspension, supplement, objectionTicket }
+                : type === 'objection-withdrawal'
+                  ? { noticeDate, objectionTicket }
+                  : {};
+    return Object.fromEntries(Object.entries(wanted).filter(([, v]) => v !== undefined));
 }
 
 /** Everything that keeps the message from being sent, in words for the person. Empty = nothing. */

@@ -18,3 +18,8 @@ export function providerDocumentId(provider: DmsProvider, documentRef: string): 
     }
     return id;
 }
+
+/** The ref the ledger keeps for a document of this provider: what `documentUse` looks for. */
+export function storedDocumentRef(provider: DmsProvider, id: string): string {
+    return provider.kind === 'paperless' ? `paperless:${id}` : id;
+}

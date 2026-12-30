@@ -82,13 +82,16 @@ export const WEB_ACTIONS: ReadonlySet<string> = new Set([
 
     // Tax returns, up to but not including the submission
     'apply_proposal',
+    'check_tax_office_message',
     'create_filing_snapshot',
     'mark_hint_done',
     'record_filing',
     'record_filing_event',
     'remove_filing_event',
+    'remove_tax_office_message',
     'update_filing_event',
     'validate_filing_snapshot',
+    'write_tax_office_message',
 
     // Settings of an entity
     'check_apis',

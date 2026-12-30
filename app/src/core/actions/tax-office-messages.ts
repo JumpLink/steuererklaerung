@@ -34,6 +34,7 @@ import { abgabeLabel } from '../elster/splitbuchung.ts';
 import {
     ATTACHMENT_NOTICE,
     attachmentName,
+    detailsFor,
     fileProblem,
     isObjection,
     messageDatenartVersion,
@@ -41,9 +42,10 @@ import {
     messageProblems,
 } from '../elster/tax-office-message.ts';
 import { buildMessageEds } from '../elster/tax-office-message-xml.ts';
+import { deDate } from '../lib/format.ts';
 import { _, fmt } from '../lib/i18n.ts';
 import { ericText } from '../elster/eric-texts.ts';
-import { providerDocumentId } from './document-ref.ts';
+import { providerDocumentId, storedDocumentRef } from './document-ref.ts';
 import { applyEricHome, getEricStatus } from './elster/eric-status.ts';
 import { isPrivacyAcknowledged } from './elster/privacy-ack.ts';
 import { hasPlaceholderHerstellerId, mayHaveTransmitted, type SubmitMode } from './elster/submit.ts';
@@ -100,12 +102,14 @@ function notesOf(m: TaxOfficeMessage, event: FilingEvent | null): string[] {
                     _(
                         'The objection period ended on {date}. After that an objection only counts if you missed it through no fault of your own (§ 110 AO) — say so in the reasons.',
                     ),
-                    { date: deadline },
+                    { date: deDate(deadline) },
                 ),
             );
         } else if (deadline) {
             notes.push(
-                fmt(_('The objection has to arrive by {date}. Check the date in the notice.'), { date: deadline }),
+                fmt(_('The objection has to arrive by {date}. Check the date in the notice.'), {
+                    date: deDate(deadline),
+                }),
             );
         }
     }
@@ -182,40 +186,27 @@ export interface WriteTaxOfficeMessageInput {
     files?: MessageFileInput[];
 }
 
-async function readFile(entityId: string, documentRef: string): Promise<{ title: string; bytes: Uint8Array }> {
+async function readFile(
+    entityId: string,
+    documentRef: string,
+): Promise<{ ref: string; title: string; bytes: Uint8Array }> {
     const { provider } = resolveEntityDms(entityId);
     const id = providerDocumentId(provider, documentRef);
     const [doc, file] = await Promise.all([provider.get(id), provider.getFile(id)]);
     if (!doc || !file) throw new Error(fmt(_('The document “{ref}” was not found.'), { ref: documentRef }));
-    return { title: doc.title || documentRef, bytes: file.bytes };
+    return { ref: storedDocumentRef(provider, id), title: doc.title || documentRef, bytes: file.bytes };
 }
 
 async function takeFiles(entityId: string, files: readonly MessageFileInput[]): Promise<TaxOfficeMessageFile[]> {
     const out: TaxOfficeMessageFile[] = [];
     for (const { documentRef, name: given } of files) {
-        const { title, bytes } = await readFile(entityId, documentRef);
+        const { ref, title, bytes } = await readFile(entityId, documentRef);
         const name = given?.trim() || attachmentName(title);
         const problem = fileProblem(name, bytes);
         if (problem) throw new Error(problem);
-        out.push({ documentRef, name, sha256: sha256(bytes), size: bytes.length });
+        out.push({ documentRef: ref, name, sha256: sha256(bytes), size: bytes.length });
     }
     return out;
-}
-
-/** Leave out what this kind of message does not carry, so a changed type keeps no hidden rest. */
-function detailsFor(type: TaxOfficeMessageType, d: TaxOfficeMessageDetails): TaxOfficeMessageDetails {
-    const { extendTo, byPerson, noticeDate, suspension, supplement, objectionTicket } = d;
-    const wanted: TaxOfficeMessageDetails =
-        type === 'extension'
-            ? { extendTo, byPerson }
-            : type === 'objection'
-              ? { noticeDate, suspension }
-              : type === 'objection-supplement'
-                ? { noticeDate, suspension, supplement, objectionTicket }
-                : type === 'objection-withdrawal'
-                  ? { noticeDate, objectionTicket }
-                  : {};
-    return Object.fromEntries(Object.entries(wanted).filter(([, v]) => v !== undefined));
 }
 
 /** Write a draft or change one. It may be incomplete: `problems` says what is missing. */

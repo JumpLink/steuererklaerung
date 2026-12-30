@@ -1,0 +1,136 @@
+using Gtk 4.0;
+using Adw 1;
+
+// One message to the tax office: what it says, what is missing, and the way to ELSTER. A draft is changed,
+// checked and sent here; a sent one is only read.
+template $BhNachrichtDialog: Adw.Dialog {
+  content-width: 560;
+
+  child: Adw.ToolbarView {
+    [top]
+    Adw.HeaderBar {
+      [start]
+      Gtk.Button discard {
+        icon-name: "user-trash-symbolic";
+        tooltip-text: _("Discard the draft");
+        clicked => $_onDiscard();
+      }
+
+      [end]
+      Gtk.Button edit {
+        label: _("Edit");
+        clicked => $_onEdit();
+      }
+    }
+
+    content: Adw.PreferencesPage {
+      // Nobody but the person can say what became of it.
+      Adw.PreferencesGroup unclear {
+        title: _("Did it arrive?");
+        description: _("The transfer broke off, and ELSTER did not say whether the message arrived. Look in Mein ELSTER under the submitted forms, then say it here. Nothing is sent again until then.");
+
+        Adw.ActionRow {
+          [suffix]
+          Adw.WrapBox {
+            child-spacing: 6;
+            line-spacing: 6;
+            valign: center;
+            hexpand: true;
+            halign: start;
+
+            Gtk.Button {
+              label: _("It arrived");
+              valign: center;
+              clicked => $_onArrived();
+            }
+
+            Gtk.Button {
+              label: _("It did not arrive");
+              valign: center;
+              clicked => $_onLost();
+            }
+          }
+        }
+      }
+
+      Adw.PreferencesGroup problems {
+        title: _("Still missing");
+      }
+
+      Adw.PreferencesGroup facts {}
+
+      Adw.PreferencesGroup words {
+        Gtk.Box {
+          styles [
+            "card",
+          ]
+
+          Gtk.Label text {
+            wrap: true;
+            wrap-mode: word_char;
+            selectable: true;
+            xalign: 0;
+            hexpand: true;
+            margin-top: 12;
+            margin-bottom: 12;
+            margin-start: 12;
+            margin-end: 12;
+          }
+        }
+      }
+
+      Adw.PreferencesGroup files {
+        title: _("Attachments");
+      }
+
+      Adw.PreferencesGroup notes {
+        title: _("Before you send it");
+      }
+
+      Adw.PreferencesGroup way {
+        Adw.ActionRow {
+          [suffix]
+          Adw.WrapBox {
+            child-spacing: 6;
+            line-spacing: 6;
+            valign: center;
+            hexpand: true;
+            halign: start;
+
+            // ERiC looks at it here; nothing is sent.
+            Gtk.Button check {
+              label: _("Check locally");
+              valign: center;
+              clicked => $_onCheck();
+
+              styles [
+                "flat",
+              ]
+            }
+
+            // ELSTER throws a test away.
+            Gtk.Button send_test {
+              label: _("Send a test");
+              valign: center;
+              clicked => $_onSendTest();
+
+              styles [
+                "flat",
+              ]
+            }
+
+            Gtk.Button send_live {
+              label: _("Send to the tax office");
+              valign: center;
+              clicked => $_onSendLive();
+
+              styles [
+                "suggested-action",
+              ]
+            }
+          }
+        }
+      }
+    };
+  };
+}

@@ -14,6 +14,7 @@ import type { FilingEventItem } from '../../../core/actions/filing-events.ts';
 import type { OpenItem } from '../../../core/actions/fristen.ts';
 import type { SteuerTermin } from '../../../core/elster/steuertermine.ts';
 import type { OffeneSteuerzahlung } from '../../../core/elster/steuerzahlungen.ts';
+import type { TaxOfficeMessageView } from '../../../core/actions/tax-office-messages.ts';
 import type { SendingDevice } from '../../../core/presenters/absenden.ts';
 import type {
     BackupSettings,
@@ -74,6 +75,7 @@ export interface FristenData {
     openItems: Reply<OpenItem[]>;
     dates: Reply<SteuerTermin[]>;
     payments: Reply<OffeneSteuerzahlung[]>;
+    messages: Reply<TaxOfficeMessageView[]>;
 }
 
 /** The settings page. Without a manifest only the settings of the person are there. */

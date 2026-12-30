@@ -50,6 +50,9 @@ the files are kept with what ELSTER answered.
 - **Sending** is for the person only, like a return: a live one needs the PIN, `allowLive` and the fingerprint of
   what was read. Before the call the draft is latched as `submitting`. If the transfer breaks off, only the person
   can say in the app whether it arrived (`settle_tax_office_message`); nothing sends it twice.
+- **In the window** (Fristen, group "To the tax office"): `nachricht-form-dialog.ts` writes a draft,
+  `nachricht-dialog.ts` shows what goes out and sends it. A letter or notice leads there with "Answer" or "Object". A
+  browser writes and checks drafts and sends nothing; from a copy of the books the main device sends.
 - **The slim runtime** needs both plugins (`NEEDED_PLUGIN` in `packages/eric/src/platform.ts`). A release built from
   an older one tells the person that the plugin is missing.
 - **What was checked:** the XML of 144 sample messages (every kind, tax and sender) against the schemas of ERiC

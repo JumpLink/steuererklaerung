@@ -311,6 +311,8 @@ Die eigentliche **Übermittlung an ELSTER** läuft über eine bewusst abgesicher
 
 #### Nachrichten ans Finanzamt
 
+In der App unter „Fristen“, Gruppe „Ans Finanzamt“, oder aus einem Schreiben oder Bescheid heraus.
+
 Belege nachreichen, eine Nachricht schreiben, mehr Zeit beantragen, Einspruch einlegen, ergänzen oder zurücknehmen. Der Weg geht über ERiC wie bei einer Erklärung, mit denselben Voraussetzungen. **Belege nachreichen** geht nur mit einem Organisationszertifikat oder einem persönlichen Zertifikat, das mit der Steuer-ID registriert wurde.
 
 | Kommando | Zweck |

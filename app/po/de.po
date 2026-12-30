@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eu.jumplink.Steuererklaerung\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/steuererklaerung/issues\n"
-"POT-Creation-Date: 2026-12-30 10:09+0100\n"
+"POT-Creation-Date: 2026-12-30 11:31+0100\n"
 "PO-Revision-Date: 2026-10-09 19:00+0200\n"
 "Last-Translator: Steuererklärung contributors\n"
 "Language-Team: German\n"
@@ -753,7 +753,9 @@ msgstr "Kein Dokument angegeben."
 
 #: src/core/actions/document-ref.ts:17
 msgid "This document belongs to a different document store — nothing was read."
-msgstr "Dieses Dokument gehört zu einer anderen Dokumentenablage. Es wurde nichts gelesen."
+msgstr ""
+"Dieses Dokument gehört zu einer anderen Dokumentenablage. Es wurde nichts "
+"gelesen."
 
 #: src/core/actions/dokumentregeln-view.ts:18
 msgid "Unknown entity “{id}”."
@@ -1405,7 +1407,7 @@ msgstr ""
 "Einstellungen hinterlegen und den Snapshot neu erfassen."
 
 #: src/core/actions/elster/submit.ts:262
-#: src/core/actions/tax-office-messages.ts:404
+#: src/core/actions/tax-office-messages.ts:392
 msgid ""
 "The privacy notice of the tax administration has not been confirmed yet — "
 "read and confirm it first (the app shows it before sending; in the terminal: "
@@ -1484,7 +1486,7 @@ msgstr ""
 "aber nicht als Berichtigung."
 
 #: src/core/actions/elster/submit.ts:327
-#: src/core/actions/tax-office-messages.ts:408
+#: src/core/actions/tax-office-messages.ts:396
 msgid "A live submission requires the explicit confirmation (allowLive)."
 msgstr "Echt-Versand erfordert die ausdrückliche Bestätigung (allowLive)."
 
@@ -1501,7 +1503,7 @@ msgstr ""
 "validieren."
 
 #: src/core/actions/elster/submit.ts:495 src/core/actions/elster/submit.ts:583
-#: src/core/actions/tax-office-messages.ts:322
+#: src/core/actions/tax-office-messages.ts:310
 msgid ""
 "ERiC library not available — install/import the system library (see the "
 "accounts view)."
@@ -1514,14 +1516,14 @@ msgid "ERiC library not available."
 msgstr "ERiC-Bibliothek nicht verfügbar."
 
 #: src/core/actions/elster/submit.ts:513
-#: src/core/actions/tax-office-messages.ts:376
-#: src/core/actions/tax-office-messages.ts:433
+#: src/core/actions/tax-office-messages.ts:364
+#: src/core/actions/tax-office-messages.ts:421
 msgid "ERiC validation failed: {error}"
 msgstr "ERiC-Validierung fehlgeschlagen: {error}"
 
 #: src/core/actions/elster/submit.ts:514
-#: src/core/actions/tax-office-messages.ts:376
-#: src/core/actions/tax-office-messages.ts:433
+#: src/core/actions/tax-office-messages.ts:364
+#: src/core/actions/tax-office-messages.ts:421
 msgid "(no error text)"
 msgstr "(kein Fehlertext)"
 
@@ -1538,7 +1540,7 @@ msgid "ERiC not available."
 msgstr "ERiC nicht verfügbar."
 
 #: src/core/actions/elster/submit.ts:598
-#: src/core/actions/tax-office-messages.ts:441
+#: src/core/actions/tax-office-messages.ts:429
 msgid ""
 "No certificate path (.pfx) configured — store it in the settings or pass it "
 "in."
@@ -1563,7 +1565,7 @@ msgid "Live submission successful. Transferticket: {ticket}"
 msgstr "Echt-Versand erfolgreich. Transferticket: {ticket}"
 
 #: src/core/actions/elster/submit.ts:699 src/core/actions/projects.ts:149
-#: src/core/actions/tax-office-messages.ts:500
+#: src/core/actions/tax-office-messages.ts:488
 msgid "(none)"
 msgstr "(keine)"
 
@@ -1587,7 +1589,7 @@ msgstr ""
 "bleibt, bitte manuell prüfen."
 
 #: src/core/actions/elster/submit.ts:731
-#: src/core/actions/tax-office-messages.ts:472
+#: src/core/actions/tax-office-messages.ts:460
 msgid "ERiC refused the submission (code {code}): {error}"
 msgstr "Versand von ERiC abgelehnt (Code {code}): {error}"
 
@@ -2132,7 +2134,7 @@ msgstr ""
 "Abgabe erfassen."
 
 #: src/core/actions/filing-events.ts:98
-#: src/core/actions/tax-office-messages.ts:230
+#: src/core/actions/tax-office-messages.ts:218
 msgid "There is no filing event “{id}”."
 msgstr "Zu einer Erklärung gibt es keinen Eintrag „{id}“."
 
@@ -2559,119 +2561,144 @@ msgstr ""
 "Dokument {id} hat keine qonto_transaction_id. Gib qontoTransactionId von "
 "Hand an oder ordne die Transaktion zuerst zu."
 
-#: src/core/actions/tax-office-messages.ts:101
+#: src/core/actions/tax-office-messages.ts:102
 msgid ""
 "The objection period ended on {date}. After that an objection only counts if "
 "you missed it through no fault of your own (§ 110 AO) — say so in the "
 "reasons."
-msgstr "Die Einspruchsfrist endete am {date}. Danach zählt ein Einspruch nur, wenn du sie ohne eigenes Verschulden verpasst hast (§ 110 AO). Schreib das in die Begründung."
+msgstr ""
+"Die Einspruchsfrist endete am {date}. Danach zählt ein Einspruch nur, wenn "
+"du sie ohne eigenes Verschulden verpasst hast (§ 110 AO). Schreib das in die "
+"Begründung."
 
-#: src/core/actions/tax-office-messages.ts:108
+#: src/core/actions/tax-office-messages.ts:109
 msgid "The objection has to arrive by {date}. Check the date in the notice."
-msgstr "Der Einspruch muss bis zum {date} eingehen. Prüfe das Datum im Bescheid."
+msgstr ""
+"Der Einspruch muss bis zum {date} eingehen. Prüfe das Datum im Bescheid."
 
-#: src/core/actions/tax-office-messages.ts:115
+#: src/core/actions/tax-office-messages.ts:116
 msgid ""
 "Suspending payment needs reasons (§ 361 AO). If the objection fails, the "
 "suspended amount costs interest (§ 237 AO)."
-msgstr "Die Aussetzung der Vollziehung braucht eine Begründung (§ 361 AO). Bleibt der Einspruch erfolglos, kostet der ausgesetzte Betrag Zinsen (§ 237 AO)."
+msgstr ""
+"Die Aussetzung der Vollziehung braucht eine Begründung (§ 361 AO). Bleibt "
+"der Einspruch erfolglos, kostet der ausgesetzte Betrag Zinsen (§ 237 AO)."
 
-#: src/core/actions/tax-office-messages.ts:120
+#: src/core/actions/tax-office-messages.ts:121
 msgid ""
 "The objection is withdrawn completely. It can only be lodged again while the "
 "period runs."
-msgstr "Der Einspruch wird vollständig zurückgenommen. Neu einlegen kannst du ihn nur, solange die Frist läuft."
+msgstr ""
+"Der Einspruch wird vollständig zurückgenommen. Neu einlegen kannst du ihn "
+"nur, solange die Frist läuft."
 
-#: src/core/actions/tax-office-messages.ts:123
+#: src/core/actions/tax-office-messages.ts:124
 msgid "A person decides about it, which takes longer than the automatic check."
-msgstr "Darüber entscheidet ein Mensch. Das dauert länger als die automatische Prüfung."
+msgstr ""
+"Darüber entscheidet ein Mensch. Das dauert länger als die automatische "
+"Prüfung."
 
-#: src/core/actions/tax-office-messages.ts:128
+#: src/core/actions/tax-office-messages.ts:129
 msgid ""
 "A request or an objection belongs in the text, not in a file: a file can be "
 "deleted by the virus check."
-msgstr "Ein Antrag oder ein Einspruch gehört in den Text, nicht in eine Datei: Die Virenprüfung kann eine Datei löschen."
+msgstr ""
+"Ein Antrag oder ein Einspruch gehört in den Text, nicht in eine Datei: Die "
+"Virenprüfung kann eine Datei löschen."
 
-#: src/core/actions/tax-office-messages.ts:159
-#: src/core/actions/tax-office-messages.ts:226
+#: src/core/actions/tax-office-messages.ts:160
+#: src/core/actions/tax-office-messages.ts:214
+#: src/frontends/desktop/views/nachricht-dialog.ts:116
 msgid "There is no message “{id}”."
 msgstr "Es gibt keine Nachricht „{id}“."
 
-#: src/core/actions/tax-office-messages.ts:189
+#: src/core/actions/tax-office-messages.ts:193
 msgid "The document “{ref}” was not found."
 msgstr "Das Dokument „{ref}“ wurde nicht gefunden."
 
-#: src/core/actions/tax-office-messages.ts:227
+#: src/core/actions/tax-office-messages.ts:215
 msgid "A message that was sent cannot be changed."
 msgstr "Eine gesendete Nachricht lässt sich nicht ändern."
 
-#: src/core/actions/tax-office-messages.ts:272
+#: src/core/actions/tax-office-messages.ts:260
 msgid "A message that was sent is kept."
 msgstr "Eine gesendete Nachricht wird aufbewahrt."
 
-#: src/core/actions/tax-office-messages.ts:309
+#: src/core/actions/tax-office-messages.ts:297
 msgid "“{name}” has changed since it was attached. Attach it again."
-msgstr "„{name}“ hat sich seit dem Anhängen geändert. Häng die Datei noch einmal an."
+msgstr ""
+"„{name}“ hat sich seit dem Anhängen geändert. Häng die Datei noch einmal an."
 
-#: src/core/actions/tax-office-messages.ts:329
+#: src/core/actions/tax-office-messages.ts:317
 msgid ""
 "This ERiC has no plugin for messages to the tax office ({plugin}). Choose a "
 "complete ERiC in the settings."
-msgstr "Diesem ERiC fehlt das Plugin für Nachrichten ans Finanzamt ({plugin}). Wähle in den Einstellungen ein vollständiges ERiC."
+msgstr ""
+"Diesem ERiC fehlt das Plugin für Nachrichten ans Finanzamt ({plugin}). Wähle "
+"in den Einstellungen ein vollständiges ERiC."
 
-#: src/core/actions/tax-office-messages.ts:368
-#: src/core/actions/tax-office-messages.ts:401
+#: src/core/actions/tax-office-messages.ts:356
+#: src/core/actions/tax-office-messages.ts:389
 msgid "This message was sent already."
 msgstr "Diese Nachricht wurde schon gesendet."
 
-#: src/core/actions/tax-office-messages.ts:380
+#: src/core/actions/tax-office-messages.ts:368
 msgid "ELSTER would take this message."
 msgstr "ELSTER würde diese Nachricht annehmen."
 
-#: src/core/actions/tax-office-messages.ts:399
+#: src/core/actions/tax-office-messages.ts:387
 msgid ""
 "The last attempt did not finish. Look in Mein ELSTER whether it arrived, "
 "then settle it here."
-msgstr "Der letzte Versuch wurde nicht fertig. Sieh in Mein ELSTER nach, ob die Nachricht angekommen ist, und kläre es dann hier."
+msgstr ""
+"Der letzte Versuch wurde nicht fertig. Sieh in Mein ELSTER nach, ob die "
+"Nachricht angekommen ist, und kläre es dann hier."
 
-#: src/core/actions/tax-office-messages.ts:410
+#: src/core/actions/tax-office-messages.ts:398
 msgid ""
 "The message has changed since you read it. Read it again before you send it."
-msgstr "Die Nachricht hat sich geändert, seit du sie gelesen hast. Lies sie noch einmal, bevor du sie sendest."
+msgstr ""
+"Die Nachricht hat sich geändert, seit du sie gelesen hast. Lies sie noch "
+"einmal, bevor du sie sendest."
 
-#: src/core/actions/tax-office-messages.ts:427
+#: src/core/actions/tax-office-messages.ts:415
 msgid "There is no ELSTER Hersteller-ID. Enter one in the settings."
-msgstr "Es fehlt die Hersteller-ID von ELSTER. Trag sie in den Einstellungen ein."
+msgstr ""
+"Es fehlt die Hersteller-ID von ELSTER. Trag sie in den Einstellungen ein."
 
-#: src/core/actions/tax-office-messages.ts:457
+#: src/core/actions/tax-office-messages.ts:445
 msgid "Sending failed: {error}"
 msgstr "Das Senden ist fehlgeschlagen: {error}"
 
-#: src/core/actions/tax-office-messages.ts:468
+#: src/core/actions/tax-office-messages.ts:456
 msgid ""
 "The transfer broke off (code {code}), and it is not clear whether the "
 "message arrived. Look in Mein ELSTER, then settle it here."
-msgstr "Die Übertragung brach ab (Code {code}), und es ist unklar, ob die Nachricht angekommen ist. Sieh in Mein ELSTER nach und kläre es dann hier."
+msgstr ""
+"Die Übertragung brach ab (Code {code}), und es ist unklar, ob die Nachricht "
+"angekommen ist. Sieh in Mein ELSTER nach und kläre es dann hier."
 
-#: src/core/actions/tax-office-messages.ts:479
+#: src/core/actions/tax-office-messages.ts:467
 msgid ""
 "The test went through. ELSTER throws it away, nothing has reached the tax "
 "office."
-msgstr "Der Test hat geklappt. ELSTER verwirft ihn, beim Finanzamt ist nichts angekommen."
+msgstr ""
+"Der Test hat geklappt. ELSTER verwirft ihn, beim Finanzamt ist nichts "
+"angekommen."
 
-#: src/core/actions/tax-office-messages.ts:500
+#: src/core/actions/tax-office-messages.ts:488
 msgid "Sent to the tax office. Transferticket: {ticket}"
 msgstr "Ans Finanzamt gesendet. Transferticket: {ticket}"
 
-#: src/core/actions/tax-office-messages.ts:519
+#: src/core/actions/tax-office-messages.ts:507
 msgid "The filing could not be updated: {error}"
 msgstr "Die Erklärung ließ sich nicht aktualisieren: {error}"
 
-#: src/core/actions/tax-office-messages.ts:530
+#: src/core/actions/tax-office-messages.ts:518
 msgid "Nothing is open about this message."
 msgstr "Zu dieser Nachricht ist nichts offen."
 
-#: src/core/actions/tax-office-messages.ts:542
+#: src/core/actions/tax-office-messages.ts:530
 msgid "The message is a draft again and can be sent."
 msgstr "Die Nachricht ist wieder ein Entwurf und kann gesendet werden."
 
@@ -2679,7 +2706,9 @@ msgstr "Die Nachricht ist wieder ein Entwurf und kann gesendet werden."
 msgid ""
 "It is not clear who “{name}” belongs to. Its message has to be sent in Mein "
 "ELSTER."
-msgstr "Es ist nicht klar, wem „{name}“ gehört. Die Nachricht musst du in Mein ELSTER senden."
+msgstr ""
+"Es ist nicht klar, wem „{name}“ gehört. Die Nachricht musst du in Mein "
+"ELSTER senden."
 
 #: src/core/actions/tax-office-sender.ts:59
 msgid "There is no “{id}” in this workspace."
@@ -2687,7 +2716,9 @@ msgstr "„{id}“ gibt es in diesem Arbeitsbereich nicht."
 
 #: src/core/actions/tax-office-sender.ts:70
 msgid "“{name}” has no ELSTER settings, so it cannot write to the tax office."
-msgstr "„{name}“ hat keine ELSTER-Einstellungen und kann deshalb nicht ans Finanzamt schreiben."
+msgstr ""
+"„{name}“ hat keine ELSTER-Einstellungen und kann deshalb nicht ans Finanzamt "
+"schreiben."
 
 #: src/core/actions/time-invoice.ts:113
 msgid "The hourly rate must be greater than zero."
@@ -3597,8 +3628,9 @@ msgstr "Erstattung zu {original}"
 #: src/core/elster/euer-transactions.ts:260
 #: src/frontends/desktop/views/beleg-link-dialog.ts:119
 #: src/frontends/desktop/views/beleg-link-dialog.ts:167
+#: src/frontends/desktop/views/beleg-suche-dialog.ts:79
 #: src/frontends/desktop/views/buchung-detail-inhalt.ts:148
-#: src/frontends/desktop/views/fristen-view.ts:118
+#: src/frontends/desktop/views/fristen-view.ts:147
 #: src/frontends/desktop/views/herleitung-inhalt.ts:44
 msgid "Receipt #{id}"
 msgstr "Beleg #{id}"
@@ -3796,7 +3828,7 @@ msgstr "nicht berechenbar, weil kein Betrag erfasst ist — nicht abgezogen"
 
 #: src/core/elster/frei-verfuegbar.ts:487 src/core/elster/home.ts:372
 #: src/frontends/desktop/views/forderung-row.ts:60
-#: src/frontends/desktop/views/fristen-view.ts:36
+#: src/frontends/desktop/views/fristen-view.ts:40
 #: src/frontends/desktop/views/invoices-overview-view.ts:62
 #: src/frontends/desktop/views/invoices-overview-view.ts:271
 #: src/frontends/desktop/views/rechnung-row.ts:58
@@ -5189,6 +5221,59 @@ msgid ""
 msgstr ""
 "Abschlusszahlung fällig 1 Monat nach Eingang der Erklärung (§18 Abs. 4 UStG)."
 
+#: src/core/elster/tax-office-message-label.ts:8
+msgid "Hand in documents"
+msgstr "Belege nachreichen"
+
+#: src/core/elster/tax-office-message-label.ts:9
+#: src/frontends/desktop/views/rechnung-versand-dialog.blp:40
+msgid "Message"
+msgstr "Nachricht"
+
+#: src/core/elster/tax-office-message-label.ts:10
+msgid "Ask for more time"
+msgstr "Mehr Zeit beantragen"
+
+#: src/core/elster/tax-office-message-label.ts:11
+msgid "Objection"
+msgstr "Einspruch"
+
+#: src/core/elster/tax-office-message-label.ts:12
+msgid "Add to an objection"
+msgstr "Einspruch ergänzen"
+
+#: src/core/elster/tax-office-message-label.ts:13
+msgid "Withdraw an objection"
+msgstr "Einspruch zurücknehmen"
+
+#: src/core/elster/tax-office-message-label.ts:19
+msgid "Do not suspend payment"
+msgstr "Keine Aussetzung der Vollziehung"
+
+#: src/core/elster/tax-office-message-label.ts:20
+msgid "Suspend the whole payment"
+msgstr "Vollziehung ganz aussetzen"
+
+#: src/core/elster/tax-office-message-label.ts:21
+msgid "Suspend part of the payment"
+msgstr "Vollziehung teilweise aussetzen"
+
+#: src/core/elster/tax-office-message-label.ts:27
+msgid "Gives the reasons"
+msgstr "Begründet den Einspruch"
+
+#: src/core/elster/tax-office-message-label.ts:28
+msgid "Widens the objection"
+msgstr "Erweitert den Einspruch"
+
+#: src/core/elster/tax-office-message-label.ts:29
+msgid "Narrows the objection"
+msgstr "Schränkt den Einspruch ein"
+
+#: src/core/elster/tax-office-message-label.ts:30
+msgid "Several of these"
+msgstr "Mehreres davon"
+
 #: src/core/elster/tax-office-message.ts:125
 msgid "“{name}” is not a PDF. The tax office takes only PDF files."
 msgstr "„{name}“ ist kein PDF. Das Finanzamt nimmt nur PDF-Dateien."
@@ -5199,7 +5284,9 @@ msgstr "„{name}“ ist größer als 10 MB."
 
 #: src/core/elster/tax-office-message.ts:131
 msgid "“{name}” is protected with a password. The tax office cannot open it."
-msgstr "„{name}“ ist mit einem Passwort geschützt. Das Finanzamt kann die Datei nicht öffnen."
+msgstr ""
+"„{name}“ ist mit einem Passwort geschützt. Das Finanzamt kann die Datei "
+"nicht öffnen."
 
 #: src/core/elster/tax-office-message.ts:150
 msgid "ELSTER takes no message about this kind of return."
@@ -5209,7 +5296,9 @@ msgstr "Zu dieser Art von Erklärung nimmt ELSTER keine Nachricht an."
 msgid ""
 "There is no notice for the EÜR alone. Object to the notice of the income tax "
 "or the profit assessment."
-msgstr "Für die EÜR allein gibt es keinen Bescheid. Leg Einspruch gegen den Bescheid zur Einkommensteuer oder zur Gewinnfeststellung ein."
+msgstr ""
+"Für die EÜR allein gibt es keinen Bescheid. Leg Einspruch gegen den Bescheid "
+"zur Einkommensteuer oder zur Gewinnfeststellung ein."
 
 #: src/core/elster/tax-office-message.ts:157
 msgid "Documents can be handed in for this year and the 13 years before."
@@ -5266,7 +5355,9 @@ msgstr "Gib an, was die Ergänzung am Einspruch ändert."
 #: src/core/elster/tax-office-message.ts:198
 msgid ""
 "Whoever narrows an objection cannot ask to suspend payment for that point."
-msgstr "Wer einen Einspruch einschränkt, kann für diesen Punkt keine Aussetzung der Vollziehung beantragen."
+msgstr ""
+"Wer einen Einspruch einschränkt, kann für diesen Punkt keine Aussetzung der "
+"Vollziehung beantragen."
 
 #: src/core/elster/tax-office-message.ts:207
 msgid "A withdrawal takes no attachments."
@@ -5288,7 +5379,9 @@ msgstr "Zwei Dateien heißen „{name}“."
 msgid ""
 "ELSTER does not take “{name}” as a file name. Use at most {max} usual "
 "characters."
-msgstr "ELSTER nimmt „{name}“ nicht als Dateinamen an. Nimm höchstens {max} übliche Zeichen."
+msgstr ""
+"ELSTER nimmt „{name}“ nicht als Dateinamen an. Nimm höchstens {max} übliche "
+"Zeichen."
 
 #: src/core/elster/tax-office-message.ts:231
 msgid "tax number"
@@ -5312,7 +5405,8 @@ msgstr "Anschrift mit Hausnummer"
 
 #: src/core/elster/tax-office-message.ts:246
 msgid "The settings lack what the tax office needs to know about you: {list}."
-msgstr "In den Einstellungen fehlt, was das Finanzamt über dich wissen muss: {list}."
+msgstr ""
+"In den Einstellungen fehlt, was das Finanzamt über dich wissen muss: {list}."
 
 #: src/core/elster/ust-abweichung.ts:153 src/core/elster/ust-abweichung.ts:172
 msgid "VAT deviation: cannot be checked"
@@ -6497,6 +6591,7 @@ msgstr ""
 #: src/frontends/desktop/views/eric-pin-dialog.blp:10
 #: src/frontends/desktop/views/freigabe-dialog.blp:11
 #: src/frontends/desktop/views/konto-trennen-dialog.blp:10
+#: src/frontends/desktop/views/nachricht-form-dialog.blp:21
 #: src/frontends/desktop/views/pairing-join-dialog.blp:10
 #: src/frontends/desktop/views/rueckzahlung-extern-dialog.blp:11
 #: src/frontends/desktop/views/serie-korrigieren-dialog.blp:11
@@ -7355,6 +7450,7 @@ msgid "Save the check sheet as a PDF (read it through before the release)"
 msgstr "Prüf-Datenblatt als PDF speichern (vor der Freigabe gegenlesen)"
 
 #: src/frontends/desktop/views/absenden-aktionen-row.blp:36
+#: src/frontends/desktop/views/nachricht-dialog.blp:102
 msgid "Check locally"
 msgstr "Lokal prüfen"
 
@@ -7367,6 +7463,7 @@ msgstr "Freigeben"
 
 #: src/frontends/desktop/views/absenden-aktionen-row.blp:57
 #: src/frontends/desktop/views/absenden-dialog.ts:220
+#: src/frontends/desktop/views/nachricht-dialog.blp:113
 msgid "Send a test"
 msgstr "Test senden"
 
@@ -7396,6 +7493,7 @@ msgid "Snapshot outdated — capture it again"
 msgstr "Snapshot veraltet — neu erfassen"
 
 #: src/frontends/desktop/views/absenden-aktionen-row.ts:60
+#: src/frontends/desktop/views/nachricht-dialog.ts:168
 msgid "ERiC not available"
 msgstr "ERiC nicht verfügbar"
 
@@ -7445,6 +7543,7 @@ msgstr "Nur auf dem Hauptgerät"
 
 #: src/frontends/desktop/views/absenden-aktionen-row.ts:92
 #: src/frontends/desktop/views/hinweis-handlung.ts:187
+#: src/frontends/desktop/views/nachricht-dialog.ts:169
 msgid "Only in the app itself, not in a browser"
 msgstr "Nur in der App selbst, nicht im Browser"
 
@@ -7470,10 +7569,12 @@ msgid "Snapshot captured: {form}"
 msgstr "Snapshot erfasst: {form}"
 
 #: src/frontends/desktop/views/absenden-aktionen.ts:72
+#: src/frontends/desktop/views/nachricht-dialog.ts:201
 msgid "Validation failed"
 msgstr "Validierung fehlgeschlagen"
 
 #: src/frontends/desktop/views/absenden-aktionen.ts:74
+#: src/frontends/desktop/views/nachricht-dialog.ts:207
 msgid "ERiC validation"
 msgstr "ERiC-Validierung"
 
@@ -7583,6 +7684,23 @@ msgstr ""
 msgid "Send bindingly now"
 msgstr "Jetzt verbindlich senden"
 
+#: src/frontends/desktop/views/absenden-dialog.ts:263
+#: src/frontends/desktop/views/nachricht-dialog.blp:123
+msgid "Send to the tax office"
+msgstr "Ans Finanzamt senden"
+
+#: src/frontends/desktop/views/absenden-dialog.ts:268
+msgid ""
+"“{form}” goes to the Finanzamt as you just read it. A message that was sent "
+"cannot be taken back."
+msgstr ""
+"„{form}“ geht so ans Finanzamt, wie du es eben gelesen hast. Eine gesendete "
+"Nachricht lässt sich nicht zurückholen."
+
+#: src/frontends/desktop/views/absenden-dialog.ts:272
+msgid "Send now"
+msgstr "Jetzt senden"
+
 #: src/frontends/desktop/views/absenden-erfolg-dialog.blp:5
 msgid "Successfully submitted"
 msgstr "Erfolgreich übermittelt"
@@ -7608,6 +7726,7 @@ msgid "Submission unlocked"
 msgstr "Absenden freigeschaltet"
 
 #: src/frontends/desktop/views/absenden-form-group.ts:20
+#: src/frontends/desktop/views/fristen-view.ts:108
 #: src/frontends/desktop/views/mahnung-dialog.ts:128
 msgid "Draft"
 msgstr "Entwurf"
@@ -8169,7 +8288,7 @@ msgstr "Buchung aufteilen"
 #: src/frontends/desktop/views/einstellungen/kind-dialog.blp:67
 #: src/frontends/desktop/views/einstellungen/regeln-dialog.blp:34
 #: src/frontends/desktop/views/eric-pin-dialog.blp:11
-#: src/frontends/desktop/views/filing-event-dialog.blp:84
+#: src/frontends/desktop/views/filing-event-dialog.blp:92
 #: src/frontends/desktop/views/kontakt-form-dialog.blp:60
 #: src/frontends/desktop/views/kontakt-form-dialog.ts:103
 #: src/frontends/desktop/views/projekt-form-dialog.blp:63
@@ -8308,6 +8427,8 @@ msgstr "Berechne Auswertungen …"
 #: src/frontends/desktop/views/kontakte-view.blp:46
 #: src/frontends/desktop/views/konten-view.blp:35
 #: src/frontends/desktop/views/laufende-kosten-view.blp:47
+#: src/frontends/desktop/views/nachricht-dialog.ts:122
+#: src/frontends/desktop/views/nachricht-dialog.ts:292
 #: src/frontends/desktop/views/offene-belege-view.blp:32
 #: src/frontends/desktop/views/projekte-view.blp:32
 #: src/frontends/desktop/views/rechnungen-view.blp:44
@@ -8644,6 +8765,7 @@ msgid "Receipts already attached to a transaction are not shown."
 msgstr "Belege, die schon an einer Buchung hängen, werden nicht angezeigt."
 
 #: src/frontends/desktop/views/beleg-link-dialog.blp:117
+#: src/frontends/desktop/views/beleg-suche-dialog.blp:30
 msgid "Search failed"
 msgstr "Suche fehlgeschlagen"
 
@@ -9055,9 +9177,24 @@ msgstr "Die Seiten sind noch nicht gespeichert."
 #: src/frontends/desktop/views/beleg-scan-dialog.ts:332
 #: src/frontends/desktop/views/einstellungen/aenderung-row.blp:10
 #: src/frontends/desktop/views/einstellungen/geraete-group.ts:206
+#: src/frontends/desktop/views/nachricht-dialog.ts:189
+#: src/frontends/desktop/views/nachricht-form-dialog.ts:270
 #: src/frontends/desktop/views/rechnung-versand-dialog.ts:243
 msgid "Discard"
 msgstr "Verwerfen"
+
+#: src/frontends/desktop/views/beleg-suche-dialog.blp:6
+#: src/frontends/desktop/views/nachricht-form-dialog.blp:113
+msgid "Attach a document"
+msgstr "Dokument anhängen"
+
+#: src/frontends/desktop/views/beleg-suche-dialog.blp:16
+msgid "Title, sender or a word in it"
+msgstr "Titel, Absender oder ein Wort daraus"
+
+#: src/frontends/desktop/views/beleg-suche-dialog.blp:21
+msgid "No document found"
+msgstr "Kein Dokument gefunden"
 
 #: src/frontends/desktop/views/beleg-upload.ts:63
 msgid "Add receipt(s)"
@@ -9264,8 +9401,9 @@ msgid "Σ year"
 msgstr "Σ Jahr"
 
 #: src/frontends/desktop/views/datei-oeffnen.ts:45
-#: src/frontends/desktop/views/fristen-view.ts:147
+#: src/frontends/desktop/views/fristen-view.ts:194
 #: src/frontends/desktop/views/herleitung-dialog.ts:122
+#: src/frontends/desktop/views/nachricht-dialog.ts:266
 #: src/frontends/desktop/views/projekt-detail-dialog.ts:289
 #: src/frontends/desktop/views/steuer-assistent-view.ts:90
 #: src/frontends/desktop/views/vertrag-detail-dialog.ts:308
@@ -9912,6 +10050,7 @@ msgid "Invoices show no VAT and carry the § 19 notice."
 msgstr "Rechnungen weisen keine Umsatzsteuer aus und tragen den § 19-Hinweis."
 
 #: src/frontends/desktop/views/einstellungen/bearbeiten-row.blp:9
+#: src/frontends/desktop/views/nachricht-dialog.blp:21
 #: src/frontends/desktop/views/projekt-detail-dialog.blp:15
 #: src/frontends/desktop/views/rechnung-detail-dialog.blp:148
 #: src/frontends/desktop/views/vertrag-detail-dialog.blp:16
@@ -10407,7 +10546,8 @@ msgstr ""
 #: src/frontends/desktop/views/einstellungen/geraete-group.ts:175
 #: src/frontends/desktop/views/einstellungen/geraete-group.ts:241
 #: src/frontends/desktop/views/einstellungen-view.ts:359
-#: src/frontends/desktop/views/filing-event-dialog.ts:121
+#: src/frontends/desktop/views/filing-event-dialog.ts:127
+#: src/frontends/desktop/views/nachricht-dialog.ts:268
 msgid "Saved"
 msgstr "Gespeichert"
 
@@ -11051,7 +11191,7 @@ msgstr ""
 
 #: src/frontends/desktop/views/einstellungen/mail-vorlagen-group.ts:109
 #: src/frontends/desktop/views/filing-event-dialog.blp:73
-#: src/frontends/desktop/views/filing-event-dialog.ts:159
+#: src/frontends/desktop/views/filing-event-dialog.ts:172
 #: src/frontends/desktop/views/gespraeche-dialog.ts:80
 #: src/frontends/desktop/views/kontakte-view.ts:211
 #: src/frontends/desktop/views/kontakt-row.blp:56
@@ -12036,6 +12176,8 @@ msgid "Add a letter or note"
 msgstr "Schreiben oder Notiz erfassen"
 
 #: src/frontends/desktop/views/filing-event-dialog.blp:30
+#: src/frontends/desktop/views/nachricht-dialog.ts:41
+#: src/frontends/desktop/views/nachricht-form-dialog.blp:43
 #: src/frontends/desktop/views/tab-hub.ts:209
 msgid "Tax return"
 msgstr "Erklärung"
@@ -12064,13 +12206,21 @@ msgctxt "project"
 msgid "Note"
 msgstr "Notiz"
 
-#: src/frontends/desktop/views/filing-event-dialog.ts:82
+#: src/frontends/desktop/views/filing-event-dialog.ts:80
+msgid "Object"
+msgstr "Einspruch einlegen"
+
+#: src/frontends/desktop/views/filing-event-dialog.ts:80
+msgid "Answer"
+msgstr "Antworten"
+
+#: src/frontends/desktop/views/filing-event-dialog.ts:88
 msgid "No tax return is recorded as filed yet. Record one with “Filed” first."
 msgstr ""
 "Es ist noch keine Erklärung als abgegeben erfasst. Bitte zuerst eine mit "
 "„Abgegeben“ erfassen."
 
-#: src/frontends/desktop/views/filing-event-dialog.ts:107
+#: src/frontends/desktop/views/filing-event-dialog.ts:113
 msgid ""
 "The objection period is estimated from the date of the notice. The "
 "instructions on legal remedies in it are what counts."
@@ -12078,29 +12228,29 @@ msgstr ""
 "Die Einspruchsfrist wird aus dem Datum des Bescheids geschätzt. Maßgeblich "
 "ist die Rechtsbehelfsbelehrung im Bescheid."
 
-#: src/frontends/desktop/views/filing-event-dialog.ts:112
+#: src/frontends/desktop/views/filing-event-dialog.ts:118
 msgid "Object by (YYYY-MM-DD), empty = estimated"
 msgstr "Einspruch bis (JJJJ-MM-TT), leer = geschätzt"
 
-#: src/frontends/desktop/views/filing-event-dialog.ts:112
+#: src/frontends/desktop/views/filing-event-dialog.ts:118
 msgid "Deadline (YYYY-MM-DD)"
 msgstr "Frist (JJJJ-MM-TT)"
 
-#: src/frontends/desktop/views/filing-event-dialog.ts:130
+#: src/frontends/desktop/views/filing-event-dialog.ts:136
 #: src/frontends/desktop/views/frist-erledigen-dialog.ts:107
 msgid ""
 "The amount is not a number — please check (comma as the decimal separator)."
 msgstr "Betrag ist keine Zahl — bitte prüfen (Komma als Dezimaltrennzeichen)."
 
-#: src/frontends/desktop/views/filing-event-dialog.ts:147
+#: src/frontends/desktop/views/filing-event-dialog.ts:153
 msgid "Recorded"
 msgstr "Erfasst"
 
-#: src/frontends/desktop/views/filing-event-dialog.ts:155
+#: src/frontends/desktop/views/filing-event-dialog.ts:168
 msgid "Delete this entry?"
 msgstr "Diesen Eintrag löschen?"
 
-#: src/frontends/desktop/views/filing-event-dialog.ts:157
+#: src/frontends/desktop/views/filing-event-dialog.ts:170
 msgid ""
 "The document stays attached to the tax return. An entry you have dealt with "
 "is better marked as done."
@@ -12108,16 +12258,17 @@ msgstr ""
 "Das Dokument bleibt der Erklärung zugeordnet. Einen erledigten Eintrag "
 "besser als erledigt markieren."
 
-#: src/frontends/desktop/views/filing-event-dialog.ts:162
+#: src/frontends/desktop/views/filing-event-dialog.ts:175
 msgid "Deleted"
 msgstr "Gelöscht"
 
-#: src/frontends/desktop/views/filing-event-dialog.ts:168
+#: src/frontends/desktop/views/filing-event-dialog.ts:181
 #: src/frontends/desktop/views/frist-erledigen-dialog.ts:102
+#: src/frontends/desktop/views/nachricht-form-dialog.ts:232
 msgid "The date must be in the format YYYY-MM-DD."
 msgstr "Datum muss im Format JJJJ-MM-TT stehen."
 
-#: src/frontends/desktop/views/filing-event-dialog.ts:176
+#: src/frontends/desktop/views/filing-event-dialog.ts:189
 #: src/frontends/desktop/views/frist-erledigen-dialog.ts:139
 msgid "Could not record: {error}"
 msgstr "Konnte nicht erfassen: {error}"
@@ -12361,8 +12512,9 @@ msgid "Loading deadlines …"
 msgstr "Lade Fristen …"
 
 #: src/frontends/desktop/views/fristen-view.blp:39
-#: src/frontends/desktop/views/fristen-view.ts:68
-#: src/frontends/desktop/views/fristen-view.ts:129
+#: src/frontends/desktop/views/fristen-view.ts:73
+#: src/frontends/desktop/views/fristen-view.ts:158
+#: src/frontends/desktop/views/fristen-view.ts:175
 msgid "Deadlines could not be loaded"
 msgstr "Fristen konnten nicht geladen werden"
 
@@ -12385,10 +12537,31 @@ msgid "Nothing to answer or check"
 msgstr "Nichts zu beantworten oder zu prüfen"
 
 #: src/frontends/desktop/views/fristen-view.blp:79
+msgid "To the tax office"
+msgstr "Ans Finanzamt"
+
+#: src/frontends/desktop/views/fristen-view.blp:80
+msgid ""
+"Hand in documents, ask for more time, or object to a notice. A draft goes "
+"out only when you send it."
+msgstr ""
+"Belege nachreichen, mehr Zeit beantragen oder Einspruch gegen einen Bescheid "
+"einlegen. Ein Entwurf geht erst raus, wenn du ihn sendest."
+
+#: src/frontends/desktop/views/fristen-view.blp:81
+msgid "Nothing written"
+msgstr "Nichts geschrieben"
+
+#: src/frontends/desktop/views/fristen-view.blp:85
+#: src/frontends/desktop/views/nachricht-form-dialog.blp:7
+msgid "Write to the tax office"
+msgstr "Ans Finanzamt schreiben"
+
+#: src/frontends/desktop/views/fristen-view.blp:96
 msgid "Open tax payments"
 msgstr "Offene Steuerzahlungen"
 
-#: src/frontends/desktop/views/fristen-view.blp:80
+#: src/frontends/desktop/views/fristen-view.blp:97
 msgid ""
 "Filed, but not yet recorded as paid. Amounts and dates are estimated from "
 "the rules — check them against the notice and the bank statement."
@@ -12396,15 +12569,15 @@ msgstr ""
 "Abgegeben, aber noch nicht als bezahlt erfasst. Beträge und Termine sind aus "
 "den Regeln geschätzt — gegen Bescheid und Kontoauszug prüfen."
 
-#: src/frontends/desktop/views/fristen-view.blp:81
+#: src/frontends/desktop/views/fristen-view.blp:98
 msgid "No open tax payments"
 msgstr "Keine offenen Steuerzahlungen"
 
-#: src/frontends/desktop/views/fristen-view.blp:85
+#: src/frontends/desktop/views/fristen-view.blp:102
 msgid "Upcoming tax dates"
 msgstr "Kommende Steuertermine"
 
-#: src/frontends/desktop/views/fristen-view.blp:86
+#: src/frontends/desktop/views/fristen-view.blp:103
 msgid ""
 "Standard deadlines from the entities’ master data — not yet recorded as "
 "filed."
@@ -12412,38 +12585,56 @@ msgstr ""
 "Regelfristen aus den Stammdaten der Entitäten — noch nicht als abgegeben "
 "erfasst."
 
-#: src/frontends/desktop/views/fristen-view.blp:87
+#: src/frontends/desktop/views/fristen-view.blp:104
 msgid "No upcoming tax dates"
 msgstr "Keine anstehenden Steuertermine"
 
-#: src/frontends/desktop/views/fristen-view.blp:91
+#: src/frontends/desktop/views/fristen-view.blp:108
 msgid "Open items"
 msgstr "Offene Posten"
 
-#: src/frontends/desktop/views/fristen-view.blp:92
+#: src/frontends/desktop/views/fristen-view.blp:109
 msgid "Receipts with payment status “open”."
 msgstr "Belege mit Zahlungsstatus „offen“."
 
-#: src/frontends/desktop/views/fristen-view.blp:93
+#: src/frontends/desktop/views/fristen-view.blp:110
 msgid "No open items"
 msgstr "Keine offenen Posten"
 
-#: src/frontends/desktop/views/fristen-view.ts:90
+#: src/frontends/desktop/views/fristen-view.ts:101
 #: src/frontends/desktop/views/setup-assistant.blp:644
 #: src/frontends/desktop/views/transactions-view.ts:295
 #: src/frontends/desktop/widgets/ai-job-dialog.blp:97
 msgid "Done"
 msgstr "Fertig"
 
-#: src/frontends/desktop/views/fristen-view.ts:102
+#: src/frontends/desktop/views/fristen-view.ts:108
+msgid "Draft, not complete"
+msgstr "Entwurf, unvollständig"
+
+#: src/frontends/desktop/views/fristen-view.ts:109
+msgid "Unclear whether it arrived"
+msgstr "Unklar, ob angekommen"
+
+#: src/frontends/desktop/views/fristen-view.ts:110
+msgid "sent {date}"
+msgstr "gesendet {date}"
+
+#: src/frontends/desktop/views/fristen-view.ts:110
+#: src/frontends/desktop/views/nachricht-dialog.ts:42
+#: src/frontends/desktop/views/nachricht-dialog.ts:237
+msgid "Sent"
+msgstr "Gesendet"
+
+#: src/frontends/desktop/views/fristen-view.ts:131
 msgid "Paid"
 msgstr "Bezahlt"
 
-#: src/frontends/desktop/views/fristen-view.ts:112
+#: src/frontends/desktop/views/fristen-view.ts:141
 msgid "Filed"
 msgstr "Abgegeben"
 
-#: src/frontends/desktop/views/fristen-view.ts:144
+#: src/frontends/desktop/views/fristen-view.ts:191
 msgid "Marked as done"
 msgstr "Als erledigt markiert"
 
@@ -12487,6 +12678,7 @@ msgid "Amount paid"
 msgstr "Gezahlter Betrag"
 
 #: src/frontends/desktop/views/frist-erledigen-dialog.ts:96
+#: src/frontends/desktop/views/nachricht-dialog.ts:43
 msgid "Transfer ticket"
 msgstr "Transferticket"
 
@@ -13920,6 +14112,220 @@ msgstr ""
 "nicht erlaubst. Starte den Agenten neu, nachdem du seine Konfiguration "
 "geändert hast."
 
+#: src/frontends/desktop/views/nachricht-datei-row.blp:9
+msgid "Do not attach it"
+msgstr "Nicht anhängen"
+
+#: src/frontends/desktop/views/nachricht-datei-row.ts:22
+msgid "File name for the tax office"
+msgstr "Dateiname fürs Finanzamt"
+
+#: src/frontends/desktop/views/nachricht-dialog.blp:15
+msgid "Discard the draft"
+msgstr "Entwurf verwerfen"
+
+#: src/frontends/desktop/views/nachricht-dialog.blp:29
+msgid "Did it arrive?"
+msgstr "Ist sie angekommen?"
+
+#: src/frontends/desktop/views/nachricht-dialog.blp:30
+msgid ""
+"The transfer broke off, and ELSTER did not say whether the message arrived. "
+"Look in Mein ELSTER under the submitted forms, then say it here. Nothing is "
+"sent again until then."
+msgstr ""
+"Die Übertragung brach ab, und ELSTER hat nicht gemeldet, ob die Nachricht "
+"angekommen ist. Sieh in Mein ELSTER bei den übermittelten Formularen nach "
+"und halte es dann hier fest. Bis dahin wird nichts noch einmal gesendet."
+
+#: src/frontends/desktop/views/nachricht-dialog.blp:42
+#: src/frontends/desktop/views/nachricht-dialog.ts:252
+msgid "It arrived"
+msgstr "Sie ist angekommen"
+
+#: src/frontends/desktop/views/nachricht-dialog.blp:48
+#: src/frontends/desktop/views/nachricht-dialog.ts:260
+msgid "It did not arrive"
+msgstr "Sie ist nicht angekommen"
+
+#: src/frontends/desktop/views/nachricht-dialog.blp:57
+msgid "Still missing"
+msgstr "Fehlt noch"
+
+#: src/frontends/desktop/views/nachricht-dialog.blp:83
+#: src/frontends/desktop/views/nachricht-form-dialog.blp:108
+msgid "Attachments"
+msgstr "Anhänge"
+
+#: src/frontends/desktop/views/nachricht-dialog.blp:87
+msgid "Before you send it"
+msgstr "Vor dem Senden"
+
+#: src/frontends/desktop/views/nachricht-dialog.ts:36
+msgid "{n} kB"
+msgstr "{n} kB"
+
+#: src/frontends/desktop/views/nachricht-dialog.ts:44
+msgid "More time until"
+msgstr "Mehr Zeit bis"
+
+#: src/frontends/desktop/views/nachricht-dialog.ts:45
+msgid "Who decides"
+msgstr "Wer entscheidet"
+
+#: src/frontends/desktop/views/nachricht-dialog.ts:45
+msgid "a person"
+msgstr "ein Mensch"
+
+#: src/frontends/desktop/views/nachricht-dialog.ts:46
+msgid "Date on the notice"
+msgstr "Datum des Bescheids"
+
+#: src/frontends/desktop/views/nachricht-dialog.ts:47
+#: src/frontends/desktop/views/nachricht-form-dialog.blp:67
+msgid "What it does"
+msgstr "Was sich ändert"
+
+#: src/frontends/desktop/views/nachricht-dialog.ts:48
+#: src/frontends/desktop/views/nachricht-form-dialog.blp:71
+msgid "Payment until it is decided"
+msgstr "Zahlung bis zur Entscheidung"
+
+#: src/frontends/desktop/views/nachricht-dialog.ts:49
+msgid "Transfer ticket of the objection"
+msgstr "Transferticket des Einspruchs"
+
+#: src/frontends/desktop/views/nachricht-dialog.ts:50
+#: src/frontends/desktop/views/nachricht-form-dialog.blp:82
+#: src/frontends/desktop/views/rechnung-versand-dialog.blp:52
+msgid "Subject"
+msgstr "Betreff"
+
+#: src/frontends/desktop/views/nachricht-dialog.ts:167
+msgid "Something is still missing"
+msgstr "Es fehlt noch etwas"
+
+#: src/frontends/desktop/views/nachricht-dialog.ts:187
+msgid "Discard this draft?"
+msgstr "Diesen Entwurf verwerfen?"
+
+#: src/frontends/desktop/views/nachricht-dialog.ts:188
+msgid "The attached documents stay where they are."
+msgstr "Die angehängten Dokumente bleiben, wo sie sind."
+
+#: src/frontends/desktop/views/nachricht-dialog.ts:193
+msgid "Could not delete"
+msgstr "Löschen fehlgeschlagen"
+
+#: src/frontends/desktop/views/nachricht-dialog.ts:207
+msgid "No problems found"
+msgstr "Keine Probleme gefunden"
+
+#: src/frontends/desktop/views/nachricht-dialog.ts:228
+#: src/frontends/desktop/views/rechnung-row.ts:29
+#: src/frontends/desktop/views/rechnung-versand-dialog.ts:356
+msgid "Sending failed"
+msgstr "Versand fehlgeschlagen"
+
+#: src/frontends/desktop/views/nachricht-dialog.ts:237
+msgid "Not sent"
+msgstr "Nicht gesendet"
+
+#: src/frontends/desktop/views/nachricht-dialog.ts:252
+msgid "Did the message arrive?"
+msgstr "Ist die Nachricht angekommen?"
+
+#: src/frontends/desktop/views/nachricht-dialog.ts:252
+msgid "It counts as sent from then on."
+msgstr "Danach gilt sie als gesendet."
+
+#: src/frontends/desktop/views/nachricht-dialog.ts:258
+msgid "Did the message not arrive?"
+msgstr "Ist die Nachricht nicht angekommen?"
+
+#: src/frontends/desktop/views/nachricht-dialog.ts:259
+msgid ""
+"It is a draft again and can be sent once more. If it did arrive, the tax "
+"office gets it twice."
+msgstr ""
+"Sie ist dann wieder ein Entwurf und kann noch einmal gesendet werden. Ist "
+"sie doch angekommen, bekommt das Finanzamt sie doppelt."
+
+#: src/frontends/desktop/views/nachricht-form-dialog.blp:27
+#: src/frontends/desktop/views/rechnung-form-dialog.blp:102
+#: src/frontends/desktop/views/rechnung-form-dialog.ts:370
+msgid "Save draft"
+msgstr "Entwurf speichern"
+
+#: src/frontends/desktop/views/nachricht-form-dialog.blp:49
+msgid "What you want"
+msgstr "Was du möchtest"
+
+#: src/frontends/desktop/views/nachricht-form-dialog.blp:54
+msgid "More time until (YYYY-MM-DD)"
+msgstr "Mehr Zeit bis (JJJJ-MM-TT)"
+
+#: src/frontends/desktop/views/nachricht-form-dialog.blp:58
+msgid "Let a person decide"
+msgstr "Einen Menschen entscheiden lassen"
+
+#: src/frontends/desktop/views/nachricht-form-dialog.blp:59
+msgid ""
+"Takes longer than the automatic check. For a reason that needs explaining."
+msgstr ""
+"Dauert länger als die automatische Prüfung. Für einen Grund, der eine "
+"Erklärung braucht."
+
+#: src/frontends/desktop/views/nachricht-form-dialog.blp:63
+msgid "Date on the notice (YYYY-MM-DD)"
+msgstr "Datum des Bescheids (JJJJ-MM-TT)"
+
+#: src/frontends/desktop/views/nachricht-form-dialog.blp:76
+msgid "Transfer ticket of the objection, if it went through ELSTER"
+msgstr "Transferticket des Einspruchs, falls er über ELSTER ging"
+
+#: src/frontends/desktop/views/nachricht-form-dialog.blp:98
+msgid "Text"
+msgstr "Text"
+
+#: src/frontends/desktop/views/nachricht-form-dialog.blp:109
+msgid ""
+"PDF files from your documents. The text above is what counts: a file can be "
+"deleted by the virus check."
+msgstr ""
+"PDF-Dateien aus deinen Dokumenten. Es zählt der Text oben: Die Virenprüfung "
+"kann eine Datei löschen."
+
+#: src/frontends/desktop/views/nachricht-form-dialog.ts:123
+msgid "There is no tax return here yet that a message could be about."
+msgstr ""
+"Hier gibt es noch keine Steuererklärung, um die es in einer Nachricht gehen "
+"könnte."
+
+#: src/frontends/desktop/views/nachricht-form-dialog.ts:170
+msgid "Your reasons"
+msgstr "Deine Begründung"
+
+#: src/frontends/desktop/views/nachricht-form-dialog.ts:172
+msgid "A few words"
+msgstr "Ein paar Worte dazu"
+
+#: src/frontends/desktop/views/nachricht-form-dialog.ts:178
+msgid ""
+"ELSTER takes documents only with the certificate of an organisation, or with "
+"a personal one that was registered with the tax ID."
+msgstr ""
+"Belege nimmt ELSTER nur mit einem Organisationszertifikat an oder mit einem "
+"persönlichen, das mit der Steuer-ID registriert wurde."
+
+#: src/frontends/desktop/views/nachricht-form-dialog.ts:268
+msgid "Discard what you wrote?"
+msgstr "Geschriebenes verwerfen?"
+
+#: src/frontends/desktop/views/nachricht-form-dialog.ts:269
+msgid "It is not saved yet."
+msgstr "Es ist noch nicht gespeichert."
+
 #: src/frontends/desktop/views/offene-belege-view.blp:22
 msgid "Looking for missing receipts …"
 msgstr "Suche fehlende Belege …"
@@ -14990,11 +15396,6 @@ msgstr "Summe"
 msgid "＋ Add line item"
 msgstr "＋ Position hinzufügen"
 
-#: src/frontends/desktop/views/rechnung-form-dialog.blp:102
-#: src/frontends/desktop/views/rechnung-form-dialog.ts:370
-msgid "Save draft"
-msgstr "Entwurf speichern"
-
 #: src/frontends/desktop/views/rechnung-form-dialog.ts:122
 msgid "Edit invoice"
 msgstr "Rechnung bearbeiten"
@@ -15117,11 +15518,6 @@ msgid "Could not assign"
 msgstr "Konnte nicht zuordnen"
 
 #: src/frontends/desktop/views/rechnung-row.ts:29
-#: src/frontends/desktop/views/rechnung-versand-dialog.ts:356
-msgid "Sending failed"
-msgstr "Versand fehlgeschlagen"
-
-#: src/frontends/desktop/views/rechnung-row.ts:29
 msgid "not sent"
 msgstr "nicht gesendet"
 
@@ -15141,17 +15537,9 @@ msgstr "Einstellungen → Anbindungen → E-Mail-Versand"
 msgid "Set up sending account"
 msgstr "Versandkonto einrichten"
 
-#: src/frontends/desktop/views/rechnung-versand-dialog.blp:40
-msgid "Message"
-msgstr "Nachricht"
-
 #: src/frontends/desktop/views/rechnung-versand-dialog.blp:43
 msgid "Template"
 msgstr "Vorlage"
-
-#: src/frontends/desktop/views/rechnung-versand-dialog.blp:52
-msgid "Subject"
-msgstr "Betreff"
 
 #: src/frontends/desktop/views/rechnung-versand-dialog.blp:86
 #: src/frontends/desktop/views/vertrag-detail-dialog.blp:80

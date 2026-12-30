@@ -64,8 +64,8 @@ Every open issue was checked against the code; the finished ones are closed. One
 7. **#399** the half covered month at the end of the table in a narrow window. Done.
 8. **#172** an ERiC the person brings along, loaded inside the Flatpak: with a stand-in library in CI. Done.
 9. **#158, #159** documents, messages, objections and requests for more time to the tax office through ERiC. The
-   core and the commands are done, checked against the schemas; the dialog in the window is next. The check with the
-   real ERiC and a test transmission need the owner.
+   core, the commands and the dialogs under Fristen are done, checked against the schemas. The check with the real
+   ERiC and a test transmission need the owner.
 10. **#63, #64, #65** the ELSTER mailbox, wage tax statements and pre-filled data: the same data retrieval, after 9.
     They need the owner's certificate and an approval at ELSTER to try them.
 
