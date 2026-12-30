@@ -18,6 +18,7 @@ export {
   missing as checkIBAN,
   missing as checkSteuernummer,
   missing as checkXml,
+  missing as decodeData,
   missing as getErrorText,
   missing as getVersion,
   missing as initializeEric,
