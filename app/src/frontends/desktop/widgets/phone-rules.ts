@@ -390,10 +390,10 @@ export function bwaDefaultMonth(months: readonly number[], today: Date = new Dat
     return sorted[0]!;
 }
 
-/** Where to scroll a phone BWA table so a month column starts at the left edge of the viewport. */
+/** What decides where a phone BWA table scrolls to for a month. */
 export interface BwaMonthScroll {
-    /** Column offset from the start of the scrollable content. */
-    start: number;
+    /** Where the columns up to the month start in the scrollable content, the month last. */
+    starts: readonly number[];
     /** Current scroll position. */
     value: number;
     /** Visible width. */
@@ -407,12 +407,13 @@ export interface BwaMonthScroll {
  *
  * Unlike {@link chipScrollTarget} this does not merely bring the cell into view — tapping a month
  * chip should land that month at the start of the scrollable area, so the frozen item column stays
- * beside the month the user asked for.
+ * beside the month the user asked for. The last months cannot come that far; then the table stops where
+ * another column starts, because half a column at the left edge shows half an amount.
  */
-export function bwaMonthScrollTarget({ start, value, page, upper }: BwaMonthScroll): number | null {
+export function bwaMonthScrollTarget({ starts, value, page, upper }: BwaMonthScroll): number | null {
     if (page <= 0 || upper <= page) return null;
     const max = upper - page;
-    const target = Math.max(0, Math.min(max, start));
+    const target = starts.filter((start) => start <= max).at(-1) ?? 0;
     if (target === value) return null;
     return target;
 }

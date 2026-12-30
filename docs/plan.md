@@ -60,7 +60,7 @@ Every open issue was checked against the code; the finished ones are closed. One
 4. **#358** amount and date of a scanned receipt suggested from its text, without AI. Done.
 5. **#27** what the AI may answer (tax rates, categories) comes from the country module and is enforced.
 6. **#274** long blocks of the window measured in CI, and the worst ones removed.
-7. **#399** the half covered month at the end of the table in a narrow window.
+7. **#399** the half covered month at the end of the table in a narrow window. Done.
 8. **#172** an ERiC the person brings along, loaded inside the Flatpak: with a stand-in library in CI.
 9. **#158, #159** documents, messages, objections and requests for more time to the tax office through ERiC. The
    schemas are here; checking against the real ERiC and a test transmission need the owner.
