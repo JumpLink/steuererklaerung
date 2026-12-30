@@ -152,15 +152,16 @@ function isWritableDir(dir: string): boolean {
 }
 
 /**
- * Where ERiC writes its logs for a runtime at `home`. Beside the runtime (`<home>/../logs`) when
- * that is writable, so a checkout keeps its logs next to `elster/runtime`; otherwise in the user's
- * data directory. A bundled copy sits in a root-owned prefix, and a folder the file-chooser portal
- * handed to a sandboxed app lives in a document-portal mount whose parent cannot take new entries:
- * in both, creating the sibling `logs` directory would fail before ERiC even starts.
+ * Where ERiC writes its logs for a runtime at `home`: in the user's data directory for the bundled copy
+ * and for a folder the person chose, else beside the runtime (`<home>/../logs`), so that a checkout keeps
+ * its logs next to `elster/runtime`, or in the data directory when that is not writable.
+ *
+ * A chosen folder never gets logs next to it, not even when that seems possible: in a sandbox it is a path
+ * of the document portal, and the portal calls the folder around it writable but refuses the new directory.
  */
 function logDirFor(home: string, source: EricHomeSource, platform: string = process.platform): string {
   const beside = join(dirname(home), 'logs');
-  if (source === 'bundled') return join(appDataDir(platform), 'logs');
+  if (source === 'bundled' || source === 'config') return join(appDataDir(platform), 'logs');
   if (existsSync(beside) ? isWritableDir(beside) : isWritableDir(dirname(home))) return beside;
   return join(appDataDir(platform), 'logs');
 }

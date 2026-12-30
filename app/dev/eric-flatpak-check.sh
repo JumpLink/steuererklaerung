@@ -79,6 +79,7 @@ flatpak override --user --reset "$ID"
 
 # What the file chooser of the app gets for a folder outside the sandbox: a path of the document portal.
 mkdir -p "$HOME/chosen"
+rm -rf "$DATA/steuererklaerung/logs"
 cp -r "$RUNTIME" "$HOME/chosen/eric"
 portal="$(flatpak document-export --app="$ID" --allow-read --allow-write "$HOME/chosen/eric" | tail -1)"
 echo "the portal gives $portal"
