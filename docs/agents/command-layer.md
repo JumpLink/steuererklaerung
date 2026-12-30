@@ -138,11 +138,11 @@ states it is in:
 | `generated` | the MCP server **generates** a tool from the catalog action: same name, same description, same zod input schema, same effects. |
 | `exempt: '<reason>'` | the action is deliberately **not** exposed. The reason is written down in the table. |
 
-The table has **333 entries** — one per catalog action (184 writes and 149 reads), and a test fails if
+The table has **334 entries** — one per catalog action (185 writes and 149 reads), and a test fails if
 an action is missing from it or an entry points at nothing. The current split:
 
 - **303 `generated`** — the rest, including the read actions.
-- **30 `exempt`** — `analyze_receipt`, `append_anlagegut`, `pair_device`, `update_device`, `revoke_device`, `join_device`, `become_main_device`, `discard_pending_change`, `sign_off_filing`, `submit_filing`, `save_entity_dms`, `connect_qonto`,
+- **31 `exempt`** — `analyze_receipt`, `append_anlagegut`, `pair_device`, `update_device`, `revoke_device`, `join_device`, `become_main_device`, `set_shared_folder`, `discard_pending_change`, `sign_off_filing`, `submit_filing`, `save_entity_dms`, `connect_qonto`,
   `connect_fints`, `save_app_settings`, `patch_user_settings`, `decide_approval_request`,
   `acknowledge_privacy`, `save_entity_invoicing`, `save_eric_home`, `save_keystore_path`,
   `apply_entity_setup`, `patch_entity_section`, `restore_backup`, `config_migrate`,
@@ -663,9 +663,9 @@ household budget, the scenarios). The **filing** was the fourth. The consolidati
 way: the reminders joined the **invoices**, the bank statements joined the **transactions**, the
 backups joined the **workspace**.
 
-The catalog holds **333 actions** now: **184 writes** (98 `local`, 86 `external`) and **149 reads**
-(70 with `network: true`, 79 with `network: false`). The coverage table has **333 entries** — 303
-`generated`, 30 `exempt`.
+The catalog holds **334 actions** now: **185 writes** (99 `local`, 86 `external`) and **149 reads**
+(70 with `network: true`, 79 with `network: false`). The coverage table has **334 entries** — 303
+`generated`, 31 `exempt`.
 
 ### Still open
 

@@ -38,7 +38,8 @@ a browser may save is the owner's decision (`frontends/web/README.md`).
 
 The roles, joining, writing from a copy and the desktop app are done; the ADR describes them.
 
-**Later:** states as deltas, less data on a phone, a storage mailbox (folder, WebDAV, S3), WebRTC.
+**Later:** states as deltas, less data on a phone, the shared folder over WebDAV or S3 and on
+a phone, WebRTC.
 
 ## 4. Receipt scanner (#358)
 

@@ -38,6 +38,14 @@ function copyText(status: SyncStatus, when: Moment): string {
     return progress?.source ? of : `${of} · ${_('No connection to the main device')}`;
 }
 
+/** What the row of the shared folder says. */
+export function folderText(folder: SyncStatus['folder'], when: Moment): string {
+    if (!folder) return _('None. The devices exchange the data when they are connected.');
+    if (!folder.found) return fmt(_('{path} is not there right now'), { path: folder.path });
+    if (!folder.leftAt) return folder.path;
+    return fmt(_('{path} · written {when}'), { path: folder.path, when: when(folder.leftAt) });
+}
+
 /** The one line above every page about what the person has to decide, or null. */
 export function deviceBanner(status: SyncStatus): string | null {
     if (status.supersededBy) {

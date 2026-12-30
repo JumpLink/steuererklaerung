@@ -1,7 +1,7 @@
 # 6. Sync between instances: one main device, servers and clients
 
-- Status: **Accepted** (roles decided by the owner on 2026-12-10 and 2026-12-24). Built: step 1,
-  step 2 (devices) and step 3a (roles, joining, states). The rest is planned; the order is
+- Status: **Accepted** (roles decided by the owner on 2026-12-10 and 2026-12-24). Built: steps 1 to 5
+  and the shared folder of step 6. The rest is planned; the order is
   in the [plan](../plan.md).
 - Date: 2026-12-10
 - Deciders: Pascal Garber
@@ -332,7 +332,24 @@ device and a merge of locked periods, for a case one person rarely has.
        it is good for, is readable by the owner only, and lies beside the private keys.
 4. **Headless `serve`** and the direct address — **done** with steps 2 and 3a.
 5. **Epoch and taking over — done** with steps 3a and 3b.
-6. **Storage mailbox**: folder, then WebDAV, then S3-compatible.
+6. **Storage mailbox.** The folder is **done**: `app/src/core/vault/folder.ts`, the action `set_shared_folder`;
+   then WebDAV, then S3-compatible. What it settles:
+   - **It is a second way for the same things.** A copy takes the newer of the state a connected device offers and
+     the one in the folder, through the same checks. The list stays the one the main device signed.
+   - **Only changes that can wait go through it** (`onCopy: 'offline'`). A question, a live action or a PIN needs
+     an answer now. An accepted or conflicting change comes back in the journal of the next state; only a
+     refusal, which no journal names, is written into the folder.
+   - **Each main device has a directory of its own**, named by a hash of its id, and only it tidies up there. So a
+     former main device and the new one do not get in each other's way.
+   - **One box key per directory**, an age key of the kind the archive uses, given to each reader through a "door"
+     encrypted to that device. Revoking a reader makes a new key and writes everything anew. A device's own key
+     for its door is derived from its device key, so there is no second secret to keep.
+   - **The kind of a file shows in its name** (state, file, change, answer, door), the rest of the name is a keyed
+     hash. Size and time give the kind away anyway, and the main device has to find changes it does not know.
+   - **Devices still pair and join over a direct connection**, and connect once more after the folder was set: that
+     is how the main device learns the key of the reader.
+   - **Taking over is noticed only over a direct connection.** The folder brings no proof that the
+     former main device could check without trusting the storage.
 7. **WebRTC.**
 
 The gjsify work each step needs is listed in the research note ("gjsify gaps") and is done at the
