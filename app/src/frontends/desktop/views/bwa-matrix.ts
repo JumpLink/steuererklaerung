@@ -11,7 +11,7 @@ import { _ } from '../i18n.ts';
 import '../widgets/filter-chips.ts';
 import type { BhFilterChips } from '../widgets/filter-chips.ts';
 import { onNarrow } from '../widgets/narrow.ts';
-import { bwaDefaultMonth, bwaMonthColumnStart, bwaMonthScrollTarget } from '../widgets/phone-rules.ts';
+import { bwaDefaultMonth, bwaMonthScrollTarget } from '../widgets/phone-rules.ts';
 import { whenSized } from '../widgets/when-sized.ts';
 import Template from './bwa-matrix.blp?template';
 import { MONTHS } from './util.ts';
@@ -130,21 +130,25 @@ export class BhBwaMatrix extends Adw.Bin {
     }
 
     private scrollToMonth(month: number): void {
-        const months = this.bwa?.months ?? [];
-        const index = months.indexOf(month);
+        const index = this.bwa?.months.indexOf(month) ?? -1;
         if (index < 0) return;
-        // All columns are equally wide. The width comes from the table and not from a header cell: the
-        // cells are still settling at the first map, 18 px in a table that knows it is 1005 px wide.
-        const spacing = this._months.get_column_spacing();
-        const columns = months.length + 1; // and the year
-        const cells = this._months.get_width() - (columns - 1) * spacing;
         const adjustment = this._scroller.get_hadjustment();
         const target = bwaMonthScrollTarget({
-            start: bwaMonthColumnStart(index, cells / columns, spacing),
+            start: this.columnStart(index),
             value: adjustment.get_value(),
             page: adjustment.get_page_size(),
             upper: adjustment.get_upper(),
         });
         if (target !== null) adjustment.set_value(target);
+    }
+
+    /**
+     * The middle of the gap before a column. Its header cell ends where the column ends, and that is read
+     * from the screen: columns that should be equally wide are not on Android.
+     */
+    private columnStart(index: number): number {
+        const header = index > 0 ? this._months.get_child_at(index - 1, 0) : null;
+        const [known, before] = header?.compute_bounds(this._months) ?? [false, null];
+        return known && before ? before.get_x() + before.get_width() + this._months.get_column_spacing() / 2 : 0;
     }
 }

@@ -403,19 +403,6 @@ export interface BwaMonthScroll {
 }
 
 /**
- * Left edge of a BWA month column, given uniform column widths.
- *
- * A phone table makes the month columns homogeneous so every column has the same width; the scroll
- * target is then the column index times (width + spacing). Keeping the arithmetic here makes the
- * offset testable and avoids relying on `compute_bounds`, whose result depends on allocation timing
- * and can include the previous column's right edge when the label is right-aligned.
- */
-export function bwaMonthColumnStart(index: number, columnWidth: number, columnSpacing: number): number {
-    if (index <= 0) return 0;
-    return index * (columnWidth + columnSpacing);
-}
-
-/**
  * Scroll target that aligns a BWA month column to the left edge.
  *
  * Unlike {@link chipScrollTarget} this does not merely bring the cell into view — tapping a month

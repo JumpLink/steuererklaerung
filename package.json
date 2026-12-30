@@ -1,6 +1,6 @@
 {
  "name": "steuererklaerung",
- "version": "0.2.0",
+ "version": "0.2.1",
  "license": "AGPL-3.0-or-later",
  "author": "Pascal Garber",
  "private": true,
@@ -214,6 +214,16 @@
     ]
    },
    "releases": [
+    {
+     "version": "0.2.1",
+     "date": "2026-12-30",
+     "description": [
+      {
+       "p": "On a device that holds a copy of your data, you can now scan and add receipts without a connection: they are kept there and sent as soon as the main device is reachable. The Android app stays connected when you leave it with the back button, and it shows every month in the reports. New Linux packages run on ARM computers and Linux phones.",
+       "translatorHint": "Release notes for 0.2.1 — the one-line summary"
+      }
+     ]
+    },
     {
      "version": "0.2.0",
      "date": "2026-12-29",

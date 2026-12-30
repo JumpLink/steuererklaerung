@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eu.jumplink.Steuererklaerung\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/steuererklaerung/issues\n"
-"POT-Creation-Date: 2026-12-29 20:15+0100\n"
+"POT-Creation-Date: 2026-12-29 23:42+0100\n"
 "PO-Revision-Date: 2026-10-09 19:00+0200\n"
 "Last-Translator: Steuererklärung contributors\n"
 "Language-Team: German\n"
@@ -6215,7 +6215,7 @@ msgstr "Assistent"
 #. TRANSLATORS: Tooltip on the button that hides the assistant panel
 #: src/frontends/desktop/assistent-panel.blp:40
 #: src/frontends/desktop/lotsman-panel.blp:56
-#: src/frontends/desktop/views/beleg-upload.ts:191
+#: src/frontends/desktop/views/beleg-upload.ts:192
 #: src/frontends/desktop/views/verbindungen-geprueft-dialog.blp:6
 #: src/frontends/desktop/widgets/ai-job-dialog.blp:115
 #: src/frontends/desktop/window.blp:296
@@ -6962,7 +6962,7 @@ msgid "dates · payments · open items"
 msgstr "Termine · Zahlungen · offene Posten"
 
 #: src/frontends/desktop/nav.ts:65
-#: data/eu.jumplink.Steuererklaerung.metainfo.xml:125
+#: data/eu.jumplink.Steuererklaerung.metainfo.xml:130
 msgid "Tax"
 msgstr "Steuer"
 
@@ -8816,47 +8816,47 @@ msgstr "Die Seiten sind noch nicht gespeichert."
 msgid "Discard"
 msgstr "Verwerfen"
 
-#: src/frontends/desktop/views/beleg-upload.ts:62
+#: src/frontends/desktop/views/beleg-upload.ts:63
 msgid "Add receipt(s)"
 msgstr "Beleg(e) hinzufügen"
 
-#: src/frontends/desktop/views/beleg-upload.ts:63
+#: src/frontends/desktop/views/beleg-upload.ts:64
 msgid "Receipts ({formats})"
 msgstr "Belege ({formats})"
 
-#: src/frontends/desktop/views/beleg-upload.ts:146
+#: src/frontends/desktop/views/beleg-upload.ts:147
 msgid "{n} receipt waits for the main device"
 msgid_plural "{n} receipts wait for the main device"
 msgstr[0] "{n} Beleg wartet auf das Hauptgerät"
 msgstr[1] "{n} Belege warten auf das Hauptgerät"
 
-#: src/frontends/desktop/views/beleg-upload.ts:156
+#: src/frontends/desktop/views/beleg-upload.ts:157
 msgid "{message}. New receipts wait in the Paperless inbox."
 msgstr "{message}. Neue Belege warten im Posteingang von Paperless."
 
-#: src/frontends/desktop/views/beleg-upload.ts:162
+#: src/frontends/desktop/views/beleg-upload.ts:163
 msgid "{message}. Also in: {entities}"
 msgstr "{message}. Auch in: {entities}"
 
-#: src/frontends/desktop/views/beleg-upload.ts:168
+#: src/frontends/desktop/views/beleg-upload.ts:169
 msgid "{n} receipt added"
 msgid_plural "{n} receipts added"
 msgstr[0] "{n} Beleg hinzugefügt"
 msgstr[1] "{n} Belege hinzugefügt"
 
-#: src/frontends/desktop/views/beleg-upload.ts:170
+#: src/frontends/desktop/views/beleg-upload.ts:171
 msgid "No receipt added ({failed} failed)"
 msgstr "Kein Beleg hinzugefügt ({failed} fehlgeschlagen)"
 
-#: src/frontends/desktop/views/beleg-upload.ts:171
+#: src/frontends/desktop/views/beleg-upload.ts:172
 msgid "{stored} added, {failed} failed"
 msgstr "{stored} hinzugefügt, {failed} fehlgeschlagen"
 
-#: src/frontends/desktop/views/beleg-upload.ts:187
+#: src/frontends/desktop/views/beleg-upload.ts:188
 msgid "Not all receipts could be saved"
 msgstr "Nicht alle Belege konnten gespeichert werden"
 
-#: src/frontends/desktop/views/beleg-upload.ts:188
+#: src/frontends/desktop/views/beleg-upload.ts:189
 msgid "Receipt could not be saved"
 msgstr "Beleg konnte nicht gespeichert werden"
 
@@ -11137,7 +11137,7 @@ msgstr "Eintrag entfernen — ändert die Einordnung bereits gebuchter Jahre"
 #: src/frontends/desktop/views/einstellungen/ust-group.blp:5
 #: src/frontends/desktop/views/setup-assistant.blp:319
 #: src/frontends/desktop/views/zeit-rechnung-dialog.blp:16
-#: data/eu.jumplink.Steuererklaerung.metainfo.xml:129
+#: data/eu.jumplink.Steuererklaerung.metainfo.xml:134
 msgid "VAT"
 msgstr "Umsatzsteuer"
 
@@ -13715,7 +13715,7 @@ msgstr "Abgleich fehlgeschlagen"
 #: src/frontends/desktop/views/rechnung-dateien.ts:25
 #: src/frontends/desktop/views/rechnung-detail-dialog.ts:144
 #: src/frontends/desktop/views/rechnung-row.ts:53
-#: data/eu.jumplink.Steuererklaerung.metainfo.xml:130
+#: data/eu.jumplink.Steuererklaerung.metainfo.xml:135
 msgid "Invoice"
 msgstr "Rechnung"
 
@@ -18105,6 +18105,15 @@ msgstr "Dieselbe Übersicht auf dem Smartphone"
 
 #: data/eu.jumplink.Steuererklaerung.metainfo.xml:66
 msgid ""
+"On a device that holds a copy of your data, you can now scan and add "
+"receipts without a connection: they are kept there and sent as soon as the "
+"main device is reachable. The Android app stays connected when you leave it "
+"with the back button, and it shows every month in the reports. New Linux "
+"packages run on ARM computers and Linux phones."
+msgstr "Auf einem Gerät mit einer Kopie deiner Daten kannst du Belege jetzt auch ohne Verbindung scannen und hinzufügen: Sie bleiben dort liegen und werden übertragen, sobald das Hauptgerät erreichbar ist. Die Android-App bleibt verbunden, wenn du sie mit der Zurück-Taste verlässt, und zeigt in den Auswertungen alle Monate. Neue Linux-Pakete laufen auf ARM-Computern und Linux-Telefonen."
+
+#: data/eu.jumplink.Steuererklaerung.metainfo.xml:71
+msgid ""
 "New: an AI assistant, if you want one. It answers questions about your books "
 "and enters things for you, and it is off until you switch it on. It uses the "
 "AI agent you already have or sets up OpenCode, and you choose the provider. "
@@ -18121,7 +18130,7 @@ msgstr ""
 "mehreren Geräten nutzen, auch auf dem Handy mit der neuen Android-App, "
 "Briefe vom Finanzamt mit ihren Fristen festhalten und Belege löschen."
 
-#: data/eu.jumplink.Steuererklaerung.metainfo.xml:71
+#: data/eu.jumplink.Steuererklaerung.metainfo.xml:76
 msgid ""
 "Invoices can show the billing period in recurring items, draft invoices can "
 "be finalised in Qonto, and a copy of each sent invoice is filed in the IMAP "
@@ -18136,7 +18145,7 @@ msgstr ""
 "Fenster einzufrieren, und KI-Aktionen in den Ansichten Dokumente und "
 "Rechnungen lassen sich abbrechen."
 
-#: data/eu.jumplink.Steuererklaerung.metainfo.xml:76
+#: data/eu.jumplink.Steuererklaerung.metainfo.xml:81
 msgid ""
 "The macOS disk images pass Apple's signature check again: the umlaut in the "
 "app name no longer breaks the seal of the app inside the image."
@@ -18144,7 +18153,7 @@ msgstr ""
 "Die macOS-Disk-Images bestehen Apples Signaturprüfung wieder: Der Umlaut im "
 "App-Namen bricht das Siegel der App im Image nicht mehr."
 
-#: data/eu.jumplink.Steuererklaerung.metainfo.xml:81
+#: data/eu.jumplink.Steuererklaerung.metainfo.xml:86
 msgid ""
 "The macOS packages are now signed and notarised by Apple, and the macOS and "
 "Windows packages include GTK, so the app starts without a separately "
@@ -18157,7 +18166,7 @@ msgstr ""
 "ELSTER-Portal speichern, auch für monatliche Zeiträume. Leere Summen zeigen "
 "kein Minuszeichen mehr."
 
-#: data/eu.jumplink.Steuererklaerung.metainfo.xml:86
+#: data/eu.jumplink.Steuererklaerung.metainfo.xml:91
 msgid ""
 "The About dialog now links to the privacy policy and the legal notice. The "
 "MCP server binds to loopback by default."
@@ -18165,7 +18174,7 @@ msgstr ""
 "Der Über-Dialog verlinkt jetzt die Datenschutzerklärung und das Impressum. "
 "Der MCP-Server lauscht standardmäßig nur auf Loopback."
 
-#: data/eu.jumplink.Steuererklaerung.metainfo.xml:91
+#: data/eu.jumplink.Steuererklaerung.metainfo.xml:96
 msgid ""
 "The README now names which parts of the app are written with AI. The Flatpak "
 "from Flathub comes without ERiC: export the return as XML and upload it in "
@@ -18175,7 +18184,7 @@ msgstr ""
 "Flatpak von Flathub kommt ohne ERiC: Exportiere die Erklärung als XML und "
 "lade sie in Mein ELSTER hoch."
 
-#: data/eu.jumplink.Steuererklaerung.metainfo.xml:96
+#: data/eu.jumplink.Steuererklaerung.metainfo.xml:101
 msgid ""
 "The Flatpak bundle on the GitHub release page includes ERiC, so validating "
 "and submitting a return through ELSTER works from that download too."
@@ -18184,7 +18193,7 @@ msgstr ""
 "Prüfen und Absenden einer Steuererklärung über ELSTER auch aus diesem "
 "Download funktioniert."
 
-#: data/eu.jumplink.Steuererklaerung.metainfo.xml:101
+#: data/eu.jumplink.Steuererklaerung.metainfo.xml:106
 msgid ""
 "Restarting into the demo workspace works on macOS again, and the Flatpak "
 "builds with the current assistant libraries. The AI assistant stays switched "
@@ -18194,7 +18203,7 @@ msgstr ""
 "das Flatpak baut mit den aktuellen Assistenten-Bibliotheken. Der KI-"
 "Assistent bleibt in dieser Version ausgeschaltet."
 
-#: data/eu.jumplink.Steuererklaerung.metainfo.xml:106
+#: data/eu.jumplink.Steuererklaerung.metainfo.xml:111
 msgid ""
 "The AI assistant is optional and can be connected through the built-in MCP "
 "server — every provider supported by Lotsman can be used, and free hosted "
@@ -18208,7 +18217,7 @@ msgstr ""
 "Die Linux-Pakete bringen ihre Datenbankbibliotheken mit und das Flatpak "
 "enthält die Demo-Workspace, installieren und der erste Start funktionieren."
 
-#: data/eu.jumplink.Steuererklaerung.metainfo.xml:111
+#: data/eu.jumplink.Steuererklaerung.metainfo.xml:116
 msgid ""
 "Commands work in the installed app on Windows and macOS, Back up now no "
 "longer opens a second window, and error messages follow the interface "
@@ -18218,7 +18227,7 @@ msgstr ""
 "„Jetzt sichern“ öffnet kein zweites Fenster mehr, und Fehlermeldungen folgen "
 "der Sprache der Oberfläche."
 
-#: data/eu.jumplink.Steuererklaerung.metainfo.xml:116
+#: data/eu.jumplink.Steuererklaerung.metainfo.xml:121
 msgid ""
 "First public release: receipts, transactions and invoices, the EÜR and VAT "
 "returns, and filing through ELSTER."
@@ -18226,15 +18235,15 @@ msgstr ""
 "Erste öffentliche Version: Belege, Buchungen und Rechnungen, EÜR und "
 "Umsatzsteuererklärungen sowie die Übermittlung über ELSTER."
 
-#: data/eu.jumplink.Steuererklaerung.metainfo.xml:126
+#: data/eu.jumplink.Steuererklaerung.metainfo.xml:131
 msgid "Accounting"
 msgstr "Buchhaltung"
 
-#: data/eu.jumplink.Steuererklaerung.metainfo.xml:127
+#: data/eu.jumplink.Steuererklaerung.metainfo.xml:132
 msgid "ELSTER"
 msgstr "ELSTER"
 
-#: data/eu.jumplink.Steuererklaerung.metainfo.xml:128
+#: data/eu.jumplink.Steuererklaerung.metainfo.xml:133
 msgid "EÜR"
 msgstr "EÜR"
 

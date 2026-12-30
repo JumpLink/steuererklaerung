@@ -17,7 +17,6 @@ import {
     actionOverflow,
     badgeLabel,
     bwaDefaultMonth,
-    bwaMonthColumnStart,
     bwaMonthScrollTarget,
     chipScrollTarget,
     contextTitle,
@@ -429,16 +428,6 @@ export default async () => {
 
     await describe('phone-rules: step 8 reports table', async () => {
         const june = new Date(2025, 5, 15);
-
-        await it('starts the first month column at zero', async () => {
-            expect(bwaMonthColumnStart(0, 80, 24)).toBe(0);
-        });
-
-        await it('spaces month columns by width plus spacing', async () => {
-            expect(bwaMonthColumnStart(1, 80, 24)).toBe(104);
-            expect(bwaMonthColumnStart(2, 80, 24)).toBe(208);
-            expect(bwaMonthColumnStart(6, 80, 24)).toBe(624);
-        });
 
         await it('defaults to the current month when it exists in the data', async () => {
             expect(bwaDefaultMonth([1, 3, 6, 12], june)).toBe(6);
