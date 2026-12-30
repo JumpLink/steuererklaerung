@@ -162,9 +162,13 @@
             },
             "binaryName": "steuererklaerung",
             "bundledTypelibs": {
-                "linux": [
+                "linux-x64": [
                     "../node_modules/@gjsify/http-soup-bridge-linux-x64/prebuilds/linux-x64",
                     "../node_modules/@gjsify/sqlite-native-linux-x64/prebuilds/linux-x64"
+                ],
+                "linux-arm64": [
+                    "../node_modules/@gjsify/http-soup-bridge-linux-arm64/prebuilds/linux-arm64",
+                    "../node_modules/@gjsify/sqlite-native-linux-arm64/prebuilds/linux-arm64"
                 ]
             },
             "extraFiles": {

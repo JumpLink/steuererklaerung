@@ -40,6 +40,16 @@ ohne Meldung. Nach dem Entpacken und Verschieben nach „Programme" hebt dieser 
 xattr -dr com.apple.quarantine /Applications/Steuererklärung.app
 ```
 
+## Linux: Prozessoren
+
+Flatpak, deb und rpm gibt es für x86_64 und arm64, etwa für Linux-Telefone. AppImage und das Archiv für
+FlatPark gibt es nur für x86_64. Welche nativen Teile (`libgjsifysqlite.so`, `libgjsifyhttpsoupbridge.so`) in
+ein deb oder rpm kommen, steht je Prozessor in `gjsify.ship.bundledTypelibs` (`linux-x64`, `linux-arm64`).
+`release.yml` baut und startet jedes Paket auf einem Runner mit demselben Prozessor.
+
+Auf arm64 fehlt ERiC (siehe „Bekannte Grenzen"): Die App erzeugt und prüft das XML, sendet aber nicht selbst.
+Als Nebengerät schickt sie die Steuererklärung über das Hauptgerät ab.
+
 ## Linux: deb und rpm
 
 Beide setzen GJS ≥ 1.86 voraus (`minGjsVersion` bleibt, GJS wird nicht mitgeliefert).
@@ -63,10 +73,10 @@ App startet auf einem unsichtbaren Bildschirm und antwortet.
 
 | Paket | Wo | Befehl | Fenster |
 |---|---|---|---|
-| rpm | installiert auf einem leeren Fedora 44 | ja | ja |
-| deb | installiert auf einem leeren Ubuntu 26.04 | ja | ja |
+| rpm (x86_64, arm64) | installiert auf einem leeren Fedora 44 | ja | ja |
+| deb (x86_64, arm64) | installiert auf einem leeren Ubuntu 26.04 | ja | ja |
 | AppImage | Fedora 44 mit den Abhängigkeiten des rpm, ohne das rpm | ja | ja |
-| Flatpak | die fertige Datei, installiert | ja | ja |
+| Flatpak (x86_64, arm64) | die fertige Datei, installiert | ja | ja |
 | macOS (zip und dmg, arm64) | Apple Silicon | ja | nein |
 | Windows (zip und msi) | Windows-Runner, dieselben Pakete **ohne ERiC** | ja | nein |
 

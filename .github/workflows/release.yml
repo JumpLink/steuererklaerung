@@ -77,10 +77,18 @@ jobs:
             *) echo "::error::cannot tell whether $TAG has a release: $draft"; exit 1 ;;
           esac
 
+  # Once per processor, each on a runner of its own kind. arm64 is for Linux phones and other ARM computers. It has no
+  # ERiC (there is none for ARM Linux; the app says so) and comes as deb and rpm only.
   package:
     needs: release-draft
     if: ${{ !inputs.tag }}
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arch: x64, runner: ubuntu-latest, targets: "deb,rpm,appimage,linux-tar-flatpak" }
+          - { arch: arm64, runner: ubuntu-24.04-arm, targets: "deb,rpm" }
+    runs-on: ${{ matrix.runner }}
     container:
       # The same reasoning as ci.yml: every system library named explicitly, nothing arriving
       # transitively. The runner gives a job container its docker socket; the proofs below use it.
@@ -104,6 +112,7 @@ jobs:
       # artifact and, left alone, fetches it from type2-runtime's rolling `continuous` tag on every
       # pack, so the bytes a person executes would come from a tag nothing here can name.
       - name: Install appimagetool and pin its runtime
+        if: matrix.arch == 'x64'
         env:
           APPIMAGETOOL_VERSION: "1.9.1"
           APPIMAGETOOL_SHA256: "ed4ce84f0d9caff66f50bcca6ff6f35aae54ce8135408b3fa33abfc3cb384eb0"
@@ -154,6 +163,7 @@ jobs:
       # needs no ERiC to build (it dlopens it at run time), so it is built only when ERiC is bundled.
       - name: Fetch ERiC and build the binding
         id: eric
+        if: matrix.arch == 'x64'
         env:
           ERIC_DEPLOY_KEY: ${{ secrets.ERIC_DEPLOY_KEY }}
           ERIC_HERSTELLER_ID: ${{ secrets.ERIC_HERSTELLER_ID }}
@@ -189,11 +199,12 @@ jobs:
       # of the same stage as the other formats, so it carries ERiC exactly when they do (licence § 4
       # Abs. 1: "direkt oder indirekt zu verbreiten ... öffentlich zugänglich zu machen", as one
       # product with our software). FlatPark hosts nothing and gets no right of its own (§ 4 Abs. 3).
-      - name: Pack deb, rpm, AppImage and the FlatPark tarball
-        run: cd app && gjsify ship linux --skip-build --target deb,rpm,appimage,linux-tar-flatpak
+      - name: Pack deb and rpm, on x64 also the AppImage and the FlatPark tarball
+        run: cd app && gjsify ship linux --skip-build --target ${{ matrix.targets }}
 
       # The record is asserted too: the FlatPark package is generated from it.
       - name: The AppImage, the tarball and its record arrived
+        if: matrix.arch == 'x64'
         run: |
           set -eu
           ls -la app/ship/out
@@ -209,29 +220,42 @@ jobs:
       # package of `gjsify ship` brings it along: the assistant's first page downloads it). Only the synthetic demo workspace (`demo/`) may carry
       # a manifest or transaction data. ERiC and its binding must be there exactly when ERiC was
       # fetched, and the CI staging directory must not leak into the payload.
-      - name: The tarball holds what the product holds, and nothing local
+      - name: The packages hold what the product holds, and nothing local
         env:
           ERIC_FETCHED: ${{ steps.eric.outputs.fetched }}
         run: |
           set -eu
-          tar -tzf app/ship/out/*-flatpak.tar.gz > /tmp/list.txt
-          wc -l /tmp/list.txt
-          if grep -E '(^|/)(\.env|buchhaltung\.json|fints-data)|\.json\.bak-|opencode|\.eric-stage' /tmp/list.txt; then
-            echo "::error::the tarball holds a file that belongs to no public package"; exit 1
-          fi
-          if grep -E '(^|/)(steuererklaerung\.json|transactions-data)(/|$)' /tmp/list.txt | grep -v '/demo/'; then
-            echo "::error::a manifest or transaction data outside demo/"; exit 1
-          fi
-          if [ "$ERIC_FETCHED" = "true" ]; then
-            grep -q 'lib/steuererklaerung/eric/Linux-x86_64/.*libericapi\.so' /tmp/list.txt \
-              || { echo "::error::ERiC was fetched but is not in the tarball"; exit 1; }
-            grep -q 'libsteuereric\.so' /tmp/list.txt && grep -q 'SteuerEric-1\.0\.typelib' /tmp/list.txt \
-              || { echo "::error::the ERiC binding is not in the tarball"; exit 1; }
-          else
-            if grep -E 'libericapi|lib/steuererklaerung/eric/|hersteller-id' /tmp/list.txt; then
-              echo "::error::ERiC in a build that fetched none"; exit 1
+          rpm -qlp app/ship/out/*.rpm > /tmp/rpm.txt
+          [ "${{ matrix.arch }}" != x64 ] || tar -tzf app/ship/out/*-flatpak.tar.gz > /tmp/tarball.txt
+          for list in /tmp/rpm.txt /tmp/tarball.txt; do
+            [ -e "$list" ] || continue
+            wc -l "$list"
+            if grep -E '(^|/)(\.env|buchhaltung\.json|fints-data)|\.json\.bak-|opencode|\.eric-stage' "$list"; then
+              echo "::error::$list names a file that belongs to no public package"; exit 1
             fi
-          fi
+            if grep -E '(^|/)(steuererklaerung\.json|transactions-data)(/|$)' "$list" | grep -v '/demo/'; then
+              echo "::error::$list: a manifest or transaction data outside demo/"; exit 1
+            fi
+            if [ "$ERIC_FETCHED" = "true" ]; then
+              grep -q 'lib/steuererklaerung/eric/Linux-x86_64/.*libericapi\.so' "$list" \
+                || { echo "::error::ERiC was fetched but is not in $list"; exit 1; }
+              grep -q 'libsteuereric\.so' "$list" && grep -q 'SteuerEric-1\.0\.typelib' "$list" \
+                || { echo "::error::the ERiC binding is not in $list"; exit 1; }
+            else
+              if grep -E 'libericapi|lib/steuererklaerung/eric/|hersteller-id' "$list"; then
+                echo "::error::ERiC in a build that fetched none"; exit 1
+              fi
+            fi
+          done
+
+      # apt and dnf go by the label: with a wrong one the package would install and not start.
+      - name: The packages say for which processor they are
+        run: |
+          set -eu
+          case "${{ matrix.arch }}" in x64) rpm=x86_64 deb=amd64 ;; arm64) rpm=aarch64 deb=arm64 ;; esac
+          ls app/ship/out
+          [ "$(rpm -qp --qf '%{ARCH}' app/ship/out/*.rpm)" = "$rpm" ] || { echo "::error::the rpm is not for $rpm"; exit 1; }
+          ls app/ship/out/*_"$deb".deb
 
       # The package must contain the APP and nothing else. `ship` stages every file beside the
       # bundle, so a stray build output next to it silently becomes part of the release — this is
@@ -277,6 +301,7 @@ jobs:
       # started where the rpm's dependencies are and the rpm itself is gone. A container has no FUSE,
       # hence the unpacking.
       - name: The AppImage runs
+        if: matrix.arch == 'x64'
         run: |
           set -eu
           version=$(node -p "require('./app/package.json').version")
@@ -313,7 +338,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: steps.eric.outputs.fetched != 'true'
         with:
-          name: packages
+          name: packages-${{ matrix.arch }}
           path: app/ship/out/*
 
       # Only for a tag — a manual run exercises the chain without publishing anything.
@@ -840,9 +865,16 @@ jobs:
   # `--runtime-repo` is what lets `flatpak install x.flatpak` fetch the GNOME runtime from Flathub
   # by itself; without it the install fails on a machine that has not added Flathub.
   # Privileged because flatpak-builder needs namespaces inside a container.
+  # Once per processor, like `package`: arm64 without ERiC.
   package-flatpak:
     needs: release-draft
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arch: x86_64, runner: ubuntu-latest }
+          - { arch: aarch64, runner: ubuntu-24.04-arm }
+    runs-on: ${{ matrix.runner }}
     container:
       image: quay.io/fedora/fedora:44
       options: --privileged
@@ -861,6 +893,7 @@ jobs:
       # bundle is built without it.
       - name: Fetch ERiC
         id: eric
+        if: matrix.arch == 'x86_64'
         env:
           ERIC_DEPLOY_KEY: ${{ secrets.ERIC_DEPLOY_KEY }}
           ERIC_HERSTELLER_ID: ${{ secrets.ERIC_HERSTELLER_ID }}
@@ -980,10 +1013,10 @@ jobs:
           mkdir -p flatpak-out
           flatpak build-bundle \
             --runtime-repo=https://dl.flathub.org/repo/flathub.flatpakrepo \
-            /tmp/fp-repo "flatpak-out/eu.jumplink.Steuererklaerung-${version}-1.x86_64.flatpak" \
+            /tmp/fp-repo "flatpak-out/eu.jumplink.Steuererklaerung-${version}-1.${{ matrix.arch }}.flatpak" \
             eu.jumplink.Steuererklaerung
           ls -la flatpak-out
-          [ -s "flatpak-out/eu.jumplink.Steuererklaerung-${version}-1.x86_64.flatpak" ]
+          [ -s "flatpak-out/eu.jumplink.Steuererklaerung-${version}-1.${{ matrix.arch }}.flatpak" ]
 
       - name: ERiC is in the build when it was fetched
         env:
@@ -1015,7 +1048,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: steps.eric.outputs.fetched != 'true'
         with:
-          name: packages-flatpak
+          name: packages-flatpak-${{ matrix.arch }}
           path: flatpak-out/*.flatpak
           compression-level: 0
 
