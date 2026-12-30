@@ -46,6 +46,7 @@ import type { BhGlossaryHelp } from '../widgets/glossary-help.ts';
 import './rechnungsart-row.ts';
 import type { BhRechnungsartRow } from './rechnungsart-row.ts';
 import { markup } from './util.ts';
+import { deDate, eur } from '../../../core/lib/format.ts';
 import { parseGermanInput } from '../../../core/lib/parsing.ts';
 import { _, fmt } from '../i18n.ts';
 import { errorText } from '../error-text.ts';
@@ -93,6 +94,7 @@ export class BhBelegMetadatenDialog extends Adw.Dialog {
                     'correspondent',
                     'invoice_number',
                     'created',
+                    'date_found',
                     'direction',
                     'document_type',
                     'category',
@@ -105,6 +107,7 @@ export class BhBelegMetadatenDialog extends Adw.Dialog {
                     'net',
                     'vat',
                     'gross',
+                    'gross_found',
                     'banner',
                 ],
             },
@@ -118,6 +121,7 @@ export class BhBelegMetadatenDialog extends Adw.Dialog {
     declare private _correspondent: Adw.EntryRow;
     declare private _invoice_number: Adw.EntryRow;
     declare private _created: Adw.EntryRow;
+    declare private _date_found: Adw.ActionRow;
     declare private _direction: Adw.ComboRow;
     declare private _document_type: Adw.EntryRow;
     declare private _category: Adw.ComboRow;
@@ -130,12 +134,15 @@ export class BhBelegMetadatenDialog extends Adw.Dialog {
     declare private _net: Adw.EntryRow;
     declare private _vat: Adw.EntryRow;
     declare private _gross: Adw.EntryRow;
+    declare private _gross_found: Adw.ActionRow;
     declare private _banner: Adw.Banner;
 
     private readonly doc: DmsDocument;
     private readonly entity: AppEntity;
     private readonly done: MetadataResult;
     private readonly history: readonly PrefillRecord[];
+    /** What the offers would fill in. */
+    private readonly found = { date: '', gross: 0 };
     /** The picker's entries; a category outside the SKR03 list (typed into a rule) is kept, not blanked. */
     private readonly categories: readonly string[];
 
@@ -160,6 +167,7 @@ export class BhBelegMetadatenDialog extends Adw.Dialog {
         this.describe(doc);
         this.fillFrom(doc);
         this.applyPrefill(doc);
+        void this.suggestFromText(doc);
         phoneDialogScroller(this._scroller, narrowSource ?? this);
         phoneSizeDialog(this, 800, narrowSource ?? this);
     }
@@ -218,6 +226,35 @@ export class BhBelegMetadatenDialog extends Adw.Dialog {
         if (parts.length > 0) {
             this._rate.set_subtitle(`${prefillReason(prefill, doc.correspondent)} (${parts.join(', ')})`);
         }
+    }
+
+    /** Offer the date and the amount the text names. Only a click takes them over; an e-invoice states its own. */
+    private async suggestFromText(doc: DmsDocument): Promise<void> {
+        if (doc.invoiceKind === 'e-rechnung') return;
+        // Only an offer: without it the fields are typed as before.
+        const found = await reads.receiptSuggestion(this.entity, doc.id).catch(() => null);
+        if (found?.date && found.date.value !== doc.created) {
+            this.found.date = found.date.value;
+            this._date_found.set_title(markup(fmt(_('On the receipt: {date}'), { date: deDate(found.date.value) })));
+            this._date_found.set_subtitle(markup(found.date.line));
+            this._date_found.set_visible(true);
+        }
+        if (found?.gross && doc.gross == null) {
+            this.found.gross = found.gross.value;
+            this._gross_found.set_title(markup(fmt(_('On the receipt: {amount}'), { amount: eur(found.gross.value) })));
+            this._gross_found.set_subtitle(markup(found.gross.line));
+            this._gross_found.set_visible(true);
+        }
+    }
+
+    private _onUseDate(): void {
+        this._created.set_text(this.found.date);
+        this._date_found.set_visible(false);
+    }
+
+    private _onUseGross(): void {
+        this._gross.set_text(formatAmount(this.found.gross));
+        this._gross_found.set_visible(false);
     }
 
     // ── Reading the form ──────────────────────────────────────────────────────────────────────

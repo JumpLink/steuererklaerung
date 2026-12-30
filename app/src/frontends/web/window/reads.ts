@@ -97,6 +97,7 @@ export const WEB_READS = {
     projektRegelVorschau: [entity, year, ids, id, z.strictObject({ muster: text.optional() }).optional()],
     pruefblatt: [entity, year, z.enum(['est', 'euer', 'uste', 'gewst', 'feststellung'])],
     projects: ofId,
+    receiptSuggestion: [entity, id],
     recurring: ofId,
     refundCandidates: [id, z.number()],
     regelAusAuswahl: [

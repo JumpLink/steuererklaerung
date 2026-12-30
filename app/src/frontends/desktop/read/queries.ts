@@ -51,6 +51,7 @@ import { buildUstvaPortalXml } from '../../../core/actions/elster/portal-xml.ts'
 import { ericPlatformSupported } from '../../../core/actions/elster/eric-status.ts';
 import { buildSubmissionOverview } from '../../../core/actions/elster/submission-overview.ts';
 import { filingChoices, listFilingEvents } from '../../../core/actions/filing-events.ts';
+import { suggestReceiptDetails } from '../../../core/actions/receipt-text.ts';
 import { loadInvoiceMailSetup } from '../../../core/actions/send-invoice-email.ts';
 import { listOpenItems } from '../../../core/actions/fristen.ts';
 import { listSteuertermine } from '../../../core/actions/steuertermine.ts';
@@ -378,6 +379,8 @@ export const queries = {
     projektRegelVorschau,
     pruefblatt: pruefblattQuery,
     projects: local(loadProjectsData),
+    receiptSuggestion: (session: PresenterSession, entity: EntityModel, id: string) =>
+        suggestReceiptDetails(session.dms(entity), id),
     recurring: local((entityId: string) => loadRecurring(entityId)),
     refundCandidates: local(loadRueckzahlungKandidaten),
     regelAusAuswahl,

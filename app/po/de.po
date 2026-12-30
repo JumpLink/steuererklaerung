@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eu.jumplink.Steuererklaerung\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/steuererklaerung/issues\n"
-"POT-Creation-Date: 2026-12-30 09:26+0100\n"
+"POT-Creation-Date: 2026-12-30 09:59+0100\n"
 "PO-Revision-Date: 2026-10-09 19:00+0200\n"
 "Last-Translator: Steuererklärung contributors\n"
 "Language-Team: German\n"
@@ -1683,7 +1683,7 @@ msgid "Completeness"
 msgstr "Vollständigkeit"
 
 #: src/core/actions/elster/wizard.ts:258 src/core/actions/elster/wizard.ts:269
-#: src/frontends/desktop/views/beleg-metadaten-dialog.blp:127
+#: src/frontends/desktop/views/beleg-metadaten-dialog.blp:154
 msgid "Complete"
 msgstr "Vollständig"
 
@@ -2410,11 +2410,11 @@ msgstr ""
 msgid "“{entity}” does not bill through Qonto."
 msgstr "„{entity}“ rechnet nicht über Qonto ab."
 
-#: src/core/actions/read-receipt.ts:61
+#: src/core/actions/read-receipt.ts:47
 msgid "The document no longer exists."
 msgstr "Das Dokument gibt es nicht mehr."
 
-#: src/core/actions/read-receipt.ts:64
+#: src/core/actions/read-receipt.ts:50
 msgid ""
 "This receipt has no text to read. Take it in with the scanner, which reads "
 "the text."
@@ -7894,7 +7894,7 @@ msgid "Split transaction"
 msgstr "Buchung aufteilen"
 
 #: src/frontends/desktop/views/aufteilen-dialog.blp:15
-#: src/frontends/desktop/views/beleg-metadaten-dialog.blp:171
+#: src/frontends/desktop/views/beleg-metadaten-dialog.blp:198
 #: src/frontends/desktop/views/beleg-scan-dialog.blp:16
 #: src/frontends/desktop/views/einstellungen/kind-dialog.blp:67
 #: src/frontends/desktop/views/einstellungen/regeln-dialog.blp:34
@@ -8084,7 +8084,7 @@ msgid "Invoice no."
 msgstr "Rechnungsnr."
 
 #: src/frontends/desktop/views/beleg-angaben-group.blp:18
-#: src/frontends/desktop/views/beleg-metadaten-dialog.blp:134
+#: src/frontends/desktop/views/beleg-metadaten-dialog.blp:161
 #: src/frontends/desktop/views/steuerkonto-view.blp:68
 #: src/frontends/desktop/views/tx-detail-dialog.blp:97
 msgid "Net"
@@ -8185,7 +8185,7 @@ msgstr ""
 "Kategorie unverändert lassen (KI-Vorschlag übernehmen) oder korrigieren."
 
 #: src/frontends/desktop/views/beleg-eingang-view.blp:220
-#: src/frontends/desktop/views/beleg-metadaten-dialog.blp:63
+#: src/frontends/desktop/views/beleg-metadaten-dialog.blp:77
 #: src/frontends/desktop/views/buchung-detail-inhalt.blp:45
 #: src/frontends/desktop/views/buchung-detail-inhalt.blp:112
 #: src/frontends/desktop/views/regel-aus-auswahl-dialog.blp:76
@@ -8420,30 +8420,39 @@ msgstr "Rechnungsnummer"
 msgid "Date (YYYY-MM-DD)"
 msgstr "Datum (JJJJ-MM-TT)"
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.blp:46
+#: src/frontends/desktop/views/beleg-metadaten-dialog.blp:52
+#: src/frontends/desktop/views/beleg-metadaten-dialog.blp:139
+msgid "Use"
+msgstr "Übernehmen"
+
+#: src/frontends/desktop/views/beleg-metadaten-dialog.blp:54
+msgid "Use this date"
+msgstr "Dieses Datum übernehmen"
+
+#: src/frontends/desktop/views/beleg-metadaten-dialog.blp:60
 #: src/frontends/desktop/views/einstellungen/belegregel-group.blp:34
 msgid "Direction"
 msgstr "Richtung"
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.blp:52
+#: src/frontends/desktop/views/beleg-metadaten-dialog.blp:66
 #: src/frontends/desktop/views/einstellungen/belegregel-group.blp:39
 msgid "Incoming (expense)"
 msgstr "Eingang (Ausgabe)"
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.blp:53
+#: src/frontends/desktop/views/beleg-metadaten-dialog.blp:67
 msgid "Outgoing (income)"
 msgstr "Ausgang (Einnahme)"
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.blp:59
+#: src/frontends/desktop/views/beleg-metadaten-dialog.blp:73
 #: src/frontends/desktop/views/einstellungen/belegregel-group.blp:26
 msgid "Document type"
 msgstr "Dokumenttyp"
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.blp:67
+#: src/frontends/desktop/views/beleg-metadaten-dialog.blp:81
 msgid "Also in"
 msgstr "Auch in"
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.blp:77
+#: src/frontends/desktop/views/beleg-metadaten-dialog.blp:91
 #: src/frontends/desktop/views/projekt-zuordnen-dialog.blp:42
 #: src/frontends/desktop/views/regel-aus-auswahl-dialog.blp:67
 #: src/frontends/desktop/views/tx-detail-dialog.blp:68
@@ -8451,21 +8460,21 @@ msgstr "Auch in"
 msgid "Rule"
 msgstr "Regel"
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.blp:95
+#: src/frontends/desktop/views/beleg-metadaten-dialog.blp:109
 #: src/frontends/desktop/views/umbuchen-dialog.blp:89
 #: src/frontends/desktop/views/umbuchen-dialog.blp:98
 msgid "Revert"
 msgstr "Zurücknehmen"
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.blp:97
+#: src/frontends/desktop/views/beleg-metadaten-dialog.blp:111
 msgid "Remove the rule’s values from this receipt"
 msgstr "Werte der Regel von diesem Beleg entfernen"
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.blp:103
+#: src/frontends/desktop/views/beleg-metadaten-dialog.blp:117
 msgid "Remember as rule"
 msgstr "Als Regel merken"
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.blp:104
+#: src/frontends/desktop/views/beleg-metadaten-dialog.blp:118
 msgid ""
 "Future receipts from this correspondent get document type, category and "
 "direction automatically — without AI."
@@ -8473,77 +8482,89 @@ msgstr ""
 "Künftige Belege mit diesem Korrespondenten bekommen Dokumenttyp, Kategorie "
 "und Richtung automatisch — ohne KI."
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.blp:109
+#: src/frontends/desktop/views/beleg-metadaten-dialog.blp:123
 msgid "Invoice type"
 msgstr "Rechnungsart"
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.blp:116
+#: src/frontends/desktop/views/beleg-metadaten-dialog.blp:130
 #: src/frontends/desktop/views/rechnung-detail-dialog.blp:83
 msgid "Amounts"
 msgstr "Beträge"
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.blp:117
+#: src/frontends/desktop/views/beleg-metadaten-dialog.blp:131
 msgid ""
 "Two figures are enough — the third is filled in. Comma as decimal separator."
 msgstr ""
 "Zwei Zahlen genügen — die dritte wird ergänzt. Komma als Dezimaltrennzeichen."
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.blp:122
+#: src/frontends/desktop/views/beleg-metadaten-dialog.blp:141
+msgid "Use this amount as gross"
+msgstr "Diesen Betrag als Brutto übernehmen"
+
+#: src/frontends/desktop/views/beleg-metadaten-dialog.blp:149
 msgid "Tax rate"
 msgstr "Steuersatz"
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.blp:123
+#: src/frontends/desktop/views/beleg-metadaten-dialog.blp:150
 msgid "Complete fills in the other two from one figure"
 msgstr "Ergänzen füllt aus einer Zahl die beiden anderen"
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.blp:142
+#: src/frontends/desktop/views/beleg-metadaten-dialog.blp:169
 #: src/frontends/desktop/views/tx-detail-dialog.blp:105
 msgid "Gross"
 msgstr "Brutto"
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.blp:159
+#: src/frontends/desktop/views/beleg-metadaten-dialog.blp:186
 msgid "Delete receipt"
 msgstr "Beleg löschen"
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:169
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:308
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:177
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:345
 msgid "Untitled"
 msgstr "Ohne Titel"
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:211
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:219
 msgid "tax rate {rate} %"
 msgstr "Steuersatz {rate} %"
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:216
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:224
 msgid "incoming"
 msgstr "Eingang"
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:216
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:224
 msgid "outgoing"
 msgstr "Ausgang"
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:242
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:267
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:238
+msgid "On the receipt: {date}"
+msgstr "Auf dem Beleg: {date}"
+
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:244
+msgid "On the receipt: {amount}"
+msgstr "Auf dem Beleg: {amount}"
+
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:279
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:304
 msgid "Amount is not a number — please check (comma as decimal separator)."
 msgstr "Betrag ist keine Zahl — bitte prüfen (Komma als Dezimaltrennzeichen)."
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:273
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:310
 msgid "Not enough information — enter at least one amount."
 msgstr "Zu wenig Angaben — trage mindestens einen Betrag ein."
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:299
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:336
 msgid "Receipt saved"
 msgstr "Beleg gespeichert"
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:303
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:340
 msgid "Saving failed: {error}"
 msgstr "Speichern fehlgeschlagen: {error}"
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:314
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:351
 msgid "Remove receipt from this entity?"
 msgstr "Beleg aus dieser Entität entfernen?"
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:317
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:354
 msgid ""
 "“{title}” is removed from {entity}, with the details entered here. The file "
 "stays with: {others}."
@@ -8551,7 +8572,7 @@ msgstr ""
 "„{title}“ wird aus {entity} entfernt, mit den hier erfassten Angaben. Die "
 "Datei bleibt erhalten bei: {others}."
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:321
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:358
 #: src/frontends/desktop/views/einstellungen/gemeiner-wert-row.blp:61
 #: src/frontends/desktop/views/entity-dialogs.ts:85
 #: src/frontends/desktop/views/eric-bereich.blp:151
@@ -8559,11 +8580,11 @@ msgstr ""
 msgid "Remove"
 msgstr "Entfernen"
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:325
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:362
 msgid "Delete receipt?"
 msgstr "Beleg löschen?"
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:328
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:365
 msgid ""
 "“{title}” is deleted for good. Delete only files that do not belong here, "
 "such as a duplicate or a wrong upload. Business receipts have to be kept."
@@ -8572,39 +8593,39 @@ msgstr ""
 "gehören, zum Beispiel ein Duplikat oder einen falschen Upload. Geschäftliche "
 "Belege musst du aufbewahren."
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:332
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:369
 msgid "Delete for good"
 msgstr "Endgültig löschen"
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:343
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:380
 msgid "Receipt removed from this entity"
 msgstr "Beleg aus dieser Entität entfernt"
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:343
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:380
 msgid "Receipt deleted"
 msgstr "Beleg gelöscht"
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:359
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:396
 msgid "Receipt saved — a rule needs a correspondent"
 msgstr "Beleg gespeichert — für eine Regel fehlt der Korrespondent"
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:366
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:403
 msgid "Receipt saved · rule for “{pattern}” remembered"
 msgstr "Beleg gespeichert · Regel für „{pattern}“ gemerkt"
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:368
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:405
 msgid "Receipt saved · rule for “{pattern}” updated"
 msgstr "Beleg gespeichert · Regel für „{pattern}“ aktualisiert"
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:369
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:406
 msgid "Receipt saved · rule for “{pattern}” already existed"
 msgstr "Beleg gespeichert · Regel für „{pattern}“ gab es schon"
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:371
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:408
 msgid "Receipt saved — rule not remembered: {error}"
 msgstr "Beleg gespeichert — Regel nicht gemerkt: {error}"
 
-#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:388
+#: src/frontends/desktop/views/beleg-metadaten-dialog.ts:425
 msgid "Reverting failed: {error}"
 msgstr "Zurücknehmen fehlgeschlagen: {error}"
 
