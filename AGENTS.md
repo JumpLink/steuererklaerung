@@ -113,7 +113,7 @@ with its own `LICENSE` + `COPYING`. A package never depends on `app/`. No SPDX h
 
 |**API clients** (Qonto auth, `request.ts` shape, adding an endpoint, refs — one shape, do not
 invent a pattern per client): [docs/agents/api-clients.md](docs/agents/api-clients.md)
-|**AI document enrichment**: prompt text lives ONLY in `src/core/lib/prompts.ts` (never copy
+|**AI document enrichment**: prompt text lives ONLY in `src/core/lib/prompts.ts` and `src/core/countries/de/receipt-fields.ts` (never copy
 strings into a frontend); every AI metadata decision records a one-line German rationale in the
 Paperless custom field `ai_note`; `dms_*` / `contracts_*` MCP tools and registered prompts:
 [docs/agents/ai-enrichment.md](docs/agents/ai-enrichment.md)

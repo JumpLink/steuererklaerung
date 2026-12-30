@@ -178,6 +178,18 @@ export default async () => {
             expect(parsed.tax_amount).toBe(undefined);
             expect(parsed.total_gross).toBe(119);
         });
+
+        await it('takes only the rates, kinds and categories of German books', async () => {
+            const read = (tax_rate: unknown, sale_type: unknown, accounting_category: unknown) => {
+                const parsed = ExtractedInvoiceFieldsSchema.parse({ tax_rate, sale_type, accounting_category });
+                return [parsed.tax_rate, parsed.sale_type, parsed.accounting_category];
+            };
+            expect(read('19 %', 'services', '4930 Buerobedarf')).toStrictEqual(['19%', 'SERVICES', '4930 Bürobedarf']);
+            const none = [undefined, undefined, undefined];
+            expect(read('21%', 'BOTH', '9999 Erfunden')).toStrictEqual(none);
+            expect(read('0.19', 7, null)).toStrictEqual(none);
+            expect(read('', '', '')).toStrictEqual(none);
+        });
     });
 
     await describe('completeJson fallback for text providers', async () => {

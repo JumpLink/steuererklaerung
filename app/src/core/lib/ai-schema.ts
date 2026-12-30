@@ -16,4 +16,7 @@ export const optionalNumber = () => z.preprocess(absent, z.number().optional());
 export const optionalBoolean = () => z.preprocess(absent, z.boolean().optional());
 /** An amount: a wrong-typed value ("12,50", "19%") is dropped for that field, so it never fails the whole answer. */
 export const lenientNumber = () => z.preprocess(absent, z.number().optional().catch(undefined));
+/** A label of a fixed list, as `find` knows it; any other answer is dropped for that field. */
+export const known = (find: (text: string) => string | undefined) =>
+    z.preprocess((value) => (typeof value === 'string' ? find(value) : undefined), z.string().optional());
 export const optionalNumbers = () => z.preprocess(absent, z.array(z.number()).optional());

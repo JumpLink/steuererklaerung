@@ -1,5 +1,5 @@
 import { describe, it, expect } from '@gjsify/unit';
-import { INVOICE_EXTRACTION_SYSTEM_PROMPT } from '../../../src/core/lib/prompts.ts';
+import { INVOICE_EXTRACTION_SYSTEM_PROMPT } from '../../../src/core/countries/de/receipt-fields.ts';
 import { ACCOUNTING_CATEGORY_OPTIONS } from '../../../src/core/lib/select-field-constants.ts';
 
 // Guards the invoice-extraction prompt against drifting out of sync with the

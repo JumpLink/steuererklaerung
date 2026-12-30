@@ -35,7 +35,13 @@ import { isDateInRange, normalizeDateValue, toDateOnly } from '@steuererklaerung
 import { DEFAULTS } from '../../constants.ts';
 import { getLogger } from '../../lib/logger.ts';
 import { fetchAllPages } from '@steuererklaerung/paperless';
-import { INVOICE_EXTRACTION_SYSTEM_PROMPT, buildInvoiceExtractionUserPrompt } from '../../lib/prompts.ts';
+import {
+    accountingCategory,
+    INVOICE_EXTRACTION_SYSTEM_PROMPT,
+    saleType,
+    taxRate,
+} from '../../countries/de/receipt-fields.ts';
+import { buildInvoiceExtractionUserPrompt } from '../../lib/prompts.ts';
 import {
     SUPPLIER_COUNTRY_OPTIONS,
     ACCOUNTING_CATEGORY_OPTIONS,
@@ -54,9 +60,8 @@ export const MAX_CONTENT_LENGTH = DEFAULTS.LLM_MAX_CONTENT_LENGTH;
 
 /**
  * The answer of the extraction job (all optional; empty, null or omitted means "not found").
- * Enums are deliberately NOT enforced here: `buildInvoiceCustomFieldsPayload` normalises tax rate,
- * country, sale type and category itself, and an unknown label there is stored as-is rather than
- * failing a whole invoice.
+ * The tax rate, the kind of supply and the category come from the German country module: an answer it does
+ * not know is dropped for that field and never fails the whole invoice.
  */
 export const ExtractedInvoiceFieldsSchema = z.object({
     invoice_number: optionalText(),
@@ -68,7 +73,7 @@ export const ExtractedInvoiceFieldsSchema = z.object({
     total_gross: lenientNumber(),
     tax_amount: lenientNumber(),
     /** Tax rate as shown on invoice (e.g. "19%" or "7%"). */
-    tax_rate: optionalText(),
+    tax_rate: taxRate(),
     customer_number: optionalText(),
     /** First day of service period (YYYY-MM-DD). */
     service_period_start: optionalText(),
@@ -81,9 +86,9 @@ export const ExtractedInvoiceFieldsSchema = z.object({
     /** Whether the invoice uses Reverse Charge (Steuerschuldnerschaft des Leistungsempfängers). */
     reverse_charge: optionalBoolean(),
     /** Type of supply: "GOODS" or "SERVICES". */
-    sale_type: optionalText(),
+    sale_type: saleType(),
     /** SKR03-nahe Buchungskategorie (e.g. "4964 Software/Lizenzen"). */
-    accounting_category: optionalText(),
+    accounting_category: accountingCategory(),
 });
 
 /** Extracted fields from LLM (all optional; leave empty if not found). */

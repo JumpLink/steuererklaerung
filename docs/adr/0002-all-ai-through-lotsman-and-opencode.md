@@ -60,8 +60,9 @@ subprocesses. It stays a standalone app that keeps growing, and it will also shi
 ## Order of work
 
 1. **Implemented (2026-10-11):** Zod-validated output for the three one-shot jobs, for every
-   provider (`completeJson` in `clients/llm/index.ts`). Not done: prompts and enums from the
-   German country module; the invoice schema deliberately leaves its enums unenforced.
+   provider (`completeJson` in `clients/llm/index.ts`). Since 2026-12-30 the
+   prompt and the lists for German books (`core/countries/de/receipt-fields.ts`) come from the German
+   country module and are enforced: an answer outside a list leaves the field empty.
 2. **Planned, not implemented:** probe how often the final-text JSON of the three jobs comes back
    malformed (lotsman ADR 0004, its step 2) and
    whether opencode can connect Scaleway; scratch HOME, demo text only, a user-connected model.
