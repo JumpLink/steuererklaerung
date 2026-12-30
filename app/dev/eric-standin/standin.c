@@ -95,6 +95,10 @@ int EricGetHandleToCertificate(unsigned int *token, unsigned int *pin, const cha
     (void) token, (void) pin, (void) path;
     return FAILED;
 }
+int EricDekodiereDaten(unsigned int token, const char *pin, const char *base64, void *buffer) {
+    (void) token, (void) pin, (void) base64, (void) buffer;
+    return FAILED;
+}
 int EricCloseHandleToCertificate(unsigned int token) {
     (void) token;
     return OK;

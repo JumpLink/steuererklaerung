@@ -8,4 +8,5 @@ export * from "./classifications/types.ts";
 export * from "./contacts/types.ts";
 export * from "./contracts/types.ts";
 export * from "./filings/types.ts";
+export * from "./tax/types.ts";
 export * from "./time/types.ts";

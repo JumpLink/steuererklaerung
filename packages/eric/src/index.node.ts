@@ -44,6 +44,7 @@ import {
   ericVersion,
   ericGetHandleToCertificate,
   ericCloseHandleToCertificate,
+  ericDekodiereDaten,
 } from './ffi.ts';
 import { withBuffers } from './buffer.ts';
 import { EricError } from './errors.ts';
@@ -223,6 +224,38 @@ export function sendXml(
       ericCloseHandleToCertificate(hToken[0]);
     }
   });
+}
+
+/**
+ * Decode what was fetched from ELSTER (`<Datenpaket>`, base64) with the certificate it was encrypted
+ * for. The certificate handle is always released. Throws an {@link EricError} when it does not work.
+ */
+export function decodeData(base64: string, opts: { keystorePath: string; pin: string }): string {
+  initializeEric();
+
+  return withBuffers(1, ([buf]) => {
+    const hToken: number[] = [0];
+    const grc = ericGetHandleToCertificate(hToken, [0], opts.keystorePath);
+    if (grc !== EricErrorCodes.ERIC_OK) {
+      throw new EricError(grc, getErrorText(grc), 'EricGetHandleToCertificate');
+    }
+    try {
+      const rc = ericDekodiereDaten(hToken[0], opts.pin, base64, buf.raw);
+      if (rc !== EricErrorCodes.ERIC_OK) throw new EricError(rc, getErrorText(rc), 'EricDekodiereDaten');
+      return textOf(buf.bytes);
+    } finally {
+      ericCloseHandleToCertificate(hToken[0]);
+    }
+  });
+}
+
+/** Some receipts still come in ISO-8859-15 (handbook 15.6.1). */
+function textOf(bytes: Uint8Array): string {
+  try {
+    return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+  } catch {
+    return new TextDecoder('iso-8859-15').decode(bytes);
+  }
 }
 
 // ---------------------------------------------------------------------------

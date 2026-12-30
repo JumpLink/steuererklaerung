@@ -91,6 +91,9 @@ export * from "./filings/messages.ts";
 export * from "./tax/types.ts";
 export * from "./tax/repo.ts";
 
+// What others reported to the tax administration about a person, fetched from ELSTER
+export * from "./tax/prefilled.ts";
+
 // Outgoing invoices (self provider)
 export * from "./invoices/types.ts";
 export * from "./invoices/totals.ts";

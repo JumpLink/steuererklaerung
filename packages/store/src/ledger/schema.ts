@@ -19,7 +19,7 @@
 
 import { type LedgerDatabase, withTransaction } from "./db.ts";
 
-export const SCHEMA_VERSION = 33;
+export const SCHEMA_VERSION = 34;
 
 /**
  * The `classifications` DDL (schema v6). Defined once so the fresh-database baseline
@@ -303,6 +303,14 @@ const STATEMENTS: readonly string[] = [
      message_id TEXT NOT NULL, position INTEGER NOT NULL, entity_id TEXT NOT NULL,
      document_ref TEXT NOT NULL, name TEXT NOT NULL, sha256 TEXT NOT NULL, size INTEGER NOT NULL,
      PRIMARY KEY (message_id, position))`,
+
+  // --- What others reported to the tax administration about a person (schema v34) ---
+  // Fetched from ELSTER for one year (vorausgefüllte Steuererklärung), see PrefilledReceipt in
+  // tax/types.ts. `hash` is the one ELSTER names, so an unchanged receipt is not fetched again.
+  `CREATE TABLE IF NOT EXISTS prefilled_receipts (
+     entity_id TEXT NOT NULL, year INTEGER NOT NULL, id TEXT NOT NULL, kind TEXT NOT NULL,
+     version TEXT, hash TEXT, xml TEXT NOT NULL, fetched_at TEXT NOT NULL,
+     PRIMARY KEY (entity_id, year, id))`,
 
   // --- Time tracking (schema v12) ---
   // entity_id is the WORKSPACE entity id (jumplink|gbr|privat), a free scoping tag like
@@ -645,6 +653,7 @@ const UPGRADES: ReadonlyArray<{
     ],
   },
   // v32 → v33: add `tax_office_messages` and `tax_office_message_files`. Purely additive.
+  // v33 → v34: add `prefilled_receipts`. Purely additive.
 ];
 
 /** True when the database carries no schema yet (fresh file or :memory:). */

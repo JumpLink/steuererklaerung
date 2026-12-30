@@ -84,7 +84,7 @@ export function libFileName(p: EricPlatform, base: string): string {
  * their forms. Every other plugin (Lohn, Grundsteuer, Erbschaftsteuer, …) belongs to a
  * procedure the app never sends.
  */
-const NEEDED_PLUGIN = /^(?:commonData|check(?:ElsterKontoabfrage_6|ElsterNachricht|Einspruch|(?:UStVA|USt|EUER|ESt|GewSt|FEIN_90)_(\d{4})))$/;
+const NEEDED_PLUGIN = /^(?:commonData|check(?:ElsterKontoabfrage_6|ElsterDatenabholung|ElsterNachricht|Einspruch|(?:UStVA|USt|EUER|ESt|GewSt|FEIN_90)_(\d{4})))$/;
 
 /** Oldest tax year whose plugin is bundled; older years need a full ERiC via `ERIC_HOME`. */
 export const MIN_PLUGIN_YEAR = 2024;

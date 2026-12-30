@@ -47,6 +47,8 @@ namespace SteuerEric {
         public static extern int sende (string datenpuffer, string datenart_version, uint flags,
                                         string keystore_pfad, string pin,
                                         void* rueckgabe, void* serverantwort);
+        [CCode (cname = "st_eric_dekodiere")]
+        public static extern int dekodiere (string base64, string keystore_pfad, string pin, void* puffer);
     }
 
     /**
@@ -158,6 +160,28 @@ namespace SteuerEric {
             Native.puffer_freigeben (rb);
             Native.puffer_freigeben (sb);
             return rc;
+        }
+
+        /**
+         * EricDekodiereDaten — decode what was fetched from ELSTER with the certificate it was
+         * encrypted for. Returns the ERiC code; @daten receives the content (empty on error).
+         * Some receipts still come in ISO-8859-15 (handbook 15.6.1); @daten is always UTF-8.
+         */
+        public int dekodiere_daten (string base64, string keystore_pfad, string pin, out string daten) {
+            void* puffer = Native.puffer_erzeugen ();
+            int rc = Native.dekodiere (base64, keystore_pfad, pin, puffer);
+            daten = (rc == 0) ? to_utf8 (Native.puffer_inhalt (puffer)) : "";
+            Native.puffer_freigeben (puffer);
+            return rc;
+        }
+
+        private static string to_utf8 (string text) {
+            if (text.validate ()) return text;
+            try {
+                return GLib.convert (text, -1, "UTF-8", "ISO-8859-15");
+            } catch (ConvertError e) {
+                return text.make_valid ();
+            }
         }
     }
 }

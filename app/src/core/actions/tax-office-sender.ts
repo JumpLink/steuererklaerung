@@ -53,6 +53,28 @@ function ownerOf(entity: ResolvedEntity, all: readonly ResolvedEntity[]): EstCon
     return people[0];
 }
 
+/**
+ * The ERiC and the certificate of the business a person runs alone. The income tax settings have none of
+ * their own, and it is the same person's. With two people or two certificates it stays open.
+ */
+function ownBusiness(
+    person: ResolvedEntity,
+    all: readonly ResolvedEntity[],
+): Pick<SenderSettings, 'ericHome' | 'keystorePath'> {
+    if (all.filter((e) => e.est && e.demo === person.demo).length !== 1) return {};
+    const businesses = all.flatMap(({ elster, demo }) =>
+        elster && demo === person.demo && elster.gesellschafter.length < 2 ? [elster] : [],
+    );
+    const only = (paths: (string | undefined)[]) => {
+        const distinct = [...new Set(paths.filter(Boolean))];
+        return distinct.length === 1 ? distinct[0] : undefined;
+    };
+    return {
+        ericHome: only(businesses.map((b) => b.eric_home)),
+        keystorePath: only(businesses.map((b) => b.keystore_path)),
+    };
+}
+
 export function taxOfficeSender(entityId: string): SenderSettings {
     const all = resolveEntities(loadManifest());
     const entity = all.find((e) => e.id === entityId);
@@ -63,6 +85,7 @@ export function taxOfficeSender(entityId: string): SenderSettings {
             sender: personSender(est.person, est.person.steuernummer),
             herstellerId: est.hersteller_id,
             datenLieferant: est.datenlieferant ?? est.person.name,
+            ...ownBusiness(entity, all),
         };
     }
     if (!elster) {
