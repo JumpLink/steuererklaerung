@@ -493,13 +493,14 @@ export class BhRechnungenView extends Adw.Bin {
     private showInvoices(list: OutgoingInvoiceSummary[]): void {
         for (const row of [this._invoices_loading, this._invoices_failed, this._nothing_here, this._nothing_yet])
             row.set_visible(false);
-        this.invoiceRows = list.map((inv) => {
+        this.invoiceRows = [];
+        this.invoices.fillFrom(list, (inv) => {
             const status = this.dispStatus(inv);
             const row = new BhRechnungRow(inv, status, this.sending(inv, status), () => this.openDetail(inv));
             row.setNarrow(this.narrow);
+            this.invoiceRows.push(row);
             return row;
         });
-        this.invoices.fill(this.invoiceRows);
     }
 
     /** What is known about sending an invoice; null where it does not matter or cannot be told. */

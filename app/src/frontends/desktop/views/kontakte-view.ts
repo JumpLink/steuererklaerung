@@ -76,6 +76,8 @@ export class BhKontakteView extends Adw.Bin {
 
     private readonly token = new LoadToken();
     private readonly list: GroupRows;
+    /** The rows built so far, by contact. */
+    private readonly rowOf = new Map<string, BhKontaktRow>();
     private entity: AppEntity | null = null;
     /** Full loaded set (the list is re-rendered from this on a filter change). */
     private contacts: Contact[] = [];
@@ -133,15 +135,15 @@ export class BhKontakteView extends Adw.Bin {
         const shown = contacts.filter((c) =>
             filter === 'customer' ? c.isCustomer : filter === 'supplier' ? c.isSupplier : true,
         );
-        this.list.fill(
-            shown.map(
-                (c) =>
-                    new BhKontaktRow(c, this.openByContact.get(c.id) ?? 0, {
-                        edit: () => this.openForm(c),
-                        remove: () => void this.askDelete(c),
-                    }),
-            ),
-        );
+        this.rowOf.clear();
+        this.list.fillFrom(shown, (c) => {
+            const row = new BhKontaktRow(c, this.openByContact.get(c.id) ?? 0, {
+                edit: () => this.openForm(c),
+                remove: () => void this.askDelete(c),
+            });
+            this.rowOf.set(c.id, row);
+            return row;
+        });
         // No contact at all is another matter than a filter that hides them.
         this._nothing_yet.set_visible(contacts.length === 0);
         this._nothing_found.set_visible(contacts.length > 0 && shown.length === 0);
@@ -149,7 +151,7 @@ export class BhKontakteView extends Adw.Bin {
 
     /**
      * Load the open-receivables totals in the background (outbound to the invoicing back-end) and,
-     * once in, re-render so the matched rows grow a "N € offen" badge. Guarded against an entity
+     * once in, let the matched rows grow a "N € offen" badge. Guarded against an entity
      * switch so a slow fetch can't decorate the wrong entity's list.
      */
     private async fetchReceivables(): Promise<void> {
@@ -161,7 +163,8 @@ export class BhKontakteView extends Adw.Bin {
         const open = await reads.openReceivables(entity.id).catch(() => new Map<string, number>());
         if (token !== this.receivablesToken || open.size === 0) return;
         this.openByContact = open;
-        this.renderList();
+        // Rows still to be built take their amount from the map.
+        for (const [id, row] of this.rowOf) row.showOpen(open.get(id) ?? 0);
     }
 
     private fillSummary(contacts: Contact[]): void {
