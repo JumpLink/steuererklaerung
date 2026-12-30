@@ -255,6 +255,9 @@ export function phoneSizeDialog(dialog: Adw.Dialog, desktopHeight: number, paren
  *
  * A `vexpand` scroller makes the sheet open at full height even when `content_height` is `-1`;
  * on a desktop the scroller should still fill the fixed dialog height.
+ *
+ * The template sets `propagate-natural-height`, which a sheet needs as well: without it the scroller counts as empty,
+ * and one field of the form is to be seen. Set here it can come after the height of the dialog, which is too late.
  */
 export function phoneDialogScroller(scroller: Gtk.ScrolledWindow, parent: Gtk.Widget): void {
     onNarrow(scroller, (narrow) => scroller.set_vexpand(!narrow), parent);

@@ -3,6 +3,7 @@ using Adw 1;
 // One booking behind a figure: what it is, what its category rests on, and how to change that.
 template $BhBuchungDetailInhalt: Adw.Bin {
   child: Gtk.ScrolledWindow scroller {
+    propagate-natural-height: true;
     hscrollbar-policy: never;
     vexpand: true;
 

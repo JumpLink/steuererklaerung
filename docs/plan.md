@@ -45,7 +45,8 @@ a phone, WebRTC.
 
 Done in the desktop app (photos, camera on Linux, network scanners over eSCL) and in the Android app
 (camera app, photos, network scanners), with one dialog.
-A real network scanner was never tried with the phone. Later: suggest amount and date from the text without AI.
+The dialog of a receipt offers the amount and the date its text names, without AI (`core/lib/receipt-text.ts`).
+A real network scanner was never tried with the phone.
 
 ## 5. Open issues, in this order (2026-12-30)
 
@@ -56,7 +57,7 @@ Every open issue was checked against the code; the finished ones are closed. One
    ERiC on the developer's computer.
 3. **#268** the import of an ELSTER protocol without `pdftotext`, so that it works in every package. Done with pdf.js;
    compared with `pdftotext` on sample documents, not yet on a protocol of Mein ELSTER.
-4. **#358** amount and date of a scanned receipt suggested from its text, without AI.
+4. **#358** amount and date of a scanned receipt suggested from its text, without AI. Done.
 5. **#27** what the AI may answer (tax rates, categories) comes from the country module and is enforced.
 6. **#274** long blocks of the window measured in CI, and the worst ones removed.
 7. **#399** the half covered month at the end of the table in a narrow window.
