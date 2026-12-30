@@ -88,6 +88,8 @@ interface EricLib {
   EricRueckgabepufferErzeugen: () => EricRueckgabepufferHandle;
   EricRueckgabepufferFreigeben: (handle: EricRueckgabepufferHandle) => number;
   EricRueckgabepufferInhalt: (handle: EricRueckgabepufferHandle) => string;
+  /** The same function as `EricRueckgabepufferInhalt`, for content that is not UTF-8. */
+  EricRueckgabepufferZeiger: (handle: EricRueckgabepufferHandle) => unknown;
   EricRueckgabepufferLaenge: (handle: EricRueckgabepufferHandle) => number;
   EricHoleFehlerText: (fehlerkode: number, rueckgabePuffer: EricRueckgabepufferHandle) => number;
   EricPruefeSteuernummer: (steuernummer: string) => number;
@@ -98,6 +100,12 @@ interface EricLib {
     pathToKeystore: string,
   ) => number;
   EricCloseHandleToCertificate: (hToken: number) => number;
+  EricDekodiereDaten: (
+    zertifikatHandle: number,
+    pin: string,
+    base64Eingabe: string,
+    rueckgabePuffer: EricRueckgabepufferHandle,
+  ) => number;
   EricCheckXML: (
     xml: string,
     datenartVersion: string,
@@ -159,6 +167,10 @@ function loadLibrary(): EricLib {
       'const char *EricRueckgabepufferInhalt(EricReturnBufferApi *handle)',
     ),
 
+    EricRueckgabepufferZeiger: eric.func(
+      'const void *EricRueckgabepufferInhalt(EricReturnBufferApi *handle)',
+    ),
+
     EricRueckgabepufferLaenge: eric.func(
       'uint32_t EricRueckgabepufferLaenge(EricReturnBufferApi *handle)',
     ),
@@ -177,6 +189,10 @@ function loadLibrary(): EricLib {
 
     EricCloseHandleToCertificate: eric.func(
       'int EricCloseHandleToCertificate(uint32_t hToken)',
+    ),
+
+    EricDekodiereDaten: eric.func(
+      'int EricDekodiereDaten(uint32_t zertifikatHandle, const char *pin, const char *base64Eingabe, EricReturnBufferApi *rueckgabePuffer)',
     ),
 
     EricCheckXML: eric.func(
@@ -241,6 +257,13 @@ export function ericRueckgabepufferInhalt(handle: EricRueckgabepufferHandle): st
   return loadLibrary().EricRueckgabepufferInhalt(handle);
 }
 
+export function ericRueckgabepufferBytes(handle: EricRueckgabepufferHandle): Uint8Array {
+  const { EricRueckgabepufferZeiger, EricRueckgabepufferLaenge } = loadLibrary();
+  const length = EricRueckgabepufferLaenge(handle);
+  if (length === 0) return new Uint8Array();
+  return Uint8Array.from(loadKoffi().decode(EricRueckgabepufferZeiger(handle), 'uint8_t', length) as number[]);
+}
+
 export function ericRueckgabepufferLaenge(handle: EricRueckgabepufferHandle): number {
   return loadLibrary().EricRueckgabepufferLaenge(handle);
 }
@@ -267,6 +290,15 @@ export function ericGetHandleToCertificate(
 
 export function ericCloseHandleToCertificate(hToken: number): number {
   return loadLibrary().EricCloseHandleToCertificate(hToken);
+}
+
+export function ericDekodiereDaten(
+  hToken: number,
+  pin: string,
+  base64: string,
+  rueckgabePuffer: EricRueckgabepufferHandle,
+): number {
+  return loadLibrary().EricDekodiereDaten(hToken, pin, base64, rueckgabePuffer);
 }
 
 export function ericCheckXML(

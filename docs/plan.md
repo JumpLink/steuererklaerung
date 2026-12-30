@@ -66,10 +66,13 @@ Every open issue was checked against the code; the finished ones are closed. One
 9. **#158, #159** documents, messages, objections and requests for more time to the tax office through ERiC. The
    core, the commands and the dialogs under Fristen are done, checked against the schemas. The check with the real
    ERiC and a test transmission need the owner.
-10. **#63, #64, #65** the ELSTER mailbox, wage tax statements and pre-filled data: the same data retrieval, after 9.
-    They need the owner's certificate and an approval at ELSTER to try them.
+10. **#65** the data others reported to the tax administration (wage statement, benefits, insurance): fetched from
+    ELSTER and offered for the income tax data. Done with a stand-in for ERiC, checked against the schemas; to try it
+    needs the owner's certificate. This covers **#64** (closed).
+11. **#63** the ELSTER mailbox (notices as data). It needs a second library of ELSTER ("otto") for the download, and
+    every download has to be confirmed within a day. After the owner tried 10.
 
-**#161** (the receipt store of Mein ELSTER) is a question to look up, together with 9.
+**#161** (the receipt store of Mein ELSTER) is closed: ERiC has no way to read or write it.
 
 Waiting: **#295** (a Claude Code of the host from the Flatpak) for a transport in Lotsman, **#294** (touch widgets)
 for Priel, **#92** (a paid service) for the owner's decision.

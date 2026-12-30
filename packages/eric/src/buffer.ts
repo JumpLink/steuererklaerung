@@ -4,6 +4,7 @@
  */
 
 import {
+  ericRueckgabepufferBytes,
   ericRueckgabepufferErzeugen,
   ericRueckgabepufferFreigeben,
   ericRueckgabepufferInhalt,
@@ -28,6 +29,12 @@ export class EricBuffer {
   get content(): string {
     if (this.freed) return '';
     return ericRueckgabepufferInhalt(this.handle);
+  }
+
+  /** The content as it is, for what may not be UTF-8. */
+  get bytes(): Uint8Array {
+    if (this.freed) return new Uint8Array();
+    return ericRueckgabepufferBytes(this.handle);
   }
 
   /** Get the buffer content length in bytes. */

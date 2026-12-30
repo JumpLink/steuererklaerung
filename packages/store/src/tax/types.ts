@@ -64,3 +64,23 @@ export interface TaxAssessmentInput {
     documentRef?: string | null;
     note?: string | null;
 }
+
+/**
+ * What an employer, a health insurer or an agency reported to the tax administration about a person,
+ * as fetched from ELSTER (schema v34). The year is the one it was reported for.
+ */
+export interface PrefilledReceipt {
+    entityId: string;
+    year: number;
+    /** The id ELSTER gives it. A corrected receipt has a new one. */
+    id: string;
+    /** The Belegart, for example `VaSt_LStB` for a wage statement. */
+    kind: string;
+    /** The schema version of the content. */
+    version: string | null;
+    /** Changes with the content. */
+    hash: string | null;
+    /** The receipt as ELSTER sent it, decoded. */
+    xml: string;
+    fetchedAt: string;
+}

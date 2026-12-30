@@ -159,6 +159,7 @@ import { listGapActions3 } from './gap-actions-3.ts';
 import { listGapActions3b } from './gap-actions-3b.ts';
 import { listGapActions3c } from './gap-actions-3c.ts';
 import { listGapActions4 } from './gap-actions-4.ts';
+import { listPrefilledDataActions } from './prefilled-data.ts';
 import { listTaxOfficeMessageActions } from './tax-office-messages.ts';
 import { listDeviceActions } from './device-actions.ts';
 import { listContactContractReadActions } from './reads-contacts-contracts.ts';
@@ -2671,6 +2672,12 @@ for (const action of listGapActions4()) {
 // The messages to the tax office (issues #158, #159).
 
 for (const action of listTaxOfficeMessageActions()) {
+    define(action.name, action);
+}
+
+// What others reported to the tax administration (issue #65).
+
+for (const action of listPrefilledDataActions()) {
     define(action.name, action);
 }
 

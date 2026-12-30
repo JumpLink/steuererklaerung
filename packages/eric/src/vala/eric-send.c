@@ -1,5 +1,6 @@
 /*
- * st_eric_sende — the SEND path of EricBearbeiteVorgang.
+ * st_eric_sende — the SEND path of EricBearbeiteVorgang, and st_eric_dekodiere
+ * for what a fetch brings back. Both need the certificate.
  *
  * Kept out-of-line (rather than a static inline in the header) so it is emitted
  * as a real symbol in libsteuereric.so regardless of the C optimisation
@@ -28,6 +29,19 @@ int st_eric_sende(const char *datenpuffer, const char *datenart_version,
                               (const void *) 0, (const void *) &crypto,
                               rueckgabe, serverantwort);
 
+    EricCloseHandleToCertificate(htoken);
+    return rc;
+}
+
+int st_eric_dekodiere(const char *base64, const char *keystore_pfad,
+                      const char *pin, void *puffer) {
+    unsigned int htoken = 0u;
+    unsigned int pin_support = 0u;
+    int rc = EricGetHandleToCertificate(&htoken, &pin_support, keystore_pfad);
+    if (rc != 0) {
+        return rc;
+    }
+    rc = EricDekodiereDaten(htoken, pin, base64, puffer);
     EricCloseHandleToCertificate(htoken);
     return rc;
 }

@@ -282,7 +282,7 @@ export default async () => {
                     .filter((a) => a.onCopy === 'sealed')
                     .map((a) => a.name)
                     .sort(),
-            ).toStrictEqual(['send_tax_office_message', 'submit_filing']);
+            ).toStrictEqual(['fetch_prefilled_data', 'send_tax_office_message', 'submit_filing']);
             const reads = all.filter((a) => a.effects === 'read' && a.onCopy).map((a) => a.name);
             expect(reads.sort()).toStrictEqual([
                 'check_tax_office_message',

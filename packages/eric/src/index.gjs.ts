@@ -75,6 +75,8 @@ interface NativeEric {
     keystorePfad: string,
     pin: string,
   ): [number, string, string];
+  /** [returnCode, content] */
+  dekodiere_daten(base64: string, keystorePfad: string, pin: string): [number, string];
   fehler_text(fehlerkode: number): string;
 }
 interface NativeEricClass {
@@ -211,6 +213,17 @@ export function sendXml(
     opts.pin,
   );
   return mapSendResult(rc, rueckgabeXml, serverantwortXml, xml);
+}
+
+/**
+ * Decode what was fetched from ELSTER (`<Datenpaket>`, base64) with the certificate it was encrypted
+ * for. The certificate handle is always released. Throws an {@link EricError} when it does not work.
+ */
+export function decodeData(base64: string, opts: { keystorePath: string; pin: string }): string {
+  initializeEric();
+  const [rc, data] = instance().dekodiere_daten(base64, opts.keystorePath, opts.pin);
+  if (rc !== EricErrorCodes.ERIC_OK) throw new EricError(rc, getErrorText(rc), 'EricDekodiereDaten');
+  return data;
 }
 
 /** Check if a Steuernummer is formally valid. */

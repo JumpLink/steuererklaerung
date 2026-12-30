@@ -54,9 +54,14 @@ export interface EdsEnvelopeOptions {
     /**
      * `ElsterAnmeldung` for UStVA; `ElsterErklaerung` for the annual returns (EUER, UStE);
      * `ElsterKontoabfrage` for a Steuerkonto query, which asks rather than declares;
-     * `ElsterNachricht` for what is written to the tax office.
+     * `ElsterNachricht` for what is written to the tax office; `ElsterDatenabholung` to fetch data.
      */
-    verfahren: 'ElsterAnmeldung' | 'ElsterErklaerung' | 'ElsterKontoabfrage' | 'ElsterNachricht';
+    verfahren:
+        | 'ElsterAnmeldung'
+        | 'ElsterErklaerung'
+        | 'ElsterKontoabfrage'
+        | 'ElsterNachricht'
+        | 'ElsterDatenabholung';
     /** e.g. `UStVA`, `UStE`, `EUER`. */
     datenArt: string;
     /** e.g. `send-NoSig`. */
@@ -69,8 +74,10 @@ export interface EdsEnvelopeOptions {
     herstellerId?: string;
     /** DatenLieferant (free-form); empty by default. */
     datenLieferant?: string;
-    /** Empfaenger (BuFa) id, inserted into `<Empfaenger id="F">…</Empfaenger>`. */
+    /** Who gets it: the BuFa, or with {@link empfaengerArt} `L` a Land (`CS` = the clearing house itself). */
     empfaenger: string;
+    /** The `id` of the `<Empfaenger>` in the NutzdatenHeader. Default `F`, a Finanzamt. */
+    empfaengerArt?: 'F' | 'L';
     /**
      * TransferHeader Land-Ziel `<Empfaenger id="L"><Ziel>…</Ziel></Empfaenger>` (2-letter
      * Bundesland code, e.g. `NI`). The ESt (E10) reference example carries it; the other
@@ -90,9 +97,10 @@ export interface EdsEnvelopeOptions {
     /**
      * The fully-formed inner Nutzdaten block (e.g. `<Anmeldungssteuern …>…</…>`),
      * INCLUDING its 16-space indentation and trailing newline. Inserted verbatim
-     * between `<Nutzdaten>` and `</Nutzdaten>`.
+     * between `<Nutzdaten>` and `</Nutzdaten>`. Several of them become one Nutzdatenblock each,
+     * numbered from 1 (only where the Datenart takes more than one).
      */
-    nutzdaten: string;
+    nutzdaten: string | readonly string[];
 }
 
 /** Build the complete `<Elster>` EDS document around a Nutzdaten block. */
@@ -119,6 +127,22 @@ export function buildEdsEnvelope(opts: EdsEnvelopeOptions): string {
               ? `                <DatenLieferant>${escapeXml(opts.nutzdatenLieferant)}</DatenLieferant>\n`
               : '')
         : '';
+    const blocks = [opts.nutzdaten]
+        .flat()
+        .map(
+            (nutzdaten, i) =>
+                '        <Nutzdatenblock>\n' +
+                '            <NutzdatenHeader version="11">\n' +
+                `                <NutzdatenTicket>${i + 1}</NutzdatenTicket>\n` +
+                `                <Empfaenger id="${opts.empfaengerArt ?? 'F'}">${escapeXml(opts.empfaenger)}</Empfaenger>\n` +
+                ndhHersteller +
+                '            </NutzdatenHeader>\n' +
+                '            <Nutzdaten>\n' +
+                nutzdaten +
+                '            </Nutzdaten>\n' +
+                '        </Nutzdatenblock>\n',
+        )
+        .join('');
     return (
         '<?xml version="1.0" encoding="UTF-8"?>\n' +
         '<Elster xmlns="http://www.elster.de/elsterxml/schema/v11">\n' +
@@ -136,16 +160,7 @@ export function buildEdsEnvelope(opts: EdsEnvelopeOptions): string {
         '        </Datei>\n' +
         '    </TransferHeader>\n' +
         '    <DatenTeil>\n' +
-        '        <Nutzdatenblock>\n' +
-        '            <NutzdatenHeader version="11">\n' +
-        '                <NutzdatenTicket>1</NutzdatenTicket>\n' +
-        `                <Empfaenger id="F">${escapeXml(opts.empfaenger)}</Empfaenger>\n` +
-        ndhHersteller +
-        '            </NutzdatenHeader>\n' +
-        '            <Nutzdaten>\n' +
-        opts.nutzdaten +
-        '            </Nutzdaten>\n' +
-        '        </Nutzdatenblock>\n' +
+        blocks +
         '    </DatenTeil>\n' +
         '</Elster>\n'
     );

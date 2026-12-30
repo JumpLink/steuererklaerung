@@ -82,6 +82,7 @@ export const WEB_READS = {
     paperlessUrl: ofId,
     paperlessZuordnung: [id, z.number().int()],
     paymentCandidates: ofTwoIds,
+    prefilledData: [id, z.number().int()],
     privacyNotice: [],
     projectTimeDraft: [
         id,

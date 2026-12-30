@@ -2,6 +2,12 @@ using Gtk 4.0;
 using Adw 1;
 // The Lohnsteuerbescheinigung of one year, and the income from a business.
 template $BhLohnGroup: Adw.PreferencesGroup {
+  // The employer reported the same figures to the tax administration.
+  Adw.ButtonRow {
+    title: _("Take from reported data…");
+    activated => $_onReported();
+  }
+
   Adw.SpinRow gross {
     title: _("Gross wages (€)");
     digits: 2;

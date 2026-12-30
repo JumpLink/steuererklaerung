@@ -72,4 +72,16 @@ int st_eric_sende(const char *datenpuffer, const char *datenart_version,
                   unsigned int flags, const char *keystore_pfad,
                   const char *pin, void *rueckgabe, void *serverantwort);
 
+/* Decode what was fetched from ELSTER (base64, encrypted for the certificate). */
+int EricDekodiereDaten(unsigned int zertifikatHandle, const char *pin,
+                       const char *base64Eingabe, void *rueckgabePuffer);
+
+/*
+ * Open the keystore at @keystore_pfad, decode @base64 with it into the
+ * Rueckgabepuffer @puffer, then release the certificate handle.
+ * Definition in eric-send.c.
+ */
+int st_eric_dekodiere(const char *base64, const char *keystore_pfad,
+                      const char *pin, void *puffer);
+
 #endif /* STEUER_ERIC_EXTERN_H */

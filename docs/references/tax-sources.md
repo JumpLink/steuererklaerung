@@ -445,6 +445,17 @@ Abrufstand 2026-11-04. Umgesetzt in `app/src/core/elster/betriebsaufgabe.ts` (`r
 | Ein Wirtschaftsgut, das zu mehr als 50 % betrieblich genutzt wird, ist notwendiges Betriebsvermögen | Grundlage der Entscheidung je Gerät, nicht der Berechnung | R 4.2 Abs. 1 EStR |
 | Umsatzsteuer: die Sachwertabfindung ist eine steuerbare Lieferung (§ 3 Abs. 1 UStG) gegen Minderung des Auseinandersetzungsanspruchs; Bemessungsgrundlage = gemeiner Wert; der Übernehmer zieht die Vorsteuer aus der Rechnung der Gesellschaft | Realteilungs-Teile in UStE Zeile 22 statt Zeile 23 | [steuerkurse.de, Personengesellschaften in den Verkehrssteuern](https://www.steuerkurse.de/besteuerung-der-personengesellschaften/personengesellschaften-verkehrssteuern.html); [HLBS, Nehls 2025](https://hlbs.de/wp-content/uploads/2025/11/Nehls_Vortrag.pdf) |
 
+## Von Dritten gemeldete Daten (vorausgefüllte Steuererklärung)
+
+Abrufstand 2026-12-30. Umgesetzt in `app/src/core/elster/prefilled-receipt.ts` und
+`app/src/frontends/desktop/views/gemeldete-daten-dialog.ts`.
+
+| Regel | App-Umsetzung | Quelle |
+|---|---|---|
+| Wer Daten melden muss (Arbeitgeber, Versicherer, Ämter), übermittelt sie bis zum letzten Tag des Februars des Folgejahres | Hinweis, wenn ELSTER für ein Jahr noch nichts hat | [§ 93c Abs. 1 Nr. 1 AO](https://www.gesetze-im-internet.de/ao_1977/__93c.html) |
+| Lohnersatzleistungen zählen zum Progressionsvorbehalt; Zurückgezahltes wird abgezogen | positive Beträge → erhalten, negative → zurückgezahlt | [§ 32b Abs. 1, 2 EStG](https://www.gesetze-im-internet.de/estg/__32b.html) |
+| Steuerfreie Zuschüsse zur Kranken- und Pflegeversicherung mindern die abziehbaren Beiträge | kein Vorschlag für diese Beiträge, sondern ein Hinweis | [§ 10 Abs. 2 Satz 1 Nr. 1 EStG](https://www.gesetze-im-internet.de/estg/__10.html) |
+
 ## Weitere maßgebliche Quellen (allgemein)
 
 - **ELSTER / ERiC**: die verbindliche Übermittlung + Plausibilitätsprüfung; lokale Schemata unter

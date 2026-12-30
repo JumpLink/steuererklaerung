@@ -80,3 +80,6 @@ ST_SHIM(int, NOT_LOADED, EricGetHandleToCertificate,
         (unsigned int *hToken, unsigned int *iInfoPinSupport, const char *pathToKeystore),
         (hToken, iInfoPinSupport, pathToKeystore))
 ST_SHIM(int, NOT_LOADED, EricCloseHandleToCertificate, (unsigned int hToken), (hToken))
+ST_SHIM(int, NOT_LOADED, EricDekodiereDaten,
+        (unsigned int zertifikatHandle, const char *pin, const char *base64Eingabe, void *rueckgabePuffer),
+        (zertifikatHandle, pin, base64Eingabe, rueckgabePuffer))

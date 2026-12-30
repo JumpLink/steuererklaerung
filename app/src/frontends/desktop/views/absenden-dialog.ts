@@ -54,7 +54,7 @@ export type TestSendDefaults = SendDefaults;
 /** What makes a test and a binding transmission look different. */
 interface SendWords {
     title: string;
-    warning: { text: string; icon: string; css: 'warning' | 'error' };
+    warning: { text: string; icon: string; css?: 'warning' | 'error' };
     summary?: string;
     sendLabel: string;
 }
@@ -110,7 +110,7 @@ class BhAbsendenDialog extends Adw.Dialog {
         this._send.set_label(words.sendLabel);
         // Prominent warning card — test: discarded (Testmerker) · live: verbindlich + irreversibel.
         this._warning_icon.set_from_icon_name(words.warning.icon);
-        this._warning_icon.add_css_class(words.warning.css);
+        if (words.warning.css) this._warning_icon.add_css_class(words.warning.css);
         this._warning.set_label(words.warning.text);
         // Optional final read (e.g. the headline figure) before a binding send.
         this._summary.set_visible(Boolean(words.summary));
@@ -129,7 +129,7 @@ class BhAbsendenDialog extends Adw.Dialog {
                 markup(
                     fmt(
                         _(
-                            '{device} sends it, with the certificate that is set up there. The PIN goes there encrypted, for this one submission, and is stored nowhere.',
+                            '{device} does it, with the certificate that is set up there. The PIN goes there encrypted, for this one time, and is stored nowhere.',
                         ),
                         { device: defaults?.mainDevice || _('The main device') },
                     ),
@@ -270,6 +270,28 @@ export function promptMessageSend(
             ),
         },
         sendLabel: _('Send now'),
+    };
+    return new BhAbsendenDialog(words, defaults).ask(parent);
+}
+
+/** Certificate and PIN to fetch what others reported about the person. Asks ELSTER nothing itself. */
+export function promptFetch(
+    parent: Gtk.Widget,
+    year: number,
+    defaults?: SendDefaults,
+): Promise<SendCredentials | null> {
+    const words: SendWords = {
+        title: _('Fetch from ELSTER'),
+        warning: {
+            icon: 'dialog-information-symbolic',
+            text: fmt(
+                _(
+                    'ELSTER hands out what was reported about you for {year}. Nothing is submitted, and your entries stay as they are.',
+                ),
+                { year },
+            ),
+        },
+        sendLabel: _('Fetch now'),
     };
     return new BhAbsendenDialog(words, defaults).ask(parent);
 }

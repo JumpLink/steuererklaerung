@@ -56,12 +56,12 @@ export async function loadTaxOfficeMessage(id: string): Promise<TaxOfficeMessage
     if (!message) return null;
     const device = await sendingDevice(message.entityId);
     if (device) return { message, device, ericAvailable: device.eric?.available === true };
-    const { ericHome, keystorePath } = settingsOf(message.entityId);
+    const { ericHome, keystorePath } = senderSettings(message.entityId);
     return { message, device, ericAvailable: (await getEricStatus(ericHome)).available, keystorePath };
 }
 
 /** Without a sender the message says so among its problems. */
-function settingsOf(entityId: string): { ericHome?: string; keystorePath?: string } {
+export function senderSettings(entityId: string): { ericHome?: string; keystorePath?: string } {
     try {
         return taxOfficeSender(entityId);
     } catch {
