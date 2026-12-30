@@ -68,14 +68,27 @@ export default async () => {
             });
         });
 
+        // The document portal calls the parent of a chosen folder writable and then refuses the directory.
+        await it('never writes logs next to a folder the person chose', async () => {
+            const root = mkdtempSync(join(tmpdir(), 'eric-chosen-'));
+            try {
+                await withEnv({ XDG_DATA_HOME: join(root, 'data'), HOME: root }, () => {
+                    setConfiguredEricHome(join(root, 'doc', 'eric'));
+                    const { logs } = getEricPaths(ericPlatform('linux', 'x64'));
+                    expect(logs).toBe(join(root, 'data', 'steuererklaerung', 'logs'));
+                });
+            } finally {
+                rmSync(root, { recursive: true, force: true });
+            }
+        });
+
         await it("writes ERiC logs to the data directory when the install's parent is read-only", async () => {
             const root = mkdtempSync(join(tmpdir(), 'eric-ro-'));
             try {
                 const parent = join(root, 'doc');
                 mkdirSync(join(parent, 'eric'), { recursive: true });
                 const data = join(root, 'data');
-                await withEnv({ XDG_DATA_HOME: data, HOME: root }, () => {
-                    setConfiguredEricHome(join(parent, 'eric'));
+                await withEnv({ XDG_DATA_HOME: data, HOME: root, ERIC_HOME: join(parent, 'eric') }, () => {
                     const linux = ericPlatform('linux', 'x64');
                     const paths = getEricPaths(linux);
                     expect(paths.logs).toBe(join(parent, 'logs'));

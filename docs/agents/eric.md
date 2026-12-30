@@ -29,17 +29,19 @@ Moved out of AGENTS.md. The one rule that stays there: ERiC is never committed t
 The Flathub build ships no ERiC and no Hersteller-ID (licence § 4). It does ship our GJS binding
 (`libsteuereric.so` + typelib, built by the `steuererklaerung` module through `meson`; no ERiC is
 needed to build it), otherwise a user-provided ERiC could never be loaded. The CI job `flatpak`
-asserts that the binding is in the build and that no `libericapi*` is. Status of the checklist:
+asserts that the binding is in the build and that no `libericapi*` is. Then it installs the app and
+runs `app/dev/eric-flatpak-check.sh` in the real sandbox, with a stand-in library of our own
+(`app/dev/eric-standin/standin.c`), because ERiC may not be in CI. Status of the checklist:
 
-| Checkpoint | Evidence | Status |
-|---|---|---|
-| Binding is in the ERiC-less Flatpak | manifest builds it; CI step "The build carries the ERiC binding"; `meson install` into a prefix checked locally | ok (real Flatpak build not run here, CI is the gate) |
-| `ericDataDir()` lands in `~/.var/app/<id>/data/steuererklaerung/eric` | `eric-sandbox.test.ts` with the sandbox's `XDG_DATA_HOME` | ok (path logic); filling it by `setup_eric` in the sandbox: offen |
-| Lookup order, source reported (`config`, `env`, `data`) | `eric-runtime.test.ts`, `eric-sandbox.test.ts` | ok |
-| `ERIC_HOME` via `flatpak override --env --filesystem` | path logic as above; the override itself never ran | offen |
-| Folder from the file-chooser portal (`/run/user/…/doc/…`) | source `config` and path handling tested; ERiC logs now fall back to the data dir when the folder's parent cannot take a `logs/` entry | `dlopen` of `libericapi.so` + `lib/plugins` and ERiC writing logs through the portal: offen |
-| Own Hersteller-ID used; placeholder blocks before ERiC | `submit.test.ts` (`hasPlaceholderHerstellerId`, readiness blocker) | ok |
-| No ERiC → "not available", no crash, XML export works | `eric-sandbox.test.ts` (`getEricStatus`), `eric-binding.test.ts`; XML export needs no ERiC | ok (in-app status text in the sandbox: offen) |
-| Demo XML validates, privacy dialog before send, with a user-provided ERiC | needs a real ERiC in a running sandbox | offen |
+| Checkpoint | Evidence |
+|---|---|
+| Binding is in the ERiC-less Flatpak | CI step "The build carries the ERiC binding" |
+| No ERiC → "not available", no crash, the XML is still written | the check in the sandbox; `eric-sandbox.test.ts` |
+| JAR in the data folder of the app (`~/.var/app/<id>/data/steuererklaerung/downloads`), unpacked by `setup_eric` | the check in the sandbox |
+| `ERIC_HOME` via `flatpak override --user --env=ERIC_HOME=… --filesystem=…` | the check in the sandbox |
+| Folder chosen in the app: libraries and plugins load through the document portal (`/run/user/…/doc/…`), logs go to the data folder | the check in the sandbox, with the path `flatpak document-export` gives; the file chooser itself is not part of it |
+| Own Hersteller-ID used; a placeholder blocks before ERiC | `submit.test.ts` (`hasPlaceholderHerstellerId`, readiness blocker) |
+| The privacy dialog comes before the first submission | `privacy-ack.test.ts` |
 
-The issue stays open until the offen rows ran in a real sandbox.
+A stand-in shows that the libraries, the plugins and the log file work from each of these places. What the
+real ERiC says about a return is checked outside the sandbox (`app/dev/eric-demo-check.sh`).
