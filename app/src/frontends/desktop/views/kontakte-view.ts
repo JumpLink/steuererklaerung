@@ -77,7 +77,7 @@ export class BhKontakteView extends Adw.Bin {
     private readonly token = new LoadToken();
     private readonly list: GroupRows;
     /** The rows built so far, by contact. */
-    private readonly rows = new Map<string, BhKontaktRow>();
+    private readonly rowOf = new Map<string, BhKontaktRow>();
     private entity: AppEntity | null = null;
     /** Full loaded set (the list is re-rendered from this on a filter change). */
     private contacts: Contact[] = [];
@@ -135,13 +135,13 @@ export class BhKontakteView extends Adw.Bin {
         const shown = contacts.filter((c) =>
             filter === 'customer' ? c.isCustomer : filter === 'supplier' ? c.isSupplier : true,
         );
-        this.rows.clear();
+        this.rowOf.clear();
         this.list.fillFrom(shown, (c) => {
             const row = new BhKontaktRow(c, this.openByContact.get(c.id) ?? 0, {
                 edit: () => this.openForm(c),
                 remove: () => void this.askDelete(c),
             });
-            this.rows.set(c.id, row);
+            this.rowOf.set(c.id, row);
             return row;
         });
         // No contact at all is another matter than a filter that hides them.
@@ -164,7 +164,7 @@ export class BhKontakteView extends Adw.Bin {
         if (token !== this.receivablesToken || open.size === 0) return;
         this.openByContact = open;
         // Rows still to be built take their amount from the map.
-        for (const [id, row] of this.rows) row.showOpen(open.get(id) ?? 0);
+        for (const [id, row] of this.rowOf) row.showOpen(open.get(id) ?? 0);
     }
 
     private fillSummary(contacts: Contact[]): void {
