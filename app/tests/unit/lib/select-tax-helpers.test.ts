@@ -36,6 +36,8 @@ export default async () => {
             expect(normalizeTaxRateLabel('16%')).toBe('16%');
             expect(normalizeTaxRateLabel('3')).toBeNull(); // not in TAX_RATE_OPTIONS
             expect(normalizeTaxRateLabel(undefined)).toBeNull();
+            expect(normalizeTaxRateLabel('0.19')).toBeNull(); // a fraction is not a rate of zero
+            expect(normalizeTaxRateLabel('19.00%')).toBe('19%');
         });
         await it('only emits options that exist', async () => {
             for (const label of TAX_RATE_OPTIONS) {

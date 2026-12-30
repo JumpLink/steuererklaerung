@@ -1,11 +1,12 @@
 # AI document enrichment — one prompt source and a recorded rationale
 
-Moved out of AGENTS.md. The rule that stays there: prompt text lives only in `src/core/lib/prompts.ts`; every AI metadata decision records its rationale in `ai_note`.
+Moved out of AGENTS.md. The rule that stays there: prompt text lives only in `src/core/lib/prompts.ts` and, for German books, `src/core/countries/de/receipt-fields.ts`; every AI metadata decision records its rationale in `ai_note`.
 
 The Paperless AI-enrichment workflow is unified: it is driven from **one** prompt
 source and every AI metadata decision records **why** it was made.
 
-- **Prompt source of truth = `src/core/lib/prompts.ts`.** All enrichment prompt text
+- **Prompt source of truth = `src/core/lib/prompts.ts`** (what is read out of a receipt for German books, with the
+  lists of allowed answers: `src/core/countries/de/receipt-fields.ts`)**.** All enrichment prompt text
   (invoice extraction, classification, metadata-review system rules, and the MCP
   prompt text) lives here — never duplicate prompt strings into a frontend.
 - **`ai_note` (KI-Hinweis) convention.** Every AI-made metadata decision records a

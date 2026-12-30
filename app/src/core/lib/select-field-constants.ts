@@ -234,8 +234,9 @@ export function parseTaxRateValue(
 export function normalizeTaxRateLabel(raw: string | undefined): TaxRate | null {
   if (!raw) return null;
   const n = taxRateLabelToNumber(raw);
-  if (n == null) return null;
-  const label = `${Math.round(n)}%`;
+  // Not rounded: "0.19" means 19 percent and must not become "0%".
+  if (n == null || !Number.isInteger(n)) return null;
+  const label = `${n}%`;
   return TAX_RATE_OPTIONS.includes(label as TaxRate) ? (label as TaxRate) : null;
 }
 
