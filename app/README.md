@@ -340,7 +340,7 @@ Einmal erfasst, zeigen die Steuertermine ✓ statt zu mahnen. Der Schlüssel ist
 | `list_filings` / `remove_filing` | Register auflisten (`--entityId`, `--year`) / Eintrag löschen. |
 | `attach_filing_document` | Ein Dokument zuordnen — Bescheid, Schreiben des Finanzamts oder Nachweis: `--documentRef paperless:<id> --role bescheid\|mahnung\|uebertragungsprotokoll\|zahlungsbeleg\|schreiben\|sonstiges`. Verlangt einen vorhandenen Register-Eintrag. |
 | `list_filing_documents` / `detach_filing_document` | Zuordnungen auflisten / entfernen. |
-| `import_filing_protocols` | Übertragungsprotokolle aus Mein ELSTER (`--files <pdf>`, mehrfach; braucht `pdftotext`) ins Register übernehmen: Art, Periode, Eingangsdatum, Transferticket (Notiz) und — USt-VA Kz 83 / USt-Jahr Zeile 118 — das Anmeldungssoll; die Entität folgt der Steuernummer. Bei mehreren Protokollen derselben Erklärung gewinnt der späteste Eingang. `--dryRun` schreibt nichts. |
+| `import_filing_protocols` | Übertragungsprotokolle aus Mein ELSTER (`--files <pdf>`, mehrfach) ins Register übernehmen: Art, Periode, Eingangsdatum, Transferticket (Notiz) und — USt-VA Kz 83 / USt-Jahr Zeile 120 — das Anmeldungssoll; die Entität folgt der Steuernummer. Bei mehreren Protokollen derselben Erklärung gewinnt der späteste Eingang. `--dryRun` schreibt nichts. |
 | `record_web_filing` | Eine in **Mein ELSTER** (Web-Formular) abgegebene Erklärung erfassen (USt-VA mit `--quarter` oder `--month`): frischer Snapshot, als `submitted` (`source=web-form`) markiert, mit **Transferticket** vom Übertragungsprotokoll + Register-Eintrag in einem Schritt. |
 
 **Frei verfügbar** (`calculate_available_funds`) — was vom Kontostand einer Entität nicht schon dem Finanzamt oder Lieferanten

@@ -3802,6 +3802,13 @@
   },
   {
     "type": "file",
+    "url": "https://registry.npmjs.org/unpdf/-/unpdf-3.1.1.tgz",
+    "dest": "flatpak-gjsify-cache/gjsify/tarballs/v1/sha512/cf",
+    "dest-filename": "cf6a17f671d046aaf6c85d94442560c30c5118c18b19a08b6d226028f6247d484da4f20047acc57f81ae5316cb41c70ab9c70813df08e7ddf310e827d1e6cba4.tgz",
+    "sha512": "cf6a17f671d046aaf6c85d94442560c30c5118c18b19a08b6d226028f6247d484da4f20047acc57f81ae5316cb41c70ab9c70813df08e7ddf310e827d1e6cba4"
+  },
+  {
+    "type": "file",
     "url": "https://registry.npmjs.org/unpipe/-/unpipe-1.0.0.tgz",
     "dest": "flatpak-gjsify-cache/gjsify/tarballs/v1/sha512/a6",
     "dest-filename": "a63cb66d8852b2e7f05a52b03dcfa5ddc37bfb0b8994aeaecf461d2443a54036e5ea3a3f6253e2e266fc6a0524542f0117b57c36ecdec8f36a464b00de1ced29.tgz",

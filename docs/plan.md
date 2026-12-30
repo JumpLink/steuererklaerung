@@ -54,7 +54,8 @@ Every open issue was checked against the code; the finished ones are closed. One
 1. **#96** the old AI engine goes, one way to an AI is left.
 2. **#390, #277** the current Lotsman without a second copy of the gjsify modules; tests that do not depend on an
    ERiC on the developer's computer.
-3. **#268** the import of an ELSTER protocol without `pdftotext`, so that it works in every package.
+3. **#268** the import of an ELSTER protocol without `pdftotext`, so that it works in every package. Done with pdf.js;
+   compared with `pdftotext` on sample documents, not yet on a protocol of Mein ELSTER.
 4. **#358** amount and date of a scanned receipt suggested from its text, without AI.
 5. **#27** what the AI may answer (tax rates, categories) comes from the country module and is enforced.
 6. **#274** long blocks of the window measured in CI, and the worst ones removed.

@@ -64,5 +64,11 @@
     "route": "unverändert mitgeliefert, Lizenztext liegt bei",
     "shipText": true,
     "note": "Apache-2.0, die Texterkennung des Belegscanners als WebAssembly. §4 verlangt eine Kopie der Lizenz. Upstream: https://github.com/naptha/tesseract.js-core"
+  },
+  "unpdf": {
+    "route": "unverändert mitgebündelt, Lizenztexte liegen bei",
+    "shipText": true,
+    "partTexts": "dist/licenses",
+    "note": "MIT, enthält pdf.js von Mozilla (Apache-2.0) mit den Bild-Dekodern OpenJPEG (BSD-2-Clause), PDFium JBIG2 (BSD-3-Clause), Brotli und qcms (MIT). Upstream: https://github.com/unjs/unpdf"
   }
 }

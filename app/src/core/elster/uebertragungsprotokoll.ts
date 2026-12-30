@@ -1,6 +1,6 @@
 /**
  * Parser for the ELSTER „Übertragungsprotokoll" (the PDF Mein ELSTER offers after a submission),
- * working on the text `pdftotext -layout` produces. Pure, so it is testable without a PDF.
+ * working on its text with the columns kept (`extractPdfText`). Pure, so it is testable without a PDF.
  *
  * Two value layouts exist: annual forms list `Zeile`-numbered rows (the same Zeile can repeat, one
  * per Beteiligter — hence a list, not a map); the USt-VA lists rows that end in `<Kz> <Betrag> €`.
@@ -150,7 +150,7 @@ function parseKennzahlen(text: string): ProtokollKennzahl[] {
     return out;
 }
 
-/** Parse the `pdftotext -layout` text of one Übertragungsprotokoll. Throws on an unknown form. */
+/** Parse the text of one Übertragungsprotokoll. Throws on an unknown form. */
 export function parseUebertragungsprotokoll(text: string): Uebertragungsprotokoll {
     const eingang = text.match(/Eingang auf Server:\s*(\d{2}\.\d{2}\.\d{4}),\s*(\d{2}:\d{2}:\d{2})/);
     if (!eingang) throw new Error('„Eingang auf Server" fehlt im Übertragungsprotokoll.');

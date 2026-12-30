@@ -244,6 +244,7 @@ import storeRoot from './unit/lib/store-root.test.ts';
 import kontoabfrage from './unit/elster/kontoabfrage.test.ts';
 import docApportion from './unit/elster/doc-apportion.test.ts';
 import filings from './unit/lib/filings.test.ts';
+import pdfText from './unit/dms/pdf-text.test.ts';
 import uebertragungsprotokoll from './unit/elster/uebertragungsprotokoll.test.ts';
 import snapshotPeriod from './unit/lib/snapshot-period.test.ts';
 import zve from './unit/lib/zve.test.ts';
@@ -544,6 +545,7 @@ const suites = {
     docApportion,
     filings,
     uebertragungsprotokoll,
+    pdfText,
     snapshotPeriod,
     zve,
     umsatzAufstellung,

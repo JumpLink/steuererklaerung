@@ -28,9 +28,12 @@ export interface EInvoiceAgentReading extends EInvoiceFileReading {
  * Throws when the path is neither a `.xml` nor a `.pdf` file, when it does not exist, or when the
  * file is larger than any receipt may be.
  */
-export function readEInvoiceForAgent(path: string, maxLines = MAX_EINVOICE_LINES_FOR_AGENT): EInvoiceAgentReading {
+export async function readEInvoiceForAgent(
+    path: string,
+    maxLines = MAX_EINVOICE_LINES_FOR_AGENT,
+): Promise<EInvoiceAgentReading> {
     if (!/\.(xml|pdf)$/i.test(path)) throw new Error('Nur .xml- und .pdf-Dateien werden gelesen.');
-    const reading = readEInvoiceFile(path);
+    const reading = await readEInvoiceFile(path);
     const lines = reading.invoice?.lines.slice(0, maxLines) ?? [];
     const invoice = reading.invoice ? { ...reading.invoice, lines } : null;
     return {

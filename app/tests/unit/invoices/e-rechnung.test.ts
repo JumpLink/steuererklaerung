@@ -21,6 +21,7 @@ import {
     parseEInvoiceXml,
     prefillFromLastInvoice,
     readEInvoice,
+    readEInvoiceWithText,
     type PrefillRecord,
 } from '../../../src/core/invoices/e-rechnung/index.ts';
 import { buildHybridPdf } from '../../../src/core/lib/demo/hybrid-pdf.ts';
@@ -513,13 +514,11 @@ export default async () => {
             expect(comparePdfText(inv, 'ohne Zahlen').length).toBe(0);
         });
 
-        await it('with a real text layer (Poppler): matching text is silent, a differing total warns', async () => {
+        await it('with a real text layer: matching text is silent, a differing total warns', async () => {
             const same = buildHybridPdf({ xml: cii(EN16931), text: 'Gesamt 119,00 EUR USt 19,00 EUR' });
-            const text = extractPdfText(same);
-            if (text == null) return; // no Poppler on this machine — the pure comparison is covered above
-            expect(readEInvoice(same, { pdfText: extractPdfText }).warnings.length).toBe(0);
+            expect((await readEInvoiceWithText(same, extractPdfText)).warnings.length).toBe(0);
             const differs = buildHybridPdf({ xml: cii(EN16931), text: 'Gesamt 130,00 EUR USt 19,00 EUR' });
-            const reading = readEInvoice(differs, { pdfText: extractPdfText });
+            const reading = await readEInvoiceWithText(differs, extractPdfText);
             expect(reading.warnings.some((w) => w.includes('Bruttobetrag'))).toBe(true);
             expect(reading.invoice?.totals.gross).toBe(119); // the XML still wins
         });

@@ -57,6 +57,8 @@ die in das ausgelieferte Bundle eingebunden wird, mit Version und Lizenz.
   tesseract.js-core@6.1.2 — Apache-2.0  [unverändert mitgeliefert, Lizenztext liegt bei]
       Apache-2.0, die Texterkennung des Belegscanners als WebAssembly. §4 verlangt eine Kopie der Lizenz. Upstream: https://github.com/naptha/tesseract.js-core
   typescript@7.0.2 — Apache-2.0
+  unpdf@3.1.1 — MIT  [unverändert mitgebündelt, Lizenztexte liegen bei]
+      MIT, enthält pdf.js von Mozilla (Apache-2.0) mit den Bild-Dekodern OpenJPEG (BSD-2-Clause), PDFium JBIG2 (BSD-3-Clause), Brotli und qcms (MIT). Upstream: https://github.com/unjs/unpdf
   yargs@18.2.0 — MIT
   zod@4.6.5 — MIT
 
@@ -69,4 +71,5 @@ Eingebundene Daten:
 Vollständige Lizenztexte liegen unter licenses/:
   licenses/lib-fints.txt
   licenses/tesseract.js-core.txt
+  licenses/unpdf.txt
 
