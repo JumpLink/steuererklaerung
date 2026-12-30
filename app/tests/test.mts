@@ -18,6 +18,7 @@ import selfLaunch from './unit/actions/self-launch.test.ts';
 import desktopMarkup from './unit/desktop/markup.test.ts';
 import desktopErrorText from './unit/desktop/error-text.test.ts';
 import desktopWhenSized from './unit/desktop/when-sized.test.ts';
+import desktopLongList from './unit/desktop/long-list.test.ts';
 import desktopAiJobDialog from './unit/frontends/desktop/ai-job-dialog.test.ts';
 import desktopCommandWrites from './unit/frontends/desktop/command-writes.test.ts';
 import desktopReadClient from './unit/desktop/read-client.test.ts';
@@ -637,6 +638,7 @@ const suites = {
     desktopMarkup,
     desktopErrorText,
     desktopWhenSized,
+    desktopLongList,
     unencrypted,
     desktopAiJobDialog,
     desktopCommandWrites,

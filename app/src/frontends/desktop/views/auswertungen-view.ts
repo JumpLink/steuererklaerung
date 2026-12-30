@@ -14,6 +14,7 @@ import type { YearHinweis } from '../../../core/presenters/hinweise.ts';
 import { reads } from '../read/index.ts';
 import type { AppEntity } from '../entities.ts';
 import { eur } from '../../../core/lib/format.ts';
+import { LongList } from './long-list.ts';
 import { LoadToken, applyScrollHook, loadIntoStack } from './util.ts';
 import './bwa-matrix.ts';
 import type { BhBwaMatrix } from './bwa-matrix.ts';
@@ -77,6 +78,7 @@ export class BhAuswertungenView extends Adw.Bin {
     }
 
     private readonly token = new LoadToken();
+    private readonly cards = new LongList();
 
     reload(entity: AppEntity, year: number): void {
         loadIntoStack({
@@ -95,8 +97,11 @@ export class BhAuswertungenView extends Adw.Bin {
 
         this._hints.remove_all();
         const context = { entity, year, onChanged: () => this.reload(entity, year) };
-        for (const h of [...hinweise].sort((a, b) => ORDER[a.level] - ORDER[b.level]))
-            this._hints.append(new BhHinweisKarte(h, this, context));
+        this.cards.fill(
+            [...hinweise].sort((a, b) => ORDER[a.level] - ORDER[b.level]),
+            (h) => new BhHinweisKarte(h, this, context),
+            (cards) => cards.forEach((card) => this._hints.append(card)),
+        );
         this._hints.set_visible(hinweise.length > 0);
         this._no_hints.set_visible(hinweise.length === 0);
         this._no_hints_text.set_label(fmt(_('No hints for {year}'), { year }));

@@ -108,8 +108,24 @@ visible again when returning to a page) and a **200 ms mainloop-stall budget**
 in the measured window). These are local development checks, run with:
 
 ```bash
-scripts/headless-run -- app/dev/page-switch-check.sh
+scripts/headless-run -- app/dev/page-switch-check.sh              # the demo as it is
+scripts/headless-run -- app/dev/page-switch-check.sh --times 20   # every booking, receipt, invoice … 20 times
 ```
+
+CI runs it with `--times 20` and wider limits (job `responsive`), because a list that is built in one go
+shows only with the books of years. Measured that way on 2026-12-30 (5,860 bookings, 220 contacts, 420 invoices,
+260 receipts), the longest stall after opening a page:
+
+| Page | Lists built in one go (ms) | In portions (ms) |
+|------|---------------------------:|-----------------:|
+| Kontakte | 567 (three times in a row) | 137 |
+| Rechnungen | 217 | 149 |
+| Beleg-Eingang | 220 | 142 |
+| Auswertungen | 323 | < 100 |
+
+So a list that grows with the years goes through `GroupRows.fillFrom` or `LongList` (`views/long-list.ts`): the
+first 25 rows at once, the rest while the main loop has nothing else to do. The figures of a page are
+calculated in the read worker and never stop the window, however long they take.
 
 ### Measured demo-data timings on `origin/main`
 

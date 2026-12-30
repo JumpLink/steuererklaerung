@@ -298,6 +298,7 @@ jobs:
           RESPONSIVE_OUT: ${{ github.workspace }}/responsive-shots
         # The page-switch limits are wider than on a desktop: a runner is slow and draws in software. They
         # still catch blocking work on the UI thread.
+        # --times 20: the books of years. A list that is built in one go only shows there.
         # mutter, not Xvfb: without a compositor X11 GTK reserves the CSD shadow margin, so the content
         # is ~10 px narrower than the window and 481 px would land in the phone layout.
         run: |
@@ -313,7 +314,7 @@ jobs:
             DE=$!
             bash dev/responsive-check.sh; EN=$?
             wait $DE; DE=$?; echo "── German"; cat "$RUNNER_TEMP/de.log"
-            [ $EN = 0 ] && [ $DE = 0 ] && bash dev/page-switch-check.sh --stall-ms 1000 --cold-stall-ms 5000 --cold-ready-ms 10000'
+            [ $EN = 0 ] && [ $DE = 0 ] && bash dev/page-switch-check.sh --times 20 --stall-ms 1000 --cold-stall-ms 5000 --cold-ready-ms 20000'
 
       - name: Upload the screenshots
         if: always()

@@ -199,19 +199,18 @@ export class BhInvoicesOverviewView extends Adw.Bin {
 
     /** Every invoice stands in the one group that says what to do about it. */
     private fillIssued(invoices: OverviewInvoice[], since: string): void {
-        const rows = (of: (i: OverviewInvoice) => boolean): Gtk.Widget[] =>
-            invoices.filter(of).map((i) => this.invoiceRow(i));
-        const neverSent = rows((i) => i.neverSent);
-        const presumablyPaid = rows((i) => i.payment === 'presumably_paid');
-        const open = rows((i) => !i.neverSent && (i.payment === 'open' || i.payment === 'overdue'));
-        const paid = rows((i) => i.payment === 'paid');
-        this.neverSent.fill(neverSent);
+        const row = (i: OverviewInvoice): Gtk.Widget => this.invoiceRow(i);
+        const neverSent = invoices.filter((i) => i.neverSent);
+        const presumablyPaid = invoices.filter((i) => i.payment === 'presumably_paid');
+        const open = invoices.filter((i) => !i.neverSent && (i.payment === 'open' || i.payment === 'overdue'));
+        const paid = invoices.filter((i) => i.payment === 'paid');
+        this.neverSent.fillFrom(neverSent, row);
         this._never_sent.set_visible(neverSent.length > 0);
-        this.presumablyPaid.fill(presumablyPaid);
+        this.presumablyPaid.fillFrom(presumablyPaid, row);
         this._presumably_paid.set_visible(presumablyPaid.length > 0);
-        this.issued.fill(open);
+        this.issued.fillFrom(open, row);
         this._none_open.set_visible(open.length === 0);
-        this.paid.fill(paid);
+        this.paid.fillFrom(paid, row);
         this._paid.set_visible(paid.length > 0);
         // markup-ok: a count and a date only
         this._paid.set_subtitle(

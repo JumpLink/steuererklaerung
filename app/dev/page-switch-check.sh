@@ -6,7 +6,10 @@
 # than PAGE_SWITCH_WARM_MS (default 200) to show content, or when any mainloop stall in the measured
 # window exceeds PAGE_SWITCH_STALL_MS (default 200).
 #
-#   scripts/headless-run -- app/dev/page-switch-check.sh [--warm-ms N] [--stall-ms N]
+#   scripts/headless-run -- app/dev/page-switch-check.sh [--warm-ms N] [--stall-ms N] [--times N]
+#
+# PAGE_SWITCH_LOG=<file> keeps the app's output.
+# --times 20 measures with the books of years: every booking, receipt and invoice 20 times (big-demo.js).
 #
 # Demo data only (STEUER_DEMO=1) and throw-away XDG dirs — no real manifest, no fints-data,
 # no transactions-data. The checked-in app/demo is copied first; the copy is written while running.
@@ -23,12 +26,14 @@ STALL_LIMIT="${PAGE_SWITCH_STALL_MS:-200}"
 # Reserve 1.5x, rounded up to the next 100 ms.
 COLD_READY_LIMIT="${PAGE_SWITCH_COLD_READY_MS:-1100}"
 COLD_STALL_LIMIT="${PAGE_SWITCH_COLD_STALL_MS:-900}"
+TIMES=1
 while [ $# -gt 0 ]; do
   case "$1" in
     --warm-ms) WARM_LIMIT="${2:?--warm-ms needs a number}"; shift 2 ;;
     --stall-ms) STALL_LIMIT="${2:?--stall-ms needs a number}"; shift 2 ;;
     --cold-ready-ms) COLD_READY_LIMIT="${2:?--cold-ready-ms needs a number}"; shift 2 ;;
     --cold-stall-ms) COLD_STALL_LIMIT="${2:?--cold-stall-ms needs a number}"; shift 2 ;;
+    --times) TIMES="${2:?--times needs a number}"; shift 2 ;;
     *) echo "unknown option: $1" >&2; exit 2 ;;
   esac
 done
@@ -46,9 +51,15 @@ APP_ID="eu.jumplink.Steuererklaerung.PageSwitch$$"
 OBJ="/$(printf '%s' "$APP_ID" | tr . /)/devtools"
 cp -r "$APP/demo" "$TMP/demo"
 rm -f "$TMP/demo"/ledger.db*
+if [ "$TIMES" -gt 1 ]; then
+  STEUER_DEMO=1 STEUER_DEMO_DIR="$TMP/demo" XDG_DATA_HOME="$TMP/xdg/data" XDG_CONFIG_HOME="$TMP/xdg/config" \
+    "$GJSIFY" run "$APP/dist/app/steuer-app.gjs.mjs" seed_demo >"$TMP/seed.log" 2>&1 || { tail -5 "$TMP/seed.log"; exit 2; }
+  node "$HERE/big-demo.js" "$TMP/demo" "$TIMES"
+fi
 
 APP_PID=""
 cleanup() {
+  [ -n "${PAGE_SWITCH_LOG:-}" ] && cp "$LOG" "$PAGE_SWITCH_LOG"
   [ -n "$APP_PID" ] && { kill -- -"$APP_PID" 2>/dev/null || kill "$APP_PID" 2>/dev/null || true; }
   rm -rf "$TMP"
   return 0
@@ -77,6 +88,8 @@ settle() {
   done
 }
 
+# The first page may be calculated for seconds without a word in the log.
+for _ in $(seq 300); do grep -aq '→ ready' "$LOG" && break; sleep 0.1; done
 settle 2 90
 START_LINES="$(wc -l <"$LOG")"
 
@@ -102,6 +115,11 @@ measure() {
     FAIL=1
     return 0
   fi
+  # The data may take longer than the quiet second below: wait for the page itself first, or its times
+  # would be counted for the next one.
+  local t=0
+  [ "$view" = settings ] && t=150 # it shows no times
+  while [ "$t" -lt 150 ] && ! tail -n +"$((before + 1))" "$LOG" | grep -aq '→ ready'; do sleep 0.1; t=$((t + 1)); done
   settle 1 60
   local chunk="$(tail -n +"$((before + 1))" "$LOG")"
   local ready warm visible stall note=""

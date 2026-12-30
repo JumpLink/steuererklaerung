@@ -309,8 +309,9 @@ export class BhDokumenteView extends Adw.Bin {
                 : fmt(_('{total} total'), { total: docs.length }),
         );
         this._nothing_yet.set_visible(shown.length === 0);
-        this.list.fill(
-            shown.map((d) => new BhDokumentRow(d, d.dms === 'builtin' ? () => this.onEditDocument(d) : null)),
+        this.list.fillFrom(
+            shown,
+            (d) => new BhDokumentRow(d, d.dms === 'builtin' ? () => this.onEditDocument(d) : null),
         );
         if (shown.length === 0) return;
 

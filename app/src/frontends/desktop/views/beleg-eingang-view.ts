@@ -35,6 +35,7 @@ import { BhBelegEingangRow } from './beleg-eingang-row.ts';
 import Template from './beleg-eingang-view.blp?template';
 import { BhBuchungTrefferRow } from './buchung-treffer-row.ts';
 import { errorDialog } from './dialogs.ts';
+import { LongList } from './long-list.ts';
 import { GroupRows, LoadToken, loadIntoStack, markup } from './util.ts';
 
 /** What the search for bookings gave: bookings, or why it failed. */
@@ -118,6 +119,7 @@ export class BhBelegEingangView extends Adw.Bin {
     private categories: string[] = [];
     private currentId: string | null = null;
     private readonly listRows = new Map<string, BhBelegEingangRow>();
+    private readonly queue = new LongList();
     /** Confirmed since the last load, with what it takes to undo that. */
     private readonly done = new Map<string, BelegConfirmUndo>();
     private readonly searches = new Map<string, Search>();
@@ -199,11 +201,16 @@ export class BhBelegEingangView extends Adw.Bin {
         this.fillWith(() => {
             this._list_box.remove_all();
             this.listRows.clear();
-            for (const doc of this.docs) {
-                const row = new BhBelegEingangRow(doc);
-                this.listRows.set(doc.id, row);
-                this._list_box.append(row);
-            }
+            this.queue.fill(
+                this.docs,
+                (doc) => {
+                    const row = new BhBelegEingangRow(doc);
+                    row.confirmed = this.done.has(doc.id);
+                    this.listRows.set(doc.id, row);
+                    return row;
+                },
+                (rows) => rows.forEach((row) => this._list_box.append(row)),
+            );
         });
     }
 
