@@ -292,7 +292,7 @@ export function proposePrefilled(
  * The proposals a person picked, as the change of the year they are saved with. A year needs its gross wages,
  * so without an entry they have to be among the picked ones.
  */
-export function patchFromProposals(
+export function valuesFromProposals(
     proposals: readonly PrefilledProposal[],
     year: EstJahr | undefined,
 ): Partial<EstJahr> {

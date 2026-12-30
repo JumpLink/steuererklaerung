@@ -2,7 +2,7 @@
 import { describe, expect, it } from '@gjsify/unit';
 
 import type { EstJahr } from '../../../src/core/config/schema/est.ts';
-import { patchFromProposals, proposePrefilled, viewReceipt } from '../../../src/core/elster/prefilled-receipt.ts';
+import { valuesFromProposals, proposePrefilled, viewReceipt } from '../../../src/core/elster/prefilled-receipt.ts';
 import {
     buildReceiptPickup,
     buildReceiptQuery,
@@ -145,7 +145,7 @@ export default async () => {
             // What the person entered about a repayment stays when nobody reported one.
             const entered = year({ lohnersatz: { erhalten: 0, zurueckgezahlt: 80 } });
             const { proposals } = proposePrefilled([{ kind: 'VaSt_LErsL', xml: benefits('3600.00') }], entered);
-            expect(patchFromProposals(proposals, entered)).toStrictEqual({
+            expect(valuesFromProposals(proposals, entered)).toStrictEqual({
                 lohnersatz: { erhalten: 3600, zurueckgezahlt: 80 },
             });
         });
@@ -153,12 +153,12 @@ export default async () => {
         await it('writes only what was picked', async () => {
             const { proposals } = proposePrefilled([wages()], undefined);
             const picked = proposals.filter((p) => ['lohnsteuer', 'kv_basis'].includes(p.field));
-            expect(patchFromProposals(picked, year())).toStrictEqual({
+            expect(valuesFromProposals(picked, year())).toStrictEqual({
                 lohnsteuer: 6100,
                 vorsorge: { kv_basis: 3591 },
             });
             // A year without its gross wages cannot be kept.
-            expect(() => patchFromProposals(picked, undefined)).toThrow('gross wages');
+            expect(() => valuesFromProposals(picked, undefined)).toThrow('gross wages');
         });
     });
 };

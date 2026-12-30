@@ -13,7 +13,7 @@ import { runAction } from '../../../core/commands/catalog/run.ts';
 import { mayRun } from '../../../core/config/abilities.ts';
 import { prefilledFieldLabel } from '../../../core/elster/prefilled-label.ts';
 import {
-    patchFromProposals,
+    valuesFromProposals,
     type PrefilledProposal,
     type ReceiptView,
 } from '../../../core/elster/prefilled-receipt.ts';
@@ -203,7 +203,7 @@ export class BhGemeldeteDatenDialog extends Adw.Dialog {
 
     private async _onTake(): Promise<void> {
         await this.run(_('Could not save'), async () => {
-            this.take(patchFromProposals(this.chosen, this.view.entered ?? undefined));
+            this.take(valuesFromProposals(this.chosen, this.view.entered ?? undefined));
             this.close();
         });
     }
