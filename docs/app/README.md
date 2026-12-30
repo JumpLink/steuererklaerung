@@ -91,6 +91,9 @@ Aussehen ändern (Farbe, Graustufen, Schwarz-Weiß, wie fotografiert). Das alles
 ohne KI-Anbieter und ohne Netz; der gelesene Text dient der Suche und den Dokumentregeln. Bei einer
 Paperless-Entität gehen Scans und hinzugefügte Belege in den Posteingang von Paperless.
 
+Nennt der Text eines Belegs den Gesamtbetrag oder das Datum eindeutig, bietet **Beleg bearbeiten** beides zum
+Übernehmen an, mit der Zeile, aus der es stammt, und ohne KI. Ist der Text nicht eindeutig, gibt es keinen Vorschlag.
+
 Die Seiten kommen aus drei Quellen, auch gemischt in einem Beleg:
 
 - **Foto aufnehmen** nimmt die Webcam oder die Kamera eines Linux-Telefons. Der Desktop fragt beim ersten
