@@ -23,7 +23,7 @@
     "@gjsify/native-secret-store-bridge@^0.66.8",
     "@gjsify/native-sqlite-bridge@^0.66.8",
     "@gjsify/net@^0.66.8",
-    "@gjsify/node-gi@^0.66.7",
+    "@gjsify/node-gi@^0.66.8",
     "@gjsify/node-globals@^0.66.8",
     "@gjsify/os@^0.66.8",
     "@gjsify/path@^0.66.8",
@@ -2300,9 +2300,9 @@
       }
     },
     "node_modules/@gjsify/node-gi": {
-      "version": "0.66.7",
-      "resolved": "https://registry.npmjs.org/@gjsify/node-gi/-/node-gi-0.66.7.tgz",
-      "integrity": "sha512-T5WsvA4cqxLh6KCYTFw4or4SbdlZT/0qVXEbohi5s3WYBbSjf1hca3JGZo1HoX6iOtxDLtREuKoh4XaIqNC24g==",
+      "version": "0.66.8",
+      "resolved": "https://registry.npmjs.org/@gjsify/node-gi/-/node-gi-0.66.8.tgz",
+      "integrity": "sha512-t/tsiBCtrGKsNX61yrra4mGYJLcObjOgpPxR9/sygnLIKySN3JGaz2k6eF1nbRdQOk/uQaqCGxNqiRBLQwG0+A==",
       "dependencies": {
         "node-addon-api": "^8.0.0"
       }
