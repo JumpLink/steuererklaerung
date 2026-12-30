@@ -10,7 +10,7 @@
 export const SETUP_HINT = 'Run "steuer setup_paperless_fields" to create and register IDs.';
 
 /**
- * Error from an external API (Qonto, Paperless, Scaleway).
+ * Error from an external API (Qonto, Paperless).
  */
 export class ApiError extends Error {
   readonly name: string = 'ApiError';

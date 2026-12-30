@@ -5,7 +5,7 @@
   "author": "Pascal Garber",
   "private": true,
   "type": "module",
-  "description": "Document-management abstraction for steuererklaerung: the back-end-agnostic DmsProvider (built-in DMS + Paperless-ngx), the AI receipt extraction (\"KI statt OCR\"), and the store↔document reconciliation read-path. Shared by the CLI/web and the future native GNOME app. Pure TypeScript, runs on Node + GJS via gjsify.",
+  "description": "Document-management abstraction for steuererklaerung: the back-end-agnostic DmsProvider (built-in DMS + Paperless-ngx), taking in what an AI read out of a receipt, and the store↔document reconciliation read-path. Shared by the CLI/web and the future native GNOME app. Pure TypeScript, runs on Node + GJS via gjsify.",
   "exports": {
     ".": "./src/index.ts"
   },
@@ -16,7 +16,6 @@
     "src"
   ],
   "dependencies": {
-    "@anthropic-ai/claude-agent-sdk": "^0.3.296",
     "@steuererklaerung/paperless": "*",
     "@steuererklaerung/shared": "*",
     "@steuererklaerung/store": "*",

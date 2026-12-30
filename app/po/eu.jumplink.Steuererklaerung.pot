@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eu.jumplink.Steuererklaerung\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/steuererklaerung/issues\n"
-"POT-Creation-Date: 2026-12-30 02:06+0100\n"
+"POT-Creation-Date: 2026-12-30 02:26+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -29,7 +29,7 @@ msgstr ""
 msgid "The page could not be saved as a picture."
 msgstr ""
 
-#: src/core/actions/assistant/engine-status.ts:111
+#: src/core/actions/assistant/engine-status.ts:87
 msgid "The AI answered after {seconds} seconds: “{text}”"
 msgstr ""
 
@@ -714,29 +714,29 @@ msgstr ""
 msgid "no configuration"
 msgstr ""
 
-#: src/core/actions/contracts-extract.ts:133
+#: src/core/actions/contracts-extract.ts:127
 msgid "The document states none of the contract fields — enter them by hand."
 msgstr ""
 
-#: src/core/actions/contracts-extract.ts:151
+#: src/core/actions/contracts-extract.ts:145
 msgid "No document given."
 msgstr ""
 
-#: src/core/actions/contracts-extract.ts:156
+#: src/core/actions/contracts-extract.ts:150
 msgid ""
 "This document belongs to a different document store than the contract — "
 "nothing was read."
 msgstr ""
 
-#: src/core/actions/contracts-extract.ts:189
+#: src/core/actions/contracts-extract.ts:183
 msgid "Without a contract the workspace entity is needed to find the document."
 msgstr ""
 
-#: src/core/actions/contracts-extract.ts:199
+#: src/core/actions/contracts-extract.ts:193
 msgid "The document has no readable text — enter the contract data by hand."
 msgstr ""
 
-#: src/core/actions/contracts-extract.ts:222
+#: src/core/actions/contracts-extract.ts:216
 msgid ""
 "Only the beginning of the document was read — check the fields against the "
 "original."
@@ -2192,6 +2192,16 @@ msgstr ""
 
 #: src/core/actions/qonto.ts:317
 msgid "“{entity}” does not bill through Qonto."
+msgstr ""
+
+#: src/core/actions/read-receipt.ts:61
+msgid "The document no longer exists."
+msgstr ""
+
+#: src/core/actions/read-receipt.ts:64
+msgid ""
+"This receipt has no text to read. Take it in with the scanner, which reads "
+"the text."
 msgstr ""
 
 #: src/core/actions/receipt-delete.ts:27
@@ -3850,7 +3860,7 @@ msgstr ""
 #: src/frontends/desktop/views/setup-assistant.blp:207
 #: src/frontends/desktop/views/setup-assistant.blp:410
 #: src/frontends/desktop/views/setup-assistant.ts:67
-#: src/frontends/desktop/window.ts:963 src/frontends/desktop/window.ts:993
+#: src/frontends/desktop/window.ts:946 src/frontends/desktop/window.ts:976
 msgid "Private"
 msgstr ""
 
@@ -5543,113 +5553,6 @@ msgid ""
 "it, and report what goes wrong."
 msgstr ""
 
-#. TRANSLATORS: Title of the AI assistant side panel
-#. TRANSLATORS: Title of the side panel that holds the AI assistant
-#. TRANSLATORS: Tooltip on the button revealing the AI assistant side panel
-#: src/frontends/desktop/assistent-panel.blp:30
-#: src/frontends/desktop/lotsman-panel.blp:28
-#: src/frontends/desktop/views/einstellungen/assistent-group.blp:5
-#: src/frontends/desktop/views/tab-hub.ts:210
-#: src/frontends/desktop/window.blp:248
-msgid "Assistant"
-msgstr ""
-
-#. TRANSLATORS: Tooltip on the button that hides the assistant panel
-#: src/frontends/desktop/assistent-panel.blp:40
-#: src/frontends/desktop/lotsman-panel.blp:56
-#: src/frontends/desktop/views/beleg-upload.ts:192
-#: src/frontends/desktop/views/verbindungen-geprueft-dialog.blp:6
-#: src/frontends/desktop/widgets/ai-job-dialog.blp:115
-#: src/frontends/desktop/window.blp:296
-msgid "Close"
-msgstr ""
-
-#. TRANSLATORS: Placeholder in the assistant's question field
-#: src/frontends/desktop/assistent-panel.blp:108
-msgid "Question about your figures …"
-msgstr ""
-
-#. TRANSLATORS: Tooltip on the button that sends the question
-#: src/frontends/desktop/assistent-panel.blp:117
-#: src/frontends/desktop/bank-frage-dialog.blp:10
-#: src/frontends/desktop/views/rechnung-versand-dialog.ts:329
-msgid "Send"
-msgstr ""
-
-#. TRANSLATORS: Standing note under the assistant's input, stating its limits
-#: src/frontends/desktop/assistent-panel.blp:127
-msgid "Sees aggregated figures only — not tax advice."
-msgstr ""
-
-#: src/frontends/desktop/assistent-panel.ts:37
-msgid "What were my biggest expenses?"
-msgstr ""
-
-#: src/frontends/desktop/assistent-panel.ts:38
-msgid "Which transactions have no receipt yet?"
-msgstr ""
-
-#: src/frontends/desktop/assistent-panel.ts:39
-msgid "How much VAT do I have to pay?"
-msgstr ""
-
-#: src/frontends/desktop/assistent-panel.ts:40
-msgid "Help me with the Entlastungsbetrag (single-parent allowance)."
-msgstr ""
-
-#: src/frontends/desktop/assistent-panel.ts:41
-msgid "I had childcare costs for my child."
-msgstr ""
-
-#: src/frontends/desktop/assistent-panel.ts:42
-msgid "I paid back Elterngeld (parental allowance)."
-msgstr ""
-
-#: src/frontends/desktop/assistent-panel.ts:96
-#, javascript-format
-msgid "Context: %s"
-msgstr ""
-
-#: src/frontends/desktop/assistent-panel.ts:110
-msgid ""
-"Ask me about your figures — or get help entering tax matters. For example:"
-msgstr ""
-
-#: src/frontends/desktop/assistent-panel.ts:111
-msgid "Ask me something about your figures. For example:"
-msgstr ""
-
-#: src/frontends/desktop/assistent-panel.ts:175
-msgid "Assistant is typing …"
-msgstr ""
-
-#: src/frontends/desktop/assistent-panel.ts:193
-msgid "I was a single parent with my son from November on."
-msgstr ""
-
-#: src/frontends/desktop/assistent-panel.ts:196
-msgid ""
-"Understood. Then you are entitled to the Entlastungsbetrag für "
-"Alleinerziehende (§24b) pro rata for November and December. Here is my "
-"suggestion to apply:"
-msgstr ""
-
-#: src/frontends/desktop/assistent-vorschlag.blp:48
-#: src/frontends/desktop/views/buchung-detail-inhalt.blp:96
-#: src/frontends/desktop/views/einstellungen/anschreiben-row.blp:32
-#: src/frontends/desktop/views/einstellungen/mail-vorlage-dialog.blp:89
-#: src/frontends/desktop/views/steuer-thema-group.blp:23
-msgid "Apply"
-msgstr ""
-
-#: src/frontends/desktop/assistent-vorschlag.ts:36
-msgid "Suggestion · {title}"
-msgstr ""
-
-#: src/frontends/desktop/assistent-vorschlag.ts:45
-msgid "Applied ✓"
-msgstr ""
-
 #: src/frontends/desktop/bank-frage-dialog.blp:9
 #: src/frontends/desktop/lotsman-panel.ts:192
 #: src/frontends/desktop/views/absenden-dialog.blp:18
@@ -5665,8 +5568,13 @@ msgstr ""
 #: src/frontends/desktop/views/serie-korrigieren-dialog.blp:11
 #: src/frontends/desktop/views/vertrag-vorschlag-dialog.blp:48
 #: src/frontends/desktop/widgets/ai-job-dialog.blp:60
-#: src/frontends/desktop/window.ts:358
+#: src/frontends/desktop/window.ts:353
 msgid "Cancel"
+msgstr ""
+
+#: src/frontends/desktop/bank-frage-dialog.blp:10
+#: src/frontends/desktop/views/rechnung-versand-dialog.ts:329
+msgid "Send"
 msgstr ""
 
 #: src/frontends/desktop/bank-frage-dialog.ts:41
@@ -6136,6 +6044,15 @@ msgctxt "language code"
 msgid "en"
 msgstr ""
 
+#. TRANSLATORS: Title of the side panel that holds the AI assistant
+#. TRANSLATORS: Tooltip on the button revealing the AI assistant side panel
+#: src/frontends/desktop/lotsman-panel.blp:28
+#: src/frontends/desktop/views/einstellungen/assistent-group.blp:5
+#: src/frontends/desktop/views/tab-hub.ts:210
+#: src/frontends/desktop/window.blp:248
+msgid "Assistant"
+msgstr ""
+
 #. TRANSLATORS: Tooltip on the button that starts a new conversation with the assistant
 #: src/frontends/desktop/lotsman-panel.blp:39
 #: src/frontends/desktop/lotsman-panel.blp:68
@@ -6145,6 +6062,15 @@ msgstr ""
 #. TRANSLATORS: Tooltip on the menu button of the assistant panel
 #: src/frontends/desktop/lotsman-panel.blp:48
 msgid "Assistant menu"
+msgstr ""
+
+#. TRANSLATORS: Tooltip on the button that hides the assistant panel
+#: src/frontends/desktop/lotsman-panel.blp:56
+#: src/frontends/desktop/views/beleg-upload.ts:192
+#: src/frontends/desktop/views/verbindungen-geprueft-dialog.blp:6
+#: src/frontends/desktop/widgets/ai-job-dialog.blp:115
+#: src/frontends/desktop/window.blp:296
+msgid "Close"
 msgstr ""
 
 #: src/frontends/desktop/lotsman-panel.blp:67
@@ -6385,39 +6311,39 @@ msgctxt "shortcuts group"
 msgid "Navigation"
 msgstr ""
 
-#: src/frontends/desktop/sync-controller.ts:39
+#: src/frontends/desktop/sync-controller.ts:38
 msgid "Qonto invoices"
 msgstr ""
 
-#: src/frontends/desktop/sync-controller.ts:41
+#: src/frontends/desktop/sync-controller.ts:40
 msgid "Qonto transactions"
 msgstr ""
 
-#: src/frontends/desktop/sync-controller.ts:141
+#: src/frontends/desktop/sync-controller.ts:139
 msgid "Sync: {failures}"
 msgstr ""
 
-#: src/frontends/desktop/sync-controller.ts:147
+#: src/frontends/desktop/sync-controller.ts:145
 msgid "Nothing to sync"
 msgstr ""
 
-#: src/frontends/desktop/sync-controller.ts:147
+#: src/frontends/desktop/sync-controller.ts:145
 msgid "Sync complete"
 msgstr ""
 
-#: src/frontends/desktop/sync-controller.ts:165
+#: src/frontends/desktop/sync-controller.ts:163
 msgid "Syncing: {source} …"
 msgstr ""
 
-#: src/frontends/desktop/sync-controller.ts:174
+#: src/frontends/desktop/sync-controller.ts:172
 msgid "Last sync {when}"
 msgstr ""
 
-#: src/frontends/desktop/sync-controller.ts:175
+#: src/frontends/desktop/sync-controller.ts:173
 msgid "Not synced yet"
 msgstr ""
 
-#: src/frontends/desktop/sync-controller.ts:178
+#: src/frontends/desktop/sync-controller.ts:176
 msgid "Error: {source} — {message}"
 msgstr ""
 
@@ -8043,7 +7969,7 @@ msgstr ""
 
 #: src/frontends/desktop/views/beleg-scan-dialog.ts:332
 #: src/frontends/desktop/views/einstellungen/aenderung-row.blp:10
-#: src/frontends/desktop/views/einstellungen/geraete-group.ts:205
+#: src/frontends/desktop/views/einstellungen/geraete-group.ts:206
 #: src/frontends/desktop/views/rechnung-versand-dialog.ts:243
 msgid "Discard"
 msgstr ""
@@ -8116,6 +8042,13 @@ msgstr ""
 
 #: src/frontends/desktop/views/buchung-detail-inhalt.blp:73
 msgid "no receipt linked"
+msgstr ""
+
+#: src/frontends/desktop/views/buchung-detail-inhalt.blp:96
+#: src/frontends/desktop/views/einstellungen/anschreiben-row.blp:32
+#: src/frontends/desktop/views/einstellungen/mail-vorlage-dialog.blp:89
+#: src/frontends/desktop/views/steuer-thema-group.blp:23
+msgid "Apply"
 msgstr ""
 
 #: src/frontends/desktop/views/buchung-detail-inhalt.blp:108
@@ -8640,7 +8573,7 @@ msgstr ""
 
 #: src/frontends/desktop/views/einstellungen/allgemein-group.ts:67
 #: src/frontends/desktop/views/welcome.blp:252
-#: src/frontends/desktop/window.ts:894
+#: src/frontends/desktop/window.ts:877
 msgid "Use my own data"
 msgstr ""
 
@@ -9248,7 +9181,7 @@ msgid "Realteilung: the book value carries over, no cessation gain"
 msgstr ""
 
 #: src/frontends/desktop/views/einstellungen/geraete-group.blp:5
-#: src/frontends/desktop/window.ts:882
+#: src/frontends/desktop/window.ts:865
 msgid "Devices"
 msgstr ""
 
@@ -9263,7 +9196,7 @@ msgid "The devices could not be read"
 msgstr ""
 
 #: src/frontends/desktop/views/einstellungen/geraete-group.blp:29
-#: src/frontends/desktop/views/einstellungen/geraete-group.ts:164
+#: src/frontends/desktop/views/einstellungen/geraete-group.ts:165
 msgid "Shared folder"
 msgstr ""
 
@@ -9272,7 +9205,7 @@ msgid "Use no shared folder"
 msgstr ""
 
 #: src/frontends/desktop/views/einstellungen/geraete-group.blp:51
-#: src/frontends/desktop/views/einstellungen/geraete-group.ts:161
+#: src/frontends/desktop/views/einstellungen/geraete-group.ts:162
 #: src/frontends/desktop/views/einstellungen/sicherung-group.blp:42
 msgid "Choose folder"
 msgstr ""
@@ -9289,34 +9222,34 @@ msgstr ""
 msgid "Make this the main device …"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/geraete-group.ts:131
+#: src/frontends/desktop/views/einstellungen/geraete-group.ts:132
 msgid ""
 "From now on your data is changed on this device. {device} stops as soon as "
 "the two meet. What was changed there and has not arrived here is not "
 "included."
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/geraete-group.ts:135
+#: src/frontends/desktop/views/einstellungen/geraete-group.ts:136
 msgid "From now on your data is changed on this device."
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/geraete-group.ts:137
+#: src/frontends/desktop/views/einstellungen/geraete-group.ts:138
 msgid "Make this the main device?"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/geraete-group.ts:139
+#: src/frontends/desktop/views/einstellungen/geraete-group.ts:140
 msgid "Make main device"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/geraete-group.ts:141
+#: src/frontends/desktop/views/einstellungen/geraete-group.ts:142
 msgid "This is the main device now"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/geraete-group.ts:157
+#: src/frontends/desktop/views/einstellungen/geraete-group.ts:158
 msgid "Use a shared folder?"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/geraete-group.ts:159
+#: src/frontends/desktop/views/einstellungen/geraete-group.ts:160
 msgid ""
 "With a folder that all your devices see, for example from Nextcloud, "
 "Syncthing or a USB stick, they exchange the data even when they are never on "
@@ -9324,62 +9257,62 @@ msgid ""
 "device; after that they have to connect directly once."
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/geraete-group.ts:174
-#: src/frontends/desktop/views/einstellungen/geraete-group.ts:240
+#: src/frontends/desktop/views/einstellungen/geraete-group.ts:175
+#: src/frontends/desktop/views/einstellungen/geraete-group.ts:241
 #: src/frontends/desktop/views/einstellungen-view.ts:359
 #: src/frontends/desktop/views/filing-event-dialog.ts:121
 msgid "Saved"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/geraete-group.ts:179
+#: src/frontends/desktop/views/einstellungen/geraete-group.ts:180
 msgid "The folder is no longer used. What lies there stays."
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/geraete-group.ts:191
+#: src/frontends/desktop/views/einstellungen/geraete-group.ts:192
 msgid "Changes that were not taken"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/geraete-group.ts:191
+#: src/frontends/desktop/views/einstellungen/geraete-group.ts:192
 msgid "Changes on their way"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/geraete-group.ts:192
+#: src/frontends/desktop/views/einstellungen/geraete-group.ts:193
 msgid "{n} change"
 msgid_plural "{n} changes"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/frontends/desktop/views/einstellungen/geraete-group.ts:201
+#: src/frontends/desktop/views/einstellungen/geraete-group.ts:202
 msgid "Discard this change?"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/geraete-group.ts:202
+#: src/frontends/desktop/views/einstellungen/geraete-group.ts:203
 msgid "{change} is dropped, together with waiting changes that build on it."
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/geraete-group.ts:208
+#: src/frontends/desktop/views/einstellungen/geraete-group.ts:209
 msgid "Discarded"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/geraete-group.ts:254
+#: src/frontends/desktop/views/einstellungen/geraete-group.ts:255
 msgid "Revoke {device}?"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/geraete-group.ts:255
+#: src/frontends/desktop/views/einstellungen/geraete-group.ts:256
 msgid ""
 "It is no longer let in until you pair it again. It keeps the data it already "
 "has."
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/geraete-group.ts:256
+#: src/frontends/desktop/views/einstellungen/geraete-group.ts:257
 msgid "Revoke"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/geraete-group.ts:259
+#: src/frontends/desktop/views/einstellungen/geraete-group.ts:260
 msgid "Revoked"
 msgstr ""
 
-#: src/frontends/desktop/views/einstellungen/geraete-group.ts:275
+#: src/frontends/desktop/views/einstellungen/geraete-group.ts:276
 #: src/frontends/desktop/views/pairing-join-dialog.ts:35
 msgid "That did not work"
 msgstr ""
@@ -12010,13 +11943,13 @@ msgid "Active connections"
 msgstr ""
 
 #: src/frontends/desktop/views/konten-view.blp:97
-#: src/frontends/desktop/views/konten-view.ts:80
+#: src/frontends/desktop/views/konten-view.ts:79
 msgid "Check connections"
 msgstr ""
 
 #: src/frontends/desktop/views/konten-view.blp:116
 #: src/frontends/desktop/views/konten-view.blp:133
-#: src/frontends/desktop/views/konten-view.ts:78
+#: src/frontends/desktop/views/konten-view.ts:77
 #: src/frontends/desktop/views/konto-hinzufuegen-dialog.blp:6
 #: src/frontends/desktop/views/konto-hinzufuegen-dialog.blp:12
 #: src/frontends/desktop/views/konto-zuordnen-page.blp:69
@@ -12033,40 +11966,40 @@ msgid ""
 "FinTS — then the app calculates from your transactions."
 msgstr ""
 
-#: src/frontends/desktop/views/konten-view.ts:94
+#: src/frontends/desktop/views/konten-view.ts:93
 #: src/frontends/desktop/views/vertraege-view.ts:235
 msgid "Accounts could not be loaded"
 msgstr ""
 
-#: src/frontends/desktop/views/konten-view.ts:109
+#: src/frontends/desktop/views/konten-view.ts:108
 msgid "{total} account · {live} live"
 msgid_plural "{total} accounts · {live} live"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/frontends/desktop/views/konten-view.ts:134
+#: src/frontends/desktop/views/konten-view.ts:133
 msgid "Accounts could not be reloaded: {error}"
 msgstr ""
 
-#: src/frontends/desktop/views/konten-view.ts:158
+#: src/frontends/desktop/views/konten-view.ts:157
 msgid "Check failed: {error}"
 msgstr ""
 
-#: src/frontends/desktop/views/konten-view.ts:194
+#: src/frontends/desktop/views/konten-view.ts:192
 msgid "Sync failed: {error}"
 msgstr ""
 
-#: src/frontends/desktop/views/konten-view.ts:212
+#: src/frontends/desktop/views/konten-view.ts:210
 msgid "Disconnected · {n} transaction deleted"
 msgid_plural "Disconnected · {n} transactions deleted"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/frontends/desktop/views/konten-view.ts:218
+#: src/frontends/desktop/views/konten-view.ts:216
 msgid "Sync stopped — data kept"
 msgstr ""
 
-#: src/frontends/desktop/views/konten-view.ts:222
+#: src/frontends/desktop/views/konten-view.ts:220
 msgid "Disconnect failed"
 msgstr ""
 
@@ -14237,7 +14170,7 @@ msgid "Several partners, separate assessment"
 msgstr ""
 
 #: src/frontends/desktop/views/setup-assistant.blp:300
-#: src/frontends/desktop/window.ts:963 src/frontends/desktop/window.ts:993
+#: src/frontends/desktop/window.ts:946 src/frontends/desktop/window.ts:976
 msgid "Business"
 msgstr ""
 
@@ -16761,56 +16694,56 @@ msgstr ""
 msgid "About Steuererklärung"
 msgstr ""
 
-#: src/frontends/desktop/window.ts:352
+#: src/frontends/desktop/window.ts:347
 msgid "Switch to the demo?"
 msgstr ""
 
-#: src/frontends/desktop/window.ts:352
+#: src/frontends/desktop/window.ts:347
 msgid "Switch to your own data?"
 msgstr ""
 
-#: src/frontends/desktop/window.ts:355
+#: src/frontends/desktop/window.ts:350
 msgid ""
 "The app restarts with fictional sample data. Your own data is not changed."
 msgstr ""
 
-#: src/frontends/desktop/window.ts:356
+#: src/frontends/desktop/window.ts:351
 msgid "The app restarts with your own data. The demo data stays separate."
 msgstr ""
 
-#: src/frontends/desktop/window.ts:359
+#: src/frontends/desktop/window.ts:354
 msgid "Restart"
 msgstr ""
 
-#: src/frontends/desktop/window.ts:373
+#: src/frontends/desktop/window.ts:368
 msgid "Please restart the app yourself to switch."
 msgstr ""
 
-#: src/frontends/desktop/window.ts:873
+#: src/frontends/desktop/window.ts:856
 msgid "Data could not be loaded completely: {error}"
 msgstr ""
 
-#: src/frontends/desktop/window.ts:891
+#: src/frontends/desktop/window.ts:874
 msgid "Demo data"
 msgstr ""
 
-#: src/frontends/desktop/window.ts:891
+#: src/frontends/desktop/window.ts:874
 msgid "Demo data – fictional examples, no real financial data"
 msgstr ""
 
-#: src/frontends/desktop/window.ts:894
+#: src/frontends/desktop/window.ts:877
 msgid "My data"
 msgstr ""
 
-#: src/frontends/desktop/window.ts:924
+#: src/frontends/desktop/window.ts:907
 msgid "Setup is not finished: no business or private tax return is set up yet."
 msgstr ""
 
-#: src/frontends/desktop/window.ts:925
+#: src/frontends/desktop/window.ts:908
 msgid "Setup is not finished: “{entity}” has no bank account yet."
 msgstr ""
 
-#: src/frontends/desktop/window.ts:1106
+#: src/frontends/desktop/window.ts:1089
 msgid ""
 "“{view}” — this view is being ported to native Adwaita widgets step by step. "
 "It is already available in the web interface (steuer web)."

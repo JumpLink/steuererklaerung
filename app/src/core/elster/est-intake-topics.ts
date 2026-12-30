@@ -159,35 +159,3 @@ export interface EstIntakeProposal {
     kindIdnr?: string;
     vorschau: IntakeVorschau;
 }
-
-/** Build a proposal (pure preview, NO write) for a topic + answers; null when the topic is unknown. */
-export function buildProposal(
-    topicId: string,
-    answers: Record<string, unknown>,
-    ctx: IntakeContext,
-): EstIntakeProposal | null {
-    const topic = intakeTopic(topicId);
-    if (!topic) return null;
-    return { topicId, titel: topic.titel, answers, kindIdnr: ctx.kindIdnr, vorschau: topic.vorschau(answers, ctx) };
-}
-
-/**
- * A compact, model-readable description of every topic and its questions (id · type · options ·
- * branching) — injected into the KI-Assistant's system prompt so it knows exactly which answer keys
- * `steuer_assistent_vorschlag` expects. Derived from the SAME descriptors the GUI renders, so the
- * assistant and the wizard never drift apart.
- */
-export function describeIntakeTopics(): string {
-    return intakeTopics()
-        .map((t) => {
-            const fragen = t.fragen
-                .map((q) => {
-                    const opt = q.optionen ? ` (Werte: ${q.optionen.map((o) => o.wert).join(' | ')})` : '';
-                    const gate = q.wennId ? ` [nur wenn ${q.wennId}=${JSON.stringify(q.wennWert)}]` : '';
-                    return `    · ${q.id} (${q.typ})${opt}${gate}: ${q.frage}`;
-                })
-                .join('\n');
-            return `• ${t.id} — ${t.titel}${t.proKind ? ' [kindIdnr nötig]' : ''}\n${fragen}`;
-        })
-        .join('\n');
-}

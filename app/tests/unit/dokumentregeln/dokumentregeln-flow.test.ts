@@ -7,8 +7,12 @@ import { describe, it, expect, beforeEach, afterEach } from '@gjsify/unit';
 import { mkdtempSync, rmSync, writeFileSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { BuiltinDmsProvider, applyExtraction } from '@steuererklaerung/dms';
+import { BuiltinDmsProvider } from '@steuererklaerung/dms';
+import { analyzeReceipt } from '../../../src/core/actions/read-receipt.ts';
 import { setLLMProviderOverride, type LLMProvider } from '../../../src/core/clients/llm/index.ts';
+import { emptyTelemetry } from '../../../src/core/clients/llm/types.ts';
+import { setAssistantOfferedOverride } from '../../../src/core/config/assistant-offered.ts';
+import { setAssistantEnabledOverride } from '../../../src/core/config/assistant-preference.ts';
 import {
     applyDokumentRegeln,
     loadDokumentRegeln,
@@ -171,26 +175,41 @@ export default async () => {
                 entityId: 'gbr',
             });
             expect(doc.ruleOrigin?.fields).toStrictEqual(['documentType', 'category']);
-            await applyExtraction(
-                dms,
-                doc.id,
-                {
-                    metadata: {
+            setAssistantOfferedOverride(true);
+            setAssistantEnabledOverride(true);
+            const seen: string[] = [];
+            setLLMProviderOverride({
+                name: 'fake',
+                model: 'fake',
+                complete: async ({ user }) => {
+                    seen.push(user);
+                    const answer = {
                         invoiceNumber: 'F-1',
-                        date: null,
                         correspondent: 'Funknetz Beispiel AG',
-                        net: 10,
                         gross: 11.9,
-                        vat: 1.9,
+                        net: '',
                         direction: 'incoming',
-                    },
-                    fullText: '',
+                    };
+                    return { text: JSON.stringify(answer), telemetry: emptyTelemetry() };
                 },
-                doc.ruleOrigin?.fields,
-            );
+            });
+            try {
+                const refused = await analyzeReceipt(dms, doc.id).then(
+                    () => '',
+                    (err: Error) => err.message,
+                );
+                expect(refused).toContain('no text to read');
+                await dms.setMetadata(doc.id, { ocrText: 'Funknetz Beispiel AG, F-1, 11,90 EUR', ocrSource: 'scan' });
+                await analyzeReceipt(dms, doc.id);
+            } finally {
+                setAssistantOfferedOverride(null);
+                setAssistantEnabledOverride(null);
+            }
+            expect(seen).toStrictEqual(['Funknetz Beispiel AG, F-1, 11,90 EUR']);
             const after = (await dms.get(doc.id))!;
             expect(after.correspondent).toBe('Funknetz Beispiel AG');
             expect(after.invoiceNumber).toBe('F-1');
+            expect(after.created).toBe(doc.created);
             expect(after.category).toBe('4921 Telefon/Internet');
             expect(after.documentType).toBe('Rechnung');
         });

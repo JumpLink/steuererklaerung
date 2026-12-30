@@ -94,7 +94,7 @@ the same gjsify/GJS stack and registers as its own MCP server. Nothing in this p
   lifetime. This was the actual cause of the original MCP "no output" hang;
   gjsify#509 makes `.on('data')` auto-resume upstream, after which the explicit
   `resume()` is just belt-and-suspenders.
-- `koffi`, `@anthropic-ai/claude-agent-sdk` are externalized; DOM-only globals are
+- `koffi` is externalized; DOM-only globals are
   excluded (`--exclude-globals` — auto-skipped upstream by gjsify#514); `qrcode`
   is lazy-loaded (its PNG renderer's `pngjs`/`sync-inflate` module init throws
   under gjs — addressed upstream by gjsify#508, which adds the missing `node:zlib`

@@ -10,8 +10,8 @@
  * agent that does not ask. The person's own agent may be the one that runs, so this is what keeps their
  * shell, files and servers out of it.
  *
- * lotsman is loaded lazily, like the Agent SDK in `claude-agent-provider.ts`: building this provider
- * (engine status, the factory) must not cost the agent's import, and nothing spawns until a job runs.
+ * lotsman is loaded lazily: building this provider must not cost the agent's import, and nothing spawns until a
+ * job runs.
  *
  * **Failures are `AiJobError`s built from lotsman's `JobError.kind` alone.** `JobError.output` (the
  * model's answer) and `JobError.cause` (the parser's complaint) describe a private document and

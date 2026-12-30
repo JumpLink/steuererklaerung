@@ -47,7 +47,6 @@ import { BhWelcome, type WelcomeChoice } from './views/welcome.ts';
 import { setupGapFingerprint } from '../../core/actions/setup-gaps.ts';
 import { canRestart, rememberMode, restartInMode } from './restart.ts';
 import { appSession } from './data/session.ts';
-import { clearYearCache } from './data/assistent.ts';
 import { deviceBanner } from './device-text.ts';
 import { startDeviceService, type DeviceService } from './device-service.ts';
 import { DeviceWatch } from './device-watch.ts';
@@ -60,7 +59,6 @@ import { BhContextDialog } from './widgets/context-dialog.ts';
 import { BhNavRow } from './widgets/nav-row.ts';
 import { badgeLabel, contextTitle, demoBannerVariant, navBadgeCounts } from './widgets/phone-rules.ts';
 import { lastSectionStore, resolveLastSection } from './last-section.ts';
-import { BhAssistentPanel } from './assistent-panel.ts';
 import { openLotsmanPanel, type BhLotsmanPanel } from './lotsman-panel.ts';
 
 import Template from './window.blp?template';
@@ -69,7 +67,7 @@ import { _, fmt } from './i18n.ts';
 import { errorText } from './error-text.ts';
 import { logTiming, timingOn } from '@steuererklaerung/shared';
 
-// window.blp names these three as `$BhEntitySwitcher`, `$BhYearSwitcher` and `$BhAssistentPanel`,
+// window.blp names these two as `$BhEntitySwitcher` and `$BhYearSwitcher`,
 // which GtkBuilder resolves by GType at instantiation — so each class has to be REGISTERED before
 // the template is built, and importing the module is what registers it.
 //
@@ -78,7 +76,6 @@ import { logTiming, timingOn } from '@steuererklaerung/shared';
 // dies on an unresolvable class name rather than on anything a reader would connect to the change.
 GObject.type_ensure(BhEntitySwitcher.$gtype);
 GObject.type_ensure(BhYearSwitcher.$gtype);
-GObject.type_ensure(BhAssistentPanel.$gtype);
 
 /** `STEUER_APP_SIZE="1280 1440"` → the window's initial size; the shipped default otherwise. */
 function startupSize(): { defaultWidth: number; defaultHeight: number } {
@@ -128,8 +125,7 @@ export class MainWindow extends Adw.ApplicationWindow {
                     'view_menu',
                     'view_toggle',
                     'assistant_toggle',
-                    'assistant_stack',
-                    'assistant_panel',
+                    'assistant_slot',
                     'banner',
                     'setup_bar',
                     'setup_label',
@@ -185,8 +181,7 @@ export class MainWindow extends Adw.ApplicationWindow {
     declare private _view_menu: Gtk.MenuButton;
     declare private _view_toggle: Gtk.ToggleButton;
     declare private _assistant_toggle: Gtk.ToggleButton;
-    declare private _assistant_stack: Gtk.Stack;
-    declare private _assistant_panel: BhAssistentPanel;
+    declare private _assistant_slot: Adw.Bin;
     declare private _banner: Adw.Banner;
     declare private _setup_bar: Gtk.ActionBar;
     declare private _setup_label: Gtk.Label;
@@ -409,7 +404,7 @@ export class MainWindow extends Adw.ApplicationWindow {
         const panel = this.lotsman;
         this.lotsman = null;
         if (!panel) return;
-        this._assistant_stack.remove(panel);
+        this._assistant_slot.set_child(null);
         panel.shutdown().catch((err: unknown) => console.error(`[app] assistant: ${err}`));
     }
 
@@ -417,16 +412,15 @@ export class MainWindow extends Adw.ApplicationWindow {
      * Build the assistant's pane when it is first shown, and only if {@link openLotsmanPanel} has one.
      *
      * Building it looks for agents on this computer and may start one to ask what it offers, so it does not
-     * happen at the start of the app for somebody who only wants to enter a receipt. The pane is added to the
-     * stack HERE rather than declared in window.blp, because a declared one exists whether or not it may.
+     * happen at the start of the app for somebody who only wants to enter a receipt. The pane is added
+     * HERE rather than declared in window.blp, because a declared one exists whether or not it may.
      */
     private buildLotsmanPane(): void {
         if (this.lotsman) return;
         const panel = openLotsmanPanel();
         if (!panel) return;
         panel.onClose = () => this._assistant_split.set_show_sidebar(false);
-        this._assistant_stack.add_named(panel, 'lotsman');
-        this._assistant_stack.set_visible_child_name('lotsman');
+        this._assistant_slot.set_child(panel);
         this.lotsman = panel;
     }
 
@@ -492,7 +486,6 @@ export class MainWindow extends Adw.ApplicationWindow {
         if (view) this.selectNavByView(view, { saveLastSection: false });
         else this.restoreInitialView();
         this.refreshBanner();
-        this.syncAssistantContext();
     }
 
     /**
@@ -505,7 +498,6 @@ export class MainWindow extends Adw.ApplicationWindow {
         // A new device whose copy has not arrived yet: there is nothing to show.
         if (revision === null) return;
         appSession().invalidate();
-        clearYearCache();
         if (revision !== this.manifestSeen) await this.reloadInPlace();
         else if (this._stack.get_visible_child_name() !== 'settings') this.reloadVisibleView();
     }
@@ -721,14 +713,6 @@ export class MainWindow extends Adw.ApplicationWindow {
             reloadView: () => this.reloadVisibleView(),
         });
 
-        // The AI panel's own close button hides it; applying an intake proposal invalidates the
-        // est snapshot, so the visible view is reloaded.
-        this._assistant_panel.onClose = () => this._assistant_split.set_show_sidebar(false);
-        this._assistant_panel.onApplied = () => void this.refreshEstAfterApply();
-        // Dev/testing hook: open the panel on launch (pairs with STEUER_APP_ASSIST_DEMO's seeded
-        // chat). Not even for a screenshot in a build that does not offer the assistant.
-        if (process.env.STEUER_APP_ASSIST_DEMO && appState().assistant.enabled)
-            this._assistant_split.set_show_sidebar(true);
         // The wide-window breakpoint un-collapses the split view, and an un-collapsed one with
         // `pin-sidebar` off opens the sidebar by itself — a one-off `set_show_sidebar(false)` in
         // applyAssistantPreference() does not survive that. So the preference is enforced on every
@@ -797,7 +781,6 @@ export class MainWindow extends Adw.ApplicationWindow {
         this.restoreInitialView();
 
         this.refreshBanner();
-        this.syncAssistantContext();
         this.fetchMailOnStart();
         // STEUER_APP_SUPPORT_PROMPT=1 (dev/testing hook): show the post-filing support prompt right away,
         // so it can be screenshotted without a real ELSTER submission. Bypasses the once-per-year ledger.
@@ -1149,7 +1132,6 @@ export class MainWindow extends Adw.ApplicationWindow {
         const item = NAV_ITEMS.find((i) => i.view === view);
         this._content_title.set_title(item?.label ?? APP_NAME);
         this._content_title.set_subtitle(item?.sub ?? '');
-        this._assistant_panel.setViewContext(item?.label ?? '', item?.sub ?? '');
         if (this._split_view.get_collapsed()) this._split_view.set_show_content(true);
         this.reloadVisibleView();
         this.refreshHeaderActions();
@@ -1171,28 +1153,6 @@ export class MainWindow extends Adw.ApplicationWindow {
         this.refreshNavBadges();
     }
 
-    /** Point the AI panel at the active entity-year (resets its conversation on entity/year change). */
-    private syncAssistantContext(): void {
-        if (this.currentEntity) this._assistant_panel.setContext(this.currentEntity, this.currentYear);
-    }
-
-    /**
-     * After the assistant applies an intake proposal (approve-to-apply), the entity's `est` snapshot is
-     * stale. Re-read it FRESH from the manifest and reload the visible view so the ESt views reflect the
-     * change immediately (the presenters read `entity.est` directly), plus drop the EÜR aggregate cache.
-     */
-    private async refreshEstAfterApply(): Promise<void> {
-        const entity = this.currentEntity;
-        if (!entity) return;
-        try {
-            entity.est = (await reads.storedEntityConfig(entity.id)).est ?? entity.est;
-        } catch (err) {
-            showToast(errorText(err), 6);
-        }
-        appSession().invalidate(entity.id);
-        if (entity === this.currentEntity) this.reloadVisibleView();
-    }
-
     private onEntityChanged(id: string): void {
         if (!this.workspace) return;
         const entity = this.workspace.entities.find((e) => e.id === id);
@@ -1206,7 +1166,6 @@ export class MainWindow extends Adw.ApplicationWindow {
         this.renderNav();
         this.restoreInitialView();
         this.refreshBanner();
-        this.syncAssistantContext();
     }
 
     private onYearChanged(year: number): void {
@@ -1214,7 +1173,6 @@ export class MainWindow extends Adw.ApplicationWindow {
         this.currentYear = year;
         bumpViewEpoch(); // another year: the visited views' content is the wrong subject, not just stale
         this.reloadVisibleView();
-        this.syncAssistantContext();
     }
 
     /** Remove every child of a container (ListBox/Stack) — GTK has no single "clear" for these. */

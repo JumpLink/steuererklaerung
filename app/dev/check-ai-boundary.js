@@ -7,7 +7,7 @@
 // and require each one to name its way without AI in `ai-boundary.allow.json`.
 //
 // "Reaches" means, by import specifier (never by comment text):
-//   - it imports `clients/llm/…`, `@anthropic-ai/claude-agent-sdk` or `@lotsman/…` (a DIRECT site —
+//   - it imports `clients/llm/…` or `@lotsman/…` (a DIRECT site —
 //     lotsman starts a coding agent as a subprocess, which is an AI the same way a provider is), or
 //   - it imports a file that is itself a site (an INDIRECT site — `invoices/import.ts` never names
 //     the provider but calls the extraction that does).
@@ -31,7 +31,7 @@ const ALLOW_FILE = join(ROOT, 'dev/ai-boundary.allow.json');
 
 const AI_LAYER_DIR = join(CORE, 'clients/llm') + '/';
 const AI_LAYER_FILES = new Set([join(CORE, 'actions/assistant/engine-status.ts')]);
-const AI_SPECIFIER = /(?:^|\/)clients\/llm(?:\/|$)|^@anthropic-ai\/claude-agent-sdk$|^@lotsman\//;
+const AI_SPECIFIER = /(?:^|\/)clients\/llm(?:\/|$)|^@lotsman\//;
 
 function* walk(dir) {
     for (const entry of readdirSync(dir)) {

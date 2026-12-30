@@ -109,9 +109,4 @@ Rechnungsfelder auslesen, Belege einordnen und Angaben prüfen nutzen denselben 
 der Chat, ohne Werkzeuge. Kostenlose fremde Modelle sind dort immer gesperrt. Ist der Assistent aus, ruft auch
 keine dieser Aufgaben eine KI.
 
-### Der ältere Assistent
-
-Wer in `settings.json` `"aiEngine": "builtin"` stehen hat, behält das ältere Panel, das einen Anbieter im eigenen
-Prozess aufruft (`LLM_PROVIDER=claude` oder `scaleway`). Es soll später wegfallen ([ADR 0002](../adr/0002-all-ai-through-lotsman-and-opencode.md)).
-
 Für die Entwicklung: [lotsman einbinden](lotsman-entwicklung.md).

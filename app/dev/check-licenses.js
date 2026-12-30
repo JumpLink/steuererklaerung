@@ -65,14 +65,12 @@ function licenseFile(name) {
 const pkg = readJson(join(ROOT, 'package.json'));
 // Our own packages are linked in with everything they depend on themselves.
 const ownPackages = Object.keys(pkg.dependencies ?? {}).filter((name) => name.startsWith('@steuererklaerung/'));
-/** Marked `--external` in every build script: used when the person installed it, never shipped. */
-const NOT_SHIPPED = '@anthropic-ai/claude-agent-sdk';
 const deps = [
     ...new Set([
         ...Object.keys(pkg.dependencies ?? {}),
         ...ownPackages.flatMap((name) => Object.keys(resolvePackage(name)?.dependencies ?? {})),
     ]),
-].filter((name) => name !== NOT_SHIPPED);
+];
 const acknowledged = existsSync(ACK_FILE) ? readJson(ACK_FILE) : {};
 
 const entries = [];

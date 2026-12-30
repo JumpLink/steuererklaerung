@@ -42,7 +42,6 @@ import {
 } from '@lotsman/core';
 
 import { loadAppSettings } from '../../config/accessors.ts';
-import { resolveAiEngine } from '../../config/ai-engine.ts';
 import { isAssistantEnabled } from '../../config/assistant-preference.ts';
 import { MCP_READONLY_ENV } from '../../config/mcp-readonly.ts';
 import { DEFAULT_ASSISTANT_AUTONOMY, type AssistantAutonomy } from '../../config/schema/app-settings.ts';
@@ -163,7 +162,6 @@ export interface LotsmanEmbedPlan {
 export interface LotsmanEmbedOptions {
     installation: McpInstallation;
     settings?: UserSettings;
-    env?: Record<string, string | undefined>;
     appDataDir?: string;
     /** Overridable for the test; the real one reads `settings.json` and the manifest. */
     assistantEnabled?: boolean;
@@ -172,7 +170,7 @@ export interface LotsmanEmbedOptions {
 }
 
 /**
- * The plan, or `null` when this pane must not exist: AI switched off, or another engine chosen.
+ * The plan, or `null` when this pane must not exist: the assistant is switched off.
  *
  * `null` is the whole contract of point 1 above — the caller has nothing to build from, so there is
  * no path on which a process starts.
@@ -181,7 +179,6 @@ export function lotsmanEmbedPlan(options: LotsmanEmbedOptions): LotsmanEmbedPlan
     const settings = options.settings ?? loadUserSettings();
     const enabled = options.assistantEnabled ?? isAssistantEnabled(settings);
     if (!enabled) return null;
-    if (resolveAiEngine(settings, options.env ?? process.env) !== 'lotsman') return null;
 
     const autonomy = options.autonomy ?? loadAssistantAutonomy();
     return {

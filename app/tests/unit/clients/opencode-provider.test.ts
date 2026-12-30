@@ -1,8 +1,10 @@
 import { describe, it, expect, beforeEach, afterEach } from '@gjsify/unit';
 import { z } from 'zod';
+import { aiJobsOffered } from '../../../src/core/config/ai-engine.ts';
 import { setAssistantOfferedOverride } from '../../../src/core/config/assistant-offered.ts';
 import { setAssistantEnabledOverride } from '../../../src/core/config/assistant-preference.ts';
 import {
+    AI_PROVIDER_GONE_MESSAGE,
     AiJobError,
     completeJson,
     getLLMProvider,
@@ -208,7 +210,7 @@ export default async () => {
         });
     });
 
-    await describe('getLLMProvider("opencode")', async () => {
+    await describe('getLLMProvider', async () => {
         // Builds only in a build that offers the assistant; the refusal is assistant-offered.test.ts.
         beforeEach(() => {
             setAssistantOfferedOverride(true);
@@ -219,11 +221,35 @@ export default async () => {
             setAssistantEnabledOverride(null);
         });
 
-        await it('builds the opencode provider without starting an agent', async () => {
-            const p = getLLMProvider({ provider: 'opencode', model: 'anthropic/claude-sonnet-5-5' });
-            expect(p).toBeInstanceOf(OpencodeProvider);
-            expect(p.name).toBe('opencode');
-            expect(p.model).toBe('anthropic/claude-sonnet-5-5');
+        const withProvider = (name: string | undefined, check: () => void): void => {
+            const before = process.env.LLM_PROVIDER;
+            if (name === undefined) delete process.env.LLM_PROVIDER;
+            else process.env.LLM_PROVIDER = name;
+            try {
+                check();
+            } finally {
+                if (before === undefined) delete process.env.LLM_PROVIDER;
+                else process.env.LLM_PROVIDER = before;
+            }
+        };
+
+        await it('is the assistant’s own agent, and starts none yet', async () => {
+            for (const name of [undefined, 'opencode']) {
+                withProvider(name, () => expect(getLLMProvider()).toBeInstanceOf(OpencodeProvider));
+            }
+        });
+
+        await it('sends nothing elsewhere for a provider of an earlier version', async () => {
+            for (const name of ['claude', ' Scaleway ', 'gpt']) {
+                withProvider(name, () => expect(() => getLLMProvider()).toThrow(AI_PROVIDER_GONE_MESSAGE));
+            }
+        });
+
+        await it('offers to read a document only with the person’s yes and an AI', async () => {
+            withProvider(undefined, () => expect(aiJobsOffered()).toBe(true));
+            withProvider('Aus', () => expect(aiJobsOffered()).toBe(false));
+            setAssistantEnabledOverride(false);
+            withProvider(undefined, () => expect(aiJobsOffered()).toBe(false));
         });
     });
 };

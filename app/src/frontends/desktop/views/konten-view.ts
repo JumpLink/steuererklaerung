@@ -12,7 +12,6 @@ import { accountSyncScope } from '../../../core/accounts/connections.ts';
 import type { ApiCheckReport } from '../../../core/actions/check-apis.ts';
 import { runAction } from '../../../core/commands/catalog/run.ts';
 import type { AccountSyncReport, ConnectionInfo } from '../../../core/presenters/konten.ts';
-import { clearYearCache } from '../data/assistent.ts';
 import { appSession } from '../data/session.ts';
 import type { AppEntity } from '../entities.ts';
 import { errorText } from '../error-text.ts';
@@ -175,7 +174,6 @@ export class BhKontenView extends Adw.Bin {
     /** Every tax figure is computed from the bookings, so nothing built from the old ones may stay. */
     private figuresChanged(): void {
         appSession().invalidate();
-        clearYearCache();
     }
 
     private async sync(account: ConnectionInfo, card: BhKontoKarte): Promise<void> {

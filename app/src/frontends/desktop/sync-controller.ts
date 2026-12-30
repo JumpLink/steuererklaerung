@@ -16,7 +16,6 @@ import { createRunners, defaultRunnerDeps } from '../../core/sync/runners.ts';
 import { createSyncService, type SyncRunResult } from '../../core/sync/service.ts';
 import { mayChangeBooks } from '../../core/vault/state.ts';
 import { appSession } from './data/session.ts';
-import { clearYearCache } from './data/assistent.ts';
 import type { AppEntity } from './entities.ts';
 import { relativeTime } from './relative-time.ts';
 import { showToast } from './toast.ts';
@@ -132,7 +131,6 @@ export class SyncController {
     private finish(result: SyncRunResult, manual: boolean): void {
         if (result.changed.length > 0) {
             appSession().invalidate(); // new bookings/documents/invoices → memoized aggregates are stale
-            clearYearCache();
         }
         if (affectsView(this.host.view(), result.changed)) this.host.reloadView();
         if (result.failures.length > 0) {
