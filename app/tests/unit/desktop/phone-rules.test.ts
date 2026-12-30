@@ -451,22 +451,21 @@ export default async () => {
         });
 
         await it('aligns a month column to the left edge of the viewport', async () => {
-            expect(bwaMonthScrollTarget({ start: 400, value: 0, page: 300, upper: 800 })).toBe(400);
+            expect(bwaMonthScrollTarget({ starts: [0, 200, 400], value: 0, page: 300, upper: 800 })).toBe(400);
         });
 
         await it('does nothing when the column is already aligned', async () => {
-            expect(bwaMonthScrollTarget({ start: 400, value: 400, page: 300, upper: 800 })).toBeNull();
+            expect(bwaMonthScrollTarget({ starts: [0, 200, 400], value: 400, page: 300, upper: 800 })).toBeNull();
         });
 
         await it('does nothing when the content fits', async () => {
-            expect(bwaMonthScrollTarget({ start: 100, value: 0, page: 300, upper: 300 })).toBeNull();
-            expect(bwaMonthScrollTarget({ start: 100, value: 0, page: 0, upper: 800 })).toBeNull();
+            expect(bwaMonthScrollTarget({ starts: [0, 100], value: 0, page: 300, upper: 300 })).toBeNull();
+            expect(bwaMonthScrollTarget({ starts: [0, 100], value: 0, page: 0, upper: 800 })).toBeNull();
         });
 
-        await it('clamps to the scrollable range', async () => {
-            const max = 800 - 300;
-            expect(bwaMonthScrollTarget({ start: -50, value: 100, page: 300, upper: 800 })).toBe(0);
-            expect(bwaMonthScrollTarget({ start: 900, value: 0, page: 300, upper: 800 })).toBe(max);
+        await it('never leaves half a column at the left edge, also at the end of the table', async () => {
+            expect(bwaMonthScrollTarget({ starts: [0], value: 100, page: 300, upper: 800 })).toBe(0);
+            expect(bwaMonthScrollTarget({ starts: [0, 200, 400, 600], value: 0, page: 300, upper: 800 })).toBe(400);
         });
     });
 };

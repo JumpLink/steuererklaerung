@@ -134,7 +134,7 @@ export class BhBwaMatrix extends Adw.Bin {
         if (index < 0) return;
         const adjustment = this._scroller.get_hadjustment();
         const target = bwaMonthScrollTarget({
-            start: this.columnStart(index),
+            starts: Array.from({ length: index + 1 }, (_month, i) => this.columnStart(i)),
             value: adjustment.get_value(),
             page: adjustment.get_page_size(),
             upper: adjustment.get_upper(),
