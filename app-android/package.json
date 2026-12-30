@@ -42,7 +42,7 @@
     "@gjsify/native-secret-store-bridge": "^0.66.8",
     "@gjsify/native-sqlite-bridge": "^0.66.8",
     "@gjsify/net": "^0.66.8",
-    "@gjsify/node-gi": "^0.66.7",
+    "@gjsify/node-gi": "^0.66.8",
     "@gjsify/node-globals": "^0.66.8",
     "@gjsify/os": "^0.66.8",
     "@gjsify/path": "^0.66.8",
